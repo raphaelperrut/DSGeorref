@@ -1,0 +1,77 @@
+{
+  "minimum_bytes": 9126805504,
+  "backing_memory_recheck": [
+    {
+      "utc": "2026-11-20T21:08:38.7399880Z",
+      "windows_available_bytes": 9246863360,
+      "wsl_resident_bytes": 1789845504,
+      "wsl_pid": 26128,
+      "backing_bytes": 11036708864,
+      "required_bytes": 9126805504,
+      "headroom_bytes": 1909903360
+    },
+    {
+      "utc": "2026-11-20T21:08:41.5851232Z",
+      "windows_available_bytes": 9082580992,
+      "wsl_resident_bytes": 1789870080,
+      "wsl_pid": 26128,
+      "backing_bytes": 10872451072,
+      "required_bytes": 9126805504,
+      "headroom_bytes": 1745645568
+    },
+    {
+      "utc": "2026-11-20T21:08:44.4166697Z",
+      "windows_available_bytes": 9111744512,
+      "wsl_resident_bytes": 1789882368,
+      "wsl_pid": 26128,
+      "backing_bytes": 10901626880,
+      "required_bytes": 9126805504,
+      "headroom_bytes": 1774821376
+    }
+  ],
+  "guest_observation": [
+    "MemAvailable:   18867932 kB",
+    "SwapFree:        5242880 kB",
+    "pswpin 0",
+    "pswpout 0"
+  ],
+  "exclusive_cpuset_probe": {
+    "exit_code": 1,
+    "observation": [
+      "+ base=/sys/fs/cgroup",
+      "+ cat /sys/fs/cgroup/cpuset.cpus.partition /sys/fs/cgroup/cpuset.cpus.exclusive.effective /sys/fs/cgroup/cgroup.subtree_control",
+      "member",
+      "",
+      "cpuset cpu io memory hugetlb pids rdma",
+      "+ p=/sys/fs/cgroup/bp003-task0772-v210",
+      "+ mkdir /sys/fs/cgroup/bp003-task0772-v210",
+      "+ trap 'rmdir \"$p\"' EXIT",
+      "+ cat /sys/fs/cgroup/cpuset.mems.effective",
+      "+ echo 6-9",
+      "+ echo 6-9",
+      "+ echo root",
+      "+ cat /sys/fs/cgroup/bp003-task0772-v210/cpuset.cpus.partition /sys/fs/cgroup/bp003-task0772-v210/cpuset.cpus.exclusive.effective /sys/fs/cgroup/bp003-task0772-v210/cpuset.cpus.effective",
+      "root invalid (Invalid cpu list in cpuset.cpus.exclusive)",
+      "",
+      "6-9",
+      "+ echo '+cpu +cpuset +memory +io'",
+      "+ cat /sys/fs/cgroup/bp003-task0772-v210/cpuset.cpus.partition /sys/fs/cgroup/bp003-task0772-v210/cpuset.cpus.exclusive.effective '/sys/fs/cgroup/bp003-task0772-v210/cpuset.cpus.effective\r'",
+      "root invalid (Invalid cpu list in cpuset.cpus.exclusive)",
+      "",
+      "+ rmdir /sys/fs/cgroup/bp003-task0772-v210"
+    ]
+  },
+  "docker_cgroup_root": [
+    "cpuset.cpus.partition",
+    "member",
+    "cpuset.cpus.exclusive.effective",
+    "",
+    "cpuset.cpus.effective",
+    "0-23",
+    "cgroup.subtree_control",
+    "cpuset cpu io memory hugetlb pids rdma",
+    "cgroup.type",
+    "domain",
+    "0::/docker/52a68185cf4b25eb8e8f77fe54743cc6089db4bbafd1af3f9d63b7296431161d"
+  ]
+}

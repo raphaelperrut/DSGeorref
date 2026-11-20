@@ -1,0 +1,35 @@
+{
+  "PROFILE_PURPOSE": "DEVELOPMENT_READINESS_ONLY",
+  "PROFILE_APPROVED": false,
+  "PROFILE_PROMOTABLE": false,
+  "PROFILE_AUTHORITY_FOR_BP003": false,
+  "PROFILE_AUTHORITY_FOR_AP003": false,
+  "value_sources": [
+    "tests/backend/identity_access/local_identity/conftest.py:synthetic_profile",
+    "tests/backend/identity_access/local_identity/test_development_surface.py:development"
+  ],
+  "security_profile": {
+    "version": "development-readiness-only-task0772",
+    "benchmark": "BP-003",
+    "approved": false,
+    "memory_kib": 1024,
+    "iterations": 1,
+    "lanes": 1,
+    "hash_concurrency": 1,
+    "min_password_length": 12,
+    "max_password_bytes": 256,
+    "session_absolute": 1800,
+    "session_idle": 600,
+    "pat_lifetime": 3600,
+    "oidc_lifetime": 120,
+    "io_timeout": 2.0
+  },
+  "throttle_profile": {
+    "version": "development-readiness-only-task0772",
+    "limit_after": 4,
+    "lock_after": 5,
+    "window_seconds": 120,
+    "cooldown_seconds": 20,
+    "lock_seconds": 40
+  }
+}
