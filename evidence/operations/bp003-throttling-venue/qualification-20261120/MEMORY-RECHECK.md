@@ -1,0 +1,7 @@
+# TASK-0772 — nova medição de memória
+
+Em 20 de novembro de 2026, entre 17:47:33 e 17:47:40 (São Paulo), as três amostras de backing físico passaram o mínimo de 9.126.805.504 bytes do target de 8 GiB e generator de 512 MiB. Os totais foram 9.825.214.464, 9.780.150.272 e 10.216.259.584 bytes. A menor folga foi 653.344.768 bytes (623 MiB). O cálculo soma `AvailableBytes` do Windows ao working set residente do processo `vmmemWSL` (PID 26128), pelo procedimento em `HANDOFF.md`. O guest WSL reportou `MemAvailable=19350180 kB` e os contadores `pswpin=0` e `pswpout=0`.
+
+**PHYSICAL_RAM=PASS no preflight.** A conclusão anterior de insuficiência fica como registro do primeiro preflight. Repetir a amostra imediatamente antes de abrir a janela de provisionamento para capturar a folga disponível naquele momento. A reserva efetiva e o comportamento de swap durante a janela seguem sem verificação.
+
+O binding frozen ainda precisa ser atualizado para os bytes da baseline `ce5a8925d9603cd0eec2d8c482a15824ddee63bf`. Uma consulta só de leitura ao cache usado pelo materializador anterior encontrou as versões antigas de psycopg, psycopg-binary, pydantic e pydantic-core, e nenhum caminho com as quatro versões exigidas pelo lock atual. A correção mínima é disponibilizar os wheels da baseline com os hashes do lock no cache dedicado ao venue antes do sync frozen. Nenhum serviço do venue foi reprovisionado durante a nova medição. O fingerprint e a qualificação completa seguem pendentes.
