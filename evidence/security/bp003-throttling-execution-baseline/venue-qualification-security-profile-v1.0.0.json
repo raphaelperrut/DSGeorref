@@ -1,0 +1,16 @@
+{
+  "version": "development-bc002-bp003-venue-qualification-v1.0.0",
+  "benchmark": "BP-003",
+  "approved": false,
+  "memory_kib": 65536,
+  "iterations": 3,
+  "lanes": 1,
+  "hash_concurrency": 1,
+  "min_password_length": 15,
+  "max_password_bytes": 256,
+  "session_absolute": 1800,
+  "session_idle": 300,
+  "pat_lifetime": 900,
+  "oidc_lifetime": 120,
+  "io_timeout": 2.0
+}
