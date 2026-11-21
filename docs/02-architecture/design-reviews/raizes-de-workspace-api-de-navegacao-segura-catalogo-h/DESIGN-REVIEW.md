@@ -21,9 +21,9 @@ Código: `src/backend/dsgeorref/contexts/project_workspace/{domain,application,a
 
 ## Divergências registradas
 
-1. **Estados de Asset.** `contracts/domain/asset.schema.json` usa `catalogued | validated | rejected`; o OpenAPI congelado usa `ingesting | ready | rejected`. A persistência segue o OpenAPI, que é a superfície pública. O schema de domínio deve ser alinhado pelo dono do contrato.
-2. **ArtifactSet no BC-003.** O dono declarado de ArtifactSets é o BC-013, mas a #161 exige publicação atômica e lineage. A persistência fica no schema `workspace` com `consumer: BC-013` no modelo; o BC-013 consome por porta e não cria segunda autoridade.
-3. **Projetos.** Não havia issue para `API-002` (CRUD de projetos). A tabela nasce aqui; as rotas entram no Lote 2 por decisão do Owner.
+1. **Estados de Asset.** `contracts/domain/asset.schema.json` 1.0.0 usava `catalogued | validated | rejected`; o OpenAPI congelado usa `ingesting | ready | rejected`. A persistência segue o OpenAPI, que é a superfície pública. **Resolvido:** `asset.schema.json` 2.0.0 adota os mesmos estados.
+2. **ArtifactSet no BC-003.** O dono declarado de ArtifactSets é o BC-013, mas a #161 exige publicação atômica e lineage. A persistência fica no schema `workspace` com `consumer: BC-013` no modelo; o BC-013 consome por porta e não cria segunda autoridade. **Registrado** em `contracts/contexts/README.md` e no épico do BC-013.
+3. **Projetos.** Não havia issue para `API-002` (CRUD de projetos). A tabela nasce aqui; as rotas entram no Lote 2 por decisão do Owner. **Registrado** no checklist da #135.
 
 ## Fora deste lote
 
