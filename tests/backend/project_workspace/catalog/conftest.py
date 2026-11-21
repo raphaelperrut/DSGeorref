@@ -16,7 +16,7 @@ from dsgeorref.contexts.project_workspace.application.catalog.service import Cat
 from sqlalchemy.engine import make_url
 
 TABLES = (
-    "workspace.outbox, workspace.lineage_edges, workspace.artifact_items, "
+    "workspace.requests, workspace.outbox, workspace.lineage_edges, workspace.artifact_items, "
     "workspace.artifact_sets, workspace.assets, workspace.objects, "
     "workspace.workspace_roots, workspace.projects"
 )

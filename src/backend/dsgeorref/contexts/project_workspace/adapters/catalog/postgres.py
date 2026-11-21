@@ -30,6 +30,7 @@ COLUMNS = {
     "artifact_items": "artifact_set_id project_id name media_type sha256",
     "lineage_edges": "project_id child_set_id parent_kind parent_id relation",
     "outbox": "id kind aggregate_id payload payload_version created_at published_at",
+    "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
 }
 
 
@@ -140,6 +141,27 @@ class PostgresCatalogStore:
                 """SELECT * FROM workspace.artifact_sets WHERE state = 'staging' AND created_at < %s
                ORDER BY created_at FOR UPDATE SKIP LOCKED""",
                 (before,),
+            ).fetchall()
+        )
+
+    def roots(self) -> list[Record]:
+        return list(
+            self.connection.execute(
+                "SELECT id, name, read_only, capabilities FROM workspace.workspace_roots "
+                "ORDER BY name"
+            ).fetchall()
+        )
+
+    def page_projects(
+        self, ids: list[UUID], after: tuple[datetime, UUID] | None, limit: int
+    ) -> list[Record]:
+        stamp, last = after if after else (None, None)
+        return list(
+            self.connection.execute(
+                """SELECT * FROM workspace.projects WHERE id = ANY(%s)
+               AND (%s::timestamptz IS NULL OR (created_at, id) > (%s, %s))
+               ORDER BY created_at, id LIMIT %s""",
+                (ids, stamp, stamp, last, limit),
             ).fetchall()
         )
 

@@ -1,5 +1,6 @@
 """STORY-0057: BC-003 persistence, catalog, lineage and safe navigation."""
 
+import base64
 import hashlib
 import os
 import time
@@ -26,6 +27,10 @@ DIGEST = hashlib.sha256(b"imagem-1").hexdigest()
 OTHER = hashlib.sha256(b"imagem-2").hexdigest()
 
 
+def E(world, relative):
+    return encode_entry(world.root, relative)
+
+
 def fails(code, call, *args, **kwargs):
     with pytest.raises(CatalogError) as error:
         call(*args, **kwargs)
@@ -33,8 +38,8 @@ def fails(code, call, *args, **kwargs):
     return error.value
 
 
-def ready_asset(w, digest=DIGEST, entry="cmFzdGVyLnRpZg", project=None):
-    asset = w.catalog.ingest(project or w.project, w.root, entry, "raster.tif", digest, 10)
+def ready_asset(w, digest=DIGEST, entry="raster.tif", project=None):
+    asset = w.catalog.ingest(project or w.project, w.root, E(w, entry), "raster.tif", digest, 10)
     return w.catalog.settle_asset(asset["id"], 1, "ready")
 
 
@@ -43,14 +48,23 @@ def test_req_dbschema_002(world):
     ids = [uuid7() for _ in range(500)]
     assert all(identifier.version == 7 for identifier in ids)
     assert ids == sorted(ids, key=lambda identifier: identifier.int)
-    first = world.catalog.ingest(world.project, world.root, "YQ", "a.tif", DIGEST, 10)
-    second = world.catalog.ingest(world.project, world.root, "Yg", "b.tif", OTHER, 10)
+    first = world.catalog.ingest(world.project, world.root, E(world, "a.tif"), "a.tif", DIGEST, 10)
+    second = world.catalog.ingest(world.project, world.root, E(world, "b.tif"), "b.tif", OTHER, 10)
     assert first["id"].int < second["id"].int
 
 
 def test_req_dbschema_003(world):
     """Project scope is enforced by constraints, not only by callers."""
-    fails("project_not_found", world.catalog.ingest, uuid7(), world.root, "YQ", "a", DIGEST, 1)
+    fails(
+        "project_not_found",
+        world.catalog.ingest,
+        uuid7(),
+        world.root,
+        E(world, "a.tif"),
+        "a",
+        DIGEST,
+        1,
+    )
     asset = ready_asset(world)
     # Lineage cannot cross projects, even through the database directly.
     fails(
@@ -74,7 +88,7 @@ def test_req_dbschema_003(world):
 
 def test_req_dbschema_004(world):
     """Optimistic concurrency: one writer per revision, stale writes refused."""
-    asset = world.catalog.ingest(world.project, world.root, "YQ", "a.tif", DIGEST, 10)
+    asset = world.catalog.ingest(world.project, world.root, E(world, "a.tif"), "a.tif", DIGEST, 10)
 
     def settle(target):
         try:
@@ -114,7 +128,7 @@ def test_req_dbschema_006(world):
 
 def test_req_dbschema_009(world, monkeypatch):
     """Events are written in the same transaction as the change; rollback drops both."""
-    asset = world.catalog.ingest(world.project, world.root, "YQ", "a.tif", DIGEST, 10)
+    asset = world.catalog.ingest(world.project, world.root, E(world, "a.tif"), "a.tif", DIGEST, 10)
     assert world.sql("SELECT kind FROM workspace.outbox WHERE aggregate_id=%s", (asset["id"],)) == [
         ("AssetIngesting",)
     ]
@@ -131,7 +145,7 @@ def test_req_dbschema_009(world, monkeypatch):
         world.catalog.ingest,
         world.project,
         world.root,
-        "Yg",
+        E(world, "b.tif"),
         "b",
         OTHER,
         10,
@@ -141,12 +155,21 @@ def test_req_dbschema_009(world, monkeypatch):
 
 def test_req_artlayout_002(world):
     """Objects are content-addressed, shared by identical content and immutable."""
-    world.catalog.ingest(world.project, world.root, "YQ", "a.tif", DIGEST, 10)
-    world.catalog.ingest(world.other, world.root, "Yg", "b.tif", DIGEST, 10)
+    world.catalog.ingest(world.project, world.root, E(world, "a.tif"), "a.tif", DIGEST, 10)
+    world.catalog.ingest(world.other, world.root, E(world, "b.tif"), "b.tif", DIGEST, 10)
     assert world.sql("SELECT count(*), min(locator) FROM workspace.objects") == [
         (1, object_locator(DIGEST))
     ]
-    fails("hash_mismatch", world.catalog.ingest, world.project, world.root, "Yw", "c", DIGEST, 11)
+    fails(
+        "hash_mismatch",
+        world.catalog.ingest,
+        world.project,
+        world.root,
+        E(world, "c.tif"),
+        "c",
+        DIGEST,
+        11,
+    )
     with pytest.raises(psycopg.errors.CheckViolation), psycopg.connect(world.dsn) as connection:
         connection.execute("UPDATE workspace.objects SET size_bytes=1")
 
@@ -169,7 +192,7 @@ def test_artifact_lineage_consistency(world):
         (first["id"], "asset", asset["id"]),
         (second["id"], "artifact_set", first["id"]),
     ]
-    pending = world.catalog.ingest(world.project, world.root, "Yg", "b.tif", OTHER, 10)
+    pending = world.catalog.ingest(world.project, world.root, E(world, "b.tif"), "b.tif", OTHER, 10)
     fails(
         "immutable",
         world.catalog.publish,
@@ -285,12 +308,15 @@ def test_directory_picker_path_traversal_symlink_escape(world, tmp_path):
     os.symlink(outside, root / "atalho")
     os.symlink(outside / "segredo.txt", root / "lote" / "link.txt")
     os.mkfifo(root / "fila")
+    rid, base = world.root, str(root)
 
-    listing = {entry.name: entry for entry in filesystem.children(str(root), "root")}
+    listing = {entry.name: entry for entry in filesystem.children(rid, base, None)}
     assert set(listing) == {"lote"}
-    nested = filesystem.children(str(root), listing["lote"].entry_id)
+    nested = filesystem.children(rid, base, listing["lote"].entry_id)
     assert [(e.name, e.kind, e.size_bytes) for e in nested] == [("cena.tif", "file", 5)]
-    assert decode_entry(nested[0].entry_id).as_posix() == "lote/cena.tif"
+    assert decode_entry(nested[0].entry_id) == (rid, decode_entry(nested[0].entry_id)[1])
+    assert decode_entry(nested[0].entry_id)[1].as_posix() == "lote/cena.tif"
+    assert nested[0].parent_id == listing["lote"].entry_id
 
     for raw in (
         "../fora/segredo.txt",
@@ -300,9 +326,12 @@ def test_directory_picker_path_traversal_symlink_escape(world, tmp_path):
         "lote\\cena.tif",
         "lote/./cena.tif",
     ):
-        fails("invalid_entry", encode_entry, raw)
-    for forged in ("Li4vZm9yYS9zZWdyZWRvLnR4dA", "L2V0Yy9wYXNzd2Q", "!!", "", "YQ=="):
-        fails("invalid_entry", filesystem.entry, str(root), forged)
+        fails("invalid_entry", encode_entry, rid, raw)
+    forged = base64.urlsafe_b64encode(rid.bytes + b"../fora/segredo.txt").decode().rstrip("=")
+    for bad in (forged, "!!", "", "YQ==", "short"):
+        fails("invalid_entry", filesystem.entry, rid, base, bad)
+    # An id minted for another root is not honoured under this one.
+    fails("entry_not_found", filesystem.entry, rid, base, encode_entry(uuid7(), "lote"))
     for through_link in ("atalho", "atalho/segredo.txt", "lote/link.txt", "fila"):
-        fails("entry_not_found", filesystem.entry, str(root), encode_entry(through_link))
-    fails("root_not_found", filesystem.entry, str(tmp_path / "inexistente"), "root")
+        fails("entry_not_found", filesystem.entry, rid, base, encode_entry(rid, through_link))
+    fails("root_not_found", filesystem.children, rid, str(tmp_path / "inexistente"), None)

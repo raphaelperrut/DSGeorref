@@ -33,6 +33,7 @@ _INSTANCE_RUNTIME = (
     "dsgeorref.contexts.identity_access.adapters."
     "usuarios-e-papeis-da-instancia.acc-auth-impl-parte-1.runtime"
 )
+_WORKSPACE = "dsgeorref.contexts.project_workspace.adapters.catalog"
 _ADMIN = (
     "dsgeorref.contexts.identity_access.adapters."
     "limites-idempotencia-audit-log-e-controles-administrat"
@@ -149,9 +150,19 @@ def _development_routes(
         installation_authorized=installation_authorized is True and callable(stage_recovery),
     )
     tx, controls = import_module(_ADMIN + ".runtime").build_administration(tx)
+    workspace = None
+    objects_dir = os.environ.get("DSGEOREF_WORKSPACE_OBJECTS_DIR")
+    if objects_dir:
+        # BC-003 projects/workspace/assets; also the real project authority for BC-002.
+        workspace = import_module(_WORKSPACE + ".runtime").build_workspace(tx, dsn, objects_dir)
+        tx = workspace.tx
+        if project_exists is _project_authority_unavailable:
+            project_exists = workspace.project_exists
     web = WebResponses(policy)
     app = create_app(Sessions(tx), web)
     import_module(_ADMIN + ".http").register(app, controls, web)
+    if workspace is not None:
+        import_module(_WORKSPACE + ".http").register(app, workspace, web)
     memberships = import_module(runtime.APPLICATION + ".memberships").Memberships(
         tx, project_exists
     )

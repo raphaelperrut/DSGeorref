@@ -25,6 +25,15 @@ PUBLIC_ACTIONS = frozenset(
         "admin_drain:create",
         "audit:list",
         "capability:list",
+        # EPIC-012 projects, workspace and assets (BC-003 access.json 1.0.0).
+        "project:list",
+        "project:create",
+        "project:read",
+        "project:update",
+        "workspace_root:list",
+        "workspace_entry:list",
+        "asset:create",
+        "asset:read",
     }
 )
 
