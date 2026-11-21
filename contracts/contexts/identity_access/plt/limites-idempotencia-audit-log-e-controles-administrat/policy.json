@@ -1,0 +1,87 @@
+{
+  "version": "1.1.0",
+  "story": "STORY-0051",
+  "owner": "BC-002",
+  "http": {
+    "authority": "contracts/http/openapi.yaml",
+    "version": "2.6.0",
+    "operations": {
+      "get_admin_health": "admin_health:read",
+      "get_admin_readiness": "admin_readiness:read",
+      "get_admin_resources": "admin_resource:read",
+      "post_admin_drain": "admin_drain:create",
+      "get_admin_audit": "audit:list",
+      "get_capabilities": "capability:list"
+    }
+  },
+  "authorization": {
+    "default": "deny",
+    "evaluation": "server-side",
+    "project_role_grants_instance_permission": false,
+    "capability_grants_permission": false
+  },
+  "throttling": {
+    "requirement": "REQ-AUTH-IMPL-007",
+    "policy": "../usuarios-e-papeis-da-instancia/policy.json",
+    "policy_version": "1.1.0",
+    "authority": "PostgreSQL",
+    "authority_unavailable": "deny",
+    "quantitative_evidence": "deferred"
+  },
+  "idempotency": {
+    "operation": "post_admin_drain",
+    "header": "#/components/parameters/IdempotencyKey",
+    "authority": "PostgreSQL",
+    "identity": ["operation", "principal", "key"],
+    "matching_request": "existing_operation",
+    "different_request": "conflict",
+    "authority_unavailable": "deny",
+    "commit_together": ["idempotency_record", "drain_operation", "audit_event"]
+  },
+  "drain": {
+    "initial": "accepted",
+    "preflight_failure": "no_acceptance",
+    "concurrency": "revalidate_authoritative_state_under_lock_or_revision_precondition",
+    "transaction_rollback": "keep_last_committed_state",
+    "effects": "after_commit_via_outbox",
+    "unconfirmed_transition": "deny",
+    "transitions": {
+      "accepted": ["draining", "failed"],
+      "draining": ["drained", "failed"],
+      "drained": [],
+      "failed": []
+    }
+  },
+  "audit": {
+    "requirement": "REQ-AUD-001",
+    "query_schema": "#/components/schemas/AuditEvent",
+    "event_metadata": ["actor", "action", "target", "outcome", "policy_version", "correlation_id"],
+    "append_only": true,
+    "sampling": false,
+    "integrity": "periodic_digest",
+    "digest": {
+      "owner": "BC-014",
+      "authority": "protected_postgresql_ledger_partition_seal",
+      "algorithm": "SHA-256",
+      "encoding": "lowercase_hex_64",
+      "input_profile": "SPEC-001-JCS",
+      "verify_before": ["integrity_attestation", "AUDIT_REPORT_publication"],
+      "failure": {
+        "unsealed_or_unresolved_coverage": "deny",
+        "missing": "deny",
+        "mismatch": "deny",
+        "corrupt": "deny",
+        "authority_unavailable": "deny"
+      }
+    },
+    "retention": "RetentionPolicy"
+  },
+  "runtime": {
+    "requirement": "REQ-RUNTIME-010",
+    "readiness_schema": "#/components/schemas/ReadinessStatus",
+    "capability_schema": "#/components/schemas/Capability",
+    "required_checks": ["database", "broker", "roots", "migrations", "abi", "capabilities", "configuration"],
+    "unknown_required_check": "not_ready",
+    "unknown_capability": "unavailable"
+  }
+}
