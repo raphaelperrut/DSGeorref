@@ -1,0 +1,148 @@
+{
+  "task": "TASK-0772",
+  "source": "ce5a8925d9603cd0eec2d8c482a15824ddee63bf",
+  "start_candidate": "0f1a55603a724ea05a472447ea6580843c6f46aa",
+  "profiles": {
+    "hardware": "2.1.0",
+    "workload": "2.0.1"
+  },
+  "requirement_bytes": 9126805504,
+  "physical_followup": {
+    "samples": [
+      {
+        "utc": "2026-11-20T21:06:37.4128185Z",
+        "available_bytes": 4518756352,
+        "wsl_resident_bytes": 1625100288,
+        "backing_bytes": 6143856640,
+        "headroom_bytes": -2982948864
+      },
+      {
+        "utc": "2026-11-20T21:06:40.3003160Z",
+        "available_bytes": 4432392192,
+        "wsl_resident_bytes": 1622626304,
+        "backing_bytes": 6055018496,
+        "headroom_bytes": -3071787008
+      },
+      {
+        "utc": "2026-11-20T21:06:43.1649195Z",
+        "available_bytes": 4488912896,
+        "wsl_resident_bytes": 1622151168,
+        "backing_bytes": 6111064064,
+        "headroom_bytes": -3015741440
+      }
+    ],
+    "guest": [
+      "MemAvailable:   19041236 kB",
+      "pswpin 0",
+      "pswpout 0"
+    ]
+  },
+  "identity": {
+    "source_archive_sha256": "a8d33a1b92bc94a64c193b71e17eacafaede5afc8186e07cc583f3e454e8f81e",
+    "uv_lock_sha256": "358e964f0babbd33e0769fb56378bc90c710d9f5611c763919e479d22a70efac",
+    "pyproject_sha256": "2eb4f9312f44e4c26e944ef2362831bc1179eacaa91f389d4d1e527e8a9b369d",
+    "approved_oci_image": "ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d",
+    "cosign_linux_amd64_sha256": "4629c757b7618056f8ddd7e2625ae9fdd94c0372a65049520bc7d9df9efc7f71",
+    "python_artifact_sha256": "9be5c21b78dbc371e739bc7faf3b007b8e607335f780bdd2e0dd44a6e3580d76",
+    "uv_artifact_sha256": "23bf5552d220e0842b65c862097b2ebaeba0064b74eda5e565e77fd25969d8c8"
+  },
+  "lock_updated_wheels": [
+    "psycopg-3.3.9-py3-none-any.whl d2d7d04a1ce6dab4f5b27316bea3b52585cafa2f2d631e5b09dd69823f5c26f6",
+    "psycopg_binary-3.3.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl a99f0b9a19ed7a56bf5d6776456b8f15f5364db8853b0f5d184db394a45c391d",
+    "pydantic-2.14.3-py3-none-any.whl 3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8",
+    "pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl c81d98e27d9d9261909dcccab1ba5d6ea1c98b0bb9470e368604614fd1d36ddd"
+  ],
+  "oci_verification": {
+    "exit_code": 0,
+    "output": [
+      "[{\"critical\":{\"identity\":{\"docker-reference\":\"ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d\"},\"image\":{\"docker-manifest-digest\":\"sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d\"},\"type\":\"https://sigstore.dev/cosign/sign/v1\"},\"optional\":{}}]",
+      "",
+      "Verification for ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d --",
+      "The following checks were performed on each of these signatures:",
+      "  - The cosign claims were validated",
+      "  - Existence of the claims in the transparency log was verified offline",
+      "  - The code-signing certificate was verified using trusted certificate authority certificates"
+    ]
+  },
+  "frozen_sync": {
+    "exit_code": 0,
+    "output": [
+      "uv.lock: OK",
+      "pyproject.toml: OK",
+      "/opt/dsgeorref-python-inputs/cpython.tar.gz: OK",
+      "/opt/dsgeorref-python-inputs/uv.tar.gz: OK",
+      "{\"verified_cached_distributions\": 54, \"lock_updated_wheels\": 4}",
+      "3.12.13 (main, Jun  2 2026, 22:27:15) [Clang 22.1.3 ]",
+      "uv 0.12.19 (x86_64-unknown-linux-gnu)",
+      "Using CPython 3.12.13 interpreter at: /usr/local/bin/python3.12",
+      "Creating virtual environment at: .venv",
+      "Prepared 37 packages in 28ms",
+      "Installed 37 packages in 3.16s",
+      " + alembic==1.18.4",
+      " + amqp==5.4.2",
+      " + annotated-doc==0.0.6",
+      " + annotated-types==0.8.0",
+      " + anyio==4.16.0",
+      " + billiard==4.3.2",
+      " + celery==5.7.0",
+      " + cffi==2.1.1",
+      " + click==8.5.0",
+      " + click-didyoumean==0.3.1",
+      " + click-plugins==1.1.1.2",
+      " + click-repl==0.4.1",
+      " + cryptography==50.0.2",
+      " + fastapi==0.162.4",
+      " + h11==0.16.0",
+      " + idna==3.20",
+      " + kombu==5.7.0",
+      " + mako==1.4.3",
+      " + markupsafe==3.0.3",
+      " + opentelemetry-api==1.45.2",
+      " + prompt-toolkit==3.0.53",
+      " + psycopg==3.3.9",
+      " + psycopg-binary==3.3.9",
+      " + pycparser==3.0",
+      " + pydantic==2.14.3",
+      " + pydantic-core==2.50.4",
+      " + pyjwt==2.15.0",
+      " + python-dateutil==2.9.0.post0",
+      " + six==1.17.0",
+      " + sqlalchemy==2.1.2",
+      " + starlette==1.10.0",
+      " + typing-extensions==4.16.0",
+      " + typing-inspection==0.4.5",
+      " + tzlocal==5.4.4",
+      " + uvicorn==0.54.0",
+      " + vine==5.1.0",
+      " + wcwidth==0.9.2",
+      "Checked 37 packages in 96ms",
+      "All installed packages are compatible",
+      "{\"frozen_sync\": \"PASS\", \"inventory\": {\"alembic\": \"1.18.4\", \"amqp\": \"5.4.2\", \"annotated-doc\": \"0.0.6\", \"annotated-types\": \"0.8.0\", \"anyio\": \"4.16.0\", \"billiard\": \"4.3.2\", \"celery\": \"5.7.0\", \"cffi\": \"2.1.1\", \"click\": \"8.5.0\", \"click-didyoumean\": \"0.3.1\", \"click-plugins\": \"1.1.1.2\", \"click-repl\": \"0.4.1\", \"cryptography\": \"50.0.2\", \"fastapi\": \"0.162.4\", \"h11\": \"0.16.0\", \"idna\": \"3.20\", \"kombu\": \"5.7.0\", \"mako\": \"1.4.3\", \"markupsafe\": \"3.0.3\", \"opentelemetry-api\": \"1.45.2\", \"prompt-toolkit\": \"3.0.53\", \"psycopg\": \"3.3.9\", \"psycopg-binary\": \"3.3.9\", \"pycparser\": \"3.0\", \"pydantic\": \"2.14.3\", \"pydantic-core\": \"2.50.4\", \"pyjwt\": \"2.15.0\", \"python-dateutil\": \"2.9.0.post0\", \"six\": \"1.17.0\", \"sqlalchemy\": \"2.1.2\", \"starlette\": \"1.10.0\", \"typing-extensions\": \"4.16.0\", \"typing-inspection\": \"0.4.5\", \"tzlocal\": \"5.4.4\", \"uvicorn\": \"0.54.0\", \"vine\": \"5.1.0\", \"wcwidth\": \"0.9.2\"}}",
+      "uv.lock: OK",
+      "task0772-v210-materialize"
+    ]
+  },
+  "compose_and_volume_checks": [
+    "{\"service\":\"api\",\"cpuset\":\"6-7\",\"limits\":\"2147483648\",\"reservation\":\"2147483648\",\"swap_total\":\"2147483648\",\"parent\":\"bp003-task0772-v210\"}",
+    "{\"service\":\"generator\",\"cpuset\":\"4-5\",\"limits\":\"536870912\",\"reservation\":\"536870912\",\"swap_total\":\"536870912\",\"parent\":null}",
+    "{\"service\":\"mark-database\",\"cpuset\":\"6-7\",\"limits\":\"2147483648\",\"reservation\":null,\"swap_total\":\"2147483648\",\"parent\":\"bp003-task0772-v210\"}",
+    "{\"service\":\"measurement\",\"cpuset\":\"6-9\",\"limits\":\"2147483648\",\"reservation\":\"2147483648\",\"swap_total\":\"2147483648\",\"parent\":\"bp003-task0772-v210\"}",
+    "{\"service\":\"postgres\",\"cpuset\":\"8-9\",\"limits\":\"4294967296\",\"reservation\":\"4294967296\",\"swap_total\":\"4294967296\",\"parent\":\"bp003-task0772-v210\"}",
+    "{\"service\":\"prepare\",\"cpuset\":\"4-5\",\"limits\":\"536870912\",\"reservation\":null,\"swap_total\":\"536870912\",\"parent\":null}",
+    "task0772-readiness_pgdata task0772-readiness",
+    "bp003-venue-20261115_pgdata bp003-venue-20261115"
+  ],
+  "focused_tests": {
+    "exit_code": 0,
+    "output": [
+      "...................                                                      [100%]",
+      "19 passed in 0.57s",
+      "Python syntax: materialize.py PASS",
+      "Python syntax: readiness.py PASS",
+      "Python syntax: reproduce.py PASS",
+      "Python syntax: verify-cache.py PASS"
+    ]
+  },
+  "benchmark_executed": false,
+  "ap003_promoted": false
+}

@@ -1,0 +1,25 @@
+name: task0772-v210-binding
+services:
+  materialize:
+    image: ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d
+    pull_policy: never
+    user: "0:0"
+    network_mode: none
+    cpuset: "4-5"
+    cpus: 2
+    mem_limit: 512m
+    memswap_limit: 512m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    working_dir: /workspace
+    entrypoint: [/bin/sh]
+    command: [/venue/frozen.sh]
+    volumes:
+      - application:/workspace
+      - python:/usr/local
+      - inputs:/opt/dsgeorref-python-inputs
+      - .:/venue:ro
+volumes:
+  application:
+  python:
+  inputs:

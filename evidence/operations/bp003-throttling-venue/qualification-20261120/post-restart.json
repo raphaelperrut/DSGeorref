@@ -1,0 +1,223 @@
+{
+  "task": "TASK-0772",
+  "remote_main": "ce5a8925d9603cd0eec2d8c482a15824ddee63bf",
+  "hardware_profile": "2.1.0",
+  "workload_profile": "2.0.1",
+  "samples": [
+    {
+      "utc": "2026-11-20T20:50:59.5093297Z",
+      "available_bytes": 10068877312,
+      "resident_wsl_bytes": 1033211904,
+      "backing_bytes": 11102089216,
+      "minimum_bytes": 9126805504,
+      "headroom_bytes": 1975283712,
+      "vm_processes": [
+        {
+          "Name": "vmmem",
+          "IDProcess": 6548,
+          "WorkingSet": 0,
+          "PrivateBytes": 40960
+        },
+        {
+          "Name": "vmmemWSL",
+          "IDProcess": 26128,
+          "WorkingSet": 1033211904,
+          "PrivateBytes": 2494021632
+        }
+      ]
+    },
+    {
+      "utc": "2026-11-20T20:51:03.4000721Z",
+      "available_bytes": 10132332544,
+      "resident_wsl_bytes": 1033265152,
+      "backing_bytes": 11165597696,
+      "minimum_bytes": 9126805504,
+      "headroom_bytes": 2038792192,
+      "vm_processes": [
+        {
+          "Name": "vmmem",
+          "IDProcess": 6548,
+          "WorkingSet": 0,
+          "PrivateBytes": 40960
+        },
+        {
+          "Name": "vmmemWSL",
+          "IDProcess": 26128,
+          "WorkingSet": 1033265152,
+          "PrivateBytes": 2494021632
+        }
+      ]
+    },
+    {
+      "utc": "2026-11-20T20:51:07.2680777Z",
+      "available_bytes": 10172518400,
+      "resident_wsl_bytes": 1029877760,
+      "backing_bytes": 11202396160,
+      "minimum_bytes": 9126805504,
+      "headroom_bytes": 2075590656,
+      "vm_processes": [
+        {
+          "Name": "vmmem",
+          "IDProcess": 6548,
+          "WorkingSet": 0,
+          "PrivateBytes": 40960
+        },
+        {
+          "Name": "vmmemWSL",
+          "IDProcess": 26128,
+          "WorkingSet": 1029877760,
+          "PrivateBytes": 2490605568
+        }
+      ]
+    }
+  ],
+  "guest_and_storage": [
+    "Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 Linux",
+    "MemTotal:       20478924 kB",
+    "MemAvailable:   19069384 kB",
+    "SwapTotal:       5242880 kB",
+    "SwapFree:        5242880 kB",
+    "pswpin 0",
+    "pswpout 0",
+    "125 116 0:25 / /sys/fs/cgroup rw,nosuid,nodev,noexec,relatime shared:23 - cgroup2 cgroup2 rw,nsdelegate",
+    "Filesystem           Type       1K-blocks      Used Available Use% Mounted on",
+    "/dev/sde             ext4       1055762868  35883684 966175712   4% /mnt/docker-desktop-disk",
+    "{\"DriveLetter\":\"C\",\"SizeRemaining\":127545483264,\"FileSystem\":\"NTFS\"}",
+    "{\"FriendlyName\":\"FORESEE XP2000F512G\",\"BusType\":\"NVMe\",\"FirmwareVersion\":\"V1223J0P\"}"
+  ],
+  "existing_containers": [
+    "28.0.4",
+    "Docker Compose version v2.34.0-desktop.1",
+    "cgroup=cgroupfs/2 storage=overlay2 cpus=24 ram=20970418176",
+    "dsgeorref-pr1071-broker Up About a minute",
+    "dsgeorref-pr1071-db Up About a minute",
+    "dsgeorref-pr1071-validation Up About a minute",
+    "task0772-binding-clean-materialize Up About a minute",
+    "task0772-binding-materialize Up About a minute",
+    "task0773-linux-native-20261115 Up 4 hours",
+    "bp003-venue-20261115-generator-domain-1 Up 4 hours",
+    "bp003-venue-20261115-api-domain-1 Up 4 hours",
+    "bp003-venue-20261115-postgres-1 Up 4 hours",
+    "dsgeorref-postgres Up 4 hours",
+    "dsgeorref-rabbitmq Up 4 hours",
+    "/bp003-venue-20261115-generator-domain-1 image=ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d service=generator-domain started=2026-11-20T16:41:39.306103418Z parent= memory=268435456 swap=536870912",
+    "0::/",
+    "Cpus_allowed_list:\t4-5",
+    "memory.max 268435456",
+    "memory.low 268435456",
+    "memory.swap.max 268435456",
+    "memory.swap.current 0",
+    "memory.events low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "cpu.max 200000 100000",
+    "cpuset.cpus.effective 4-5",
+    "/bp003-venue-20261115-api-domain-1 image=ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d service=api-domain started=2026-11-20T16:41:39.30891539Z parent= memory=4294967296 swap=8589934592",
+    "0::/",
+    "Cpus_allowed_list:\t0-1",
+    "memory.max 4294967296",
+    "memory.low 4294967296",
+    "memory.swap.max 4294967296",
+    "memory.swap.current 0",
+    "memory.events low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "cpu.max 200000 100000",
+    "cpuset.cpus.effective 0-1",
+    "/bp003-venue-20261115-postgres-1 image=docker.io/kartoza/postgis@sha256:ee01a9755ba8fbb54a462ca137f3e79a71c5662b7decb45127d8a24eb2475ee6 service=postgres started=2026-11-20T16:41:39.323956899Z parent= memory=8589934592 swap=17179869184",
+    "0::/",
+    "Cpus_allowed_list:\t2-3",
+    "memory.max 8589934592",
+    "memory.low 8589934592",
+    "memory.swap.max 8589934592",
+    "memory.swap.current 0",
+    "memory.events low 0",
+    "high 0",
+    "max 0",
+    "oom 0",
+    "oom_kill 0",
+    "oom_group_kill 0",
+    "cpu.max 200000 100000",
+    "cpuset.cpus.effective 2-3",
+    "1",
+    "18.4 (Debian 18.4-1.pgdg13+1)",
+    "on",
+    "on",
+    "/var/lib/postgresql/18/main",
+    "python",
+    "Python 3.12.13",
+    "uv 0.12.19 (x86_64-unknown-linux-gnu)",
+    "bd70e02748e7f09b5ca7fd544862f3b7d1deec30365a65c66552795839ce5cf2  /workspace/uv.lock"
+  ],
+  "venue_bindings": [
+    "/dsgeorref-pr1071-validation status=running image=task0773-toolchain:disposable-20261115 started=2026-11-20T20:49:56.723755284Z bind:/transfer ",
+    "cache /opt/dsgeorref-python-inputs",
+    "/task0772-binding-clean-materialize status=running image=ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d started=2026-11-20T20:49:55.833188451Z volume:/opt/dsgeorref-python-inputs volume:/usr/local bind:/venue volume:/workspace ",
+    "bd70e02748e7f09b5ca7fd544862f3b7d1deec30365a65c66552795839ce5cf2  /workspace/uv.lock",
+    "[('pydantic_core', '2.46.4'), ('psycopg-binary', '3.3.8'), ('psycopg', '3.3.8'), ('pydantic', '2.13.4')]",
+    "cache /opt/dsgeorref-python-inputs",
+    "/task0772-binding-materialize status=running image=ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d started=2026-11-20T20:49:55.411694189Z volume:/opt/dsgeorref-python-inputs volume:/usr/local bind:/venue volume:/workspace ",
+    "bd70e02748e7f09b5ca7fd544862f3b7d1deec30365a65c66552795839ce5cf2  /workspace/uv.lock",
+    "[('pydantic_core', '2.46.4'), ('psycopg-binary', '3.3.8'), ('psycopg', '3.3.8'), ('pydantic', '2.13.4')]",
+    "cache /opt/dsgeorref-python-inputs",
+    "2026-11-20T16:41:39.323956899Z bp003-venue-20261115_pgdata /var/lib/postgresql "
+  ],
+  "validation_cache": [
+    "358e964f0babbd33e0769fb56378bc90c710d9f5611c763919e479d22a70efac  /tmp/candidate1071/uv.lock",
+    "2eb4f9312f44e4c26e944ef2362831bc1179eacaa91f389d4d1e527e8a9b369d  /tmp/candidate1071/pyproject.toml",
+    "[('psycopg-binary', '3.3.9'), ('pydantic', '2.14.3'), ('psycopg', '3.3.9'), ('pydantic_core', '2.50.4')]",
+    "358e964f0babbd33e0769fb56378bc90c710d9f5611c763919e479d22a70efac  /tmp/second1071/uv.lock",
+    "2eb4f9312f44e4c26e944ef2362831bc1179eacaa91f389d4d1e527e8a9b369d  /tmp/second1071/pyproject.toml",
+    "[('psycopg-binary', '3.3.9'), ('pydantic', '2.14.3'), ('psycopg', '3.3.9'), ('pydantic_core', '2.50.4')]",
+    "bd70e02748e7f09b5ca7fd544862f3b7d1deec30365a65c66552795839ce5cf2  /tmp/baseline1071/uv.lock",
+    "45afa84044f47c12ab6e011e77834d48df327655d9f4d59625f63e9ecaee8a01  /tmp/baseline1071/pyproject.toml",
+    "[('pydantic_core', '2.46.4'), ('psycopg-binary', '3.3.8'), ('psycopg', '3.3.8'), ('pydantic', '2.13.4')]",
+    "Cached extracted distributions",
+    "/tmp/candidate1071-cache/archive-v0/Z1gv3OxI2kAEKZpK/psycopg_binary-3.3.9.dist-info",
+    "/tmp/candidate1071-cache/archive-v0/BpPV59Wkegvs8s3n/psycopg-3.3.9.dist-info",
+    "/tmp/candidate1071-cache/archive-v0/tezv_a8owE7UtaI0/pydantic_core-2.50.4.dist-info",
+    "/tmp/candidate1071-cache/archive-v0/hO2hHdUJaMFsGj1q/pydantic-2.14.3.dist-info"
+  ],
+  "postgresql_and_api": [
+    "Filesystem Type  1K-blocks     Used Available Use% Mounted on",
+    "/dev/sde       ext4 1055762868 35883684 966175712   4% /var/lib/postgresql",
+    "127.0.0.1:5432 - accepting connections",
+    "python",
+    "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode                                                     ",
+    "  sl  local_address                         remote_address                        st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode"
+  ],
+  "tests": {
+    "native_stack": {
+      "passed": 3,
+      "deselected": 16
+    },
+    "make_verify": {
+      "exit_code": 2,
+      "output": [
+        "All checks passed!",
+        "Success: no issues found in 1 source file",
+        "PYTHON ARCHITECTURE PASS",
+        "pnpm --dir src/frontend openapi:check",
+        "[ERR_PNPM_UNSUPPORTED_ENGINE] Unsupported environment (bad pnpm and/or Node.js version)",
+        "Expected version: 10.26.1",
+        "Got: 11.25.0",
+        "Expected version: 24.20.0",
+        "Got: v24.22.3",
+        "make: *** [Makefile:41: frontend-quality] Error 1",
+        "make_exit_code=2"
+      ]
+    }
+  },
+  "checks_only": true,
+  "provisioned": false,
+  "reprovisioned": false,
+  "benchmark_executed": false,
+  "ap003_promoted": false,
+  "venue_fingerprint": null
+}

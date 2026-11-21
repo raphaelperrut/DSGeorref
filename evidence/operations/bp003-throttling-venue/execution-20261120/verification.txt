@@ -1,0 +1,36 @@
+TASK-0772 scoped verification
+Temporary LF checkout of 0f1a55603a724ea05a472447ea6580843c6f46aa
+Exact operational files copied from the venue candidate before make verify.
+Node 24.20.0 and pnpm 10.26.1 from temporary installation.
+CI service images postgres:18.4 and rabbitmq:4.3.4 were started on disposable loopback ports.
+RabbitMQ used a dedicated tmpfs owned by its service UID/GID 999 after the default
+anonymous volume produced .erlang.cookie EACCES. No policy or persistent volume
+was changed. No benchmark was part of verification.
+
+make verify final:
+v24.20.0
+10.26.1
+All checks passed!
+PYTHON ARCHITECTURE PASS
+OpenAPI check: PASS
+OpenAPI diff: PASS
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+  1 passed (540ms)
+  1 passed (1.6s)
+69 passed, 1 deselected in 7.97s
+1 passed in 0.27s
+26 passed, 2 deselected in 2.54s
+19 passed in 0.23s
+C:/Users/DGEO2CGEO/Documents/GitHub/DSGeorref/.venv/Scripts/python.exe -X utf8 -m pytest -q -p no:cacheprovider tests/integration/walking_skeleton/test_runtime.py::test_walking_skeleton_end_to_end_and_vertical_slice_definition_of_done
+1 passed in 2.13s
+make_exit_code=0
+
+Prior attempts:
+- Original toolchain: frontend engine version mismatch.
+- Exact Node/pnpm in existing checkout: native-stack hash assertions failed on CRLF.
+- Exact Node/pnpm in LF copy without CI services: integration gate required FOUNDATION_INTEGRATION.
+- Integration fixture on default anonymous RabbitMQ volume: .erlang.cookie EACCES.
+- Final LF checkout and disposable services: all make verify targets passed.
+
+Focused tests: 19 passed; Python 3.12 AST, shell syntax, Compose config passed.
