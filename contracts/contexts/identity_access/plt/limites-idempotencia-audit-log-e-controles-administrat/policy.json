@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "STORY-0051",
   "owner": "BC-002",
   "http": {
@@ -40,6 +40,11 @@
   },
   "drain": {
     "initial": "accepted",
+    "preflight_failure": "no_acceptance",
+    "concurrency": "revalidate_authoritative_state_under_lock_or_revision_precondition",
+    "transaction_rollback": "keep_last_committed_state",
+    "effects": "after_commit_via_outbox",
+    "unconfirmed_transition": "deny",
     "transitions": {
       "accepted": ["draining", "failed"],
       "draining": ["drained", "failed"],
@@ -54,6 +59,21 @@
     "append_only": true,
     "sampling": false,
     "integrity": "periodic_digest",
+    "digest": {
+      "owner": "BC-014",
+      "authority": "protected_postgresql_ledger_partition_seal",
+      "algorithm": "SHA-256",
+      "encoding": "lowercase_hex_64",
+      "input_profile": "SPEC-001-JCS",
+      "verify_before": ["integrity_attestation", "AUDIT_REPORT_publication"],
+      "failure": {
+        "unsealed_or_unresolved_coverage": "deny",
+        "missing": "deny",
+        "mismatch": "deny",
+        "corrupt": "deny",
+        "authority_unavailable": "deny"
+      }
+    },
     "retention": "RetentionPolicy"
   },
   "runtime": {

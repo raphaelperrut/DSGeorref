@@ -1,5 +1,6 @@
 """Conformance of the STORY-0051 policy to its integrated sources."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -19,7 +20,7 @@ SCHEMAS = API["components"]["schemas"]
 
 
 def test_audit_append_only_digest_and_no_sampling() -> None:
-    """Check the contract and SQL guard definition. Digest execution needs the ledger."""
+    """Check the SQL guard and a digest vector for a sealed partition."""
     audit = POLICY["audit"]
     sql = (
         ROOT
@@ -38,6 +39,39 @@ def test_audit_append_only_digest_and_no_sampling() -> None:
     assert audit["integrity"] == "periodic_digest"
     assert audit["retention"] == "RetentionPolicy"
     assert "RetentionPolicy" in SCHEMAS
+    digest = audit["digest"]
+    assert digest["owner"] == "BC-014"
+    assert digest["authority"] == "protected_postgresql_ledger_partition_seal"
+    assert digest["algorithm"] == "SHA-256"
+    assert digest["encoding"] == "lowercase_hex_64"
+    assert digest["input_profile"] == "SPEC-001-JCS"
+    assert digest["verify_before"] == ["integrity_attestation", "AUDIT_REPORT_publication"]
+    assert digest["failure"] == dict.fromkeys(
+        [
+            "unsealed_or_unresolved_coverage",
+            "missing",
+            "mismatch",
+            "corrupt",
+            "authority_unavailable",
+        ],
+        "deny",
+    )
+
+    # Already canonical bytes for one synthetic event, not a serializer or ledger adapter.
+    sealed_partition = (
+        b'{"events":[{"action":"fixture","actor":null,'
+        b'"auditId":"00000000-0000-4000-8000-000000000001","correlation_id":"fixture",'
+        b'"occurred_at":"2026-11-21T00:00:00Z","outcome":"committed","policy_version":"1",'
+        b'"target":null}],"partition":"fixture","version":"1"}'
+    )
+    expected = "091e54eed2e6ccf180e59c63ced1efd51aea6611cf9988162997469bb188e615"
+    assert hashlib.sha256(sealed_partition).hexdigest() == expected
+    assert hashlib.sha256(sealed_partition.replace(b'"committed"', b'"failed"')).hexdigest() != (
+        expected
+    )
+    assert hashlib.sha256(b'{"events":[],"partition":"fixture","version":"1"}').hexdigest() != (
+        expected
+    )
 
 
 def test_req_auth_impl_007() -> None:
@@ -105,6 +139,13 @@ def test_epic_011_politica() -> None:
     transitions = drain["transitions"]
     assert set(transitions) == set(SCHEMAS["DrainOperation"]["properties"]["state"]["enum"])
     assert drain["initial"] == "accepted"
+    assert drain["preflight_failure"] == "no_acceptance"
+    assert (
+        drain["concurrency"] == "revalidate_authoritative_state_under_lock_or_revision_precondition"
+    )
+    assert drain["transaction_rollback"] == "keep_last_committed_state"
+    assert drain["effects"] == "after_commit_via_outbox"
+    assert drain["unconfirmed_transition"] == "deny"
     assert transitions == {
         "accepted": ["draining", "failed"],
         "draining": ["drained", "failed"],
