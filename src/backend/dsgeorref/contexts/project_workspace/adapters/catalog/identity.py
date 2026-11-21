@@ -96,6 +96,15 @@ class IdentityAuthorizer:
             return [row["project_id"] for row in store.rows("memberships", {"account_id": account})]
 
     def grant_owner(self, project: UUID, account: UUID) -> None:
+        """Idempotent: a concurrent grant of the same membership is not an error."""
+        try:
+            self._grant_owner(project, account)
+        except Denied as error:
+            if error.code != "conflict":
+                raise
+            self._grant_owner(project, account)
+
+    def _grant_owner(self, project: UUID, account: UUID) -> None:
         with self.tx.access.uow() as store:
             key = {"project_id": project, "account_id": account}
             if store.get("memberships", key, lock=True) is None:

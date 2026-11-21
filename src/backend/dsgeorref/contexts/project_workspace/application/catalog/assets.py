@@ -18,6 +18,8 @@ from .ports import Authorizer, Credential, EntryLister, ObjectStore, SourceOpene
 from .service import MAX_PAGE, Record, UnitOfWork
 
 OPERATION = "post_projects_projectid_assets"
+# Each attempt re-reads committed state, so contention converges in a few rounds.
+ATTEMPTS = 3
 
 
 def asset_view(row: Record) -> dict[str, Any]:
@@ -83,7 +85,21 @@ class Workspace:
             stored = self.objects.put(source)
         if expected is not None and stored.sha256 != expected:
             raise CatalogError("hash_mismatch")
-        return self._record(project, root, entry_id, relative.name, stored, (actor, key, request))
+        # The copy can be long: authorization is decided again right before the commit.
+        self.access.authorize(credential, "asset:create", project, mutation=True)
+        origin = (actor, key, request)
+        for _attempt in range(ATTEMPTS):
+            # A concurrent request may commit first: replay its outcome or adopt its asset.
+            with self.uow() as store:
+                earlier = idempotency.prior(store, OPERATION, actor, key, request)
+            if earlier is not None:
+                return self._asset(earlier)
+            try:
+                return self._record(project, root, entry_id, relative.name, stored, origin)
+            except CatalogError as error:
+                if error.code != "duplicate":
+                    raise
+        raise CatalogError("duplicate")
 
     def _record(
         self, project: UUID, root: UUID, entry_id: str, name: str, stored: Any, origin: tuple
