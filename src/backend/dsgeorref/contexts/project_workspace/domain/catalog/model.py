@@ -56,23 +56,25 @@ def relative_path(value: str) -> PurePosixPath:
     return PurePosixPath(value)
 
 
-def encode_entry(relative: str) -> str:
+def encode_entry(root: UUID, relative: str) -> str:
+    """Opaque id carrying the root and the root-relative path; never a host path."""
+    if not isinstance(root, UUID):
+        raise CatalogError("invalid_entry")
     relative_path(relative)
-    return base64.urlsafe_b64encode(relative.encode()).decode().rstrip("=") or "root"
+    return base64.urlsafe_b64encode(root.bytes + relative.encode()).decode().rstrip("=")
 
 
-def decode_entry(entry_id: str) -> PurePosixPath:
-    if not isinstance(entry_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,6000}", entry_id):
+def decode_entry(entry_id: str) -> tuple[UUID, PurePosixPath]:
+    if not isinstance(entry_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{22,6000}", entry_id):
         raise CatalogError("invalid_entry")
-    if entry_id == "root":
-        return relative_path("")
     try:
-        raw = base64.urlsafe_b64decode(entry_id + "=" * (-len(entry_id) % 4)).decode()
-    except (binascii.Error, UnicodeDecodeError) as error:
+        raw = base64.urlsafe_b64decode(entry_id + "=" * (-len(entry_id) % 4))
+        root, relative = UUID(bytes=raw[:16]), raw[16:].decode()
+    except (binascii.Error, UnicodeDecodeError, ValueError) as error:
         raise CatalogError("invalid_entry") from error
-    if not raw or encode_entry(raw) != entry_id:
+    if encode_entry(root, relative) != entry_id:
         raise CatalogError("invalid_entry")
-    return relative_path(raw)
+    return root, relative_path(relative)
 
 
 def sha256(value: str) -> str:

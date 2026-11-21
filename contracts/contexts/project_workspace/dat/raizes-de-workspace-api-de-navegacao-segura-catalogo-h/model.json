@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "STORY-0056",
   "owner": "BC-003",
   "authority": "PostgreSQL",
@@ -8,21 +8,54 @@
     "owner": "BC-003",
     "migration_version_table": "workspace.alembic_version",
     "tables": {
-      "projects": {"owner": "BC-003", "identifier": "uuid7"},
-      "workspace_roots": {"owner": "BC-003", "identifier": "uuid7"},
-      "objects": {"owner": "BC-003", "identifier": "sha256"},
-      "assets": {"owner": "BC-003", "identifier": "uuid7", "project_scoped": true},
-      "artifact_sets": {"owner": "BC-003", "identifier": "uuid7", "project_scoped": true, "consumer": "BC-013"},
-      "artifact_items": {"owner": "BC-003", "identifier": "composite", "project_scoped": true},
-      "lineage_edges": {"owner": "BC-003", "identifier": "composite", "project_scoped": true},
-      "outbox": {"owner": "BC-003", "identifier": "uuid7"}
+      "projects": {
+        "owner": "BC-003",
+        "identifier": "uuid7"
+      },
+      "workspace_roots": {
+        "owner": "BC-003",
+        "identifier": "uuid7"
+      },
+      "objects": {
+        "owner": "BC-003",
+        "identifier": "sha256"
+      },
+      "assets": {
+        "owner": "BC-003",
+        "identifier": "uuid7",
+        "project_scoped": true
+      },
+      "artifact_sets": {
+        "owner": "BC-003",
+        "identifier": "uuid7",
+        "project_scoped": true,
+        "consumer": "BC-013"
+      },
+      "artifact_items": {
+        "owner": "BC-003",
+        "identifier": "composite",
+        "project_scoped": true
+      },
+      "lineage_edges": {
+        "owner": "BC-003",
+        "identifier": "composite",
+        "project_scoped": true
+      },
+      "outbox": {
+        "owner": "BC-003",
+        "identifier": "uuid7"
+      },
+      "requests": {
+        "owner": "BC-003",
+        "identifier": "composite"
+      }
     },
     "cross_context_foreign_keys": false
   },
   "identifiers": {
     "entity": "uuid7",
     "content": "sha256_lowercase_hex_64",
-    "workspace_entry": "opaque_base64url_of_root_relative_path",
+    "workspace_entry": "opaque_base64url_of_root_id_bytes_and_relative_path",
     "artifact_locator": "relative_posix_path_without_dot_dot",
     "object_locator": "objects/<sha256[0:2]>/<sha256[2:4]>/<sha256>"
   },
@@ -36,8 +69,12 @@
   "jsonb": {
     "requirement": "REQ-DBSCHEMA-007",
     "allowed": {
-      "assets.extensions": {"version_column": "extensions_version"},
-      "outbox.payload": {"version_column": "payload_version"}
+      "assets.extensions": {
+        "version_column": "extensions_version"
+      },
+      "outbox.payload": {
+        "version_column": "payload_version"
+      }
     },
     "rule": "JSONB carries versioned extensions or event payloads only; invariants stay relational"
   },
@@ -45,12 +82,26 @@
     "requirement": "REQ-DBSCHEMA-008",
     "asset": {
       "initial": "ingesting",
-      "transitions": {"ingesting": ["ready", "rejected"], "ready": [], "rejected": []},
+      "transitions": {
+        "ingesting": [
+          "ready",
+          "rejected"
+        ],
+        "ready": [],
+        "rejected": []
+      },
       "authority": "contracts/http/openapi.yaml#/components/schemas/Asset"
     },
     "artifact_set": {
       "initial": "staging",
-      "transitions": {"staging": ["published", "failed"], "published": [], "failed": []},
+      "transitions": {
+        "staging": [
+          "published",
+          "failed"
+        ],
+        "published": [],
+        "failed": []
+      },
       "immutable_after": "published"
     }
   },
@@ -58,7 +109,10 @@
     "requirement": "REQ-DBSCHEMA-004",
     "revision_column": "revision",
     "revision_rule": "every update increments by exactly one",
-    "timestamps": ["created_at", "updated_at"]
+    "timestamps": [
+      "created_at",
+      "updated_at"
+    ]
   },
   "project_scope": {
     "requirement": "REQ-DBSCHEMA-003",
@@ -72,7 +126,14 @@
   "paths": {
     "requirement": "REQ-FS-001",
     "roots": "registered in workspace.workspace_roots; host path never leaves the server",
-    "deny": ["absolute", "dot_dot", "nul", "backslash", "symlink_component", "escape_after_resolution"]
+    "deny": [
+      "absolute",
+      "dot_dot",
+      "nul",
+      "backslash",
+      "symlink_component",
+      "escape_after_resolution"
+    ]
   },
   "errors": {
     "requirement": "REQ-RUN-006",

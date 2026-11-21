@@ -129,6 +129,7 @@ jobs:
           python -m pytest -q -p no:cacheprovider src/backend/dsgeorref/contexts/identity_access/adapters/usuarios-e-papeis-da-instancia/acc-auth-impl-parte-1/tests/test_slice_consolidation.py::test_story_0042_slice_consolidation
           python -m pytest -q -p no:cacheprovider tests/backend/identity_access/administration
           python -m pytest -q -p no:cacheprovider tests/backend/project_workspace/catalog
+          python -m pytest -q -p no:cacheprovider tests/backend/project_workspace/services
           python -m pip install --disable-pip-version-check PyYAML==6.0.3
           python -m pytest -q -p no:cacheprovider --import-mode=importlib contracts/contexts/project_workspace
 

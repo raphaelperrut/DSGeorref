@@ -9,10 +9,14 @@ import yaml
 PACKAGE = Path(__file__).resolve().parent
 ROOT = next(parent for parent in PACKAGE.parents if (parent / "GOVERNANCE.md").is_file())
 MODEL = json.loads((PACKAGE / "model.json").read_text(encoding="utf-8"))
-DDL = (
-    ROOT / "src/backend/dsgeorref/contexts/project_workspace/adapters/catalog"
-    "/migrations/versions/workspace_catalog.sql"
-).read_text(encoding="utf-8")
+VERSIONS = (
+    ROOT / "src/backend/dsgeorref/contexts/project_workspace/adapters/catalog/migrations/versions"
+)
+DDL = "\n".join(
+    path.read_text(encoding="utf-8")
+    for path in sorted(VERSIONS.iterdir())
+    if path.suffix in {".sql", ".py"}
+)
 API = yaml.safe_load((ROOT / "contracts/http/openapi.yaml").read_text(encoding="utf-8"))
 OPERATIONS = {
     operation["operationId"]: operation
@@ -24,7 +28,7 @@ TABLES = re.findall(r"CREATE TABLE (\w+)\.(\w+) \(", DDL)
 
 
 def table_body(name: str) -> str:
-    match = re.search(rf"CREATE TABLE workspace\.{name} \((.*?)\n\);", DDL, re.S)
+    match = re.search(rf"CREATE TABLE workspace\.{name} \((.*?)\n\s*\)", DDL, re.S)
     assert match, name
     return match.group(1)
 

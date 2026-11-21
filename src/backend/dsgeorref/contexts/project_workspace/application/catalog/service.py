@@ -18,6 +18,7 @@ from dsgeorref.contexts.project_workspace.domain.catalog.model import (
     ArtifactItem,
     CatalogError,
     LineageParent,
+    decode_entry,
     sha256,
     transition,
 )
@@ -37,6 +38,10 @@ class CatalogStore(Protocol):
         self, project: UUID, prefix: str | None, after: tuple[datetime, UUID] | None, limit: int
     ) -> list[Record]: ...
     def stale_sets(self, before: datetime) -> list[Record]: ...
+    def roots(self) -> list[Record]: ...
+    def page_projects(
+        self, ids: list[UUID], after: tuple[datetime, UUID] | None, limit: int
+    ) -> list[Record]: ...
 
 
 UnitOfWork = Callable[[], AbstractContextManager[CatalogStore]]
@@ -70,6 +75,8 @@ class Catalog:
         sha256(digest)
         if not name or type(size) is not int or size < 0:
             raise CatalogError("invalid_input")
+        if decode_entry(entry_id)[0] != root:
+            raise CatalogError("invalid_entry")
         with self.uow() as store:
             self._project(store, project)
             if store.get("workspace_roots", {"id": root}) is None:
