@@ -3588,6 +3588,14 @@ export type GetAdminHealthErrors = {
     /**
      * Falha conforme Problem Details.
      */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
     500: Problem;
 };
 
@@ -3610,6 +3618,14 @@ export type GetAdminReadinessData = {
 };
 
 export type GetAdminReadinessErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
     /**
      * Falha conforme Problem Details.
      */
