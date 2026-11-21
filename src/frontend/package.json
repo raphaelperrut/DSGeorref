@@ -12,7 +12,7 @@
     "test:foundation": "vitest run tests/foundation/openapi.test.mjs tests/foundation/shell.test.tsx --environment jsdom",
     "test:smoke": "playwright test --config tests/foundation/playwright.config.ts",
     "typecheck": "tsc --noEmit",
-    "test:unit": "vitest run tests/tooling/testing-library.unit.test.ts tests/foundation/openapi.test.mjs tests/foundation/shell.test.tsx --environment jsdom",
+    "test:unit": "vitest run tests/tooling/testing-library.unit.test.ts tests/foundation/openapi.test.mjs tests/foundation/shell.test.tsx src/contexts/identity_access/features/limites-idempotencia-audit-log-e-controles-administrat/surface.test.tsx --environment jsdom",
     "test:browser": "playwright test tests/tooling/playwright.browser.spec.ts --browser=chromium"
   },
   "devDependencies": {
