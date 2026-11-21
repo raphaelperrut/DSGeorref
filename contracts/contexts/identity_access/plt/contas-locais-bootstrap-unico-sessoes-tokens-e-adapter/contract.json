@@ -21,7 +21,7 @@
   },
   "sources": {
     ".codex/tasks/TASK-0036.json": "3699d5dc9c102511a568e7efc3838160214d54200ca5286da3df515b9fe13bfc",
-    "contracts/http/openapi.yaml": "0f236a4937a5226b1c57cf8c6731750153b5d4cd9d6381c88a6bd2fceca30d52",
+    "contracts/http/openapi.yaml": "c4f05e316d4c5f75554210841ef585ff7774d40ba6602796bca4cbacd8405066",
     "contracts/http/OPERATION_CATALOG.json": "74e5bd905b529ff26809c210f0f7ee34a0fcc563e5720f4ca9c301be100dbd8f",
     "contracts/http/API_CONTRACT_INDEX.csv": "3d1556996f1aaabad234cf623728f34babee4a3fcbfd3a3f3b36610d1e31ee1d",
     "docs/02-architecture/adrs/ADR-028-contas-locais-sessoes-server-side-e-argon2id.md": "847af871f62249e87c31af3ac57fa0dea1fcdd07039c7f9222008a2050fa8989",

@@ -6042,6 +6042,8 @@ paths:
       x-contract-status: FROZEN
       x-required-permission: admin_health:read
       x-error-codes:
+      - unauthorized
+      - forbidden
       - internal_error
       x-idempotency: not-applicable
       responses:
@@ -6055,6 +6057,32 @@ paths:
                 data:
                   contract: example
                   operationId: get_admin_health
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
         '500':
           description: Falha conforme Problem Details.
           content:
@@ -6068,6 +6096,9 @@ paths:
                     title: internal error
                     status: 500
                     code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
       x-bounded-context: BC-014
   /admin/readiness:
     get:
@@ -6078,6 +6109,8 @@ paths:
       x-contract-status: FROZEN
       x-required-permission: admin_readiness:read
       x-error-codes:
+      - unauthorized
+      - forbidden
       - dependency_unavailable
       - internal_error
       x-idempotency: not-applicable
@@ -6105,6 +6138,32 @@ paths:
                     title: dependency unavailable
                     status: 503
                     code: dependency_unavailable
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
         '500':
           description: Falha conforme Problem Details.
           content:
@@ -6118,6 +6177,9 @@ paths:
                     title: internal error
                     status: 500
                     code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
       x-bounded-context: BC-014
   /admin/resources:
     get:

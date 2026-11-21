@@ -38,7 +38,16 @@ TABLES = {
     "observations": (
         "id actor_id action target_id outcome policy_version correlation_id observed_at reason_code"
     ),
+    "drains": (
+        "id requested_by state revision deadline created_at updated_at policy_version "
+        "correlation_id"
+    ),
+    "outbox": "id kind aggregate_id payload created_at published_at",
 }
+
+
+def _bind(value: object) -> object:
+    return Jsonb(value) if isinstance(value, dict) else value
 
 
 class PostgresStore:
@@ -106,7 +115,7 @@ class PostgresStore:
             sql.SQL(",").join(map(sql.Identifier, record)),
             sql.SQL(",").join(sql.Placeholder() for _ in record),
         )
-        self.connection.execute(query, list(record.values()))
+        self.connection.execute(query, [_bind(value) for value in record.values()])
 
     def update(self, table: str, key: Record, changes: Record) -> None:
         self._columns(table, changes)
@@ -114,7 +123,7 @@ class PostgresStore:
         query = sql.SQL("UPDATE identity.{} SET {} WHERE {}").format(
             sql.Identifier(table), assignments, self._where(table, key)
         )
-        cursor = self.connection.execute(query, [*changes.values(), *key.values()])
+        cursor = self.connection.execute(query, [*map(_bind, changes.values()), *key.values()])
         if cursor.rowcount != 1:
             raise Denied("precondition_failed")
 

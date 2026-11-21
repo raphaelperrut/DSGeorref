@@ -236,3 +236,6 @@ contracts/contexts/engineering_governance/fnd/governanca-continua-do-backlog-e-d
 contracts/contexts/release_installation/native-stack-supply-chain/README.md,BC-015,supply-chain,VERSIONED,NO
 contracts/contexts/release_installation/native-stack-supply-chain/policy.schema.json,BC-015,supply-chain,VERSIONED,NO
 contracts/contexts/release_installation/native-stack-supply-chain/policy.yaml,BC-015,supply-chain,FROZEN,NO
+contracts/contexts/project_workspace/dat/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/model.json,BC-003,contexts,VERSIONED,NO
+contracts/contexts/project_workspace/dat/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_model.py,BC-003,contexts,VERSIONED,NO
+contracts/contexts/project_workspace/dat/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/access.json,BC-003,contexts,VERSIONED,NO
