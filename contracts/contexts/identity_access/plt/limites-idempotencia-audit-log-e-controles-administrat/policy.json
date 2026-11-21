@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "story": "STORY-0051",
   "owner": "BC-002",
   "http": {
@@ -18,7 +18,13 @@
     "default": "deny",
     "evaluation": "server-side",
     "project_role_grants_instance_permission": false,
-    "capability_grants_permission": false
+    "capability_grants_permission": false,
+    "instance_grants": {
+      "source": "administrator_account",
+      "decision": "https://github.com/raphaelperrut/DSGeorref/issues/128",
+      "project_scope": false,
+      "pat_requires_scope": true
+    }
   },
   "throttling": {
     "requirement": "REQ-AUTH-IMPL-007",

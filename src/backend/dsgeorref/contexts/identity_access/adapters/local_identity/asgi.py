@@ -33,6 +33,10 @@ _INSTANCE_RUNTIME = (
     "dsgeorref.contexts.identity_access.adapters."
     "usuarios-e-papeis-da-instancia.acc-auth-impl-parte-1.runtime"
 )
+_ADMIN = (
+    "dsgeorref.contexts.identity_access.adapters."
+    "limites-idempotencia-audit-log-e-controles-administrat"
+)
 
 
 def _security_profile(path: Path, *, development: bool = False) -> SecurityProfile:
@@ -144,8 +148,10 @@ def _development_routes(
         Path(os.environ["DSGEOREF_IDENTITY_POLICY"]),
         installation_authorized=installation_authorized is True and callable(stage_recovery),
     )
+    tx, controls = import_module(_ADMIN + ".runtime").build_administration(tx)
     web = WebResponses(policy)
     app = create_app(Sessions(tx), web)
+    import_module(_ADMIN + ".http").register(app, controls, web)
     memberships = import_module(runtime.APPLICATION + ".memberships").Memberships(
         tx, project_exists
     )

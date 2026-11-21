@@ -18,6 +18,13 @@ PUBLIC_ACTIONS = frozenset(
         "project_member:list",
         "project_member:create",
         "authorization:check",
+        # EPIC-011 instance administration (policy 1.2.0): granted only to administrator accounts.
+        "admin_health:read",
+        "admin_readiness:read",
+        "admin_resource:read",
+        "admin_drain:create",
+        "audit:list",
+        "capability:list",
     }
 )
 

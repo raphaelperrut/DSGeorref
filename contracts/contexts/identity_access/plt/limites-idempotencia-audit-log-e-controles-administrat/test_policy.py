@@ -118,6 +118,10 @@ def test_epic_011_politica() -> None:
     assert authorization["evaluation"] == "server-side"
     assert authorization["project_role_grants_instance_permission"] is False
     assert authorization["capability_grants_permission"] is False
+    grants = authorization["instance_grants"]
+    assert grants["source"] == "administrator_account"
+    assert grants["project_scope"] is False
+    assert grants["pat_requires_scope"] is True
 
     replay = POLICY["idempotency"]
     operation = OPERATIONS[replay["operation"]]
