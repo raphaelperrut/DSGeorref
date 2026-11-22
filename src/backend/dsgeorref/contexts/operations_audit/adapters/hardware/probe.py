@@ -8,8 +8,10 @@ means the probe failed, which is never confused with "no GPU".
 
 import os
 import platform
+import selectors
 import shutil
 import subprocess
+import time
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
@@ -144,15 +146,42 @@ class HostProbe:
         if not self.gpu_command or shutil.which(self.gpu_command[0]) is None:
             return "absent", ()
         try:
-            done = subprocess.run(  # nosec B603
-                [*self.gpu_command, *GPU_QUERY],
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                timeout=self.timeout,
-                check=False,
-            )
-            if done.returncode != 0:
-                raise ProbeFailed("tool failed")
-            return "present", parse_gpus(done.stdout)
+            return "present", parse_gpus(self._run([*self.gpu_command, *GPU_QUERY]))
         except (OSError, subprocess.SubprocessError, ProbeFailed):
             return "probe_failed", ()
+
+    def _run(self, argv: list[str]) -> bytes:
+        """Read at most MAX_OUTPUT bytes before the deadline; the tool dies otherwise."""
+        deadline = time.monotonic() + self.timeout
+        chunks, size = [], 0
+        process = subprocess.Popen(  # nosec B603
+            argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL
+        )
+        try:
+            pipe = process.stdout
+            if pipe is None:
+                raise ProbeFailed("no output pipe")
+            with selectors.DefaultSelector() as selector:
+                selector.register(pipe, selectors.EVENT_READ)
+                while True:
+                    left = deadline - time.monotonic()
+                    if left <= 0:
+                        raise ProbeFailed("timeout")
+                    if not selector.select(left):
+                        continue
+                    chunk = os.read(pipe.fileno(), 65536)
+                    if not chunk:
+                        break
+                    size += len(chunk)
+                    if size > MAX_OUTPUT:
+                        raise ProbeFailed("output too large")
+                    chunks.append(chunk)
+            if process.wait(timeout=max(deadline - time.monotonic(), 0.01)) != 0:
+                raise ProbeFailed("tool failed")
+            return b"".join(chunks)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            if process.stdout is not None:
+                process.stdout.close()

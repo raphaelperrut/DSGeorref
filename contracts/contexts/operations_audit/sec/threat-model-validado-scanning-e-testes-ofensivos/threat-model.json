@@ -34,6 +34,11 @@
       "id": "TB6",
       "name": "Instance to external sources",
       "crossing": "not implemented yet (gateway EPIC-027)"
+    },
+    {
+      "id": "TB7",
+      "name": "API to host tools (nvidia-smi)",
+      "crossing": "fixed argv without shell, deadline, bounded output, strict parsing"
     }
   ],
   "components": {
@@ -41,7 +46,8 @@
     "BC-003": "project_workspace: projects, roots, entries, assets, catalog, lineage",
     "BC-013": "artifact_provenance: backup, restore validation, retention",
     "CI": "GitHub Actions workflows, dependencies, secrets scanning",
-    "NET": "deployment manifests and transport"
+    "NET": "deployment manifests and transport",
+    "BC-014": "operations_audit: denial detection, hardware preflight, ExecutionProfiles"
   },
   "threats": [
     {
@@ -350,6 +356,84 @@
       "status": "deferred",
       "follow_up": 283,
       "evidence": []
+    },
+    {
+      "id": "T25",
+      "component": "BC-014",
+      "boundary": "TB7",
+      "stride": "T",
+      "threat": "Hostile or broken GPU tool output changes eligibility decisions",
+      "control": "Strict parsing (columns, ranges, printable text, unique indices); anything unexpected is probe_failed, never 'no GPU'",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_hostile_gpu_tool_yields_probe_failed",
+        "tests/backend/operations_audit/hardware/test_probe.py::test_untrusted_gpu_output_is_a_failed_probe"
+      ]
+    },
+    {
+      "id": "T26",
+      "component": "BC-014",
+      "boundary": "TB7",
+      "stride": "D",
+      "threat": "GPU tool hangs or floods output and exhausts the API",
+      "control": "Deadline and a 64 KiB read limit; the tool is killed past either",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_endless_output_is_cut_and_the_tool_killed"
+      ]
+    },
+    {
+      "id": "T27",
+      "component": "BC-014",
+      "boundary": "TB7",
+      "stride": "E",
+      "threat": "Command injection through the GPU tool or its output",
+      "control": "Fixed argv without shell; output is data and never evaluated",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_tool_output_is_data_never_executed"
+      ]
+    },
+    {
+      "id": "T28",
+      "component": "BC-014",
+      "boundary": "TB1",
+      "stride": "ID",
+      "threat": "Non-administrators read host details or trigger probes in a loop",
+      "control": "admin_resource:read for administrators only, PAT needs the explicit scope, denials audited; a recent snapshot is reused",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_non_administrators_never_trigger_the_probe",
+        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_read_flood_runs_the_probe_once",
+        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_tokens_need_the_explicit_scope",
+        "tests/backend/operations_audit/hardware/test_http.py::test_only_administrators_read_resources"
+      ]
+    },
+    {
+      "id": "T29",
+      "component": "BC-014",
+      "boundary": "TB2",
+      "stride": "TR",
+      "threat": "Preflight evidence altered or erased",
+      "control": "Append-only trigger and no PUBLIC privileges on operations.hardware_snapshots",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/operations_audit/hardware/test_persistence.py::test_evidence_is_append_only",
+        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_evidence_is_not_readable_or_writable_by_public"
+      ]
+    },
+    {
+      "id": "T30",
+      "component": "BC-014",
+      "boundary": "TB5",
+      "stride": "T",
+      "threat": "Tampered ExecutionProfiles enable a silent GPU-to-CPU fallback or drop the CPU baseline",
+      "control": "Catalog fails closed: CPU baseline required, one-hop declared fallback to CPU only; eligibility only offers it",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/operations_audit/hardware/test_profiles.py::test_untrusted_profiles_fail_closed",
+        "tests/backend/operations_audit/hardware/test_profiles.py::test_cpu_baseline_gpu_optional_no_silent_fallback"
+      ]
     }
   ]
 }
