@@ -35,6 +35,7 @@ ROUTES = {
     ("GET", "/api/v1/authorization/check"),
     ("POST", "/api/v1/admin/drain"),
     ("GET", "/api/v1/admin/audit"),
+    ("GET", "/api/v1/admin/resources"),
     ("POST", "/api/v1/admin/backups"),
     ("POST", "/api/v1/admin/restores/validate"),
     ("GET", "/api/v1/projects"),
@@ -93,8 +94,14 @@ def call(app, method, path, headers=(), chunks=(b"",)):
 @pytest.fixture
 def surface(development_env, monkeypatch, tmp_path):
     from dsgeorref.contexts.artifact_provenance.adapters.backup.migration import migrate
+    from dsgeorref.contexts.operations_audit.adapters.hardware.migration import (
+        migrate as migrate_operations,
+    )
 
     migrate(development_env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
+    migrate_operations(
+        development_env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade"
+    )
     monkeypatch.setenv("DSGEOREF_BACKUP_DIR", str(tmp_path / "backups"))
     app = create_development_app()
     found = {

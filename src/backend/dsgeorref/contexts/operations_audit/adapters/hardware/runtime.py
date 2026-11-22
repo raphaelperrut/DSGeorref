@@ -2,12 +2,17 @@
 
 import json
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 
+from dsgeorref.contexts.identity_access.application.local_identity.transactions import (
+    IdentityTransactions,
+)
 from dsgeorref.contexts.operations_audit.application.hardware.preflight import Preflight
 from dsgeorref.contexts.operations_audit.domain.hardware.model import Catalog
 from psycopg.conninfo import conninfo_to_dict
 
+from .identity import HardwareAuthorizer
 from .postgres import PostgresSnapshotStore
 from .probe import HostProbe
 
@@ -34,3 +39,25 @@ def build_preflight(
         raise ValueError("directories must be absolute")
     probe = HostProbe(directories, gpu_command)
     return Preflight(probe, load_catalog(profiles_path), PostgresSnapshotStore(dsn))
+
+
+@dataclass(frozen=True)
+class HardwareRuntime:
+    preflight: Preflight
+    authorizer: HardwareAuthorizer
+
+
+def build_hardware(
+    tx: IdentityTransactions, dsn: str, directories: Mapping[str, str]
+) -> HardwareRuntime:
+    """GET /admin/resources over the same database and directories as the instance."""
+    return HardwareRuntime(build_preflight(dsn, directories), HardwareAuthorizer(tx))
+
+
+def directories_from(environ: Mapping[str, str]) -> dict[str, str]:
+    """Labelled directories whose free space the profiles may require."""
+    labels = {
+        "workspace_objects": "DSGEOREF_WORKSPACE_OBJECTS_DIR",
+        "backups": "DSGEOREF_BACKUP_DIR",
+    }
+    return {label: environ[name] for label, name in labels.items() if environ.get(name)}

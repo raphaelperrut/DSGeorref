@@ -38,7 +38,17 @@ Schema `operations`, Alembic com tabela de versão própria. Os snapshots podem 
 de novo a qualquer momento, então o schema não entra no backup (BC-013); restaurar uma instância
 inclui rodar o preflight de novo.
 
-## Próximos lotes
+## Exposição (STORY-0513 / #152)
 
-- Lote 2 (#152): `GET /admin/resources` e o comando de preflight. A tela foi para a #656.
-- Lote 3 (#153): ameaças, autorização, saída hostil do `nvidia-smi`, QA e fechamento.
+| Superfície | Comportamento |
+|---|---|
+| `GET /api/v1/admin/resources` | `admin_resource:read`, só administradores (concessão de instância do EPIC-011), decidida pelo BC-002 a cada chamada; negações auditadas. Devolve o `ResourceSnapshot` do contrato congelado. Reaproveita o snapshot gravado nos últimos 60 s, então leituras repetidas não rodam o probe de novo. Falha de probe ou de banco responde `internal_error` sem dados parciais |
+| `python -m dsgeorref.contexts.operations_audit.adapters.hardware.cli` | Preflight de instalação: imprime o relatório (recursos e uma decisão por perfil) e grava a evidência. Saída 0 se o perfil base de CPU cabe, 3 se não cabe, 1 se não conseguiu rodar (sem ecoar a conexão). Lê `DSGEOREF_IDENTITY_DSN`, `DSGEOREF_WORKSPACE_OBJECTS_DIR` e `DSGEOREF_BACKUP_DIR`; as migrações rodam antes |
+
+A elegibilidade dos perfis não aparece no `GET /admin/resources`, porque o `ResourceSnapshot`
+é fechado no contrato. Ela sai no comando de preflight e, na interface, pela #656. O
+`GET /capabilities` pertence ao BC-004 e fica com o épico dono.
+
+## Próximo lote
+
+Lote 3 (#153): ameaças, autorização, saída hostil do `nvidia-smi`, QA e fechamento.

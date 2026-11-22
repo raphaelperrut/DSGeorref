@@ -4,6 +4,7 @@ The recorded row is the evidence of what the instance could run at that moment;
 the Resource Governor (#178) consumes the same profiles and budgets later.
 """
 
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
 from dsgeorref.contexts.operations_audit.domain.hardware.model import (
@@ -39,6 +40,15 @@ class Preflight:
     def latest(self) -> dict[str, Any] | None:
         row = self.store.latest()
         return None if row is None else report(row)
+
+    def current(self, max_age_seconds: int) -> dict[str, Any]:
+        """The latest report if it is recent enough, otherwise a new preflight."""
+        row = self.store.latest()
+        if row is not None and datetime.now(UTC) - row["recorded_at"] < timedelta(
+            seconds=max_age_seconds
+        ):
+            return report(row)
+        return self.run()
 
 
 def report(row: dict[str, Any]) -> dict[str, Any]:
