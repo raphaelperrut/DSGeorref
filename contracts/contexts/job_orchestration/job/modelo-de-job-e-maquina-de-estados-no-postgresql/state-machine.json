@@ -1,0 +1,58 @@
+{
+  "version": "1.0.0",
+  "story": "STORY-0068",
+  "owner": "BC-010",
+  "requirements": ["REQ-DBSCHEMA-008", "REQ-DBSCHEMA-009", "REQ-EPIC-014", "REQ-WORKER-001", "REQ-WORKER-008"],
+  "authority": "PostgreSQL schema jobs; RabbitMQ is transport only",
+  "job": {
+    "states": ["queued", "running", "cancelling", "cancelled", "succeeded", "partial", "failed"],
+    "initial": "queued",
+    "terminal": ["cancelled", "succeeded", "partial", "failed"],
+    "transitions": {
+      "queued": ["running", "cancelling", "cancelled", "failed"],
+      "running": ["cancelling", "succeeded", "partial", "failed"],
+      "cancelling": ["cancelled", "succeeded", "partial", "failed"],
+      "partial": ["queued"],
+      "failed": ["queued"],
+      "cancelled": [],
+      "succeeded": []
+    },
+    "resume": "partial or failed back to queued, by explicit command only; failed work units return to pending"
+  },
+  "work_unit": {
+    "states": ["pending", "running", "succeeded", "failed", "cancelled", "quarantined"],
+    "initial": "pending",
+    "terminal": ["succeeded", "cancelled", "quarantined"],
+    "transitions": {
+      "pending": ["running", "cancelled"],
+      "running": ["pending", "succeeded", "failed", "cancelled", "quarantined"],
+      "failed": ["pending"],
+      "succeeded": [],
+      "cancelled": [],
+      "quarantined": []
+    }
+  },
+  "outcome": {
+    "rule": "derived from work units once none is pending or running",
+    "all_succeeded": "succeeded",
+    "some_succeeded": "partial",
+    "none_succeeded": "failed",
+    "cancel_requested": "cancelled when nothing succeeded after the request, otherwise the derived outcome"
+  },
+  "invariants": [
+    "every row update increments revision by exactly one",
+    "progress is monotonic in [0, 1] (only an explicit resume lowers it) and reaches 1 only in a terminal state",
+    "id, project, plan, execution mode and creation time never change",
+    "each transition appends one job_events row (sequence starts at 1, gapless per job; job-event 1.0.0) and one outbox row in the same transaction",
+    "job_events are append-only; outbox rows only gain published_at once",
+    "a create request with the same principal and Idempotency-Key replays its outcome; a different payload with the key conflicts"
+  ],
+  "execution_modes": ["direct", "worker"],
+  "resource_classes": ["interactive", "standard", "batch", "gpu"],
+  "task_envelope": {
+    "schema": "contracts/events/task-envelope.schema.json",
+    "version": "1.0.0",
+    "content": "identifiers, version and technical context only; inputs are referenced by payload_ref, never inlined"
+  },
+  "plan_authority": "ProcessingPlan belongs to EPIC-029; jobs reference it through a port that fails closed while no authority is composed"
+}

@@ -150,6 +150,7 @@ jobs:
           python -m pytest -q -p no:cacheprovider tests/security/contexts/artifact_provenance
           python -m pytest -q -p no:cacheprovider tests/backend/operations_audit/hardware
           python -m pip install --disable-pip-version-check PyYAML==6.0.3 jsonschema==4.26.0
+          python -m pytest -q -p no:cacheprovider tests/backend/job_orchestration/jobs
           python -m pytest -q -p no:cacheprovider tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos
           python -m pytest -q -p no:cacheprovider tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr
           # Fail-closed evidence referenced by the EPIC-041 matrix (#164).
