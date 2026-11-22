@@ -35,6 +35,7 @@ _INSTANCE_RUNTIME = (
 )
 _WORKSPACE = "dsgeorref.contexts.project_workspace.adapters.catalog"
 _PROVENANCE = "dsgeorref.contexts.artifact_provenance.adapters.backup"
+_HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware"
 _ADMIN = (
     "dsgeorref.contexts.identity_access.adapters."
     "limites-idempotencia-audit-log-e-controles-administrat"
@@ -139,6 +140,13 @@ def _workspace(tx, dsn, objects_dir):
     )
 
 
+def _register_hardware(app, tx, dsn, web):
+    """BC-014 GET /admin/resources: hardware preflight over the configured directories."""
+    runtime = import_module(_HARDWARE + ".runtime")
+    hardware = runtime.build_hardware(tx, dsn, runtime.directories_from(os.environ))
+    import_module(_HARDWARE + ".http").register(app, hardware, web)
+
+
 def _development_routes(
     dsn, profile, policy, throttle, project_exists, installation_authorized, oidc, stage_recovery
 ):
@@ -186,6 +194,7 @@ def _development_routes(
         import_module(_WORKSPACE + ".http").register(app, workspace, web)
     if provenance is not None:
         import_module(_PROVENANCE + ".http").register(app, provenance, web)
+    _register_hardware(app, tx, dsn, web)
     memberships = import_module(runtime.APPLICATION + ".memberships").Memberships(
         tx, project_exists
     )

@@ -17,6 +17,16 @@ if "local_identity_fixtures" not in sys.modules:
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
 database = sys.modules["local_identity_fixtures"].database
+NAME = "workspace_service_fixtures"
+if NAME not in sys.modules:
+    spec = importlib.util.spec_from_file_location(
+        NAME, ROOT / "tests/backend/project_workspace/services/conftest.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[NAME] = module
+    spec.loader.exec_module(module)
+world, development_env = sys.modules[NAME].world, sys.modules[NAME].development_env
 
 
 @pytest.fixture
