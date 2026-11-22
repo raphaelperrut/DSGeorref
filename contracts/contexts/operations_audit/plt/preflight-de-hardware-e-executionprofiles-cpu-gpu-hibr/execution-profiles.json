@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0",
+  "story": "STORY-0511",
+  "owner": "BC-014",
+  "requirements": ["REQ-HW-001", "REQ-SCH-003", "REQ-SDR-003"],
+  "note": "Minimums and budgets are initial values for a single-instance install; recalibrate from benchmark evidence (BP-003). Every release must keep one CPU profile without GPU requirements.",
+  "baseline": "cpu-classic",
+  "profiles": [
+    {
+      "id": "cpu-classic",
+      "kind": "cpu",
+      "requires": {
+        "min_logical_cores": 2,
+        "min_memory_bytes": 4294967296,
+        "min_disk_free_bytes": {"workspace_objects": 1073741824}
+      },
+      "determinism": {"class": "deterministic"},
+      "fallback": {"allowed": false}
+    },
+    {
+      "id": "gpu-accelerated",
+      "kind": "gpu",
+      "requires": {
+        "min_logical_cores": 4,
+        "min_memory_bytes": 8589934592,
+        "min_disk_free_bytes": {"workspace_objects": 1073741824},
+        "gpu": {"min_devices": 1, "vram_budget_bytes": 4294967296}
+      },
+      "determinism": {"class": "nondeterministic", "repeatability_probes": 3, "max_consensus_runs": 5},
+      "fallback": {"allowed": false}
+    },
+    {
+      "id": "hybrid",
+      "kind": "hybrid",
+      "requires": {
+        "min_logical_cores": 4,
+        "min_memory_bytes": 8589934592,
+        "min_disk_free_bytes": {"workspace_objects": 1073741824},
+        "gpu": {"min_devices": 1, "vram_budget_bytes": 2147483648}
+      },
+      "determinism": {"class": "nondeterministic", "repeatability_probes": 3, "max_consensus_runs": 5},
+      "fallback": {
+        "allowed": true,
+        "to": "cpu-classic",
+        "equivalence": "same_algorithm_same_quality",
+        "reason": "GPU stages of the hybrid profile are accelerations of the same CPU algorithm"
+      }
+    }
+  ]
+}
