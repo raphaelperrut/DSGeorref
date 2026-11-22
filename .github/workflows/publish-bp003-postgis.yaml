@@ -132,6 +132,8 @@ jobs:
           docker run --rm --entrypoint sh "$CANDIDATE" -c '
             set -eu
             ! test -e /usr/local/bin/gosu
+            # The only Grype exception (CVE-2026-119586) holds while no sqlite3 CLI ships.
+            ! command -v sqlite3
             apk list --installed sqlite-libs proj geos libcrypto3 libssl3
           ' | tee evidence/packages.txt
           docker run --detach --name bp003-smoke -e POSTGRES_PASSWORD=bp003-validation-only "$CANDIDATE"
@@ -195,9 +197,25 @@ jobs:
         env:
           GRYPE_CHECK_FOR_APP_UPDATE: 'false'
         run: |
+          # One exception, decided by the Owner on #1076: CVE-2026-119586 is in the sqlite3
+          # CLI `.recover` command ("not a bug in the core SQLite library", sqlite.org/cves.html)
+          # and has no fixed version; the image ships only sqlite-libs, checked in the smoke test.
+          cat > "$RUNNER_TEMP/grype.yaml" <<'YAML'
+          ignore:
+            - vulnerability: CVE-2026-119586
+              package:
+                name: sqlite-libs
+                type: apk
+          YAML
+          jq -n '{exceptions: [{vulnerability: "CVE-2026-119586", package: "sqlite-libs",
+            justification: "vulnerable_code_not_present", detail: "sqlite3 CLI .recover only; CLI not in the image",
+            reference: "https://www.sqlite.org/cves.html", decision: "https://github.com/raphaelperrut/DSGeorref/pull/1076"}]}' \
+            > evidence/exceptions.json
           status=0
-          grype "sbom:$RUNNER_TEMP/candidate.syft.json" --fail-on high \
+          grype "sbom:$RUNNER_TEMP/candidate.syft.json" --config "$RUNNER_TEMP/grype.yaml" --fail-on high \
             --output json --file evidence/vulnerabilities.json || status=$?
+          jq -r '.ignoredMatches[]? | "Ignored \(.vulnerability.id) \(.artifact.name) \(.artifact.version)"' \
+            evidence/vulnerabilities.json | sort -u
           jq -r '.matches[] | select(.vulnerability.severity == "High" or .vulnerability.severity == "Critical")
             | "\(.vulnerability.severity) \(.vulnerability.id) \(.artifact.name) \(.artifact.version)"' \
             evidence/vulnerabilities.json | sort -u | tee evidence/blocking-findings.txt
