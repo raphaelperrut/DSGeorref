@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "owner": "BC-013",
+  "decision": "Owner, 2026-11-21: administrative operations belong to administrator accounts (same rule as EPIC-011).",
+  "evaluation": "server-side by BC-002 Access, per operation, without cache",
+  "operations": {
+    "post_admin_backups": "backup:create",
+    "post_admin_restores_validate": "restore:validate"
+  },
+  "instance_grants": {"administrator": ["backup:create", "restore:validate"]},
+  "pat_requires_scope": true,
+  "administrator_project_bypass": false
+}

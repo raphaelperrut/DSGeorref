@@ -34,6 +34,9 @@ PUBLIC_ACTIONS = frozenset(
         "workspace_entry:list",
         "asset:create",
         "asset:read",
+        # EPIC-013 backup/restore (BC-013 access.json 1.0.0).
+        "backup:create",
+        "restore:validate",
     }
 )
 

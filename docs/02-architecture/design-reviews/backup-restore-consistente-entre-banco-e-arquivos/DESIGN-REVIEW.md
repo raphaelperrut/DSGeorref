@@ -20,9 +20,20 @@ Código: `src/backend/dsgeorref/contexts/artifact_provenance/{domain,application
 
 O épico #711 (BackupSet coordenado, Beta) recebeu um comentário para consumir este trabalho em vez de criar outra autoridade.
 
+## Lote 2 — motor e serviços (#140, #141)
+
+| Tema | Decisão |
+|---|---|
+| Snapshot | Uma transação `REPEATABLE READ` exporta o snapshot; `pg_dump --snapshot` (formato custom, schemas `identity`, `workspace`, `provenance`) roda sobre ele enquanto a mesma transação lê os heads Alembic e a lista de objetos |
+| Objetos | Copiados por hash para `objects/aa/bb/<sha>` do backup e re-hasheados na cópia; objeto ausente ou divergente falha o backup |
+| Publicação | Trabalho em `.partial-<id>`, manifesto canônico gravado em `manifest.json`, registro `complete` e então `rename` para o diretório final; qualquer erro marca `failed` e remove o parcial |
+| Validação | Confere manifesto (arquivo e digest registrado), dump, lista e conteúdo dos objetos, heads conhecidos pelo código (ADR-026), e faz `pg_restore` num banco temporário, comparando heads e lista de objetos restaurados; o banco temporário é sempre removido |
+| HTTP | `POST /admin/backups` e `POST /admin/restores/validate` (202), só administradores (access.json 1.0.0), chave de idempotência registrada antes do trabalho longo; sem job runner, a resposta já traz o estado final |
+| Ferramentas | `pg_dump`/`pg_restore` da mesma versão major do servidor, configuráveis por `DSGEOREF_PG_BIN`; senha via `PGPASSWORD`, nunca na linha de comando |
+
 ## Fora deste lote
 
-O motor (dump com snapshot exportado, cópia de objetos, restore num banco novo e verificação) e as rotas HTTP ficam no Lote 2 (#140, #141). Resiliência ponta a ponta fica no Lote 3 (#142).
+Resiliência ponta a ponta fica no Lote 3 (#142).
 
 ## Reversão
 
