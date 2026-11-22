@@ -28,6 +28,8 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ## Sprints da baseline
 
+As contagens excluem as histórias canceladas na reorganização do backlog, cujas atividades de auditoria e consolidação viraram checklist no épico.
+
 ### [X] SPRINT-001 — Repositório, governança e fundação executável
 
 **12 épicos · 94 histórias**
@@ -38,9 +40,9 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 [Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-001-BACKLOG.md)
 
-### [ ] SPRINT-002 — Identidade, autorização, workspace e persistência inicial
+### [X] SPRINT-002 — Identidade, autorização, workspace e persistência inicial
 
-**8 épicos · 55 histórias**
+**8 épicos · 49 histórias**
 
 **Objetivo:** estabelecer contas, sessões, identidade, autorização, papéis, workspace seguro, persistência inicial, auditoria e mecanismos fundamentais de proteção.
 
@@ -50,7 +52,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-003 — Jobs, runners, lote básico e CLI
 
-**7 épicos · 49 histórias**
+**7 épicos · 42 histórias**
 
 **Objetivo:** materializar jobs, máquina de estados, runners, execução direta e distribuída, retries, cancelamento, retomada, interfaces de acompanhamento, processamento em lote e CLI.
 
@@ -60,7 +62,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-004 — Resiliência, scheduler, replay e escala operacional
 
-**6 épicos · 42 histórias**
+**6 épicos · 36 histórias**
 
 **Objetivo:** fortalecer o runtime com retry técnico, checkpoints, cancelamento cooperativo, supervisão, concorrência, scheduler, observabilidade e replay.
 
@@ -70,7 +72,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-005 — Primeira fatia geoespacial classic-first
 
-**15 épicos · 120 histórias**
+**15 épicos · 100 histórias**
 
 **Objetivo:** materializar a primeira grande fatia geoespacial, incluindo corpus versionado, busca provável, correspondências, estimação geométrica robusta e os componentes classic-first do pipeline.
 
@@ -80,7 +82,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-006 — Correspondências, referências, providers e revisão assistida
 
-**12 épicos · 86 histórias**
+**12 épicos · 73 histórias**
 
 **Objetivo:** expandir e robustecer correspondências, referências e providers, incorporando mecanismos de seleção, validação e revisão assistida.
 
@@ -90,7 +92,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-007 — Contratos de coordenadas, grade e mosaico relativo
 
-**6 épicos · 42 histórias**
+**6 épicos · 36 histórias**
 
 **Objetivo:** formalizar e implementar contratos espaciais de coordenadas, grades e relações necessárias à composição de mosaicos relativos.
 
@@ -100,7 +102,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-008 — Qualidade, reporting e materialização do mosaico relativo
 
-**5 épicos · 35 histórias**
+**5 épicos · 30 histórias**
 
 **Objetivo:** materializar verificação, métricas, reporting, visualização, exportação, budgets e persistência do mosaico relativo.
 
@@ -110,7 +112,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-009 — Frontend cartográfico, revisão e aprendizagem
 
-**9 épicos · 58 histórias**
+**9 épicos · 56 histórias**
 
 **Objetivo:** materializar a experiência web e cartográfica, incluindo workspace visual, configuração, acompanhamento, revisão, qualidade, assistência guiada, correções e aprendizagem.
 
@@ -120,7 +122,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-010 — Resultados, lineage, schemas e reprodutibilidade
 
-**6 épicos · 38 histórias**
+**6 épicos · 34 histórias**
 
 **Objetivo:** consolidar persistência e exportação de resultados, diagnósticos, lineage, manifests, reprodução, cache e deduplicação, snapshots e registry de schemas.
 
@@ -130,7 +132,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-011 — Operações, segurança, backup, IA governada e hardening
 
-**14 épicos · 84 histórias**
+**14 épicos · 70 histórias**
 
 **Objetivo:** preparar o sistema para operação sustentada por meio de observabilidade, benchmarks, budgets, backup e restore, retenção e GC, auditoria, segurança, IA governada e hardening.
 
@@ -140,7 +142,7 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ### [ ] SPRINT-012 — Instalação, release train e publicação
 
-**10 épicos · 58 histórias**
+**10 épicos · 50 histórias**
 
 **Objetivo:** fechar o ciclo de entrega com instalação, upgrade e downgrade, migrations, health e smoke tests, rollback e restore, documentação, licença, milestones e release train.
 
