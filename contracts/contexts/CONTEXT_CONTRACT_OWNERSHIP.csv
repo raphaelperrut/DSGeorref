@@ -247,3 +247,4 @@ contracts/contexts/operations_audit/sec/threat-model-validado-scanning-e-testes-
 contracts/contexts/operations_audit/sec/threat-model-validado-scanning-e-testes-ofensivos/fail-closed-matrix.json,BC-014,contexts,VERSIONED,NO
 contracts/contexts/operations_audit/sec/threat-model-validado-scanning-e-testes-ofensivos/detection-rules.json,BC-014,contexts,VERSIONED,NO
 contracts/contexts/operations_audit/plt/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/execution-profiles.json,BC-014,contexts,VERSIONED,NO
+contracts/contexts/job_orchestration/job/modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json,BC-010,contexts,VERSIONED,NO

@@ -1,0 +1,149 @@
+"""BC-010 PostgreSQL store for schema `jobs`. Identifiers are a closed set; values are bound."""
+
+import os
+import threading
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from datetime import datetime
+from typing import Any, cast
+from uuid import UUID
+
+import psycopg
+from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
+from psycopg import sql
+from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
+
+Record = dict[str, Any]
+COLUMNS = {
+    "jobs": (
+        "id project_id plan_id plan_version execution_mode state cancel_requested progress "
+        "revision created_by created_at updated_at"
+    ),
+    "work_units": (
+        "id job_id position kind payload_ref resource_class state attempts failure_code "
+        "revision created_at updated_at"
+    ),
+    "job_events": "id job_id sequence type payload occurred_at",
+    "outbox": "id kind aggregate_id payload payload_version created_at published_at",
+    "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
+}
+
+
+UNITS = "SELECT * FROM jobs.work_units WHERE job_id = %s ORDER BY position"
+UNITS_FOR_UPDATE = UNITS + " FOR UPDATE"
+_last = 0
+_lock = threading.Lock()
+
+
+def uuid7() -> UUID:
+    """Time-ordered identifier (RFC 9562 v7), monotonic within the process (REQ-DBSCHEMA-002)."""
+    global _last
+    with _lock:
+        value = (time.time_ns() // 1_000_000) << 80 | int.from_bytes(os.urandom(10)) >> 2
+        value = (value & ~(0xF << 76)) | (0x7 << 76)
+        value = (value & ~(0x3 << 62)) | (0x2 << 62)
+        if value <= _last:
+            value = _last + 1
+        _last = value
+        return UUID(int=value)
+
+
+def _bind(value: object) -> object:
+    return Jsonb(value) if isinstance(value, dict) else value
+
+
+class PostgresJobStore:
+    def __init__(self, connection: psycopg.Connection[Record]) -> None:
+        self.connection = connection
+
+    def now(self) -> datetime:
+        row = self.connection.execute("SELECT clock_timestamp() AS now").fetchone()
+        if row is None:
+            raise JobError("authority_unavailable")
+        return cast(datetime, row["now"])
+
+    def new_id(self) -> UUID:
+        return uuid7()
+
+    def _checked(self, table: str, fields: Record) -> None:
+        if table not in COLUMNS or not fields or not set(fields) <= set(COLUMNS[table].split()):
+            raise JobError("authority_unavailable")
+
+    def _where(self, key: Record) -> sql.Composed:
+        return sql.SQL(" AND ").join(
+            sql.SQL("{} IS NOT DISTINCT FROM %s").format(sql.Identifier(k)) for k in key
+        )
+
+    def get(self, table: str, key: Record, *, lock: bool = False) -> Record | None:
+        self._checked(table, key)
+        query = sql.SQL("SELECT * FROM jobs.{} WHERE {}{}").format(
+            sql.Identifier(table), self._where(key), sql.SQL(" FOR UPDATE" if lock else "")
+        )
+        return self.connection.execute(query, list(key.values())).fetchone()
+
+    def insert(self, table: str, record: Record) -> None:
+        self._checked(table, record)
+        query = sql.SQL("INSERT INTO jobs.{} ({}) VALUES ({})").format(
+            sql.Identifier(table),
+            sql.SQL(",").join(map(sql.Identifier, record)),
+            sql.SQL(",").join(sql.Placeholder() for _ in record),
+        )
+        self.connection.execute(query, [_bind(value) for value in record.values()])
+
+    def update(self, table: str, key: Record, changes: Record) -> None:
+        self._checked(table, {**key, **changes})
+        query = sql.SQL("UPDATE jobs.{} SET {} WHERE {}").format(
+            sql.Identifier(table),
+            sql.SQL(",").join(sql.SQL("{}=%s").format(sql.Identifier(k)) for k in changes),
+            self._where(key),
+        )
+        cursor = self.connection.execute(query, [*map(_bind, changes.values()), *key.values()])
+        if cursor.rowcount != 1:
+            raise JobError("stale_revision")
+
+    def units(self, job_id: UUID, *, lock: bool = False) -> list[Record]:
+        query = UNITS_FOR_UPDATE if lock else UNITS
+        return list(self.connection.execute(query, (job_id,)).fetchall())
+
+    def next_sequence(self, job_id: UUID) -> int:
+        row = self.connection.execute(
+            "SELECT COALESCE(max(sequence), 0) + 1 AS next FROM jobs.job_events WHERE job_id = %s",
+            (job_id,),
+        ).fetchone()
+        if row is None:
+            raise JobError("authority_unavailable")
+        return int(row["next"])
+
+    def events(self, job_id: UUID, after: int, limit: int) -> list[Record]:
+        return list(
+            self.connection.execute(
+                "SELECT * FROM jobs.job_events WHERE job_id = %s AND sequence > %s "
+                "ORDER BY sequence LIMIT %s",
+                (job_id, after, limit),
+            ).fetchall()
+        )
+
+
+class PostgresJobsUnitOfWork:
+    def __init__(self, dsn: str) -> None:
+        self.dsn = dsn
+
+    @contextmanager
+    def __call__(self) -> Iterator[PostgresJobStore]:
+        try:
+            with (
+                psycopg.connect(self.dsn, row_factory=dict_row, connect_timeout=5) as connection,
+                connection.transaction(),
+            ):
+                connection.execute("SET LOCAL lock_timeout = '5s'")
+                connection.execute("SET LOCAL statement_timeout = '10s'")
+                yield PostgresJobStore(connection)
+        except psycopg.errors.UniqueViolation as error:
+            raise JobError("duplicate") from error
+        except psycopg.errors.CheckViolation as error:
+            # A trigger refused the change: the database is the last word on transitions.
+            raise JobError("transition_not_allowed") from error
+        except psycopg.Error as error:
+            raise JobError("authority_unavailable") from error
