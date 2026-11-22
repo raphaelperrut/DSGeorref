@@ -147,6 +147,7 @@ jobs:
           python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/backup
           python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/engine
           python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/http
+          python -m pytest -q -p no:cacheprovider tests/security/contexts/artifact_provenance
           python -m pip install --disable-pip-version-check PyYAML==6.0.3
           python -m pytest -q -p no:cacheprovider --import-mode=importlib contracts/contexts/project_workspace contracts/contexts/artifact_provenance
 

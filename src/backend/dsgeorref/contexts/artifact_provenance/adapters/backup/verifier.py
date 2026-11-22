@@ -60,10 +60,10 @@ class RestoreVerifier:
 
             raise BackupError("backup_not_found")
         registry.settle_validation(validation, "running", [])
-        findings = self._findings(backup)
+        findings = self._findings(backup, validation)
         return registry.settle_validation(validation, "failed" if findings else "passed", findings)
 
-    def _findings(self, backup: dict[str, Any]) -> list[str]:
+    def _findings(self, backup: dict[str, Any], validation: UUID) -> list[str]:
         if backup["deleted_at"] is not None:
             return ["backup_deleted"]
         if backup["state"] != "complete":
@@ -85,7 +85,7 @@ class RestoreVerifier:
         if (
             not findings
             and "database" in manifest["classes"]
-            and not self._restores(folder, manifest)
+            and not self._restores(folder, manifest, validation)
         ):
             findings.append("restore_failed")
         return sorted(set(findings))
@@ -108,52 +108,64 @@ class RestoreVerifier:
                 findings.append("object_digest_mismatch")
         return findings
 
-    def _restores(self, folder: Path, manifest: dict[str, Any]) -> bool:
-        """pg_restore into a throwaway database and compare heads and object list."""
+    def _restores(self, folder: Path, manifest: dict[str, Any], validation: UUID) -> bool:
+        """pg_restore into a throwaway database and compare heads and object list.
+
+        The scratch database is named after the validation, so concurrent validations
+        of the same backup never share or drop each other's database.
+        """
         settings = self.engine.settings
-        scratch = f"restore_check_{manifest['backup_set_id'].replace('-', '')[:20]}"
-        admin = make_conninfo(settings.dsn, dbname="postgres")
-        with psycopg.connect(admin, autocommit=True) as connection:
-            connection.execute(
-                sql.SQL("DROP DATABASE IF EXISTS {}").format(sql.Identifier(scratch))
-            )
-            connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(scratch)))
+        scratch = f"restore_check_{validation.hex}"
         try:
-            args, env = settings.environment()
-            subprocess.run(
-                [
-                    settings.tool("pg_restore"),
-                    *args,
-                    f"--dbname={scratch}",
-                    "--no-owner",
-                    "--exit-on-error",
-                    str(folder / "database.dump"),
-                ],
-                env=env,
-                check=True,
-                capture_output=True,
-                timeout=settings.timeout,
-            )
-            restored = make_conninfo(settings.dsn, dbname=scratch)
-            with psycopg.connect(restored) as connection:
-                heads = {
-                    schema: connection.execute(
-                        f"SELECT version_num FROM {schema}.alembic_version"
-                    ).fetchone()[0]
-                    for schema in SCHEMAS
-                }
-                objects = [
-                    row[0]
-                    for row in connection.execute("SELECT sha256 FROM workspace.objects").fetchall()
-                ]
-            same_objects = "workspace_objects" not in manifest["classes"] or (
-                object_list_digest(objects) == manifest["objects"]["list_sha256"]
-            )
-            return heads == manifest["schema_heads"] and same_objects
+            admin = make_conninfo(settings.dsn, dbname="postgres")
+            with psycopg.connect(admin, autocommit=True) as connection:
+                connection.execute(sql.SQL("CREATE DATABASE {}").format(sql.Identifier(scratch)))
+        except psycopg.Error:
+            return False
+        try:
+            return self._compare(folder, manifest, scratch)
         except (subprocess.SubprocessError, OSError, psycopg.Error):
             return False
         finally:
-            with psycopg.connect(admin, autocommit=True) as connection:
-                connection.execute(
-                    sql.SQL("DROP DATABASE IF EXISTS {}").format(sql.Identifier(scratch))
-                )
+            try:
+                with psycopg.connect(admin, autocommit=True) as connection:
+                    connection.execute(
+                        sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(
+                            sql.Identifier(scratch)
+                        )
+                    )
+            except psycopg.Error:
+                pass
+
+    def _compare(self, folder: Path, manifest: dict[str, Any], scratch: str) -> bool:
+        settings = self.engine.settings
+        args, env = settings.environment()
+        subprocess.run(
+            [
+                settings.tool("pg_restore"),
+                *args,
+                f"--dbname={scratch}",
+                "--no-owner",
+                "--exit-on-error",
+                str(folder / "database.dump"),
+            ],
+            env=env,
+            check=True,
+            capture_output=True,
+            timeout=settings.timeout,
+        )
+        with psycopg.connect(make_conninfo(settings.dsn, dbname=scratch)) as connection:
+            heads = {
+                schema: connection.execute(
+                    f"SELECT version_num FROM {schema}.alembic_version"
+                ).fetchone()[0]
+                for schema in SCHEMAS
+            }
+            objects = [
+                row[0]
+                for row in connection.execute("SELECT sha256 FROM workspace.objects").fetchall()
+            ]
+        same_objects = "workspace_objects" not in manifest["classes"] or (
+            object_list_digest(objects) == manifest["objects"]["list_sha256"]
+        )
+        return heads == manifest["schema_heads"] and same_objects

@@ -66,7 +66,11 @@ def test_epic_013_armazenamento_recovery(backups):
     b.registry.start(stuck["id"])
     (b.engine.settings.backup_root / f".partial-{stuck['id']}").mkdir()
     report = b.engine.recover(timedelta(0))
-    assert report == {"failed": [str(stuck["id"])], "removed_partial": [f".partial-{stuck['id']}"]}
+    assert report == {
+        "failed": [str(stuck["id"])],
+        "published": [],
+        "removed_partial": [f".partial-{stuck['id']}"],
+    }
 
     # 3. Tampering and loss are findings, never a silent pass.
     done = backup(b)
