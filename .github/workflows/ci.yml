@@ -148,7 +148,15 @@ jobs:
           python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/engine
           python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/http
           python -m pytest -q -p no:cacheprovider tests/security/contexts/artifact_provenance
-          python -m pip install --disable-pip-version-check PyYAML==6.0.3
+          python -m pip install --disable-pip-version-check PyYAML==6.0.3 jsonschema==4.26.0
+          python -m pytest -q -p no:cacheprovider tests/security/contexts/operations_audit
+          # Fail-closed evidence referenced by the EPIC-041 matrix (#164).
+          python -m pytest -q -p no:cacheprovider --import-mode=importlib \
+            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py \
+            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_contract_foundation.py \
+            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_bex_epic_frz_part_2.py \
+            tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/test_foundation_materialization.py \
+            -k "ai_escalation or malicious_file_suite or artlayout_0010"
           python -m pytest -q -p no:cacheprovider --import-mode=importlib contracts/contexts/project_workspace contracts/contexts/artifact_provenance
 
       - name: Check whitespace errors

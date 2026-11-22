@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "requirement": "REQ-NET-001",
+  "authority": "ADR-034",
+  "rule": "Only the ingress service may publish a port beyond loopback, and only TLS ports; database, broker and workers stay private",
+  "ingress_services": ["ingress", "proxy", "gateway"],
+  "ingress_tls_ports": [443, 8443],
+  "loopback_hosts": ["127.0.0.1", "::1", "localhost"],
+  "private_images": ["postgres", "postgis", "rabbitmq", "redis", "dsgeorref-native-stack"],
+  "manifests": ["**/compose*.yaml", "**/compose*.yml", "**/docker-compose*.yaml", "**/docker-compose*.yml"],
+  "transport": {"web_origin_scheme": "https", "development_origin": "loopback only"}
+}
