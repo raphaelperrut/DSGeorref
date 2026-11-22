@@ -18,7 +18,7 @@ APPLICATION = (
     "dsgeorref.contexts.identity_access.application."
     "autorizacao-por-projeto-operacao-artefato-e-caminho.acc-auth-impl-parte-1"
 )
-CONTRACT_SHA256 = "7f10803f670e4d509b60e95329728f6d2b71f965ae0ee71ff5ecb0fe624d67f6"
+CONTRACT_SHA256 = "ad3c5071a673c151e56998d3d73b44ee2a77cd9045d4e4aa65f719f0f9e80a1c"
 
 
 def build_authorization(

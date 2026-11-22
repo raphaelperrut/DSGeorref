@@ -6,3 +6,4 @@ psycopg[binary]==3.3.9
 pytest==9.2.0
 ruff==0.17.4
 mypy==2.4.1
+bandit==1.9.2

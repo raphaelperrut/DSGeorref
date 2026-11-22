@@ -75,7 +75,8 @@ class SqlBackupStore:
     def get(self, table: str, key: Record, *, lock: bool = False) -> Record | None:
         _checked(table, key)
         where = " AND ".join(f"{column} = :{column}" for column in key)
-        query = f"SELECT * FROM provenance.{table} WHERE {where}" + (" FOR UPDATE" if lock else "")
+        # table and columns pass _checked (closed allowlist); values are bound
+        query = f"SELECT * FROM provenance.{table} WHERE {where}" + (" FOR UPDATE" if lock else "")  # nosec B608
         row = self.connection.execute(text(query), key).mappings().first()
         return dict(row) if row else None
 
@@ -88,7 +89,7 @@ class SqlBackupStore:
         columns = ", ".join(record)
         values = ", ".join(_placeholder(table, column) for column in record)
         self.connection.execute(
-            text(f"INSERT INTO provenance.{table} ({columns}) VALUES ({values})"),
+            text(f"INSERT INTO provenance.{table} ({columns}) VALUES ({values})"),  # nosec B608
             {column: _value(table, column, value) for column, value in record.items()},
         )
 
@@ -99,7 +100,8 @@ class SqlBackupStore:
         values = {c: _value(table, c, v) for c, v in changes.items()}
         values |= {f"key_{column}": value for column, value in key.items()}
         result = self.connection.execute(
-            text(f"UPDATE provenance.{table} SET {assignments} WHERE {where}"), values
+            text(f"UPDATE provenance.{table} SET {assignments} WHERE {where}"),  # nosec B608
+            values,
         )
         if result.rowcount != 1:
             raise BackupError("transition_not_allowed")

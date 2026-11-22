@@ -13,8 +13,11 @@ from .web import WebResponses
 
 _REVISION = re.compile(r'"([1-9][0-9]{0,9})"')
 _ERRORS = {
+    "validation_failed": 422,
     "unauthorized": 401,
     "session_not_found": 404,
+    "conflict": 409,
+    "precondition_failed": 412,
     "internal_error": 500,
 }
 
@@ -45,10 +48,10 @@ def _credential(request: Request) -> tuple[str, str]:
 
 
 def _preconditions(request: Request) -> tuple[str, int]:
-    key = _single_header(request, "Idempotency-Key", "internal_error")
-    revision = _REVISION.fullmatch(_single_header(request, "If-Match", "internal_error"))
+    key = _single_header(request, "Idempotency-Key", "validation_failed")
+    revision = _REVISION.fullmatch(_single_header(request, "If-Match", "validation_failed"))
     if not 16 <= len(key) <= 128 or not key.strip() or revision is None:
-        raise Denied("internal_error")
+        raise Denied("validation_failed")
     return key, int(revision[1])
 
 

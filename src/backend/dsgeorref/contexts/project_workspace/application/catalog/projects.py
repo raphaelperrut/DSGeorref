@@ -63,7 +63,8 @@ class Projects:
             earlier = idempotency.prior(store, "post_projects", actor, key, payload)
             if earlier is not None:
                 found = store.get("projects", {"id": earlier})
-                assert found is not None
+                if found is None:
+                    raise CatalogError("authority_unavailable")
                 return found
             now = store.now()
             row = {
@@ -124,7 +125,8 @@ class Projects:
         with self.uow() as store:
             if idempotency.prior(store, "patch_projects_projectid", actor, key, request):
                 row = store.get("projects", {"id": project})
-                assert row is not None
+                if row is None:
+                    raise CatalogError("authority_unavailable")
                 return row
             row = store.get("projects", {"id": project}, lock=True)
             if row is None:

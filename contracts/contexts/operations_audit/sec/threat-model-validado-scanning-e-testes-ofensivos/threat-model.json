@@ -232,10 +232,11 @@
       "boundary": "TB5",
       "stride": "T",
       "threat": "Unsafe code patterns not caught by tests (static analysis)",
-      "control": "No SAST step in CI",
-      "status": "gap",
-      "follow_up": 148,
-      "evidence": []
+      "control": "Bandit 1.9.2 (pinned in requirements-validation.txt) runs in make verify over production code and fails the build; every suppression is a line-level nosec with its reason; production code has no assert",
+      "status": "mitigated",
+      "evidence": [
+        "workflow:.github/workflows/ci.yml::Verify repository"
+      ]
     },
     {
       "id": "T16",
@@ -319,10 +320,14 @@
       "boundary": "TB1",
       "stride": "R",
       "threat": "Attack in progress (bursts of denials) not noticed",
-      "control": "Denials are audited but no detection rule or runbook exists",
-      "status": "gap",
-      "follow_up": 148,
-      "evidence": []
+      "control": "Denial bursts over the audited BC-002 decisions are detected by versioned rules (flood, operation, resource, actor); the monitor fails closed and leaks no credentials; runbook docs/05-operations/RUNBOOK_DENIAL_BURST.md",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_denial_bursts_raise_alerts_from_the_audit_trail",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_denials_outside_the_window_do_not_count",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_untrusted_rules_fail_closed",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_monitor_fails_closed_without_leaking_connection_details"
+      ]
     },
     {
       "id": "T23",

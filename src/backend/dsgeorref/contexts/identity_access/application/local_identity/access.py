@@ -110,7 +110,8 @@ class Access:
                 self._expire(store, session or pat or "", "sessions" if session else "tokens")
         if failure:
             raise failure
-        assert result is not None
+        if result is None:
+            raise Denied("internal_error")
         return result
 
     def _expire(self, store: Store, secret: str, table: str) -> None:

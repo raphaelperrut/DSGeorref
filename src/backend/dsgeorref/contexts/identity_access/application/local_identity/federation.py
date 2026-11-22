@@ -142,7 +142,8 @@ class Federation:
                 )
         if failure:
             raise failure
-        assert issued is not None
+        if issued is None:
+            raise Denied("internal_error")
         return issued, linked
 
     def _resolve(

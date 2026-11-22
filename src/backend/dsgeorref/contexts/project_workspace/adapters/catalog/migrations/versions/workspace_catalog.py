@@ -24,7 +24,8 @@ def upgrade() -> None:
 def downgrade() -> None:
     qualified = ", ".join(f"workspace.{name.strip()}" for name in TABLES.split(","))
     op.execute(f"LOCK TABLE {qualified} IN ACCESS EXCLUSIVE MODE")
-    checks = " OR ".join(f"EXISTS (SELECT FROM {name})" for name in qualified.split(", "))
+    # names come from the migration's own TABLES constant
+    checks = " OR ".join(f"EXISTS (SELECT FROM {name})" for name in qualified.split(", "))  # nosec B608
     op.execute(f"""DO $$ BEGIN
       IF {checks} THEN
         RAISE EXCEPTION 'populated workspace requires coordinated restore' USING ERRCODE='23514';

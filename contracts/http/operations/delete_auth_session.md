@@ -28,7 +28,11 @@ Sem corpo.
 
 ## Erros permitidos
 
-`unauthorized`, `session_not_found`, `internal_error`
+`validation_failed`, `unauthorized`, `session_not_found`, `conflict`, `precondition_failed`, `internal_error`
+
+- `validation_failed`: `Idempotency-Key` ou `If-Match` ausente, repetido ou malformado;
+- `precondition_failed`: `If-Match` não corresponde à revisão atual da sessão;
+- `conflict`: a mesma `Idempotency-Key` já foi usada com outro pedido.
 
 ## Regras
 

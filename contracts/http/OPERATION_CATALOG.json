@@ -75,8 +75,11 @@
       "resource_schema": "Session",
       "permission": "session:revoke",
       "error_codes": [
+        "validation_failed",
         "unauthorized",
         "session_not_found",
+        "conflict",
+        "precondition_failed",
         "internal_error"
       ],
       "contract_status": "FROZEN",

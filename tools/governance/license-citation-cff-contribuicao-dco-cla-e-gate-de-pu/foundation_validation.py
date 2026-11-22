@@ -70,6 +70,7 @@ EXPECTED_DEPENDENCY_LICENSES = {
     ("pypi", "pytest"): "MIT",
     ("pypi", "ruff"): "MIT",
     ("pypi", "mypy"): "MIT",
+    ("pypi", "bandit"): "Apache-2.0",
     ("npm", "@playwright/test"): "Apache-2.0",
     ("npm", "@testing-library/dom"): "MIT",
     ("npm", "@types/node"): "MIT",

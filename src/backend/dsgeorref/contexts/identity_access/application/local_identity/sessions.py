@@ -27,7 +27,8 @@ class Sessions:
             if "session:create" not in self.tx.access.policy.authentication_actions:
                 raise Denied("forbidden")
             session = principal.credential
-            assert isinstance(session, Session)
+            if not isinstance(session, Session):
+                raise Denied("internal_error")
             if session.revision != revision:
                 raise Denied("precondition_failed")
             issued = self.tx.session(store, principal.account.id, session.oidc_link_id)
@@ -59,9 +60,10 @@ class Sessions:
             row = store.get("sessions", key_fields, lock=True) if target else None
             if not row:
                 raise Denied("session_not_found")
-            assert target is not None
-            if row["revision"] != revision or row["state"] != "active":
+            if target is None:
                 raise Denied("internal_error")
+            if row["revision"] != revision or row["state"] != "active":
+                raise Denied("precondition_failed")
             self.tx.request(
                 store,
                 "delete_auth_session",

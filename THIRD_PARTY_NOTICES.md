@@ -17,6 +17,7 @@ upstream copyright/license texts required for redistribution.
 | Python | pytest | 9.2.0 | MIT | validation |
 | Python | ruff | 0.17.4 | MIT | validation |
 | Python | mypy | 2.4.1 | MIT | validation |
+| Python | bandit | 1.9.2 | Apache-2.0 | validation |
 | npm | @playwright/test | 1.62.1 | Apache-2.0 | development |
 | npm | @testing-library/dom | 10.4.1 | MIT | development |
 | npm | @types/node | 24.13.3 | MIT | development |

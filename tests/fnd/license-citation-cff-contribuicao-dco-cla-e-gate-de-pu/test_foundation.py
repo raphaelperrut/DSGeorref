@@ -134,7 +134,7 @@ def test_mit_is_rejected_for_explicit_asset_license_record() -> None:
 
 def test_license_and_dependency_inventory() -> None:
     result = TOOL.validate_dependency_inventory(ROOT)
-    assert result == {"direct_dependencies": 22, "runtime_dependencies": 2, "status": "PASS"}
+    assert result == {"direct_dependencies": 23, "runtime_dependencies": 2, "status": "PASS"}
 
     inventory = _load_json(TOOL.DEPENDENCY_INVENTORY_PATH)
     records = inventory["runtime"] + inventory["development_and_validation"]
@@ -172,7 +172,7 @@ def dependency_root(tmp_path: Path) -> Path:
 
 def test_dependency_review_baseline(dependency_root: Path) -> None:
     assert TOOL.validate_dependency_inventory(dependency_root) == {
-        "direct_dependencies": 22,
+        "direct_dependencies": 23,
         "runtime_dependencies": 2,
         "status": "PASS",
     }

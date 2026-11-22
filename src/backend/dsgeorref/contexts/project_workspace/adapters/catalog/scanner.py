@@ -28,7 +28,8 @@ class CommandScanner:
 
     def __call__(self, path: Path) -> None:
         try:
-            done = subprocess.run(
+            # operator-configured scanner argv, no shell
+            done = subprocess.run(  # nosec B603
                 [*self.argv, str(path)],
                 stdin=subprocess.DEVNULL,
                 capture_output=True,

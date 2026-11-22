@@ -1265,6 +1265,18 @@ export type DeleteAuthSessionErrors = {
     /**
      * Falha conforme Problem Details.
      */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
     500: Problem;
 };
 

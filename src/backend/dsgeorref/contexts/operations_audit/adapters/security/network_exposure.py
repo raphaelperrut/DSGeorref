@@ -11,6 +11,10 @@ from typing import Any
 
 import yaml
 
+# Docker publishes on every interface when no host IP is given; this is what we detect.
+# value compared against, never bound
+ALL_INTERFACES = "0.0.0.0"  # nosec B104
+
 
 @dataclass(frozen=True)
 class Policy:
@@ -42,10 +46,10 @@ def _short(entry: str) -> Binding:
         return Binding(host, published, _port(target))
     parts = body.split(":")
     if len(parts) == 1:
-        return Binding("0.0.0.0", parts[0], _port(parts[0]))
+        return Binding(ALL_INTERFACES, parts[0], _port(parts[0]))
     if len(parts) == 2:
-        return Binding("0.0.0.0", parts[0], _port(parts[1]))
-    return Binding(":".join(parts[:-2]) or "0.0.0.0", parts[-2], _port(parts[-1]))
+        return Binding(ALL_INTERFACES, parts[0], _port(parts[1]))
+    return Binding(":".join(parts[:-2]) or ALL_INTERFACES, parts[-2], _port(parts[-1]))
 
 
 def _port(value: Any) -> int | None:
@@ -61,7 +65,7 @@ def bindings(spec: dict[str, Any]) -> list[Binding]:
         if isinstance(entry, dict):
             found.append(
                 Binding(
-                    str(entry.get("host_ip") or "0.0.0.0"),
+                    str(entry.get("host_ip") or ALL_INTERFACES),
                     str(entry.get("published", "")),
                     _port(entry.get("target")),
                 )

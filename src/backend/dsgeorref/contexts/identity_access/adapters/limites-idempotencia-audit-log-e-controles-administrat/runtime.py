@@ -49,6 +49,25 @@ def audit_query(store: Store, filters: Any, limit: int) -> list[Record]:
     return list(connection.execute(query, [*values, limit]).fetchall())
 
 
+def denial_counts(store: Store, window_seconds: int) -> list[Record]:
+    """DENIED observations of the last window, aggregated; consumed by BC-014 detection.
+
+    Only identifiers, codes and counts leave BC-002; the database clock decides the window.
+    """
+    if type(window_seconds) is not int or window_seconds < 1:
+        raise Denied("internal_error")
+    connection = getattr(store, "connection", None)
+    if connection is None:
+        raise Denied("internal_error")
+    query = (
+        "SELECT action, reason_code AS reason, target_id AS target, actor_id AS actor, "
+        "count(*) AS denials FROM identity.observations WHERE outcome = 'DENIED' "
+        "AND observed_at > clock_timestamp() - make_interval(secs => %s) "
+        "GROUP BY action, reason_code, target_id, actor_id"
+    )
+    return list(connection.execute(query, [window_seconds]).fetchall())
+
+
 def build_administration(
     tx: IdentityTransactions, policy_path: Path = POLICY
 ) -> tuple[IdentityTransactions, Any]:

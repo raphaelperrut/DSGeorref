@@ -219,13 +219,29 @@ paths:
       x-contract-status: FROZEN
       x-required-permission: session:revoke
       x-error-codes:
+      - validation_failed
       - unauthorized
       - session_not_found
+      - conflict
+      - precondition_failed
       - internal_error
       x-idempotency: required
       responses:
         '204':
           description: Operação concluída sem corpo.
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
         '401':
           description: Falha conforme Problem Details.
           content:
@@ -252,6 +268,32 @@ paths:
                     title: session not found
                     status: 404
                     code: session_not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
         '500':
           description: Falha conforme Problem Details.
           content:
