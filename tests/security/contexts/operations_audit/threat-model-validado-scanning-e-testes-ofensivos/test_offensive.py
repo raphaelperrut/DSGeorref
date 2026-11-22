@@ -50,17 +50,10 @@ ROUTES = {
 }
 # Without OIDC configured the callback reports an unavailable provider.
 UPSTREAM = {("GET", "/api/v1/auth/oidc/callback"): 502}
-# The frozen API-001 logout contract has no validation code: missing preconditions are
-# `internal_error` by contract. Every other route must never answer 500 to a client.
-CONTRACT_500 = {("DELETE", "/api/v1/auth/session")}
 
 
 def server_fault(method, path, status):
-    return (
-        status >= 500
-        and status != UPSTREAM.get((method, path))
-        and (method, path) not in CONTRACT_500
-    )
+    return status >= 500 and status != UPSTREAM.get((method, path))
 
 
 def call(app, method, path, headers=(), chunks=(b"",)):

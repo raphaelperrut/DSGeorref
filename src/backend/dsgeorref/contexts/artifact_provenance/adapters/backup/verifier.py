@@ -140,7 +140,8 @@ class RestoreVerifier:
     def _compare(self, folder: Path, manifest: dict[str, Any], scratch: str) -> bool:
         settings = self.engine.settings
         args, env = settings.environment()
-        subprocess.run(
+        # fixed PostgreSQL tool argv, no shell
+        subprocess.run(  # nosec B603
             [
                 settings.tool("pg_restore"),
                 *args,
@@ -157,7 +158,8 @@ class RestoreVerifier:
         with psycopg.connect(make_conninfo(settings.dsn, dbname=scratch)) as connection:
             heads = {
                 schema: connection.execute(
-                    f"SELECT version_num FROM {schema}.alembic_version"
+                    # closed SCHEMAS
+                    f"SELECT version_num FROM {schema}.alembic_version"  # nosec B608
                 ).fetchone()[0]
                 for schema in SCHEMAS
             }

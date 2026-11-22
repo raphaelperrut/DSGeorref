@@ -21,8 +21,8 @@
   },
   "sources": {
     ".codex/tasks/TASK-0036.json": "3699d5dc9c102511a568e7efc3838160214d54200ca5286da3df515b9fe13bfc",
-    "contracts/http/openapi.yaml": "c4f05e316d4c5f75554210841ef585ff7774d40ba6602796bca4cbacd8405066",
-    "contracts/http/OPERATION_CATALOG.json": "74e5bd905b529ff26809c210f0f7ee34a0fcc563e5720f4ca9c301be100dbd8f",
+    "contracts/http/openapi.yaml": "cec17c43f260f81113ee288d7c3777a4d28d5b903001b4979590d2d66d7b2356",
+    "contracts/http/OPERATION_CATALOG.json": "2f7a41d46686e2a27fe678a361e4908087bc529b107d11dc4ca485d509aae465",
     "contracts/http/API_CONTRACT_INDEX.csv": "3d1556996f1aaabad234cf623728f34babee4a3fcbfd3a3f3b36610d1e31ee1d",
     "docs/02-architecture/adrs/ADR-028-contas-locais-sessoes-server-side-e-argon2id.md": "847af871f62249e87c31af3ac57fa0dea1fcdd07039c7f9222008a2050fa8989",
     "docs/02-architecture/adrs/ADR-029-federacao-oidc-e-vinculo-de-identidade.md": "4b091d351b6e2493256889c25fbc62ccafa26c9ca59909860f49c37cc4323861",
@@ -37,7 +37,7 @@
     "docs/02-architecture/adrs/ADR-018-postgresql-postgis-como-system-of-record.md": "c6e433ead374fcbf3e6cd0f131ac5feda864c15307feb1fd8a4ffe55f4ada8e2",
     "contracts/http/operations/post_auth_bootstrap.md": "2997697b7cdf071d1f9fbb9b2732be2bfe6c697ef044ba3bc553a070029afc35",
     "contracts/http/operations/post_auth_session.md": "c4c35766923c9ca87cf78f9eaccc849a72466ac4ca539f75d785d0aafec49a3b",
-    "contracts/http/operations/delete_auth_session.md": "4e364678601d6b1a5984c6e1d707fb8b7b6ae4dfa330e175c29a8bddef91477d",
+    "contracts/http/operations/delete_auth_session.md": "4b421a9ea615e125d8c8de262a735d94dc83573b50e712bcb398dc3057c34dd2",
     "contracts/http/operations/post_auth_tokens.md": "4588071d02fbc9d90c556eaafc7844994ccc0db3516a857588eff99d5ec7f7e8",
     "contracts/http/operations/get_auth_oidc_callback.md": "c970161abe97d94d5aa8f9b6628e7793293e46ef841e18e7378d20755563088d",
     "contracts/http/operations/get_projects_projectid_members.md": "0ddd7c24e50601cf5d4ebfb58d9008743af80986fe14751f25f4719a85520225",
@@ -827,8 +827,11 @@
         }
       ],
       "errors": {
+        "validation_failed": 422,
         "unauthorized": 401,
         "session_not_found": 404,
+        "conflict": 409,
+        "precondition_failed": 412,
         "internal_error": 500
       },
       "guards": [
@@ -866,7 +869,7 @@
         },
         {
           "fact": "revision_matches",
-          "error": "internal_error"
+          "error": "precondition_failed"
         },
         {
           "fact": "commit_ready",

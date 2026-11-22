@@ -117,7 +117,8 @@ class LocalAccounts:
         return row["id"]
 
     def _throttled_login(self, username: str, password: str, key: str) -> IssuedSession:
-        assert self.throttle is not None
+        if self.throttle is None:
+            raise Denied("internal_error")
         issued, failure = None, None
         with self.tx.access.uow() as store:
             before, current, now = self.throttle.begin(store, username)
@@ -135,7 +136,8 @@ class LocalAccounts:
             self.throttle.finish(store, before, current, now, failure=failure)
         if failure:
             raise Denied(failure.code, observed=True) from failure
-        assert issued is not None
+        if issued is None:
+            raise Denied("internal_error")
         return issued
 
     def _verify(self, password: str, encoded: str) -> bool:

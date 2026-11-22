@@ -129,7 +129,8 @@ class PostgresStore:
 
     def now(self) -> datetime:
         row = self.connection.execute("SELECT clock_timestamp() AS now").fetchone()
-        assert row is not None
+        if row is None:
+            raise Denied("internal_error")
         return cast(datetime, row["now"])
 
     def audit(

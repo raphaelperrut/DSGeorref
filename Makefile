@@ -12,6 +12,7 @@ verify: python-quality frontend-quality technical-tests integration-tests
 
 python-quality:
 	$(PYTHON) -m ruff check $(RUFF_PATHS)
+	$(PYTHON) -m bandit -q -r src/backend -x '*/tests/*' -s B404
 	$(PYTHON) -m mypy $(MYPY_PATHS)
 	$(PYTHON) -X utf8 tools/check_python_architecture.py
 

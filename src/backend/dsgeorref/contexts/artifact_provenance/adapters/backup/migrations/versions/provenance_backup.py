@@ -27,7 +27,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     qualified = [f"provenance.{name}" for name in TABLES]
     op.execute(f"LOCK TABLE {', '.join(qualified)} IN ACCESS EXCLUSIVE MODE")
-    populated = " OR ".join(f"EXISTS (SELECT FROM {name})" for name in qualified)
+    populated = " OR ".join(f"EXISTS (SELECT FROM {name})" for name in qualified)  # nosec B608
     op.execute(f"""DO $$ BEGIN
       IF {populated} THEN
         RAISE EXCEPTION 'populated provenance requires coordinated restore' USING ERRCODE='23514';

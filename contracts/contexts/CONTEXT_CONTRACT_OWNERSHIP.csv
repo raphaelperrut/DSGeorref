@@ -245,3 +245,4 @@ contracts/contexts/artifact_provenance/dat/backup-restore-consistente-entre-banc
 contracts/contexts/operations_audit/sec/threat-model-validado-scanning-e-testes-ofensivos/threat-model.json,BC-014,contexts,VERSIONED,NO
 contracts/contexts/operations_audit/sec/threat-model-validado-scanning-e-testes-ofensivos/network-exposure.json,BC-014,contexts,VERSIONED,NO
 contracts/contexts/operations_audit/sec/threat-model-validado-scanning-e-testes-ofensivos/fail-closed-matrix.json,BC-014,contexts,VERSIONED,NO
+contracts/contexts/operations_audit/sec/threat-model-validado-scanning-e-testes-ofensivos/detection-rules.json,BC-014,contexts,VERSIONED,NO

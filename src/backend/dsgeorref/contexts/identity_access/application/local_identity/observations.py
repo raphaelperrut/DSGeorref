@@ -27,7 +27,7 @@ ERROR_TRANSLATIONS = {
         "conflict": "bootstrap_already_completed",
     },
     "post_auth_session": {"forbidden": "validation_failed", "conflict": "internal_error"},
-    "delete_auth_session": {"forbidden": "unauthorized", "precondition_failed": "internal_error"},
+    "delete_auth_session": {"forbidden": "unauthorized"},
     "get_auth_oidc_callback": {
         "rate_limited": "oidc_exchange_failed",
         "forbidden": "oidc_state_invalid",

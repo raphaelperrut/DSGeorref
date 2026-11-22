@@ -72,6 +72,12 @@
       "license": "MIT"
     },
     {
+      "ecosystem": "pypi",
+      "name": "bandit",
+      "version": "1.9.2",
+      "license": "Apache-2.0"
+    },
+    {
       "ecosystem": "npm",
       "name": "@playwright/test",
       "version": "1.62.1",

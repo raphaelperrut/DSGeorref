@@ -105,7 +105,8 @@ class BackupEngine:
             watermark = connection.execute("SELECT now()").fetchone()[0]
             heads = {
                 schema: connection.execute(
-                    f"SELECT version_num FROM {schema}.alembic_version"  # closed schema list
+                    # closed SCHEMAS
+                    f"SELECT version_num FROM {schema}.alembic_version"  # nosec B608
                 ).fetchone()[0]
                 for schema in SCHEMAS
             }
@@ -134,7 +135,8 @@ class BackupEngine:
             *[f"--schema={schema}" for schema in SCHEMAS],
             f"--file={output}",
         ]
-        subprocess.run(
+        # fixed PostgreSQL tool argv, no shell
+        subprocess.run(  # nosec B603
             command, env=env, check=True, capture_output=True, timeout=self.settings.timeout
         )
         digest, size = file_digest(output)

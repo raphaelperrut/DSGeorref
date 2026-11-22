@@ -15,8 +15,8 @@ Fontes externas (EPIC-027) ainda não existem e entram como fronteira futura (TB
 
 | Status | Ameaças |
 |---|---|
-| Mitigada com evidência executável | 20 (T01–T14, T16–T21) |
-| Lacuna, agendada neste épico | 2: T15 e T22 (#148) |
+| Mitigada com evidência executável | 22 (T01–T22) |
+| Lacuna | nenhuma |
 | Adiada para o dono | 2: T23 imagens assinadas (#816 / PR #1076), T24 SSRF e compra em fontes externas (#283) |
 
 Todas as letras STRIDE aparecem, e todos os componentes têm ameaças avaliadas.
@@ -29,12 +29,15 @@ Todas as letras STRIDE aparecem, e todos os componentes têm ameaças avaliadas.
 | T20 backup legível | A raiz de backup é forçada para 0700, precisa pertencer ao usuário do serviço e não pode ser symlink; execuções parciais nascem 0700 |
 | T21 corpo excessivo | Toda rota lê no máximo 256 KiB. Content-Length declarado acima, duplicado ou inválido, e corpo em partes acima do limite, são recusados com `validation_failed` antes do roteamento |
 
-### Lacunas restantes
+### Lacunas fechadas no Lote 3 (#148)
 
-| Ameaça | Lacuna | Onde |
-|---|---|---|
-| T15 | Sem análise estática (SAST) na CI | #148 |
-| T22 | Rajadas de negação auditadas, mas sem regra de detecção nem runbook | #148 |
+| Ameaça | Controle |
+|---|---|
+| T15 sem SAST | Bandit 1.9.2 (fixado em `requirements-validation.txt`) roda no `make verify` sobre o código de produção e quebra o build. Cada supressão é um `nosec` de linha com a justificativa ao lado. O código de produção não usa mais `assert`, que some com `python -O` |
+| T22 rajadas não percebidas | Regras versionadas (`detection-rules.json`) sobre as negações auditadas pelo BC-002: inundação, sondagem de operação, de recurso e de conta. O monitor sai com 2 quando há alerta e com 1 quando não consegue verificar, sem vazar credenciais. Resposta em [RUNBOOK_DENIAL_BURST.md](../../../05-operations/RUNBOOK_DENIAL_BURST.md) |
+
+O BC-002 expõe só a contagem agregada (`denial_counts`); o BC-014 não lê a tabela privada
+de observações.
 
 ### Scanner
 
@@ -51,9 +54,8 @@ ataca todas as rotas do app de desenvolvimento: sem credencial ou com token forj
 corpo excessivo ou em partes, e com JSON malformado, profundo ou com operadores. A lista de
 rotas é fixa no teste, então uma rota nova precisa entrar na suíte.
 
-Achado de contrato: o `DELETE /auth/session` congelado (API-001) não tem código de
-validação, e a ausência de `If-Match` ou `Idempotency-Key` responde `internal_error` (500).
-É a única rota com essa exceção; corrigir exige decisão sobre o contrato.
+O `DELETE /auth/session` respondia 500 a pré-condições ausentes porque o contrato não tinha
+código de validação. Corrigido no Lote 3 com aprovação do Owner; a suíte não tem mais exceção.
 
 ## REQ-NET-001 — exposição de rede
 
@@ -77,6 +79,13 @@ A #164 reuniu as fatias #165 e #166: 25 requisitos.
 
 Os testes de evidência contratual existiam, mas não rodavam na CI. Agora rodam no passo de
 identidade, junto com o threat model.
+
+## Encerramento do EPIC-041
+
+- Threat model sem lacunas: 22 ameaças mitigadas com evidência executável, 2 adiadas para os donos (#816, #283).
+- Matriz fail-closed com 25 requisitos resolvidos (#164).
+- Suíte ofensiva sobre todas as rotas, SAST e detecção na CI.
+- Contrato do `DELETE /auth/session` corrigido: pré-condição malformada passa a `validation_failed` (422), revisão desatualizada a `precondition_failed` (412) e conflito de idempotência a `conflict` (409), em vez de 500.
 
 ## Riscos residuais
 
