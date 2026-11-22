@@ -1,4 +1,4 @@
-# EPIC-014 — modelo de job e máquina de estados no PostgreSQL (#180, #227, #182, #183)
+# EPIC-014 — modelo de job e máquina de estados no PostgreSQL (#180, #227, #182, #183, #184, #185)
 
 Contrato: `contracts/contexts/job_orchestration/job/modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json` (1.1.0 desde o Lote 2).
 Owner: BC-010. O PostgreSQL (schema `jobs`) é a autoridade do estado de job; RabbitMQ é só
@@ -68,7 +68,7 @@ por uma porta; sem autoridade de planos composta, criar job falha fechado
 |---|---|
 | REQ-DBSCHEMA-008, REQ-DBSCHEMA-009, REQ-WORKER-001 | Atendidos (Lote 1) |
 | REQ-WORKER-005, REQ-WORKER-006, REQ-WORKER-007, REQ-WORKER-009 | Atendidos (Lote 2) |
-| REQ-EPIC-014 | Idempotência, cancelamento, retomada e transições válidas atendidos; fault injection no Lote 3 |
+| REQ-EPIC-014 | Atendido: idempotência, cancelamento, retomada e transições válidas, com fault injection e carga (Lote 3) |
 | REQ-WORKER-008 | Progresso persistente e monotônico no banco; reconciliação SSE/polling no #176 |
 | REQ-WORKER-002/003/004/010 | #174 (filas por classe, ack após commit, prefork, drain) |
 | REQ-FS1-*, REQ-AIE-* | Vieram da decomposição automática; pertencem à primeira fatia geoespacial e ao EPIC-050 (#412). Cobertos aqui só no nível de contrato, pelos testes de fundação existentes |
@@ -78,3 +78,46 @@ por uma porta; sem autoridade de planos composta, criar job falha fechado
 Schema `jobs`, Alembic com tabela de versão própria; `downgrade` recusa se houver jobs. Os
 backups do BC-013 cobrem hoje `identity`, `workspace` e `provenance`, não `jobs`. A inclusão
 entra no fechamento do épico como item do #174, junto com a migração do backup para jobs.
+
+## Resiliência e carga (Lote 3 — #184, #185)
+
+`tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/`, na CI com PostgreSQL real.
+Todo cenário termina verificando os mesmos invariantes: uma tentativa aberta por unidade em
+execução, nenhuma tentativa aberta fora dela, eventos sem lacuna e todo evento com sua linha
+de outbox.
+
+| Falha injetada | Resultado |
+|---|---|
+| Processo worker morto com `SIGKILL` segurando o lease | O lease segura a unidade até expirar; `recover()` registra a tentativa como `expired` e outro worker conclui com token 2 |
+| Queda dentro da transação, depois de atualizar a unidade e antes do evento | Nada fica gravado; a mesma operação depois conclui normalmente |
+| Mensagem entregue, mas confirmação perdida | A linha volta e é reentregue; a segunda reivindicação do mesmo envelope é ignorada |
+| Job travado por outra transação além do `lock_timeout` | A operação falha limpa (`authority_unavailable`) e funciona na nova tentativa |
+| Lease vencido com o worker ainda vivo | Heartbeat e conclusão recebem `lease_lost` antes mesmo da recuperação |
+| 20 tarefas envenenadas | Todas em quarentena, sem repetição; job `failed` |
+
+Carga com 8 workers concorrentes sobre 200 jobs × 5 unidades (medição local):
+
+| Rodada | Resultado |
+|---|---|
+| Limpa | 1.000 unidades, cada uma executada uma vez, 200 jobs `succeeded`, cerca de 12 s |
+| 30% de falhas transitórias aleatórias | 1.413 tentativas, nenhuma unidade aberta, nenhuma acima de 3 tentativas, `failed` só após a terceira; 160 jobs `succeeded` e 40 `partial`, cerca de 18 s |
+
+Os tempos são indicativos (máquina de desenvolvimento) e não são um gate; o gate é a
+correção dos invariantes. Calibração de throughput fica com os benchmarks.
+
+## Encerramento do EPIC-014
+
+| Item | Para onde foi |
+|---|---|
+| REQ-WORKER-002/003/004/010 (filas por classe, ack após commit, prefork, drain) | #174, que liga o motor ao Celery/RabbitMQ |
+| Schema `jobs` nos backups do BC-013 | #174, junto com a migração do backup para jobs |
+| REQ-WORKER-008, reconciliação SSE/polling; REST de jobs com autorização pelo BC-002 | #176 |
+| Autoridade de `ProcessingPlan` para a porta de planos | #285 (EPIC-029) |
+
+## Riscos residuais
+
+- Criar job depende da autoridade de planos: até o #285, a composição real recusa criação.
+- A entrega é pelo menos uma vez: consumidores de `JobEvent` deduplicam por `event_id`.
+- `recover()` precisa rodar periodicamente (o agendamento entra com o worker do #174); sem
+  ele, leases expirados e ofertas perdidas só se resolvem na próxima execução.
+- A política de retry (3 tentativas, backoff 5–300 s) é inicial e deve ser calibrada.
