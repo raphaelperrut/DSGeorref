@@ -15,7 +15,7 @@ Fontes externas (EPIC-027) ainda não existem e entram como fronteira futura (TB
 
 | Status | Ameaças |
 |---|---|
-| Mitigada com evidência executável | 22 (T01–T22) |
+| Mitigada com evidência executável | 28 (T01–T22, T25–T30) |
 | Lacuna | nenhuma |
 | Adiada para o dono | 2: T23 imagens assinadas (#816 / PR #1076), T24 SSRF e compra em fontes externas (#283) |
 
@@ -79,6 +79,13 @@ A #164 reuniu as fatias #165 e #166: 25 requisitos.
 
 Os testes de evidência contratual existiam, mas não rodavam na CI. Agora rodam no passo de
 identidade, junto com o threat model.
+
+### Preflight de hardware (EPIC-082, #153)
+
+Nova fronteira TB7, da API para ferramentas do host (`nvidia-smi`). T25 a T30 cobrem saída
+hostil, travamento ou inundação de saída, injeção de comando, leitura por quem não é
+administrador e repetição do probe em loop, adulteração da evidência e perfis adulterados
+que permitiriam fallback silencioso. Todas mitigadas com evidência executável.
 
 ## Encerramento do EPIC-041
 

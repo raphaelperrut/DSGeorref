@@ -49,6 +49,28 @@ A elegibilidade dos perfis não aparece no `GET /admin/resources`, porque o `Res
 é fechado no contrato. Ela sai no comando de preflight e, na interface, pela #656. O
 `GET /capabilities` pertence ao BC-004 e fica com o épico dono.
 
-## Próximo lote
+## Segurança (STORY-0514 / #153)
 
-Lote 3 (#153): ameaças, autorização, saída hostil do `nvidia-smi`, QA e fechamento.
+Ameaças T25 a T30 no threat model do BC-014 (fronteira TB7, API para ferramentas do host).
+A revisão encontrou um problema real: a chamada ao `nvidia-smi` lia toda a saída para a
+memória antes de checar o limite. Agora a leitura para em 64 KiB ou no prazo, e a ferramenta
+é morta. A suíte de segurança põe um `nvidia-smi` hostil no `PATH` e ataca a rota real.
+
+## Encerramento do EPIC-082
+
+| Requisito | Situação |
+|---|---|
+| REQ-HW-001 | Atendido: base de CPU obrigatória no catálogo, preflight sem biblioteca de GPU, sem fallback silencioso (`test_cpu_baseline_gpu_optional_no_silent_fallback`) |
+| REQ-SCH-003 | Parcial: orçamento de VRAM e número de dispositivos declarados e verificados na elegibilidade. Leases por dispositivo, residência em VRAM e fallback em execução ficam com o Resource Governor (#178) e o escalonamento (#232) |
+| REQ-SDR-003 | Parcial: declaração de não determinismo, probes de repetibilidade e orçamento de consenso validados no catálogo. A execução dos probes e do consenso fica com benchmarks (#284) e matchers (#412) |
+
+A tela de administração foi para a #656. O `GET /capabilities` é do BC-004 e fica com o épico
+dono.
+
+## Riscos residuais
+
+- Só GPUs NVIDIA são lidas. Outro fornecedor aparece como GPU ausente; um novo probe entra
+  como mais um adaptador com as mesmas regras.
+- O `nvidia-smi` é resolvido pelo `PATH` do serviço. Quem controla esse `PATH` já controla o
+  host; a instalação deve fixá-lo.
+- Os mínimos e orçamentos dos perfis são iniciais e precisam de calibração com benchmark.
