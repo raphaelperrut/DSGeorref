@@ -12,6 +12,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     JOB_TERMINAL,
     JOB_TRANSITIONS,
     JobError,
+    check_envelope,
     outcome,
     progress,
     task_envelope,
@@ -133,7 +134,8 @@ def offer(store: Store, job: Record, unit: Record, now: datetime, delay: int = 0
             resource_class=unit["resource_class"],
         )
         envelope["not_before"] = available.isoformat()
-        outbox(store, "TaskReady", job["id"], envelope, now, available_at=available)
+        # Nothing invalid enters the outbox, so a bad row can never block the dispatcher.
+        outbox(store, "TaskReady", job["id"], check_envelope(envelope), now, available_at=available)
     return available
 
 
