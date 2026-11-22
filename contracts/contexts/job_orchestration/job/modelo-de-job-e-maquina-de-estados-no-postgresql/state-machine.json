@@ -1,32 +1,96 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "STORY-0068",
   "owner": "BC-010",
-  "requirements": ["REQ-DBSCHEMA-008", "REQ-DBSCHEMA-009", "REQ-EPIC-014", "REQ-WORKER-001", "REQ-WORKER-008"],
+  "requirements": [
+    "REQ-DBSCHEMA-008",
+    "REQ-DBSCHEMA-009",
+    "REQ-EPIC-014",
+    "REQ-WORKER-001",
+    "REQ-WORKER-005",
+    "REQ-WORKER-006",
+    "REQ-WORKER-007",
+    "REQ-WORKER-008",
+    "REQ-WORKER-009"
+  ],
   "authority": "PostgreSQL schema jobs; RabbitMQ is transport only",
   "job": {
-    "states": ["queued", "running", "cancelling", "cancelled", "succeeded", "partial", "failed"],
+    "states": [
+      "queued",
+      "running",
+      "cancelling",
+      "cancelled",
+      "succeeded",
+      "partial",
+      "failed"
+    ],
     "initial": "queued",
-    "terminal": ["cancelled", "succeeded", "partial", "failed"],
+    "terminal": [
+      "cancelled",
+      "succeeded",
+      "partial",
+      "failed"
+    ],
     "transitions": {
-      "queued": ["running", "cancelling", "cancelled", "failed"],
-      "running": ["cancelling", "succeeded", "partial", "failed"],
-      "cancelling": ["cancelled", "succeeded", "partial", "failed"],
-      "partial": ["queued"],
-      "failed": ["queued"],
+      "queued": [
+        "running",
+        "cancelling",
+        "cancelled",
+        "failed"
+      ],
+      "running": [
+        "cancelling",
+        "succeeded",
+        "partial",
+        "failed"
+      ],
+      "cancelling": [
+        "cancelled",
+        "succeeded",
+        "partial",
+        "failed"
+      ],
+      "partial": [
+        "queued"
+      ],
+      "failed": [
+        "queued"
+      ],
       "cancelled": [],
       "succeeded": []
     },
     "resume": "partial or failed back to queued, by explicit command only; failed work units return to pending"
   },
   "work_unit": {
-    "states": ["pending", "running", "succeeded", "failed", "cancelled", "quarantined"],
+    "states": [
+      "pending",
+      "running",
+      "succeeded",
+      "failed",
+      "cancelled",
+      "quarantined"
+    ],
     "initial": "pending",
-    "terminal": ["succeeded", "cancelled", "quarantined"],
+    "terminal": [
+      "succeeded",
+      "cancelled",
+      "quarantined"
+    ],
     "transitions": {
-      "pending": ["running", "cancelled"],
-      "running": ["pending", "succeeded", "failed", "cancelled", "quarantined"],
-      "failed": ["pending"],
+      "pending": [
+        "running",
+        "cancelled"
+      ],
+      "running": [
+        "pending",
+        "succeeded",
+        "failed",
+        "cancelled",
+        "quarantined"
+      ],
+      "failed": [
+        "pending"
+      ],
       "succeeded": [],
       "cancelled": [],
       "quarantined": []
@@ -47,12 +111,58 @@
     "job_events are append-only; outbox rows only gain published_at once",
     "a create request with the same principal and Idempotency-Key replays its outcome; a different payload with the key conflicts"
   ],
-  "execution_modes": ["direct", "worker"],
-  "resource_classes": ["interactive", "standard", "batch", "gpu"],
+  "execution_modes": [
+    "direct",
+    "worker"
+  ],
+  "resource_classes": [
+    "interactive",
+    "standard",
+    "batch",
+    "gpu"
+  ],
   "task_envelope": {
     "schema": "contracts/events/task-envelope.schema.json",
     "version": "1.0.0",
     "content": "identifiers, version and technical context only; inputs are referenced by payload_ref, never inlined"
   },
-  "plan_authority": "ProcessingPlan belongs to EPIC-029; jobs reference it through a port that fails closed while no authority is composed"
+  "plan_authority": "ProcessingPlan belongs to EPIC-029; jobs reference it through a port that fails closed while no authority is composed",
+  "lease": {
+    "authority": "work_units.lease_owner, lease_token, lease_expires_at in PostgreSQL",
+    "fencing": "lease_token increases on every acquisition; completion, failure, cancellation and heartbeat require the current token, the same owner and an unexpired lease, otherwise lease_lost and nothing is written",
+    "default_seconds": 60,
+    "expiry": "an expired lease is recovered as a transient failure of its attempt and the unit is redelivered"
+  },
+  "retry": {
+    "max_attempts": 3,
+    "backoff_seconds": {
+      "base": 5,
+      "cap": 300,
+      "rule": "base * 2^(attempt-1), capped"
+    },
+    "classes": {
+      "transient": "back to pending after the backoff while attempts < max_attempts, then failed",
+      "permanent": "failed now; resumable by command",
+      "poison": "quarantined now (malformed or undecodable task); never retried or resumed",
+      "lease_expired": "treated as transient"
+    }
+  },
+  "attempt": {
+    "states": [
+      "running",
+      "succeeded",
+      "failed",
+      "cancelled",
+      "expired",
+      "quarantined"
+    ],
+    "rule": "one row per acquisition; it leaves running exactly once"
+  },
+  "dispatch": {
+    "requirement": "REQ-WORKER-007",
+    "task_ready": "a pending unit of a worker-mode job writes an outbox TaskReady row carrying its TaskEnvelope; delivery is at least once",
+    "claim": "the worker claims the unit with the envelope; a duplicate or late delivery finds the unit already running or finished and is ignored",
+    "publication": "the dispatcher locks unpublished rows with SKIP LOCKED and marks them published only after the transport accepted them"
+  },
+  "safe_points": "heartbeat returns whether cancellation was requested; running work stops at its next safe point and reports cancelled"
 }

@@ -42,6 +42,7 @@ class JobError(Exception):
         "job_not_found": "not_found",
         "transition_not_allowed": "conflict",
         "stale_revision": "precondition_failed",
+        "lease_lost": "conflict",
         "duplicate": "conflict",
         "plan_authority_unavailable": "internal_error",
         "authority_unavailable": "internal_error",
@@ -141,3 +142,33 @@ def task_envelope(
     if traceparent is not None:
         envelope["traceparent"] = traceparent
     return envelope
+
+
+FAILURE_CLASSES = frozenset({"transient", "permanent", "poison", "lease_expired"})
+
+
+@dataclass(frozen=True)
+class RetryPolicy:
+    """REQ-WORKER-006: retry by domain taxonomy; poison work goes to quarantine."""
+
+    max_attempts: int = 3
+    backoff_base: int = 5
+    backoff_cap: int = 300
+
+    @classmethod
+    def load(cls, document: Mapping[str, Any]) -> "RetryPolicy":
+        backoff = document["backoff_seconds"]
+        values = (document["max_attempts"], backoff["base"], backoff["cap"])
+        if any(type(value) is not int or value < 1 for value in values) or values[2] < values[1]:
+            raise JobError("invalid_input")
+        return cls(*values)
+
+    def decide(self, failure_class: str, attempts: int) -> tuple[str, int]:
+        """(next unit state, seconds before it may run again)."""
+        if failure_class not in FAILURE_CLASSES:
+            raise JobError("invalid_input")
+        if failure_class == "poison":
+            return "quarantined", 0
+        if failure_class == "permanent" or attempts >= self.max_attempts:
+            return "failed", 0
+        return "pending", min(self.backoff_cap, self.backoff_base * 2 ** (attempts - 1))

@@ -23,16 +23,35 @@ COLUMNS = {
     ),
     "work_units": (
         "id job_id position kind payload_ref resource_class state attempts failure_code "
-        "revision created_at updated_at"
+        "revision created_at updated_at lease_owner lease_token lease_expires_at not_before"
     ),
     "job_events": "id job_id sequence type payload occurred_at",
-    "outbox": "id kind aggregate_id payload payload_version created_at published_at",
+    "outbox": ("id kind aggregate_id payload payload_version created_at published_at available_at"),
+    "attempts": (
+        "id work_unit_id job_id number owner fencing_token state failure_code "
+        "started_at finished_at"
+    ),
     "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
 }
 
 
 UNITS = "SELECT * FROM jobs.work_units WHERE job_id = %s ORDER BY position"
 UNITS_FOR_UPDATE = UNITS + " FOR UPDATE"
+# Runnable units, oldest job first; job and unit rows are locked, busy rows skipped.
+NEXT_READY = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
+ WHERE u.state = 'pending' AND (u.not_before IS NULL OR u.not_before <= %s)
+   AND u.resource_class = ANY(%s) AND j.execution_mode = ANY(%s)
+   AND j.state IN ('queued', 'running') AND NOT j.cancel_requested
+ ORDER BY j.created_at, j.id, u.position LIMIT 1 FOR UPDATE OF j, u SKIP LOCKED"""
+EXPIRED = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
+ WHERE u.state = 'running' AND u.lease_expires_at <= %s
+ ORDER BY u.lease_expires_at LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
+STALE_OFFERS = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
+ WHERE u.state = 'pending' AND u.not_before < %s AND j.execution_mode = 'worker'
+   AND j.state IN ('queued', 'running') AND NOT j.cancel_requested
+ ORDER BY u.not_before LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
+NEXT_OUTBOX = """SELECT * FROM jobs.outbox WHERE published_at IS NULL AND available_at <= %s
+ ORDER BY available_at, created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED"""
 _last = 0
 _lock = threading.Lock()
 
@@ -106,6 +125,18 @@ class PostgresJobStore:
     def units(self, job_id: UUID, *, lock: bool = False) -> list[Record]:
         query = UNITS_FOR_UPDATE if lock else UNITS
         return list(self.connection.execute(query, (job_id,)).fetchall())
+
+    def next_ready(self, classes: list[str], modes: list[str], now: datetime) -> Record | None:
+        return self.connection.execute(NEXT_READY, (now, classes, modes)).fetchone()
+
+    def expired(self, now: datetime, limit: int) -> list[Record]:
+        return list(self.connection.execute(EXPIRED, (now, limit)).fetchall())
+
+    def stale_offers(self, before: datetime, limit: int) -> list[Record]:
+        return list(self.connection.execute(STALE_OFFERS, (before, limit)).fetchall())
+
+    def next_outbox(self, now: datetime) -> Record | None:
+        return self.connection.execute(NEXT_OUTBOX, (now,)).fetchone()
 
     def next_sequence(self, job_id: UUID) -> int:
         row = self.connection.execute(
