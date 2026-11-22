@@ -1,0 +1,58 @@
+{
+  "version": "1.0.0",
+  "story": "STORY-0075",
+  "owner": "BC-010",
+  "requirements": ["REQ-EPIC-015", "REQ-TOP-001", "REQ-WORKER-002", "REQ-WORKER-003", "REQ-WORKER-004"],
+  "policy": "contracts/operations/lock-and-queue-policy.yaml",
+  "authority": "PostgreSQL holds every state; a message only names work by identifiers",
+  "tasks": {
+    "exchange": {"name": "dsgeorref.tasks", "type": "direct", "durable": true},
+    "task_name": "dsgeorref.jobs.run_unit",
+    "queues": {
+      "interactive": "dsgeorref.interactive",
+      "batch": "dsgeorref.batch",
+      "ai-gpu": "dsgeorref.ai-gpu",
+      "maintenance": "dsgeorref.maintenance"
+    },
+    "resource_class_to_queue": {
+      "interactive": "interactive",
+      "standard": "batch",
+      "batch": "batch",
+      "gpu": "ai-gpu"
+    },
+    "maintenance": "instance tasks outside projects (backup, restore validation) use the maintenance queue"
+  },
+  "events": {
+    "exchange": {"name": "dsgeorref.job-events", "type": "topic", "durable": true},
+    "routing_key": "job.<job_id>",
+    "schema": "contracts/events/job-event.schema.json",
+    "consumers": "deduplicate by event_id; delivery is at least once"
+  },
+  "message": {
+    "task_schema": "contracts/events/task-envelope.schema.json",
+    "serializer": "json",
+    "accept_content": ["json"],
+    "max_bytes": 262144,
+    "binary_payloads": "forbidden",
+    "absolute_host_paths": "forbidden in any field",
+    "invalid_on_receipt": "quarantined by the worker, never retried"
+  },
+  "delivery": {
+    "persistent": true,
+    "publisher_confirms": true,
+    "ack": "after the authoritative commit (acks_late)",
+    "worker_lost": "rejected and redelivered; the lease decides who may commit",
+    "prefetch": 1,
+    "duplicates": "a duplicate or late message finds the unit claimed or finished and is acknowledged without effect"
+  },
+  "worker": {
+    "pool": "prefork",
+    "max_tasks_per_child": 50,
+    "max_memory_per_child_kib": 1048576,
+    "note": "initial values; recalibrated by BP-004 with the prefetch promotion"
+  },
+  "dispatch": {
+    "lock_rule": "no row lock is held while publishing (policy: no network I/O while lock held)",
+    "mark": "published_at is set after the broker confirms; a concurrent dispatcher may publish twice, which consumers absorb"
+  }
+}

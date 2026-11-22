@@ -4,6 +4,7 @@ Pure domain: no I/O. The same transition tables are enforced again by the
 PostgreSQL triggers of schema `jobs`, which stays the authority (ADR-037).
 """
 
+import json
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any, ClassVar
@@ -172,3 +173,56 @@ class RetryPolicy:
         if failure_class == "permanent" or attempts >= self.max_attempts:
             return "failed", 0
         return "pending", min(self.backoff_cap, self.backoff_base * 2 ** (attempts - 1))
+
+
+MAX_MESSAGE_BYTES = 262144
+ENVELOPE_IDS = ("task_id", "job_id", "work_unit_id", "attempt_id")
+ENVELOPE_TEXT = ("kind", "payload_ref", "idempotency_key", "resource_class")
+ENVELOPE_OPTIONAL = ("traceparent", "not_before", "deadline")
+
+
+def _absolute_path(value: str) -> bool:
+    lowered = value.lower()
+    return (
+        value.startswith(("/", "\\", "~"))
+        or lowered.startswith("file:")
+        or (len(value) > 2 and value[1] == ":" and value[2] in "\\/")
+    )
+
+
+def check_envelope(envelope: Any) -> dict[str, Any]:
+    """REQ-EPIC-015: a task message is a small TaskEnvelope 1.0.0 and nothing else.
+
+    Raises JobError("invalid_input") for anything else: unknown or missing fields,
+    non-text values, bad identifiers, oversized messages or absolute host paths.
+    """
+    if not (isinstance(envelope, Mapping) and _well_formed(envelope) and _safe(envelope)):
+        raise JobError("invalid_input")
+    return dict(envelope)
+
+
+def _well_formed(envelope: Mapping[str, Any]) -> bool:
+    allowed = {"schema_version", *ENVELOPE_IDS, *ENVELOPE_TEXT, *ENVELOPE_OPTIONAL}
+    required = {"schema_version", *ENVELOPE_IDS, *ENVELOPE_TEXT}
+    if not required <= set(envelope) <= allowed:
+        return False
+    if not all(isinstance(value, str) and value.isprintable() for value in envelope.values()):
+        return False
+    try:
+        for field in ENVELOPE_IDS:
+            UUID(envelope[field])
+    except ValueError:
+        return False
+    return (
+        envelope["schema_version"] == ENVELOPE_VERSION
+        and envelope["resource_class"] in RESOURCE_CLASSES
+        and len(envelope["idempotency_key"]) >= 16
+        and bool(envelope["kind"])
+        and bool(envelope["payload_ref"])
+    )
+
+
+def _safe(envelope: Mapping[str, Any]) -> bool:
+    if any(_absolute_path(value) for value in envelope.values()):
+        return False
+    return len(json.dumps(dict(envelope)).encode()) <= MAX_MESSAGE_BYTES

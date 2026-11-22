@@ -50,8 +50,11 @@ STALE_OFFERS = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u
  WHERE u.state = 'pending' AND u.not_before < %s AND j.execution_mode = 'worker'
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested
  ORDER BY u.not_before LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
+# Read without a row lock: the transport is called outside any transaction (policy).
 NEXT_OUTBOX = """SELECT * FROM jobs.outbox WHERE published_at IS NULL AND available_at <= %s
- ORDER BY available_at, created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED"""
+ AND id <> ALL(%s) ORDER BY available_at, created_at, id LIMIT 1"""
+MARK_PUBLISHED = """UPDATE jobs.outbox SET published_at = %s
+ WHERE id = %s AND published_at IS NULL"""
 _last = 0
 _lock = threading.Lock()
 
@@ -135,8 +138,12 @@ class PostgresJobStore:
     def stale_offers(self, before: datetime, limit: int) -> list[Record]:
         return list(self.connection.execute(STALE_OFFERS, (before, limit)).fetchall())
 
-    def next_outbox(self, now: datetime) -> Record | None:
-        return self.connection.execute(NEXT_OUTBOX, (now,)).fetchone()
+    def next_outbox(self, now: datetime, skip: list[UUID]) -> Record | None:
+        return self.connection.execute(NEXT_OUTBOX, (now, skip)).fetchone()
+
+    def mark_published(self, outbox_id: UUID, now: datetime) -> bool:
+        """False when another dispatcher marked it first (both published: at least once)."""
+        return self.connection.execute(MARK_PUBLISHED, (now, outbox_id)).rowcount == 1
 
     def next_sequence(self, job_id: UUID) -> int:
         row = self.connection.execute(

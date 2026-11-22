@@ -220,7 +220,9 @@ class Engine:
         return Lease(job["id"], unit["id"], attempt_id, token, self.owner, expires, envelope)
 
     def _fenced(self, store: EngineStore, lease: Lease) -> tuple[Record, Record, datetime]:
+        # Global lock order (lock-and-queue policy): job, attempt, work unit.
         job = tx.locked_job(store, lease.job_id)
+        store.get("attempts", {"id": lease.attempt_id}, lock=True)
         unit = store.get("work_units", {"id": lease.unit_id, "job_id": lease.job_id}, lock=True)
         now = store.now()
         if (
@@ -280,11 +282,11 @@ class Engine:
         }
         if target == "pending":
             changes["not_before"] = tx.offer(store, job, {**unit, "state": "pending"}, now, delay)
-        store.update("work_units", {"id": unit["id"], "revision": unit["revision"]}, changes)
         store.update(
             "attempts",
             {"id": lease.attempt_id},
             {"state": attempt_state, "failure_code": code, "finished_at": now},
         )
+        store.update("work_units", {"id": unit["id"], "revision": unit["revision"]}, changes)
         tx.unit_moved(store, job["id"], unit, target, now)
         return tx.settle(store, job, now)
