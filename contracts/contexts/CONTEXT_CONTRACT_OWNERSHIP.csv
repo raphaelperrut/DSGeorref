@@ -241,3 +241,4 @@ contracts/contexts/project_workspace/dat/raizes-de-workspace-api-de-navegacao-se
 contracts/contexts/project_workspace/dat/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/access.json,BC-003,contexts,VERSIONED,NO
 contracts/contexts/artifact_provenance/dat/backup-restore-consistente-entre-banco-e-arquivos/model.json,BC-013,contexts,VERSIONED,NO
 contracts/contexts/artifact_provenance/dat/backup-restore-consistente-entre-banco-e-arquivos/test_model.py,BC-013,contexts,VERSIONED,NO
+contracts/contexts/artifact_provenance/dat/backup-restore-consistente-entre-banco-e-arquivos/access.json,BC-013,contexts,VERSIONED,NO

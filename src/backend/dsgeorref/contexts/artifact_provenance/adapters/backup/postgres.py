@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+import psycopg
 from dsgeorref.contexts.artifact_provenance.domain.backup.model import BackupError
 from sqlalchemy import Connection, Engine, create_engine, exc, text
 
@@ -105,8 +106,16 @@ class SqlBackupStore:
 
 
 class SqlBackupUnitOfWork:
-    def __init__(self, url: str) -> None:
-        self.engine: Engine = create_engine(url, pool_pre_ping=True)
+    def __init__(self, target: str) -> None:
+        """Accepts a SQLAlchemy URL or any libpq connection string (URI or key=value)."""
+        if target.startswith("postgresql+"):
+            self.engine: Engine = create_engine(target, pool_pre_ping=True)
+        else:
+            self.engine = create_engine(
+                "postgresql+psycopg://",
+                creator=lambda: psycopg.connect(target),
+                pool_pre_ping=True,
+            )
 
     @contextmanager
     def __call__(self) -> Iterator[SqlBackupStore]:

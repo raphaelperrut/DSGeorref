@@ -34,6 +34,7 @@ _INSTANCE_RUNTIME = (
     "usuarios-e-papeis-da-instancia.acc-auth-impl-parte-1.runtime"
 )
 _WORKSPACE = "dsgeorref.contexts.project_workspace.adapters.catalog"
+_PROVENANCE = "dsgeorref.contexts.artifact_provenance.adapters.backup"
 _ADMIN = (
     "dsgeorref.contexts.identity_access.adapters."
     "limites-idempotencia-audit-log-e-controles-administrat"
@@ -158,11 +159,21 @@ def _development_routes(
         tx = workspace.tx
         if project_exists is _project_authority_unavailable:
             project_exists = workspace.project_exists
+    provenance = None
+    backup_dir = os.environ.get("DSGEOREF_BACKUP_DIR")
+    if workspace is not None and backup_dir:
+        # BC-013 backup/restore over the same database and workspace object store.
+        provenance = import_module(_PROVENANCE + ".runtime").build_provenance(
+            tx, dsn, backup_dir, objects_dir, os.environ.get("DSGEOREF_PG_BIN")
+        )
+        tx = provenance.tx
     web = WebResponses(policy)
     app = create_app(Sessions(tx), web)
     import_module(_ADMIN + ".http").register(app, controls, web)
     if workspace is not None:
         import_module(_WORKSPACE + ".http").register(app, workspace, web)
+    if provenance is not None:
+        import_module(_PROVENANCE + ".http").register(app, provenance, web)
     memberships = import_module(runtime.APPLICATION + ".memberships").Memberships(
         tx, project_exists
     )
