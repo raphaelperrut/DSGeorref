@@ -4,7 +4,11 @@ import uuid
 
 import psycopg
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import build_dispatcher
-from dsgeorref.contexts.job_orchestration.adapters.messaging.celery_app import build_celery
+from dsgeorref.contexts.job_orchestration.adapters.messaging.celery_app import (
+    build_celery,
+    declare,
+    task_queues,
+)
 from dsgeorref.contexts.job_orchestration.adapters.messaging.publisher import CeleryPublisher
 from dsgeorref.contexts.job_orchestration.adapters.messaging.topology import Topology
 from kombu import Exchange, Queue
@@ -29,17 +33,18 @@ def test_application_settings_follow_the_contract():
 
 
 def drain(app, queue, exchange=None, routing_key=None):
-    with app.connection_for_read() as connection:
-        bound = Queue(queue, exchange=exchange, routing_key=routing_key, durable=True)
-        with connection.SimpleQueue(bound) as simple:
-            messages = []
-            while True:
-                try:
-                    message = simple.get(timeout=1)
-                except simple.Empty:
-                    return messages
-                messages.append(message)
-                message.ack()
+    """Consume everything from a queue; task queues are declared exactly as the app does."""
+    if isinstance(queue, str):
+        queue = Queue(queue, exchange=exchange, routing_key=routing_key, durable=True)
+    with app.connection_for_read() as connection, connection.SimpleQueue(queue) as simple:
+        messages = []
+        while True:
+            try:
+                message = simple.get(timeout=1)
+            except simple.Empty:
+                return messages
+            messages.append(message)
+            message.ack()
 
 
 def test_dispatch_publishes_tasks_and_events(service, broker_url):
@@ -49,11 +54,13 @@ def test_dispatch_publishes_tasks_and_events(service, broker_url):
     events = Exchange(topology.event_exchange, type="topic", durable=True)
     listener = f"test.events.{uuid.uuid4().hex}"
     drain(app, listener, events, "job.#")  # declare and bind before publishing
-    for queue in topology.queues.values():
+    declare(app, topology)
+    queues = {queue.name: queue for queue in task_queues(topology)}
+    for queue in queues.values():
         drain(app, queue)  # start from empty queues
     job = jobs.create(ACTOR, PROJECT, f"pub-{uuid.uuid4().hex}", plans.add(PROJECT, 2), "worker")
     assert build_dispatcher(dsn, CeleryPublisher(app, topology)).run_once() == 3
-    delivered = drain(app, topology.queue_for("standard"))
+    delivered = drain(app, queues[topology.queue_for("standard")])
     assert len(delivered) == 2
     for message in delivered:
         assert message.headers["task"] == topology.task_name

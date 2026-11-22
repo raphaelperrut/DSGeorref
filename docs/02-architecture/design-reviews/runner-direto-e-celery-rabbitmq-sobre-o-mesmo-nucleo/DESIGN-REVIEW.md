@@ -18,10 +18,26 @@ RabbitMQ é só transporte. O runner direto e o worker Celery chamam o mesmo `En
 Celery 5.7.0 e kombu 5.7.0, só JSON. Os testes rodam no transporte `memory://` e, quando a CI
 define `FOUNDATION_BROKER_URL`, também no RabbitMQ 4.3.4 do serviço.
 
-## Lotes seguintes
+## Lote 2 — worker, despachante e drain (#189, #190)
 
-- Lote 2 (#189, #190): tarefa `dsgeorref.jobs.run_unit` (claim + `Runner`), quarentena de
-  envelope inválido, despachante e `recover` periódicos, drain/readiness (REQ-WORKER-010),
-  paridade direto × worker (REQ-TOP-001).
-- Lote 3 (#191, #192): worker real com RabbitMQ na CI, fault injection e carga; schema `jobs`
-  no backup; backup e restore validate como tarefas da fila `maintenance`.
+Contrato 1.1.0: fila de quarentena, admissão sob drain e intervalos do supervisor.
+
+| Peça | Decisão |
+|---|---|
+| Núcleo único (REQ-TOP-001) | `Worker` envolve o mesmo `Engine` e o mesmo `Runner`. O modo direto chama `poll()`, que consulta o PostgreSQL; a tarefa Celery chama `deliver(envelope)`, que faz o claim do envelope recebido. O teste de paridade roda o mesmo plano nos dois modos e compara estado, progresso, unidades e sequência de eventos |
+| Tarefa `dsgeorref.jobs.run_unit` | Recebe um único argumento, o envelope. O ack vem depois do retorno, ou seja, depois do commit do motor. Resultados: `ran`, `duplicate` (entrega repetida, sem efeito), `draining` (não reivindicada; a unidade continua `pending` e o `recover` a oferece de novo) e `invalid` |
+| Quarentena | Envelope que falha em `check_envelope` na recepção é rejeitado sem requeue. Cada fila de tarefa tem `x-dead-letter-exchange` para `dsgeorref.quarantine` (fanout), cuja fila nenhum worker consome. Mensagem não JSON é recusada pelo próprio Celery (`accept_content`) e cai no mesmo lugar |
+| Drain (REQ-WORKER-010) | A autoridade continua no BC-002 (`identity.drains`, EPIC-011). O BC-010 usa `DrainReports`, que só lê a operação ativa e relata transições, com outbox e auditoria do BC-002. Com drain `accepted` ou `draining`, nenhum modo admite unidade nova; autoridade inacessível conta como drain (fail closed). Unidades em execução não são interrompidas |
+| Reconciliação | `DrainReconciler`: `accepted` → `draining` na hora; `draining` → `drained` quando nenhuma unidade está `running`; `draining` → `failed` se o prazo passar antes. Redelivery é no-op no BC-002 |
+| Readiness | `Worker.ready()` informa admissão e alcance do banco; `ready` é verdadeiro só com os dois |
+| Comandos | `python -m dsgeorref.contexts.job_orchestration.adapters.messaging.commands` com `worker` (Celery prefork nas filas de `DSGEOREF_JOBS_QUEUES`; SIGTERM é o warm shutdown do Celery), `direct` (laço do modo direto; SIGTERM para depois da unidade atual), `supervise` (despachante a cada 1 s, `recover` a cada 15 s, drain a cada 5 s, num laço que sobrevive a falha de um passo) e `ready` (JSON; saída 0 ou 1). Configuração: `DSGEOREF_JOBS_DSN`, `DSGEOREF_BROKER_URL`, `DSGEOREF_JOBS_OWNER` opcional |
+| Handlers | Nenhum tipo de tarefa de processamento existe ainda; eles chegam com os épicos de processamento. Até lá, tipo desconhecido é `poison` e a unidade vai para quarentena |
+
+Sem Celery beat: um processo `supervise` (ou vários) basta, porque despacho e recover já
+toleram concorrência.
+
+## Lote seguinte
+
+- Lote 3 (#191, #192): worker Celery real com RabbitMQ na CI, fault injection (worker morto,
+  mensagem duplicada, grande e envenenada, perda do broker) e carga; schema `jobs` no backup;
+  backup e restore validate como tarefas da fila `maintenance`.

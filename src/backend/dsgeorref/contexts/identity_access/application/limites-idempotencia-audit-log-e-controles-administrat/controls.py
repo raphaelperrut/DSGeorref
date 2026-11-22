@@ -181,55 +181,14 @@ class AdminControls:
                 correlation,
             )
             store.insert("drains", asdict(drain))
-            self._outbox(store, drain, now)
+            _drain_outbox(store, drain, now)
             self.tx.finish(store, DRAIN, actor, key, drain.id)
             store.audit(actor, DRAIN, drain.id, "COMMITTED", self.policy_version, correlation)
             return drain.view()
 
     def transition(self, drain_id: UUID, target: str) -> dict[str, str]:
-        """Server-side transition reported by the BC-014 runtime; redelivery is a no-op."""
-        with self.tx.access.uow() as store:
-            row = store.get("drains", {"id": drain_id}, lock=True)
-            if row is None:
-                raise Denied("not_found")
-            current = Drain(**row)
-            following = current.next(target)
-            if following is None:
-                return current.view()
-            now = store.now()
-            following = replace(following, updated_at=now)
-            store.update(
-                "drains",
-                {"id": current.id, "revision": current.revision},
-                {
-                    "state": following.state,
-                    "revision": following.revision,
-                    "updated_at": now,
-                },
-            )
-            self._outbox(store, following, now)
-            store.audit(
-                None,
-                f"drain_{following.state}",
-                following.id,
-                "COMMITTED",
-                self.policy_version,
-                following.correlation_id,
-            )
-            return following.view()
-
-    def _outbox(self, store: Store, drain: Drain, now: datetime) -> None:
-        store.insert(
-            "outbox",
-            {
-                "id": uuid7(),
-                "kind": f"DrainState.{drain.state}",
-                "aggregate_id": drain.id,
-                "payload": {**drain.view(), "revision": drain.revision},
-                "created_at": now,
-                "published_at": None,
-            },
-        )
+        """Server-side transition reported by the runtime; redelivery is a no-op."""
+        return DrainReports(self.tx.access.uow, self.policy_version).transition(drain_id, target)
 
     @audit_denial(AUDIT)
     def audit(
@@ -272,3 +231,70 @@ class AdminControls:
                 "limit": limit,
             },
         }
+
+
+def _drain_outbox(store: Store, drain: Drain, now: datetime) -> None:
+    store.insert(
+        "outbox",
+        {
+            "id": uuid7(),
+            "kind": f"DrainState.{drain.state}",
+            "aggregate_id": drain.id,
+            "payload": {**drain.view(), "revision": drain.revision},
+            "created_at": now,
+            "published_at": None,
+        },
+    )
+
+
+class DrainReports:
+    """Server-side drain reads and transitions for the BC-010 runtime (REQ-WORKER-010).
+
+    No principal: only the composition root holds it. BC-002 stays the single drain
+    authority; the reporter can only read the active drain and move it forward.
+    """
+
+    def __init__(self, uow: UnitOfWork, policy_version: str) -> None:
+        if not callable(uow) or not policy_version:
+            raise Denied("internal_error")
+        self.uow, self.policy_version = uow, policy_version
+
+    def active(self) -> dict[str, str] | None:
+        """The accepted or draining operation, if any; at most one exists."""
+        with self.uow() as store:
+            for state in sorted(ACTIVE):
+                rows = store.rows("drains", {"state": state})
+                if rows:
+                    return Drain(**rows[0]).view()
+            return None
+
+    def transition(self, drain_id: UUID, target: str) -> dict[str, str]:
+        with self.uow() as store:
+            row = store.get("drains", {"id": drain_id}, lock=True)
+            if row is None:
+                raise Denied("not_found")
+            current = Drain(**row)
+            following = current.next(target)
+            if following is None:
+                return current.view()
+            now = store.now()
+            following = replace(following, updated_at=now)
+            store.update(
+                "drains",
+                {"id": current.id, "revision": current.revision},
+                {
+                    "state": following.state,
+                    "revision": following.revision,
+                    "updated_at": now,
+                },
+            )
+            _drain_outbox(store, following, now)
+            store.audit(
+                None,
+                f"drain_{following.state}",
+                following.id,
+                "COMMITTED",
+                self.policy_version,
+                following.correlation_id,
+            )
+            return following.view()

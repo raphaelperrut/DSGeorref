@@ -5,6 +5,7 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any, cast
 
+from dsgeorref.contexts.identity_access.adapters.local_identity.postgres import PostgresUnitOfWork
 from dsgeorref.contexts.identity_access.application.local_identity.ports import Store
 from dsgeorref.contexts.identity_access.application.local_identity.transactions import (
     IdentityTransactions,
@@ -96,5 +97,16 @@ def build_administration(
             access, tx.passwords, tx.web, tx.eligibility, tx._replay_key
         )
         return administered, module.AdminControls(administered, audit_query, document["version"])
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        raise Denied("internal_error") from error
+
+
+def build_drain_reports(dsn: str, policy_path: Path = POLICY) -> Any:
+    """BC-002 drain reads and transitions for the BC-010 worker runtime (REQ-WORKER-010)."""
+    try:
+        document = json.loads(policy_path.read_text(encoding="utf-8"))
+        if document["version"] != SUPPORTED:
+            raise ValueError("unsupported administration policy")
+        return import_module(APPLICATION).DrainReports(PostgresUnitOfWork(dsn), SUPPORTED)
     except (OSError, ValueError, TypeError, KeyError) as error:
         raise Denied("internal_error") from error
