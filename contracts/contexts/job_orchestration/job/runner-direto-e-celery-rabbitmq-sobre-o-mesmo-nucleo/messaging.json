@@ -1,12 +1,23 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "STORY-0075",
   "owner": "BC-010",
-  "requirements": ["REQ-EPIC-015", "REQ-TOP-001", "REQ-WORKER-002", "REQ-WORKER-003", "REQ-WORKER-004"],
+  "requirements": [
+    "REQ-EPIC-015",
+    "REQ-TOP-001",
+    "REQ-WORKER-002",
+    "REQ-WORKER-003",
+    "REQ-WORKER-004",
+    "REQ-WORKER-010"
+  ],
   "policy": "contracts/operations/lock-and-queue-policy.yaml",
   "authority": "PostgreSQL holds every state; a message only names work by identifiers",
   "tasks": {
-    "exchange": {"name": "dsgeorref.tasks", "type": "direct", "durable": true},
+    "exchange": {
+      "name": "dsgeorref.tasks",
+      "type": "direct",
+      "durable": true
+    },
     "task_name": "dsgeorref.jobs.run_unit",
     "queues": {
       "interactive": "dsgeorref.interactive",
@@ -23,7 +34,11 @@
     "maintenance": "instance tasks outside projects (backup, restore validation) use the maintenance queue"
   },
   "events": {
-    "exchange": {"name": "dsgeorref.job-events", "type": "topic", "durable": true},
+    "exchange": {
+      "name": "dsgeorref.job-events",
+      "type": "topic",
+      "durable": true
+    },
     "routing_key": "job.<job_id>",
     "schema": "contracts/events/job-event.schema.json",
     "consumers": "deduplicate by event_id; delivery is at least once"
@@ -31,11 +46,13 @@
   "message": {
     "task_schema": "contracts/events/task-envelope.schema.json",
     "serializer": "json",
-    "accept_content": ["json"],
+    "accept_content": [
+      "json"
+    ],
     "max_bytes": 262144,
     "binary_payloads": "forbidden",
     "absolute_host_paths": "forbidden in any field",
-    "invalid_on_receipt": "quarantined by the worker, never retried"
+    "invalid_on_receipt": "rejected without requeue into the quarantine queue, never retried"
   },
   "delivery": {
     "persistent": true,
@@ -54,5 +71,29 @@
   "dispatch": {
     "lock_rule": "no row lock is held while publishing (policy: no network I/O while lock held)",
     "mark": "published_at is set after the broker confirms; a concurrent dispatcher may publish twice, which consumers absorb"
+  },
+  "quarantine": {
+    "exchange": {
+      "name": "dsgeorref.quarantine",
+      "type": "fanout",
+      "durable": true
+    },
+    "queue": "dsgeorref.quarantine",
+    "rule": "task queues dead-letter here; a message that fails check_envelope on receipt is rejected without requeue and kept for inspection"
+  },
+  "admission": {
+    "authority": "BC-002 drain (identity.drains); BC-010 only reads it and reports transitions",
+    "while_draining": "no unit is claimed in either mode; a delivered message is acknowledged and the unit stays pending until recover offers it again",
+    "reconcile": "accepted -> draining at once; draining -> drained when no unit is running; draining -> failed when the deadline passes first",
+    "authority_unavailable": "admission closed"
+  },
+  "supervisor": {
+    "dispatch_interval_seconds": 1,
+    "recover_interval_seconds": 15,
+    "drain_interval_seconds": 5,
+    "note": "one loop runs dispatch, recover and drain reconciliation; several loops may run at once"
+  },
+  "changes": {
+    "1.1.0": "quarantine queue, drain admission and supervisor intervals (EPIC-015 Lote 2)"
   }
 }

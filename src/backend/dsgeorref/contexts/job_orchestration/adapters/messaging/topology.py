@@ -12,7 +12,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/messaging.json"
 )
-SUPPORTED = "1.0.0"
+SUPPORTED = "1.1.0"
 
 
 @dataclass(frozen=True)
@@ -25,6 +25,9 @@ class Topology:
     prefetch: int
     max_tasks_per_child: int
     max_memory_per_child_kib: int
+    quarantine_exchange: str
+    quarantine_queue: str
+    intervals: dict[str, int]
 
     def queue_for(self, resource_class: str) -> str:
         return self.queues[self.class_to_queue[resource_class]]
@@ -48,4 +51,10 @@ class Topology:
             int(document["delivery"]["prefetch"]),
             int(worker["max_tasks_per_child"]),
             int(worker["max_memory_per_child_kib"]),
+            document["quarantine"]["exchange"]["name"],
+            document["quarantine"]["queue"],
+            {
+                name: int(document["supervisor"][f"{name}_interval_seconds"])
+                for name in ("dispatch", "recover", "drain")
+            },
         )

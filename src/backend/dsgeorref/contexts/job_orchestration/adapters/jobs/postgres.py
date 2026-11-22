@@ -145,6 +145,15 @@ class PostgresJobStore:
         """False when another dispatcher marked it first (both published: at least once)."""
         return self.connection.execute(MARK_PUBLISHED, (now, outbox_id)).rowcount == 1
 
+    def running_units(self) -> int:
+        """Units holding a lease now; a drain is reconciled only when this is zero."""
+        row = self.connection.execute(
+            "SELECT count(*) AS running FROM jobs.work_units WHERE state = 'running'"
+        ).fetchone()
+        if row is None:
+            raise JobError("authority_unavailable")
+        return int(row["running"])
+
     def next_sequence(self, job_id: UUID) -> int:
         row = self.connection.execute(
             "SELECT COALESCE(max(sequence), 0) + 1 AS next FROM jobs.job_events WHERE job_id = %s",
