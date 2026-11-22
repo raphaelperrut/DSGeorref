@@ -90,7 +90,7 @@ jobs:
           # PostGIS core only: the BP-003 venue uses no raster, topology, GDAL or SFCGAL.
           RUN set -eux; \
               apk add --no-cache --virtual .build-deps $DOCKER_PG_LLVM_DEPS \
-                  autoconf automake file g++ gcc gettext-dev geos-dev git json-c-dev libtool \
+                  autoconf automake file g++ gcc gettext-dev geos-dev git gmp-dev json-c-dev libtool \
                   libxml2-dev make pcre2-dev perl proj-dev protobuf-c-dev; \
               wget -O /tmp/postgis.tar.gz "$POSTGIS_SOURCE"; \
               echo "$POSTGIS_SHA256 */tmp/postgis.tar.gz" | sha256sum -c -; \
