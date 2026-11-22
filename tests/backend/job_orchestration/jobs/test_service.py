@@ -36,20 +36,19 @@ def sql(dsn, query, values=()):
         return connection.execute(query, values).fetchall()
 
 
-def run_all(jobs, job, target="succeeded"):
-    for unit in jobs.units(job["id"]):
-        jobs.record_unit(job["id"], unit["id"], "running")
-        job = jobs.record_unit(job["id"], unit["id"], target)
+def run_all(engine, job):
+    while (lease := engine.acquire()) is not None:
+        job = engine.succeed(lease)
     return job
 
 
-def test_job_event_sequence_and_outbox(service):
+def test_job_event_sequence_and_outbox(service, engine):
     jobs, plans, dsn = service
     plan = plans.add(PROJECT, units=2)
-    job = jobs.create(ACTOR, PROJECT, key("create"), plan)
+    job = jobs.create(ACTOR, PROJECT, key("create"), plan, "direct")
     assert (job["state"], job["revision"], float(job["progress"])) == ("queued", 1, 0.0)
     assert [u["state"] for u in jobs.units(job["id"])] == ["pending", "pending"]
-    job = run_all(jobs, job)
+    job = run_all(engine, job)
     assert (job["state"], float(job["progress"])) == ("succeeded", 1.0)
     events = jobs.events(job["id"], 0, 200)
     assert [e["sequence"] for e in events] == list(range(1, len(events) + 1))
@@ -94,67 +93,60 @@ def test_create_is_idempotent_and_fails_closed(service, jobs_db):
     fails("plan_authority_unavailable", unwired.create, ACTOR, PROJECT, key("unwired"), plan)
 
 
-def test_partial_failure_and_resume(service):
+def test_partial_failure_and_resume(service, engine):
     jobs, plans, _dsn = service
-    job = jobs.create(ACTOR, PROJECT, key("partial"), plans.add(PROJECT, units=2))
-    first, second = jobs.units(job["id"])
-    jobs.record_unit(job["id"], first["id"], "running")
-    jobs.record_unit(job["id"], first["id"], "succeeded")
-    jobs.record_unit(job["id"], second["id"], "running")
-    job = jobs.record_unit(job["id"], second["id"], "failed", "transient_io")
+    job = jobs.create(ACTOR, PROJECT, key("partial"), plans.add(PROJECT, units=2), "direct")
+    engine.succeed(engine.acquire())
+    job = engine.fail(engine.acquire(), "permanent", "bad_input")
     assert (job["state"], float(job["progress"])) == ("partial", 1.0)
     fails("transition_not_allowed", jobs.request_cancel, ACTOR, job["id"], key("late-cancel"))
     resume = key("resume")
     job = jobs.resume(ACTOR, job["id"], resume)
     assert (job["state"], float(job["progress"])) == ("queued", 0.5)
     assert jobs.resume(ACTOR, job["id"], resume)["id"] == job["id"]
-    jobs.record_unit(job["id"], second["id"], "running")
-    job = jobs.record_unit(job["id"], second["id"], "succeeded")
+    job = engine.succeed(engine.acquire())
     assert job["state"] == "succeeded"
     assert [u["attempts"] for u in jobs.units(job["id"])] == [1, 2]
     fails("transition_not_allowed", jobs.resume, ACTOR, job["id"], key("resume-done"))
 
 
-def test_cancel_paths(service):
+def test_cancel_paths(service, engine):
     jobs, plans, _dsn = service
-    queued = jobs.create(ACTOR, PROJECT, key("q"), plans.add(PROJECT, units=3))
+    queued = jobs.create(ACTOR, PROJECT, key("q"), plans.add(PROJECT, units=3), "direct")
     cancelled = jobs.request_cancel(ACTOR, queued["id"], key("cancel-q"))
     assert cancelled["state"] == "cancelled" and cancelled["cancel_requested"] is True
     assert {u["state"] for u in jobs.units(queued["id"])} == {"cancelled"}
+    assert engine.acquire() is None
 
-    running = jobs.create(ACTOR, PROJECT, key("r"), plans.add(PROJECT, units=2))
-    first, _second = jobs.units(running["id"])
-    jobs.record_unit(running["id"], first["id"], "running")
+    running = jobs.create(ACTOR, PROJECT, key("r"), plans.add(PROJECT, units=2), "direct")
+    lease = engine.acquire()
     cancel = key("cancel-r")
-    job = jobs.request_cancel(ACTOR, running["id"], cancel)
-    assert job["state"] == "cancelling"
+    assert jobs.request_cancel(ACTOR, running["id"], cancel)["state"] == "cancelling"
     assert jobs.request_cancel(ACTOR, running["id"], cancel)["id"] == running["id"]
-    # The running unit stops at its safe point; the pending one was cancelled at once.
-    job = jobs.record_unit(running["id"], first["id"], "cancelled")
-    assert job["state"] == "cancelled"
+    # The running unit sees the request at its next safe point and stops there.
+    assert engine.heartbeat(lease) is True
+    assert engine.stop(lease)["state"] == "cancelled"
     assert [u["state"] for u in jobs.units(running["id"])] == ["cancelled", "cancelled"]
 
-    mixed = jobs.create(ACTOR, PROJECT, key("m"), plans.add(PROJECT, units=2))
-    a, b = jobs.units(mixed["id"])
-    jobs.record_unit(mixed["id"], a["id"], "running")
-    jobs.record_unit(mixed["id"], a["id"], "succeeded")
-    jobs.record_unit(mixed["id"], b["id"], "running")
+    mixed = jobs.create(ACTOR, PROJECT, key("m"), plans.add(PROJECT, units=2), "direct")
+    engine.succeed(engine.acquire())
+    lease = engine.acquire()
     jobs.request_cancel(ACTOR, mixed["id"], key("cancel-m"))
-    assert jobs.record_unit(mixed["id"], b["id"], "cancelled")["state"] == "partial"
+    assert engine.stop(lease)["state"] == "partial"
 
 
-def test_invalid_unit_moves_and_queries(service):
+def test_quarantine_and_queries(service, engine):
     jobs, plans, _dsn = service
-    job = jobs.create(ACTOR, PROJECT, key("bad"), plans.add(PROJECT, units=1))
-    (unit,) = jobs.units(job["id"])
-    fails("transition_not_allowed", jobs.record_unit, job["id"], unit["id"], "succeeded")
-    fails("job_not_found", jobs.record_unit, job["id"], uuid.uuid4(), "running")
+    job = jobs.create(ACTOR, PROJECT, key("bad"), plans.add(PROJECT, units=1), "direct")
     fails("job_not_found", jobs.get, uuid.uuid4())
     fails("invalid_input", jobs.events, job["id"], -1, 10)
     fails("invalid_input", jobs.events, job["id"], 0, 201)
-    jobs.record_unit(job["id"], unit["id"], "running")
-    job = jobs.record_unit(job["id"], unit["id"], "quarantined", "poison")
+    lease = engine.acquire()
+    # Stopping without a cancellation request is not a safe-point stop.
+    fails("transition_not_allowed", engine.stop, lease)
+    job = engine.fail(lease, "poison", "undecodable")
     assert job["state"] == "failed"
+    assert jobs.units(job["id"])[0]["state"] == "quarantined"
     # Quarantined work is not resumable: there is nothing failed to retry.
     fails("transition_not_allowed", jobs.resume, ACTOR, job["id"], key("poison"))
 

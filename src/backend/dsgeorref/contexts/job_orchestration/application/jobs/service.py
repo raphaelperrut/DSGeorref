@@ -16,19 +16,19 @@ from uuid import UUID
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     EXECUTION_MODES,
     JOB_TERMINAL,
-    JOB_TRANSITIONS,
-    UNIT_TRANSITIONS,
     JobError,
     Plan,
-    outcome,
     progress,
-    transition,
 )
+
+from . import transitions as tx
+from .transitions import event_document
+
+__all__ = ["Jobs", "event_document", "job_view", "unavailable_plans"]
 
 Record = dict[str, Any]
 MAX_PAGE = 200
 MIN_KEY, MAX_KEY = 16, 128
-EVENT_VERSION = "1.0.0"
 # A concurrent request with the same key may commit first; each round re-reads it.
 ATTEMPTS = 3
 
@@ -65,19 +65,6 @@ def job_view(row: Record) -> dict[str, Any]:
         "revision": row["revision"],
         "createdAt": row["created_at"].isoformat(),
         "updatedAt": row["updated_at"].isoformat(),
-    }
-
-
-def event_document(row: Record) -> dict[str, Any]:
-    """job-event 1.0.0, as published through the outbox."""
-    return {
-        "schema_version": EVENT_VERSION,
-        "event_id": str(row["id"]),
-        "job_id": str(row["job_id"]),
-        "sequence": row["sequence"],
-        "event_type": row["type"],
-        "occurred_at": row["occurred_at"].isoformat(),
-        "payload": row["payload"],
     }
 
 
@@ -126,34 +113,6 @@ class Jobs:
         return self._idempotent(
             "post_jobs_jobid_resume", actor, _key(key), request, lambda s: self._resume(s, job_id)
         )
-
-    def record_unit(
-        self, job_id: UUID, unit_id: UUID, target: str, failure_code: str | None = None
-    ) -> Record:
-        """Engine-facing: move one work unit and derive the job's state, progress and outcome."""
-        with self.uow() as store:
-            job = self._job(store, job_id, lock=True)
-            unit = store.get("work_units", {"id": unit_id, "job_id": job_id}, lock=True)
-            if unit is None:
-                raise JobError("job_not_found")
-            transition(UNIT_TRANSITIONS, unit["state"], target)
-            now = store.now()
-            store.update(
-                "work_units",
-                {"id": unit_id, "revision": unit["revision"]},
-                {
-                    "state": target,
-                    "attempts": unit["attempts"] + (target == "running"),
-                    "failure_code": failure_code if target in {"failed", "quarantined"} else None,
-                    "revision": unit["revision"] + 1,
-                    "updated_at": now,
-                },
-            )
-            payload = {"unitId": str(unit_id), "from": unit["state"], "to": target}
-            self._event(store, job_id, "WorkUnitStateChanged", payload, now)
-            if target == "running" and job["state"] == "queued":
-                job = self._move(store, job, "running", now)
-            return self._settle(store, job, now)
 
     # Queries ----------------------------------------------------------------------------
 
@@ -240,48 +199,46 @@ class Jobs:
         }
         store.insert("jobs", row)
         for position, spec in enumerate(plan.units):
-            store.insert(
-                "work_units",
-                {
-                    "id": store.new_id(),
-                    "job_id": job_id,
-                    "position": position,
-                    "kind": spec.kind,
-                    "payload_ref": spec.payload_ref,
-                    "resource_class": spec.resource_class,
-                    "state": "pending",
-                    "attempts": 0,
-                    "revision": 1,
-                    "created_at": now,
-                    "updated_at": now,
-                },
-            )
+            unit = {
+                "id": store.new_id(),
+                "job_id": job_id,
+                "position": position,
+                "kind": spec.kind,
+                "payload_ref": spec.payload_ref,
+                "resource_class": spec.resource_class,
+                "state": "pending",
+                "attempts": 0,
+                "revision": 1,
+                "created_at": now,
+                "updated_at": now,
+            }
+            store.insert("work_units", {**unit, "not_before": tx.offer(store, row, unit, now)})
         payload = {"state": "queued", "planVersion": plan.version, "units": len(plan.units)}
-        self._event(store, job_id, "JobCreated", payload, now)
+        tx.event(store, job_id, "JobCreated", payload, now)
         return row
 
     def _cancel(self, store: JobStore, job_id: UUID) -> Record:
-        job = self._job(store, job_id, lock=True)
+        job = tx.locked_job(store, job_id)
         if job["state"] in JOB_TERMINAL:
             raise JobError("transition_not_allowed")
         now = store.now()
         for unit in store.units(job_id, lock=True):
             if unit["state"] == "pending":
                 # Pending work never started, so it is cancelled now;
-                # running work stops at its next safe point.
+                # running work stops at its next safe point (REQ-WORKER-009).
                 store.update(
                     "work_units",
                     {"id": unit["id"], "revision": unit["revision"]},
                     {"state": "cancelled", "revision": unit["revision"] + 1, "updated_at": now},
                 )
-        job = self._save(store, job, now, cancel_requested=True)
-        self._event(store, job_id, "JobCancelRequested", {"state": job["state"]}, now)
+        job = tx.save(store, job, now, cancel_requested=True)
+        tx.event(store, job_id, "JobCancelRequested", {"state": job["state"]}, now)
         if job["state"] == "running":
-            job = self._move(store, job, "cancelling", now)
-        return self._settle(store, job, now)
+            job = tx.move(store, job, "cancelling", now)
+        return tx.settle(store, job, now)
 
     def _resume(self, store: JobStore, job_id: UUID) -> Record:
-        job = self._job(store, job_id, lock=True)
+        job = tx.locked_job(store, job_id)
         failed = [u for u in store.units(job_id, lock=True) if u["state"] == "failed"]
         if job["state"] not in {"partial", "failed"} or not failed:
             raise JobError("transition_not_allowed")
@@ -293,68 +250,13 @@ class Jobs:
                 {
                     "state": "pending",
                     "failure_code": None,
+                    "not_before": tx.offer(store, job, unit, now),
                     "revision": unit["revision"] + 1,
                     "updated_at": now,
                 },
             )
         states = [u["state"] for u in store.units(job_id)]
-        return self._move(store, job, "queued", now, progress=progress(states))
-
-    def _settle(self, store: JobStore, job: Record, now: datetime) -> Record:
-        """Advance progress and, once no unit is open, move the job to its outcome.
-
-        Progress and the final state are written together: progress 1 only exists in a
-        terminal state, which the schema also checks.
-        """
-        if job["state"] in JOB_TERMINAL:
-            return job
-        states = [unit["state"] for unit in store.units(job["id"])]
-        current, result = progress(states), outcome(states, job["cancel_requested"])
-        advanced = {"progress": current} if current > float(job["progress"]) else {}
-        if result is None:
-            return self._save(store, job, now, **advanced) if advanced else job
-        if job["state"] == "queued" and result != "cancelled":
-            job = self._move(store, job, "running", now)
-        return self._move(store, job, result, now, **advanced)
-
-    def _move(
-        self, store: JobStore, job: Record, target: str, now: datetime, **extra: Any
-    ) -> Record:
-        transition(JOB_TRANSITIONS, job["state"], target)
-        moved = self._save(store, job, now, state=target, **extra)
-        payload = {"from": job["state"], "to": target, "progress": float(moved["progress"])}
-        self._event(store, job["id"], "JobStateChanged", payload, now)
-        return moved
-
-    def _save(self, store: JobStore, job: Record, now: datetime, **changes: Any) -> Record:
-        changes |= {"revision": job["revision"] + 1, "updated_at": now}
-        store.update("jobs", {"id": job["id"], "revision": job["revision"]}, changes)
-        return {**job, **changes}
-
-    def _event(
-        self, store: JobStore, job_id: UUID, kind: str, payload: Record, now: datetime
-    ) -> None:
-        event = {
-            "id": store.new_id(),
-            "job_id": job_id,
-            "sequence": store.next_sequence(job_id),
-            "type": kind,
-            "payload": payload,
-            "occurred_at": now,
-        }
-        store.insert("job_events", event)
-        store.insert(
-            "outbox",
-            {
-                "id": store.new_id(),
-                "kind": "JobEvent",
-                "aggregate_id": job_id,
-                "payload": event_document(event),
-                "payload_version": EVENT_VERSION,
-                "created_at": now,
-                "published_at": None,
-            },
-        )
+        return tx.move(store, job, "queued", now, progress=progress(states))
 
     def _job(self, store: JobStore, job_id: UUID, *, lock: bool = False) -> Record:
         row = store.get("jobs", {"id": job_id}, lock=lock)
