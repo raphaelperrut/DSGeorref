@@ -145,16 +145,47 @@ class BackupEngine:
         return {"count": len(rows), "list_sha256": object_list_digest([d for d, _ in rows])}
 
     def recover(self, older_than: timedelta) -> dict[str, list[str]]:
-        """Fail interrupted backups and remove partial directories no run still owns."""
+        """Settle interrupted runs: publish a recorded backup, discard the rest."""
         failed = [str(item) for item in self.registry.recover(older_than)]
-        removed = []
+        removed, published = [], []
         for partial in self.settings.backup_root.glob(".partial-*"):
-            with self.registry.uow() as store:
-                try:
-                    row = store.get("backup_sets", {"id": UUID(partial.name[len(".partial-") :])})
-                except ValueError:
-                    row = None
-            if row is None or row["state"] != "running":
-                shutil.rmtree(partial, ignore_errors=True)
-                removed.append(partial.name)
-        return {"failed": failed, "removed_partial": sorted(removed)}
+            row = self._row(partial.name[len(".partial-") :])
+            if row is not None and row["state"] == "running":
+                continue
+            if (
+                row is not None
+                and row["state"] == "complete"
+                and row["deleted_at"] is None
+                and not self.path(row["id"]).exists()
+            ):
+                # The catalogue committed before the crash: finish the publication.
+                os.replace(partial, self.path(row["id"]))
+                published.append(str(row["id"]))
+                continue
+            shutil.rmtree(partial, ignore_errors=True)
+            removed.append(partial.name)
+        return {
+            "failed": failed,
+            "published": sorted(published),
+            "removed_partial": sorted(removed),
+        }
+
+    def purge_deleted(self) -> list[str]:
+        """Remove the files of backups that retention soft-deleted (the rows stay audited)."""
+        purged = []
+        for folder in self.settings.backup_root.iterdir():
+            if folder.name.startswith("."):
+                continue
+            row = self._row(folder.name)
+            if row is not None and row["deleted_at"] is not None:
+                shutil.rmtree(folder)
+                purged.append(folder.name)
+        return sorted(purged)
+
+    def _row(self, name: str) -> dict[str, Any] | None:
+        try:
+            identifier = UUID(name)
+        except ValueError:
+            return None
+        with self.registry.uow() as store:
+            return store.get("backup_sets", {"id": identifier})
