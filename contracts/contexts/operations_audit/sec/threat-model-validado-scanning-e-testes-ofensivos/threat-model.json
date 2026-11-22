@@ -155,11 +155,11 @@
       "boundary": "TB3",
       "stride": "D",
       "threat": "Hostile source files: special files, oversized files, decompression bombs",
-      "control": "Special files refused without blocking; size and media-type limits on ingest are missing",
-      "status": "gap",
-      "follow_up": 146,
+      "control": "Special files refused without blocking; ingest copies at most DSGEOREF_WORKSPACE_MAX_ASSET_BYTES (default 8 GiB, also while the file grows), never parses or decompresses, and publishes only after the configured scanner passes; no scanner means no registration",
+      "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_special_files_and_names_do_not_hang_or_escape"
+        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_special_files_and_names_do_not_hang_or_escape",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_hostile_ingest_is_limited_scanned_and_fail_closed"
       ]
     },
     {
@@ -293,10 +293,11 @@
       "boundary": "TB4",
       "stride": "I",
       "threat": "Backup files readable by other local users (they hold password and token hashes)",
-      "control": "No restrictive permission or encryption at rest on the backup directory",
-      "status": "gap",
-      "follow_up": 146,
-      "evidence": []
+      "control": "Backup root forced to 0700, owned by the service user and never a symlink; partial runs are created 0700",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_backup_directory_is_private"
+      ]
     },
     {
       "id": "T21",
@@ -304,10 +305,13 @@
       "boundary": "TB1",
       "stride": "D",
       "threat": "Oversized or malformed requests exhausting the API",
-      "control": "Schema validation exists; explicit body size limits are not verified",
-      "status": "gap",
-      "follow_up": 147,
-      "evidence": []
+      "control": "Every route reads at most 256 KiB: declared, duplicated, negative and chunked lengths are refused with validation_failed before routing; malformed JSON never yields internal_error",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_every_route_bounds_request_bodies",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_malformed_bodies_never_cause_internal_errors",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_every_route_rejects_anonymous_callers"
+      ]
     },
     {
       "id": "T22",

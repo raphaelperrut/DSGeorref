@@ -15,21 +15,45 @@ Fontes externas (EPIC-027) ainda não existem e entram como fronteira futura (TB
 
 | Status | Ameaças |
 |---|---|
-| Mitigada com evidência executável | 17 (T01–T08, T10–T14, T16–T19) |
-| Lacuna, agendada neste épico | 5: T09 e T20 (#146), T21 (#147), T15 e T22 (#148) |
+| Mitigada com evidência executável | 20 (T01–T14, T16–T21) |
+| Lacuna, agendada neste épico | 2: T15 e T22 (#148) |
 | Adiada para o dono | 2: T23 imagens assinadas (#816 / PR #1076), T24 SSRF e compra em fontes externas (#283) |
 
 Todas as letras STRIDE aparecem, e todos os componentes têm ameaças avaliadas.
 
-### Lacunas que viram trabalho
+### Lacunas fechadas no Lote 2 (#146, #147)
+
+| Ameaça | Controle |
+|---|---|
+| T09 arquivo hostil | O ingest copia no máximo `DSGEOREF_WORKSPACE_MAX_ASSET_BYTES` (padrão 8 GiB), inclusive se o arquivo crescer durante a cópia. O conteúdo só é copiado e hasheado, nunca interpretado nem descompactado. A cópia só é publicada depois que o scanner (`DSGEOREF_WORKSPACE_SCANNER`) aprova; sem scanner, ou com scanner em falha, o cadastro é recusado e nada é publicado |
+| T20 backup legível | A raiz de backup é forçada para 0700, precisa pertencer ao usuário do serviço e não pode ser symlink; execuções parciais nascem 0700 |
+| T21 corpo excessivo | Toda rota lê no máximo 256 KiB. Content-Length declarado acima, duplicado ou inválido, e corpo em partes acima do limite, são recusados com `validation_failed` antes do roteamento |
+
+### Lacunas restantes
 
 | Ameaça | Lacuna | Onde |
 |---|---|---|
-| T09 | Cadastro de asset sem limite de tamanho, nem política de tipo ou de arquivo hostil (REQ-EPIC-041) | #146 |
-| T20 | Diretório de backup sem permissão restrita; contém hashes de senha e de token | #146 |
-| T21 | Limite explícito de corpo de requisição não verificado | #147 |
 | T15 | Sem análise estática (SAST) na CI | #148 |
 | T22 | Rajadas de negação auditadas, mas sem regra de detecção nem runbook | #148 |
+
+### Scanner
+
+O scanner é um comando externo, chamado com o caminho da cópia temporária, sem shell.
+Saída 0 é limpo, 1 é detecção (convenção do ClamAV), qualquer outra coisa é falha e
+recusa o cadastro. Exemplo com ClamAV: `DSGEOREF_WORKSPACE_SCANNER="clamdscan --fdpass --no-summary"`
+(`--fdpass` porque a cópia temporária é 0600). Em desenvolvimento, ligar um comando que
+sempre aprova é decisão explícita de quem configura o ambiente.
+
+### Suíte ofensiva (#147)
+
+`tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py`
+ataca todas as rotas do app de desenvolvimento: sem credencial ou com token forjado, com
+corpo excessivo ou em partes, e com JSON malformado, profundo ou com operadores. A lista de
+rotas é fixa no teste, então uma rota nova precisa entrar na suíte.
+
+Achado de contrato: o `DELETE /auth/session` congelado (API-001) não tem código de
+validação, e a ausência de `If-Match` ou `Idempotency-Key` responde `internal_error` (500).
+É a única rota com essa exceção; corrigir exige decisão sobre o contrato.
 
 ## REQ-NET-001 — exposição de rede
 
@@ -47,9 +71,8 @@ A #164 reuniu as fatias #165 e #166: 25 requisitos.
 
 | Situação | Requisitos |
 |---|---|
-| Evidência em runtime | REQ-AUTH-IMPL-001 a 010, REQ-FS-001 |
+| Evidência em runtime | REQ-AUTH-IMPL-001 a 010, REQ-FS-001, REQ-EPIC-041 |
 | Evidência contratual, runtime no épico dono | REQ-AIE-001 a 010 (EPIC-050, #412), REQ-ARTLAYOUT-010 (EPIC-026, #282) |
-| Parcial | REQ-EPIC-041: suíte de arquivo malicioso no contrato e arquivos especiais no runtime; limites de ingestão em #146 |
 | Adiado | REQ-SRC-002 e 003, para o gateway de fontes (EPIC-027, #283) |
 
 Os testes de evidência contratual existiam, mas não rodavam na CI. Agora rodam no passo de

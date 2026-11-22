@@ -24,7 +24,7 @@
     "REQ-AUTH-IMPL-008": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_008"]},
     "REQ-AUTH-IMPL-009": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_009"]},
     "REQ-AUTH-IMPL-010": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_0010"]},
-    "REQ-EPIC-041": {"status": "partial", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_bex_epic_frz_part_2.py::test_malicious_file_suite", "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_special_files_and_names_do_not_hang_or_escape"], "follow_up": 146},
+    "REQ-EPIC-041": {"status": "runtime", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_bex_epic_frz_part_2.py::test_malicious_file_suite", "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_special_files_and_names_do_not_hang_or_escape", "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_hostile_ingest_is_limited_scanned_and_fail_closed"]},
     "REQ-FS-001": {"status": "runtime", "evidence": ["tests/backend/project_workspace/catalog/test_catalog.py::test_directory_picker_path_traversal_symlink_escape"]},
     "REQ-SRC-002": {"status": "deferred", "evidence": [], "follow_up": 283},
     "REQ-SRC-003": {"status": "deferred", "evidence": [], "follow_up": 283}

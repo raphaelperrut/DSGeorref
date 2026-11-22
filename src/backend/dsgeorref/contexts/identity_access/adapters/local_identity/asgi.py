@@ -127,6 +127,18 @@ def create_development_app(
         raise RuntimeError("Invalid or missing BC-002 development configuration") from None
 
 
+def _workspace(tx, dsn, objects_dir):
+    """BC-003 with the hostile-ingest settings; no scanner means no asset registration."""
+    limit = os.environ.get("DSGEOREF_WORKSPACE_MAX_ASSET_BYTES")
+    return import_module(_WORKSPACE + ".runtime").build_workspace(
+        tx,
+        dsn,
+        objects_dir,
+        scanner_command=os.environ.get("DSGEOREF_WORKSPACE_SCANNER"),
+        **({"max_asset_bytes": limit} if limit else {}),
+    )
+
+
 def _development_routes(
     dsn, profile, policy, throttle, project_exists, installation_authorized, oidc, stage_recovery
 ):
@@ -155,7 +167,7 @@ def _development_routes(
     objects_dir = os.environ.get("DSGEOREF_WORKSPACE_OBJECTS_DIR")
     if objects_dir:
         # BC-003 projects/workspace/assets; also the real project authority for BC-002.
-        workspace = import_module(_WORKSPACE + ".runtime").build_workspace(tx, dsn, objects_dir)
+        workspace = _workspace(tx, dsn, objects_dir)
         tx = workspace.tx
         if project_exists is _project_authority_unavailable:
             project_exists = workspace.project_exists

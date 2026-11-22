@@ -36,7 +36,7 @@ Código: `src/backend/dsgeorref/contexts/project_workspace/{domain,application,a
 | Idempotência | `workspace.requests` (migration v2), por operação, principal e chave; outra requisição com a mesma chave dá `conflict` |
 | Autorização | `access.json` 1.0.0, avaliado pelo BC-002 a cada chamada. Projetos são criados só por administradores, e o criador vira owner. A navegação é para administradores e para quem é owner ou editor de algum projeto. Sem bypass de administrador em projeto |
 | Projetos | CRUD de API-002 com `If-Match` no PATCH; o BC-002 passa a usar `workspace.projects` como autoridade de projeto no app de desenvolvimento |
-| Composição | Ativada no app de desenvolvimento quando `DSGEOREF_WORKSPACE_OBJECTS_DIR` existe; o app de produção segue fora do escopo (EPIC-108) |
+| Composição | Ativada no app de desenvolvimento quando `DSGEOREF_WORKSPACE_OBJECTS_DIR` existe; o cadastro de asset exige `DSGEOREF_WORKSPACE_SCANNER` e respeita `DSGEOREF_WORKSPACE_MAX_ASSET_BYTES` (EPIC-041). O app de produção segue fora do escopo (EPIC-108) |
 
 ## Fora deste lote
 

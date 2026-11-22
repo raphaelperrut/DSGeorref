@@ -28,6 +28,7 @@ from psycopg.conninfo import conninfo_to_dict
 
 SCHEMAS = ("identity", "workspace", "provenance")
 CHUNK = 1 << 20
+PRIVATE = 0o700
 
 
 def locator(digest: str) -> str:
@@ -71,7 +72,12 @@ class EngineSettings:
 class BackupEngine:
     def __init__(self, registry: BackupRegistry, settings: EngineSettings) -> None:
         self.registry, self.settings = registry, settings
-        settings.backup_root.mkdir(parents=True, exist_ok=True)
+        root = settings.backup_root
+        # Backups hold password and token hashes: owner-only, never through a symlink.
+        root.mkdir(mode=PRIVATE, parents=True, exist_ok=True)
+        if root.is_symlink() or not root.is_dir() or root.stat().st_uid != os.geteuid():
+            raise BackupError("authority_unavailable")
+        root.chmod(PRIVATE)
 
     def path(self, backup: UUID) -> Path:
         return self.settings.backup_root / str(backup)
@@ -81,7 +87,7 @@ class BackupEngine:
         partial = self.settings.backup_root / f".partial-{backup}"
         try:
             shutil.rmtree(partial, ignore_errors=True)
-            partial.mkdir()
+            partial.mkdir(mode=PRIVATE)
             manifest = self._capture(backup, tuple(row["classes"]), partial)
             (partial / "manifest.json").write_bytes(canonical(manifest.document()))
             done = self.registry.complete(backup, manifest)

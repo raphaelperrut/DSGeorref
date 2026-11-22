@@ -26,6 +26,9 @@ class CatalogError(Exception):
         "immutable": "conflict",
         "duplicate": "conflict",
         "hash_mismatch": "conflict",
+        "asset_too_large": "validation_failed",
+        "content_rejected": "validation_failed",
+        "scanner_unavailable": "internal_error",
         "authority_unavailable": "internal_error",
     }
 
