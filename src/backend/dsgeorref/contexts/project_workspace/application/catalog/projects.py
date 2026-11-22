@@ -47,37 +47,47 @@ class Projects:
         }
         key = idempotency.key_of(key)
         actor = self.access.authorize(credential, "project:create", None, mutation=True)
-        with self.uow() as store:
-            earlier = idempotency.prior(store, "post_projects", actor, key, payload)
-            if earlier is None:
-                now = store.now()
-                row = {
-                    "id": store.new_id(),
-                    **payload,
-                    "revision": 1,
-                    "created_at": now,
-                    "updated_at": now,
-                }
-                store.insert("projects", row)
-                store.insert(
-                    "outbox",
-                    {
-                        "id": store.new_id(),
-                        "kind": "ProjectCreated",
-                        "aggregate_id": row["id"],
-                        "payload": {"by": str(actor)},
-                        "payload_version": "1",
-                        "created_at": now,
-                        "published_at": None,
-                    },
-                )
-                idempotency.remember(store, "post_projects", actor, key, payload, row["id"])
-            else:
-                row = store.get("projects", {"id": earlier})
-        assert row is not None
+        try:
+            row = self._create(actor, key, payload)
+        except CatalogError as error:
+            if error.code != "duplicate":
+                raise
+            # A concurrent identical request committed first: replay its project.
+            row = self._create(actor, key, payload)
         # The creator becomes owner in BC-002; a retry with the same key completes it.
         self.access.grant_owner(row["id"], actor)
         return row
+
+    def _create(self, actor: UUID, key: str, payload: dict[str, Any]) -> Record:
+        with self.uow() as store:
+            earlier = idempotency.prior(store, "post_projects", actor, key, payload)
+            if earlier is not None:
+                found = store.get("projects", {"id": earlier})
+                assert found is not None
+                return found
+            now = store.now()
+            row = {
+                "id": store.new_id(),
+                **payload,
+                "revision": 1,
+                "created_at": now,
+                "updated_at": now,
+            }
+            store.insert("projects", row)
+            store.insert(
+                "outbox",
+                {
+                    "id": store.new_id(),
+                    "kind": "ProjectCreated",
+                    "aggregate_id": row["id"],
+                    "payload": {"by": str(actor)},
+                    "payload_version": "1",
+                    "created_at": now,
+                    "published_at": None,
+                },
+            )
+            idempotency.remember(store, "post_projects", actor, key, payload, row["id"])
+            return row
 
     def get(self, credential: Credential, project: UUID) -> Record:
         self.access.authorize(credential, "project:read", project, mutation=False)
