@@ -25,7 +25,8 @@ jobs:
       FOUNDATION_ARTIFACT_DIR: /tmp/issue-0122-artifacts
     services:
       postgres:
-        image: postgres:18.4
+        # Disposable test database with PostGIS (REQ-TOOL-004); not a published image.
+        image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
         env:
           POSTGRES_USER: foundation
           POSTGRES_PASSWORD: foundation
@@ -102,6 +103,18 @@ jobs:
           python -X utf8 tools/governance/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/foundation_validation.py
           --technical --commit-range "$BASE_SHA..$HEAD_SHA"
 
+      - name: PostgreSQL 18 client tools for backup and restore tests
+        run: |
+          if ! pg_dump --version 2>/dev/null | grep -q ' 18\.'; then
+            sudo apt-get update -q
+            sudo apt-get install -y -q postgresql-client-18 || {
+              sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+              sudo apt-get install -y -q postgresql-client-18
+            }
+          fi
+          echo "DSGEOREF_PG_BIN=/usr/lib/postgresql/18/bin" >> "$GITHUB_ENV"
+          /usr/lib/postgresql/18/bin/pg_dump --version
+
       - name: Verify identity, authorization and migrations on disposable PostgreSQL
         env:
           PYTHONPATH: src/backend
@@ -127,6 +140,25 @@ jobs:
             tests/backend/identity_access/local_identity/test_slice_consolidation.py::test_oidc_session_can_issue_and_revoke_pat \
             tests/security/contexts/identity_access
           python -m pytest -q -p no:cacheprovider src/backend/dsgeorref/contexts/identity_access/adapters/usuarios-e-papeis-da-instancia/acc-auth-impl-parte-1/tests/test_slice_consolidation.py::test_story_0042_slice_consolidation
+          python -m pytest -q -p no:cacheprovider tests/backend/identity_access/administration
+          python -m pytest -q -p no:cacheprovider tests/backend/project_workspace/catalog
+          python -m pytest -q -p no:cacheprovider tests/backend/project_workspace/services
+          python -m pytest -q -p no:cacheprovider tests/security/contexts/project_workspace
+          python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/backup
+          python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/engine
+          python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/http
+          python -m pytest -q -p no:cacheprovider tests/security/contexts/artifact_provenance
+          python -m pytest -q -p no:cacheprovider tests/backend/operations_audit/hardware
+          python -m pip install --disable-pip-version-check PyYAML==6.0.3 jsonschema==4.26.0
+          python -m pytest -q -p no:cacheprovider tests/security/contexts/operations_audit
+          # Fail-closed evidence referenced by the EPIC-041 matrix (#164).
+          python -m pytest -q -p no:cacheprovider --import-mode=importlib \
+            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py \
+            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_contract_foundation.py \
+            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_bex_epic_frz_part_2.py \
+            tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/test_foundation_materialization.py \
+            -k "ai_escalation or malicious_file_suite or artlayout_0010"
+          python -m pytest -q -p no:cacheprovider --import-mode=importlib contracts/contexts/project_workspace contracts/contexts/artifact_provenance
 
       - name: Check whitespace errors
         run: git diff --check

@@ -11,7 +11,7 @@
   "source_digest_encoding": "UTF8_LF",
   "source_sha256": {
     "../usuarios-e-papeis-da-instancia/policy.json": "4aefe5a17f83485cd03d53285ff69851ea94f5b6af03faafc0c4591725e78f58",
-    "../contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/contract.json": "1a7c9563927a93aeb620d4ed970d631e68643ff97986ea9d89fcf58f40b5404a"
+    "../contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/contract.json": "e0b1d1cc57b5d592a7592696d089365b290721cb3db7e8b317c599ee31099e08"
   },
   "default_decision": "deny",
   "authority": "PostgreSQL",

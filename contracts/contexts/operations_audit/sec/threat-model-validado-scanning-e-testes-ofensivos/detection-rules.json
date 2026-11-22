@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "story": "STORY-0248",
+  "owner": "BC-014",
+  "note": "Thresholds over DENIED observations in one window. Initial values for a single-instance install; recalibrate with real traffic (BP-003 benchmark).",
+  "window_seconds": 300,
+  "rules": [
+    {"name": "denial_flood", "key": [], "threshold": 200, "severity": "critical"},
+    {"name": "operation_probe", "key": ["action", "reason"], "threshold": 50, "severity": "warning"},
+    {"name": "resource_probe", "key": ["target"], "threshold": 20, "severity": "warning"},
+    {"name": "actor_denials", "key": ["actor"], "threshold": 20, "severity": "warning"}
+  ]
+}

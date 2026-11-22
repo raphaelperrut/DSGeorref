@@ -33,6 +33,13 @@ _INSTANCE_RUNTIME = (
     "dsgeorref.contexts.identity_access.adapters."
     "usuarios-e-papeis-da-instancia.acc-auth-impl-parte-1.runtime"
 )
+_WORKSPACE = "dsgeorref.contexts.project_workspace.adapters.catalog"
+_PROVENANCE = "dsgeorref.contexts.artifact_provenance.adapters.backup"
+_HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware"
+_ADMIN = (
+    "dsgeorref.contexts.identity_access.adapters."
+    "limites-idempotencia-audit-log-e-controles-administrat"
+)
 
 
 def _security_profile(path: Path, *, development: bool = False) -> SecurityProfile:
@@ -121,6 +128,25 @@ def create_development_app(
         raise RuntimeError("Invalid or missing BC-002 development configuration") from None
 
 
+def _workspace(tx, dsn, objects_dir):
+    """BC-003 with the hostile-ingest settings; no scanner means no asset registration."""
+    limit = os.environ.get("DSGEOREF_WORKSPACE_MAX_ASSET_BYTES")
+    return import_module(_WORKSPACE + ".runtime").build_workspace(
+        tx,
+        dsn,
+        objects_dir,
+        scanner_command=os.environ.get("DSGEOREF_WORKSPACE_SCANNER"),
+        **({"max_asset_bytes": limit} if limit else {}),
+    )
+
+
+def _register_hardware(app, tx, dsn, web):
+    """BC-014 GET /admin/resources: hardware preflight over the configured directories."""
+    runtime = import_module(_HARDWARE + ".runtime")
+    hardware = runtime.build_hardware(tx, dsn, runtime.directories_from(os.environ))
+    import_module(_HARDWARE + ".http").register(app, hardware, web)
+
+
 def _development_routes(
     dsn, profile, policy, throttle, project_exists, installation_authorized, oidc, stage_recovery
 ):
@@ -144,8 +170,31 @@ def _development_routes(
         Path(os.environ["DSGEOREF_IDENTITY_POLICY"]),
         installation_authorized=installation_authorized is True and callable(stage_recovery),
     )
+    tx, controls = import_module(_ADMIN + ".runtime").build_administration(tx)
+    workspace = None
+    objects_dir = os.environ.get("DSGEOREF_WORKSPACE_OBJECTS_DIR")
+    if objects_dir:
+        # BC-003 projects/workspace/assets; also the real project authority for BC-002.
+        workspace = _workspace(tx, dsn, objects_dir)
+        tx = workspace.tx
+        if project_exists is _project_authority_unavailable:
+            project_exists = workspace.project_exists
+    provenance = None
+    backup_dir = os.environ.get("DSGEOREF_BACKUP_DIR")
+    if workspace is not None and backup_dir:
+        # BC-013 backup/restore over the same database and workspace object store.
+        provenance = import_module(_PROVENANCE + ".runtime").build_provenance(
+            tx, dsn, backup_dir, objects_dir, os.environ.get("DSGEOREF_PG_BIN")
+        )
+        tx = provenance.tx
     web = WebResponses(policy)
     app = create_app(Sessions(tx), web)
+    import_module(_ADMIN + ".http").register(app, controls, web)
+    if workspace is not None:
+        import_module(_WORKSPACE + ".http").register(app, workspace, web)
+    if provenance is not None:
+        import_module(_PROVENANCE + ".http").register(app, provenance, web)
+    _register_hardware(app, tx, dsn, web)
     memberships = import_module(runtime.APPLICATION + ".memberships").Memberships(
         tx, project_exists
     )

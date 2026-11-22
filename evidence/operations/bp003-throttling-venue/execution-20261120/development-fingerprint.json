@@ -1,0 +1,139 @@
+{
+  "development_fingerprint": "e4624e03e8e2f64627150c56ac258c4251ba035c1d1b2ca2f73c8bb9c5f6e47c",
+  "qualification_fingerprint": null,
+  "manifest": {
+    "purpose": "DEVELOPMENT_READINESS_ONLY",
+    "source": "ce5a8925d9603cd0eec2d8c482a15824ddee63bf",
+    "profiles": {
+      "hardware": {
+        "version": "2.1.0",
+        "sha256": "c3600f36866839bf7b1117c32ac1630a17d32e84095c7e88fb8c49a1bb5593a5"
+      },
+      "workload": {
+        "version": "2.0.1",
+        "sha256": "20f8075330b539fe63b8de7365d792daddb0e6dc9d3cdbabc5d2677eace94aa3"
+      },
+      "approval_for_bp003": false
+    },
+    "operation_files": {
+      "compose.readiness.yaml": "b13d5ce5128ae56981156baf9e666028787d1cbb7d51164ac22d667fdc2994d4",
+      "compose.yaml": "8b5218c7279028ab00bf164b0c95dc658a791e86436f8103f4206b7ae16774c6",
+      "frozen.sh": "4a8e77cd664084c4f79ba53e4de7351ed14e76a6f534fcb186df11db50a00320",
+      "materialize.py": "7074339fdfcf7b15aa1f2cffdaad3b04f96b16a4340d952838fa0f66f9587434",
+      "postgres-readiness.sh": "24c55bbc7c71f9587b9225d6897e19e4dc4708d882a3fc27ed4bdc2424bfc197",
+      "readiness-profile.json": "cc1e9a0522598782a32f0219a97cee5945b19140af88b753df8cb8ef229eda5c",
+      "readiness.py": "d91120ee5570741f465949128895131da2351b9ea9f3175567243129ca9874ae",
+      "reproduce.py": "f35779d7b39d0944b6bafd1109a58d37d1632522c48f7eaff8c33f51d5962328",
+      "verify-cache.py": "5df8eace8412940a5bc84c394a001a7027ddf25426edbdb265681b443392fed3"
+    },
+    "runtime": {
+      "source_archive_sha256": "a8d33a1b92bc94a64c193b71e17eacafaede5afc8186e07cc583f3e454e8f81e",
+      "uv_lock_sha256": "358e964f0babbd33e0769fb56378bc90c710d9f5611c763919e479d22a70efac",
+      "pyproject_sha256": "2eb4f9312f44e4c26e944ef2362831bc1179eacaa91f389d4d1e527e8a9b369d",
+      "approved_oci_image": "ghcr.io/raphaelperrut/dsgeorref-native-stack@sha256:9a74e4712b6943b1f4a16c9920dfb7a4c901fca9936cbf374150bdf01747541d",
+      "cosign_linux_amd64_sha256": "4629c757b7618056f8ddd7e2625ae9fdd94c0372a65049520bc7d9df9efc7f71",
+      "python_artifact_sha256": "9be5c21b78dbc371e739bc7faf3b007b8e607335f780bdd2e0dd44a6e3580d76",
+      "uv_artifact_sha256": "23bf5552d220e0842b65c862097b2ebaeba0064b74eda5e565e77fd25969d8c8",
+      "python": "3.12.13",
+      "uv": "0.12.19",
+      "postgresql": "18.4",
+      "postgresql_image": "docker.io/kartoza/postgis@sha256:ee01a9755ba8fbb54a462ca137f3e79a71c5662b7decb45127d8a24eb2475ee6"
+    },
+    "hardware": {
+      "os": "Microsoft Windows 11 Pro",
+      "build": "26300",
+      "vhdx_drive": "C",
+      "disk": "FORESEE XP2000F512G",
+      "bus": "NVMe",
+      "media": "SSD",
+      "firmware": "V1223J0P",
+      "serial_sha256": "e5940677f827c55bbc573d1a1f66f3d0afe8613f8613cfad7b0161f043fb79bf",
+      "hypervisor": "WSL2",
+      "kernel": "6.18.58.1-microsoft-standard-WSL2",
+      "guest_ram_bytes": 20970418176,
+      "guest_cpus": 24,
+      "cpu_model": "Intel Core i7-14650HX",
+      "guest_stepping": 1,
+      "guest_microcode": "0xffffffff",
+      "guest_smt": true,
+      "guest_numa": "one node (0), no independent NUMA placement",
+      "guest_boost_and_governor": "not exposed",
+      "engine": "28.0.4",
+      "compose": "v2.34.0-desktop.1",
+      "cgroup": "cgroupfs/v2",
+      "filesystem": "ext4",
+      "device": "/dev/sde",
+      "mount_options": "rw,relatime",
+      "block_scheduler": "none"
+    },
+    "tls": {
+      "endpoint": "127.0.0.1:8443",
+      "hostname": "localhost",
+      "version": "TLSv1.3",
+      "certificate_pem_sha256": "c68f5c75cfd302c34b7acb05440bce44b0a6d5352a7c42d817c5d261d5c9b72a"
+    },
+    "effective_resources": {
+      "parent": {
+        "memory.max": "8589934592",
+        "memory.low": "8589934592",
+        "memory.swap.max": "0",
+        "cpu.max": "400000 100000",
+        "cpuset.cpus.effective": "6-9",
+        "memory.min": "8589934592",
+        "cpuset.cpus.partition": "member",
+        "cpuset.cpus.exclusive.effective": ""
+      },
+      "services": {
+        "api": {
+          "cgroup": {
+            "memory.max": "2147483648",
+            "memory.low": "2147483648",
+            "memory.swap.max": "0",
+            "cpu.max": "200000 100000",
+            "cpuset.cpus.effective": "6-7"
+          },
+          "image_config": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+          "parent": "bp003-task0772-v210",
+          "volume": ""
+        },
+        "postgres": {
+          "cgroup": {
+            "memory.max": "4294967296",
+            "memory.low": "4294967296",
+            "memory.swap.max": "0",
+            "cpu.max": "200000 100000",
+            "cpuset.cpus.effective": "8-9"
+          },
+          "image_config": "sha256:de0d3c6960c55b7e501753bc51ea36551eb887ad571a3c6c78731c1da28dbb9e",
+          "parent": "bp003-task0772-v210",
+          "volume": "task0772-readiness_pgdata"
+        },
+        "measurement": {
+          "cgroup": {
+            "memory.max": "2147483648",
+            "memory.low": "2147483648",
+            "memory.swap.max": "0",
+            "cpu.max": "max 100000",
+            "cpuset.cpus.effective": "6-9"
+          },
+          "image_config": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+          "parent": "bp003-task0772-v210",
+          "volume": ""
+        },
+        "generator": {
+          "cgroup": {
+            "memory.max": "536870912",
+            "memory.low": "536870912",
+            "memory.swap.max": "0",
+            "cpu.max": "200000 100000",
+            "cpuset.cpus.effective": "4-5"
+          },
+          "image_config": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+          "parent": "",
+          "volume": ""
+        }
+      }
+    },
+    "identity_policy_sha256": "4aefe5a17f83485cd03d53285ff69851ea94f5b6af03faafc0c4591725e78f58"
+  }
+}

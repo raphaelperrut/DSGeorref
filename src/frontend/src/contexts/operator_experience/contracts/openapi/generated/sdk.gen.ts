@@ -613,12 +613,28 @@ export const getAcquisitionsId = <ThrowOnError extends boolean = false>(options:
 /**
  * Admin Health
  */
-export const getAdminHealth = <ThrowOnError extends boolean = false>(options?: Options<GetAdminHealthData, ThrowOnError>) => (options?.client ?? client).get<GetAdminHealthResponses, GetAdminHealthErrors, ThrowOnError>({ url: '/admin/health', ...options });
+export const getAdminHealth = <ThrowOnError extends boolean = false>(options?: Options<GetAdminHealthData, ThrowOnError>) => (options?.client ?? client).get<GetAdminHealthResponses, GetAdminHealthErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }, { scheme: 'bearer', type: 'http' }],
+    url: '/admin/health',
+    ...options
+});
 
 /**
  * Admin Readiness
  */
-export const getAdminReadiness = <ThrowOnError extends boolean = false>(options?: Options<GetAdminReadinessData, ThrowOnError>) => (options?.client ?? client).get<GetAdminReadinessResponses, GetAdminReadinessErrors, ThrowOnError>({ url: '/admin/readiness', ...options });
+export const getAdminReadiness = <ThrowOnError extends boolean = false>(options?: Options<GetAdminReadinessData, ThrowOnError>) => (options?.client ?? client).get<GetAdminReadinessResponses, GetAdminReadinessErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }, { scheme: 'bearer', type: 'http' }],
+    url: '/admin/readiness',
+    ...options
+});
 
 /**
  * Admin Resources

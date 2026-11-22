@@ -1,0 +1,355 @@
+{
+  "version": "1.0.0",
+  "story": "STORY-0244",
+  "owner": "BC-014",
+  "method": "STRIDE per component and trust boundary; every threat maps to a control and to executable evidence, or to a tracked follow-up",
+  "baseline_commit": "23643a0",
+  "trust_boundaries": [
+    {
+      "id": "TB1",
+      "name": "Browser or PAT client to HTTP API",
+      "crossing": "session cookie + CSRF, or bearer PAT"
+    },
+    {
+      "id": "TB2",
+      "name": "API to PostgreSQL",
+      "crossing": "private network, bound parameters, per-context schemas"
+    },
+    {
+      "id": "TB3",
+      "name": "API to registered workspace roots",
+      "crossing": "opaque entry ids, O_NOFOLLOW resolution"
+    },
+    {
+      "id": "TB4",
+      "name": "API to object store and backup directory",
+      "crossing": "content addressing, digests"
+    },
+    {
+      "id": "TB5",
+      "name": "Repository and CI to published artifacts",
+      "crossing": "pinned actions, scanners, signatures"
+    },
+    {
+      "id": "TB6",
+      "name": "Instance to external sources",
+      "crossing": "not implemented yet (gateway EPIC-027)"
+    }
+  ],
+  "components": {
+    "BC-002": "identity_access: accounts, sessions, PATs, authorization, administration, audit",
+    "BC-003": "project_workspace: projects, roots, entries, assets, catalog, lineage",
+    "BC-013": "artifact_provenance: backup, restore validation, retention",
+    "CI": "GitHub Actions workflows, dependencies, secrets scanning",
+    "NET": "deployment manifests and transport"
+  },
+  "threats": [
+    {
+      "id": "T01",
+      "component": "BC-002",
+      "boundary": "TB1",
+      "stride": "S",
+      "threat": "Credential stuffing or password guessing on local login",
+      "control": "PostgreSQL-backed throttle; only state open admits (REQ-AUTH-IMPL-007, quantitative calibration deferred to BP-003)",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/identity_access/usuarios-e-papeis-da-instancia/test_instance_security.py::test_epic_009_seguranca_negative_paths_abuse",
+        "contracts/contexts/identity_access/plt/usuarios-e-papeis-da-instancia/test_instance_policy.py::test_req_auth_impl_007"
+      ]
+    },
+    {
+      "id": "T02",
+      "component": "BC-002",
+      "boundary": "TB1",
+      "stride": "S",
+      "threat": "Session theft, fixation or reuse after logout",
+      "control": "Server-side sessions, hash-only secrets, rotation, idle and absolute expiry, revocation per use",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_001",
+        "tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_008",
+        "tests/backend/identity_access/local_identity/test_http.py::test_logout_revokes_once_and_clears_cookie"
+      ]
+    },
+    {
+      "id": "T03",
+      "component": "BC-002",
+      "boundary": "TB1",
+      "stride": "T",
+      "threat": "Cross-site request forgery on mutating routes",
+      "control": "Same-origin provenance plus per-session CSRF token on every browser mutation",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_003",
+        "tests/backend/identity_access/administration/test_administration.py::test_req_auth_impl_003",
+        "tests/backend/project_workspace/services/test_services.py::test_epic_012_integracao"
+      ]
+    },
+    {
+      "id": "T04",
+      "component": "BC-002",
+      "boundary": "TB1",
+      "stride": "E",
+      "threat": "Personal access token used beyond its scope or project",
+      "control": "Scopes enforced on every use; a query never widens a PAT",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/identity_access/autorizacao-por-projeto-operacao-artefato-e-caminho/test_resource_authorization_security.py::test_query_permission_does_not_expand_pat_scope",
+        "tests/backend/identity_access/administration/test_administration.py::test_req_auth_impl_004"
+      ]
+    },
+    {
+      "id": "T05",
+      "component": "BC-002",
+      "boundary": "TB1",
+      "stride": "E",
+      "threat": "Non-administrator reaching drain, audit, backup or restore operations",
+      "control": "Administrator-only instance grants evaluated server-side per call",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/identity_access/administration/test_administration.py::test_req_auth_impl_006",
+        "tests/backend/identity_access/administration/test_acceptance.py::test_epic_011_aceite_negative_paths",
+        "tests/backend/artifact_provenance/http/test_http.py::test_epic_013_integracao"
+      ]
+    },
+    {
+      "id": "T06",
+      "component": "BC-003",
+      "boundary": "TB1",
+      "stride": "I",
+      "threat": "Reading or changing another project's data by identifier (IDOR)",
+      "control": "Project role grants with no administrator bypass; asset reads authorize the asset's project",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_cross_project_and_role_boundaries",
+        "tests/security/contexts/identity_access/autorizacao-por-projeto-operacao-artefato-e-caminho/test_resource_authorization_security.py::test_epic_010_seguranca_negative_paths"
+      ]
+    },
+    {
+      "id": "T07",
+      "component": "BC-003",
+      "boundary": "TB3",
+      "stride": "I",
+      "threat": "Path traversal or symlink escape out of a registered root",
+      "control": "Opaque entry ids bound to their root; component-by-component O_NOFOLLOW resolution",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/project_workspace/catalog/test_catalog.py::test_directory_picker_path_traversal_symlink_escape"
+      ]
+    },
+    {
+      "id": "T08",
+      "component": "BC-003",
+      "boundary": "TB3",
+      "stride": "T",
+      "threat": "Directory or root swapped for a symlink between listing and reading (TOCTOU)",
+      "control": "Resolution and read share the same no-follow descriptor chain",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_epic_012_resiliencia"
+      ]
+    },
+    {
+      "id": "T09",
+      "component": "BC-003",
+      "boundary": "TB3",
+      "stride": "D",
+      "threat": "Hostile source files: special files, oversized files, decompression bombs",
+      "control": "Special files refused without blocking; ingest copies at most DSGEOREF_WORKSPACE_MAX_ASSET_BYTES (default 8 GiB, also while the file grows), never parses or decompresses, and publishes only after the configured scanner passes; no scanner means no registration",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_special_files_and_names_do_not_hang_or_escape",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_hostile_ingest_is_limited_scanned_and_fail_closed"
+      ]
+    },
+    {
+      "id": "T10",
+      "component": "BC-003",
+      "boundary": "TB4",
+      "stride": "T",
+      "threat": "Tampering with stored objects at rest",
+      "control": "Content addressing, read-only objects, recovery re-hashes and reports corruption",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/project_workspace/services/test_services.py::test_epic_012_armazenamento_recovery"
+      ]
+    },
+    {
+      "id": "T11",
+      "component": "BC-002",
+      "boundary": "TB2",
+      "stride": "R",
+      "threat": "Denying a privileged action or erasing its trace",
+      "control": "Append-only observations enforced by trigger; audit committed with the action",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/identity_access/administration/test_administration.py::test_audit_failure_rolls_back_key_drain_and_outbox",
+        "tests/backend/identity_access/administration/test_administration.py::test_database_guards_transitions_and_history"
+      ]
+    },
+    {
+      "id": "T12",
+      "component": "BC-002",
+      "boundary": "TB1",
+      "stride": "I",
+      "threat": "Secrets leaking through persisted records, logs or problem details",
+      "control": "Hash-only secrets, allowlisted audit fields, redacted Problem Details",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/identity_access/autorizacao-por-projeto-operacao-artefato-e-caminho/test_resource_authorization_security.py::test_persisted_secret_minimization_and_audit_allowlist",
+        "tests/security/contexts/identity_access/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/test_security.py::test_secret_permissions_rotation_redaction_fail_closed"
+      ]
+    },
+    {
+      "id": "T13",
+      "component": "CI",
+      "boundary": "TB5",
+      "stride": "I",
+      "threat": "Secrets committed to the repository",
+      "control": "Gitleaks on full history with exact-fingerprint exceptions only",
+      "status": "mitigated",
+      "evidence": [
+        "tests/fnd/ci/test_secret_scan.py::test_generic_keys_bearer_tokens_and_passwords_fail",
+        "workflow:.github/workflows/security.yml::Scan repository history for secrets"
+      ]
+    },
+    {
+      "id": "T14",
+      "component": "CI",
+      "boundary": "TB5",
+      "stride": "T",
+      "threat": "Known-vulnerable dependencies",
+      "control": "pip-audit for validation and identity runtime sets, pnpm audit high",
+      "status": "mitigated",
+      "evidence": [
+        "workflow:.github/workflows/security.yml::Audit pinned Python identity runtime dependencies",
+        "workflow:.github/workflows/security.yml::Audit pinned Node dependencies"
+      ]
+    },
+    {
+      "id": "T15",
+      "component": "CI",
+      "boundary": "TB5",
+      "stride": "T",
+      "threat": "Unsafe code patterns not caught by tests (static analysis)",
+      "control": "Bandit 1.9.2 (pinned in requirements-validation.txt) runs in make verify over production code and fails the build; every suppression is a line-level nosec with its reason; production code has no assert",
+      "status": "mitigated",
+      "evidence": [
+        "workflow:.github/workflows/ci.yml::Verify repository"
+      ]
+    },
+    {
+      "id": "T16",
+      "component": "NET",
+      "boundary": "TB2",
+      "stride": "I",
+      "threat": "Database, broker or worker ports published beyond the host",
+      "control": "Network exposure policy checked on every deployment manifest in the repository",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_threat_model.py::test_single_ingress_tls_private_service_ports"
+      ]
+    },
+    {
+      "id": "T17",
+      "component": "NET",
+      "boundary": "TB1",
+      "stride": "I",
+      "threat": "Credentials sent over plaintext HTTP",
+      "control": "Web policy accepts only https origins; development surface is loopback-only",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_threat_model.py::test_single_ingress_tls_private_service_ports"
+      ]
+    },
+    {
+      "id": "T18",
+      "component": "BC-003",
+      "boundary": "TB1",
+      "stride": "D",
+      "threat": "Duplicate or replayed mutations under concurrency",
+      "control": "Persistent idempotency keyed by operation, principal and key; contention converges",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_concurrent_project_creation_is_idempotent",
+        "tests/backend/identity_access/administration/test_administration.py::test_concurrent_requests_serialize_on_postgres"
+      ]
+    },
+    {
+      "id": "T19",
+      "component": "BC-013",
+      "boundary": "TB4",
+      "stride": "T",
+      "threat": "Restoring from a tampered or incomplete backup",
+      "control": "Manifest, dump and object digests plus a real restore into a scratch database",
+      "status": "mitigated",
+      "evidence": [
+        "tests/backend/artifact_provenance/engine/test_engine.py::test_epic_013_armazenamento_recovery",
+        "tests/security/contexts/artifact_provenance/backup-restore-consistente-entre-banco-e-arquivos/test_resilience.py::test_epic_013_resiliencia"
+      ]
+    },
+    {
+      "id": "T20",
+      "component": "BC-013",
+      "boundary": "TB4",
+      "stride": "I",
+      "threat": "Backup files readable by other local users (they hold password and token hashes)",
+      "control": "Backup root forced to 0700, owned by the service user and never a symlink; partial runs are created 0700",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_backup_directory_is_private"
+      ]
+    },
+    {
+      "id": "T21",
+      "component": "BC-002",
+      "boundary": "TB1",
+      "stride": "D",
+      "threat": "Oversized or malformed requests exhausting the API",
+      "control": "Every route reads at most 256 KiB: declared, duplicated, negative and chunked lengths are refused with validation_failed before routing; malformed JSON never yields internal_error",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_every_route_bounds_request_bodies",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_malformed_bodies_never_cause_internal_errors",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_every_route_rejects_anonymous_callers"
+      ]
+    },
+    {
+      "id": "T22",
+      "component": "BC-002",
+      "boundary": "TB1",
+      "stride": "R",
+      "threat": "Attack in progress (bursts of denials) not noticed",
+      "control": "Denial bursts over the audited BC-002 decisions are detected by versioned rules (flood, operation, resource, actor); the monitor fails closed and leaks no credentials; runbook docs/05-operations/RUNBOOK_DENIAL_BURST.md",
+      "status": "mitigated",
+      "evidence": [
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_denial_bursts_raise_alerts_from_the_audit_trail",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_denials_outside_the_window_do_not_count",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_untrusted_rules_fail_closed",
+        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_monitor_fails_closed_without_leaking_connection_details"
+      ]
+    },
+    {
+      "id": "T23",
+      "component": "CI",
+      "boundary": "TB5",
+      "stride": "T",
+      "threat": "Unsigned or unverifiable runtime images",
+      "control": "Signed OCI publication blocked by Grype findings in PR #1076",
+      "status": "deferred",
+      "follow_up": 816,
+      "evidence": []
+    },
+    {
+      "id": "T24",
+      "component": "NET",
+      "boundary": "TB6",
+      "stride": "E",
+      "threat": "SSRF or paid acquisition through external source providers",
+      "control": "Subsystem not implemented; gateway allowlist and purchase block belong to EPIC-027",
+      "status": "deferred",
+      "follow_up": 283,
+      "evidence": []
+    }
+  ]
+}

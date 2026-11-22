@@ -1,0 +1,20 @@
+# TASK-0772 — relatório pós-reinício do Docker Desktop
+
+As verificações de 20 de novembro de 2026 confirmaram a `main` remota em `ce5a8925d9603cd0eec2d8c482a15824ddee63bf`, sem avanço sobre a baseline solicitada. Hardware 2.1.0 e workload 2.0.1. Este relatório registra consultas ao ambiente existente. O fingerprint de qualificação continua pendente.
+
+## Resultado das verificações
+
+- **RAM física — PASS no preflight.** Às 17:50:59, 17:51:03 e 17:51:07 (São Paulo), o backing foi 11.102.089.216, 11.165.597.696 e 11.202.396.160 bytes (10,34–10,43 GiB). A menor folga foi 1.975.283.712 bytes (1,84 GiB) acima dos 8,50 GiB exigidos. O WSL reportou 19.069.384 KiB disponíveis, cgroup v2 e `pswpin=0` e `pswpout=0`.
+- **Armazenamento — espaço e meio passaram no preflight.** O NVMe local teve 127.545.483.264 bytes livres (118,79 GiB). O ext4 do volume de dados PostgreSQL teve 966.175.712 KiB livres (921,42 GiB). As medições de I/O durante a janela e a persistência após uma recriação controlada continuam pendentes.
+- **PostgreSQL — conectividade e configuração de durabilidade passaram na instância existente.** PostgreSQL 18.4 aceitou conexões no loopback, respondeu a `SELECT 1`, e apresentou `fsync=on` e `synchronous_commit=on`. O diretório ativo está no volume de dados. O contêiner informou início às 13:41:39 (São Paulo), anterior à checagem, sem evidência de recriação nessa sessão.
+- **Runtime — entradas da baseline localizadas.** As duas instalações em `dsgeorref-pr1071-validation` têm o `uv.lock` e o `pyproject.toml` byte-idênticos aos da baseline. Ambas exibiram as quatro versões atualizadas. O cache local `/tmp/candidate1071-cache` contém entradas e distribuições extraídas de psycopg 3.3.9, psycopg-binary 3.3.9, pydantic 2.14.3 e pydantic-core 2.50.4. Os dois materializadores BP-003 continuam montando o lock anterior. A pendência é vincular e validar o cache atual no materializador do venue com o sync frozen e a imagem aprovada.
+- **Testes.** Três testes pertinentes de native stack passaram na extração dos blobs da baseline. `make verify` passou em Ruff, mypy e arquitetura Python e saiu com código 2 em `frontend-quality`. O processo usou pnpm 11.25.0 e Node 24.22.3, enquanto o repositório exige pnpm 10.26.1 e Node 24.20.0.
+
+## Pendências finais
+
+1. **Configuração e isolamento 2.1.0 — AC-ISSUE-0876-02/04.** Os contêineres em execução ainda têm 4 GiB na API e 8 GiB no PostgreSQL. O generator está em 256 MiB, fora dos cpusets da API e do banco. Foram lidos `0-1`, `2-3` e `4-5`, respectivamente, sem cgroup pai comum declarado para o target. Os três cgroups aceitam swap, embora o uso atual esteja zerado. Aplicar o target de 8 GiB com API/PostgreSQL/OS-measurement de 2/4/2 GiB e o generator externo de 512 MiB, confirmar os limites efetivos e registrar as janelas de swap e I/O.
+2. **Binding e startup — AC-ISSUE-0876-04.** Reutilizar a fonte de cache identificada com o `uv.lock` congelado da baseline e validar a composição exata usando o digest OCI aprovado e os parâmetros de segurança exigidos no contrato. O contêiner `api-domain` estava sem listener TCP em IPv4 e IPv6. Executar a checagem de startup/readiness da API, TLS loopback e persistência do PostgreSQL na configuração 2.1.0.
+3. **Reprovisionamento e fingerprint — AC-ISSUE-0876-03/05.** Repetir a leitura de backing imediatamente antes da janela. Recriar a composição com o volume de dados preservado, repetir as sondas limitadas de readiness e gerar o fingerprint com os bindings efetivos.
+4. **Verificação geral.** Reexecutar `make verify` com as versões de Node e pnpm fixadas no repositório. Esse resultado é separado do bloqueio operacional do venue.
+
+O Docker Engine respondeu e o guest expôs cgroup v2. As leituras identificam divergências na composição do venue e no binding do materializador. Nenhuma alteração na configuração global do Docker Desktop foi necessária para esta checagem. Nenhum provisionamento, benchmark, calibração ou promoção de AP-003 foi realizado neste passe. **READY_FOR_QA=NO.** As saídas estão em `post-restart.json`.

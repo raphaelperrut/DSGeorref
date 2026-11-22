@@ -130,9 +130,10 @@ def test_callback_replay_is_denied_before_failed_state_cleanup(runtime, monkeypa
             with pytest.raises(Denied, match="oidc_state_invalid"):
                 federation.callback(state, "browser", "new-code")
             with r.uow() as store:
-                assert store.get("oidc_transactions", {"state_hash": digest(state)})[
-                    "state"
-                ] == "pending"
+                assert (
+                    store.get("oidc_transactions", {"state_hash": digest(state)})["state"]
+                    == "pending"
+                )
                 assert not store.rows("oidc_links", {"account_id": r.account.id})
                 assert len(store.rows("sessions", {"account_id": r.account.id})) == 1
         finally:
@@ -192,7 +193,7 @@ def test_existing_schema_populated_rollback_refuses_data_loss(runtime):
     with psycopg.connect(r.dsn) as connection:
         assert (
             connection.execute("SELECT version_num FROM identity.alembic_version").fetchone()[0]
-            == "identity_login_throttle_v3"
+            == "identity_admin_drain_v4"
         )
 
 

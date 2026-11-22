@@ -1,0 +1,588 @@
+[
+  {
+    "number": 1,
+    "pre_start": {
+      "utc": "2026-11-20T21:11:29.6634910Z",
+      "available": 9156898816,
+      "wsl_resident": 1824313344,
+      "wsl_pid": 26128,
+      "os": "Microsoft Windows 11 Pro",
+      "build": "26300",
+      "vhdx_drive": "C",
+      "volume_free": 125914165248,
+      "disk": "FORESEE XP2000F512G",
+      "bus": "NVMe",
+      "media": "SSD",
+      "firmware": "V1223J0P",
+      "serial_sha256": "e5940677f827c55bbc573d1a1f66f3d0afe8613f8613cfad7b0161f043fb79bf",
+      "io": [
+        {
+          "Name": "1 C:",
+          "DiskReadBytesPersec": 48654763520,
+          "DiskWriteBytesPersec": 29086494720,
+          "DiskReadsPersec": 967294,
+          "DiskWritesPersec": 938723,
+          "AvgDisksecPerRead": 2156101365,
+          "AvgDisksecPerRead_Base": 967294,
+          "AvgDisksecPerWrite": 3897092703,
+          "AvgDisksecPerWrite_Base": 938723,
+          "Frequency_PerfTime": 10000000
+        }
+      ]
+    },
+    "containers": {
+      "api": {
+        "id": "9ef02d6c40ca4fe9bddea3d7682aa02a62885eb498b2eb1a4d015f128577d23b",
+        "image": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+        "parent": "bp003-task0772-v210",
+        "volume": "",
+        "cgroup_path": "/bp003-task0772-v210/9ef02d6c40ca4fe9bddea3d7682aa02a62885eb498b2eb1a4d015f128577d23b"
+      },
+      "postgres": {
+        "id": "49ea4a69e5c38afcf33c5eb86a61b12a290730841c38daaf887253728aecb622",
+        "image": "sha256:de0d3c6960c55b7e501753bc51ea36551eb887ad571a3c6c78731c1da28dbb9e",
+        "parent": "bp003-task0772-v210",
+        "volume": "task0772-readiness_pgdata",
+        "cgroup_path": "/bp003-task0772-v210/49ea4a69e5c38afcf33c5eb86a61b12a290730841c38daaf887253728aecb622"
+      },
+      "measurement": {
+        "id": "3aceb98fd5705239ffffca40003c221acb2d07aee6f4e165cd89e92dbee56ad5",
+        "image": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+        "parent": "bp003-task0772-v210",
+        "volume": "",
+        "cgroup_path": "/bp003-task0772-v210/3aceb98fd5705239ffffca40003c221acb2d07aee6f4e165cd89e92dbee56ad5"
+      },
+      "generator": {
+        "id": "267e7c64344f8c960adea845a00de2c57980b4f242ac5285e661ffc4a3bbfd09",
+        "image": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+        "parent": "",
+        "volume": "",
+        "cgroup_path": "/docker/267e7c64344f8c960adea845a00de2c57980b4f242ac5285e661ffc4a3bbfd09"
+      }
+    },
+    "storage": "Filesystem          1-blocks        Used    Available Capacity Mounted on\n/dev/sde       1081101176832 37543784448 988565037056       4% /var/lib/postgresql/data\n/dev/sde       1081101176832 37543784448 988565037056       4% /var/lib/postgresql/data\nTARGET                   SOURCE                                                         FSTYPE OPTIONS\n/var/lib/postgresql/data /dev/sde[/data/docker/volumes/task0772-readiness_pgdata/_data] ext4   rw,relatime\n/var/lib/postgresql/data/venue/pg_wal\n[none] mq-deadline kyber",
+    "probe": {
+      "API_READINESS": "PASS",
+      "TLS_BINDING": "PASS_DEVELOPMENT_LOOPBACK",
+      "certificate_sha256": "c68f5c75cfd302c34b7acb05440bce44b0a6d5352a7c42d817c5d261d5c9b72a",
+      "cipher": [
+        "TLS_AES_256_GCM_SHA384",
+        "TLSv1.3",
+        256
+      ],
+      "tls_version": "TLSv1.3",
+      "unauthenticated_status": 401
+    },
+    "database": {
+      "POSTGRES_CONNECTIVITY": "PASS",
+      "committed_marker_sha256": "c68f5c75cfd302c34b7acb05440bce44b0a6d5352a7c42d817c5d261d5c9b72a",
+      "durability_settings": {
+        "data_checksums": "on",
+        "data_directory": "/var/lib/postgresql/data/venue",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "migration": "identity_login_throttle_v3",
+        "server_version": "18.4 (Debian 18.4-1.pgdg13+1)",
+        "synchronous_commit": "on"
+      },
+      "prior_marker": "PASS"
+    },
+    "before": {
+      "host": {
+        "utc": "2026-11-20T21:11:37.4623158Z",
+        "available": 9126469632,
+        "wsl_resident": 1873145856,
+        "wsl_pid": 26128,
+        "os": "Microsoft Windows 11 Pro",
+        "build": "26300",
+        "vhdx_drive": "C",
+        "volume_free": 125912809472,
+        "disk": "FORESEE XP2000F512G",
+        "bus": "NVMe",
+        "media": "SSD",
+        "firmware": "V1223J0P",
+        "serial_sha256": "e5940677f827c55bbc573d1a1f66f3d0afe8613f8613cfad7b0161f043fb79bf",
+        "io": [
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPersec": 48669009920,
+            "DiskWriteBytesPersec": 29127213568,
+            "DiskReadsPersec": 967559,
+            "DiskWritesPersec": 941281,
+            "AvgDisksecPerRead": 2156551106,
+            "AvgDisksecPerRead_Base": 967559,
+            "AvgDisksecPerWrite": 3898137213,
+            "AvgDisksecPerWrite_Base": 941281,
+            "Frequency_PerfTime": 10000000
+          }
+        ]
+      },
+      "guest": "pswpin 0\npswpout 0\nMemAvailable:   18782016 kB\nSwapFree:        5242880 kB\nsome avg10=0.00 avg60=0.14 avg300=0.21 total=13203785\nfull avg10=0.00 avg60=0.14 avg300=0.21 total=13101119\n   8      64 sde 138191 30675 6476786 49468 65248 127860 7100560 1761340 0 40236 1820884 8475 468 2045722328 431 36689 9643",
+      "parent": {
+        "memory.max": "8589934592",
+        "memory.low": "8589934592",
+        "memory.current": "80023552",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "memory.swap.max": "0",
+        "memory.swap.current": "0",
+        "cpu.max": "400000 100000",
+        "cpuset.cpus.effective": "6-9",
+        "io.stat": "8:64 rbytes=0 wbytes=221184 rios=0 wios=10 dbytes=0 dios=0",
+        "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=30\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=30",
+        "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=6458\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1739",
+        "memory.min": "8589934592",
+        "cpuset.cpus.partition": "member",
+        "cpuset.cpus.exclusive.effective": ""
+      },
+      "services": {
+        "api": {
+          "memory.max": "2147483648",
+          "memory.low": "2147483648",
+          "memory.current": "44703744",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "6-7",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=3717\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=745"
+        },
+        "postgres": {
+          "memory.max": "4294967296",
+          "memory.low": "4294967296",
+          "memory.current": "25808896",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "8-9",
+          "io.stat": "8:64 rbytes=0 wbytes=221184 rios=0 wios=10 dbytes=0 dios=0",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=934\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=934",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=6286\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=734"
+        },
+        "measurement": {
+          "memory.max": "2147483648",
+          "memory.low": "2147483648",
+          "memory.current": "12963840",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "6-9",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=1298\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=723"
+        },
+        "generator": {
+          "memory.max": "536870912",
+          "memory.low": "536870912",
+          "memory.current": "12316672",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "4-5",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=1766\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=744"
+        }
+      }
+    },
+    "after": {
+      "host": {
+        "utc": "2026-11-20T21:11:43.4483140Z",
+        "available": 9120088064,
+        "wsl_resident": 1916932096,
+        "wsl_pid": 26128,
+        "os": "Microsoft Windows 11 Pro",
+        "build": "26300",
+        "vhdx_drive": "C",
+        "volume_free": 125911810048,
+        "disk": "FORESEE XP2000F512G",
+        "bus": "NVMe",
+        "media": "SSD",
+        "firmware": "V1223J0P",
+        "serial_sha256": "e5940677f827c55bbc573d1a1f66f3d0afe8613f8613cfad7b0161f043fb79bf",
+        "io": [
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPersec": 48672778752,
+            "DiskWriteBytesPersec": 29138105344,
+            "DiskReadsPersec": 967654,
+            "DiskWritesPersec": 942040,
+            "AvgDisksecPerRead": 2156718706,
+            "AvgDisksecPerRead_Base": 967654,
+            "AvgDisksecPerWrite": 3898473602,
+            "AvgDisksecPerWrite_Base": 942040,
+            "Frequency_PerfTime": 10000000
+          }
+        ]
+      },
+      "guest": "pswpin 0\npswpout 0\nMemAvailable:   18729380 kB\nSwapFree:        5242880 kB\nsome avg10=0.00 avg60=0.12 avg300=0.21 total=13213626\nfull avg10=0.00 avg60=0.12 avg300=0.21 total=13110807\n   8      64 sde 138208 30675 6477722 49474 65699 128467 7108736 1761475 1 40320 1821080 8475 468 2045722328 431 36837 9698",
+      "parent": {
+        "memory.max": "8589934592",
+        "memory.low": "8589934592",
+        "memory.current": "86978560",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "memory.swap.max": "0",
+        "memory.swap.current": "0",
+        "cpu.max": "400000 100000",
+        "cpuset.cpus.effective": "6-9",
+        "io.stat": "8:64 rbytes=442368 wbytes=221184 rios=13 wios=10 dbytes=0 dios=0",
+        "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2358\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2358",
+        "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=8578\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2413",
+        "memory.min": "8589934592",
+        "cpuset.cpus.partition": "member",
+        "cpuset.cpus.exclusive.effective": ""
+      },
+      "services": {
+        "api": {
+          "memory.max": "2147483648",
+          "memory.low": "2147483648",
+          "memory.current": "50905088",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "6-7",
+          "io.stat": "8:64 rbytes=237568 wbytes=0 rios=11 wios=0 dbytes=0 dios=0",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2985\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2985",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4636\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1455"
+        },
+        "postgres": {
+          "memory.max": "4294967296",
+          "memory.low": "4294967296",
+          "memory.current": "26537984",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "8-9",
+          "io.stat": "8:64 rbytes=204800 wbytes=221184 rios=2 wios=10 dbytes=0 dios=0",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=934\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=934",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=9212\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1008"
+        },
+        "measurement": {
+          "memory.max": "2147483648",
+          "memory.low": "2147483648",
+          "memory.current": "13320192",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "6-9",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=1539\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=965"
+        },
+        "generator": {
+          "memory.max": "536870912",
+          "memory.low": "536870912",
+          "memory.current": "12398592",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "4-5",
+          "io.stat": "8:64 rbytes=36864 wbytes=0 rios=4 wios=0 dbytes=0 dios=0",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=714\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=714",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=5450\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1679"
+        }
+      }
+    }
+  },
+  {
+    "number": 2,
+    "pre_start": {
+      "utc": "2026-11-20T21:12:08.6196244Z",
+      "available": 9077833728,
+      "wsl_resident": 1925492736,
+      "wsl_pid": 26128,
+      "os": "Microsoft Windows 11 Pro",
+      "build": "26300",
+      "vhdx_drive": "C",
+      "volume_free": 125912805376,
+      "disk": "FORESEE XP2000F512G",
+      "bus": "NVMe",
+      "media": "SSD",
+      "firmware": "V1223J0P",
+      "serial_sha256": "e5940677f827c55bbc573d1a1f66f3d0afe8613f8613cfad7b0161f043fb79bf",
+      "io": [
+        {
+          "Name": "1 C:",
+          "DiskReadBytesPersec": 48691823616,
+          "DiskWriteBytesPersec": 29159316992,
+          "DiskReadsPersec": 968448,
+          "DiskWritesPersec": 943537,
+          "AvgDisksecPerRead": 2157504109,
+          "AvgDisksecPerRead_Base": 968448,
+          "AvgDisksecPerWrite": 3899313789,
+          "AvgDisksecPerWrite_Base": 943537,
+          "Frequency_PerfTime": 10000000
+        }
+      ]
+    },
+    "containers": {
+      "api": {
+        "id": "30ecbfc21388c16656095b8772e6ee3f7469ef886de0e287b2f172d0cc4eb279",
+        "image": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+        "parent": "bp003-task0772-v210",
+        "volume": "",
+        "cgroup_path": "/bp003-task0772-v210/30ecbfc21388c16656095b8772e6ee3f7469ef886de0e287b2f172d0cc4eb279"
+      },
+      "postgres": {
+        "id": "ab043161ecbebd0efdff560dd1e6a03b9e91b49061aeb9e7a042ee37287a3967",
+        "image": "sha256:de0d3c6960c55b7e501753bc51ea36551eb887ad571a3c6c78731c1da28dbb9e",
+        "parent": "bp003-task0772-v210",
+        "volume": "task0772-readiness_pgdata",
+        "cgroup_path": "/bp003-task0772-v210/ab043161ecbebd0efdff560dd1e6a03b9e91b49061aeb9e7a042ee37287a3967"
+      },
+      "measurement": {
+        "id": "6e573c1249b356fe6af856e1924539e08484410a3446303ca1b257f6695cd59c",
+        "image": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+        "parent": "bp003-task0772-v210",
+        "volume": "",
+        "cgroup_path": "/bp003-task0772-v210/6e573c1249b356fe6af856e1924539e08484410a3446303ca1b257f6695cd59c"
+      },
+      "generator": {
+        "id": "0a2b9b6ae1c8c603fd39f5cfb3e8332bd2a3093f8711a118441b1def12b47165",
+        "image": "sha256:79aa6c9c5cf95eb93dd64debbd0c570605ba21db5d3ccb80b51391d062613512",
+        "parent": "",
+        "volume": "",
+        "cgroup_path": "/docker/0a2b9b6ae1c8c603fd39f5cfb3e8332bd2a3093f8711a118441b1def12b47165"
+      }
+    },
+    "storage": "Filesystem          1-blocks        Used    Available Capacity Mounted on\n/dev/sde       1081101176832 37543591936 988565229568       4% /var/lib/postgresql/data\n/dev/sde       1081101176832 37543591936 988565229568       4% /var/lib/postgresql/data\nTARGET                   SOURCE                                                         FSTYPE OPTIONS\n/var/lib/postgresql/data /dev/sde[/data/docker/volumes/task0772-readiness_pgdata/_data] ext4   rw,relatime\n/var/lib/postgresql/data/venue/pg_wal\n[none] mq-deadline kyber",
+    "probe": {
+      "API_READINESS": "PASS",
+      "TLS_BINDING": "PASS_DEVELOPMENT_LOOPBACK",
+      "certificate_sha256": "c68f5c75cfd302c34b7acb05440bce44b0a6d5352a7c42d817c5d261d5c9b72a",
+      "cipher": [
+        "TLS_AES_256_GCM_SHA384",
+        "TLSv1.3",
+        256
+      ],
+      "tls_version": "TLSv1.3",
+      "unauthenticated_status": 401
+    },
+    "database": {
+      "POSTGRES_CONNECTIVITY": "PASS",
+      "committed_marker_sha256": "c68f5c75cfd302c34b7acb05440bce44b0a6d5352a7c42d817c5d261d5c9b72a",
+      "durability_settings": {
+        "data_checksums": "on",
+        "data_directory": "/var/lib/postgresql/data/venue",
+        "fsync": "on",
+        "full_page_writes": "on",
+        "migration": "identity_login_throttle_v3",
+        "server_version": "18.4 (Debian 18.4-1.pgdg13+1)",
+        "synchronous_commit": "on"
+      },
+      "prior_marker": "PASS"
+    },
+    "before": {
+      "host": {
+        "utc": "2026-11-20T21:12:15.3383421Z",
+        "available": 9087930368,
+        "wsl_resident": 1925259264,
+        "wsl_pid": 26128,
+        "os": "Microsoft Windows 11 Pro",
+        "build": "26300",
+        "vhdx_drive": "C",
+        "volume_free": 125911867392,
+        "disk": "FORESEE XP2000F512G",
+        "bus": "NVMe",
+        "media": "SSD",
+        "firmware": "V1223J0P",
+        "serial_sha256": "e5940677f827c55bbc573d1a1f66f3d0afe8613f8613cfad7b0161f043fb79bf",
+        "io": [
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPersec": 48701679616,
+            "DiskWriteBytesPersec": 29195055616,
+            "DiskReadsPersec": 968649,
+            "DiskWritesPersec": 945801,
+            "AvgDisksecPerRead": 2157837235,
+            "AvgDisksecPerRead_Base": 968649,
+            "AvgDisksecPerWrite": 3900320377,
+            "AvgDisksecPerWrite_Base": 945801,
+            "Frequency_PerfTime": 10000000
+          }
+        ]
+      },
+      "guest": "pswpin 0\npswpout 0\nMemAvailable:   18734280 kB\nSwapFree:        5242880 kB\nsome avg10=0.00 avg60=0.07 avg300=0.18 total=13245818\nfull avg10=0.00 avg60=0.07 avg300=0.18 total=13142087\n   8      64 sde 138208 30675 6477722 49474 67929 131742 7152880 1762250 1 40864 1822159 8508 488 2045976792 436 37574 9998",
+      "parent": {
+        "memory.max": "8589934592",
+        "memory.low": "8589934592",
+        "memory.current": "79056896",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "memory.swap.max": "0",
+        "memory.swap.current": "0",
+        "cpu.max": "400000 100000",
+        "cpuset.cpus.effective": "6-9",
+        "io.stat": "8:64 rbytes=442368 wbytes=598016 rios=13 wios=27 dbytes=0 dios=0",
+        "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4720\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=4719",
+        "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=36732\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=10034",
+        "memory.min": "8589934592",
+        "cpuset.cpus.partition": "member",
+        "cpuset.cpus.exclusive.effective": ""
+      },
+      "services": {
+        "api": {
+          "memory.max": "2147483648",
+          "memory.low": "2147483648",
+          "memory.current": "44707840",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "6-7",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2253\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1352"
+        },
+        "postgres": {
+          "memory.max": "4294967296",
+          "memory.low": "4294967296",
+          "memory.current": "24047616",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "8-9",
+          "io.stat": "8:64 rbytes=0 wbytes=28672 rios=0 wios=7 dbytes=0 dios=0",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=806\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=806",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=6307\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1129"
+        },
+        "measurement": {
+          "memory.max": "2147483648",
+          "memory.low": "2147483648",
+          "memory.current": "13225984",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "6-9",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=1810\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=659"
+        },
+        "generator": {
+          "memory.max": "536870912",
+          "memory.low": "536870912",
+          "memory.current": "12832768",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "4-5",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2311\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=648"
+        }
+      }
+    },
+    "after": {
+      "host": {
+        "utc": "2026-11-20T21:12:21.4191194Z",
+        "available": 9087143936,
+        "wsl_resident": 1936392192,
+        "wsl_pid": 26128,
+        "os": "Microsoft Windows 11 Pro",
+        "build": "26300",
+        "vhdx_drive": "C",
+        "volume_free": 125911322624,
+        "disk": "FORESEE XP2000F512G",
+        "bus": "NVMe",
+        "media": "SSD",
+        "firmware": "V1223J0P",
+        "serial_sha256": "e5940677f827c55bbc573d1a1f66f3d0afe8613f8613cfad7b0161f043fb79bf",
+        "io": [
+          {
+            "Name": "1 C:",
+            "DiskReadBytesPersec": 48704690688,
+            "DiskWriteBytesPersec": 29205259264,
+            "DiskReadsPersec": 968719,
+            "DiskWritesPersec": 946527,
+            "AvgDisksecPerRead": 2157969807,
+            "AvgDisksecPerRead_Base": 968719,
+            "AvgDisksecPerWrite": 3900715730,
+            "AvgDisksecPerWrite_Base": 946527,
+            "Frequency_PerfTime": 10000000
+          }
+        ]
+      },
+      "guest": "pswpin 0\npswpout 0\nMemAvailable:   18716848 kB\nSwapFree:        5242880 kB\nsome avg10=0.00 avg60=0.06 avg300=0.18 total=13254786\nfull avg10=0.00 avg60=0.06 avg300=0.18 total=13150841\n   8      64 sde 138208 30675 6477722 49474 68364 132345 7161472 1762395 1 40968 1822365 8508 488 2045976792 436 37724 10059",
+      "parent": {
+        "memory.max": "8589934592",
+        "memory.low": "8589934592",
+        "memory.current": "87588864",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "memory.swap.max": "0",
+        "memory.swap.current": "0",
+        "cpu.max": "400000 100000",
+        "cpuset.cpus.effective": "6-9",
+        "io.stat": "8:64 rbytes=442368 wbytes=790528 rios=13 wios=29 dbytes=0 dios=0",
+        "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4720\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=4719",
+        "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=41797\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=11168",
+        "memory.min": "8589934592",
+        "cpuset.cpus.partition": "member",
+        "cpuset.cpus.exclusive.effective": ""
+      },
+      "services": {
+        "api": {
+          "memory.max": "2147483648",
+          "memory.low": "2147483648",
+          "memory.current": "50491392",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "6-7",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4670\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=2172"
+        },
+        "postgres": {
+          "memory.max": "4294967296",
+          "memory.low": "4294967296",
+          "memory.current": "25628672",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "8-9",
+          "io.stat": "8:64 rbytes=0 wbytes=221184 rios=0 wios=9 dbytes=0 dios=0",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=806\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=806",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=8547\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1853"
+        },
+        "measurement": {
+          "memory.max": "2147483648",
+          "memory.low": "2147483648",
+          "memory.current": "13238272",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000",
+          "cpuset.cpus.effective": "6-9",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=2026\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=799"
+        },
+        "generator": {
+          "memory.max": "536870912",
+          "memory.low": "536870912",
+          "memory.current": "12980224",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "0",
+          "memory.swap.current": "0",
+          "cpu.max": "200000 100000",
+          "cpuset.cpus.effective": "4-5",
+          "io.stat": "",
+          "io.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=0\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0",
+          "cpu.pressure": "some avg10=0.00 avg60=0.00 avg300=0.00 total=4187\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=1330"
+        }
+      }
+    }
+  }
+]

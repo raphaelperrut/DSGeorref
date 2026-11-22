@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "story": "STORY-0245",
+  "note": "Fail-closed requirements consolidated in #164 (slices #165, #166). Evidence must resolve to executable tests; deferred items name their owner issue.",
+  "requirements": {
+    "REQ-AIE-001": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_contract_foundation.py::test_ai_escalation_decision_01"], "runtime_owner": 412},
+    "REQ-AIE-002": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py::test_ai_escalation_decision_02"], "runtime_owner": 412},
+    "REQ-AIE-003": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py::test_ai_escalation_decision_03"], "runtime_owner": 412},
+    "REQ-AIE-004": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py::test_ai_escalation_decision_04"], "runtime_owner": 412},
+    "REQ-AIE-005": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_contract_foundation.py::test_ai_escalation_decision_05"], "runtime_owner": 412},
+    "REQ-AIE-006": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py::test_ai_escalation_decision_06"], "runtime_owner": 412},
+    "REQ-AIE-007": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py::test_ai_escalation_decision_07"], "runtime_owner": 412},
+    "REQ-AIE-008": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py::test_ai_escalation_decision_08"], "runtime_owner": 412},
+    "REQ-AIE-009": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py::test_ai_escalation_decision_09"], "runtime_owner": 412},
+    "REQ-AIE-010": {"status": "contract", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py::test_ai_escalation_decision_10"], "runtime_owner": 412},
+    "REQ-ARTLAYOUT-010": {"status": "contract", "evidence": ["tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/test_foundation_materialization.py::test_req_artlayout_0010"], "runtime_owner": 282},
+    "REQ-AUTH-IMPL-001": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_001"]},
+    "REQ-AUTH-IMPL-002": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_002"]},
+    "REQ-AUTH-IMPL-003": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_003"]},
+    "REQ-AUTH-IMPL-004": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_004"]},
+    "REQ-AUTH-IMPL-005": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_005"]},
+    "REQ-AUTH-IMPL-006": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_006"]},
+    "REQ-AUTH-IMPL-007": {"status": "runtime", "evidence": ["contracts/contexts/identity_access/plt/usuarios-e-papeis-da-instancia/test_instance_policy.py::test_req_auth_impl_007"], "note": "quantitative calibration deferred to BP-003"},
+    "REQ-AUTH-IMPL-008": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_008"]},
+    "REQ-AUTH-IMPL-009": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_009"]},
+    "REQ-AUTH-IMPL-010": {"status": "runtime", "evidence": ["tests/backend/identity_access/local_identity/test_requirements.py::test_req_auth_impl_0010"]},
+    "REQ-EPIC-041": {"status": "runtime", "evidence": ["tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_bex_epic_frz_part_2.py::test_malicious_file_suite", "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_special_files_and_names_do_not_hang_or_escape", "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_hostile_ingest_is_limited_scanned_and_fail_closed"]},
+    "REQ-FS-001": {"status": "runtime", "evidence": ["tests/backend/project_workspace/catalog/test_catalog.py::test_directory_picker_path_traversal_symlink_escape"]},
+    "REQ-SRC-002": {"status": "deferred", "evidence": [], "follow_up": 283},
+    "REQ-SRC-003": {"status": "deferred", "evidence": [], "follow_up": 283}
+  }
+}

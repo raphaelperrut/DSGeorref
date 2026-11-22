@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/schemas/asset.schema/1.0.0",
+  "$id": "https://dsgeorref.local/schemas/asset.schema/2.0.0",
   "type": "object",
   "additionalProperties": false,
   "title": "Asset",
@@ -29,10 +29,11 @@
     },
     "state": {
       "enum": [
-        "catalogued",
-        "validated",
+        "ingesting",
+        "ready",
         "rejected"
       ]
     }
-  }
+  },
+  "description": "Asset do BC-003. Estados alinhados ao OpenAPI congelado (Asset.state) e ao modelo contracts/contexts/project_workspace/dat/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/model.json. A versão 1.0.0 usava catalogued/validated/rejected."
 }

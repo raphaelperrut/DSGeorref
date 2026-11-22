@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "owner": "BC-003",
+  "decision": "Owner, 2026-11-21: only administrators create projects; administrators and accounts that are owner or editor of some project browse workspace roots.",
+  "evaluation": "server-side by BC-002 Access, per operation, without cache",
+  "operations": {
+    "get_projects": "project:list",
+    "post_projects": "project:create",
+    "get_projects_projectid": "project:read",
+    "patch_projects_projectid": "project:update",
+    "get_workspace_roots": "workspace_root:list",
+    "get_workspace_entries": "workspace_entry:list",
+    "post_projects_projectid_assets": "asset:create",
+    "get_assets_assetid": "asset:read"
+  },
+  "instance_grants": {
+    "administrator": ["project:create", "workspace_root:list", "workspace_entry:list"],
+    "any_account": ["project:list"],
+    "owner_or_editor_of_any_project": ["workspace_root:list", "workspace_entry:list"]
+  },
+  "project_role_grants": {
+    "owner": ["project:read", "project:update", "asset:create", "asset:read"],
+    "editor": ["project:read", "asset:create", "asset:read"],
+    "reviewer": ["project:read", "asset:read"],
+    "viewer": ["project:read", "asset:read"]
+  },
+  "creator_membership": "owner",
+  "administrator_project_bypass": false
+}

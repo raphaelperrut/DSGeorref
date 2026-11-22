@@ -1,0 +1,15 @@
+{"Name":"Intel(R) Core(TM) i7-14650HX","Manufacturer":"GenuineIntel","Stepping":null,"NumberOfCores":16,"NumberOfLogicalProcessors":24,"MaxClockSpeed":2200,"CurrentClockSpeed":2200}
+Linux 6.18.58.1-microsoft-standard-WSL2 x86_64 Linux
+model name	: Intel(R) Core(TM) i7-14650HX
+stepping	: 1
+microcode	: 0xffffffff
+1
+0
+not exposed
+not exposed
+/dev/sde /mnt/docker-desktop-disk ext4 rw,relatime 0 0
+28.0.4 6.18.58.1-microsoft-standard-WSL2 cgroupfs 2 24 20970418176 overlay2
+Docker Compose version v2.34.0-desktop.1
+task0772-readiness_pgdata task0772-readiness
+bp003-venue-20261115_pgdata bp003-venue-20261115
+task_cgroup_removed

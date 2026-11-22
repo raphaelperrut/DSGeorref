@@ -1,0 +1,112 @@
+{
+  "task": "TASK-0772",
+  "baseline_sha": "ce5a8925d9603cd0eec2d8c482a15824ddee63bf",
+  "hardware_profile": "2.1.0",
+  "workload_profile": "2.0.1",
+  "physical_ram_preflight": "PASS",
+  "samples": [
+    {
+      "utc": "2026-11-20T20:47:33.1421956Z",
+      "available_bytes": 9209978880,
+      "wsl_resident_bytes": 615235584,
+      "backing_bytes": 9825214464,
+      "required_bytes": 9126805504,
+      "headroom_bytes": 698408960,
+      "processes": [
+        {
+          "Name": "vmmem",
+          "IDProcess": 6548,
+          "WorkingSet": 0,
+          "PrivateBytes": 40960
+        },
+        {
+          "Name": "vmmemWSL",
+          "IDProcess": 26128,
+          "WorkingSet": 615235584,
+          "PrivateBytes": 2289696768
+        }
+      ]
+    },
+    {
+      "utc": "2026-11-20T20:47:37.0249786Z",
+      "available_bytes": 9164914688,
+      "wsl_resident_bytes": 615235584,
+      "backing_bytes": 9780150272,
+      "required_bytes": 9126805504,
+      "headroom_bytes": 653344768,
+      "processes": [
+        {
+          "Name": "vmmem",
+          "IDProcess": 6548,
+          "WorkingSet": 0,
+          "PrivateBytes": 40960
+        },
+        {
+          "Name": "vmmemWSL",
+          "IDProcess": 26128,
+          "WorkingSet": 615235584,
+          "PrivateBytes": 2289696768
+        }
+      ]
+    },
+    {
+      "utc": "2026-11-20T20:47:40.8872659Z",
+      "available_bytes": 9600958464,
+      "wsl_resident_bytes": 615301120,
+      "backing_bytes": 10216259584,
+      "required_bytes": 9126805504,
+      "headroom_bytes": 1089454080,
+      "processes": [
+        {
+          "Name": "vmmem",
+          "IDProcess": 6548,
+          "WorkingSet": 0,
+          "PrivateBytes": 40960
+        },
+        {
+          "Name": "vmmemWSL",
+          "IDProcess": 26128,
+          "WorkingSet": 615301120,
+          "PrivateBytes": 2289696768
+        }
+      ]
+    }
+  ],
+  "guest": [
+    "MemTotal:       20478924 kB",
+    "MemAvailable:   19350180 kB",
+    "SwapTotal:       5242880 kB",
+    "SwapFree:        5242880 kB",
+    "pswpin 0",
+    "pswpout 0"
+  ],
+  "runtime_cache_check": {
+    "do_not_change_lock": true,
+    "donor": "task0773-linux-native-20261115",
+    "observed_new_version_matches": [],
+    "expected_from_baseline": {
+      "psycopg": "3.3.9",
+      "psycopg-binary": "3.3.9",
+      "pydantic": "2.14.3",
+      "pydantic-core": "2.50.4"
+    },
+    "observed_prior_version_paths": [
+      "/opt/dsgeorref-python-inputs/cache/archive-v0/tT0OyxS2uiqeMFoJ/psycopg-3.3.8.dist-info",
+      "/opt/dsgeorref-python-inputs/cache/archive-v0/GAT1O7f3WiZBAecI/psycopg_binary-3.3.8.dist-info",
+      "/opt/dsgeorref-python-inputs/cache/archive-v0/CcP8s7XPHYFBm0ny/pydantic_core-2.46.4.dist-info",
+      "/opt/dsgeorref-python-inputs/cache/archive-v0/eAELoCkDJtTJ0wfT/pydantic-2.13.4.dist-info",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/psycopg-binary/3.3.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.lock",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/psycopg-binary/3.3.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/psycopg-binary/3.3.8-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.http",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/psycopg/3.3.8-py3-none-any",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/psycopg/3.3.8-py3-none-any.lock",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/psycopg/3.3.8-py3-none-any.http",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/pydantic/2.13.4-py3-none-any.lock",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/pydantic/2.13.4-py3-none-any.http",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/pydantic/2.13.4-py3-none-any",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/pydantic-core/2.46.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/pydantic-core/2.46.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.lock",
+      "/opt/dsgeorref-python-inputs/cache/wheels-v6/index/87b2ec10b9f7a343/pydantic-core/2.46.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.http"
+    ]
+  }
+}

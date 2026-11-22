@@ -219,13 +219,29 @@ paths:
       x-contract-status: FROZEN
       x-required-permission: session:revoke
       x-error-codes:
+      - validation_failed
       - unauthorized
       - session_not_found
+      - conflict
+      - precondition_failed
       - internal_error
       x-idempotency: required
       responses:
         '204':
           description: Operação concluída sem corpo.
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
         '401':
           description: Falha conforme Problem Details.
           content:
@@ -252,6 +268,32 @@ paths:
                     title: session not found
                     status: 404
                     code: session_not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
         '500':
           description: Falha conforme Problem Details.
           content:
@@ -6042,6 +6084,8 @@ paths:
       x-contract-status: FROZEN
       x-required-permission: admin_health:read
       x-error-codes:
+      - unauthorized
+      - forbidden
       - internal_error
       x-idempotency: not-applicable
       responses:
@@ -6055,6 +6099,32 @@ paths:
                 data:
                   contract: example
                   operationId: get_admin_health
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
         '500':
           description: Falha conforme Problem Details.
           content:
@@ -6068,6 +6138,9 @@ paths:
                     title: internal error
                     status: 500
                     code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
       x-bounded-context: BC-014
   /admin/readiness:
     get:
@@ -6078,6 +6151,8 @@ paths:
       x-contract-status: FROZEN
       x-required-permission: admin_readiness:read
       x-error-codes:
+      - unauthorized
+      - forbidden
       - dependency_unavailable
       - internal_error
       x-idempotency: not-applicable
@@ -6105,6 +6180,32 @@ paths:
                     title: dependency unavailable
                     status: 503
                     code: dependency_unavailable
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
         '500':
           description: Falha conforme Problem Details.
           content:
@@ -6118,6 +6219,9 @@ paths:
                     title: internal error
                     status: 500
                     code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
       x-bounded-context: BC-014
   /admin/resources:
     get:

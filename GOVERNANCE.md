@@ -7,6 +7,9 @@
 - Use o [catálogo de módulos](docs/02-architecture/MODULE_CATALOG.md) e o [mapa de contextos](docs/02-architecture/ddd/CONTEXT_MAP.csv) para responsabilidade técnica e [CODEOWNERS](.github/CODEOWNERS) para encaminhar a revisão. Coordene mudanças em paths compartilhados na issue e no PR. Integre interfaces versionadas antes dos consumidores paralelos. Registre decisões arquiteturais materiais em ADR.
 - Vincule a issue no PR e registre testes, riscos e compatibilidade aplicáveis. A revisão técnica é proporcional ao risco e considera o SHA candidato. A autoridade humana integra o candidato revisado com os checks obrigatórios verdes e as conversas resolvidas. Preserve revisão especializada e independência pessoal quando exigidas. Sessões de agentes não constituem pessoas independentes.
 
+- **Desenvolvimento solo.** O Owner é a autoridade humana: o merge dele, com CI verde e conversas resolvidas, é a aprovação da entrega. Revisões de agentes são técnicas e consultivas. Exigência de pessoa independente vale somente onde um gate de produção ou uma obrigação externa a impõe, e fica registrada como pendência nesse gate, sem bloquear o desenvolvimento.
+- **Issues materializadas do SAR.** Nos corpos das issues, valem resultado, escopo, requisitos, dependências e critérios de aceitação. As seções de TaskEnvelope, Fases B–G, prompt de execução, evidências administrativas e "aprovação independente" são snapshots históricos e não bloqueiam a entrega. Stories da mesma capacidade podem ser entregues em um único PR que feche todas elas.
+
 Consulte [Ready](docs/00-governance/DEFINITION_OF_READY.md), [Done](docs/00-governance/DEFINITION_OF_DONE.md) e o [roadmap](docs/06-delivery/ROADMAP.md).
 
 ## Vigência e histórico

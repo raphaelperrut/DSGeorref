@@ -1,0 +1,151 @@
+{
+  "version": "1.1.0",
+  "story": "STORY-0056",
+  "owner": "BC-003",
+  "authority": "PostgreSQL",
+  "schema": {
+    "name": "workspace",
+    "owner": "BC-003",
+    "migration_version_table": "workspace.alembic_version",
+    "tables": {
+      "projects": {
+        "owner": "BC-003",
+        "identifier": "uuid7"
+      },
+      "workspace_roots": {
+        "owner": "BC-003",
+        "identifier": "uuid7"
+      },
+      "objects": {
+        "owner": "BC-003",
+        "identifier": "sha256"
+      },
+      "assets": {
+        "owner": "BC-003",
+        "identifier": "uuid7",
+        "project_scoped": true
+      },
+      "artifact_sets": {
+        "owner": "BC-003",
+        "identifier": "uuid7",
+        "project_scoped": true,
+        "consumer": "BC-013"
+      },
+      "artifact_items": {
+        "owner": "BC-003",
+        "identifier": "composite",
+        "project_scoped": true
+      },
+      "lineage_edges": {
+        "owner": "BC-003",
+        "identifier": "composite",
+        "project_scoped": true
+      },
+      "outbox": {
+        "owner": "BC-003",
+        "identifier": "uuid7"
+      },
+      "requests": {
+        "owner": "BC-003",
+        "identifier": "composite"
+      }
+    },
+    "cross_context_foreign_keys": false
+  },
+  "identifiers": {
+    "entity": "uuid7",
+    "content": "sha256_lowercase_hex_64",
+    "workspace_entry": "opaque_base64url_of_root_id_bytes_and_relative_path",
+    "artifact_locator": "relative_posix_path_without_dot_dot",
+    "object_locator": "objects/<sha256[0:2]>/<sha256[2:4]>/<sha256>"
+  },
+  "geometry": {
+    "requirement": "REQ-DBSCHEMA-005",
+    "srid_required": true,
+    "srid_source": "CRS registry (ADR-041)",
+    "axis_order": "normalized_at_boundaries",
+    "columns_in_this_version": []
+  },
+  "jsonb": {
+    "requirement": "REQ-DBSCHEMA-007",
+    "allowed": {
+      "assets.extensions": {
+        "version_column": "extensions_version"
+      },
+      "outbox.payload": {
+        "version_column": "payload_version"
+      }
+    },
+    "rule": "JSONB carries versioned extensions or event payloads only; invariants stay relational"
+  },
+  "states": {
+    "requirement": "REQ-DBSCHEMA-008",
+    "asset": {
+      "initial": "ingesting",
+      "transitions": {
+        "ingesting": [
+          "ready",
+          "rejected"
+        ],
+        "ready": [],
+        "rejected": []
+      },
+      "authority": "contracts/http/openapi.yaml#/components/schemas/Asset"
+    },
+    "artifact_set": {
+      "initial": "staging",
+      "transitions": {
+        "staging": [
+          "published",
+          "failed"
+        ],
+        "published": [],
+        "failed": []
+      },
+      "immutable_after": "published"
+    }
+  },
+  "concurrency": {
+    "requirement": "REQ-DBSCHEMA-004",
+    "revision_column": "revision",
+    "revision_rule": "every update increments by exactly one",
+    "timestamps": [
+      "created_at",
+      "updated_at"
+    ]
+  },
+  "project_scope": {
+    "requirement": "REQ-DBSCHEMA-003",
+    "rule": "project-scoped rows reference workspace.projects and cross-references stay inside one project",
+    "authorization": "BC-002 server-side, per operation"
+  },
+  "outbox": {
+    "requirement": "REQ-DBSCHEMA-009",
+    "rule": "events are inserted in the same transaction as the state change"
+  },
+  "paths": {
+    "requirement": "REQ-FS-001",
+    "roots": "registered in workspace.workspace_roots; host path never leaves the server",
+    "deny": [
+      "absolute",
+      "dot_dot",
+      "nul",
+      "backslash",
+      "symlink_component",
+      "escape_after_resolution"
+    ]
+  },
+  "errors": {
+    "requirement": "REQ-RUN-006",
+    "mapping": {
+      "invalid_entry": "validation_failed",
+      "root_not_found": "not_found",
+      "entry_not_found": "not_found",
+      "project_not_found": "not_found",
+      "transition_not_allowed": "precondition_failed",
+      "immutable": "conflict",
+      "duplicate": "conflict",
+      "authority_unavailable": "internal_error"
+    }
+  }
+}

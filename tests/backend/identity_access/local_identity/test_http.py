@@ -138,18 +138,19 @@ def test_rejects_unauthorized_logout_without_mutation(server, headers, runtime, 
         assert not store.rows("requests", {"operation": "delete_auth_session"})
 
 
-@pytest.mark.parametrize(("header", "value"), [
-    ("If-Match", None),
-    ("If-Match", 'W/"1"'),
-    ("If-Match", '"2"'),
-    ("Idempotency-Key", "short"),
+@pytest.mark.parametrize(("header", "value", "status", "code"), [
+    ("If-Match", None, 422, "validation_failed"),
+    ("If-Match", 'W/"1"', 422, "validation_failed"),
+    ("Idempotency-Key", None, 422, "validation_failed"),
+    ("Idempotency-Key", "short", 422, "validation_failed"),
+    ("If-Match", '"2"', 412, "precondition_failed"),
 ])
-def test_preconditions_use_published_problem(server, headers, runtime, header, value):
+def test_preconditions_use_published_problem(server, headers, runtime, header, value, status, code):
     if value is None:
         del headers[header]
     else:
         headers[header] = value
-    assert_problem(send(server, headers), 500, "internal_error")
+    assert_problem(send(server, headers), status, code)
     with runtime.uow() as store:
         assert store.get("sessions", {"id": runtime.issued.session.id})["revision"] == 1
         assert not store.rows("requests", {"operation": "delete_auth_session"})
@@ -187,7 +188,7 @@ def test_idempotency_conflict_keeps_session_active(server, headers, runtime):
             "payload_hash": digest("different prior payload"),
             "outcome_id": runtime.issued.session.id,
         })
-    assert_problem(send(server, headers), 500, "internal_error")
+    assert_problem(send(server, headers), 409, "conflict")
     with runtime.uow() as store:
         assert store.get("sessions", {"id": runtime.issued.session.id})["state"] == "active"
 
