@@ -156,8 +156,9 @@ jobs:
           SQL
           docker rm --force bp003-smoke
           cat evidence/smoke.txt
-          sed -n 1p evidence/smoke.txt | grep -Eq '^18\.7($| )'
-          sed -n 2p evidence/smoke.txt | grep -Eq '^3\.7\.0'
+          grep -qx '18.7' evidence/smoke.txt
+          grep -qx '3.7.0' evidence/smoke.txt
+          grep -qx 'POINT(191433 8252182)' evidence/smoke.txt
           grep -q "^${SQLITE_LIBS} " evidence/packages.txt
 
       - name: Export the exact candidate bytes as an OCI layout
