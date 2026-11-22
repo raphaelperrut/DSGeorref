@@ -8,6 +8,7 @@ from dsgeorref.contexts.identity_access.domain.local_identity.web import Provena
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 
+from .limits import BodyLimit
 from .web import WebResponses
 
 _REVISION = re.compile(r'"([1-9][0-9]{0,9})"')
@@ -96,4 +97,9 @@ def create_app(sessions: Sessions, web: WebResponses) -> FastAPI:
         headers["Set-Cookie"] = web.clear_cookie()
         return Response(status_code=204, headers=headers)
 
+    async def too_large(scope, receive, send) -> None:
+        problem = _problem("validation_failed", web.headers(), {"validation_failed": 422})
+        await problem(scope, receive, send)
+
+    app.add_middleware(BodyLimit, reject=too_large)
     return app

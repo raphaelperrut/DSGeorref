@@ -6,6 +6,7 @@ from pathlib import Path
 
 from dsgeorref.contexts.artifact_provenance.application.backup.registry import BackupRegistry
 from dsgeorref.contexts.artifact_provenance.application.backup.service import BackupService
+from dsgeorref.contexts.artifact_provenance.domain.backup.model import BackupError
 from dsgeorref.contexts.identity_access.application.local_identity.transactions import (
     IdentityTransactions,
 )
@@ -70,5 +71,5 @@ def build_provenance(
             registry, ProvenanceAuthorizer(governed), engine.run, verifier.validate
         )
         return ProvenanceRuntime(governed, service, engine)
-    except (OSError, ValueError, TypeError, KeyError) as error:
+    except (BackupError, OSError, ValueError, TypeError, KeyError) as error:
         raise Denied("internal_error") from error

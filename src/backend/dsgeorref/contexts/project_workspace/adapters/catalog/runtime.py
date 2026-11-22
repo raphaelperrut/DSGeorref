@@ -15,8 +15,9 @@ from dsgeorref.contexts.project_workspace.application.catalog.projects import Pr
 
 from . import filesystem
 from .identity import IdentityAuthorizer, WorkspaceAccess
-from .objects import FileObjectStore
+from .objects import DEFAULT_MAX_BYTES, FileObjectStore
 from .postgres import PostgresCatalogUnitOfWork
+from .scanner import CommandScanner
 
 POLICY = (
     Path(__file__).resolve().parents[7]
@@ -40,9 +41,18 @@ class WorkspaceRuntime:
 
 
 def build_workspace(
-    tx: IdentityTransactions, dsn: str, objects_dir: str, policy_path: Path = POLICY
+    tx: IdentityTransactions,
+    dsn: str,
+    objects_dir: str,
+    policy_path: Path = POLICY,
+    *,
+    scanner_command: str | None = None,
+    max_asset_bytes: int | str = DEFAULT_MAX_BYTES,
 ) -> WorkspaceRuntime:
-    """Fail closed on an unknown policy, a relative object directory or missing settings."""
+    """Fail closed on an unknown policy, a relative object directory or missing settings.
+
+    Without `scanner_command` browsing works but asset registration is refused.
+    """
     try:
         document = json.loads(policy_path.read_text(encoding="utf-8"))
         if (
@@ -56,7 +66,9 @@ def build_workspace(
         )
         authorizer = IdentityAuthorizer(governed)
         uow = PostgresCatalogUnitOfWork(dsn)
-        objects = FileObjectStore(objects_dir)
+        objects = FileObjectStore(
+            objects_dir, int(max_asset_bytes), CommandScanner.parse(scanner_command)
+        )
         workspace = Workspace(uow, authorizer, objects, filesystem.source, filesystem.children)
         return WorkspaceRuntime(governed, Projects(uow, authorizer), workspace, uow)
     except (OSError, ValueError, TypeError, KeyError) as error:

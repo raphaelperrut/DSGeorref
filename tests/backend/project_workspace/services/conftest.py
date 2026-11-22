@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import shlex
 import sys
 from dataclasses import asdict, dataclass
 from importlib import import_module
@@ -24,6 +25,8 @@ if "local_identity_fixtures" not in sys.modules:
 base = sys.modules["local_identity_fixtures"]
 PASSWORD, synthetic_profile, database = base.PASSWORD, base.synthetic_profile, base.database
 ORIGIN = "https://localhost"
+# Same command-line contract as a real scanner; flags content carrying the test marker.
+CLEAN_SCANNER = shlex.join([sys.executable, "-I", str(Path(__file__).with_name("fake_scanner.py"))])
 USERS = ROOT / "contracts/contexts/identity_access/plt/usuarios-e-papeis-da-instancia/policy.json"
 IDENTITY = """identity.accounts,identity.bootstrap,identity.memberships,identity.oidc_links,
   identity.sessions,identity.tokens,identity.requests,identity.oidc_transactions,
@@ -119,7 +122,7 @@ def world(database, tmp_path):
         "dsgeorref.contexts.identity_access.adapters."
         "limites-idempotencia-audit-log-e-controles-administrat.runtime"
     ).build_administration(tx)
-    runtime = build_workspace(tx, database, str(objects_dir))
+    runtime = build_workspace(tx, database, str(objects_dir), scanner_command=CLEAN_SCANNER)
     admin, admin_session, _ = LocalAccounts(runtime.tx).bootstrap(
         "admin", PASSWORD, "bootstrap-workspace-key", Provenance(ORIGIN, "same-origin")
     )
@@ -163,4 +166,5 @@ def development_env(world, monkeypatch, tmp_path):
     }.items():
         monkeypatch.setenv(f"DSGEOREF_IDENTITY_{name}", value)
     monkeypatch.setenv("DSGEOREF_WORKSPACE_OBJECTS_DIR", str(world.objects_dir))
+    monkeypatch.setenv("DSGEOREF_WORKSPACE_SCANNER", CLEAN_SCANNER)
     return world
