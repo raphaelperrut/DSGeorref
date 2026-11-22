@@ -1,0 +1,89 @@
+{
+  "version": "1.0.0",
+  "story": "STORY-0062",
+  "owner": "BC-013",
+  "authority": "PostgreSQL",
+  "schema": {
+    "name": "provenance",
+    "owner": "BC-013",
+    "migration_version_table": "provenance.alembic_version",
+    "tables": {
+      "backup_sets": {"owner": "BC-013", "identifier": "uuid7"},
+      "restore_validations": {"owner": "BC-013", "identifier": "uuid7"},
+      "retention_policies": {"owner": "BC-013", "identifier": "backup_class"},
+      "retention_events": {"owner": "BC-013", "identifier": "uuid7"},
+      "outbox": {"owner": "BC-013", "identifier": "uuid7"},
+      "requests": {"owner": "BC-013", "identifier": "composite"}
+    },
+    "cross_context_foreign_keys": false,
+    "persistence_stack": {"requirement": "REQ-TOOL-004", "core": "SQLAlchemy 2", "migrations": "Alembic", "explicit_sql": true}
+  },
+  "backup": {
+    "http": {"create": "post_admin_backups", "validate": "post_admin_restores_validate"},
+    "classes": ["database", "workspace_objects"],
+    "default_classes": ["database", "workspace_objects"],
+    "states": {
+      "initial": "queued",
+      "transitions": {"queued": ["running", "failed"], "running": ["complete", "failed"], "complete": [], "failed": []},
+      "authority": "contracts/http/openapi.yaml#/components/schemas/BackupSet"
+    },
+    "consistency": "database dump and object list taken from one exported transaction snapshot; objects are immutable and content-addressed",
+    "manifest": {
+      "version": "1",
+      "encoding": "canonical JSON (sorted keys, compact separators, UTF-8)",
+      "digest": "SHA-256 lowercase hex 64 over the canonical manifest",
+      "required": ["version", "backup_set_id", "watermark", "classes", "database", "objects", "schema_heads"],
+      "database": ["format", "sha256", "size_bytes"],
+      "objects": ["count", "list_sha256"]
+    }
+  },
+  "restore_validation": {
+    "states": {
+      "initial": "queued",
+      "transitions": {"queued": ["running", "failed"], "running": ["passed", "failed"], "passed": [], "failed": []},
+      "authority": "contracts/http/openapi.yaml#/components/schemas/RestoreValidation"
+    },
+    "eligible_backup_state": "complete",
+    "findings": [
+      "backup_not_complete",
+      "backup_deleted",
+      "manifest_digest_mismatch",
+      "database_digest_mismatch",
+      "object_missing",
+      "object_digest_mismatch",
+      "schema_head_unknown",
+      "restore_failed"
+    ]
+  },
+  "compatibility": {
+    "requirement": "REQ-DBSCHEMA-010",
+    "rule": "a backup records the Alembic head of every schema; a restore is compatible only when each head is a revision known to the running code (ADR-026 expand-migrate-contract)",
+    "schemas": ["identity", "workspace", "provenance"]
+  },
+  "retention": {
+    "requirement": "REQ-PRV-001",
+    "policy": {"keep_last": "integer >= 1", "max_age_days": "integer >= 1 or null"},
+    "scope": "per backup class set, instance level",
+    "deletion": "soft delete with deleted_at plus an append-only retention event in the same transaction",
+    "never_delete": "the most recent complete backup with a passed restore validation"
+  },
+  "readiness": {
+    "requirement": "REQ-EPIC-039",
+    "restore_demonstrated": "true only when a non-deleted complete backup has a passed restore validation"
+  },
+  "runtime": {
+    "requirement": "REQ-RUNTIME-005",
+    "versioned": ["model.json", "contracts/http/openapi.yaml"],
+    "permissions": {"post_admin_backups": "backup:create", "post_admin_restores_validate": "restore:validate"}
+  },
+  "errors": {
+    "mapping": {
+      "invalid_input": "validation_failed",
+      "backup_not_found": "not_found",
+      "transition_not_allowed": "precondition_failed",
+      "duplicate": "conflict",
+      "immutable": "conflict",
+      "authority_unavailable": "internal_error"
+    }
+  }
+}
