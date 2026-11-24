@@ -22,6 +22,12 @@ updates:
       time: "09:30"
       timezone: "America/Sao_Paulo"
     open-pull-requests-limit: 5
+    # Used only by the frozen native-stack publisher: its approved actions live in
+    # infra/images/native-stack.lock.yaml, whose digest binds the signed native image.
+    # They move together with the next republication of that image (see PR #1102).
+    ignore:
+      - dependency-name: "docker/login-action"
+      - dependency-name: "actions/upload-artifact"
     groups:
       actions-minor-patch:
         update-types:
