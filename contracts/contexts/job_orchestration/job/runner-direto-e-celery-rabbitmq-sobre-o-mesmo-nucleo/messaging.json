@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "story": "STORY-0075",
   "owner": "BC-010",
   "requirements": [
@@ -94,6 +94,18 @@
     "note": "one loop runs dispatch, recover and drain reconciliation; several loops may run at once"
   },
   "changes": {
-    "1.1.0": "quarantine queue, drain admission and supervisor intervals (EPIC-015 Lote 2)"
+    "1.1.0": "quarantine queue, drain admission and supervisor intervals (EPIC-015 Lote 2)",
+    "1.2.0": "maintenance tasks for BC-013 backup and restore validation (EPIC-015 Lote 3)"
+  },
+  "maintenance_tasks": {
+    "queue": "maintenance",
+    "tasks": {
+      "backup": "dsgeorref.provenance.backup",
+      "restore_validation": "dsgeorref.provenance.restore_validation"
+    },
+    "message": "exactly one argument: the id of the queued row in provenance.backup_sets or provenance.restore_validations, as text",
+    "authority": "BC-013 keeps the state in schema provenance; the task only names the row",
+    "duplicates": "a row no longer queued is acknowledged without effect",
+    "invalid_on_receipt": "rejected without requeue into the quarantine queue"
   }
 }

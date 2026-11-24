@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "STORY-0062",
   "owner": "BC-013",
   "authority": "PostgreSQL",
@@ -58,7 +58,14 @@
   "compatibility": {
     "requirement": "REQ-DBSCHEMA-010",
     "rule": "a backup records the Alembic head of every schema; a restore is compatible only when each head is a revision known to the running code (ADR-026 expand-migrate-contract)",
-    "schemas": ["identity", "workspace", "provenance"]
+    "schemas": ["identity", "workspace", "provenance", "jobs"],
+    "older_backups": "a backup without a later-covered schema is restored and compared on the schemas its manifest lists"
+  },
+  "execution": {
+    "direct": "without a broker the engine runs inside the request and the 202 response carries the settled state",
+    "worker": "with a broker the request commits the queued row and publishes a maintenance task naming only its id; the response carries the queued state and the worker settles it (EPIC-015)",
+    "dispatch_failure": "a backup that could not be handed to the broker fails with dispatch:unavailable, a validation fails with restore_failed",
+    "duplicate_delivery": "a task for a backup or validation no longer queued is acknowledged without effect"
   },
   "retention": {
     "requirement": "REQ-PRV-001",

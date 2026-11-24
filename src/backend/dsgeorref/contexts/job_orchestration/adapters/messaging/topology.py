@@ -12,7 +12,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/messaging.json"
 )
-SUPPORTED = "1.1.0"
+SUPPORTED = "1.2.0"
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,11 @@ class Topology:
     quarantine_exchange: str
     quarantine_queue: str
     intervals: dict[str, int]
+    maintenance_tasks: dict[str, str]
+
+    @property
+    def maintenance_queue(self) -> str:
+        return self.queues["maintenance"]
 
     def queue_for(self, resource_class: str) -> str:
         return self.queues[self.class_to_queue[resource_class]]
@@ -42,6 +47,8 @@ class Topology:
         queues = dict(tasks["queues"])
         if set(mapping) != RESOURCE_CLASSES or not set(mapping.values()) <= set(queues):
             raise ValueError("every resource class needs a declared queue")
+        if document["maintenance_tasks"]["queue"] not in queues:
+            raise ValueError("maintenance tasks need a declared queue")
         return cls(
             tasks["exchange"]["name"],
             document["events"]["exchange"]["name"],
@@ -57,4 +64,5 @@ class Topology:
                 name: int(document["supervisor"][f"{name}_interval_seconds"])
                 for name in ("dispatch", "recover", "drain")
             },
+            dict(document["maintenance_tasks"]["tasks"]),
         )

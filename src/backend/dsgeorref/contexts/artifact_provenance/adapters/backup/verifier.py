@@ -35,6 +35,7 @@ def known_heads() -> dict[str, set[str]]:
         "identity": contexts / "identity_access/adapters/local_identity/migrations",
         "workspace": contexts / "project_workspace/adapters/catalog/migrations",
         "provenance": contexts / "artifact_provenance/adapters/backup/migrations",
+        "jobs": contexts / "job_orchestration/adapters/jobs/migrations",
     }
     heads = {}
     for schema, location in locations.items():
@@ -161,7 +162,9 @@ class RestoreVerifier:
                     # closed SCHEMAS
                     f"SELECT version_num FROM {schema}.alembic_version"  # nosec B608
                 ).fetchone()[0]
+                # A backup taken before a schema was covered is compared on its own list.
                 for schema in SCHEMAS
+                if schema in manifest["schema_heads"]
             }
             objects = [
                 row[0]
