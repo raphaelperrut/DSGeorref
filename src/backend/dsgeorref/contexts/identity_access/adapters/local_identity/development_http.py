@@ -27,7 +27,8 @@ from .web import WebResponses
 
 _VALIDATION = {"validation_failed": 422, "internal_error": 500}
 _LOGIN = {**_VALIDATION, "invalid_credentials": 401, "account_locked": 429, "rate_limited": 429}
-_BOOTSTRAP = {**_VALIDATION, "bootstrap_already_completed": 409, "password_policy_failed": 422}
+# HTTP status per problem code, not a credential
+_BOOTSTRAP = {**_VALIDATION, "bootstrap_already_completed": 409, "password_policy_failed": 422}  # nosec B105
 _PROTECTED = {
     **_VALIDATION,
     "unauthorized": 401,

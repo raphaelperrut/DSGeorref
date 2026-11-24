@@ -16,23 +16,27 @@
     "sys_platform": "linux",
     "extra": ""
   },
-  "selection_policy": "Historical exact pins remain frozen except explicit manifest reconciliations. For new unpinned transitives choose greatest stable compatible wheel release at baseline timestamp; freeze result for independent review, never reselect operationally. PR #1071 remediation uses only the four explicitly authorized releases and their verified wheel metadata.",
+  "selection_policy": "Historical exact pins remain frozen except explicit manifest reconciliations. For new unpinned transitives choose greatest stable compatible wheel release at baseline timestamp; freeze result for independent review, never reselect operationally. PR #1071 remediation uses only the four explicitly authorized releases and their verified wheel metadata. PR #1101 remediation advances alembic 1.20.1, fastapi 0.165.0, pydantic 2.14.4, pydantic-core 2.50.5, pyjwt 2.15.1, sqlalchemy 2.1.9, ruff 0.17.6 and pyyaml 6.0.4 to their exact releases with wheels verified against the official PyPI digests.",
   "replacements": {
     "mypy": "2.4.1",
     "pytest": "9.2.0",
     "celery": "5.7.0",
     "cryptography": "50.0.2",
-    "ruff": "0.17.4",
+    "ruff": "0.17.6",
     "psycopg": "3.3.9",
     "billiard": "4.3.2",
     "kombu": "5.7.0",
     "amqp": "5.4.2",
-    "psycopg-binary": "3.3.9"
+    "psycopg-binary": "3.3.9",
+    "alembic": "1.20.1",
+    "pyjwt": "2.15.1",
+    "sqlalchemy": "2.1.9",
+    "pyyaml": "6.0.4"
   },
   "additions": {
     "uvicorn": "0.54.0",
-    "pydantic": "2.14.3",
-    "fastapi": "0.162.4",
+    "pydantic": "2.14.4",
+    "fastapi": "0.165.0",
     "idna": "3.20",
     "starlette": "1.10.0",
     "anyio": "4.16.0",
@@ -40,10 +44,41 @@
     "annotated-doc": "0.0.6",
     "opentelemetry-api": "1.45.2",
     "annotated-types": "0.8.0",
-    "pydantic-core": "2.50.4",
+    "pydantic-core": "2.50.5",
     "h11": "0.16.0"
   },
   "packages": [
+    {
+      "name": "alembic",
+      "version": "1.20.1",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "SQLAlchemy>=2.0",
+        "Mako",
+        "typing-extensions>=4.12",
+        "tomli; python_version < \"3.11\"",
+        "tzdata; extra == \"tz\""
+      ],
+      "provides_extra": [
+        "tz"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "files": [
+        {
+          "filename": "alembic-1.20.1-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/11/3c/8740f5b4e1bd57333e4f84265b9b6363da4f7cf70f5622dd1e2fde7a0bd5/alembic-1.20.1-py3-none-any.whl",
+          "digests": {
+            "blake2b_256": "113c8740f5b4e1bd57333e4f84265b9b6363da4f7cf70f5622dd1e2fde7a0bd5",
+            "md5": "be5ae3001625e76c75941f9d7a7b9602",
+            "sha256": "9970712cfb81ea26c8658d378aaa5b8f6ff9146e5bb111d70497c164016cf598"
+          },
+          "requires_python": ">=3.10",
+          "upload_time_iso_8601": "2026-10-22T03:24:37.667799Z"
+        }
+      ],
+      "metadata_origin": "https://pypi.org/pypi/alembic/1.20.1/json"
+    },
     {
       "name": "amqp",
       "version": "5.4.2",
@@ -344,10 +379,10 @@
     },
     {
       "name": "fastapi",
-      "version": "0.162.4",
-      "requires_python": ">=3.10",
+      "version": "0.165.0",
+      "requires_python": ">=3.11",
       "requires_dist": [
-        "starlette>=0.46.0",
+        "starlette>=1.6.0",
         "anyio>=4.1.0",
         "pydantic>=2.9.0",
         "typing-extensions>=4.8.0",
@@ -403,18 +438,18 @@
       "license": null,
       "files": [
         {
-          "filename": "fastapi-0.162.4-py3-none-any.whl",
-          "url": "https://files.pythonhosted.org/packages/3f/6b/0537ac682ac728dbe91f75c16683a985d11812f9930f21a35b756d6df629/fastapi-0.162.4-py3-none-any.whl",
+          "filename": "fastapi-0.165.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl",
           "digests": {
-            "blake2b_256": "3f6b0537ac682ac728dbe91f75c16683a985d11812f9930f21a35b756d6df629",
-            "md5": "6938786605b6f4c6580127e8e99546ae",
-            "sha256": "f093bc306d3958278d30ffd14f3834ca3d9b144fbb898ab5c9b652cf6e75f869"
+            "blake2b_256": "c4c13b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9",
+            "md5": "1f23918f612969c728963d3801e89b95",
+            "sha256": "896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b"
           },
-          "requires_python": ">=3.10",
-          "upload_time_iso_8601": "2026-11-10T17:51:16.562878Z"
+          "requires_python": ">=3.11",
+          "upload_time_iso_8601": "2026-11-18T19:15:35.345110Z"
         }
       ],
-      "metadata_origin": "https://pypi.org/pypi/fastapi/0.162.4/json"
+      "metadata_origin": "https://pypi.org/pypi/fastapi/0.165.0/json"
     },
     {
       "name": "h11",
@@ -704,11 +739,11 @@
     },
     {
       "name": "pydantic",
-      "version": "2.14.3",
+      "version": "2.14.4",
       "requires_python": ">=3.10",
       "requires_dist": [
         "annotated-types>=0.6.0",
-        "pydantic-core==2.50.4",
+        "pydantic-core==2.50.5",
         "typing-extensions>=4.16.0",
         "typing-inspection>=0.4.4",
         "email-validator>=2.0.0; extra == \"email\"",
@@ -722,22 +757,22 @@
       "license": null,
       "files": [
         {
-          "filename": "pydantic-2.14.3-py3-none-any.whl",
-          "url": "https://files.pythonhosted.org/packages/72/b8/b864503789ef5c58597d2a7b4adbee62c26440ab1e682581fc6838df8947/pydantic-2.14.3-py3-none-any.whl",
+          "filename": "pydantic-2.14.4-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl",
           "digests": {
-            "blake2b_256": "72b8b864503789ef5c58597d2a7b4adbee62c26440ab1e682581fc6838df8947",
-            "md5": "3be985aa7ee869906de91ee6aa55a89e",
-            "sha256": "3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8"
+            "blake2b_256": "8a8c824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f",
+            "md5": "41fb58f69ce1178360f1b95fc9e4311e",
+            "sha256": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc"
           },
           "requires_python": ">=3.10",
-          "upload_time_iso_8601": "2026-11-05T09:17:02.426672Z"
+          "upload_time_iso_8601": "2026-11-19T12:57:37.688752Z"
         }
       ],
-      "metadata_origin": "https://pypi.org/pypi/pydantic/2.14.3/json"
+      "metadata_origin": "https://pypi.org/pypi/pydantic/2.14.4/json"
     },
     {
       "name": "pydantic-core",
-      "version": "2.50.4",
+      "version": "2.50.5",
       "requires_python": ">=3.10",
       "requires_dist": [
         "typing-extensions>=4.16.0"
@@ -747,18 +782,46 @@
       "license": null,
       "files": [
         {
-          "filename": "pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
-          "url": "https://files.pythonhosted.org/packages/91/23/e0c6e3cd09a0ac809953fea698c816b9f03bf0b35b6820c9553e4f5d85a8/pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "filename": "pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/be/5b/897bf2e3cc5f65dc01507d90323c13cab659c0432cc3c70b353e5be40f2f/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
           "digests": {
-            "blake2b_256": "9123e0c6e3cd09a0ac809953fea698c816b9f03bf0b35b6820c9553e4f5d85a8",
-            "md5": "46d2ad05a3a41f9bc17ce0ce528e5f85",
-            "sha256": "c81d98e27d9d9261909dcccab1ba5d6ea1c98b0bb9470e368604614fd1d36ddd"
+            "blake2b_256": "be5b897bf2e3cc5f65dc01507d90323c13cab659c0432cc3c70b353e5be40f2f",
+            "md5": "3c3d8b0796e784558281a1a8d54ef333",
+            "sha256": "470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d"
           },
           "requires_python": ">=3.10",
-          "upload_time_iso_8601": "2026-11-05T09:12:19.097539Z"
+          "upload_time_iso_8601": "2026-11-19T12:54:13.244929Z"
         }
       ],
-      "metadata_origin": "https://pypi.org/pypi/pydantic-core/2.50.4/json"
+      "metadata_origin": "https://pypi.org/pypi/pydantic-core/2.50.5/json"
+    },
+    {
+      "name": "pyjwt",
+      "version": "2.15.1",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "typing_extensions>=4.0; python_version < \"3.11\"",
+        "cryptography>=3.4.0; extra == \"crypto\""
+      ],
+      "provides_extra": [
+        "crypto"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "files": [
+        {
+          "filename": "pyjwt-2.15.1-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl",
+          "digests": {
+            "blake2b_256": "50ca44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e",
+            "md5": "926cc7e28279513ebd670c59f7cafd4c",
+            "sha256": "42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193"
+          },
+          "requires_python": ">=3.9",
+          "upload_time_iso_8601": "2026-09-28T18:40:41.429003Z"
+        }
+      ],
+      "metadata_origin": "https://pypi.org/pypi/pyjwt/2.15.1/json"
     },
     {
       "name": "pytest",
@@ -807,8 +870,31 @@
       "metadata_origin": "https://pypi.org/pypi/pytest/9.2.0/json"
     },
     {
+      "name": "pyyaml",
+      "version": "6.0.4",
+      "requires_python": ">=3.10",
+      "requires_dist": [],
+      "provides_extra": [],
+      "license_expression": null,
+      "license": "MIT",
+      "files": [
+        {
+          "filename": "pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/94/80/1d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "digests": {
+            "blake2b_256": "94801d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc",
+            "md5": "24d69a4fe8ac0376bf71517a43855f74",
+            "sha256": "93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0"
+          },
+          "requires_python": ">=3.10",
+          "upload_time_iso_8601": "2026-11-20T23:35:05.457744Z"
+        }
+      ],
+      "metadata_origin": "https://pypi.org/pypi/pyyaml/6.0.4/json"
+    },
+    {
       "name": "ruff",
-      "version": "0.17.4",
+      "version": "0.17.6",
       "requires_python": ">=3.7",
       "requires_dist": [],
       "provides_extra": [],
@@ -816,18 +902,102 @@
       "license": null,
       "files": [
         {
-          "filename": "ruff-0.17.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
-          "url": "https://files.pythonhosted.org/packages/af/1b/62874f14c7873f27c7887d2b1ea41de990e14ba9518801ffe8eacb5d51a6/ruff-0.17.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "filename": "ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/be/48/3df7d81249fd69ee6a49519b149fb5d11e13118fd7d0e8d65329a237087b/ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
           "digests": {
-            "blake2b_256": "af1b62874f14c7873f27c7887d2b1ea41de990e14ba9518801ffe8eacb5d51a6",
-            "md5": "7438f6ece54a00e09021dda29efeccec",
-            "sha256": "2cd025509b2e15721b426fc70fd946d71f43b3db3b08e946dfec2d696d911690"
+            "blake2b_256": "be483df7d81249fd69ee6a49519b149fb5d11e13118fd7d0e8d65329a237087b",
+            "md5": "e38dc6bcc11c19816d4590b198566134",
+            "sha256": "aa3b08254a732acba246891089a152c47c5733dc36b8ecb76ce8602f8326e5e4"
           },
           "requires_python": ">=3.7",
-          "upload_time_iso_8601": "2026-11-05T18:51:56.129056Z"
+          "upload_time_iso_8601": "2026-11-19T15:56:09.785169Z"
         }
       ],
-      "metadata_origin": "https://pypi.org/pypi/ruff/0.17.4/json"
+      "metadata_origin": "https://pypi.org/pypi/ruff/0.17.6/json"
+    },
+    {
+      "name": "sqlalchemy",
+      "version": "2.1.9",
+      "requires_python": ">=3.11",
+      "requires_dist": [
+        "typing-extensions>=4.6.0",
+        "greenlet>=1; extra == \"asyncio\"",
+        "mypy>=2.4; extra == \"mypy\"",
+        "types-greenlet>=2; extra == \"mypy\"",
+        "pyodbc; extra == \"mssql\"",
+        "pymssql; extra == \"mssql-pymssql\"",
+        "pyodbc; extra == \"mssql-pyodbc\"",
+        "mssql-python>=1.9.0; extra == \"mssql-python\"",
+        "mysqlclient>=1.4.0; extra == \"mysql\"",
+        "mysql-connector-python; extra == \"mysql-connector\"",
+        "mariadb!=1.1.10,!=1.1.2,!=1.1.5,>=1.0.1; extra == \"mariadb-connector\"",
+        "oracledb>=2.0.1; extra == \"oracle\"",
+        "cx_oracle>=8; extra == \"oracle-cxoracle\"",
+        "oracledb>=2.0.1; extra == \"oracle-oracledb\"",
+        "psycopg!=3.1.15,>=3.0.7; extra == \"postgresql\"",
+        "pg8000>=1.29.3; extra == \"postgresql-pg8000\"",
+        "sqlalchemy[asyncio]; extra == \"postgresql-asyncpg\"",
+        "asyncpg; extra == \"postgresql-asyncpg\"",
+        "psycopg2-binary; extra == \"postgresql-psycopg2binary\"",
+        "psycopg2cffi; extra == \"postgresql-psycopg2cffi\"",
+        "psycopg!=3.1.15,>=3.0.7; extra == \"postgresql-psycopg\"",
+        "psycopg[binary]!=3.1.15,>=3.0.7; extra == \"postgresql-psycopgbinary\"",
+        "pymysql; extra == \"pymysql\"",
+        "cymysql; extra == \"cymysql\"",
+        "sqlalchemy[asyncio]; extra == \"aiomysql\"",
+        "aiomysql; extra == \"aiomysql\"",
+        "sqlalchemy[asyncio]; extra == \"aioodbc\"",
+        "aioodbc; extra == \"aioodbc\"",
+        "sqlalchemy[asyncio]; extra == \"asyncmy\"",
+        "asyncmy>=0.2.12; extra == \"asyncmy\"",
+        "sqlalchemy[asyncio]; extra == \"aiosqlite\"",
+        "aiosqlite; extra == \"aiosqlite\"",
+        "sqlcipher3_binary; extra == \"sqlcipher\""
+      ],
+      "provides_extra": [
+        "asyncio",
+        "mypy",
+        "mssql",
+        "mssql-pymssql",
+        "mssql-pyodbc",
+        "mssql-python",
+        "mysql",
+        "mysql-connector",
+        "mariadb-connector",
+        "oracle",
+        "oracle-cxoracle",
+        "oracle-oracledb",
+        "postgresql",
+        "postgresql-pg8000",
+        "postgresql-asyncpg",
+        "postgresql-psycopg2binary",
+        "postgresql-psycopg2cffi",
+        "postgresql-psycopg",
+        "postgresql-psycopgbinary",
+        "pymysql",
+        "cymysql",
+        "aiomysql",
+        "aioodbc",
+        "asyncmy",
+        "aiosqlite",
+        "sqlcipher"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "files": [
+        {
+          "filename": "sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/6d/87/83ee27f8d47ad9b4aacc2cde7bdcd80115f6aba5d1b3c51b7bce9ff099c3/sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+          "digests": {
+            "blake2b_256": "6d8783ee27f8d47ad9b4aacc2cde7bdcd80115f6aba5d1b3c51b7bce9ff099c3",
+            "md5": "b9decaedd0830492b159bde6e6e842dd",
+            "sha256": "fcff5267a11d865efaff9ffc37ba3c8eab775bb4f4880a957c13dd7e63df5469"
+          },
+          "requires_python": ">=3.11",
+          "upload_time_iso_8601": "2026-11-16T21:32:09.062048Z"
+        }
+      ],
+      "metadata_origin": "https://pypi.org/pypi/sqlalchemy/2.1.9/json"
     },
     {
       "name": "starlette",
@@ -992,41 +1162,6 @@
       "requirement": "cffi>=2.0.0; platform_python_implementation != \"PyPy\""
     },
     {
-      "parent": "fastapi",
-      "child": "starlette",
-      "requirement": "starlette>=0.46.0"
-    },
-    {
-      "parent": "fastapi",
-      "child": "anyio",
-      "requirement": "anyio>=4.1.0"
-    },
-    {
-      "parent": "fastapi",
-      "child": "pydantic",
-      "requirement": "pydantic>=2.9.0"
-    },
-    {
-      "parent": "fastapi",
-      "child": "typing-extensions",
-      "requirement": "typing-extensions>=4.8.0"
-    },
-    {
-      "parent": "fastapi",
-      "child": "typing-inspection",
-      "requirement": "typing-inspection>=0.4.2"
-    },
-    {
-      "parent": "fastapi",
-      "child": "annotated-doc",
-      "requirement": "annotated-doc>=0.0.2"
-    },
-    {
-      "parent": "fastapi",
-      "child": "opentelemetry-api",
-      "requirement": "opentelemetry-api>=1.44.0"
-    },
-    {
       "parent": "kombu",
       "child": "amqp",
       "requirement": "amqp>=5.4.2"
@@ -1077,31 +1212,6 @@
       "requirement": "psycopg-binary==3.3.9; implementation_name != \"pypy\" and extra == \"binary\""
     },
     {
-      "parent": "pydantic",
-      "child": "annotated-types",
-      "requirement": "annotated-types>=0.6.0"
-    },
-    {
-      "parent": "pydantic",
-      "child": "pydantic-core",
-      "requirement": "pydantic-core==2.50.4"
-    },
-    {
-      "parent": "pydantic",
-      "child": "typing-extensions",
-      "requirement": "typing-extensions>=4.16.0"
-    },
-    {
-      "parent": "pydantic",
-      "child": "typing-inspection",
-      "requirement": "typing-inspection>=0.4.4"
-    },
-    {
-      "parent": "pydantic-core",
-      "child": "typing-extensions",
-      "requirement": "typing-extensions>=4.16.0"
-    },
-    {
       "parent": "pytest",
       "child": "iniconfig",
       "requirement": "iniconfig>=2"
@@ -1145,6 +1255,86 @@
       "parent": "uvicorn",
       "child": "h11",
       "requirement": "h11>=0.8"
+    },
+    {
+      "parent": "alembic",
+      "child": "sqlalchemy",
+      "requirement": "SQLAlchemy>=2.0"
+    },
+    {
+      "parent": "alembic",
+      "child": "mako",
+      "requirement": "Mako"
+    },
+    {
+      "parent": "alembic",
+      "child": "typing-extensions",
+      "requirement": "typing-extensions>=4.12"
+    },
+    {
+      "parent": "fastapi",
+      "child": "starlette",
+      "requirement": "starlette>=1.6.0"
+    },
+    {
+      "parent": "fastapi",
+      "child": "anyio",
+      "requirement": "anyio>=4.1.0"
+    },
+    {
+      "parent": "fastapi",
+      "child": "pydantic",
+      "requirement": "pydantic>=2.9.0"
+    },
+    {
+      "parent": "fastapi",
+      "child": "typing-extensions",
+      "requirement": "typing-extensions>=4.8.0"
+    },
+    {
+      "parent": "fastapi",
+      "child": "typing-inspection",
+      "requirement": "typing-inspection>=0.4.2"
+    },
+    {
+      "parent": "fastapi",
+      "child": "annotated-doc",
+      "requirement": "annotated-doc>=0.0.2"
+    },
+    {
+      "parent": "fastapi",
+      "child": "opentelemetry-api",
+      "requirement": "opentelemetry-api>=1.44.0"
+    },
+    {
+      "parent": "pydantic",
+      "child": "annotated-types",
+      "requirement": "annotated-types>=0.6.0"
+    },
+    {
+      "parent": "pydantic",
+      "child": "pydantic-core",
+      "requirement": "pydantic-core==2.50.5"
+    },
+    {
+      "parent": "pydantic",
+      "child": "typing-extensions",
+      "requirement": "typing-extensions>=4.16.0"
+    },
+    {
+      "parent": "pydantic",
+      "child": "typing-inspection",
+      "requirement": "typing-inspection>=0.4.4"
+    },
+    {
+      "parent": "pydantic-core",
+      "child": "typing-extensions",
+      "requirement": "typing-extensions>=4.16.0"
+    },
+    {
+      "parent": "sqlalchemy",
+      "child": "typing-extensions",
+      "requirement": "typing-extensions>=4.6.0"
     }
   ],
   "removals": [
