@@ -140,6 +140,31 @@ def _workspace(tx, dsn, objects_dir):
     )
 
 
+def _provenance(tx, dsn, objects_dir):
+    """BC-013 backup/restore over the same database and workspace object store."""
+    backup_dir = os.environ.get("DSGEOREF_BACKUP_DIR")
+    if not backup_dir:
+        return None
+    return import_module(_PROVENANCE + ".runtime").build_provenance(
+        tx,
+        dsn,
+        backup_dir,
+        objects_dir,
+        os.environ.get("DSGEOREF_PG_BIN"),
+        submit=_maintenance(os.environ.get("DSGEOREF_BROKER_URL")),
+    )
+
+
+def _maintenance(broker_url):
+    """EPIC-015: with a broker, backup and restore validation run on the maintenance queue."""
+    if not broker_url:
+        return None
+    messaging = "dsgeorref.contexts.job_orchestration.adapters.messaging"
+    topology = import_module(messaging + ".topology").Topology.load()
+    app = import_module(messaging + ".celery_app").build_celery(broker_url, topology)
+    return import_module(messaging + ".maintenance").MaintenancePublisher(app, topology)
+
+
 def _register_hardware(app, tx, dsn, web):
     """BC-014 GET /admin/resources: hardware preflight over the configured directories."""
     runtime = import_module(_HARDWARE + ".runtime")
@@ -179,13 +204,8 @@ def _development_routes(
         tx = workspace.tx
         if project_exists is _project_authority_unavailable:
             project_exists = workspace.project_exists
-    provenance = None
-    backup_dir = os.environ.get("DSGEOREF_BACKUP_DIR")
-    if workspace is not None and backup_dir:
-        # BC-013 backup/restore over the same database and workspace object store.
-        provenance = import_module(_PROVENANCE + ".runtime").build_provenance(
-            tx, dsn, backup_dir, objects_dir, os.environ.get("DSGEOREF_PG_BIN")
-        )
+    provenance = _provenance(tx, dsn, objects_dir) if workspace is not None else None
+    if provenance is not None:
         tx = provenance.tx
     web = WebResponses(policy)
     app = create_app(Sessions(tx), web)

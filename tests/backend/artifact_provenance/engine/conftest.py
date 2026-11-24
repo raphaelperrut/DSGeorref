@@ -1,4 +1,4 @@
-"""Identity, workspace and provenance schemas plus object and backup directories."""
+"""Identity, workspace, provenance and jobs schemas plus object and backup directories."""
 
 import hashlib
 import os
@@ -19,6 +19,7 @@ from dsgeorref.contexts.artifact_provenance.adapters.backup.postgres import SqlB
 from dsgeorref.contexts.artifact_provenance.adapters.backup.verifier import RestoreVerifier
 from dsgeorref.contexts.artifact_provenance.application.backup.registry import BackupRegistry
 from dsgeorref.contexts.identity_access.adapters.local_identity.migration import migrate as identity
+from dsgeorref.contexts.job_orchestration.adapters.jobs.migration import migrate as jobs
 from dsgeorref.contexts.project_workspace.adapters.catalog.migration import migrate as workspace
 
 RESET = """TRUNCATE provenance.requests, provenance.outbox, provenance.retention_events,
@@ -63,7 +64,7 @@ def backups(tmp_path):
     url = os.environ.get("WORKSPACE_MIGRATION_DSN") or os.environ["IDENTITY_MIGRATION_DSN"]
     with psycopg.connect(dsn) as connection:
         assert connection.info.dbname.endswith("_validation")
-    for migrate in (identity, workspace, provenance):
+    for migrate in (identity, workspace, provenance, jobs):
         migrate(url, "upgrade")
     with psycopg.connect(dsn) as connection:
         connection.execute(RESET)

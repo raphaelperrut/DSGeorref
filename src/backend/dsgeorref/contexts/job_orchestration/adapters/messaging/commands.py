@@ -10,7 +10,9 @@ supervise   Dispatcher, lease recovery and drain reconciliation in one loop.
 ready       Print readiness as JSON; exit 0 when ready, 1 otherwise.
 
 Configuration (all required unless noted): DSGEOREF_JOBS_DSN, DSGEOREF_BROKER_URL
-(worker and supervise), DSGEOREF_JOBS_OWNER (optional, default host:pid).
+(worker and supervise), DSGEOREF_JOBS_OWNER (optional, default host:pid). A worker that
+also has DSGEOREF_BACKUP_DIR and DSGEOREF_WORKSPACE_OBJECTS_DIR (and optionally
+DSGEOREF_PG_BIN) runs the BC-013 maintenance tasks; give it the maintenance queue.
 """
 
 import json
@@ -33,6 +35,7 @@ from dsgeorref.contexts.job_orchestration.application.jobs.runner import Handler
 from dsgeorref.contexts.job_orchestration.application.jobs.worker import DrainAuthority, Worker
 
 from .celery_app import build_celery, declare
+from .maintenance import MaintenanceHandler, register_maintenance
 from .publisher import CeleryPublisher
 from .tasks import register
 from .topology import Topology
@@ -41,12 +44,26 @@ IDENTITY_RUNTIME = (
     "dsgeorref.contexts.identity_access.adapters."
     "limites-idempotencia-audit-log-e-controles-administrat.runtime"
 )
+PROVENANCE_RUNTIME = "dsgeorref.contexts.artifact_provenance.adapters.backup.runtime"
 
 
 def handlers() -> Mapping[str, Handler]:
     """Task kinds known to this build. Processing kinds arrive with their epics; until
     then an unknown kind is poison and its unit goes to quarantine (fail closed)."""
     return {}
+
+
+def maintenance(dsn: str, env: Mapping[str, str]) -> Mapping[str, MaintenanceHandler]:
+    """BC-013 backup handlers when this worker has the backup and object directories."""
+    backup_dir, objects_dir = (
+        env.get("DSGEOREF_BACKUP_DIR"),
+        env.get("DSGEOREF_WORKSPACE_OBJECTS_DIR"),
+    )
+    if not backup_dir or not objects_dir:
+        return {}
+    return import_module(PROVENANCE_RUNTIME).build_maintenance(
+        dsn, backup_dir, objects_dir, env.get("DSGEOREF_PG_BIN")
+    )
 
 
 def drain_reports(dsn: str) -> DrainAuthority:
@@ -120,6 +137,7 @@ def main(argv: list[str], env: Mapping[str, str] = os.environ) -> int:
     if command == "worker":
         declare(app, topology)
         register(app, topology, worker)
+        register_maintenance(app, topology, maintenance(dsn, env))
         queues = env.get("DSGEOREF_JOBS_QUEUES") or ",".join(topology.queues.values())
         app.worker_main(["worker", "--pool=prefork", "-Q", queues, "--loglevel=INFO"])
         return 0

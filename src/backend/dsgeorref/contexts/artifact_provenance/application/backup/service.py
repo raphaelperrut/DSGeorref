@@ -1,7 +1,8 @@
 """HTTP use cases for EPIC-013: request a backup and validate a restore.
 
-There is no job runner yet, so the engine runs inside the request and the response
-carries the settled state. Authorization is decided by BC-002 on every call.
+Direct mode runs the engine inside the request and the response carries the settled
+state. Worker mode (EPIC-015) commits the queued row, hands its id to the maintenance
+queue and returns the queued state. Authorization is decided by BC-002 on every call.
 """
 
 import hashlib
@@ -15,6 +16,7 @@ from dsgeorref.contexts.artifact_provenance.domain.backup.model import BackupErr
 from .registry import BackupRegistry, Record
 
 Runner = Callable[[UUID], Record]
+Submit = Callable[[str, UUID], None]
 
 
 class Authorizer(Protocol):
@@ -108,3 +110,52 @@ class BackupService:
         if row is None:
             raise BackupError("backup_not_found")
         return row
+
+
+def deferred(registry: BackupRegistry, submit: Submit) -> tuple[Runner, Runner]:
+    """Runners for worker mode: publish the committed row's id, never run inline.
+
+    A row the transport did not accept is settled as failed at once, so no request
+    reports a queued operation that nobody will run.
+    """
+
+    def run(backup: UUID) -> Record:
+        try:
+            submit("backup", backup)
+        except Exception:  # any transport failure; the row must not stay queued
+            return registry.fail(backup, "dispatch:unavailable")
+        return _current(registry, "backup_sets", backup)
+
+    def validate(validation: UUID) -> Record:
+        try:
+            submit("restore_validation", validation)
+        except Exception:  # any transport failure; the row must not stay queued
+            return registry.settle_validation(validation, "failed", ["restore_failed"])
+        return _current(registry, "restore_validations", validation)
+
+    return run, validate
+
+
+def queued_only(registry: BackupRegistry, table: str, work: Runner) -> Callable[[UUID], str]:
+    """Worker-side handler: only a queued row runs; a redelivery is acknowledged as-is."""
+
+    def handle(identifier: UUID) -> str:
+        if _current(registry, table, identifier)["state"] != "queued":
+            return "duplicate"
+        try:
+            work(identifier)
+        except BackupError:
+            if _current(registry, table, identifier)["state"] == "queued":
+                raise
+            return "duplicate"  # a concurrent delivery took the row first
+        return "ran"
+
+    return handle
+
+
+def _current(registry: BackupRegistry, table: str, identifier: UUID) -> Record:
+    with registry.uow() as store:
+        row = store.get(table, {"id": identifier})
+    if row is None:
+        raise BackupError("backup_not_found")
+    return row

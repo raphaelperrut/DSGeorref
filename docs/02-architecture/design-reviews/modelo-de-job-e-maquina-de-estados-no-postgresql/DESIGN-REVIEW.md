@@ -76,8 +76,8 @@ por uma porta; sem autoridade de planos composta, criar job falha fechado
 ## Persistência e backup
 
 Schema `jobs`, Alembic com tabela de versão própria; `downgrade` recusa se houver jobs. Os
-backups do BC-013 cobrem hoje `identity`, `workspace` e `provenance`, não `jobs`. A inclusão
-entra no fechamento do épico como item do #174, junto com a migração do backup para jobs.
+backups do BC-013 cobrem `identity`, `workspace`, `provenance` e `jobs` desde o Lote 3 do #174,
+que também passou backup e validação de restore para a fila `maintenance`.
 
 ## Resiliência e carga (Lote 3 — #184, #185)
 

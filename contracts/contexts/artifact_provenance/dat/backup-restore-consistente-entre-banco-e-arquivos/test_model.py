@@ -43,7 +43,7 @@ def test_req_dbschema_0010() -> None:
     assert "expand-migrate-contract" in ADR_026
     compatibility = MODEL["compatibility"]
     assert compatibility["requirement"] == "REQ-DBSCHEMA-010"
-    assert set(compatibility["schemas"]) == {"identity", "workspace", "provenance"}
+    assert set(compatibility["schemas"]) == {"identity", "workspace", "provenance", "jobs"}
     assert "schema_heads" in MODEL["backup"]["manifest"]["required"]
     assert "schema_head_unknown" in MODEL["restore_validation"]["findings"]
     assert re.search(r'^revision = "provenance_backup_v1"$', DDL, re.M)
@@ -58,7 +58,7 @@ def test_runtime_decision_5() -> None:
     for operation, permission in runtime["permissions"].items():
         assert OPERATIONS[operation]["x-required-permission"] == permission
         assert OPERATIONS[operation]["x-idempotency"] == "required"
-    assert MODEL["version"] == "1.0.0"
+    assert MODEL["version"] == "1.1.0"
 
 
 def test_epic_013_contrato() -> None:

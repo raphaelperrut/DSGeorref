@@ -36,8 +36,33 @@ Contrato 1.1.0: fila de quarentena, admissão sob drain e intervalos do supervis
 Sem Celery beat: um processo `supervise` (ou vários) basta, porque despacho e recover já
 toleram concorrência.
 
-## Lote seguinte
+## Lote 3 — integração real, faults, carga e backup (#191, #192)
 
-- Lote 3 (#191, #192): worker Celery real com RabbitMQ na CI, fault injection (worker morto,
-  mensagem duplicada, grande e envenenada, perda do broker) e carga; schema `jobs` no backup;
-  backup e restore validate como tarefas da fila `maintenance`.
+Contrato messaging 1.2.0 (tarefas de manutenção) e model.json do BC-013 1.1.0 (schema `jobs`
+e modos de execução).
+
+| Peça | Decisão |
+|---|---|
+| Backup do schema `jobs` | `jobs` entra no `pg_dump`, nos heads do manifesto e na comparação do restore. Um backup anterior, sem `jobs` no manifesto, é comparado nos schemas que ele lista |
+| Backup assíncrono | Com `DSGEOREF_BROKER_URL`, a composição HTTP do BC-013 usa `deferred()`: grava `queued`, publica `dsgeorref.provenance.backup` ou `dsgeorref.provenance.restore_validation` na fila `maintenance` com só o id, e responde 202 com `queued`. Se o broker recusar, a linha termina `failed` (`dispatch:unavailable` ou `restore_failed`) na mesma requisição. Sem broker, o modo direto de antes continua |
+| Tarefas de manutenção | O worker registra os handlers do BC-013 quando tem `DSGEOREF_BACKUP_DIR` e `DSGEOREF_WORKSPACE_OBJECTS_DIR`. `queued_only()` só executa linha `queued`; redelivery ou entrega concorrente vira `duplicate`. Argumento que não é exatamente um UUID em texto vai para a quarentena. O estado continua em `provenance` |
+| Integração real | `real_worker.py` sobe o mesmo worker do comando de produção (prefork, prefetch 1, ack tardio) com um handler de teste, num grupo de processos próprio. A CI roda contra o RabbitMQ 4.3.4 do serviço |
+| Fault injection | Worker morto com o pool inteiro (SIGKILL no grupo): a mensagem volta, a cópia entregue ao sobrevivente encontra o lease vivo e é descartada, o `recover` expira a tentativa e a unidade termina com 2 tentativas (`expired`, `succeeded`) e só 2 execuções. Mensagem duplicada roda uma vez. Mensagem grande demais, com caminho absoluto ou não JSON vai para a quarentena, e o worker segue. Broker inacessível no despacho deixa a outbox intacta até ele voltar |
+| Carga | 25 jobs × 4 unidades em dois workers com dois filhos cada: 100 tentativas `succeeded`, 100 execuções, os dois workers participam. Localmente levou cerca de 4 s; o teste só exige 180 s |
+| Invariantes | Todo teste de integração termina com os invariantes do EPIC-014: uma tentativa aberta por unidade `running`, eventos sem lacunas, todo evento na outbox |
+
+## Fechamento do épico
+
+| Item do checklist do #174 | Onde |
+|---|---|
+| REQ-WORKER-002 (filas por classe) | Lote 1, contrato e `Topology` |
+| REQ-WORKER-003 (ack após commit) | Lotes 1 e 2, `acks_late` e tarefa `run_unit` |
+| REQ-WORKER-004 (prefork, prefetch 1, reciclagem) | Lote 1, `build_celery`; Lote 3 roda prefork de verdade |
+| REQ-WORKER-010 (readiness, drain, shutdown) | Lote 2 (`Worker.ready`, `DrainReconciler`, warm shutdown); Lote 3 (worker morto) |
+| REQ-TOP-001 (mesmo núcleo) | Lote 2, teste de paridade |
+| Agendar `recover` e despachante | Lote 2, comando `supervise` |
+| Schema `jobs` no backup | Lote 3 |
+| Backup e restore como tarefas | Lote 3, fila `maintenance` |
+
+Fica fora: REST/SSE de jobs e REQ-WORKER-008 (#176), autoridade de planos (#285) e handlers de
+processamento (épicos de processamento).
