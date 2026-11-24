@@ -6,6 +6,10 @@ safe-point stop) is checked against owner, token and expiry in the same transact
 a worker that lost its lease cannot commit a late effect.
 REQ-WORKER-006: failures follow the retry taxonomy; poison work is quarantined.
 REQ-WORKER-009: cancellation is observed at safe points through the heartbeat.
+REQ-EPIC-016: retries repeat the unit spec with jittered backoff and a budget per run;
+checkpoints are reused only when spec and compat digests match.
+REQ-EPIC-018: a unit that ignores cancellation past the containment timeout is fenced
+off and cancelled; results become visible only with the success commit.
 """
 
 from collections.abc import Callable, Sequence
@@ -20,6 +24,8 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     UNIT_TRANSITIONS,
     JobError,
     RetryPolicy,
+    check_digest,
+    check_ref,
     task_envelope,
     transition,
 )
@@ -35,6 +41,8 @@ class EngineStore(tx.Store, Protocol):
     ) -> Record | None: ...
     def expired(self, now: datetime, limit: int) -> list[Record]: ...
     def stale_offers(self, before: datetime, limit: int) -> list[Record]: ...
+    def containable(self, before: datetime, limit: int) -> list[Record]: ...
+    def latest_checkpoint(self, unit_id: UUID, spec: str, compat: str) -> Record | None: ...
 
 
 UnitOfWork = Callable[[], AbstractContextManager[EngineStore]]
@@ -58,11 +66,13 @@ class Engine:
         owner: str,
         policy: RetryPolicy | None = None,
         lease_seconds: int = 60,
+        cancel_timeout: int = 60,
     ) -> None:
-        if not owner or type(lease_seconds) is not int or lease_seconds < 1:
+        if not owner or any(type(v) is not int or v < 1 for v in (lease_seconds, cancel_timeout)):
             raise JobError("invalid_input")
         self.uow, self.owner = uow, owner
         self.policy, self.lease_seconds = policy or RetryPolicy(), lease_seconds
+        self.cancel_timeout = cancel_timeout
 
     # Acquisition --------------------------------------------------------------------------
 
@@ -114,15 +124,21 @@ class Engine:
             )
             return bool(job["cancel_requested"])
 
-    def succeed(self, lease: Lease) -> Record:
-        return self._finish(lease, "succeeded", "succeeded", None)
+    def succeed(self, lease: Lease, result_ref: str | None = None) -> Record:
+        """Commit success; `result_ref` becomes visible only here (REQ-EPIC-018)."""
+        result = None if result_ref is None else check_ref(result_ref)
+        with self.uow() as store:
+            job, unit, now = self._fenced(store, lease)
+            return self._close(
+                store, job, unit, lease, now, "succeeded", "succeeded", None, 0, result
+            )
 
     def fail(self, lease: Lease, failure_class: str, code: str) -> Record:
         if not code:
             raise JobError("invalid_input")
         with self.uow() as store:
             job, unit, now = self._fenced(store, lease)
-            target, delay = self.policy.decide(failure_class, unit["attempts"])
+            target, delay = self.policy.decide(failure_class, self._run_attempts(unit))
             attempt_state = "quarantined" if target == "quarantined" else "failed"
             return self._close(store, job, unit, lease, now, target, attempt_state, code, delay)
 
@@ -134,7 +150,50 @@ class Engine:
                 raise JobError("transition_not_allowed")
             return self._close(store, job, unit, lease, now, "cancelled", "cancelled", None, 0)
 
+    # Checkpoints --------------------------------------------------------------------------
+
+    def save_checkpoint(self, lease: Lease, compat_digest: str, ref: str) -> None:
+        """Record a resumable point of the running attempt (fenced, append-only)."""
+        compat, ref = check_digest(compat_digest), check_ref(ref)
+        with self.uow() as store:
+            _job, unit, now = self._fenced(store, lease)
+            store.insert(
+                "checkpoints",
+                {
+                    "id": store.new_id(),
+                    "work_unit_id": unit["id"],
+                    "attempt_id": lease.attempt_id,
+                    "spec_digest": unit["spec_digest"],
+                    "compat_digest": compat,
+                    "ref": ref,
+                    "created_at": now,
+                },
+            )
+
+    def checkpoint(self, lease: Lease, compat_digest: str) -> str | None:
+        """The latest checkpoint this attempt may reuse, or None to start from scratch."""
+        compat = check_digest(compat_digest)
+        with self.uow() as store:
+            _job, unit, _now = self._fenced(store, lease)
+            row = store.latest_checkpoint(unit["id"], unit["spec_digest"], compat)
+        return None if row is None else row["ref"]
+
     # Recovery -----------------------------------------------------------------------------
+
+    def contain(self, limit: int = 100) -> int:
+        """REQ-EPIC-018: cancel units that ignored cancellation past the timeout."""
+        contained = 0
+        with self.uow() as store:
+            now = store.now()
+            before = now - timedelta(seconds=self.cancel_timeout)
+            for unit in store.containable(before, limit):
+                job = tx.locked_job(store, unit["job_id"])
+                lease = self._current(store, unit)
+                self._close(
+                    store, job, unit, lease, now, "cancelled", "cancelled", "cancel_timeout", 0
+                )
+                contained += 1
+        return contained
 
     def recover(self, limit: int = 100, redeliver_after: int | None = None) -> dict[str, int]:
         """Expired leases become transient failures; unclaimed offers are offered again."""
@@ -143,7 +202,7 @@ class Engine:
             now = store.now()
             for unit in store.expired(now, limit):
                 job = tx.locked_job(store, unit["job_id"])
-                target, delay = self.policy.decide("lease_expired", unit["attempts"])
+                target, delay = self.policy.decide("lease_expired", self._run_attempts(unit))
                 lease = self._current(store, unit)
                 self._close(store, job, unit, lease, now, target, "expired", "lease_expired", delay)
                 expired += 1
@@ -163,6 +222,10 @@ class Engine:
         return {"expired": expired, "reoffered": reoffered}
 
     # Internals ----------------------------------------------------------------------------
+
+    @staticmethod
+    def _run_attempts(unit: Record) -> int:
+        return int(unit["attempts"]) - int(unit["retry_base"])
 
     @staticmethod
     def _claimable(job: Record, unit: Record | None, now: datetime) -> bool:
@@ -267,6 +330,7 @@ class Engine:
         attempt_state: str,
         code: str | None,
         delay: int,
+        result_ref: str | None = None,
     ) -> Record:
         if target == "pending" and job["cancel_requested"]:
             # A retry would outlive the cancellation request: the unit ends here.
@@ -280,6 +344,8 @@ class Engine:
             "revision": unit["revision"] + 1,
             "updated_at": now,
         }
+        if target == "succeeded" and result_ref is not None:
+            changes["result_ref"] = result_ref
         if target == "pending":
             changes["not_before"] = tx.offer(store, job, {**unit, "state": "pending"}, now, delay)
         store.update(

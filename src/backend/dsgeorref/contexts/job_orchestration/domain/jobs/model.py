@@ -5,8 +5,9 @@ PostgreSQL triggers of schema `jobs`, which stays the authority (ADR-037).
 """
 
 import json
-from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+import random
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass, field
 from typing import Any, ClassVar
 from uuid import UUID
 
@@ -148,21 +149,36 @@ def task_envelope(
 FAILURE_CLASSES = frozenset({"transient", "permanent", "poison", "lease_expired"})
 
 
+_SYSTEM_RANDOM = random.SystemRandom()
+
+
 @dataclass(frozen=True)
 class RetryPolicy:
-    """REQ-WORKER-006: retry by domain taxonomy; poison work goes to quarantine."""
+    """REQ-WORKER-006 / REQ-EPIC-016: retry only classified transient failures.
+
+    `attempts` is the attempt count of the current run (attempts - retry_base), so a
+    resume grants a fresh budget. Backoff carries jitter (ADR-038); `uniform` returns a
+    number in [0, 1) and is injectable so tests can pin it.
+    """
 
     max_attempts: int = 3
     backoff_base: int = 5
     backoff_cap: int = 300
+    jitter_ratio: float = 0.2
+    uniform: Callable[[], float] = field(default=_SYSTEM_RANDOM.random, compare=False)
 
     @classmethod
-    def load(cls, document: Mapping[str, Any]) -> "RetryPolicy":
+    def load(
+        cls, document: Mapping[str, Any], uniform: Callable[[], float] | None = None
+    ) -> "RetryPolicy":
         backoff = document["backoff_seconds"]
         values = (document["max_attempts"], backoff["base"], backoff["cap"])
         if any(type(value) is not int or value < 1 for value in values) or values[2] < values[1]:
             raise JobError("invalid_input")
-        return cls(*values)
+        ratio = document["jitter"]["ratio"]
+        if type(ratio) not in (int, float) or not 0 <= ratio < 1:
+            raise JobError("invalid_input")
+        return cls(*values, float(ratio), uniform or _SYSTEM_RANDOM.random)
 
     def decide(self, failure_class: str, attempts: int) -> tuple[str, int]:
         """(next unit state, seconds before it may run again)."""
@@ -172,7 +188,33 @@ class RetryPolicy:
             return "quarantined", 0
         if failure_class == "permanent" or attempts >= self.max_attempts:
             return "failed", 0
-        return "pending", min(self.backoff_cap, self.backoff_base * 2 ** (attempts - 1))
+        return "pending", self.backoff(attempts)
+
+    def backoff(self, attempts: int) -> int:
+        delay = min(self.backoff_cap, self.backoff_base * 2 ** (attempts - 1))
+        factor = 1 - self.jitter_ratio + 2 * self.jitter_ratio * self.uniform()
+        return max(1, min(self.backoff_cap, round(delay * factor)))
+
+
+MAX_REF_LENGTH = 1024
+
+
+def check_ref(value: Any) -> str:
+    """A result or checkpoint reference: short printable text, never an absolute host path."""
+    if (
+        not isinstance(value, str)
+        or not 1 <= len(value) <= MAX_REF_LENGTH
+        or not value.isprintable()
+        or _absolute_path(value)
+    ):
+        raise JobError("invalid_input")
+    return value
+
+
+def check_digest(value: Any) -> str:
+    if not isinstance(value, str) or len(value) != 64 or set(value) - set("0123456789abcdef"):
+        raise JobError("invalid_input")
+    return value
 
 
 MAX_MESSAGE_BYTES = 262144

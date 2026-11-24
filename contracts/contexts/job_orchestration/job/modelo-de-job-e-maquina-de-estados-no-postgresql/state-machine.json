@@ -1,11 +1,14 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
     "REQ-DBSCHEMA-008",
     "REQ-DBSCHEMA-009",
     "REQ-EPIC-014",
+    "REQ-EPIC-015",
+    "REQ-EPIC-016",
+    "REQ-EPIC-018",
     "REQ-WORKER-001",
     "REQ-WORKER-005",
     "REQ-WORKER-006",
@@ -145,7 +148,13 @@
       "permanent": "failed now; resumable by command",
       "poison": "quarantined now (malformed or undecodable task); never retried or resumed",
       "lease_expired": "treated as transient"
-    }
+    },
+    "jitter": {
+      "ratio": 0.2,
+      "rule": "the backoff is multiplied by a uniform factor in [1-ratio, 1+ratio], rounded to whole seconds, at least 1 and at most cap"
+    },
+    "budget": "max_attempts counts the attempts of the current run of a unit (attempts - retry_base); an explicit resume of failed work starts a new run with a fresh budget",
+    "only_transient": "automatic retry happens only for transient and lease_expired; permanent, poison and cancel_timeout never retry"
   },
   "attempt": {
     "states": [
@@ -156,7 +165,12 @@
       "expired",
       "quarantined"
     ],
-    "rule": "one row per acquisition; it leaves running exactly once"
+    "rule": "one row per acquisition; it leaves running exactly once",
+    "spec": {
+      "digest": "spec_digest = SHA-256 of the canonical JSON of plan_id, plan_version, kind, payload_ref and resource_class, computed by PostgreSQL",
+      "rule": "every attempt carries the spec of its unit, which never changes; a retry repeats the same spec and never relaxes quality (SGV) or parameters",
+      "algorithmic_change": "a different algorithm or parameter set is a new plan version and therefore a new job (EPIC-030), never a retry"
+    }
   },
   "dispatch": {
     "requirement": "REQ-WORKER-007",
@@ -164,5 +178,26 @@
     "claim": "the worker claims the unit with the envelope; a duplicate or late delivery finds the unit already running or finished and is ignored",
     "publication": "the dispatcher locks unpublished rows with SKIP LOCKED and marks them published only after the transport accepted them"
   },
-  "safe_points": "heartbeat returns whether cancellation was requested; running work stops at its next safe point and reports cancelled"
+  "safe_points": "heartbeat returns whether cancellation was requested; running work stops at its next safe point and reports cancelled",
+  "cancellation": {
+    "mode": "cooperative: running work stops at its next safe point",
+    "requested_at": "jobs.cancel_requested_at is set once with the request",
+    "containment_timeout_seconds": 60,
+    "containment": "a unit still running containment_timeout_seconds after the request is contained: the lease is revoked by the fencing rule, the attempt ends cancelled with failure_code cancel_timeout and the unit ends cancelled; late effects of that attempt are rejected as lease_lost",
+    "unaffected": "units already succeeded keep their results; the job outcome follows the outcome rule"
+  },
+  "result": {
+    "ref": "work_units.result_ref, set only by the success commit of the running attempt and never changed",
+    "no_partial_publish": "failed, cancelled, contained, expired or quarantined attempts publish nothing",
+    "format": "text of 1 to 1024 printable characters, never an absolute host path"
+  },
+  "checkpoints": {
+    "table": "jobs.checkpoints, append-only",
+    "write": "only the running attempt of the unit, under its lease; the row records the unit spec_digest and a compat_digest",
+    "compat_digest": "SHA-256 chosen by the handler over input hashes, schema versions and code version",
+    "reuse": "an attempt may reuse the most recent checkpoint of its unit only when spec_digest and compat_digest both match; otherwise it starts from scratch"
+  },
+  "changes": {
+    "1.2.0": "retry jitter and budget per run, attempt spec, cancellation containment, results only on success, checkpoints (EPIC-016 Lote 1)"
+  }
 }

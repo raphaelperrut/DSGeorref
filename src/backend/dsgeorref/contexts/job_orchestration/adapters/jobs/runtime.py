@@ -17,7 +17,7 @@ from dsgeorref.contexts.job_orchestration.application.jobs.worker import (
     DrainReconciler,
     Worker,
 )
-from dsgeorref.contexts.job_orchestration.domain.jobs.model import RetryPolicy
+from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError, RetryPolicy
 from psycopg.conninfo import conninfo_to_dict
 
 from .postgres import PostgresJobsUnitOfWork
@@ -27,6 +27,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
+SUPPORTED = "1.2.0"
 
 
 def build_jobs(dsn: str, plans: PlanAuthority = unavailable_plans) -> Jobs:
@@ -36,10 +37,16 @@ def build_jobs(dsn: str, plans: PlanAuthority = unavailable_plans) -> Jobs:
 
 
 def build_engine(dsn: str, owner: str, lease_seconds: int = 60) -> Engine:
-    """Engine with the retry policy published in the state-machine contract."""
+    """Engine with the retry policy and containment timeout of the state-machine contract."""
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
+    if document["version"] != SUPPORTED:
+        raise JobError("invalid_input")
     return Engine(
-        PostgresJobsUnitOfWork(dsn), owner, RetryPolicy.load(document["retry"]), lease_seconds
+        PostgresJobsUnitOfWork(dsn),
+        owner,
+        RetryPolicy.load(document["retry"]),
+        lease_seconds,
+        document["cancellation"]["containment_timeout_seconds"],
     )
 
 
