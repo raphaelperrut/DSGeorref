@@ -231,7 +231,7 @@ class Jobs:
                     {"id": unit["id"], "revision": unit["revision"]},
                     {"state": "cancelled", "revision": unit["revision"] + 1, "updated_at": now},
                 )
-        job = tx.save(store, job, now, cancel_requested=True)
+        job = tx.save(store, job, now, cancel_requested=True, cancel_requested_at=now)
         tx.event(store, job_id, "JobCancelRequested", {"state": job["state"]}, now)
         if job["state"] == "running":
             job = tx.move(store, job, "cancelling", now)
@@ -250,6 +250,8 @@ class Jobs:
                 {
                     "state": "pending",
                     "failure_code": None,
+                    # A resume starts a new run with a fresh retry budget (REQ-EPIC-016).
+                    "retry_base": unit["attempts"],
                     "not_before": tx.offer(store, job, unit, now),
                     "revision": unit["revision"] + 1,
                     "updated_at": now,

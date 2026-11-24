@@ -19,18 +19,20 @@ Record = dict[str, Any]
 COLUMNS = {
     "jobs": (
         "id project_id plan_id plan_version execution_mode state cancel_requested progress "
-        "revision created_by created_at updated_at"
+        "revision created_by created_at updated_at cancel_requested_at"
     ),
     "work_units": (
         "id job_id position kind payload_ref resource_class state attempts failure_code "
-        "revision created_at updated_at lease_owner lease_token lease_expires_at not_before"
+        "revision created_at updated_at lease_owner lease_token lease_expires_at not_before "
+        "spec_digest retry_base result_ref"
     ),
     "job_events": "id job_id sequence type payload occurred_at",
     "outbox": ("id kind aggregate_id payload payload_version created_at published_at available_at"),
     "attempts": (
         "id work_unit_id job_id number owner fencing_token state failure_code "
-        "started_at finished_at"
+        "started_at finished_at spec_digest"
     ),
+    "checkpoints": "id work_unit_id attempt_id spec_digest compat_digest ref created_at",
     "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
 }
 
@@ -50,6 +52,13 @@ STALE_OFFERS = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u
  WHERE u.state = 'pending' AND u.not_before < %s AND j.execution_mode = 'worker'
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested
  ORDER BY u.not_before LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
+# Running units of jobs whose cancellation is older than the containment timeout.
+CONTAINABLE = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
+ WHERE u.state = 'running' AND j.cancel_requested AND j.cancel_requested_at <= %s
+ ORDER BY j.cancel_requested_at, u.id LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
+LATEST_CHECKPOINT = """SELECT * FROM jobs.checkpoints
+ WHERE work_unit_id = %s AND spec_digest = %s AND compat_digest = %s
+ ORDER BY created_at DESC, id DESC LIMIT 1"""
 # Read without a row lock: the transport is called outside any transaction (policy).
 NEXT_OUTBOX = """SELECT * FROM jobs.outbox WHERE published_at IS NULL AND available_at <= %s
  AND id <> ALL(%s) ORDER BY available_at, created_at, id LIMIT 1"""
@@ -76,7 +85,34 @@ def _bind(value: object) -> object:
     return Jsonb(value) if isinstance(value, dict) else value
 
 
-class PostgresJobStore:
+class RecoveryQueries:
+    """Read queries of lease recovery, containment, drain and checkpoints (EPIC-014..016)."""
+
+    connection: psycopg.Connection[Record]
+
+    def expired(self, now: datetime, limit: int) -> list[Record]:
+        return list(self.connection.execute(EXPIRED, (now, limit)).fetchall())
+
+    def stale_offers(self, before: datetime, limit: int) -> list[Record]:
+        return list(self.connection.execute(STALE_OFFERS, (before, limit)).fetchall())
+
+    def containable(self, before: datetime, limit: int) -> list[Record]:
+        return list(self.connection.execute(CONTAINABLE, (before, limit)).fetchall())
+
+    def running_units(self) -> int:
+        """Units holding a lease now; a drain is reconciled only when this is zero."""
+        row = self.connection.execute(
+            "SELECT count(*) AS running FROM jobs.work_units WHERE state = 'running'"
+        ).fetchone()
+        if row is None:
+            raise JobError("authority_unavailable")
+        return int(row["running"])
+
+    def latest_checkpoint(self, unit_id: UUID, spec: str, compat: str) -> Record | None:
+        return self.connection.execute(LATEST_CHECKPOINT, (unit_id, spec, compat)).fetchone()
+
+
+class PostgresJobStore(RecoveryQueries):
     def __init__(self, connection: psycopg.Connection[Record]) -> None:
         self.connection = connection
 
@@ -132,27 +168,12 @@ class PostgresJobStore:
     def next_ready(self, classes: list[str], modes: list[str], now: datetime) -> Record | None:
         return self.connection.execute(NEXT_READY, (now, classes, modes)).fetchone()
 
-    def expired(self, now: datetime, limit: int) -> list[Record]:
-        return list(self.connection.execute(EXPIRED, (now, limit)).fetchall())
-
-    def stale_offers(self, before: datetime, limit: int) -> list[Record]:
-        return list(self.connection.execute(STALE_OFFERS, (before, limit)).fetchall())
-
     def next_outbox(self, now: datetime, skip: list[UUID]) -> Record | None:
         return self.connection.execute(NEXT_OUTBOX, (now, skip)).fetchone()
 
     def mark_published(self, outbox_id: UUID, now: datetime) -> bool:
         """False when another dispatcher marked it first (both published: at least once)."""
         return self.connection.execute(MARK_PUBLISHED, (now, outbox_id)).rowcount == 1
-
-    def running_units(self) -> int:
-        """Units holding a lease now; a drain is reconciled only when this is zero."""
-        row = self.connection.execute(
-            "SELECT count(*) AS running FROM jobs.work_units WHERE state = 'running'"
-        ).fetchone()
-        if row is None:
-            raise JobError("authority_unavailable")
-        return int(row["running"])
 
     def next_sequence(self, job_id: UUID) -> int:
         row = self.connection.execute(

@@ -100,7 +100,8 @@ def test_req_worker_006_retry_taxonomy_and_quarantine(service, engine):
         delays.append(round(float(row[0])))
         assert engine.acquire() is None  # backoff not reached yet
         ready_now(dsn)
-    assert delays == [5, 10]
+    # 5 s and 10 s with the contract jitter of +-20 % (REQ-EPIC-016).
+    assert 4 <= delays[0] <= 6 and 8 <= delays[1] <= 12
     job = engine.fail(engine.acquire(), "transient", "io_timeout")
     assert job["state"] == "failed"
     assert sql(dsn, "SELECT state, attempts, failure_code FROM jobs.work_units") == [
@@ -112,9 +113,13 @@ def test_req_worker_006_retry_taxonomy_and_quarantine(service, engine):
     assert states == [("quarantined",)]
     with pytest.raises(JobError):
         RetryPolicy().decide("mystery", 1)
-    assert RetryPolicy().decide("transient", 1) == ("pending", 5)
-    assert RetryPolicy().decide("transient", 3) == ("failed", 0)
-    assert RetryPolicy(backoff_cap=7).decide("lease_expired", 2) == ("pending", 7)
+    middle = RetryPolicy(uniform=lambda: 0.5)  # jitter factor exactly 1
+    assert middle.decide("transient", 1) == ("pending", 5)
+    assert middle.decide("transient", 3) == ("failed", 0)
+    assert RetryPolicy(backoff_cap=7, uniform=lambda: 0.5).decide("lease_expired", 2) == (
+        "pending",
+        7,
+    )
 
 
 def test_req_worker_007_outbox_dispatch_and_claim(service, engine):

@@ -42,9 +42,14 @@ def broker_url(request):
     return request.param
 
 
+# Workspace objects too: a backup copies every catalogued object, and other suites leave
+# rows whose files lived in their own temporary directories.
 PROVENANCE_RESET = """TRUNCATE provenance.requests, provenance.outbox,
   provenance.retention_events, provenance.retention_policies, provenance.restore_validations,
-  provenance.backup_sets"""
+  provenance.backup_sets;
+  TRUNCATE workspace.requests, workspace.outbox, workspace.lineage_edges,
+  workspace.artifact_items, workspace.artifact_sets, workspace.assets, workspace.objects,
+  workspace.workspace_roots, workspace.projects CASCADE"""
 
 
 @pytest.fixture

@@ -59,16 +59,29 @@ def test_event_sequence_is_gapless_and_outbox_publishes_once(job):
 def test_cancellation_cannot_be_withdrawn(job):
     dsn, row = job
     with psycopg.connect(dsn) as connection:
-        connection.execute(
-            "UPDATE jobs.jobs SET cancel_requested = true, revision = revision + 1 WHERE id = %s",
-            (row["id"],),
-        )
-        with pytest.raises(psycopg.errors.CheckViolation):
+        with pytest.raises(psycopg.errors.CheckViolation):  # the request time is mandatory
             connection.execute(
-                "UPDATE jobs.jobs SET cancel_requested = false, revision = revision + 1 "
+                "UPDATE jobs.jobs SET cancel_requested = true, revision = revision + 1 "
                 "WHERE id = %s",
                 (row["id"],),
             )
+        connection.rollback()
+        connection.execute(
+            "UPDATE jobs.jobs SET cancel_requested = true, cancel_requested_at = now(), "
+            "revision = revision + 1 WHERE id = %s",
+            (row["id"],),
+        )
+        connection.commit()
+        for change in (
+            "cancel_requested = false, cancel_requested_at = NULL",
+            "cancel_requested_at = now() + interval '1 hour'",
+        ):
+            with pytest.raises(psycopg.errors.CheckViolation):
+                connection.execute(
+                    f"UPDATE jobs.jobs SET {change}, revision = revision + 1 WHERE id = %s",
+                    (row["id"],),
+                )
+            connection.rollback()
 
 
 def test_downgrade_refuses_to_drop_jobs_and_round_trips_when_empty(job):
@@ -78,12 +91,12 @@ def test_downgrade_refuses_to_drop_jobs_and_round_trips_when_empty(job):
         migrate(url, "downgrade")
     with psycopg.connect(dsn) as connection:
         connection.execute(
-            "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, jobs.attempts, "
-            "jobs.work_units, jobs.jobs"
+            "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, jobs.checkpoints, "
+            "jobs.attempts, jobs.work_units, jobs.jobs"
         )
     migrate(url, "downgrade")
     migrate(url, "upgrade")
     with psycopg.connect(dsn) as connection:
         assert connection.execute("SELECT version_num FROM jobs.alembic_version").fetchone() == (
-            "jobs_v2",
+            "jobs_v3",
         )
