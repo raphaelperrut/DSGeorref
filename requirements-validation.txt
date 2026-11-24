@@ -1,9 +1,9 @@
-PyYAML==6.0.3
+PyYAML==6.0.4
 jsonschema==4.26.0
 cryptography==50.0.2
 celery==5.7.0
 psycopg[binary]==3.3.9
 pytest==9.2.0
-ruff==0.17.4
+ruff==0.17.6
 mypy==2.4.1
-bandit==1.9.2
+bandit==1.9.4
