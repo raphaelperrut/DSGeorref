@@ -238,7 +238,7 @@
       "boundary": "TB5",
       "stride": "T",
       "threat": "Unsafe code patterns not caught by tests (static analysis)",
-      "control": "Bandit 1.9.2 (pinned in requirements-validation.txt) runs in make verify over production code and fails the build; every suppression is a line-level nosec with its reason; production code has no assert",
+      "control": "Bandit 1.9.4 (pinned in requirements-validation.txt) runs in make verify over production code and fails the build; every suppression is a line-level nosec with its reason; production code has no assert",
       "status": "mitigated",
       "evidence": [
         "workflow:.github/workflows/ci.yml::Verify repository"

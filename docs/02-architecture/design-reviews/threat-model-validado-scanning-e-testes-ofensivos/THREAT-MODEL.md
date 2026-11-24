@@ -33,7 +33,7 @@ Todas as letras STRIDE aparecem, e todos os componentes têm ameaças avaliadas.
 
 | Ameaça | Controle |
 |---|---|
-| T15 sem SAST | Bandit 1.9.2 (fixado em `requirements-validation.txt`) roda no `make verify` sobre o código de produção e quebra o build. Cada supressão é um `nosec` de linha com a justificativa ao lado. O código de produção não usa mais `assert`, que some com `python -O` |
+| T15 sem SAST | Bandit 1.9.4 (fixado em `requirements-validation.txt`) roda no `make verify` sobre o código de produção e quebra o build. Cada supressão é um `nosec` de linha com a justificativa ao lado. O código de produção não usa mais `assert`, que some com `python -O` |
 | T22 rajadas não percebidas | Regras versionadas (`detection-rules.json`) sobre as negações auditadas pelo BC-002: inundação, sondagem de operação, de recurso e de conta. O monitor sai com 2 quando há alerta e com 1 quando não consegue verificar, sem vazar credenciais. Resposta em [RUNBOOK_DENIAL_BURST.md](../../../05-operations/RUNBOOK_DENIAL_BURST.md) |
 
 O BC-002 expõe só a contagem agregada (`denial_counts`); o BC-014 não lê a tabela privada

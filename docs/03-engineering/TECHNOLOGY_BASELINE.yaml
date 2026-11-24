@@ -46,7 +46,7 @@ decisions:
   version_family: 2.14.x
   decision: transport/settings/schema validation
   exact_pin: uv.lock
-  reference_release: 2.14.3 (PR #1071 security remediation)
+  reference_release: 2.14.4 (PR #1101 maintenance remediation; 2.14.3 from PR #1071)
 - area: persistence
   technology: SQLAlchemy
   version_family: 2.0.x

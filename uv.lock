@@ -43,7 +43,7 @@ constraints = [
     { name = "pluggy", specifier = "==1.6.0" },
     { name = "prompt-toolkit", specifier = "==3.0.53" },
     { name = "pycparser", specifier = "==3.0" },
-    { name = "pydantic-core", specifier = "==2.50.4" },
+    { name = "pydantic-core", specifier = "==2.50.5" },
     { name = "pygments", specifier = "==2.21.0" },
     { name = "python-dateutil", specifier = "==2.9.0.post0" },
     { name = "referencing", specifier = "==0.37.0" },
@@ -59,9 +59,10 @@ constraints = [
 
 [[manifest.dependency-metadata]]
 name = "alembic"
-version = "1.18.4"
-requires-dist = ["sqlalchemy>=1.4.23", "mako", "typing-extensions>=4.12", "tomli ; python_full_version < '3.11'", "tzdata ; extra == 'tz'"]
+version = "1.20.1"
+requires-dist = ["sqlalchemy>=2.0", "mako", "typing-extensions>=4.12", "tomli ; python_full_version < '3.11'", "tzdata ; extra == 'tz'"]
 requires-python = ">=3.10"
+provides-extras = ["tz"]
 
 [[manifest.dependency-metadata]]
 name = "amqp"
@@ -146,9 +147,9 @@ provides-extras = ["ssh"]
 
 [[manifest.dependency-metadata]]
 name = "fastapi"
-version = "0.162.4"
-requires-dist = ["starlette>=0.46.0", "anyio>=4.1.0", "pydantic>=2.9.0", "typing-extensions>=4.8.0", "typing-inspection>=0.4.2", "annotated-doc>=0.0.2", "opentelemetry-api>=1.44.0", "opentelemetry-sdk>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard'", "fastapi-cli[standard]>=0.0.32 ; extra == 'standard'", "fastar>=0.9.0 ; extra == 'standard'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard'", "httpx2>=2.0.0 ; extra == 'standard'", "jinja2>=3.1.5 ; extra == 'standard'", "python-multipart>=0.0.18 ; extra == 'standard'", "email-validator>=2.0.0 ; extra == 'standard'", "uvicorn[standard]>=0.12.0 ; extra == 'standard'", "pydantic-settings>=2.0.0 ; extra == 'standard'", "pydantic-extra-types>=2.0.0 ; extra == 'standard'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "fastapi-cli[standard-no-fastapi-cloud-cli]>=0.0.32 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx2>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "jinja2>=3.1.5 ; extra == 'standard-no-fastapi-cloud-cli'", "python-multipart>=0.0.18 ; extra == 'standard-no-fastapi-cloud-cli'", "email-validator>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "uvicorn[standard]>=0.12.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-settings>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-extra-types>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-sdk>=1.44.0 ; extra == 'all'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'all'", "fastapi-cli[standard]>=0.0.32 ; extra == 'all'", "httpx>=0.23.0,<1.0.0 ; extra == 'all'", "httpx2>=2.0.0 ; extra == 'all'", "jinja2>=3.1.5 ; extra == 'all'", "python-multipart>=0.0.18 ; extra == 'all'", "itsdangerous>=1.1.0 ; extra == 'all'", "pyyaml>=5.3.1 ; extra == 'all'", "email-validator>=2.0.0 ; extra == 'all'", "uvicorn[standard]>=0.12.0 ; extra == 'all'", "pydantic-settings>=2.0.0 ; extra == 'all'", "pydantic-extra-types>=2.0.0 ; extra == 'all'"]
-requires-python = ">=3.10"
+version = "0.165.0"
+requires-dist = ["starlette>=1.6.0", "anyio>=4.1.0", "pydantic>=2.9.0", "typing-extensions>=4.8.0", "typing-inspection>=0.4.2", "annotated-doc>=0.0.2", "opentelemetry-api>=1.44.0", "opentelemetry-sdk>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard'", "fastapi-cli[standard]>=0.0.32 ; extra == 'standard'", "fastar>=0.9.0 ; extra == 'standard'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard'", "httpx2>=2.0.0 ; extra == 'standard'", "jinja2>=3.1.5 ; extra == 'standard'", "python-multipart>=0.0.18 ; extra == 'standard'", "email-validator>=2.0.0 ; extra == 'standard'", "uvicorn[standard]>=0.12.0 ; extra == 'standard'", "pydantic-settings>=2.0.0 ; extra == 'standard'", "pydantic-extra-types>=2.0.0 ; extra == 'standard'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "fastapi-cli[standard-no-fastapi-cloud-cli]>=0.0.32 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx2>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "jinja2>=3.1.5 ; extra == 'standard-no-fastapi-cloud-cli'", "python-multipart>=0.0.18 ; extra == 'standard-no-fastapi-cloud-cli'", "email-validator>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "uvicorn[standard]>=0.12.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-settings>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-extra-types>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-sdk>=1.44.0 ; extra == 'all'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'all'", "fastapi-cli[standard]>=0.0.32 ; extra == 'all'", "httpx>=0.23.0,<1.0.0 ; extra == 'all'", "httpx2>=2.0.0 ; extra == 'all'", "jinja2>=3.1.5 ; extra == 'all'", "python-multipart>=0.0.18 ; extra == 'all'", "itsdangerous>=1.1.0 ; extra == 'all'", "pyyaml>=5.3.1 ; extra == 'all'", "email-validator>=2.0.0 ; extra == 'all'", "uvicorn[standard]>=0.12.0 ; extra == 'all'", "pydantic-settings>=2.0.0 ; extra == 'all'", "pydantic-extra-types>=2.0.0 ; extra == 'all'"]
+requires-python = ">=3.11"
 provides-extras = ["opentelemetry", "standard", "standard-no-fastapi-cloud-cli", "all"]
 
 [[manifest.dependency-metadata]]
@@ -263,14 +264,14 @@ requires-python = ">=3.10"
 
 [[manifest.dependency-metadata]]
 name = "pydantic"
-version = "2.14.3"
-requires-dist = ["annotated-types>=0.6.0", "pydantic-core==2.50.4", "typing-extensions>=4.16.0", "typing-inspection>=0.4.4", "email-validator>=2.0.0 ; extra == 'email'", "tzdata ; sys_platform == 'win32' and extra == 'timezone'"]
+version = "2.14.4"
+requires-dist = ["annotated-types>=0.6.0", "pydantic-core==2.50.5", "typing-extensions>=4.16.0", "typing-inspection>=0.4.4", "email-validator>=2.0.0 ; extra == 'email'", "tzdata ; sys_platform == 'win32' and extra == 'timezone'"]
 requires-python = ">=3.10"
 provides-extras = ["email", "timezone"]
 
 [[manifest.dependency-metadata]]
 name = "pydantic-core"
-version = "2.50.4"
+version = "2.50.5"
 requires-dist = ["typing-extensions>=4.16.0"]
 requires-python = ">=3.10"
 
@@ -282,9 +283,10 @@ requires-python = ">=3.9"
 
 [[manifest.dependency-metadata]]
 name = "pyjwt"
-version = "2.15.0"
+version = "2.15.1"
 requires-dist = ["typing-extensions>=4.0 ; python_full_version < '3.11'", "cryptography>=3.4.0 ; extra == 'crypto'"]
 requires-python = ">=3.9"
+provides-extras = ["crypto"]
 
 [[manifest.dependency-metadata]]
 name = "pytest"
@@ -301,8 +303,8 @@ requires-python = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
 
 [[manifest.dependency-metadata]]
 name = "pyyaml"
-version = "6.0.3"
-requires-python = ">=3.8"
+version = "6.0.4"
+requires-python = ">=3.10"
 
 [[manifest.dependency-metadata]]
 name = "referencing"
@@ -317,7 +319,7 @@ requires-python = ">=3.11"
 
 [[manifest.dependency-metadata]]
 name = "ruff"
-version = "0.17.4"
+version = "0.17.6"
 requires-python = ">=3.7"
 
 [[manifest.dependency-metadata]]
@@ -327,9 +329,10 @@ requires-python = ">=2.7, !=3.0.*, !=3.1.*, !=3.2.*"
 
 [[manifest.dependency-metadata]]
 name = "sqlalchemy"
-version = "2.1.2"
+version = "2.1.9"
 requires-dist = ["typing-extensions>=4.6.0", "greenlet>=1 ; extra == 'asyncio'", "mypy>=2.4 ; extra == 'mypy'", "types-greenlet>=2 ; extra == 'mypy'", "pyodbc ; extra == 'mssql'", "pymssql ; extra == 'mssql-pymssql'", "pyodbc ; extra == 'mssql-pyodbc'", "mssql-python>=1.9.0 ; extra == 'mssql-python'", "mysqlclient>=1.4.0 ; extra == 'mysql'", "mysql-connector-python ; extra == 'mysql-connector'", "mariadb>=1.0.1,!=1.1.2,!=1.1.5,!=1.1.10 ; extra == 'mariadb-connector'", "oracledb>=2.0.1 ; extra == 'oracle'", "cx-oracle>=8 ; extra == 'oracle-cxoracle'", "oracledb>=2.0.1 ; extra == 'oracle-oracledb'", "psycopg>=3.0.7,!=3.1.15 ; extra == 'postgresql'", "pg8000>=1.29.3 ; extra == 'postgresql-pg8000'", "sqlalchemy[asyncio] ; extra == 'postgresql-asyncpg'", "asyncpg ; extra == 'postgresql-asyncpg'", "psycopg2-binary ; extra == 'postgresql-psycopg2binary'", "psycopg2cffi ; extra == 'postgresql-psycopg2cffi'", "psycopg>=3.0.7,!=3.1.15 ; extra == 'postgresql-psycopg'", "psycopg[binary]>=3.0.7,!=3.1.15 ; extra == 'postgresql-psycopgbinary'", "pymysql ; extra == 'pymysql'", "cymysql ; extra == 'cymysql'", "sqlalchemy[asyncio] ; extra == 'aiomysql'", "aiomysql ; extra == 'aiomysql'", "sqlalchemy[asyncio] ; extra == 'aioodbc'", "aioodbc ; extra == 'aioodbc'", "sqlalchemy[asyncio] ; extra == 'asyncmy'", "asyncmy>=0.2.12 ; extra == 'asyncmy'", "sqlalchemy[asyncio] ; extra == 'aiosqlite'", "aiosqlite ; extra == 'aiosqlite'", "sqlcipher3-binary ; extra == 'sqlcipher'"]
 requires-python = ">=3.11"
+provides-extras = ["asyncio", "mypy", "mssql", "mssql-pymssql", "mssql-pyodbc", "mssql-python", "mysql", "mysql-connector", "mariadb-connector", "oracle", "oracle-cxoracle", "oracle-oracledb", "postgresql", "postgresql-pg8000", "postgresql-asyncpg", "postgresql-psycopg2binary", "postgresql-psycopg2cffi", "postgresql-psycopg", "postgresql-psycopgbinary", "pymysql", "cymysql", "aiomysql", "aioodbc", "asyncmy", "aiosqlite", "sqlcipher"]
 
 [[manifest.dependency-metadata]]
 name = "starlette"
@@ -374,7 +377,7 @@ requires-python = ">=3.9"
 
 [[package]]
 name = "alembic"
-version = "1.18.4"
+version = "1.20.1"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "mako" },
@@ -382,7 +385,7 @@ dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d2/29/6533c317b74f707ea28f8d633734dbda2119bbadfc61b2f3640ba835d0f7/alembic-1.18.4-py3-none-any.whl", hash = "sha256:a5ed4adcf6d8a4cb575f3d759f071b03cd6e5c7618eb796cb52497be25bfe19a" },
+    { url = "https://files.pythonhosted.org/packages/11/3c/8740f5b4e1bd57333e4f84265b9b6363da4f7cf70f5622dd1e2fde7a0bd5/alembic-1.20.1-py3-none-any.whl", hash = "sha256:9970712cfb81ea26c8658d378aaa5b8f6ff9146e5bb111d70497c164016cf598" },
 ]
 
 [[package]]
@@ -564,14 +567,14 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "alembic", specifier = "==1.18.4" },
+    { name = "alembic", specifier = "==1.20.1" },
     { name = "celery", specifier = "==5.7.0" },
     { name = "cryptography", specifier = "==50.0.2" },
-    { name = "fastapi", specifier = "==0.162.4" },
+    { name = "fastapi", specifier = "==0.165.0" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.9" },
-    { name = "pydantic", specifier = "==2.14.3" },
-    { name = "pyjwt", specifier = "==2.15.0" },
-    { name = "sqlalchemy", specifier = "==2.1.2" },
+    { name = "pydantic", specifier = "==2.14.4" },
+    { name = "pyjwt", specifier = "==2.15.1" },
+    { name = "sqlalchemy", specifier = "==2.1.9" },
     { name = "uvicorn", specifier = "==0.54.0" },
 ]
 
@@ -579,14 +582,14 @@ requires-dist = [
 dev = [
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "mypy", specifier = "==2.4.1" },
-    { name = "pyyaml", specifier = "==6.0.3" },
-    { name = "ruff", specifier = "==0.17.4" },
+    { name = "pyyaml", specifier = "==6.0.4" },
+    { name = "ruff", specifier = "==0.17.6" },
 ]
 test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "fastapi"
-version = "0.162.4"
+version = "0.165.0"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -598,7 +601,7 @@ dependencies = [
     { name = "typing-inspection" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3f/6b/0537ac682ac728dbe91f75c16683a985d11812f9930f21a35b756d6df629/fastapi-0.162.4-py3-none-any.whl", hash = "sha256:f093bc306d3958278d30ffd14f3834ca3d9b144fbb898ab5c9b652cf6e75f869" },
+    { url = "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl", hash = "sha256:896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b" },
 ]
 
 [[package]]
@@ -793,7 +796,7 @@ wheels = [
 
 [[package]]
 name = "pydantic"
-version = "2.14.3"
+version = "2.14.4"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "annotated-types" },
@@ -802,18 +805,18 @@ dependencies = [
     { name = "typing-inspection" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/72/b8/b864503789ef5c58597d2a7b4adbee62c26440ab1e682581fc6838df8947/pydantic-2.14.3-py3-none-any.whl", hash = "sha256:3f7b347782ab7e4cf4c798496ae3a82787d9f21ec12676a9c564355eeef8daa8" },
+    { url = "https://files.pythonhosted.org/packages/8a/8c/824a686c4ba815ddb0722f9e66272088bccd4e1ae1d2f7015375e4a4fc7f/pydantic-2.14.4-py3-none-any.whl", hash = "sha256:653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc" },
 ]
 
 [[package]]
 name = "pydantic-core"
-version = "2.50.4"
+version = "2.50.5"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/91/23/e0c6e3cd09a0ac809953fea698c816b9f03bf0b35b6820c9553e4f5d85a8/pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c81d98e27d9d9261909dcccab1ba5d6ea1c98b0bb9470e368604614fd1d36ddd" },
+    { url = "https://files.pythonhosted.org/packages/be/5b/897bf2e3cc5f65dc01507d90323c13cab659c0432cc3c70b353e5be40f2f/pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:470bbc2495367f60d3ca849a8039e4c164701d10637e7743f4427d92651bdb6d" },
 ]
 
 [[package]]
@@ -826,10 +829,10 @@ wheels = [
 
 [[package]]
 name = "pyjwt"
-version = "2.15.0"
+version = "2.15.1"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/e8/55/40e45bf052ee8ee12a4dfd785519660f8effa7b065442b91646ec6828619/pyjwt-2.15.0-py3-none-any.whl", hash = "sha256:7a3742debf6b879e912dbb9819ceec1594be812452b78c5f2e2dfc56564954f8" },
+    { url = "https://files.pythonhosted.org/packages/50/ca/44de4e75f8aadc457f0634be3b542815078ded46dca30efb960edeecad6e/pyjwt-2.15.1-py3-none-any.whl", hash = "sha256:42d59d631f7768a1028a64c7ff581a9bf7519804daf91fc5b6c56e30eec5e193" },
 ]
 
 [[package]]
@@ -859,10 +862,10 @@ wheels = [
 
 [[package]]
 name = "pyyaml"
-version = "6.0.3"
+version = "6.0.4"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/8b/9d/b3589d3877982d4f2329302ef98a8026e7f4443c765c46cfecc8858c6b4b/pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ba1cc08a7ccde2d2ec775841541641e4548226580ab850948cbfda66a1befcdc" },
+    { url = "https://files.pythonhosted.org/packages/94/80/1d27f7084b983b7cfd1fb35e65a38276d9eddfdcdabc0922bb26cf9521bc/pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0" },
 ]
 
 [[package]]
@@ -888,10 +891,10 @@ wheels = [
 
 [[package]]
 name = "ruff"
-version = "0.17.4"
+version = "0.17.6"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/af/1b/62874f14c7873f27c7887d2b1ea41de990e14ba9518801ffe8eacb5d51a6/ruff-0.17.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:2cd025509b2e15721b426fc70fd946d71f43b3db3b08e946dfec2d696d911690" },
+    { url = "https://files.pythonhosted.org/packages/be/48/3df7d81249fd69ee6a49519b149fb5d11e13118fd7d0e8d65329a237087b/ruff-0.17.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:aa3b08254a732acba246891089a152c47c5733dc36b8ecb76ce8602f8326e5e4" },
 ]
 
 [[package]]
@@ -904,14 +907,13 @@ wheels = [
 
 [[package]]
 name = "sqlalchemy"
-version = "2.1.2"
+version = "2.1.9"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/19/49/25634ece624724aadd6cc1168e182c7e6a5028ac47e0aa1babae710225b0/sqlalchemy-2.1.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a97af8b01c81946387dbf3605d58c615d12b9e449f9d697c36997b0f0ef95b0e" },
-    { url = "https://files.pythonhosted.org/packages/80/df/e54318f5d645b8bf0c76b02fdd4430610afee31eada2d7ac59bee30b4715/sqlalchemy-2.1.2-py3-none-any.whl", hash = "sha256:d82dbb7e9fad337c1cfb1ecf042dc9507c0b9d287c3c6a0e0b7fdd621e2d7c27" },
+    { url = "https://files.pythonhosted.org/packages/6d/87/83ee27f8d47ad9b4aacc2cde7bdcd80115f6aba5d1b3c51b7bce9ff099c3/sqlalchemy-2.1.9-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:fcff5267a11d865efaff9ffc37ba3c8eab775bb4f4880a957c13dd7e63df5469" },
 ]
 
 [[package]]

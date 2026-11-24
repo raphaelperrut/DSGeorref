@@ -2,8 +2,8 @@
   {
     "name": "pyyaml",
     "historical_pin": "6.0.3",
-    "current_manifest_pin": "6.0.3",
-    "proposed_workspace_pin": "6.0.3",
+    "current_manifest_pin": "6.0.4",
+    "proposed_workspace_pin": "6.0.4",
     "introduction_commit": "ab5f5afc2944b5b31b99b766c2de556d57cd8198",
     "story_issue": "No dedicated Story/Issue asserted for dependency-maintenance commits; linked PR authority recorded in rationale.",
     "applicability": "dev"
@@ -56,8 +56,8 @@
   {
     "name": "ruff",
     "historical_pin": "0.16.9",
-    "current_manifest_pin": "0.17.4",
-    "proposed_workspace_pin": "0.17.4",
+    "current_manifest_pin": "0.17.6",
+    "proposed_workspace_pin": "0.17.6",
     "introduction_commit": "4b161591baa30e18d296916b998a34fb74f29b00",
     "story_issue": "No dedicated Story/Issue asserted for dependency-maintenance commits; linked PR authority recorded in rationale.",
     "applicability": "dev"
@@ -70,5 +70,32 @@
     "introduction_commit": "4b161591baa30e18d296916b998a34fb74f29b00",
     "story_issue": "No dedicated Story/Issue asserted for dependency-maintenance commits; linked PR authority recorded in rationale.",
     "applicability": "dev"
+  },
+  {
+    "name": "alembic",
+    "historical_pin": "1.18.4",
+    "current_manifest_pin": "1.20.1",
+    "proposed_workspace_pin": "1.20.1",
+    "introduction_commit": "7b18bc6a4bbf078599356499a29fa945451e6131",
+    "story_issue": "Dependency maintenance from Dependabot PR #1101; authority recorded in rationale.",
+    "applicability": "runtime"
+  },
+  {
+    "name": "pyjwt",
+    "historical_pin": "2.15.0",
+    "current_manifest_pin": "2.15.1",
+    "proposed_workspace_pin": "2.15.1",
+    "introduction_commit": "7b18bc6a4bbf078599356499a29fa945451e6131",
+    "story_issue": "Dependency maintenance from Dependabot PR #1101; authority recorded in rationale.",
+    "applicability": "runtime"
+  },
+  {
+    "name": "sqlalchemy",
+    "historical_pin": "2.1.2",
+    "current_manifest_pin": "2.1.9",
+    "proposed_workspace_pin": "2.1.9",
+    "introduction_commit": "7b18bc6a4bbf078599356499a29fa945451e6131",
+    "story_issue": "Dependency maintenance from Dependabot PR #1101; authority recorded in rationale.",
+    "applicability": "runtime"
   }
 ]

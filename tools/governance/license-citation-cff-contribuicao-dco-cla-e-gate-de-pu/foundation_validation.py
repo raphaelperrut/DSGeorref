@@ -21,7 +21,7 @@ LICENSE_INVENTORY_PATH = FOUNDATION_ROOT / "license-inventory.json"
 DEPENDENCY_INVENTORY_PATH = FOUNDATION_ROOT / "dependency-inventory.json"
 
 # TASK-0773 authority: historical cb198c9 + approved HTTP supplement de58c48.
-# Exact inputs include the controlled dependency remediation sourced from PR #1071.
+# Exact inputs include the controlled dependency remediations sourced from PRs #1071 and #1101.
 # Validation performs no resolution or network access.
 PYTHON_GRAPH = "docs/02-architecture/design-reviews/python-workspace-dependency-graph"
 PYTHON_INPUTS = "evidence/architecture/python-workspace-dependency-graph"
@@ -29,15 +29,15 @@ PYTHON_SUPPLEMENT = f"{PYTHON_GRAPH}/supplement-http-runtime-v1/supplement.json"
 APPROVED_PYTHON_DIGESTS = {
     f"{PYTHON_GRAPH}/approved-dependency-graph.yaml":
         "3a935da374f08cd79c4707577d699120c1fcf5fa31614ff978226e20661d756f",
-    PYTHON_SUPPLEMENT: "c4afd13d711b808778997ad3433d95d48270e8aec058c4cd64ee13c2fa1e6017",
+    PYTHON_SUPPLEMENT: "7d2df8f22b4c50ac2296919c3ec358936c2039df216a255349c4c14c75fd5c9e",
     f"{PYTHON_INPUTS}/resolution-inputs.json":
         "9d2718f7d3d3838a2d0297003ca84289e4d1ac8a957c9cb2c3a12b30b4fc3326",
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/resolution-delta.json":
-        "85067f353e99fd3014e1d21b5fc6af338c0fd788ecde280fb37c7c97a534a52e",
+        "047e3902754971aa4ea2fa5a45a1c480c6b8f5ee3567ad9b0b06c1bda08b396e",
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/supplement-pyproject-proposed.toml":
-        "2eb4f9312f44e4c26e944ef2362831bc1179eacaa91f389d4d1e527e8a9b369d",
-    "pyproject.toml": "2eb4f9312f44e4c26e944ef2362831bc1179eacaa91f389d4d1e527e8a9b369d",
-    "uv.lock": "358e964f0babbd33e0769fb56378bc90c710d9f5611c763919e479d22a70efac",
+        "f6671e82a5eb44bcc00107ffb2122944a6d6390dbcfd48d2f6fa801430fc8e67",
+    "pyproject.toml": "f6671e82a5eb44bcc00107ffb2122944a6d6390dbcfd48d2f6fa801430fc8e67",
+    "uv.lock": "afcce198eb976c4355cfeed00f040389c487524a4564b2915efa685bf4402efb",
 }
 
 EXPECTED_REQUIREMENTS = [
