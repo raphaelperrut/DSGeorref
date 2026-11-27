@@ -1,6 +1,6 @@
 # EPIC-016 — retries, redelivery, cancelamento, retomada e idempotência (#175)
 
-Contrato: `contracts/contexts/job_orchestration/job/modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json` (1.2.0 desde o Lote 1).
+Contrato: `contracts/contexts/job_orchestration/job/modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json` (1.3.0 desde o Lote 2).
 Owner: BC-010. Parte do que os EPIC-014 e EPIC-015 já entregaram e fecha o que faltava em
 REQ-EPIC-014, REQ-EPIC-015, REQ-EPIC-016 e REQ-EPIC-018. Pausa (citada na ADR-038) fica fora:
 nenhum dos quatro requisitos a pede (decisão do Owner no #175).
@@ -19,7 +19,20 @@ Migração `jobs_v3`. Os backfills rodam com os guards desligados e religados na
 | Checkpoints (ADR-038) | Tabela `jobs.checkpoints`, append-only. Só a tentativa em execução grava, sob o lease, e o banco confere que o spec é o da unidade. Um checkpoint é reaproveitado só quando `spec_digest` e `compat_digest` (hash escolhido pelo handler sobre entradas, versões de schema e de código) coincidem; senão o trabalho recomeça |
 | Downgrade | Recusa se houver checkpoint ou resultado gravado |
 
-## Lotes seguintes
+## Lote 2 — execução e superfície (#196, #197)
 
-- Lote 2 (#196, #197): `contain()` no `supervise`, API de checkpoint e resultado no handler, comando `reconcile` dos invariantes. Cancelar e retomar pela REST ficam no #176.
+Contratos `messaging` 1.3.0 e `state-machine` 1.3.0. Sem migração.
+
+| Peça | Decisão |
+|---|---|
+| Contenção no `supervise` | Passo `contain` no mesmo laço de dispatch, recover e drain, a cada `contain_interval_seconds` = 5 s. A contenção acontece entre 60 e 65 s depois do pedido. Vários laços podem rodar juntos: `containable` usa SKIP LOCKED |
+| API do handler | O segundo argumento do handler passa a ser um `Context`, ainda chamável como safe point (`context()`), com `save(compat_digest, ref)` e `restore(compat_digest)`. O handler devolve o `result_ref` ou None, e o Runner o grava no `succeed`. Handlers que só chamam `checkpoint()` seguem funcionando |
+| Valor inválido do handler | Resultado, digest ou ref fora do formato viram falha `permanent` (`invalid_result` ou `invalid_checkpoint`): repetir daria o mesmo erro. Nada é publicado |
+| Efeito tardio | Se a tentativa perdeu o lease (contenção ou expiração), o Runner descarta o sucesso, a falha ou o stop dela com `lease_lost`, sem quebrar o worker |
+| `reconcile` | Comando que só precisa de `DSGEOREF_JOBS_DSN`. Lê um snapshot REPEATABLE READ READ ONLY, roda as 10 checagens entre linhas listadas no contrato (lease e tentativa, contagem de tentativas, spec, checkpoint, orçamento de retry, outcome, progresso, sequência de eventos, outbox), imprime JSON com a contagem e até 5 ids por checagem e sai com 1 se alguma falhar ou se o banco não responder |
+
+Cancelar e retomar pela REST ficam no #176.
+
+## Lote seguinte
+
 - Lote 3 (#198, #199): resiliência com worker real, os quatro testes canônicos e o item de auditoria do checklist.

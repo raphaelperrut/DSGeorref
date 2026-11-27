@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "story": "STORY-0075",
   "owner": "BC-010",
   "requirements": [
@@ -91,11 +91,13 @@
     "dispatch_interval_seconds": 1,
     "recover_interval_seconds": 15,
     "drain_interval_seconds": 5,
-    "note": "one loop runs dispatch, recover and drain reconciliation; several loops may run at once"
+    "contain_interval_seconds": 5,
+    "note": "one loop runs dispatch, recover, containment of ignored cancellations and drain reconciliation; several loops may run at once"
   },
   "changes": {
     "1.1.0": "quarantine queue, drain admission and supervisor intervals (EPIC-015 Lote 2)",
-    "1.2.0": "maintenance tasks for BC-013 backup and restore validation (EPIC-015 Lote 3)"
+    "1.2.0": "maintenance tasks for BC-013 backup and restore validation (EPIC-015 Lote 3)",
+    "1.3.0": "supervisor runs cancellation containment (Engine.contain) every contain_interval_seconds (EPIC-016 Lote 2)"
   },
   "maintenance_tasks": {
     "queue": "maintenance",

@@ -12,7 +12,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/messaging.json"
 )
-SUPPORTED = "1.2.0"
+SUPPORTED = "1.3.0"
 
 
 @dataclass(frozen=True)
@@ -62,7 +62,7 @@ class Topology:
             document["quarantine"]["queue"],
             {
                 name: int(document["supervisor"][f"{name}_interval_seconds"])
-                for name in ("dispatch", "recover", "drain")
+                for name in ("dispatch", "recover", "contain", "drain")
             },
             dict(document["maintenance_tasks"]["tasks"]),
         )

@@ -1,6 +1,6 @@
 # EPIC-014 — modelo de job e máquina de estados no PostgreSQL (#180, #227, #182, #183, #184, #185)
 
-Contrato: `contracts/contexts/job_orchestration/job/modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json` (1.1.0 desde o Lote 2; 1.2.0 desde o EPIC-016, ver o design review dele).
+Contrato: `contracts/contexts/job_orchestration/job/modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json` (1.1.0 desde o Lote 2; 1.2.0 e 1.3.0 desde o EPIC-016, ver o design review dele).
 Owner: BC-010. O PostgreSQL (schema `jobs`) é a autoridade do estado de job; RabbitMQ é só
 transporte (ADR-037). As mesmas tabelas de transição estão no domínio e nos triggers.
 
