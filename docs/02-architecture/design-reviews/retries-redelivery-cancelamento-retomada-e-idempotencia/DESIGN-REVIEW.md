@@ -33,6 +33,34 @@ Contratos `messaging` 1.3.0 e `state-machine` 1.3.0. Sem migração.
 
 Cancelar e retomar pela REST ficam no #176.
 
-## Lote seguinte
+## Lote 3 — resiliência, testes canônicos e fechamento (#198, #199)
 
-- Lote 3 (#198, #199): resiliência com worker real, os quatro testes canônicos e o item de auditoria do checklist.
+Só testes; nenhuma mudança de código ou de contrato.
+
+- **Worker real** (`resilience_worker.py`): o mesmo `build_worker` do comando de produção, com handlers que injetam falhas pelo `kind` da unidade (`test.stuck`, `test.flaky`, `test.permanent`, `test.invalid`, `test.checkpoint`). O processo de teste faz o papel do `supervise`: dispatch, `contain` (timeout de 1 s) e `recover`.
+- **Cenários com RabbitMQ** (`test_resilience.py`, pulados sem `FOUNDATION_BROKER_URL`):
+  - handler travado contido, com o efeito tardio descartado;
+  - worker morto durante o backoff;
+  - redelivery depois do cancelamento;
+  - checkpoint retomado depois de o processo morrer;
+  - retomada de `partial`;
+  - carga de 40 unidades com uma falha transitória cada, em dois workers;
+  - caminho feliz e caminhos negativos da validação.
+- **Testes canônicos** (`test_canonical.py`, só PostgreSQL): os quatro nomes dos requisitos.
+- **Invariantes:** todo teste novo termina com o `reconcile` passando.
+
+## Fechamento do épico
+
+| Item | Onde |
+|---|---|
+| REQ-EPIC-014 (idempotente, cancelável, retomável, transições válidas) | `test_job_state_idempotency_cancel_resume`; máquina de estados do EPIC-014 |
+| REQ-EPIC-015 (mensagens só com ids, PostgreSQL autoritativo) | `test_small_messages_duplicate_redelivery_authoritative_state`; redelivery com worker real (EPIC-015 e Lote 3) |
+| REQ-EPIC-016 (retry só para transitório, sem relaxar spec ou SGV) | `test_retry_classification_budget_idempotency_no_quality_relaxation`; Lote 1 (jitter, orçamento por execução, `spec_digest`); carga com falhas transitórias |
+| REQ-EPIC-018 (contenção sem artefato parcial, preservando o que terminou) | `test_cooperative_cancel_containment_no_partial_publish`; Lote 1 (`contain`, `result_ref`); Lote 2 (`supervise`); handler travado com worker real |
+| Checkpoints compatíveis (ADR-038) | Lote 1 (`jobs.checkpoints`); Lote 2 (`Context.save/restore`); checkpoint após crash |
+| Invariantes entre linhas | Lote 2 (`reconcile`), executado no fim dos testes do Lote 3 |
+| Auditoria de evidência e integração (ex-#200) | Esta seção e o PR do Lote 3 |
+
+Fica fora: cancelar e retomar pela REST, e SSE (#176); pausa (decisão do Owner no #175);
+handlers de processamento (épicos de processamento); mudança algorítmica como nova versão de
+plano (EPIC-030).
