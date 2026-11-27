@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -197,7 +197,25 @@
     "compat_digest": "SHA-256 chosen by the handler over input hashes, schema versions and code version",
     "reuse": "an attempt may reuse the most recent checkpoint of its unit only when spec_digest and compat_digest both match; otherwise it starts from scratch"
   },
+  "reconcile": {
+    "command": "python -m dsgeorref.contexts.job_orchestration.adapters.messaging.commands reconcile",
+    "mode": "read only, one REPEATABLE READ snapshot; prints JSON and exits 0 when every check passes, 1 otherwise",
+    "scope": "invariants that span rows, which triggers and CHECK constraints cannot see; migrations backfill with row guards off",
+    "checks": {
+      "lease_without_attempt": "a running unit holds the lease of exactly one running attempt (same token and owner)",
+      "attempt_without_lease": "a running attempt belongs to the current lease of a running unit",
+      "attempt_count": "work_units.attempts equals its attempt rows, numbered 1..n, all of the same job",
+      "spec_drift": "the unit spec_digest is the one PostgreSQL computes and every attempt repeats it",
+      "checkpoint_binding": "a checkpoint was written by an attempt of its own unit under the unit spec",
+      "retry_budget": "attempts - retry_base never exceeds retry.max_attempts",
+      "job_outcome": "the job is open while any unit is open; once none is, its state is the outcome rule",
+      "job_progress": "progress is the share of units no longer pending or running",
+      "event_sequence": "job_events are numbered 1..n per job",
+      "event_outbox": "every job event has its JobEvent outbox row"
+    }
+  },
   "changes": {
-    "1.2.0": "retry jitter and budget per run, attempt spec, cancellation containment, results only on success, checkpoints (EPIC-016 Lote 1)"
+    "1.2.0": "retry jitter and budget per run, attempt spec, cancellation containment, results only on success, checkpoints (EPIC-016 Lote 1)",
+    "1.3.0": "reconcile command checks the cross-row invariants (EPIC-016 Lote 2)"
   }
 }

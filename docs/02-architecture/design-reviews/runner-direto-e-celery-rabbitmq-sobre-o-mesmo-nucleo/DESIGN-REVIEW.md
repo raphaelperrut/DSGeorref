@@ -1,6 +1,6 @@
 # EPIC-015 — runner direto e Celery/RabbitMQ sobre o mesmo núcleo (#174)
 
-Contrato: `contracts/contexts/job_orchestration/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/messaging.json` (1.0.0).
+Contrato: `contracts/contexts/job_orchestration/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/messaging.json` (1.0.0; 1.3.0 desde o EPIC-016 Lote 2, com o passo `contain` no `supervise`).
 Owner: BC-010. Continua valendo o ADR-037: o PostgreSQL (schema `jobs`) é a autoridade e o
 RabbitMQ é só transporte. O runner direto e o worker Celery chamam o mesmo `Engine`.
 

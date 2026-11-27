@@ -6,8 +6,12 @@ worker      Celery worker on the queues given by DSGEOREF_JOBS_QUEUES (default: 
             queues); prefork, prefetch 1, late ack. SIGTERM is Celery's warm shutdown:
             the running unit finishes, unacknowledged messages return to the broker.
 direct      Direct-mode runner loop on the same core; SIGTERM stops after the current unit.
-supervise   Dispatcher, lease recovery and drain reconciliation in one loop.
+supervise   Dispatcher, lease recovery, cancellation containment and drain
+            reconciliation in one loop.
 ready       Print readiness as JSON; exit 0 when ready, 1 otherwise.
+reconcile   Check the cross-row job invariants in one read-only snapshot and print the
+            report as JSON; exit 0 when every check passes, 1 otherwise. Needs only
+            DSGEOREF_JOBS_DSN.
 
 Configuration (all required unless noted): DSGEOREF_JOBS_DSN, DSGEOREF_BROKER_URL
 (worker and supervise), DSGEOREF_JOBS_OWNER (optional, default host:pid). A worker that
@@ -28,11 +32,13 @@ from typing import Any
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_dispatcher,
     build_engine,
+    build_invariants,
     build_reconciler,
     build_worker,
 )
 from dsgeorref.contexts.job_orchestration.application.jobs.runner import Handler
 from dsgeorref.contexts.job_orchestration.application.jobs.worker import DrainAuthority, Worker
+from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 
 from .celery_app import build_celery, declare
 from .maintenance import MaintenanceHandler, register_maintenance
@@ -103,9 +109,21 @@ def supervise(steps: Mapping[str, tuple[int, Callable[[], object]]], stop: Stop)
         time.sleep(0.2)
 
 
+def reconcile(dsn: str) -> int:
+    """Print the invariant report; any violation or an unreachable database exits 1."""
+    try:
+        report = build_invariants(dsn).run()
+    except JobError as error:
+        report = {"ok": False, "error": error.code}
+    print(json.dumps(report, sort_keys=True))
+    return 0 if report["ok"] else 1
+
+
 def main(argv: list[str], env: Mapping[str, str] = os.environ) -> int:
     command = argv[0] if argv else ""
     dsn = env["DSGEOREF_JOBS_DSN"]
+    if command == "reconcile":
+        return reconcile(dsn)
     owner = env.get("DSGEOREF_JOBS_OWNER") or f"{socket.gethostname()}:{os.getpid()}"
     drain = drain_reports(dsn)
     worker = build_worker(dsn, owner, handlers(), drain)
@@ -129,6 +147,7 @@ def main(argv: list[str], env: Mapping[str, str] = os.environ) -> int:
             {
                 "dispatch": (every["dispatch"], dispatcher.run_once),
                 "recover": (every["recover"], engine.recover),
+                "contain": (every["contain"], engine.contain),
                 "drain": (every["drain"], reconciler.reconcile),
             },
             Stop(),
