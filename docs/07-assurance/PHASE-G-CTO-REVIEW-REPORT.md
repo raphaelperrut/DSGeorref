@@ -1130,7 +1130,7 @@ criado nesta reconciliação. O gate não exige esse venue no notebook de desenv
 
 [SPRINT-012](../06-delivery/sprints/SPRINT-012-instalacao-release-train-e-publicacao.md)
 consome esta obrigação por
-[EPIC-108 / ISSUE-0108 / GitHub #816](../06-delivery/issues/ISSUE-0108-instalador-bootstrap-readiness-e-suporte-diagnostico.md).
+[EPIC-108 / ISSUE-0108 / GitHub #816](https://github.com/raphaelperrut/DSGeorref/blob/7ea8bf4/docs/06-delivery/issues/ISSUE-0108-instalador-bootstrap-readiness-e-suporte-diagnostico.md).
 BC-015/DevOps deve impedir release production-ready enquanto a obrigação não estiver
 quitada. Security conserva o benchmark; Backend/BC-002 conserva implementação e
 semântica de REQ-007. EPIC-108 consome a **quitação**, não assume o requisito.

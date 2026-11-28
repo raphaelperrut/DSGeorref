@@ -61,7 +61,7 @@ def test_layered_spdx_reuse_license_notices_dependency_and_asset_compatibility(
     ]
     assert result["dep5_license_classes"] == 4
     assert result["license_text_digests"] == TOOL.EXPECTED_LICENSE_DIGESTS
-    assert result["assigned_paths"] > 3_000
+    assert result["assigned_paths"] == len(TOOL._tracked_files(ROOT))
 
     inventory = _load_json(TOOL.LICENSE_INVENTORY_PATH)
     assignments = TOOL.classify_paths(

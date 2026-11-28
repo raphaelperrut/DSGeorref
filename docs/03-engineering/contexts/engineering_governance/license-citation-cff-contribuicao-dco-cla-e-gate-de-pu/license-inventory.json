@@ -10,7 +10,6 @@
       "license": "AGPL-3.0-or-later",
       "license_text": "LICENSES/AGPL-3.0-or-later.txt",
       "patterns": [
-        ".codex/**",
         ".github/**",
         ".reuse/**",
         "config/**",
@@ -26,15 +25,12 @@
         ".pre-commit-config.yaml",
         ".python-version",
         "Makefile",
-        "manifest.json",
         "package.json",
         "pnpm-lock.yaml",
         "pnpm-workspace.yaml",
         "pyproject.toml",
         "uv.lock",
-        "requirements-validation.txt",
-        "SHA256SUMS.txt",
-        "VALIDATION_RESULT.txt"
+        "requirements-validation.txt"
       ]
     },
     {
@@ -52,13 +48,11 @@
       "patterns": [
         "docs/**",
         "evidence/**",
-        "exports/**",
         "AGENTS.md",
         "CONTRIBUTING.md",
         "GOVERNANCE.md",
         "LICENSING.md",
         "README.md",
-        "README_GITHUB_GOVERNANCE_PACKAGE.md",
         "SECURITY.md",
         "SUPPORT.md",
         "THIRD_PARTY_NOTICES.md",
@@ -99,43 +93,6 @@
     ".webp",
     ".zip"
   ],
-  "asset_records": [
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/executor-attestation.message.bin",
-      "license": "CC-BY-4.0"
-    },
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/executor-binding.message.bin",
-      "license": "CC-BY-4.0"
-    },
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/profile.message.bin",
-      "license": "CC-BY-4.0"
-    },
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/project-owner-attestation.message.bin",
-      "license": "CC-BY-4.0"
-    },
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/project-owner-binding.message.bin",
-      "license": "CC-BY-4.0"
-    },
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/qa-attestation.message.bin",
-      "license": "CC-BY-4.0"
-    },
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/qa-binding.message.bin",
-      "license": "CC-BY-4.0"
-    },
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/reviewer-attestation.message.bin",
-      "license": "CC-BY-4.0"
-    },
-    {
-      "path": "evidence/delivery-gates/DG-TASK-0738-A/e14f7e4f23a8bb4e7d16827d9cb2312a1d03d912/signing-request/reviewer-binding.message.bin",
-      "license": "CC-BY-4.0"
-    }
-  ],
+  "asset_records": [],
   "unknown_or_ambiguous": "REJECT"
 }

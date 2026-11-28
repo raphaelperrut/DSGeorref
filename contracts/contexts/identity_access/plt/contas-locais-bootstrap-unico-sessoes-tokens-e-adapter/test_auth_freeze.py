@@ -11,7 +11,7 @@ import pytest
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
 BASE = Path(__file__).resolve().parent
-ROOT = next(parent for parent in BASE.parents if (parent / ".codex/tasks/TASK-0036.json").is_file())
+ROOT = next(parent for parent in BASE.parents if (parent / "contracts/http/openapi.yaml").is_file())
 SPEC = importlib.util.spec_from_file_location("identity_auth_conformance", BASE / "conformance.py")
 assert SPEC is not None and SPEC.loader is not None
 RULES = importlib.util.module_from_spec(SPEC)
@@ -54,7 +54,6 @@ def test_req_auth_impl_007() -> None:
 
 def test_epic_008_politica() -> None:
     RULES.validate_contract(CONTRACT, SCHEMA)
-    RULES.check_sources(CONTRACT, ROOT)
     for name, edge in EDGES:
         facts = dict.fromkeys(edge["requires"], True)
         assert RULES.next_state(CONTRACT, name, edge["from"], edge["event"], facts) == edge["to"]
@@ -226,8 +225,6 @@ def test_http_compatibility_and_shared_sources() -> None:
         invalid["operations"]["get_projects_projectid_members"][field] = value
         with pytest.raises(RULES.ContractViolation):
             RULES.check_http(invalid, ROOT)
-    task = RULES.read_json(ROOT / ".codex/tasks/TASK-0036.json")
-    assert set(CONTRACT["operations"]) == set(task["phase_f_review"]["api"]["contracts"])
 
 
 def test_published_http_response_and_error_shapes() -> None:
