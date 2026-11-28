@@ -30,7 +30,7 @@ class Dispatcher:
         self.uow, self.publish = uow, publish
 
     def run_once(self, batch: int = 100) -> int:
-        sent, seen = 0, []
+        sent, seen = 0, list[UUID]()
         for _ in range(batch):
             with self.uow() as store:
                 row = store.next_outbox(store.now(), seen)

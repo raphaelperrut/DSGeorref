@@ -5,11 +5,13 @@ are simulated. Copy-on-write isolates application effects and failure assertions
 Numeric values below are synthetic test inputs, not production calibration.
 """
 
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from uuid import UUID
 
 import pytest
@@ -33,6 +35,11 @@ from dsgeorref.contexts.identity_access.domain.local_identity.policy import (
     SecurityProfile,
 )
 from dsgeorref.contexts.identity_access.domain.local_identity.web import Provenance, WebPolicy
+
+# The OIDC provider double lives with the BC-002 backend suite; this suite used to see it
+# only when both ran in one pytest process.
+_FIXTURES = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+sys.path.append(str(_FIXTURES / "tests/backend/identity_access/local_identity"))
 
 PASSWORD = "synthetic-security-test-password"
 ORIGIN = "https://identity.example.test"

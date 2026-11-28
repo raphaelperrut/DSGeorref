@@ -67,13 +67,15 @@ def maintenance(dsn: str, env: Mapping[str, str]) -> Mapping[str, MaintenanceHan
     )
     if not backup_dir or not objects_dir:
         return {}
-    return import_module(PROVENANCE_RUNTIME).build_maintenance(
+    built: Mapping[str, MaintenanceHandler] = import_module(PROVENANCE_RUNTIME).build_maintenance(
         dsn, backup_dir, objects_dir, env.get("DSGEOREF_PG_BIN")
     )
+    return built
 
 
 def drain_reports(dsn: str) -> DrainAuthority:
-    return import_module(IDENTITY_RUNTIME).build_drain_reports(dsn)
+    drain: DrainAuthority = import_module(IDENTITY_RUNTIME).build_drain_reports(dsn)
+    return drain
 
 
 class Stop:

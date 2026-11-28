@@ -64,8 +64,12 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.12.13'
-          cache: 'pip'
-          cache-dependency-path: requirements-validation.txt
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: '0.12.19'
+          enable-cache: true
+          cache-dependency-glob: uv.lock
 
       - uses: pnpm/action-setup@v6
         with:
@@ -77,13 +81,14 @@ jobs:
           cache: 'pnpm'
           cache-dependency-path: pnpm-lock.yaml
 
-      - name: Show Python version
-        run: python --version
-
-      - name: Install foundation validation dependencies
+      - name: Install the locked Python environment
+        # One environment for every step, exactly as uv.lock pins it (REQ-TOOL-002).
         run: |
-          python -m pip install --disable-pip-version-check \
-            -r requirements-validation.txt
+          uv sync --frozen --all-groups --python 3.12.13
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Show Python version
+        run: python --version && python -m pytest --version
 
       - name: Install frontend validation dependencies
         run: pnpm install --frozen-lockfile
@@ -115,7 +120,9 @@ jobs:
           echo "DSGEOREF_PG_BIN=/usr/lib/postgresql/18/bin" >> "$GITHUB_ENV"
           /usr/lib/postgresql/18/bin/pg_dump --version
 
-      - name: Verify identity, authorization and migrations on disposable PostgreSQL
+      - name: Product test suites on disposable PostgreSQL and RabbitMQ
+        # Every directory with tests under the product roots (tools/run_tests.py); none is
+        # listed by hand.
         env:
           PYTHONPATH: src/backend
           IDENTITY_TEST_DSN: postgresql://foundation:foundation@127.0.0.1:5432/local_identity_validation
@@ -128,45 +135,18 @@ jobs:
           with psycopg.connect(os.environ["FOUNDATION_DATABASE_URL"], autocommit=True) as connection:
               connection.execute("CREATE DATABASE local_identity_validation")
           PY
-          python -m venv "$RUNNER_TEMP/identity-tests"
-          source "$RUNNER_TEMP/identity-tests/bin/activate"
-          python -m pip install --disable-pip-version-check pytest==9.1.1 \
-            -r src/backend/dsgeorref/contexts/identity_access/adapters/local_identity/requirements.txt
-          python -m pytest -q -p no:cacheprovider \
-            tests/backend/identity_access/local_identity/test_requirements.py \
-            tests/backend/identity_access/local_identity/test_identity_requirements.py \
-            tests/backend/identity_access/local_identity/test_http.py \
-            tests/backend/identity_access/local_identity/test_development_surface.py \
-            tests/backend/identity_access/local_identity/test_slice_consolidation.py::test_oidc_session_can_issue_and_revoke_pat \
-            tests/security/contexts/identity_access
-          python -m pytest -q -p no:cacheprovider src/backend/dsgeorref/contexts/identity_access/adapters/usuarios-e-papeis-da-instancia/acc-auth-impl-parte-1/tests/test_slice_consolidation.py::test_story_0042_slice_consolidation
-          python -m pytest -q -p no:cacheprovider tests/backend/identity_access/administration
-          python -m pytest -q -p no:cacheprovider tests/backend/project_workspace/catalog
-          python -m pytest -q -p no:cacheprovider tests/backend/project_workspace/services
-          python -m pytest -q -p no:cacheprovider tests/security/contexts/project_workspace
-          python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/backup
-          python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/engine
-          python -m pytest -q -p no:cacheprovider tests/backend/artifact_provenance/http
-          python -m pytest -q -p no:cacheprovider tests/security/contexts/artifact_provenance
-          python -m pytest -q -p no:cacheprovider tests/backend/operations_audit/hardware
-          python -m pip install --disable-pip-version-check PyYAML==6.0.3 jsonschema==4.26.0
-          python -m pytest -q -p no:cacheprovider tests/backend/job_orchestration/jobs
-          python -m pytest -q -p no:cacheprovider tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql
-          python -m pip install --disable-pip-version-check celery==5.7.0 kombu==5.7.0 amqp==5.4.2 billiard==4.3.2 vine==5.1.0
-          python -m pytest -q -p no:cacheprovider tests/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo
-          # Needs Celery and RabbitMQ for the end-to-end validation (EPIC-017 Lote 3).
-          python -m pytest -q -p no:cacheprovider tests/backend/job_orchestration/http
-          python -m pytest -q -p no:cacheprovider tests/job/retries-redelivery-cancelamento-retomada-e-idempotencia
-          python -m pytest -q -p no:cacheprovider tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos
-          python -m pytest -q -p no:cacheprovider tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr
-          # Fail-closed evidence referenced by the EPIC-041 matrix (#164).
+          make test
+
+      - name: Fail-closed evidence referenced by the EPIC-041 matrix (#164)
+        env:
+          PYTHONPATH: src/backend
+        run: |
           python -m pytest -q -p no:cacheprovider --import-mode=importlib \
             tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py \
             tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_contract_foundation.py \
             tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_bex_epic_frz_part_2.py \
             tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/test_foundation_materialization.py \
             -k "ai_escalation or malicious_file_suite or artlayout_0010"
-          python -m pytest -q -p no:cacheprovider --import-mode=importlib contracts/contexts/project_workspace contracts/contexts/artifact_provenance
 
       - name: Check whitespace errors
         run: git diff --check

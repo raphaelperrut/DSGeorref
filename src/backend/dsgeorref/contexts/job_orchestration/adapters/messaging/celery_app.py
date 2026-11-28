@@ -7,7 +7,7 @@ task queue dead-letters into the quarantine queue, which no worker consumes.
 """
 
 from celery import Celery
-from kombu import Exchange, Queue
+from kombu.entity import Exchange, Queue
 
 from .topology import Topology
 

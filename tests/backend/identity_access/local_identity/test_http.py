@@ -118,15 +118,18 @@ def test_logout_revokes_once_and_clears_cookie(server, headers, runtime):
         assert len(store.rows("observations", {"action": "SessionRevoked"})) == 1
 
 
-@pytest.mark.parametrize(("header", "value"), [
-    ("X-CSRF-Token", None),
-    ("X-CSRF-Token", "invalid"),
-    ("Origin", "https://attacker.example"),
-    ("Sec-Fetch-Site", "cross-site"),
-    ("Cookie", "dsgeorref_session=invalid"),
-    ("Cookie", "dsgeorref_session=x; dsgeorref_session=y"),
-    ("Authorization", "Bearer pat_ambiguous"),
-])
+@pytest.mark.parametrize(
+    ("header", "value"),
+    [
+        ("X-CSRF-Token", None),
+        ("X-CSRF-Token", "invalid"),
+        ("Origin", "https://attacker.example"),
+        ("Sec-Fetch-Site", "cross-site"),
+        ("Cookie", "dsgeorref_session=invalid"),
+        ("Cookie", "dsgeorref_session=x; dsgeorref_session=y"),
+        ("Authorization", "Bearer pat_ambiguous"),
+    ],
+)
 def test_rejects_unauthorized_logout_without_mutation(server, headers, runtime, header, value):
     if value is None:
         del headers[header]
@@ -138,13 +141,16 @@ def test_rejects_unauthorized_logout_without_mutation(server, headers, runtime, 
         assert not store.rows("requests", {"operation": "delete_auth_session"})
 
 
-@pytest.mark.parametrize(("header", "value", "status", "code"), [
-    ("If-Match", None, 422, "validation_failed"),
-    ("If-Match", 'W/"1"', 422, "validation_failed"),
-    ("Idempotency-Key", None, 422, "validation_failed"),
-    ("Idempotency-Key", "short", 422, "validation_failed"),
-    ("If-Match", '"2"', 412, "precondition_failed"),
-])
+@pytest.mark.parametrize(
+    ("header", "value", "status", "code"),
+    [
+        ("If-Match", None, 422, "validation_failed"),
+        ("If-Match", 'W/"1"', 422, "validation_failed"),
+        ("Idempotency-Key", None, 422, "validation_failed"),
+        ("Idempotency-Key", "short", 422, "validation_failed"),
+        ("If-Match", '"2"', 412, "precondition_failed"),
+    ],
+)
 def test_preconditions_use_published_problem(server, headers, runtime, header, value, status, code):
     if value is None:
         del headers[header]
@@ -164,10 +170,13 @@ def test_expired_session_cannot_logout(server, headers, runtime):
     assert_problem(send(server, headers), 401, "unauthorized")
 
 
-@pytest.mark.parametrize(("scope", "status", "code"), [
-    ("authorization:check", 401, "unauthorized"),
-    ("session:revoke", 404, "session_not_found"),
-])
+@pytest.mark.parametrize(
+    ("scope", "status", "code"),
+    [
+        ("authorization:check", 401, "unauthorized"),
+        ("session:revoke", 404, "session_not_found"),
+    ],
+)
 def test_pat_cannot_infer_target_session(server, headers, runtime, scope, status, code):
     issued = runtime.tokens.issue(
         runtime.issued.secret, "session", [scope], "fixture-token-key", runtime.browser()
@@ -181,13 +190,16 @@ def test_pat_cannot_infer_target_session(server, headers, runtime, scope, status
 
 def test_idempotency_conflict_keeps_session_active(server, headers, runtime):
     with runtime.uow() as store:
-        store.insert("requests", {
-            "operation": "delete_auth_session",
-            "principal_id": runtime.account.id,
-            "key_hash": digest(KEY),
-            "payload_hash": digest("different prior payload"),
-            "outcome_id": runtime.issued.session.id,
-        })
+        store.insert(
+            "requests",
+            {
+                "operation": "delete_auth_session",
+                "principal_id": runtime.account.id,
+                "key_hash": digest(KEY),
+                "payload_hash": digest("different prior payload"),
+                "outcome_id": runtime.issued.session.id,
+            },
+        )
     assert_problem(send(server, headers), 409, "conflict")
     with runtime.uow() as store:
         assert store.get("sessions", {"id": runtime.issued.session.id})["state"] == "active"

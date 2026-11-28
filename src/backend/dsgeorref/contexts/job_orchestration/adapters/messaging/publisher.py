@@ -9,7 +9,7 @@ from typing import Any
 
 from celery import Celery
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError, check_envelope
-from kombu import Exchange
+from kombu.entity import Exchange
 
 from .topology import Topology
 

@@ -14,7 +14,6 @@ from typing import Any
 import psycopg
 from celery import Celery
 
-
 DATABASE_URL = os.environ.get("FOUNDATION_DATABASE_URL", "")
 BROKER_URL = os.environ.get("FOUNDATION_BROKER_URL", "")
 ARTIFACT_DIR = Path(os.environ.get("FOUNDATION_ARTIFACT_DIR", ".foundation-artifacts"))
@@ -170,7 +169,7 @@ class FoundationHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         if self.path == "/health":
             self._respond(200, {"status": "ready"})
             return
@@ -182,7 +181,7 @@ class FoundationHandler(BaseHTTPRequestHandler):
             return
         self._respond(404, {"error": "route_not_found"})
 
-    def do_POST(self) -> None:  # noqa: N802
+    def do_POST(self) -> None:
         if self.path != "/jobs":
             self._respond(404, {"error": "route_not_found"})
             return

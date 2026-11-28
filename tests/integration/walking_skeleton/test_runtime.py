@@ -42,13 +42,9 @@ def test_walking_skeleton_end_to_end_and_vertical_slice_definition_of_done(
     processes: list[subprocess.Popen[bytes]] = []
     body_failed = True
     try:
-        worker = subprocess.Popen(
-            [sys.executable, str(RUNTIME_PATH), "worker"], env=environment
-        )
+        worker = subprocess.Popen([sys.executable, str(RUNTIME_PATH), "worker"], env=environment)
         processes.append(worker)
-        api = subprocess.Popen(
-            [sys.executable, str(RUNTIME_PATH), "api"], env=environment
-        )
+        api = subprocess.Popen([sys.executable, str(RUNTIME_PATH), "api"], env=environment)
         processes.append(api)
         _wait_for_api(api)
         completed = subprocess.run(

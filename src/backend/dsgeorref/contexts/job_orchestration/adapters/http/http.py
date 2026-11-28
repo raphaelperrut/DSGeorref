@@ -101,8 +101,8 @@ class Routes:
             return _problem(self.public.get(error.code, "internal_error"), headers, ERRORS)
         return JSONResponse(data, status_code=status, headers=headers)
 
-    def create(self, request: Request, projectId: UUID, body: CreateBody):
-        def run():
+    def create(self, request: Request, projectId: UUID, body: CreateBody) -> Any:
+        def run() -> Any:
             row = self.surface.create(
                 Caller(request, True), projectId, _key(request), body.planId, body.executionMode
             )
@@ -110,30 +110,32 @@ class Routes:
 
         return self.respond(201, run)
 
-    def read(self, request: Request, jobId: UUID):
+    def read(self, request: Request, jobId: UUID) -> Any:
         return self.respond(
             200, lambda: {"data": job_view(self.surface.get(Caller(request, False), jobId))}
         )
 
-    def cancel(self, request: Request, jobId: UUID, body: CancelBody | None = None):
-        def run():
+    def cancel(self, request: Request, jobId: UUID, body: CancelBody | None = None) -> Any:
+        def run() -> Any:
             row = self.surface.cancel(Caller(request, True), jobId, _key(request))
             return {"data": accepted(row, "cancel")}
 
         return self.respond(202, run)
 
-    def resume(self, request: Request, jobId: UUID):
-        def run():
+    def resume(self, request: Request, jobId: UUID) -> Any:
+        def run() -> Any:
             row = self.surface.resume(Caller(request, True), jobId, _key(request))
             return {"data": accepted(row, "resume")}
 
         return self.respond(202, run)
 
-    def events(self, request: Request, jobId: UUID, afterSequence: After = 0, limit: Limit = 100):
+    def events(
+        self, request: Request, jobId: UUID, afterSequence: After = 0, limit: Limit = 100
+    ) -> Any:
         if "text/event-stream" in request.headers.get("accept", ""):
             return self.stream(request, jobId, afterSequence)
 
-        def run():
+        def run() -> Any:
             rows = self.surface.events(Caller(request, False), jobId, afterSequence, limit)
             page = {"limit": min(limit, 200), "nextCursor": None}
             return {"items": [event_view(row) for row in rows], "page": page}

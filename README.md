@@ -152,7 +152,12 @@ As contagens excluem as histórias canceladas na reorganização do backlog, cuj
 
 ## Validação
 
-Execute `make verify` como entrada principal de validação do repositório. O target executa qualidade, contratos, frontend, licenciamento e integração. A CI executa também os testes de identidade com PostgreSQL e as verificações de segurança.
+O ambiente Python é um só, o do `uv.lock`: `uv sync --frozen --all-groups`. Com ele ativo:
+
+- `make verify` executa qualidade (ruff, formatação, bandit, mypy estrito por contexto e checker de arquitetura), contratos, frontend, licenciamento e integração;
+- `make test` executa todas as suítes de produto, descobertas por diretório (`tools/run_tests.py`), e precisa de PostgreSQL e RabbitMQ, como na CI.
+
+A CI roda os dois, mais as verificações de segurança.
 
 ## Navegação
 

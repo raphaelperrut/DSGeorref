@@ -1,12 +1,10 @@
-"""Target authorization regression against a copy of the approved PostgreSQL schema."""
+"""Target authorization regression for PAT revocation on the disposable PostgreSQL."""
 
 import json
-import os
 from dataclasses import asdict
 
-import psycopg
 import pytest
-from conftest import ORIGIN, Runtime, synthetic_profile
+from conftest import ORIGIN, PASSWORD, Runtime, synthetic_profile
 from dsgeorref.contexts.identity_access.adapters.local_identity.crypto import ArgonPasswords
 from dsgeorref.contexts.identity_access.adapters.local_identity.postgres import PostgresUnitOfWork
 from dsgeorref.contexts.identity_access.application.local_identity.access import Access
@@ -27,32 +25,16 @@ from dsgeorref.contexts.identity_access.domain.local_identity.policy import (
     AuthorizationPolicy,
 )
 from dsgeorref.contexts.identity_access.domain.local_identity.web import WebPolicy
-from test_requirements import (
-    rejected,
-)
-from test_requirements import (
-    test_req_auth_impl_004 as test_req_auth_impl_004,
-)
-from test_requirements import (
-    test_req_auth_impl_006 as test_req_auth_impl_006,
-)
-from test_requirements import (
-    test_req_dbschema_003 as test_req_dbschema_003,
-)
+from test_requirements import rejected
 
 
 @pytest.fixture
-def runtime():
-    dsn = os.environ["IDENTITY_H1_TEST_DSN"]
-    with psycopg.connect(dsn) as connection:
-        assert connection.info.dbname == "local_identity_h1_validation"
-        assert connection.execute(
-            "SELECT version_num FROM identity.alembic_version"
-        ).fetchone() == ("local_identity_v1",)
-        password_hash = connection.execute(
-            "SELECT password_hash FROM identity.accounts WHERE administrator LIMIT 1"
-        ).fetchone()[0]
+def runtime(database):
+    # Runs on the disposable validation database at the current schema head; it used to
+    # need a hand-prepared copy at local_identity_v1 that no workflow provided.
+    dsn = database
     profile = synthetic_profile()
+    password_hash = ArgonPasswords(profile).hash(PASSWORD)
     account = Account(uuid7(), "revoke-test-" + opaque(), password_hash, digest(opaque()))
     policy = AuthorizationPolicy(
         "synthetic-policy-only",
