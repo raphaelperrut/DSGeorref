@@ -121,13 +121,20 @@ class Jobs:
             return self._job(store, job_id)
 
     def events(self, job_id: UUID, after: int, limit: int) -> list[Record]:
+        return self.page(job_id, after, limit)[1]
+
+    def page(self, job_id: UUID, after: int, limit: int) -> tuple[str, list[Record]]:
+        """The job state, then its events after `after`, in one transaction (EPIC-017).
+
+        The state is read first: once it is terminal every event of the job is
+        committed, so the page that follows holds all that is left."""
         if type(after) is not int or after < 0 or type(limit) is not int:
             raise JobError("invalid_input")
         if not 1 <= limit <= MAX_PAGE:
             raise JobError("invalid_input")
         with self.uow() as store:
-            self._job(store, job_id)
-            return store.events(job_id, after, limit)
+            state = self._job(store, job_id)["state"]
+            return state, store.events(job_id, after, limit)
 
     def units(self, job_id: UUID) -> list[Record]:
         with self.uow() as store:

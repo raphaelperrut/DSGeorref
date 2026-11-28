@@ -13,7 +13,9 @@ from dsgeorref.contexts.job_orchestration.application.jobs.service import (
     PlanAuthority,
     unavailable_plans,
 )
+from dsgeorref.contexts.job_orchestration.application.jobs.stream import StreamProfile
 from dsgeorref.contexts.job_orchestration.application.jobs.surface import JobSurface
+from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 
 from .identity import JobsAccess, JobsAuthorizer
 
@@ -23,7 +25,7 @@ CONTRACTS = (
     / "rest-sse-e-polling-de-reconciliacao-com-contratos-vers"
 )
 ACCESS, SURFACE = CONTRACTS / "access.json", CONTRACTS / "rest-sse.json"
-SUPPORTED = "1.0.0"
+ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.0.0", "1.1.0"
 
 
 @dataclass(frozen=True)
@@ -31,23 +33,24 @@ class JobsRuntime:
     tx: IdentityTransactions
     surface: JobSurface
     contract: dict
+    profile: StreamProfile
 
 
 def build_job_surface(
     tx: IdentityTransactions,
     dsn: str,
     plans: PlanAuthority = unavailable_plans,
-    access_path: Path = ACCESS,
-    contract_path: Path = SURFACE,
+    access_path: Path | None = None,
+    contract_path: Path | None = None,
 ) -> JobsRuntime:
     """Fail closed on an unknown policy or contract. Without a plan authority (#285)
     creating a job is refused; reading, cancelling and resuming existing jobs work."""
     try:
-        access = json.loads(access_path.read_text(encoding="utf-8"))
-        contract = json.loads(contract_path.read_text(encoding="utf-8"))
+        access = json.loads((access_path or ACCESS).read_text(encoding="utf-8"))
+        contract = json.loads((contract_path or SURFACE).read_text(encoding="utf-8"))
         if (
-            access["version"] != SUPPORTED
-            or contract["version"] != SUPPORTED
+            access["version"] != ACCESS_SUPPORTED
+            or contract["version"] != SURFACE_SUPPORTED
             or access["administrator_project_bypass"] is not False
             or not access["project_role_grants"]
         ):
@@ -56,6 +59,6 @@ def build_job_surface(
             JobsAccess(tx.access, access), tx.passwords, tx.web, tx.eligibility, tx._replay_key
         )
         surface = JobSurface(build_jobs(dsn, plans), JobsAuthorizer(governed))
-        return JobsRuntime(governed, surface, contract)
-    except (OSError, ValueError, TypeError, KeyError) as error:
+        return JobsRuntime(governed, surface, contract, StreamProfile.load(contract["sse"]))
+    except (OSError, ValueError, TypeError, KeyError, JobError) as error:
         raise Denied("internal_error") from error
