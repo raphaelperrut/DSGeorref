@@ -54,6 +54,10 @@ ROUTES = {
     ("POST", "/api/v1/jobs/{jobId}/cancel"),
     ("POST", "/api/v1/jobs/{jobId}/resume"),
     ("GET", "/api/v1/jobs/{jobId}/events"),
+    # EPIC-018 batch control (OpenAPI 2.8.0).
+    ("POST", "/api/v1/jobs/{jobId}/pause"),
+    ("GET", "/api/v1/jobs/{jobId}/items"),
+    ("POST", "/api/v1/jobs/{jobId}/items/{itemId}/cancel"),
 }
 # Without OIDC configured the callback reports an unavailable provider.
 UPSTREAM = {("GET", "/api/v1/auth/oidc/callback"): 502}

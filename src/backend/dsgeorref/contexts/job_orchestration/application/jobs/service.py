@@ -26,7 +26,7 @@ from . import control
 from . import transitions as tx
 from .transitions import event_document
 
-__all__ = ["Jobs", "event_document", "job_view", "unavailable_plans"]
+__all__ = ["Jobs", "event_document", "item_view", "job_view", "unavailable_plans"]
 
 Record = dict[str, Any]
 MAX_PAGE = 200
@@ -45,6 +45,7 @@ class JobStore(Protocol):
     def items(self, job_id: UUID) -> list[Record]: ...
     def next_sequence(self, job_id: UUID) -> int: ...
     def events(self, job_id: UUID, after: int, limit: int) -> list[Record]: ...
+    def item_page(self, job_id: UUID, start: int, limit: int) -> list[Record]: ...
 
 
 UnitOfWork = Callable[[], AbstractContextManager[JobStore]]
@@ -67,6 +68,24 @@ def job_view(row: Record) -> dict[str, Any]:
         "progress": float(row["progress"]),
         "revision": row["revision"],
         "createdAt": row["created_at"].isoformat(),
+        "updatedAt": row["updated_at"].isoformat(),
+        "paused": bool(row.get("paused", False)),
+    }
+
+
+def item_view(row: Record) -> dict[str, Any]:
+    """OpenAPI 2.8.0 `JobItem`: one image of the batch and its verdict (EPIC-018)."""
+    return {
+        "itemId": str(row["id"]),
+        "key": row["key"],
+        "position": row["position"],
+        "state": row["state"],
+        "admitted": row["admitted_at"] is not None,
+        "cancelRequested": row["cancel_requested_at"] is not None,
+        "failureCode": row["failure_code"],
+        "resultRef": row["result_ref"],
+        "stages": int(row["stages"]),
+        "stagesSucceeded": int(row["stages_succeeded"]),
         "updatedAt": row["updated_at"].isoformat(),
     }
 
@@ -162,6 +181,25 @@ class Jobs:
         with self.uow() as store:
             state = self._job(store, job_id)["state"]
             return state, store.events(job_id, after, limit)
+
+    def items(self, job_id: UUID, start: int, limit: int) -> tuple[list[Record], int | None]:
+        """The images from position `start`, and the position of the next page (or None)."""
+        if type(start) is not int or start < 0 or type(limit) is not int:
+            raise JobError("invalid_input")
+        if not 1 <= limit <= MAX_PAGE:
+            raise JobError("invalid_input")
+        with self.uow() as store:
+            self._job(store, job_id)
+            rows = store.item_page(job_id, start, limit + 1)
+        following = rows[limit]["position"] if len(rows) > limit else None
+        return rows[:limit], following
+
+    def item(self, job_id: UUID, item_id: UUID) -> Record:
+        with self.uow() as store:
+            row = store.get("items", {"id": item_id, "job_id": job_id})
+        if row is None:
+            raise JobError("item_not_found")
+        return row
 
     def units(self, job_id: UUID) -> list[Record]:
         with self.uow() as store:

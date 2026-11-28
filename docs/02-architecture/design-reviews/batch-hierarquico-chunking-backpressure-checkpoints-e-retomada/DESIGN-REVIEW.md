@@ -67,3 +67,41 @@ Sem mudança no OpenAPI; a REST destes comandos é o Lote 3.
 | Imagem em espera | Uma imagem não admitida é `pending`, ou `cancelled` se foi cancelada antes de entrar |
 | `reconcile` | Quatro verificações novas: `item_waiting`, `item_window`, `item_cancel` e `job_pause`. `item_state` passa a considerar a admissão |
 | Backfill | Jobs existentes recebem uma janela do tamanho do seu número de imagens, todas admitidas. O downgrade é recusado com job pausado, imagem em espera ou cancelamento de imagem pedido |
+
+## Lote 3 — superfície REST e escada de escala
+
+OpenAPI 2.8.0 (só adições, conferidas pelo `openapi:diff`), `rest-sse.json` 1.2.0 e `access.json` 1.1.0.
+
+| Peça | Decisão |
+|---|---|
+| Imagens | `GET /jobs/{jobId}/items` (`job_item:list`): imagens na ordem do plano com o veredito (`state`, `failureCode`, `resultRef`, `admitted`, `cancelRequested`, `stages`, `stagesSucceeded`). Paginação por `cursor` = posição da próxima imagem, até 200 por página |
+| Pausa | `POST /jobs/{jobId}/pause` (`job:pause`, Idempotency-Key, 202). `Job.paused` entra como campo opcional. O `resume` libera a pausa |
+| Cancelar imagem | `POST /jobs/{jobId}/items/{itemId}/cancel` (`job_item:cancel`, Idempotency-Key, 202). `AcceptedOperation` com `operationId` = `itemId`; `state` é `cancelled` quando a imagem terminou na hora e `accepted` enquanto o estágio em curso não parou. Imagem de outro job é `not_found` |
+| Papéis | owner e editor pausam e cancelam imagens; reviewer e viewer listam as imagens, como já seguem o job |
+| Eventos | Os movimentos de imagem chegam pelo mesmo stream de eventos do job (`ItemStateChanged`, `ItemAdmitted`, `ItemCancelRequested`, `JobPaused`, `JobUnpaused`), no polling e no SSE |
+| Escada | `tests/job/batch-hierarquico-chunking-backpressure-checkpoints-e-retomada/test_scale.py`, com workers Celery reais sobre RabbitMQ, 3 estágios por imagem e a janela do profile (8). A cada tick mede imagens e estágios abertos e a RSS do grupo de processos do worker |
+| Resultado local (28/11) | 40 imagens: 8 s, RSS de pico 266 MB; 100: 25 s, 268 MB; 300: 69 s, 277 MB. Fan-out máximo 8 imagens e 8 estágios abertos nos três tamanhos. A memória não cresce com o lote (+4% de 40 para 300) |
+| Fault injection | SIGKILL no worker com 10 imagens prontas: o lote termina, só os estágios em voo rodam de novo (no máximo a concorrência do worker) e nenhum estágio concluído roda outra vez. Pausa e cancelamento de uma imagem com workers reais: nada começa durante a pausa, a imagem cancelada fica `cancelled` e o lote fecha `partial`. Reiniciar o broker fica fora: na CI o RabbitMQ é um service container |
+| CI (decisão 7) | A suíte inteira levou cerca de 2 min localmente, então os três tamanhos rodam na CI pelo `make test` |
+| Limite da medida | Os handlers são de teste: a escada prova que o lote não acumula memória com o tamanho, não quanto um estágio real consome. Esse número é do EPIC-019/040 (#178, #710) |
+
+## Fechamento do épico
+
+| Requisito | Onde ficou |
+|---|---|
+| REQ-BEX-001 hierarquia lote → imagem → tentativa → work unit | Lote 1 (`jobs.items`, estágios, attempts do EPIC-016) |
+| REQ-BEX-002 chunking antes da admissão | Lote 2 (janela por lote). O preflight e a adaptação aos recursos da máquina são do EPIC-019 |
+| REQ-BEX-003 veredito por imagem e sucesso parcial | Lote 1 |
+| REQ-BEX-004 classes, fairness, aging e overrides | EPIC-019/068 (decisão 6) |
+| REQ-BEX-005 retry técnico separado de nova tentativa algorítmica | Retry do EPIC-016; PlanVariants no EPIC-065 (decisão 6) |
+| REQ-BEX-006 checkpoints por estágio, imagem e tentativa | Checkpoint do EPIC-016 por work unit, que agora é um estágio de uma imagem, ligado à tentativa |
+| REQ-BEX-007 pausa e cancelamento cooperativos e escopados | Lotes 2 e 3 |
+| REQ-BEX-008 concorrência, leases e backpressure | Lote 2 (janela) e leases do EPIC-014/016. Leases por recurso no EPIC-019 |
+| REQ-BEX-009 progresso por work units e ETA | Progresso por work units (Lote 1). ETA com confiança no EPIC-069/040 (decisão 6) |
+| REQ-BEX-010 escada de escala, fault injection e invariantes | Lote 3 |
+| REQ-EPIC-017 checkpoints só em fronteiras compatíveis | `compat_digest` do EPIC-016, por estágio |
+| REQ-EPIC-018 cancelamento com contenção, sem publicação parcial | EPIC-016, estendido à imagem no Lote 2 |
+| REQ-EPIC-062 lote conclui sem esperar revisão | Lote 1 |
+| REQ-MOS-001 mosaico opcional, depois do lote | Decisão 1: job separado; nada no lote depende dele |
+| REQ-SCH-002 DAG hierárquico, chunks, backpressure, leases, safe boundaries | Lotes 1 e 2 |
+| REQ-SCL-001 lotes de 40 a 300 imagens | Lote 3 (escada) |

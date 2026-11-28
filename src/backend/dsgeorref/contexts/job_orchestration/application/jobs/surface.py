@@ -1,4 +1,4 @@
-"""Authorized job operations for the HTTP surface (EPIC-017 Lote 1, #202).
+"""Authorized job operations for the HTTP surface (EPIC-017 Lote 1, #202; EPIC-018 Lote 3).
 
 The job services receive an actor that is already authorized (#173). Here every call
 is decided by BC-002 on the project of the job, through the `Authorizer` port: the job
@@ -41,6 +41,24 @@ class JobSurface:
     def resume(self, credential: Any, job_id: UUID, key: str) -> Record:
         actor = self._actor(credential, "job:resume", job_id)
         return self.jobs.resume(actor, job_id, key)
+
+    def pause(self, credential: Any, job_id: UUID, key: str) -> Record:
+        actor = self._actor(credential, "job:pause", job_id)
+        return self.jobs.pause(actor, job_id, key)
+
+    def items(
+        self, credential: Any, job_id: UUID, start: int, limit: int
+    ) -> tuple[list[Record], int | None]:
+        """Images from `start`, at most MAX_PAGE of them whatever larger `limit` was asked."""
+        job = self.jobs.get(job_id)
+        self.access.authorize(credential, "job_item:list", job["project_id"], mutation=False)
+        return self.jobs.items(job_id, start, min(limit, MAX_PAGE))
+
+    def cancel_item(self, credential: Any, job_id: UUID, item_id: UUID, key: str) -> Record:
+        """The image after the request, so the transport can tell if it ended at once."""
+        actor = self._actor(credential, "job_item:cancel", job_id)
+        self.jobs.cancel_item(actor, job_id, item_id, key)
+        return self.jobs.item(job_id, item_id)
 
     def events(self, credential: Any, job_id: UUID, after: int, limit: int) -> list[Record]:
         """Events after `after`, at most MAX_PAGE of them whatever larger `limit` was asked."""
