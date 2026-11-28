@@ -1,11 +1,12 @@
-"""Read-only check of the BC-010 invariants that span rows (EPIC-016 Lote 2, #197).
+"""Read-only check of the BC-010 invariants that span rows (EPIC-016 Lote 2; EPIC-018).
 
 Triggers and CHECK constraints guard each row as it changes. What they cannot see is
-the agreement between rows: a lease and its attempt, a unit and its attempt count, a
-job and the outcome of its units, an event and its outbox row. Migrations also run
-backfills with the row guards off. `Invariants.run` reads one consistent snapshot
-(REPEATABLE READ, READ ONLY), changes nothing and reports every check with its count
-of violations and a few offending ids. Each query selects the ids that violate it.
+the agreement between rows: a lease and its attempt, a unit and its attempt count, an
+item and its stages, a job and the outcome of its items, an event and its outbox row.
+Migrations also run backfills with the row guards off. `Invariants.run` reads one
+consistent snapshot (REPEATABLE READ, READ ONLY), changes nothing and reports every
+check with its count of violations and a few offending ids. Each query selects the
+ids that violate it.
 """
 
 from collections.abc import Callable
@@ -47,21 +48,48 @@ CHECKS: dict[str, str] = {
     # The current run never used more attempts than the retry budget.
     "retry_budget": """SELECT u.id FROM jobs.work_units u
  WHERE u.attempts - u.retry_base > %(max_attempts)s""",
-    # The job state is the outcome of its units: open while any unit is open, then derived.
-    "job_outcome": """SELECT s.id FROM (SELECT j.id, j.state, j.cancel_requested,
-   count(u.id) AS units, count(u.id) FILTER (WHERE u.state = 'succeeded') AS done,
-   count(u.id) FILTER (WHERE u.state IN ('pending', 'running')) AS open
-   FROM jobs.jobs j LEFT JOIN jobs.work_units u ON u.job_id = j.id GROUP BY j.id) s
- WHERE (CASE WHEN s.units = 0 OR s.open > 0 THEN NULL
+    # An item's state is the one its stages derive (EPIC-018), as model.item_state.
+    "item_state": """SELECT s.id FROM (SELECT i.id, i.state, count(u.id) AS units,
+   count(u.id) FILTER (WHERE u.state = 'succeeded') AS done,
+   count(u.id) FILTER (WHERE u.state IN ('pending', 'running')) AS open,
+   count(u.id) FILTER (WHERE u.state IN ('failed', 'quarantined')) AS broken,
+   bool_or(u.attempts > 0 OR u.state = 'succeeded') AS started
+   FROM jobs.items i LEFT JOIN jobs.work_units u ON u.item_id = i.id GROUP BY i.id) s
+ WHERE s.state IS DISTINCT FROM (CASE WHEN s.units = 0 THEN NULL
    WHEN s.done = s.units THEN 'succeeded'
+   WHEN s.open > 0 THEN (CASE WHEN s.started THEN 'running' ELSE 'pending' END)
+   WHEN s.broken > 0 THEN 'failed' ELSE 'cancelled' END)""",
+    # Stages are numbered 0..n-1; a stage runs only after the one before it succeeded,
+    # and a stage still blocked after that success was never released.
+    "item_chain": """SELECT u.id FROM jobs.work_units u
+ JOIN jobs.work_units p ON p.item_id = u.item_id AND p.stage = u.stage - 1
+ WHERE (u.state NOT IN ('blocked', 'cancelled') AND p.state <> 'succeeded')
+    OR (u.state = 'blocked' AND p.state = 'succeeded')
+ UNION ALL SELECT u.item_id FROM jobs.work_units u GROUP BY u.item_id
+ HAVING count(*) <> max(u.stage) + 1 OR min(u.stage) <> 0""",
+    # A succeeded item publishes the result of its last stage; no other item has one.
+    "item_result": """SELECT i.id FROM jobs.items i
+ LEFT JOIN LATERAL (SELECT u.result_ref FROM jobs.work_units u WHERE u.item_id = i.id
+   ORDER BY u.stage DESC LIMIT 1) last ON true
+ WHERE (i.state = 'succeeded' AND i.result_ref IS DISTINCT FROM last.result_ref)
+    OR (i.state <> 'succeeded' AND i.result_ref IS NOT NULL)""",
+    # The job state is the outcome of its items: open while any item is open, then derived.
+    "job_outcome": """SELECT s.id FROM (SELECT j.id, j.state, j.cancel_requested,
+   count(i.id) AS items, count(i.id) FILTER (WHERE i.state = 'succeeded') AS done,
+   count(i.id) FILTER (WHERE i.state IN ('pending', 'running')) AS open
+   FROM jobs.jobs j LEFT JOIN jobs.items i ON i.job_id = j.id GROUP BY j.id) s
+ WHERE (CASE WHEN s.items = 0 OR s.open > 0 THEN NULL
+   WHEN s.done = s.items THEN 'succeeded'
    WHEN s.cancel_requested AND s.done = 0 THEN 'cancelled'
    WHEN s.done > 0 THEN 'partial' ELSE 'failed' END)
  IS DISTINCT FROM (CASE WHEN s.state IN ('cancelled', 'succeeded', 'partial', 'failed')
    THEN s.state END)""",
-    # Progress is the share of units no longer pending or running (6 decimal places).
+    # Progress is the share of units done; stages of an item that ended count as done.
     "job_progress": """SELECT s.id FROM (SELECT j.id, j.progress, count(u.id) AS units,
-   count(u.id) FILTER (WHERE u.state NOT IN ('pending', 'running')) AS done
-   FROM jobs.jobs j JOIN jobs.work_units u ON u.job_id = j.id GROUP BY j.id) s
+   count(u.id) FILTER (WHERE i.state NOT IN ('pending', 'running')
+     OR u.state NOT IN ('pending', 'running', 'blocked')) AS done
+   FROM jobs.jobs j JOIN jobs.work_units u ON u.job_id = j.id
+   JOIN jobs.items i ON i.id = u.item_id GROUP BY j.id) s
  WHERE abs(s.progress - s.done::numeric / s.units) > 0.000001""",
     # Events are numbered 1..n per job.
     "event_sequence": """SELECT e.job_id AS id FROM jobs.job_events e GROUP BY e.job_id

@@ -40,6 +40,7 @@ class JobStore(Protocol):
     def insert(self, table: str, record: Record) -> None: ...
     def update(self, table: str, key: Record, changes: Record) -> None: ...
     def units(self, job_id: UUID, *, lock: bool = False) -> list[Record]: ...
+    def items(self, job_id: UUID) -> list[Record]: ...
     def next_sequence(self, job_id: UUID) -> int: ...
     def events(self, job_id: UUID, after: int, limit: int) -> list[Record]: ...
 
@@ -208,24 +209,57 @@ class Jobs:
             "updated_at": now,
         }
         store.insert("jobs", row)
-        for position, spec in enumerate(plan.units):
-            unit = {
-                "id": store.new_id(),
-                "job_id": job_id,
-                "position": position,
-                "kind": spec.kind,
-                "payload_ref": spec.payload_ref,
-                "resource_class": spec.resource_class,
-                "state": "pending",
-                "attempts": 0,
-                "revision": 1,
-                "created_at": now,
-                "updated_at": now,
-            }
-            store.insert("work_units", {**unit, "not_before": tx.offer(store, row, unit, now)})
-        payload = {"state": "queued", "planVersion": plan.version, "units": len(plan.units)}
+        self._insert_items(store, row, plan, now)
+        payload = {
+            "state": "queued",
+            "planVersion": plan.version,
+            "items": len(plan.items()),
+            "units": len(plan.units),
+        }
         tx.event(store, job_id, "JobCreated", payload, now)
         return row
+
+    @staticmethod
+    def _insert_items(store: JobStore, row: Record, plan: Plan, now: datetime) -> None:
+        """One item per image, its stages in plan order; only stage 0 is offered (EPIC-018)."""
+        job_id = row["id"]
+        position = 0
+        for index, (key, stages) in enumerate(plan.items()):
+            item_id = store.new_id()
+            store.insert(
+                "items",
+                {
+                    "id": item_id,
+                    "job_id": job_id,
+                    "position": index,
+                    "key": key,
+                    "state": "pending",
+                    "revision": 1,
+                    "created_at": now,
+                    "updated_at": now,
+                },
+            )
+            for stage, spec in enumerate(stages):
+                unit = {
+                    "id": store.new_id(),
+                    "job_id": job_id,
+                    "item_id": item_id,
+                    "stage": stage,
+                    "position": position,
+                    "kind": spec.kind,
+                    "payload_ref": spec.payload_ref,
+                    "resource_class": spec.resource_class,
+                    # Only the first stage of an item is runnable; the rest wait for it.
+                    "state": "pending" if stage == 0 else "blocked",
+                    "attempts": 0,
+                    "revision": 1,
+                    "created_at": now,
+                    "updated_at": now,
+                }
+                if stage == 0:
+                    unit["not_before"] = tx.offer(store, row, unit, now)
+                store.insert("work_units", unit)
+                position += 1
 
     def _cancel(self, store: JobStore, job_id: UUID) -> Record:
         job = tx.locked_job(store, job_id)
@@ -233,8 +267,8 @@ class Jobs:
             raise JobError("transition_not_allowed")
         now = store.now()
         for unit in store.units(job_id, lock=True):
-            if unit["state"] == "pending":
-                # Pending work never started, so it is cancelled now;
+            if unit["state"] in {"pending", "blocked"}:
+                # Pending and blocked work never started, so it is cancelled now;
                 # running work stops at its next safe point (REQ-WORKER-009).
                 store.update(
                     "work_units",
@@ -267,8 +301,8 @@ class Jobs:
                     "updated_at": now,
                 },
             )
-        states = [u["state"] for u in store.units(job_id)]
-        return tx.move(store, job, "queued", now, progress=progress(states))
+        items = tx.refresh(store, job, now)
+        return tx.move(store, job, "queued", now, progress=progress(items))
 
     def _job(self, store: JobStore, job_id: UUID, *, lock: bool = False) -> Record:
         row = store.get("jobs", {"id": job_id}, lock=lock)

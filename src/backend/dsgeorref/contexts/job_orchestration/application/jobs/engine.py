@@ -10,6 +10,7 @@ REQ-EPIC-016: retries repeat the unit spec with jittered backoff and a budget pe
 checkpoints are reused only when spec and compat digests match.
 REQ-EPIC-018: a unit that ignores cancellation past the containment timeout is fenced
 off and cancelled; results become visible only with the success commit.
+REQ-SCH-002 (EPIC-018): the success of a stage makes the next stage of its item runnable.
 """
 
 from collections.abc import Callable, Sequence
@@ -270,6 +271,7 @@ class Engine:
             },
         )
         tx.unit_moved(store, job["id"], unit, "running", now)
+        tx.start_item(store, job, unit, now)
         if job["state"] == "queued":
             tx.move(store, job, "running", now)
         envelope = task_envelope(
@@ -357,4 +359,6 @@ class Engine:
         )
         store.update("work_units", {"id": unit["id"], "revision": unit["revision"]}, changes)
         tx.unit_moved(store, job["id"], unit, target, now)
+        if target == "succeeded":
+            tx.unblock_next(store, job, unit, now)
         return tx.settle(store, job, now)

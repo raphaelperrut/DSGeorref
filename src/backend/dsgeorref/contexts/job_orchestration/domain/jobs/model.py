@@ -21,6 +21,8 @@ JOB_TRANSITIONS: Mapping[str, frozenset[str]] = {
     "succeeded": frozenset(),
 }
 UNIT_TRANSITIONS: Mapping[str, frozenset[str]] = {
+    # A later stage of an item waits, never offered, until the stage before it succeeds.
+    "blocked": frozenset({"pending", "cancelled"}),
     "pending": frozenset({"running", "cancelled"}),
     "running": frozenset({"pending", "succeeded", "failed", "cancelled", "quarantined"}),
     "failed": frozenset({"pending"}),
@@ -28,6 +30,16 @@ UNIT_TRANSITIONS: Mapping[str, frozenset[str]] = {
     "cancelled": frozenset(),
     "quarantined": frozenset(),
 }
+# EPIC-018: an item (one image of the batch) is a chain of stages; its state is derived.
+ITEM_TRANSITIONS: Mapping[str, frozenset[str]] = {
+    "pending": frozenset({"running", "cancelled"}),
+    "running": frozenset({"succeeded", "failed", "cancelled"}),
+    "failed": frozenset({"running"}),
+    "succeeded": frozenset(),
+    "cancelled": frozenset(),
+}
+ITEM_OPEN = frozenset({"pending", "running"})
+UNIT_OPEN = frozenset({"pending", "running"})
 JOB_TERMINAL = frozenset({"cancelled", "succeeded", "partial", "failed"})
 EXECUTION_MODES = frozenset({"direct", "worker"})
 RESOURCE_CLASSES = frozenset({"interactive", "standard", "batch", "gpu"})
@@ -67,17 +79,37 @@ def transition(table: Mapping[str, frozenset[str]], current: str, target: str) -
     return target
 
 
+MAX_ITEM_KEY = 256
+
+
 @dataclass(frozen=True)
 class UnitSpec:
-    """One work unit of a plan: what runs and on which resource class, never its data."""
+    """One stage of a plan: what runs and on which resource class, never its data.
+
+    `item` names the image (or other input) the stage belongs to (EPIC-018). The
+    stages of one item run in plan order, each after the one before it succeeded.
+    """
 
     kind: str
     payload_ref: str
     resource_class: str
+    item: str | None = None
 
     def __post_init__(self) -> None:
         if not self.kind or not self.payload_ref or self.resource_class not in RESOURCE_CLASSES:
             raise JobError("invalid_input")
+        if self.item is not None and not _item_key(self.item):
+            raise JobError("invalid_input")
+
+
+def _item_key(value: Any) -> bool:
+    return (
+        isinstance(value, str)
+        and 1 <= len(value) <= MAX_ITEM_KEY
+        and value.isprintable()
+        and value == value.strip()
+        and not _absolute_path(value)
+    )
 
 
 @dataclass(frozen=True)
@@ -89,12 +121,47 @@ class Plan:
     def __post_init__(self) -> None:
         if not self.version or not self.units:
             raise JobError("invalid_input")
+        keyed = {unit.item is not None for unit in self.units}
+        if len(keyed) != 1:
+            # Either every stage names its item or none does (one item per unit).
+            raise JobError("invalid_input")
+
+    def items(self) -> list[tuple[str, list[UnitSpec]]]:
+        """(item key, its stages in order), items in order of first appearance."""
+        chains: dict[str, list[UnitSpec]] = {}
+        for position, unit in enumerate(self.units):
+            chains.setdefault(unit.item or f"unit-{position}", []).append(unit)
+        return list(chains.items())
 
 
-def outcome(unit_states: Iterable[str], cancel_requested: bool) -> str | None:
-    """Job outcome once no unit is pending or running; None while work remains."""
-    states = list(unit_states)
-    if not states or any(state in {"pending", "running"} for state in states):
+def item_state(units: Iterable[Mapping[str, Any]]) -> str:
+    """State of an item from its stages (each a mapping with `state` and `attempts`).
+
+    Open while a stage can still run; then succeeded when every stage did, failed
+    when one failed or was quarantined (later stages stay blocked), else cancelled.
+    """
+    rows = list(units)
+    states = [row["state"] for row in rows]
+    if not states:
+        raise JobError("invalid_input")
+    if all(state == "succeeded" for state in states):
+        return "succeeded"
+    if any(state in UNIT_OPEN for state in states):
+        started = any(row["attempts"] > 0 or row["state"] == "succeeded" for row in rows)
+        return "running" if started else "pending"
+    if any(state in {"failed", "quarantined"} for state in states):
+        return "failed"
+    return "cancelled"
+
+
+def outcome(item_states: Iterable[str], cancel_requested: bool) -> str | None:
+    """Job outcome once no item is open; None while work remains (REQ-BEX-003).
+
+    Each image keeps its own verdict; the job is succeeded, partial or failed by
+    how many items succeeded, and cancelled when nothing succeeded after a request.
+    """
+    states = list(item_states)
+    if not states or any(state in ITEM_OPEN for state in states):
         return None
     succeeded = sum(state == "succeeded" for state in states)
     if succeeded == len(states):
@@ -104,13 +171,21 @@ def outcome(unit_states: Iterable[str], cancel_requested: bool) -> str | None:
     return "partial" if succeeded else "failed"
 
 
-def progress(unit_states: Iterable[str]) -> float:
-    """Share of units that finished (any terminal or failed state), in [0, 1]."""
-    states = list(unit_states)
-    if not states:
-        return 0.0
-    done = sum(state not in {"pending", "running"} for state in states)
-    return round(done / len(states), 6)
+def progress(items: Iterable[tuple[str, Iterable[str]]]) -> float:
+    """Share of work units done, in [0, 1] (ADR-040): (item state, its unit states).
+
+    A unit is done once it is no longer open; the blocked stages of an item that
+    already ended count as done, since they will not run in this run.
+    """
+    done = total = 0
+    for state, unit_states in items:
+        units = list(unit_states)
+        total += len(units)
+        if state not in ITEM_OPEN:
+            done += len(units)
+        else:
+            done += sum(unit not in UNIT_OPEN | {"blocked"} for unit in units)
+    return round(done / total, 6) if total else 0.0
 
 
 def task_envelope(

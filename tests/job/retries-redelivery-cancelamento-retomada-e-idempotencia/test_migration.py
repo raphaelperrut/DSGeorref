@@ -36,7 +36,7 @@ def test_v2_rows_are_backfilled(service, engine):
         # Rows written by v2 code: a job with a running unit, then cancelled.
         job = jobs_v2_job(dsn)
     finally:
-        alembic(dsn, "upgrade", "jobs_v3")
+        alembic(dsn, "upgrade", "head")
     units = sql(
         dsn,
         "SELECT spec_digest = jobs.unit_spec_digest(job_id, kind, payload_ref, resource_class), "
@@ -97,4 +97,5 @@ def test_downgrade_refuses_to_lose_results_or_checkpoints(service, engine):
     engine.succeed(engine.acquire(), "artifacts://kept")
     with pytest.raises(Exception, match="checkpoints or results exist"):
         alembic(dsn, "downgrade", "jobs_v2")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v3",)]
+    # The refused downgrade rolls back whole: the schema stays at head.
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v4",)]

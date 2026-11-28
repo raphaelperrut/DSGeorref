@@ -234,7 +234,10 @@ def test_epic_017_validacao_negative_paths(stack):
     answer = command(rest, failing, "resume")
     assert answer.status_code == 202 and answer.json()["data"]["state"] == "accepted"
     second = follow(rest, failing, last=str(first[-1]["sequence"]))
-    assert second[0]["payload"]["to"] == "queued" and second[-1]["payload"]["to"] == "partial"
+    moves = [event["payload"]["to"] for event in second if event["type"] == "JobStateChanged"]
+    assert moves[0] == "queued" and moves[-1] == "partial"
+    # The resumed image runs again before the job is queued (EPIC-018).
+    assert second[0]["type"] == "ItemStateChanged" and second[0]["payload"]["to"] == "running"
     same_as_polling(rest, failing, first + second)
     # The permanent failure ran again and succeeded; the poison unit stays quarantined.
     assert units(rest, failing) == [

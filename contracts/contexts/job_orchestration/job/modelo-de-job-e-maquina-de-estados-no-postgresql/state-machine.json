@@ -1,14 +1,18 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
+    "REQ-BEX-001",
+    "REQ-BEX-003",
     "REQ-DBSCHEMA-008",
     "REQ-DBSCHEMA-009",
     "REQ-EPIC-014",
     "REQ-EPIC-015",
     "REQ-EPIC-016",
     "REQ-EPIC-018",
+    "REQ-EPIC-062",
+    "REQ-SCH-002",
     "REQ-WORKER-001",
     "REQ-WORKER-005",
     "REQ-WORKER-006",
@@ -62,10 +66,11 @@
       "cancelled": [],
       "succeeded": []
     },
-    "resume": "partial or failed back to queued, by explicit command only; failed work units return to pending"
+    "resume": "partial or failed back to queued, by explicit command only; failed work units return to pending and their items run again"
   },
   "work_unit": {
     "states": [
+      "blocked",
       "pending",
       "running",
       "succeeded",
@@ -80,6 +85,10 @@
       "quarantined"
     ],
     "transitions": {
+      "blocked": [
+        "pending",
+        "cancelled"
+      ],
       "pending": [
         "running",
         "cancelled"
@@ -97,14 +106,59 @@
       "succeeded": [],
       "cancelled": [],
       "quarantined": []
-    }
+    },
+    "stage": "each unit is one stage of one item (work_units.item_id, stage 0..n-1); only stage 0 is created pending, later stages are created blocked and become pending when the stage before them succeeds"
+  },
+  "item": {
+    "requirement": "REQ-BEX-001, REQ-BEX-003",
+    "meaning": "one input of the batch (an image), a chain of stages in plan order; table jobs.items, unique key per job",
+    "plan": "UnitSpec.item names the item of each stage; either every stage names one or none does (then each unit is its own item, key unit-<position>)",
+    "states": [
+      "pending",
+      "running",
+      "succeeded",
+      "failed",
+      "cancelled"
+    ],
+    "initial": "pending",
+    "terminal": [
+      "succeeded",
+      "cancelled"
+    ],
+    "transitions": {
+      "pending": [
+        "running",
+        "cancelled"
+      ],
+      "running": [
+        "succeeded",
+        "failed",
+        "cancelled"
+      ],
+      "failed": [
+        "running"
+      ],
+      "succeeded": [],
+      "cancelled": []
+    },
+    "derivation": {
+      "succeeded": "every stage succeeded",
+      "open": "a stage is pending or running: running once any stage was attempted or succeeded, else pending",
+      "failed": "a stage failed or was quarantined; the later stages stay blocked and do not run",
+      "cancelled": "otherwise (cancellation ended the open stages)"
+    },
+    "authority": "derived from its stages in the same transaction, under the job lock; reconcile checks it (item_state)",
+    "failure_code": "the failure code of the stage that failed, only while failed",
+    "result_ref": "the result_ref of the last stage, published once with the item success",
+    "events": "ItemStateChanged {itemId, key, from, to} on every item transition",
+    "isolation": "the failure of one item never stops another; the batch ends partial without waiting for review (REQ-EPIC-062)"
   },
   "outcome": {
-    "rule": "derived from work units once none is pending or running",
+    "rule": "derived from the items once none is pending or running (REQ-BEX-003)",
     "all_succeeded": "succeeded",
     "some_succeeded": "partial",
     "none_succeeded": "failed",
-    "cancel_requested": "cancelled when nothing succeeded after the request, otherwise the derived outcome"
+    "cancel_requested": "cancelled when no item succeeded after the request, otherwise the derived outcome"
   },
   "invariants": [
     "every row update increments revision by exactly one",
@@ -184,7 +238,8 @@
     "requested_at": "jobs.cancel_requested_at is set once with the request",
     "containment_timeout_seconds": 60,
     "containment": "a unit still running containment_timeout_seconds after the request is contained: the lease is revoked by the fencing rule, the attempt ends cancelled with failure_code cancel_timeout and the unit ends cancelled; late effects of that attempt are rejected as lease_lost",
-    "unaffected": "units already succeeded keep their results; the job outcome follows the outcome rule"
+    "unaffected": "units already succeeded keep their results; the job outcome follows the outcome rule",
+    "blocked": "pending and blocked stages are cancelled with the request; running stages stop at their next safe point"
   },
   "result": {
     "ref": "work_units.result_ref, set only by the success commit of the running attempt and never changed",
@@ -208,14 +263,19 @@
       "spec_drift": "the unit spec_digest is the one PostgreSQL computes and every attempt repeats it",
       "checkpoint_binding": "a checkpoint was written by an attempt of its own unit under the unit spec",
       "retry_budget": "attempts - retry_base never exceeds retry.max_attempts",
-      "job_outcome": "the job is open while any unit is open; once none is, its state is the outcome rule",
-      "job_progress": "progress is the share of units no longer pending or running",
+      "job_outcome": "the job is open while any item is open; once none is, its state is the outcome rule",
+      "job_progress": "progress is the share of units done, counting the blocked stages of ended items",
       "event_sequence": "job_events are numbered 1..n per job",
-      "event_outbox": "every job event has its JobEvent outbox row"
+      "event_outbox": "every job event has its JobEvent outbox row",
+      "item_state": "the item state is the one its stages derive",
+      "item_chain": "stages are numbered 0..n-1; a stage leaves blocked only after the stage before it succeeded, and is released right then",
+      "item_result": "a succeeded item publishes the result of its last stage; no other item has a result"
     }
   },
   "changes": {
     "1.2.0": "retry jitter and budget per run, attempt spec, cancellation containment, results only on success, checkpoints (EPIC-016 Lote 1)",
-    "1.3.0": "reconcile command checks the cross-row invariants (EPIC-016 Lote 2)"
-  }
+    "1.3.0": "reconcile command checks the cross-row invariants (EPIC-016 Lote 2)",
+    "1.4.0": "batch items with chained stages, blocked unit state, outcome and progress from items (EPIC-018 Lote 1)"
+  },
+  "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done"
 }
