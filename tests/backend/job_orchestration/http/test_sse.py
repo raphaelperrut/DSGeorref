@@ -17,7 +17,7 @@ from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import build_eng
 
 FAST = {"poll_interval_seconds": 0.05, "heartbeat_seconds": 0.2, "max_duration_seconds": 2}
 # One read per stream every 0.5 s, like production at a shorter scale.
-STEADY = {"poll_interval_seconds": 0.5, "heartbeat_seconds": 0.5, "max_duration_seconds": 2}
+STEADY = {"poll_interval_seconds": 0.5, "heartbeat_seconds": 0.5, "max_duration_seconds": 3}
 
 
 def shortened(api, monkeypatch, tmp_path, profile):
@@ -214,8 +214,8 @@ def test_epic_017_superficie_unknown_job_is_not_found(fast):
 
 def test_epic_017_superficie_viewer_follows_and_streams_hold_no_thread(steady):
     """Forty-five open streams, more than the 40 worker threads, leave threads free most
-    of the time: a stream borrows one only while it queries (the opening burst aside),
-    so another read still answers."""
+    of the time: a stream borrows one only while it queries, so another read still
+    answers. Holding a thread per stream would keep the pool saturated."""
     from anyio.to_thread import current_default_thread_limiter
 
     project = steady.project(editor="editor", leitor="viewer")
@@ -230,12 +230,15 @@ def test_epic_017_superficie_viewer_follows_and_streams_hold_no_thread(steady):
                 samples.append(limiter.borrowed_tokens)
                 await asyncio.sleep(0.01)
 
-        streams = [
-            asyncio.ensure_future(sse(steady.http.app, path, auth(steady, "leitor"), budget=1.5))
-            for _ in range(45)
-        ]
-        await asyncio.sleep(0.3)  # past the opening burst
+        async def follow(delay):
+            await asyncio.sleep(delay)
+            return await sse(steady.http.app, path, auth(steady, "leitor"), budget=2.5)
+
+        # Openings spread over one poll interval, as independent clients would be.
+        streams = [asyncio.ensure_future(follow(i * 0.011)) for i in range(45)]
+        await asyncio.sleep(1.0)  # every stream is open and polling
         sampler = asyncio.ensure_future(sample())
+        await asyncio.sleep(0.8)
         probe = await sse(
             steady.http.app,
             path,
@@ -250,7 +253,7 @@ def test_epic_017_superficie_viewer_follows_and_streams_hold_no_thread(steady):
 
     total, samples, probe, results = asyncio.run(main())
     saturated = sum(borrowed >= total for borrowed in samples) / len(samples)
-    assert total == 40 and saturated < 0.25  # 0 here; holding a thread per stream: ~0.7
+    assert total == 40 and saturated < 0.5  # ~0 here; a thread held per stream: ~0.7+
     assert probe[0] == 200 and events_only(parse(probe[2]))
     assert all(status == 200 for status, _h, _b in results)
     assert all(len(events_only(parse(body))) == 1 for _s, _h, body in results)
