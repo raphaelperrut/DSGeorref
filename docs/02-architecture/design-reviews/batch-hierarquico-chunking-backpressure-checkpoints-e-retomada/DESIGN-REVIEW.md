@@ -48,3 +48,22 @@ Migração `jobs_v4` e contrato 1.4.0. Sem mudança no OpenAPI.
 | Ordem de locks | As imagens só são escritas sob o lock do job, depois das units; a ordem congelada da `lock-and-queue-policy` (job, attempt, work unit) não muda |
 | Backfill | Uma imagem por unit existente, com o estado derivado dela. O downgrade é recusado assim que existe imagem com mais de um estágio |
 | `reconcile` | Três verificações novas: `item_state`, `item_chain` e `item_result`. `job_outcome` e `job_progress` passam a valer sobre as imagens |
+
+## Lote 2 — janela de admissão, pausa e cancelamento por imagem
+
+Migração `jobs_v5`, `state-machine.json` 1.5.0 e o novo `batch-profile.json` 1.0.0 em
+`contracts/contexts/job_orchestration/job/batch-hierarquico-chunking-backpressure-checkpoints-e-retomada/`.
+Sem mudança no OpenAPI; a REST destes comandos é o Lote 3.
+
+| Peça | Decisão |
+|---|---|
+| Janela | `jobs.items_in_flight` vem do profile (inicial 8) e fica fixo na criação. No máximo essa quantidade de imagens admitidas fica aberta ao mesmo tempo; as outras esperam com todos os estágios `blocked` e nada vai para o broker |
+| Admissão | Quando uma imagem termina, de qualquer jeito, a próxima imagem em espera, na ordem do plano, é admitida na mesma transação (`ItemAdmitted`) e seu estágio 0 é oferecido. `items.admitted_at` é gravado uma vez |
+| Limite da janela | Ela limita o fan-out de um lote. O limite da máquina inteira (RAM, CPU, GPU, disco) é do Resource Governor (EPIC-019), que vai admitir pelo pico declarado de cada tipo de estágio (registrado em #178, #710 e #290) |
+| Pausa | Bandeira `jobs.paused`, sem estado novo: o job continua `queued` ou `running`. Durante a pausa nada é admitido, reivindicado ou oferecido; os estágios em curso terminam o estágio atual. Uma entrega que chega durante a pausa é descartada |
+| Fim da pausa | O `resume` de um job pausado libera a pausa (`JobUnpaused`), oferece de novo os estágios `pending` mantendo o backoff que restava e completa a janela. O de um job `partial` ou `failed` continua reabrindo o que falhou |
+| Pausa e término | Um job cancelado, ou que chega a um estado terminal, deixa de estar pausado; assim uma retomada posterior o encontra executável |
+| Cancelar imagem | `cancel_item` grava `items.cancel_requested_at` uma vez (`ItemCancelRequested`), cancela na hora os estágios `pending` e `blocked` da imagem, e o estágio em curso para no próximo ponto seguro ou é contido depois do timeout de contenção, como o cancelamento do job. O resto do lote segue, e a vaga liberada admite a próxima imagem |
+| Imagem em espera | Uma imagem não admitida é `pending`, ou `cancelled` se foi cancelada antes de entrar |
+| `reconcile` | Quatro verificações novas: `item_waiting`, `item_window`, `item_cancel` e `job_pause`. `item_state` passa a considerar a admissão |
+| Backfill | Jobs existentes recebem uma janela do tamanho do seu número de imagens, todas admitidas. O downgrade é recusado com job pausado, imagem em espera ou cancelamento de imagem pedido |

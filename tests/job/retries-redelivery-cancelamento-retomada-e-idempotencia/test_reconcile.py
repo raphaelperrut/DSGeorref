@@ -48,7 +48,7 @@ def history(service, engine):
 
 def test_contract_lists_every_check():
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert document["version"] == "1.4.0"
+    assert document["version"] == "1.5.0"
     assert set(document["reconcile"]["checks"]) == set(CHECKS)
 
 
@@ -77,6 +77,14 @@ CORRUPTIONS = {
     "retry_budget": "UPDATE jobs.work_units SET attempts = 9 WHERE state = 'failed'",
     "item_state": "UPDATE jobs.items SET state = 'succeeded' WHERE state = 'running'",
     "item_chain": f"UPDATE jobs.work_units SET stage = 1 WHERE id = {RUNNING}",
+    # The running image looks like it never got into the window.
+    "item_waiting": "UPDATE jobs.items SET admitted_at = NULL, state = 'pending' "
+    "WHERE state = 'running'",
+    "item_window": "UPDATE jobs.items SET admitted_at = NULL, state = 'pending' "
+    "WHERE state = 'running'",
+    "item_cancel": "UPDATE jobs.items SET cancel_requested_at = now() WHERE state = 'cancelled'; "
+    "UPDATE jobs.work_units SET state = 'pending' WHERE state = 'cancelled'",
+    "job_pause": "UPDATE jobs.jobs SET paused = true, paused_at = now() WHERE state = 'partial'",
     "item_result": "UPDATE jobs.items SET result_ref = 'artifacts://other' "
     "WHERE state = 'succeeded'",
     "job_outcome": "UPDATE jobs.jobs SET state = 'succeeded', progress = 1 WHERE id = "

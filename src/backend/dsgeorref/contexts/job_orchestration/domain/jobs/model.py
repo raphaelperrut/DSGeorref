@@ -54,6 +54,7 @@ class JobError(Exception):
         "project_not_found": "not_found",
         "plan_not_found": "not_found",
         "job_not_found": "not_found",
+        "item_not_found": "not_found",
         "transition_not_allowed": "conflict",
         "stale_revision": "precondition_failed",
         "lease_lost": "conflict",
@@ -132,26 +133,6 @@ class Plan:
         for position, unit in enumerate(self.units):
             chains.setdefault(unit.item or f"unit-{position}", []).append(unit)
         return list(chains.items())
-
-
-def item_state(units: Iterable[Mapping[str, Any]]) -> str:
-    """State of an item from its stages (each a mapping with `state` and `attempts`).
-
-    Open while a stage can still run; then succeeded when every stage did, failed
-    when one failed or was quarantined (later stages stay blocked), else cancelled.
-    """
-    rows = list(units)
-    states = [row["state"] for row in rows]
-    if not states:
-        raise JobError("invalid_input")
-    if all(state == "succeeded" for state in states):
-        return "succeeded"
-    if any(state in UNIT_OPEN for state in states):
-        started = any(row["attempts"] > 0 or row["state"] == "succeeded" for row in rows)
-        return "running" if started else "pending"
-    if any(state in {"failed", "quarantined"} for state in states):
-        return "failed"
-    return "cancelled"
 
 
 def outcome(item_states: Iterable[str], cancel_requested: bool) -> str | None:

@@ -10,7 +10,8 @@ REQ-EPIC-016: retries repeat the unit spec with jittered backoff and a budget pe
 checkpoints are reused only when spec and compat digests match.
 REQ-EPIC-018: a unit that ignores cancellation past the containment timeout is fenced
 off and cancelled; results become visible only with the success commit.
-REQ-SCH-002 (EPIC-018): the success of a stage makes the next stage of its item runnable.
+REQ-SCH-002 (EPIC-018): the success of a stage makes the next stage of its item runnable;
+a paused job starts nothing, and a cancelled item stops like a cancelled job.
 """
 
 from collections.abc import Callable, Sequence
@@ -94,6 +95,8 @@ class Engine:
             now = store.now()
             if unit is None or not self._claimable(job, unit, now):
                 return None
+            if tx.stop_requested(store, job, unit):
+                return None
             if store.get("attempts", {"id": attempt_id}):
                 return None
             return self._lease(store, job, unit, now, attempt_id)
@@ -125,7 +128,7 @@ class Engine:
                     "updated_at": now,
                 },
             )
-            return bool(job["cancel_requested"])
+            return tx.stop_requested(store, job, unit)
 
     def succeed(self, lease: Lease, result_ref: str | None = None) -> Record:
         """Commit success; `result_ref` becomes visible only here (REQ-EPIC-018)."""
@@ -149,7 +152,7 @@ class Engine:
         """Safe point reached after a cancellation request: the unit ends cancelled."""
         with self.uow() as store:
             job, unit, now = self._fenced(store, lease)
-            if not job["cancel_requested"]:
+            if not tx.stop_requested(store, job, unit):
                 raise JobError("transition_not_allowed")
             return self._close(store, job, unit, lease, now, "cancelled", "cancelled", None, 0)
 
@@ -236,6 +239,8 @@ class Engine:
             return False
         if job["state"] not in {"queued", "running"} or job["execution_mode"] != "worker":
             return False
+        if job.get("paused"):
+            return False
         return unit["not_before"] is None or unit["not_before"] <= now
 
     def _lease(
@@ -318,6 +323,15 @@ class Engine:
             {},
         )
 
+    @staticmethod
+    def _release_next(store: EngineStore, job: Record, unit: Record, now: datetime) -> None:
+        """After a stage succeeded, the next stage of its item becomes runnable (REQ-SCH-002)."""
+        following = store.get(
+            "work_units", {"item_id": unit["item_id"], "stage": unit["stage"] + 1}, lock=True
+        )
+        if following is not None and following["state"] == "blocked":
+            tx.release(store, job, following, now)
+
     def _finish(self, lease: Lease, target: str, attempt_state: str, code: str | None) -> Record:
         with self.uow() as store:
             job, unit, now = self._fenced(store, lease)
@@ -336,7 +350,7 @@ class Engine:
         delay: int,
         result_ref: str | None = None,
     ) -> Record:
-        if target == "pending" and job["cancel_requested"]:
+        if target == "pending" and tx.stop_requested(store, job, unit):
             # A retry would outlive the cancellation request: the unit ends here.
             target = "cancelled"
         transition(UNIT_TRANSITIONS, unit["state"], target)
@@ -360,5 +374,5 @@ class Engine:
         store.update("work_units", {"id": unit["id"], "revision": unit["revision"]}, changes)
         tx.unit_moved(store, job["id"], unit, target, now)
         if target == "succeeded":
-            tx.unblock_next(store, job, unit, now)
+            self._release_next(store, job, unit, now)
         return tx.settle(store, job, now)

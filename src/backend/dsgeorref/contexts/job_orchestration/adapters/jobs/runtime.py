@@ -18,7 +18,11 @@ from dsgeorref.contexts.job_orchestration.application.jobs.worker import (
     DrainReconciler,
     Worker,
 )
-from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError, RetryPolicy
+from dsgeorref.contexts.job_orchestration.domain.jobs.batch import BatchProfile
+from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
+    JobError,
+    RetryPolicy,
+)
 from psycopg.conninfo import conninfo_to_dict
 
 from .invariants import Invariants
@@ -29,13 +33,29 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.4.0"
+SUPPORTED = "1.5.0"
+BATCH_PROFILE = (
+    Path(__file__).resolve().parents[7]
+    / "contracts/contexts/job_orchestration/job"
+    / "batch-hierarquico-chunking-backpressure-checkpoints-e-retomada/batch-profile.json"
+)
+BATCH_SUPPORTED = "1.0.0"
 
 
-def build_jobs(dsn: str, plans: PlanAuthority = unavailable_plans) -> Jobs:
+def batch_profile(path: Path = BATCH_PROFILE) -> BatchProfile:
+    """The admission window of the batch profile (EPIC-018), checked against its version."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if document.get("version") != BATCH_SUPPORTED:
+        raise JobError("invalid_input")
+    return BatchProfile.load(document)
+
+
+def build_jobs(
+    dsn: str, plans: PlanAuthority = unavailable_plans, batch: BatchProfile | None = None
+) -> Jobs:
     if not conninfo_to_dict(dsn).get("dbname"):
         raise ValueError("database must be explicit")
-    return Jobs(PostgresJobsUnitOfWork(dsn), plans)
+    return Jobs(PostgresJobsUnitOfWork(dsn), plans, batch or batch_profile())
 
 
 def _contract() -> dict[str, Any]:

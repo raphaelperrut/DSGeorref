@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import Any, Protocol
 from uuid import UUID
 
+from dsgeorref.contexts.job_orchestration.domain.jobs.batch import BatchProfile
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     EXECUTION_MODES,
     JOB_TERMINAL,
@@ -21,6 +22,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     progress,
 )
 
+from . import control
 from . import transitions as tx
 from .transitions import event_document
 
@@ -80,8 +82,13 @@ def _key(key: Any) -> str:
 
 
 class Jobs:
-    def __init__(self, uow: UnitOfWork, plans: PlanAuthority = unavailable_plans) -> None:
-        self.uow, self.plans = uow, plans
+    def __init__(
+        self,
+        uow: UnitOfWork,
+        plans: PlanAuthority = unavailable_plans,
+        batch: BatchProfile | None = None,
+    ) -> None:
+        self.uow, self.plans, self.batch = uow, plans, batch or BatchProfile()
 
     # Commands ---------------------------------------------------------------------------
 
@@ -110,9 +117,28 @@ class Jobs:
         )
 
     def resume(self, actor: UUID, job_id: UUID, key: str) -> Record:
+        """Lift a pause, or reopen the failed work of a partial or failed job."""
         request = {"job": str(job_id)}
         return self._idempotent(
             "post_jobs_jobid_resume", actor, _key(key), request, lambda s: self._resume(s, job_id)
+        )
+
+    def pause(self, actor: UUID, job_id: UUID, key: str) -> Record:
+        """EPIC-018: admit and start nothing new; running stages finish (decision 4)."""
+        request = {"job": str(job_id)}
+        return self._idempotent(
+            "post_jobs_jobid_pause", actor, _key(key), request, lambda s: control.pause(s, job_id)
+        )
+
+    def cancel_item(self, actor: UUID, job_id: UUID, item_id: UUID, key: str) -> Record:
+        """EPIC-018: cancel one image; the rest of the batch goes on (REQ-BEX-007)."""
+        request = {"job": str(job_id), "item": str(item_id)}
+        return self._idempotent(
+            "post_jobs_jobid_items_itemid_cancel",
+            actor,
+            _key(key),
+            request,
+            lambda s: control.cancel_item(s, job_id, item_id),
         )
 
     # Queries ----------------------------------------------------------------------------
@@ -203,6 +229,7 @@ class Jobs:
             "state": "queued",
             "cancel_requested": False,
             "progress": 0,
+            "items_in_flight": self.batch.items_in_flight,
             "revision": 1,
             "created_by": actor,
             "created_at": now,
@@ -221,8 +248,13 @@ class Jobs:
 
     @staticmethod
     def _insert_items(store: JobStore, row: Record, plan: Plan, now: datetime) -> None:
-        """One item per image, its stages in plan order; only stage 0 is offered (EPIC-018)."""
+        """One item per image, its stages in plan order (EPIC-018).
+
+        The first `items_in_flight` items are admitted and their stage 0 offered; the
+        others wait with every stage blocked until an admitted item ends.
+        """
         job_id = row["id"]
+        window = int(row["items_in_flight"])
         position = 0
         for index, (key, stages) in enumerate(plan.items()):
             item_id = store.new_id()
@@ -234,6 +266,7 @@ class Jobs:
                     "position": index,
                     "key": key,
                     "state": "pending",
+                    "admitted_at": now if index < window else None,
                     "revision": 1,
                     "created_at": now,
                     "updated_at": now,
@@ -249,14 +282,14 @@ class Jobs:
                     "kind": spec.kind,
                     "payload_ref": spec.payload_ref,
                     "resource_class": spec.resource_class,
-                    # Only the first stage of an item is runnable; the rest wait for it.
-                    "state": "pending" if stage == 0 else "blocked",
+                    # Only the first stage of an admitted item is runnable.
+                    "state": "pending" if stage == 0 and index < window else "blocked",
                     "attempts": 0,
                     "revision": 1,
                     "created_at": now,
                     "updated_at": now,
                 }
-                if stage == 0:
+                if unit["state"] == "pending":
                     unit["not_before"] = tx.offer(store, row, unit, now)
                 store.insert("work_units", unit)
                 position += 1
@@ -275,7 +308,9 @@ class Jobs:
                     {"id": unit["id"], "revision": unit["revision"]},
                     {"state": "cancelled", "revision": unit["revision"] + 1, "updated_at": now},
                 )
-        job = tx.save(store, job, now, cancel_requested=True, cancel_requested_at=now)
+        # A cancelled job is no longer paused: what still runs stops at its safe point.
+        unpause = {"paused": False, "paused_at": None} if job.get("paused") else {}
+        job = tx.save(store, job, now, cancel_requested=True, cancel_requested_at=now, **unpause)
         tx.event(store, job_id, "JobCancelRequested", {"state": job["state"]}, now)
         if job["state"] == "running":
             job = tx.move(store, job, "cancelling", now)
@@ -283,6 +318,8 @@ class Jobs:
 
     def _resume(self, store: JobStore, job_id: UUID) -> Record:
         job = tx.locked_job(store, job_id)
+        if job["paused"]:
+            return control.unpause(store, job)
         failed = [u for u in store.units(job_id, lock=True) if u["state"] == "failed"]
         if job["state"] not in {"partial", "failed"} or not failed:
             raise JobError("transition_not_allowed")
