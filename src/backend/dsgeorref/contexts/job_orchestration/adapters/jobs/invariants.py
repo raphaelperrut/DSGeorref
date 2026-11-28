@@ -49,13 +49,15 @@ CHECKS: dict[str, str] = {
     "retry_budget": """SELECT u.id FROM jobs.work_units u
  WHERE u.attempts - u.retry_base > %(max_attempts)s""",
     # An item's state is the one its stages derive (EPIC-018), as model.item_state.
-    "item_state": """SELECT s.id FROM (SELECT i.id, i.state, count(u.id) AS units,
+    "item_state": """SELECT s.id FROM (SELECT i.id, i.state, i.admitted_at, count(u.id) AS units,
+   count(u.id) FILTER (WHERE u.state = 'cancelled') AS cancelled,
    count(u.id) FILTER (WHERE u.state = 'succeeded') AS done,
    count(u.id) FILTER (WHERE u.state IN ('pending', 'running')) AS open,
    count(u.id) FILTER (WHERE u.state IN ('failed', 'quarantined')) AS broken,
    bool_or(u.attempts > 0 OR u.state = 'succeeded') AS started
    FROM jobs.items i LEFT JOIN jobs.work_units u ON u.item_id = i.id GROUP BY i.id) s
  WHERE s.state IS DISTINCT FROM (CASE WHEN s.units = 0 THEN NULL
+   WHEN s.admitted_at IS NULL THEN (CASE WHEN s.cancelled > 0 THEN 'cancelled' ELSE 'pending' END)
    WHEN s.done = s.units THEN 'succeeded'
    WHEN s.open > 0 THEN (CASE WHEN s.started THEN 'running' ELSE 'pending' END)
    WHEN s.broken > 0 THEN 'failed' ELSE 'cancelled' END)""",
@@ -67,6 +69,25 @@ CHECKS: dict[str, str] = {
     OR (u.state = 'blocked' AND p.state = 'succeeded')
  UNION ALL SELECT u.item_id FROM jobs.work_units u GROUP BY u.item_id
  HAVING count(*) <> max(u.stage) + 1 OR min(u.stage) <> 0""",
+    # An item waiting for admission has nothing runnable: every stage blocked or cancelled.
+    "item_waiting": """SELECT u.id FROM jobs.work_units u JOIN jobs.items i ON i.id = u.item_id
+ WHERE i.admitted_at IS NULL AND u.state NOT IN ('blocked', 'cancelled')""",
+    # No batch has more open admitted items than its window; while it is open, unpaused and
+    # not cancelled, a waiting item means the window is full (EPIC-018 Lote 2).
+    "item_window": """SELECT s.id FROM (SELECT j.id, j.state, j.paused, j.cancel_requested,
+   j.items_in_flight AS slots,
+   count(i.id) FILTER (WHERE i.admitted_at IS NOT NULL AND i.state IN ('pending', 'running'))
+     AS busy,
+   count(i.id) FILTER (WHERE i.admitted_at IS NULL AND i.state = 'pending') AS waiting
+   FROM jobs.jobs j JOIN jobs.items i ON i.job_id = j.id GROUP BY j.id) s
+ WHERE s.busy > s.slots OR (s.state IN ('queued', 'running') AND NOT s.paused
+   AND NOT s.cancel_requested AND s.waiting > 0 AND s.busy < s.slots)""",
+    # A cancelled item runs nothing new: its pending and blocked stages were cancelled.
+    "item_cancel": """SELECT u.id FROM jobs.work_units u JOIN jobs.items i ON i.id = u.item_id
+ WHERE i.cancel_requested_at IS NOT NULL AND u.state IN ('pending', 'blocked')""",
+    # Only an open job is paused.
+    "job_pause": """SELECT j.id FROM jobs.jobs j
+ WHERE j.paused AND (j.state NOT IN ('queued', 'running') OR j.cancel_requested)""",
     # A succeeded item publishes the result of its last stage; no other item has one.
     "item_result": """SELECT i.id FROM jobs.items i
  LEFT JOIN LATERAL (SELECT u.result_ref FROM jobs.work_units u WHERE u.item_id = i.id

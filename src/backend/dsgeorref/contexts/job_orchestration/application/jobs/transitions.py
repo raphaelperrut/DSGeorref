@@ -8,14 +8,15 @@ from datetime import datetime, timedelta
 from typing import Any, Protocol
 from uuid import UUID
 
+from dsgeorref.contexts.job_orchestration.domain.jobs.batch import item_state
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
+    ITEM_OPEN,
     ITEM_TRANSITIONS,
     JOB_TERMINAL,
     JOB_TRANSITIONS,
     UNIT_TRANSITIONS,
     JobError,
     check_envelope,
-    item_state,
     outcome,
     progress,
     task_envelope,
@@ -108,7 +109,7 @@ def refresh(store: Store, job: Record, now: datetime) -> list[tuple[str, list[st
     derived = []
     for item in store.items(job["id"]):
         units = sorted(stages.get(item["id"], []), key=lambda unit: unit["stage"])
-        state = item_state(units)
+        state = item_state(units, admitted=item["admitted_at"] is not None)
         if state != item["state"]:
             _move_item(store, job, item, units, state, now)
         derived.append((state, [unit["state"] for unit in units]))
@@ -143,14 +144,69 @@ def settle(store: Store, job: Record, now: datetime) -> Record:
     if job["state"] in JOB_TERMINAL:
         return job
     items = refresh(store, job, now)
+    admit(store, job, now)
     current = progress(items)
     result = outcome([state for state, _units in items], job["cancel_requested"])
-    advanced = {"progress": current} if current > float(job["progress"]) else {}
+    advanced: Record = {"progress": current} if current > float(job["progress"]) else {}
     if result is None:
         return save(store, job, now, **advanced) if advanced else job
     if job["state"] == "queued" and result != "cancelled":
         job = move(store, job, "running", now)
+    if job.get("paused"):
+        # A job that ended is no longer paused: a later resume must find it runnable.
+        advanced |= {"paused": False, "paused_at": None}
     return move(store, job, result, now, **advanced)
+
+
+def admit(store: Store, job: Record, now: datetime) -> int:
+    """Fill the admission window with waiting items, in plan order (REQ-BEX-002/008).
+
+    Returns how many items entered. A paused or cancelled job admits nothing.
+    """
+    if job["cancel_requested"] or job.get("paused") or job["state"] in JOB_TERMINAL:
+        return 0
+    items = store.items(job["id"])
+    admitted = [i for i in items if i["admitted_at"] is not None]
+    busy = sum(item["state"] in ITEM_OPEN for item in admitted)
+    waiting = [i for i in items if i["admitted_at"] is None and i["state"] == "pending"]
+    entering = waiting[: max(0, int(job["items_in_flight"]) - busy)]
+    for item in entering:
+        store.update(
+            "items",
+            {"id": item["id"], "revision": item["revision"]},
+            {"admitted_at": now, "revision": item["revision"] + 1, "updated_at": now},
+        )
+        first = store.get("work_units", {"item_id": item["id"], "stage": 0}, lock=True)
+        if first is None:
+            raise JobError("authority_unavailable")
+        release(store, job, first, now)
+        payload = {"itemId": str(item["id"]), "key": item["key"]}
+        event(store, job["id"], "ItemAdmitted", payload, now)
+    return len(entering)
+
+
+def release(store: Store, job: Record, unit: Record, now: datetime) -> None:
+    """A blocked stage becomes runnable: its item was admitted or the stage before succeeded."""
+    transition(UNIT_TRANSITIONS, unit["state"], "pending")
+    store.update(
+        "work_units",
+        {"id": unit["id"], "revision": unit["revision"]},
+        {
+            "state": "pending",
+            "not_before": offer(store, job, {**unit, "state": "pending"}, now),
+            "revision": unit["revision"] + 1,
+            "updated_at": now,
+        },
+    )
+    unit_moved(store, job["id"], unit, "pending", now)
+
+
+def stop_requested(store: Store, job: Record, unit: Record) -> bool:
+    """Running work must stop: its job or its item asked for cancellation."""
+    if job["cancel_requested"]:
+        return True
+    item = store.get("items", {"id": unit["item_id"]})
+    return item is not None and item["cancel_requested_at"] is not None
 
 
 def start_item(store: Store, job: Record, unit: Record, now: datetime) -> None:
@@ -158,27 +214,6 @@ def start_item(store: Store, job: Record, unit: Record, now: datetime) -> None:
     item = store.get("items", {"id": unit["item_id"]}, lock=True)
     if item is not None and item["state"] == "pending":
         _move_item(store, job, item, [], "running", now)
-
-
-def unblock_next(store: Store, job: Record, unit: Record, now: datetime) -> None:
-    """After a stage succeeded, the next stage of its item becomes runnable (REQ-SCH-002)."""
-    following = store.get(
-        "work_units", {"item_id": unit["item_id"], "stage": unit["stage"] + 1}, lock=True
-    )
-    if following is None or following["state"] != "blocked":
-        return
-    transition(UNIT_TRANSITIONS, "blocked", "pending")
-    store.update(
-        "work_units",
-        {"id": following["id"], "revision": following["revision"]},
-        {
-            "state": "pending",
-            "not_before": offer(store, job, {**following, "state": "pending"}, now),
-            "revision": following["revision"] + 1,
-            "updated_at": now,
-        },
-    )
-    unit_moved(store, job["id"], following, "pending", now)
 
 
 def unit_moved(store: Store, job_id: UUID, unit: Record, target: str, now: datetime) -> None:
@@ -193,7 +228,8 @@ def offer(store: Store, job: Record, unit: Record, now: datetime, delay: int = 0
     `available_at` is reached. Returns the instant from which the unit may run.
     """
     available = now + timedelta(seconds=delay)
-    if job["execution_mode"] == "worker":
+    # A paused job offers nothing; unpausing offers its pending units again (EPIC-018).
+    if job["execution_mode"] == "worker" and not job.get("paused"):
         envelope = task_envelope(
             task_id=unit["id"],
             job_id=job["id"],
