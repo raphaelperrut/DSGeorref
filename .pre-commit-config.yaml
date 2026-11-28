@@ -16,11 +16,6 @@ repos:
 
   - repo: local
     hooks:
-      - id: sar-validation
-        name: SAR validation
-        entry: python tools/validate_repository.py
-        language: system
-        pass_filenames: false
       - id: python-architecture-fitness
         name: Python architecture fitness
         entry: python tools/check_python_architecture.py

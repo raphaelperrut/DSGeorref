@@ -1,4 +1,0 @@
-$ cosign tree docker.io/kartoza/postgis@sha256:ee01a9755ba8fbb54a462ca137f3e79a71c5662b7decb45127d8a24eb2475ee6
-📦 Supply Chain Security Related artifacts for an image: docker.io/kartoza/postgis@sha256:ee01a9755ba8fbb54a462ca137f3e79a71c5662b7decb45127d8a24eb2475ee6
-No Supply Chain Security Related Artifacts found for image docker.io/kartoza/postgis@sha256:ee01a9755ba8fbb54a462ca137f3e79a71c5662b7decb45127d8a24eb2475ee6,
-Exit code: 0 (discovery completed, no signatures discovered)
