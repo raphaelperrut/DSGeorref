@@ -48,6 +48,12 @@ ROUTES = {
     ("GET", "/api/v1/workspace/entries"),
     ("POST", "/api/v1/projects/{projectId}/assets"),
     ("GET", "/api/v1/assets/{assetId}"),
+    # EPIC-017 REST of jobs (OpenAPI 2.7.0).
+    ("POST", "/api/v1/projects/{projectId}/jobs"),
+    ("GET", "/api/v1/jobs/{jobId}"),
+    ("POST", "/api/v1/jobs/{jobId}/cancel"),
+    ("POST", "/api/v1/jobs/{jobId}/resume"),
+    ("GET", "/api/v1/jobs/{jobId}/events"),
 }
 # Without OIDC configured the callback reports an unavailable provider.
 UPSTREAM = {("GET", "/api/v1/auth/oidc/callback"): 502}
@@ -94,12 +100,18 @@ def call(app, method, path, headers=(), chunks=(b"",)):
 @pytest.fixture
 def surface(development_env, monkeypatch, tmp_path):
     from dsgeorref.contexts.artifact_provenance.adapters.backup.migration import migrate
+    from dsgeorref.contexts.job_orchestration.adapters.jobs.migration import (
+        migrate as migrate_jobs,
+    )
     from dsgeorref.contexts.operations_audit.adapters.hardware.migration import (
         migrate as migrate_operations,
     )
 
     migrate(development_env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
     migrate_operations(
+        development_env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade"
+    )
+    migrate_jobs(
         development_env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade"
     )
     monkeypatch.setenv("DSGEOREF_BACKUP_DIR", str(tmp_path / "backups"))

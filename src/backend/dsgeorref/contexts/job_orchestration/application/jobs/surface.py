@@ -1,0 +1,52 @@
+"""Authorized job operations for the HTTP surface (EPIC-017 Lote 1, #202).
+
+The job services receive an actor that is already authorized (#173). Here every call
+is decided by BC-002 on the project of the job, through the `Authorizer` port: the job
+is read first (absent: `job_not_found`), then the caller's role on its project decides.
+Commands keep the persistent idempotency of `Jobs` (REQ-RUN-007).
+"""
+
+from typing import Any, Protocol
+from uuid import UUID
+
+from .service import MAX_PAGE, Jobs
+
+Record = dict[str, Any]
+
+
+class Authorizer(Protocol):
+    def authorize(
+        self, credential: Any, operation: str, project: UUID, *, mutation: bool
+    ) -> UUID: ...
+
+
+class JobSurface:
+    def __init__(self, jobs: Jobs, access: Authorizer) -> None:
+        self.jobs, self.access = jobs, access
+
+    def create(self, credential: Any, project: UUID, key: str, plan_id: UUID, mode: str) -> Record:
+        actor = self.access.authorize(credential, "job:create", project, mutation=True)
+        return self.jobs.create(actor, project, key, plan_id, mode)
+
+    def get(self, credential: Any, job_id: UUID) -> Record:
+        job = self.jobs.get(job_id)
+        self.access.authorize(credential, "job:read", job["project_id"], mutation=False)
+        return job
+
+    def cancel(self, credential: Any, job_id: UUID, key: str) -> Record:
+        actor = self._actor(credential, "job:cancel", job_id)
+        return self.jobs.request_cancel(actor, job_id, key)
+
+    def resume(self, credential: Any, job_id: UUID, key: str) -> Record:
+        actor = self._actor(credential, "job:resume", job_id)
+        return self.jobs.resume(actor, job_id, key)
+
+    def events(self, credential: Any, job_id: UUID, after: int, limit: int) -> list[Record]:
+        """Events after `after`, at most MAX_PAGE of them whatever larger `limit` was asked."""
+        job = self.jobs.get(job_id)
+        self.access.authorize(credential, "job_event:list", job["project_id"], mutation=False)
+        return self.jobs.events(job_id, after, min(limit, MAX_PAGE))
+
+    def _actor(self, credential: Any, operation: str, job_id: UUID) -> UUID:
+        job = self.jobs.get(job_id)
+        return self.access.authorize(credential, operation, job["project_id"], mutation=True)

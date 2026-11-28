@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `5`
+- **Operações:** `6`
 
 ## Operações
 
@@ -11,6 +11,7 @@
 | `POST` | `/projects/{projectId}/jobs` | `post_projects_projectid_jobs` | `PostProjectsProjectidJobsRequest` | `PostProjectsProjectidJobsResponse` | `job:create` | `FROZEN` |
 | `GET` | `/jobs/{jobId}` | `get_jobs_jobid` | `—` | `GetJobsJobidResponse` | `job:read` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/cancel` | `post_jobs_jobid_cancel` | `PostJobsJobidCancelRequest` | `PostJobsJobidCancelResponse` | `job:cancel` | `FROZEN` |
+| `POST` | `/jobs/{jobId}/resume` | `post_jobs_jobid_resume` | `—` | `PostJobsJobidResumeResponse` | `job:resume` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/events` | `get_jobs_jobid_events` | `—` | `GetJobsJobidEventsResponse` | `job_event:list` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/results` | `get_jobs_jobid_results` | `—` | `GetJobsJobidResultsResponse` | `result:list` | `FROZEN` |
 

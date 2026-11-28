@@ -6,6 +6,7 @@ from collections.abc import Callable
 from datetime import timedelta
 from importlib import import_module
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -36,6 +37,7 @@ _INSTANCE_RUNTIME = (
 _WORKSPACE = "dsgeorref.contexts.project_workspace.adapters.catalog"
 _PROVENANCE = "dsgeorref.contexts.artifact_provenance.adapters.backup"
 _HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware"
+_JOBS = "dsgeorref.contexts.job_orchestration.adapters.http"
 _ADMIN = (
     "dsgeorref.contexts.identity_access.adapters."
     "limites-idempotencia-audit-log-e-controles-administrat"
@@ -89,8 +91,12 @@ def create_development_app(
     installation_authorized: bool = False,
     oidc: tuple[OidcProvider, Callable[[Request], str]] | None = None,
     stage_recovery: Callable[[UUID, str], None] | None = None,
+    job_plans: Callable[[UUID, UUID], Any] | None = None,
 ) -> FastAPI:
-    """Enable the Sprint 002 surface with explicit local development configuration."""
+    """Enable the Sprint 002 surface with explicit local development configuration.
+
+    `job_plans` is the ProcessingPlan authority for creating jobs; without it (#285)
+    creating a job fails closed and the other job operations still work."""
     try:
         origin = os.environ["DSGEOREF_IDENTITY_ORIGIN"]
         if os.environ["DSGEOREF_IDENTITY_MODE"] != "development" or urlsplit(
@@ -123,6 +129,7 @@ def create_development_app(
             installation_authorized,
             oidc,
             stage_recovery,
+            job_plans,
         )
     except (Denied, OSError, KeyError, TypeError, ValueError, OverflowError, ProgrammingError):
         raise RuntimeError("Invalid or missing BC-002 development configuration") from None
@@ -155,6 +162,31 @@ def _provenance(tx, dsn, objects_dir):
     )
 
 
+def _contexts(tx, dsn, job_plans):
+    """BC-003 projects/workspace/assets, then BC-013 provenance and BC-010 jobs on top of it.
+
+    Each runtime wraps the BC-002 transactions with its grants; returns the outermost
+    transactions and the runtimes keyed by their HTTP adapter module, in order."""
+    objects_dir = os.environ.get("DSGEOREF_WORKSPACE_OBJECTS_DIR")
+    if not objects_dir:
+        return tx, {}
+    contexts = {_WORKSPACE: _workspace(tx, dsn, objects_dir)}
+    tx = contexts[_WORKSPACE].tx
+    provenance = _provenance(tx, dsn, objects_dir)  # None without DSGEOREF_BACKUP_DIR
+    if provenance is not None:
+        contexts[_PROVENANCE], tx = provenance, provenance.tx
+    contexts[_JOBS] = _jobs(tx, dsn, job_plans)
+    return contexts[_JOBS].tx, contexts
+
+
+def _jobs(tx, dsn, plans):
+    # BC-010 REST of jobs (EPIC-017); plans default to the fail-closed authority.
+    runtime = import_module(_JOBS + ".runtime")
+    if plans is None:
+        return runtime.build_job_surface(tx, dsn)
+    return runtime.build_job_surface(tx, dsn, plans)
+
+
 def _maintenance(broker_url):
     """EPIC-015: with a broker, backup and restore validation run on the maintenance queue."""
     if not broker_url:
@@ -173,7 +205,15 @@ def _register_hardware(app, tx, dsn, web):
 
 
 def _development_routes(
-    dsn, profile, policy, throttle, project_exists, installation_authorized, oidc, stage_recovery
+    dsn,
+    profile,
+    policy,
+    throttle,
+    project_exists,
+    installation_authorized,
+    oidc,
+    stage_recovery,
+    job_plans=None,
 ):
     from .postgres import PostgresUnitOfWork
 
@@ -196,24 +236,16 @@ def _development_routes(
         installation_authorized=installation_authorized is True and callable(stage_recovery),
     )
     tx, controls = import_module(_ADMIN + ".runtime").build_administration(tx)
-    workspace = None
-    objects_dir = os.environ.get("DSGEOREF_WORKSPACE_OBJECTS_DIR")
-    if objects_dir:
-        # BC-003 projects/workspace/assets; also the real project authority for BC-002.
-        workspace = _workspace(tx, dsn, objects_dir)
-        tx = workspace.tx
-        if project_exists is _project_authority_unavailable:
-            project_exists = workspace.project_exists
-    provenance = _provenance(tx, dsn, objects_dir) if workspace is not None else None
-    if provenance is not None:
-        tx = provenance.tx
+    tx, contexts = _contexts(tx, dsn, job_plans)
+    workspace = contexts.get(_WORKSPACE)
+    if workspace is not None and project_exists is _project_authority_unavailable:
+        # BC-003 is also the real project authority for BC-002.
+        project_exists = workspace.project_exists
     web = WebResponses(policy)
     app = create_app(Sessions(tx), web)
     import_module(_ADMIN + ".http").register(app, controls, web)
-    if workspace is not None:
-        import_module(_WORKSPACE + ".http").register(app, workspace, web)
-    if provenance is not None:
-        import_module(_PROVENANCE + ".http").register(app, provenance, web)
+    for module, context in contexts.items():
+        import_module(module + ".http").register(app, context, web)
     _register_hardware(app, tx, dsn, web)
     memberships = import_module(runtime.APPLICATION + ".memberships").Memberships(
         tx, project_exists
