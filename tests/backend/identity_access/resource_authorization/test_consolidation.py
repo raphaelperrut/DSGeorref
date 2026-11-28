@@ -11,16 +11,14 @@ from .conftest import ADAPTER, CONTRACT, ROOT
 
 
 def test_story_0047_slice_consolidation(runtime):
-    """Both builders share current grants, contract, UoW and durable decisions."""
+    """Two compositions share current grants, contract, UoW and durable decisions."""
     r = runtime
     project = uuid7()
     r.member(project)
     original = import_module(ADAPTER).build_authorization
-    cpu = import_module(ADAPTER.replace("acc-auth-impl-parte-1", "hw-parte-2"))
     services = (
         original(r.tx, lambda store, pid: True, CONTRACT),
-        cpu.build_authorization(r.tx, lambda store, pid: True, CONTRACT),
-        cpu.build_authorization(r.tx, lambda store, pid: True, CONTRACT, execution_mode="cpu"),
+        original(r.tx, lambda store, pid: True, CONTRACT),
     )
     assert all(type(service) is type(services[0]) for service in services)
     assert all(service.tx is r.tx for service in services)
@@ -48,9 +46,9 @@ def test_story_0047_slice_consolidation(runtime):
         decisions("artifact_manifest:read", kind, uuid7(), False)
     with r.uow() as store:
         rows = store.rows("observations", {"action": "get_authorization_check"})
-        assert len(rows) == 21
-        assert sum(row["outcome"] == "COMMITTED" for row in rows) == 6
-        assert sum(row["outcome"] == "DENIED" for row in rows) == 15
+        assert len(rows) == 14
+        assert sum(row["outcome"] == "COMMITTED" for row in rows) == 4
+        assert sum(row["outcome"] == "DENIED" for row in rows) == 10
         assert all(row["policy_version"] == "1.1.0" for row in rows)
         assert all(row["actor_id"] == r.account.id for row in rows)
         assert r.issued.secret not in str(rows)

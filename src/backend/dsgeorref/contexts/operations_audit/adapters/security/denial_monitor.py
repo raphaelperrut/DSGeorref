@@ -25,10 +25,7 @@ RULES = (
     / "threat-model-validado-scanning-e-testes-ofensivos/detection-rules.json"
 )
 _IDENTITY_STORE = "dsgeorref.contexts.identity_access.adapters.local_identity.postgres"
-_ADMIN = (
-    "dsgeorref.contexts.identity_access.adapters."
-    "limites-idempotencia-audit-log-e-controles-administrat.runtime"
-)
+_ADMIN = "dsgeorref.contexts.identity_access.adapters.administration.runtime"
 
 
 def check(dsn: str, rules_path: Path = RULES) -> list[dict[str, Any]]:

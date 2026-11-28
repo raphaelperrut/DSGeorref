@@ -46,10 +46,7 @@ from .publisher import CeleryPublisher
 from .tasks import register
 from .topology import Topology
 
-IDENTITY_RUNTIME = (
-    "dsgeorref.contexts.identity_access.adapters."
-    "limites-idempotencia-audit-log-e-controles-administrat.runtime"
-)
+IDENTITY_RUNTIME = "dsgeorref.contexts.identity_access.adapters.administration.runtime"
 PROVENANCE_RUNTIME = "dsgeorref.contexts.artifact_provenance.adapters.backup.runtime"
 
 

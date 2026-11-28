@@ -12,10 +12,7 @@ from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_worker,
 )
 
-ADMIN = (
-    "dsgeorref.contexts.identity_access.adapters."
-    "limites-idempotencia-audit-log-e-controles-administrat.runtime"
-)
+ADMIN = "dsgeorref.contexts.identity_access.adapters.administration.runtime"
 ACTOR, PROJECT = uuid.uuid4(), uuid.uuid4()
 # Shape-valid placeholder; this account never signs in.
 ARGON = "$argon2id$v=19$m=65536,t=3,p=4$c2FsdHNhbHQ$aGFzaGhhc2g"

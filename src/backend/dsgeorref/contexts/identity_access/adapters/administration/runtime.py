@@ -13,10 +13,7 @@ from dsgeorref.contexts.identity_access.application.local_identity.transactions 
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied, Record
 from psycopg import sql
 
-APPLICATION = (
-    "dsgeorref.contexts.identity_access.application."
-    "limites-idempotencia-audit-log-e-controles-administrat.controls"
-)
+APPLICATION = "dsgeorref.contexts.identity_access.application.administration.controls"
 POLICY = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/identity_access/plt"

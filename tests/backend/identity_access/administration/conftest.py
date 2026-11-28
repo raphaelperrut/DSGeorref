@@ -27,14 +27,8 @@ ORIGIN, PASSWORD, synthetic_profile, database = (
     base.synthetic_profile,
     base.database,
 )
-INSTANCE = (
-    "dsgeorref.contexts.identity_access.adapters.usuarios-e-papeis-da-instancia."
-    "acc-auth-impl-parte-1.runtime"
-)
-ADMIN = (
-    "dsgeorref.contexts.identity_access.adapters."
-    "limites-idempotencia-audit-log-e-controles-administrat"
-)
+INSTANCE = "dsgeorref.contexts.identity_access.adapters.instance_roles.runtime"
+ADMIN = "dsgeorref.contexts.identity_access.adapters.administration"
 USERS_POLICY = (
     ROOT / "contracts/contexts/identity_access/plt/usuarios-e-papeis-da-instancia/policy.json"
 )
