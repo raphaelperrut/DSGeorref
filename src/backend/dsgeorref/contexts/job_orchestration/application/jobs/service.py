@@ -173,8 +173,11 @@ class Jobs:
                     )
                     return row
             except JobError as error:
-                # A concurrent twin committed the same key: replay its outcome next round.
-                if error.code != "duplicate" or self._replayable(identity, payload_hash) is None:
+                # A concurrent twin may have committed the same key while this attempt ran:
+                # its insert collides (duplicate), or its effect makes this one invalid
+                # (a second resume of the same job). Replay its outcome next round
+                # (REQ-RUN-007); without such a twin the error stands.
+                if self._replayable(identity, payload_hash) is None:
                     raise
         raise JobError("duplicate")
 

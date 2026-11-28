@@ -46,6 +46,29 @@ Contrato `rest-sse.json` 1.1.0. Sem migração e sem mudança no OpenAPI.
 | Cabeçalhos | `Cache-Control: no-cache` e `X-Accel-Buffering: no`, para proxies não segurarem o stream |
 | REQ-WORKER-008 | O cliente perde o stream no meio do job e retoma por `Last-Event-ID` e por polling: a união é a sequência persistida inteira, sem lacuna nem repetição, e o progresso é monotônico até 1 |
 
-## Lote seguinte
+## Lote 3 — resiliência, validação e fechamento (#205, #206)
 
-- Lote 3 (#205, #206): resiliência com worker real, validação REST + runner direto + Celery e o item de auditoria do checklist (ex-#207).
+Sem mudança de contrato. Uma correção no serviço de jobs, achada pelos testes de concorrência.
+
+| Peça | Decisão |
+|---|---|
+| Idempotência sob concorrência (REQ-RUN-007) | Dois pedidos com a mesma chave e o mesmo payload, ao mesmo tempo: quando o primeiro se efetivava, o segundo podia falhar pela consequência dele (um segundo `resume` ou `cancel` do mesmo job dava 409). Agora `Jobs._idempotent` repete o resultado do gêmeo que se efetivou com a mesma chave em qualquer erro do comando; sem gêmeo, o erro vale |
+| Resiliência (`test_http_resilience.py`) | Criação, cancelamento e retomada concorrentes com uma chave efetivam uma vez; a idempotência sobrevive a um reinício do app; banco indisponível responde 500 sem vazar detalhe e não deixa efeito; no meio do stream, fecha sem frame inventado e o polling reconcilia |
+| Validação (`test_http_validation.py`, com RabbitMQ) | Jobs criados, cancelados e retomados pela REST e acompanhados por SSE, executados por workers Celery reais (handlers de falha do EPIC-016) e pelo runner direto. Caminho feliz com checkpoint e retry; caminhos negativos com contenção do cancelamento, retomada de `failed` com unidade em quarentena e 409 para comandos que o estado não permite |
+| Invariantes | Todo teste novo termina com o `reconcile` do EPIC-016 passando |
+| CI | A pasta `tests/backend/job_orchestration/http` passa a rodar depois da instalação do Celery |
+
+## Fechamento do épico
+
+| Item | Onde |
+|---|---|
+| REQ-RUNTIME-005 (OpenAPI versionado e testável) | Lote 1: OpenAPI 2.7.0 só com adições, `openapi:diff`, cliente regenerado, `test_epic_017_contrato_*` |
+| REQ-RUN-006 (erros tipados em Problem Details) | Lote 1: mapa do `rest-sse.json` e testes de domínio; Lote 3: falha de banco sem vazamento |
+| REQ-RUN-007 (idempotência persistente) | Lote 1: `jobs.requests` pela REST; Lote 3: concorrência, reinício e a correção do `_idempotent` |
+| REQ-WORKER-008 (progresso persistente, monotônico, reconciliável) | Lote 2: `test_req_worker_008_progress_reconciles_between_sse_and_polling`; Lote 3: SSE e polling iguais com worker real |
+| REQ-FS1-009 (núcleo, REST, runner direto, Celery) | Lote 3: `test_epic_017_validacao_*`. A CLI fica no EPIC-020 |
+| Decisões 1 a 7 do Owner | Lotes 1 e 2, tabela no início |
+| Auditoria de evidência e integração (ex-#207) | Esta seção e o PR do Lote 3 |
+
+Fica fora: a autoridade de planos (#285; criar job falha fechado sem ela), o app HTTP de
+produção (#816), a CLI de jobs (EPIC-020) e os resultados de job (`GET /jobs/{jobId}/results`, BC-012).

@@ -11,32 +11,7 @@ import time
 import uuid
 
 import pytest
-from conftest import Api
-from dsgeorref.contexts.job_orchestration.adapters.http import runtime
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import build_engine
-
-FAST = {"poll_interval_seconds": 0.05, "heartbeat_seconds": 0.2, "max_duration_seconds": 2}
-# One read per stream every 0.5 s, like production at a shorter scale.
-STEADY = {"poll_interval_seconds": 0.5, "heartbeat_seconds": 0.5, "max_duration_seconds": 3}
-
-
-def shortened(api, monkeypatch, tmp_path, profile):
-    contract = json.loads(runtime.SURFACE.read_text(encoding="utf-8"))
-    contract["sse"].update(profile)
-    path = tmp_path / "rest-sse.json"
-    path.write_text(json.dumps(contract), encoding="utf-8")
-    monkeypatch.setattr(runtime, "SURFACE", path)
-    return Api(api.env, api.plans)
-
-
-@pytest.fixture
-def fast(api, monkeypatch, tmp_path):
-    return shortened(api, monkeypatch, tmp_path, FAST)
-
-
-@pytest.fixture
-def steady(api, monkeypatch, tmp_path):
-    return shortened(api, monkeypatch, tmp_path, STEADY)
 
 
 def parse(text):

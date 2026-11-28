@@ -1,6 +1,7 @@
 """BC-002 + BC-003 development app with the BC-010 REST of jobs (EPIC-017)."""
 
 import importlib.util
+import json
 import sys
 import uuid
 from pathlib import Path
@@ -100,3 +101,30 @@ def api(development_env):
     with psycopg.connect(env.dsn) as connection:
         connection.execute(JOBS)
     return Api(env, Plans())
+
+
+# Shortened stream profiles, through a copy of the rest-sse contract.
+FAST = {"poll_interval_seconds": 0.05, "heartbeat_seconds": 0.2, "max_duration_seconds": 2}
+# One read per stream every 0.5 s, like production at a shorter scale.
+STEADY = {"poll_interval_seconds": 0.5, "heartbeat_seconds": 0.5, "max_duration_seconds": 3}
+
+
+def shortened(api, monkeypatch, tmp_path, profile):
+    from dsgeorref.contexts.job_orchestration.adapters.http import runtime
+
+    contract = json.loads(runtime.SURFACE.read_text(encoding="utf-8"))
+    contract["sse"].update(profile)
+    path = tmp_path / "rest-sse.json"
+    path.write_text(json.dumps(contract), encoding="utf-8")
+    monkeypatch.setattr(runtime, "SURFACE", path)
+    return Api(api.env, api.plans)
+
+
+@pytest.fixture
+def fast(api, monkeypatch, tmp_path):
+    return shortened(api, monkeypatch, tmp_path, FAST)
+
+
+@pytest.fixture
+def steady(api, monkeypatch, tmp_path):
+    return shortened(api, monkeypatch, tmp_path, STEADY)
