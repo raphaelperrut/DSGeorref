@@ -37,6 +37,12 @@ PUBLIC_ACTIONS = frozenset(
         # EPIC-013 backup/restore (BC-013 access.json 1.0.0).
         "backup:create",
         "restore:validate",
+        # EPIC-017 REST of jobs (BC-010 access.json 1.0.0): project role grants only.
+        "job:create",
+        "job:read",
+        "job:cancel",
+        "job:resume",
+        "job_event:list",
     }
 )
 

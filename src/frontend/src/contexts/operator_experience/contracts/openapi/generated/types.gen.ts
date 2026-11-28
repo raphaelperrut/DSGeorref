@@ -787,6 +787,13 @@ export type PostJobsJobidCancelResponse = {
 };
 
 /**
+ * PostJobsJobidResumeResponse
+ */
+export type PostJobsJobidResumeResponse = {
+    data: AcceptedOperation;
+};
+
+/**
  * GetJobsJobidEventsResponse
  */
 export type GetJobsJobidEventsResponse = {
@@ -2481,8 +2488,75 @@ export type PostJobsJobidCancelResponses = {
 
 export type PostJobsJobidCancelResponse2 = PostJobsJobidCancelResponses[keyof PostJobsJobidCancelResponses];
 
+export type PostJobsJobidResumeData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+    };
+    query?: never;
+    url: '/jobs/{jobId}/resume';
+};
+
+export type PostJobsJobidResumeErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostJobsJobidResumeError = PostJobsJobidResumeErrors[keyof PostJobsJobidResumeErrors];
+
+export type PostJobsJobidResumeResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    202: PostJobsJobidResumeResponse;
+};
+
+export type PostJobsJobidResumeResponse2 = PostJobsJobidResumeResponses[keyof PostJobsJobidResumeResponses];
+
 export type GetJobsJobidEventsData = {
     body?: never;
+    headers?: {
+        /**
+         * SSE only. Sequence of the last event received; takes precedence over afterSequence.
+         */
+        'Last-Event-ID'?: string;
+    };
     path: {
         /**
          * Identificador de jobId.
@@ -2491,6 +2565,9 @@ export type GetJobsJobidEventsData = {
     };
     query?: {
         afterSequence?: number;
+        /**
+         * Pedido de tamanho de página. A resposta traz no máximo 200 itens (limite de PageMeta) e informa o limite efetivo em page.limit.
+         */
         limit?: number;
     };
     url: '/jobs/{jobId}/events';

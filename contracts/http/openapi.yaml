@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.6.0
+  version: 2.7.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -3248,6 +3248,152 @@ paths:
             example:
               reason: example
       x-bounded-context: BC-010
+  /jobs/{jobId}/resume:
+    post:
+      tags:
+      - API-005
+      summary: Jobs {Jobid} Resume
+      operationId: post_jobs_jobid_resume
+      x-contract-status: FROZEN
+      x-required-permission: job:resume
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '202':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostJobsJobidResumeResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: post_jobs_jobid_resume
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Identificador de jobId.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-bounded-context: BC-010
   /jobs/{jobId}/events:
     get:
       tags:
@@ -3277,6 +3423,23 @@ paths:
                 data:
                   contract: example
                   operationId: get_jobs_jobid_events
+            text/event-stream:
+              schema:
+                type: string
+                description: 'Server-Sent Events (Accept: text/event-stream). Each JobEvent
+                  after the cursor is one frame: id = sequence, event = type, data = the JobEvent
+                  as JSON. Comment frames keep the connection alive; the server closes the stream
+                  once the job is terminal and every event was sent, or after the maximum
+                  duration. The client reconnects with Last-Event-ID and reconciles by polling
+                  the JSON representation with afterSequence. See contracts/contexts/job_orchestration/job/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/rest-sse.json.'
+              example: 'id: 1
+
+                event: JobCreated
+
+                data: {"eventId":"...","jobId":"...","sequence":1,"type":"JobCreated","occurredAt":"...","payload":{}}
+
+
+                '
         '422':
           description: Falha conforme Problem Details.
           content:
@@ -3406,6 +3569,16 @@ paths:
           minimum: 1
           maximum: 500
           default: 100
+        description: Pedido de tamanho de página. A resposta traz no máximo 200 itens
+          (limite de PageMeta) e informa o limite efetivo em page.limit.
+      - name: Last-Event-ID
+        in: header
+        required: false
+        schema:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,9})$
+        description: SSE only. Sequence of the last event received; takes precedence over
+          afterSequence.
       x-bounded-context: BC-010
   /jobs/{jobId}/results:
     get:
@@ -9468,6 +9641,15 @@ components:
     PostJobsJobidCancelResponse:
       type: object
       title: PostJobsJobidCancelResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/AcceptedOperation'
+      required:
+      - data
+    PostJobsJobidResumeResponse:
+      type: object
+      title: PostJobsJobidResumeResponse
       additionalProperties: false
       properties:
         data:

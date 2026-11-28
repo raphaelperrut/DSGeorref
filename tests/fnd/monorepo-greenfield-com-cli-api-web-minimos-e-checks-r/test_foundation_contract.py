@@ -78,7 +78,7 @@ def test_cli_api_semantic_contract() -> None:
 
     http_source = contract["contract_sources"]["http"]
     assert openapi["openapi"] == "3.1.0"
-    assert openapi["info"]["version"] == http_source["version"] == "2.6.0"
+    assert openapi["info"]["version"] == http_source["version"] == "2.7.0"
     assert operation_catalog["schema_version"] == (
         contract["contract_sources"]["operation_catalog"]["schema_version"]
     )

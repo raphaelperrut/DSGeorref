@@ -1,0 +1,83 @@
+{
+  "version": "1.0.0",
+  "story": "STORY-0089",
+  "owner": "BC-010",
+  "requirements": [
+    "REQ-RUNTIME-005",
+    "REQ-RUN-006",
+    "REQ-RUN-007",
+    "REQ-WORKER-008"
+  ],
+  "adrs": [
+    "ADR-010",
+    "ADR-012"
+  ],
+  "http": {
+    "authority": "contracts/http/openapi.yaml",
+    "version": "2.7.0",
+    "access": "access.json",
+    "authorization_order": "the job is read first (absent: not_found); then BC-002 decides on the project of the job (no role: forbidden)"
+  },
+  "idempotency": {
+    "header": "Idempotency-Key",
+    "operations": [
+      "post_projects_projectid_jobs",
+      "post_jobs_jobid_cancel",
+      "post_jobs_jobid_resume"
+    ],
+    "store": "jobs.requests, per operation, principal and key hash; the same key and payload replays the outcome, a different payload is conflict"
+  },
+  "accepted_operation": {
+    "operations": [
+      "post_jobs_jobid_cancel",
+      "post_jobs_jobid_resume"
+    ],
+    "operationId": "the jobId: the job is the long-running operation",
+    "state": {
+      "cancel": "cancelled when the request ended the job at once (no unit running), accepted while the job is cancelling",
+      "resume": "accepted: the job is queued again"
+    },
+    "submittedAt": {
+      "cancel": "jobs.cancel_requested_at",
+      "resume": "updated_at of the job after the resume"
+    },
+    "cancel_reason": "validated (string of at most 500 characters) and not stored: the job model has no field for it"
+  },
+  "errors": {
+    "rule": "every JobError is mapped to one Problem Details code of the operation; nothing else is exposed",
+    "map": {
+      "invalid_input": "validation_failed",
+      "job_not_found": "not_found",
+      "plan_not_found": "not_found",
+      "transition_not_allowed": "conflict",
+      "duplicate": "conflict",
+      "stale_revision": "conflict",
+      "plan_authority_unavailable": "internal_error",
+      "authority_unavailable": "internal_error"
+    },
+    "unknown": "internal_error"
+  },
+  "polling": {
+    "operation": "get_jobs_jobid_events",
+    "media_type": "application/json",
+    "cursor": "afterSequence: events with sequence greater than it, ascending",
+    "page": "at most 200 items; page.limit is the effective limit; nextCursor is always null, the client continues from the last sequence it received"
+  },
+  "sse": {
+    "operation": "get_jobs_jobid_events",
+    "media_type": "text/event-stream",
+    "selection": "Accept: text/event-stream",
+    "cursor": "Last-Event-ID, else afterSequence, else 0",
+    "frame": "id: <sequence>, event: <type>, data: <JobEvent as JSON>; one frame per event, in sequence order",
+    "source": "the persisted jobs.job_events table, read again every poll_interval_seconds; never the broker",
+    "poll_interval_seconds": 1,
+    "heartbeat_seconds": 15,
+    "max_duration_seconds": 300,
+    "end": "the server closes the stream once the job is terminal and every event up to that point was sent, or after max_duration_seconds",
+    "authorization": "checked when the stream opens; max_duration_seconds bounds how long a revoked grant keeps a stream open",
+    "reconciliation": "after any disconnect the client resumes with Last-Event-ID or polls with afterSequence; both read the same persisted sequence, so no event is lost or delivered twice"
+  },
+  "changes": {
+    "1.0.0": "REST of jobs, resume, idempotency, Problem Details, polling and SSE rules (EPIC-017 Lote 1)"
+  }
+}
