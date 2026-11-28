@@ -1,6 +1,6 @@
 # EPIC-017 — REST, SSE e polling de reconciliação com contratos versionados (#176)
 
-Contratos: `contracts/http/openapi.yaml` 2.7.0, e `rest-sse.json` 1.0.0 e `access.json` 1.0.0 em
+Contratos: `contracts/http/openapi.yaml` 2.7.0, e `rest-sse.json` 1.1.0 e `access.json` 1.0.0 em
 `contracts/contexts/job_orchestration/job/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/`.
 Owner: BC-010. Segue a ADR-012: a REST executa comandos e consultas, o SSE entrega o progresso
 persistido e o polling é o fallback de reconciliação. Os eventos de transporte não são autoridade.
@@ -32,7 +32,20 @@ persistido e o polling é o fallback de reconciliação. Os eventos de transport
 | Composição | Rotas registradas no app de desenvolvimento, como as dos outros contextos. O app de produção ainda só tem sessões (registrado no #816) |
 | Camadas | `application/jobs/surface.py` (porta `Authorizer`) e `adapters/http/` (`identity.py`, `runtime.py`, `http.py`), com nomes por capacidade |
 
-## Lotes seguintes
+## Lote 2 — SSE e reconciliação (#203, #204)
 
-- Lote 2 (#203, #204): stream SSE e reconciliação com o polling (REQ-WORKER-008).
+Contrato `rest-sse.json` 1.1.0. Sem migração e sem mudança no OpenAPI.
+
+| Peça | Decisão |
+|---|---|
+| Núcleo do stream | `application/jobs/stream.py`: gerador assíncrono que relê `jobs.job_events` depois do cursor. Cada evento vira um frame (`id` = sequence, `event` = tipo, `data` = o `JobEvent`). Heartbeat por comentário depois de 15 s sem envio. Fecha no estado terminal, quando nada mais falta, ou em 300 s. Página cheia (200) é relida na hora |
+| Uma leitura, uma transação | `Jobs.page` lê o estado do job e depois os eventos na mesma transação. Estado terminal significa que a página traz tudo o que resta |
+| Threads | O adaptador passa `anyio.to_thread.run_sync` para as leituras e `anyio.sleep` para as esperas. O stream só ocupa thread durante a consulta; com 45 streams abertos o pool de 40 threads não satura |
+| Abertura | Na mesma rota `GET /jobs/{jobId}/events`, quando `Accept` contém `text/event-stream`. `Last-Event-ID` (0 ou inteiro de até 10 dígitos) tem precedência sobre `afterSequence`. Validação e autorização (`job_event:list`) acontecem antes de abrir, então ainda respondem Problem Details |
+| Falha | Se a autoridade falhar no meio, o stream fecha sem inventar frame; o cliente reconcilia pelo polling |
+| Cabeçalhos | `Cache-Control: no-cache` e `X-Accel-Buffering: no`, para proxies não segurarem o stream |
+| REQ-WORKER-008 | O cliente perde o stream no meio do job e retoma por `Last-Event-ID` e por polling: a união é a sequência persistida inteira, sem lacuna nem repetição, e o progresso é monotônico até 1 |
+
+## Lote seguinte
+
 - Lote 3 (#205, #206): resiliência com worker real, validação REST + runner direto + Celery e o item de auditoria do checklist (ex-#207).

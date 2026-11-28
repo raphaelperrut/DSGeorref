@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "STORY-0089",
   "owner": "BC-010",
   "requirements": [
@@ -75,9 +75,14 @@
     "max_duration_seconds": 300,
     "end": "the server closes the stream once the job is terminal and every event up to that point was sent, or after max_duration_seconds",
     "authorization": "checked when the stream opens; max_duration_seconds bounds how long a revoked grant keeps a stream open",
-    "reconciliation": "after any disconnect the client resumes with Last-Event-ID or polls with afterSequence; both read the same persisted sequence, so no event is lost or delivered twice"
+    "reconciliation": "after any disconnect the client resumes with Last-Event-ID or polls with afterSequence; both read the same persisted sequence, so no event is lost or delivered twice",
+    "failure": "if the authority fails while streaming the server closes the stream without a frame; the client reconciles by polling",
+    "last_event_id": "a sequence (0 or a positive integer of at most 10 digits); anything else is validation_failed",
+    "headers": "Cache-Control: no-cache and X-Accel-Buffering: no, so proxies do not buffer the stream",
+    "threads": "a stream holds a worker thread only while it reads the database; between reads it waits without one"
   },
   "changes": {
-    "1.0.0": "REST of jobs, resume, idempotency, Problem Details, polling and SSE rules (EPIC-017 Lote 1)"
+    "1.0.0": "REST of jobs, resume, idempotency, Problem Details, polling and SSE rules (EPIC-017 Lote 1)",
+    "1.1.0": "SSE failure, Last-Event-ID format, stream headers and thread use (EPIC-017 Lote 2)"
   }
 }

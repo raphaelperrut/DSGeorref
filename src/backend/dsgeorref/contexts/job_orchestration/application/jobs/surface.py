@@ -10,6 +10,7 @@ from typing import Any, Protocol
 from uuid import UUID
 
 from .service import MAX_PAGE, Jobs
+from .stream import Source
 
 Record = dict[str, Any]
 
@@ -46,6 +47,18 @@ class JobSurface:
         job = self.jobs.get(job_id)
         self.access.authorize(credential, "job_event:list", job["project_id"], mutation=False)
         return self.jobs.events(job_id, after, min(limit, MAX_PAGE))
+
+    def follow(self, credential: Any, job_id: UUID) -> Source:
+        """Authorize once and return what a stream reads: `after -> (job state, events)`.
+
+        Each read is one transaction: the job state, then the events (Jobs.page)."""
+        job = self.jobs.get(job_id)
+        self.access.authorize(credential, "job_event:list", job["project_id"], mutation=False)
+
+        def source(after: int) -> tuple[str, list[Record]]:
+            return self.jobs.page(job_id, after, MAX_PAGE)
+
+        return source
 
     def _actor(self, credential: Any, operation: str, job_id: UUID) -> UUID:
         job = self.jobs.get(job_id)

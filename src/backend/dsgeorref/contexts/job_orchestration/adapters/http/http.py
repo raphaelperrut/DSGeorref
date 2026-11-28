@@ -2,13 +2,20 @@
 
 Every job error leaves as one Problem Details code from the rest-sse contract
 (REQ-RUN-006); commands require Idempotency-Key (REQ-RUN-007). The events operation
-answers JSON for polling here; its text/event-stream representation comes with Lote 2.
+answers JSON for polling, or Server-Sent Events when the client accepts
+text/event-stream (Lote 2): both read the same persisted sequence (REQ-WORKER-008).
+Validation and authorization happen before the stream opens, so they still answer
+Problem Details.
 """
 
+import re
+import time
 from collections.abc import Callable
 from typing import Annotated, Any
 from uuid import UUID
 
+from anyio import sleep
+from anyio.to_thread import run_sync
 from dsgeorref.contexts.identity_access.adapters.local_identity.http import (
     _credential,
     _problem,
@@ -18,9 +25,10 @@ from dsgeorref.contexts.identity_access.adapters.local_identity.http import (
 from dsgeorref.contexts.identity_access.adapters.local_identity.web import WebResponses
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.job_orchestration.application.jobs.service import job_view
+from dsgeorref.contexts.job_orchestration.application.jobs.stream import stream
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from fastapi import FastAPI, Query, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 ERRORS = {
@@ -35,6 +43,7 @@ ERRORS = {
 }
 Limit = Annotated[int, Query(ge=1, le=500)]
 After = Annotated[int, Query(ge=0)]
+SEQUENCE = re.compile(r"0|[1-9][0-9]{0,9}")
 
 
 class CreateBody(BaseModel):
@@ -79,7 +88,7 @@ def accepted(row: dict[str, Any], command: str) -> dict[str, Any]:
 
 class Routes:
     def __init__(self, runtime: Any, web: WebResponses) -> None:
-        self.surface, self.web = runtime.surface, web
+        self.surface, self.web, self.profile = runtime.surface, web, runtime.profile
         self.public = dict(runtime.contract["errors"]["map"])
 
     def respond(self, status: int, operation: Callable[[], Any]) -> JSONResponse:
@@ -121,12 +130,46 @@ class Routes:
         return self.respond(202, run)
 
     def events(self, request: Request, jobId: UUID, afterSequence: After = 0, limit: Limit = 100):
+        if "text/event-stream" in request.headers.get("accept", ""):
+            return self.stream(request, jobId, afterSequence)
+
         def run():
             rows = self.surface.events(Caller(request, False), jobId, afterSequence, limit)
             page = {"limit": min(limit, 200), "nextCursor": None}
             return {"items": [event_view(row) for row in rows], "page": page}
 
         return self.respond(200, run)
+
+    def stream(self, request: Request, job_id: UUID, after: int) -> Any:
+        headers = self.web.headers()
+        try:
+            cursor = _last_event_id(request, after)
+            source = self.surface.follow(Caller(request, False), job_id)
+        except Denied as error:
+            return _problem(error.code, headers, ERRORS)
+        except JobError as error:
+            return _problem(self.public.get(error.code, "internal_error"), headers, ERRORS)
+        body = stream(
+            source,
+            cursor,
+            self.profile,
+            event_view,
+            run=run_sync,
+            sleep=sleep,
+            clock=time.monotonic,
+        )
+        headers.update({"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+        return StreamingResponse(body, media_type="text/event-stream", headers=headers)
+
+
+def _last_event_id(request: Request, after: int) -> int:
+    """Last-Event-ID wins over afterSequence when the browser reconnects with it."""
+    value = _single_header(request, "Last-Event-ID", "validation_failed")
+    if not value:
+        return after
+    if SEQUENCE.fullmatch(value) is None:
+        raise Denied("validation_failed")
+    return int(value)
 
 
 def _key(request: Request) -> str:
