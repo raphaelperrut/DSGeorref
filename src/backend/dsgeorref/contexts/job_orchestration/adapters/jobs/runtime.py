@@ -29,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.3.0"
+SUPPORTED = "1.4.0"
 
 
 def build_jobs(dsn: str, plans: PlanAuthority = unavailable_plans) -> Jobs:

@@ -26,11 +26,11 @@ CONTRACT = json.loads(
         / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
     ).read_text(encoding="utf-8")
 )
-SQL = (
-    ROOT
-    / "src/backend/dsgeorref/contexts/job_orchestration/adapters/jobs/migrations/versions"
-    / "jobs_v1.sql"
-).read_text(encoding="utf-8")
+VERSIONS = (
+    ROOT / "src/backend/dsgeorref/contexts/job_orchestration/adapters/jobs/migrations/versions"
+)
+# The transition rows of every schema version (v4 added the blocked unit state, EPIC-018).
+SQL = "\n".join(path.read_text(encoding="utf-8") for path in sorted(VERSIONS.glob("jobs_v*.sql")))
 ENVELOPE = json.loads((ROOT / "contracts/events/task-envelope.schema.json").read_text("utf-8"))
 OPENAPI = (ROOT / "contracts/http/openapi.yaml").read_text(encoding="utf-8")
 
@@ -83,8 +83,18 @@ def test_outcome(states, cancel, expected):
 
 def test_progress_counts_finished_units():
     assert progress([]) == 0.0
-    assert progress(["succeeded", "pending", "failed", "running"]) == 0.5
-    assert progress(["succeeded"]) == 1.0
+    # One unit per item: a unit is done once it is no longer pending or running.
+    flat = [("succeeded", ["succeeded"]), ("pending", ["pending"]), ("failed", ["failed"])]
+    assert progress([*flat, ("running", ["running"])]) == 0.5
+    assert progress([("succeeded", ["succeeded"])]) == 1.0
+
+
+def test_progress_counts_the_stages_an_ended_item_will_not_run():
+    # An item that failed at its first stage will not run its two blocked stages.
+    failed = ("failed", ["failed", "blocked", "blocked"])
+    # An open item: one stage done, the next running, the last still blocked.
+    open_item = ("running", ["succeeded", "running", "blocked"])
+    assert progress([failed, open_item]) == round(4 / 6, 6)
 
 
 def test_req_worker_001_envelope_is_minimal_and_versioned():

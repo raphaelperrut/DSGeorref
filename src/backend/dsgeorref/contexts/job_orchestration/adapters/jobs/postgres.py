@@ -24,7 +24,10 @@ COLUMNS = {
     "work_units": (
         "id job_id position kind payload_ref resource_class state attempts failure_code "
         "revision created_at updated_at lease_owner lease_token lease_expires_at not_before "
-        "spec_digest retry_base result_ref"
+        "spec_digest retry_base result_ref item_id stage"
+    ),
+    "items": (
+        "id job_id position key state failure_code result_ref revision created_at updated_at"
     ),
     "job_events": "id job_id sequence type payload occurred_at",
     "outbox": ("id kind aggregate_id payload payload_version created_at published_at available_at"),
@@ -39,6 +42,8 @@ COLUMNS = {
 
 UNITS = "SELECT * FROM jobs.work_units WHERE job_id = %s ORDER BY position"
 UNITS_FOR_UPDATE = UNITS + " FOR UPDATE"
+ITEMS = "SELECT * FROM jobs.items WHERE job_id = %s ORDER BY position"
+STAGES = "SELECT * FROM jobs.work_units WHERE item_id = %s ORDER BY stage"
 # Runnable units, oldest job first; job and unit rows are locked, busy rows skipped.
 NEXT_READY = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
  WHERE u.state = 'pending' AND (u.not_before IS NULL OR u.not_before <= %s)
@@ -164,6 +169,13 @@ class PostgresJobStore(RecoveryQueries):
     def units(self, job_id: UUID, *, lock: bool = False) -> list[Record]:
         query = UNITS_FOR_UPDATE if lock else UNITS
         return list(self.connection.execute(query, (job_id,)).fetchall())
+
+    def items(self, job_id: UUID) -> list[Record]:
+        return list(self.connection.execute(ITEMS, (job_id,)).fetchall())
+
+    def stages(self, item_id: UUID, *, lock: bool = False) -> list[Record]:
+        query = STAGES + (" FOR UPDATE" if lock else "")
+        return list(self.connection.execute(query, (item_id,)).fetchall())
 
     def next_ready(
         self, classes: Sequence[str], modes: Sequence[str], now: datetime

@@ -48,7 +48,7 @@ def history(service, engine):
 
 def test_contract_lists_every_check():
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert document["version"] == "1.3.0"
+    assert document["version"] == "1.4.0"
     assert set(document["reconcile"]["checks"]) == set(CHECKS)
 
 
@@ -75,6 +75,10 @@ CORRUPTIONS = {
     "spec_drift": f"UPDATE jobs.attempts SET spec_digest = '{'0' * 64}' WHERE state = 'running'",
     "checkpoint_binding": f"UPDATE jobs.checkpoints SET spec_digest = '{'a' * 64}'",
     "retry_budget": "UPDATE jobs.work_units SET attempts = 9 WHERE state = 'failed'",
+    "item_state": "UPDATE jobs.items SET state = 'succeeded' WHERE state = 'running'",
+    "item_chain": f"UPDATE jobs.work_units SET stage = 1 WHERE id = {RUNNING}",
+    "item_result": "UPDATE jobs.items SET result_ref = 'artifacts://other' "
+    "WHERE state = 'succeeded'",
     "job_outcome": "UPDATE jobs.jobs SET state = 'succeeded', progress = 1 WHERE id = "
     f"(SELECT job_id FROM jobs.work_units WHERE id = {RUNNING})",
     "job_progress": "UPDATE jobs.jobs SET progress = 0.5 WHERE state = 'partial'",

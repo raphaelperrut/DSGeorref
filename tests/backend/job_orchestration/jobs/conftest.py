@@ -29,7 +29,7 @@ def jobs_db(database):
     with psycopg.connect(database) as connection:
         # TRUNCATE skips the row triggers that keep events and requests append-only.
         connection.execute(
-            "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, jobs.checkpoints, "
+            "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, jobs.checkpoints, jobs.items, "
             "jobs.attempts, jobs.work_units, jobs.jobs"
         )
     return database
