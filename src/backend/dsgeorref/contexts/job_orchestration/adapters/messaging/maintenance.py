@@ -11,7 +11,7 @@ from uuid import UUID
 
 from celery import Celery
 from celery.exceptions import Reject
-from kombu import Exchange
+from kombu.entity import Exchange
 
 from .topology import Topology
 

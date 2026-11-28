@@ -3,7 +3,7 @@
 import os
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from datetime import datetime
 from typing import Any, cast
@@ -165,8 +165,10 @@ class PostgresJobStore(RecoveryQueries):
         query = UNITS_FOR_UPDATE if lock else UNITS
         return list(self.connection.execute(query, (job_id,)).fetchall())
 
-    def next_ready(self, classes: list[str], modes: list[str], now: datetime) -> Record | None:
-        return self.connection.execute(NEXT_READY, (now, classes, modes)).fetchone()
+    def next_ready(
+        self, classes: Sequence[str], modes: Sequence[str], now: datetime
+    ) -> Record | None:
+        return self.connection.execute(NEXT_READY, (now, list(classes), list(modes))).fetchone()
 
     def next_outbox(self, now: datetime, skip: list[UUID]) -> Record | None:
         return self.connection.execute(NEXT_OUTBOX, (now, skip)).fetchone()

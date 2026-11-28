@@ -91,7 +91,9 @@ class Engine:
             job = tx.locked_job(store, job_id)
             unit = store.get("work_units", {"id": unit_id, "job_id": job_id}, lock=True)
             now = store.now()
-            if not self._claimable(job, unit, now) or store.get("attempts", {"id": attempt_id}):
+            if unit is None or not self._claimable(job, unit, now):
+                return None
+            if store.get("attempts", {"id": attempt_id}):
                 return None
             return self._lease(store, job, unit, now, attempt_id)
 

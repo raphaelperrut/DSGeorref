@@ -1,19 +1,28 @@
-.PHONY: verify python-quality frontend-quality technical-tests integration-tests
+.PHONY: verify python-quality frontend-quality technical-tests integration-tests test
 
 PYTHON ?= python
+# Bandit is a tool, not a project dependency: run pinned and isolated (uv tool).
+BANDIT ?= uvx bandit@1.9.4
 PNPM ?= pnpm
 PYTEST := $(PYTHON) -X utf8 -m pytest -q -p no:cacheprovider --import-mode=importlib
 FOUNDATION_VALIDATORS := tools/quality/contexts/engineering_governance
 LICENSING := tools/governance/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/foundation_validation.py
-RUFF_PATHS := tools/governance/migrations-ci-secret-dependency-scan-e-telemetria-mini/sgvcal-srg-srp-parte-4/decision_controls.py tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_sgvcal_srg_srp_part_4.py
+# Product code and its tests (format and lint); governance snapshots keep their own pins.
+PRODUCT_PATHS := src tests/backend tests/job tests/security/contexts tests/integration tests/infra \
+	tools/run_tests.py contracts/contexts/artifact_provenance contracts/contexts/identity_access \
+	contracts/contexts/job_orchestration contracts/contexts/operations_audit contracts/contexts/project_workspace
+RUFF_PATHS := $(PRODUCT_PATHS) tools/governance/migrations-ci-secret-dependency-scan-e-telemetria-mini/sgvcal-srg-srp-parte-4/decision_controls.py tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_sgvcal_srg_srp_part_4.py
 MYPY_PATHS := tools/governance/migrations-ci-secret-dependency-scan-e-telemetria-mini/sgvcal-srg-srp-parte-4/decision_controls.py
 
 verify: python-quality frontend-quality technical-tests integration-tests
 
+# mypy -p dsgeorref: strict per context; contexts not adopted yet are listed in pyproject.toml.
 python-quality:
 	$(PYTHON) -m ruff check $(RUFF_PATHS)
-	$(PYTHON) -m bandit -q -r src/backend -x '*/tests/*' -s B404
+	$(PYTHON) -m ruff format --check $(PRODUCT_PATHS)
+	$(BANDIT) -q -r src/backend -x '*/tests/*' -s B404
 	$(PYTHON) -m mypy $(MYPY_PATHS)
+	MYPYPATH=src/backend $(PYTHON) -m mypy -p dsgeorref
 	$(PYTHON) -X utf8 tools/check_python_architecture.py
 
 technical-tests:
@@ -46,3 +55,7 @@ frontend-quality:
 	$(PNPM) run frontend:test:browser
 	$(PNPM) run frontend:build
 	$(PNPM) --dir src/frontend test:smoke
+
+# Every product test suite, found by directory; needs PostgreSQL and RabbitMQ (see the script).
+test:
+	$(PYTHON) -X utf8 tools/run_tests.py

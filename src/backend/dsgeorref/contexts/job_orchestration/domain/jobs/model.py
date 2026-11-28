@@ -193,7 +193,8 @@ class RetryPolicy:
     def backoff(self, attempts: int) -> int:
         delay = min(self.backoff_cap, self.backoff_base * 2 ** (attempts - 1))
         factor = 1 - self.jitter_ratio + 2 * self.jitter_ratio * self.uniform()
-        return max(1, min(self.backoff_cap, round(delay * factor)))
+        scaled: int = round(delay * factor)
+        return max(1, min(self.backoff_cap, scaled))
 
 
 MAX_REF_LENGTH = 1024

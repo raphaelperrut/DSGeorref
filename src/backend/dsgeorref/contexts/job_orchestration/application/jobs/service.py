@@ -172,7 +172,7 @@ class Jobs:
                         },
                     )
                     return row
-            except JobError as error:
+            except JobError:
                 # A concurrent twin may have committed the same key while this attempt ran:
                 # its insert collides (duplicate), or its effect makes this one invalid
                 # (a second resume of the same job). Replay its outcome next round

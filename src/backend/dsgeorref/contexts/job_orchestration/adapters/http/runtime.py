@@ -3,6 +3,7 @@
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from dsgeorref.contexts.identity_access.application.local_identity.transactions import (
     IdentityTransactions,
@@ -32,7 +33,7 @@ ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.0.0", "1.1.0"
 class JobsRuntime:
     tx: IdentityTransactions
     surface: JobSurface
-    contract: dict
+    contract: dict[str, Any]
     profile: StreamProfile
 
 

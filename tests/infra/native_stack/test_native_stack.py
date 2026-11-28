@@ -149,7 +149,7 @@ def test_workflow_separates_untrusted_validation_from_publisher_permissions() ->
     assert text.count("packages: write") == 1
     assert text.count("id-token: write") == 1
     assert "(.manifests // [])" not in text
-    assert '--revocation-check-operation promotion' in text
+    assert "--revocation-check-operation promotion" in text
     action_revisions = re.findall(r"^\s*uses:\s*[^@\s]+@([^\s#]+)", text, flags=re.MULTILINE)
     assert action_revisions
     assert all(re.fullmatch(r"[0-9a-f]{40}", revision) for revision in action_revisions)
@@ -250,9 +250,7 @@ def test_revocation_guard_rejects_applicable_revocation() -> None:
         validator._query_fresh_revocation_state(
             image,
             "promotion",
-            runner=lambda *args, **kwargs: _completed_oras(
-                _oras_response(image, [revocation])
-            ),
+            runner=lambda *args, **kwargs: _completed_oras(_oras_response(image, [revocation])),
         )
 
 
