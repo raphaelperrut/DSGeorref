@@ -20,14 +20,8 @@ spec.loader.exec_module(base)
 ORIGIN, PASSWORD, Runtime = base.ORIGIN, base.PASSWORD, base.Runtime
 synthetic_profile = base.synthetic_profile
 database = base.database
-ADAPTER = (
-    "dsgeorref.contexts.identity_access.adapters."
-    "usuarios-e-papeis-da-instancia.acc-auth-impl-parte-1"
-)
-APPLICATION = (
-    "dsgeorref.contexts.identity_access.application."
-    "usuarios-e-papeis-da-instancia.acc-auth-impl-parte-1"
-)
+ADAPTER = "dsgeorref.contexts.identity_access.adapters.instance_roles"
+APPLICATION = "dsgeorref.contexts.identity_access.application.instance_roles"
 POLICY = ROOT / "contracts/contexts/identity_access/plt/usuarios-e-papeis-da-instancia/policy.json"
 
 

@@ -73,6 +73,10 @@ class World:
             return cursor.fetchall() if cursor.description else []
 
 
+INSTANCE_RUNTIME = "dsgeorref.contexts.identity_access.adapters.instance_roles.runtime"
+ADMIN_RUNTIME = "dsgeorref.contexts.identity_access.adapters.administration.runtime"
+
+
 @pytest.fixture
 def world(database, tmp_path):
     from dsgeorref.contexts.identity_access.application.local_identity.accounts import (
@@ -106,10 +110,7 @@ def world(database, tmp_path):
             "(%s,'acervo',%s,true,'{browse}',1,now(),now())",
             (root_id, str(root_path)),
         )
-    tx = import_module(
-        "dsgeorref.contexts.identity_access.adapters.usuarios-e-papeis-da-instancia."
-        "acc-auth-impl-parte-1.runtime"
-    ).build_transactions(
+    tx = import_module(INSTANCE_RUNTIME).build_transactions(
         database,
         synthetic_profile(),
         WebPolicy(ORIGIN),
@@ -118,10 +119,7 @@ def world(database, tmp_path):
         USERS,
         installation_authorized=True,
     )
-    tx, _controls = import_module(
-        "dsgeorref.contexts.identity_access.adapters."
-        "limites-idempotencia-audit-log-e-controles-administrat.runtime"
-    ).build_administration(tx)
+    tx, _controls = import_module(ADMIN_RUNTIME).build_administration(tx)
     runtime = build_workspace(tx, database, str(objects_dir), scanner_command=CLEAN_SCANNER)
     admin, admin_session, _ = LocalAccounts(runtime.tx).bootstrap(
         "admin", PASSWORD, "bootstrap-workspace-key", Provenance(ORIGIN, "same-origin")

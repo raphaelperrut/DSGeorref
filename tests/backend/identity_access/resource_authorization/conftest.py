@@ -10,11 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[4]
 LEGACY = ROOT / "tests/backend/identity_access/local_identity"
 sys.path.insert(0, str(LEGACY))
-INSTANCE = (
-    ROOT
-    / "src/backend/dsgeorref/contexts/identity_access/adapters"
-    / "usuarios-e-papeis-da-instancia/acc-auth-impl-parte-1/tests"
-)
+INSTANCE = ROOT / "tests/backend/identity_access/instance_roles"
 spec = importlib.util.spec_from_file_location(
     "instance_resource_fixtures", INSTANCE / "conftest.py"
 )
@@ -29,10 +25,7 @@ CONTRACT = (
     / "contracts/contexts/identity_access/plt"
     / "autorizacao-por-projeto-operacao-artefato-e-caminho/contract.json"
 )
-ADAPTER = (
-    "dsgeorref.contexts.identity_access.adapters."
-    "autorizacao-por-projeto-operacao-artefato-e-caminho.acc-auth-impl-parte-1.runtime"
-)
+ADAPTER = "dsgeorref.contexts.identity_access.adapters.resource_authorization.runtime"
 
 
 @pytest.fixture

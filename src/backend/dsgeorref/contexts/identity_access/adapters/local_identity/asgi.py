@@ -30,18 +30,12 @@ from .development_http import DevelopmentRoutes
 from .http import create_app
 from .web import WebResponses
 
-_INSTANCE_RUNTIME = (
-    "dsgeorref.contexts.identity_access.adapters."
-    "usuarios-e-papeis-da-instancia.acc-auth-impl-parte-1.runtime"
-)
+_INSTANCE_RUNTIME = "dsgeorref.contexts.identity_access.adapters.instance_roles.runtime"
 _WORKSPACE = "dsgeorref.contexts.project_workspace.adapters.catalog"
 _PROVENANCE = "dsgeorref.contexts.artifact_provenance.adapters.backup"
 _HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware"
 _JOBS = "dsgeorref.contexts.job_orchestration.adapters.http"
-_ADMIN = (
-    "dsgeorref.contexts.identity_access.adapters."
-    "limites-idempotencia-audit-log-e-controles-administrat"
-)
+_ADMIN = "dsgeorref.contexts.identity_access.adapters.administration"
 
 
 def _security_profile(path: Path, *, development: bool = False) -> SecurityProfile:

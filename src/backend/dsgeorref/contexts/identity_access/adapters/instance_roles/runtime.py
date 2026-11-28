@@ -19,10 +19,7 @@ from dsgeorref.contexts.identity_access.domain.local_identity.policy import (
 )
 from dsgeorref.contexts.identity_access.domain.local_identity.web import WebPolicy
 
-APPLICATION = (
-    "dsgeorref.contexts.identity_access.application."
-    "usuarios-e-papeis-da-instancia.acc-auth-impl-parte-1"
-)
+APPLICATION = "dsgeorref.contexts.identity_access.application.instance_roles"
 # Canonical JSON of the approved 1.1.0 policy; a different deployment needs review.
 POLICY_SHA256 = "f82c7222ab740b85bc28c2caaa479b53a80128eba64da6f4c4ab1f5a8de78a9f"
 
