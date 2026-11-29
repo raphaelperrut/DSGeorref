@@ -9,11 +9,12 @@ code per REST Problem code (see `session.EXIT_CODES`), the final state of `jobs 
 import argparse
 import json
 import os
+import re
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
-from typing import IO, Any
+from typing import IO, Any, NoReturn
 from uuid import UUID
 
 from . import language, ops
@@ -28,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.1.0"
+SUPPORTED = "1.2.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -54,6 +55,24 @@ OVERRIDES: dict[tuple[str, str], dict[str, Any]] = {
 }
 
 
+# What a personal access token looks like: never echoed back, even in a usage error.
+SECRET = re.compile(r"pat_[A-Za-z0-9_-]+")
+CONTROL = re.compile(r"[\x00-\x1f\x7f-\x9f]")
+
+
+class Parser(argparse.ArgumentParser):
+    """argparse that never repeats a token typed on the command line by mistake."""
+
+    def error(self, message: str) -> NoReturn:
+        super().error(SECRET.sub("pat_***", message))
+
+
+def shown(value: Any) -> str:
+    """Text output: values from the server never reach the terminal as control codes."""
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    return CONTROL.sub(lambda match: f"\\x{ord(match.group()):02x}", text)
+
+
 def load_contract(path: Path = CONTRACT) -> dict[str, Any]:
     document: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
     known = set(HANDLERS) | set(WRITES) | set(STREAMS)
@@ -73,8 +92,8 @@ def bounded(low: int, high: int | None) -> Callable[[str], int]:
     return parse
 
 
-def common(m: Messages) -> argparse.ArgumentParser:
-    parent = argparse.ArgumentParser(add_help=False)
+def common(m: Messages) -> Parser:
+    parent = Parser(add_help=False)
     parent.add_argument("-h", "--help", action="help", help=m("help.help"))
     parent.add_argument(
         "--json", action="store_true", default=argparse.SUPPRESS, help=m("help.json")
@@ -117,19 +136,23 @@ def _leaf(group: Any, name: str, spec: dict[str, Any], m: Messages, shared: Any)
 
 def build_parser(contract: dict[str, Any], m: Messages) -> argparse.ArgumentParser:
     shared = common(m)
-    parser = argparse.ArgumentParser(
+    parser = Parser(
         prog="dsgeorref",
         description=m("help.description"),
         epilog=m("help.epilog"),
         add_help=False,
         parents=[shared],
     )
-    groups = parser.add_subparsers(dest="group", required=True, title=m("help.commands"))
+    groups = parser.add_subparsers(
+        dest="group", required=True, title=m("help.commands"), parser_class=Parser
+    )
     names = sorted({name.split(" ")[0] for name in contract["commands"]})
     subgroups = {}
     for name in [*names, "language", "ops"]:
         sub = groups.add_parser(name, help=m(f"cmd.{name}"), add_help=False, parents=[shared])
-        subgroups[name] = sub.add_subparsers(dest="action", required=name != "language")
+        subgroups[name] = sub.add_subparsers(
+            dest="action", required=name != "language", parser_class=Parser
+        )
     for name, spec in contract["commands"].items():
         _leaf(subgroups[name.split(" ")[0]], name, spec, m, shared)
     setter = subgroups["language"].add_parser(
@@ -146,8 +169,7 @@ def build_parser(contract: dict[str, Any], m: Messages) -> argparse.ArgumentPars
 def render(command: str, document: dict[str, Any], out: IO[str], err: IO[str], m: Messages) -> None:
     if "data" in document:
         for key, value in document["data"].items():
-            shown = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
-            print(f"{key}: {shown}", file=out)
+            print(f"{key}: {shown(value)}", file=out)
         return
     columns, items = TEXT[command], document["items"]
     if not items:
@@ -155,15 +177,22 @@ def render(command: str, document: dict[str, Any], out: IO[str], err: IO[str], m
         return
     print("\t".join(columns), file=out)
     for item in items:
-        print("\t".join("" if item.get(c) is None else str(item.get(c)) for c in columns), file=out)
+        cells = ("" if item.get(c) is None else shown(item.get(c)) for c in columns)
+        print("\t".join(cells), file=out)
     following = document["page"].get("nextCursor")
     if following is not None:
         print(m("info.more", cursor=following), file=err)
 
 
-def _language(env: Mapping[str, str], args: Any, out: IO[str], m: Messages, source: str) -> int:
+def _language(
+    env: Mapping[str, str], args: Any, out: IO[str], err: IO[str], m: Messages, source: str
+) -> int:
     if getattr(args, "action", None) == "set":
-        language.keep(env, args.value)
+        try:
+            language.keep(env, args.value)
+        except OSError:  # a link or a file the user cannot write: never written through
+            print(m("error.preference", path=language.preference_path(env)), file=err)
+            return 1
         print(Messages(args.value)("info.language_set", language=args.value), file=out)
     else:
         print(m("info.language", language=m.language, source=m(f"source.{source}")), file=out)
@@ -203,7 +232,7 @@ def main(
         print(m("error.configuration"), file=err)
         return 1
     if args.group == "language":
-        return _language(env, args, out, m, source)
+        return _language(env, args, out, err, m, source)
     try:
         if args.group == "ops":
             return ops.run(args.action, env, err, m)
