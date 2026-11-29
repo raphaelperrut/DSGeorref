@@ -75,6 +75,17 @@ class JobSurface:
         self.jobs.cancel_item(actor, job_id, item_id, key)
         return self.jobs.item(job_id, item_id)
 
+    def pause_item(self, credential: Any, job_id: UUID, item_id: UUID, key: str) -> Record:
+        """EPIC-067: whoever may pause the job may pause one of its images (job:pause)."""
+        actor = self._actor(credential, "job:pause", job_id)
+        self.jobs.pause_item(actor, job_id, item_id, key)
+        return self.jobs.item(job_id, item_id)
+
+    def resume_item(self, credential: Any, job_id: UUID, item_id: UUID, key: str) -> Record:
+        actor = self._actor(credential, "job:resume", job_id)
+        self.jobs.resume_item(actor, job_id, item_id, key)
+        return self.jobs.item(job_id, item_id)
+
     def events(self, credential: Any, job_id: UUID, after: int, limit: int) -> list[Record]:
         """Events after `after`, at most MAX_PAGE of them whatever larger `limit` was asked."""
         job = self._job(credential, job_id)

@@ -28,7 +28,7 @@ WAITING = """SELECT u.id, u.job_id, j.project_id, u.kind, u.resource_class, u.wa
  FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id JOIN jobs.items i ON i.id = u.item_id
  WHERE u.wait_reason IS NOT NULL AND u.state = 'pending' AND u.updated_at >= %s
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
-   AND i.cancel_requested_at IS NULL
+   AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
  ORDER BY u.waiting_since, u.id LIMIT %s"""
 # VRAM the running attempts hold on each GPU device (EPIC-019 Lote 3).
 DEVICES = """SELECT gpu_device, sum(reserved_vram_bytes) AS vram_bytes FROM jobs.attempts
@@ -41,7 +41,7 @@ DEFERRED = """SELECT u.*, j.execution_mode AS job_mode, j.paused AS job_paused
    AND u.wait_reason IN ('memory', 'cpu', 'temp_disk', 'vram', 'interactive_reserve', 'aging',
      'project_share', 'job_share')
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
-   AND i.cancel_requested_at IS NULL
+   AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
  ORDER BY u.waiting_since, u.id LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
 # What waits and for what, and the kinds that lost leases in the window (GET /admin/governor).
 WAIT_COUNTS = """SELECT u.wait_reason, count(*) AS stages FROM jobs.work_units u

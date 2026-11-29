@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "story": "STORY-0089",
   "owner": "BC-010",
   "requirements": [
@@ -14,7 +14,7 @@
   ],
   "http": {
     "authority": "contracts/http/openapi.yaml",
-    "version": "2.9.0",
+    "version": "2.10.0",
     "access": "access.json",
     "authorization_order": "the caller is authenticated first (invalid, expired or forged credential: unauthorized, before anything is read); then the job is read (absent: not_found); then BC-002 decides on the project of the job (no role: forbidden)"
   },
@@ -25,7 +25,9 @@
       "post_jobs_jobid_cancel",
       "post_jobs_jobid_resume",
       "post_jobs_jobid_pause",
-      "post_jobs_jobid_items_itemid_cancel"
+      "post_jobs_jobid_items_itemid_cancel",
+      "post_jobs_jobid_items_itemid_pause",
+      "post_jobs_jobid_items_itemid_resume"
     ],
     "store": "jobs.requests, per operation, principal and key hash; the same key and payload replays the outcome, a different payload is conflict"
   },
@@ -34,20 +36,26 @@
       "post_jobs_jobid_cancel",
       "post_jobs_jobid_resume",
       "post_jobs_jobid_pause",
-      "post_jobs_jobid_items_itemid_cancel"
+      "post_jobs_jobid_items_itemid_cancel",
+      "post_jobs_jobid_items_itemid_pause",
+      "post_jobs_jobid_items_itemid_resume"
     ],
-    "operationId": "the jobId: the job is the long-running operation (the itemId for the cancellation of one image)",
+    "operationId": "the jobId: the job is the long-running operation (the itemId for the commands on one image: cancel, pause, resume)",
     "state": {
       "cancel": "cancelled when the request ended the job at once (no unit running), accepted while the job is cancelling",
       "resume": "accepted: the job is queued again",
       "pause": "accepted: the job stays queued or running, with Job.paused true",
-      "cancel_item": "cancelled when the request ended the image at once (no stage running), accepted while its running stage has not stopped"
+      "cancel_item": "cancelled when the request ended the image at once (no stage running), accepted while its running stage has not stopped",
+      "pause_item": "accepted: the image stays pending or running, with JobItem.paused true",
+      "resume_item": "accepted: the image's pending stages are offered again"
     },
     "submittedAt": {
       "cancel": "jobs.cancel_requested_at",
       "resume": "updated_at of the job after the resume",
       "pause": "jobs.paused_at",
-      "cancel_item": "items.cancel_requested_at"
+      "cancel_item": "items.cancel_requested_at",
+      "pause_item": "items.paused_at",
+      "resume_item": "updated_at of the image after the resume"
     },
     "cancel_reason": "validated (string of at most 500 characters) and not stored: the job model has no field for it"
   },
@@ -95,7 +103,8 @@
     "1.1.0": "SSE failure, Last-Event-ID format, stream headers and thread use (EPIC-017 Lote 2)",
     "1.2.0": "pause, image listing and per-image cancellation (EPIC-018 Lote 3, OpenAPI 2.8.0)",
     "1.3.0": "Resource Governor state for administrators and waitReason on JobItem (EPIC-019 Lote 3, OpenAPI 2.9.0)",
-    "1.4.0": "authenticate before reading the job, so an unknown job id tells nothing to an unauthenticated caller (#179, EPIC-020 Lote 3 finding)"
+    "1.4.0": "authenticate before reading the job, so an unknown job id tells nothing to an unauthenticated caller (#179, EPIC-020 Lote 3 finding)",
+    "1.5.0": "pause and resume one image, JobItem.paused (EPIC-067 Lote 3, OpenAPI 2.10.0); authorized as job:pause and job:resume"
   },
   "items": {
     "operation": "get_jobs_jobid_items",

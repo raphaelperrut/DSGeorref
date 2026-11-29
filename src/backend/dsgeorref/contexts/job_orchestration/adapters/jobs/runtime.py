@@ -43,7 +43,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.8.0"
+SUPPORTED = "1.9.0"
 BATCH_PROFILE = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"

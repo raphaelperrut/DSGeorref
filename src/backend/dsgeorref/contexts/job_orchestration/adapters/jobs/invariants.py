@@ -85,6 +85,10 @@ CHECKS: dict[str, str] = {
     # A cancelled item runs nothing new: its pending and blocked stages were cancelled.
     "item_cancel": """SELECT u.id FROM jobs.work_units u JOIN jobs.items i ON i.id = u.item_id
  WHERE i.cancel_requested_at IS NOT NULL AND u.state IN ('pending', 'blocked')""",
+    # A paused item started nothing after its pause (EPIC-067 Lote 3).
+    "item_pause": """SELECT a.id FROM jobs.attempts a
+ JOIN jobs.work_units u ON u.id = a.work_unit_id JOIN jobs.items i ON i.id = u.item_id
+ WHERE i.paused_at IS NOT NULL AND a.started_at > i.paused_at""",
     # Only an open job is paused.
     "job_pause": """SELECT j.id FROM jobs.jobs j
  WHERE j.paused AND (j.state NOT IN ('queued', 'running') OR j.cancel_requested)""",

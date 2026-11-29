@@ -31,7 +31,7 @@ COLUMNS = {
     ),
     "items": (
         "id job_id position key state failure_code result_ref revision created_at updated_at "
-        "admitted_at cancel_requested_at"
+        "admitted_at cancel_requested_at paused_at"
     ),
     "job_events": "id job_id sequence type payload occurred_at",
     "outbox": ("id kind aggregate_id payload payload_version created_at published_at available_at"),
@@ -57,13 +57,14 @@ ITEM_PAGE = """SELECT i.*, count(u.id) AS stages,
  WHERE i.job_id = %s AND i.position >= %s
  GROUP BY i.id ORDER BY i.position LIMIT %s"""
 # Runnable units, oldest job first; job and unit rows are locked, busy rows skipped.
-# A paused job and an item whose cancellation was requested start nothing (EPIC-018).
+# A paused job or item and an item whose cancellation was requested start nothing
+# (EPIC-018, EPIC-067).
 NEXT_READY = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
  JOIN jobs.items i ON i.id = u.item_id
  WHERE u.state = 'pending' AND (u.not_before IS NULL OR u.not_before <= %s)
    AND u.resource_class = ANY(%s) AND j.execution_mode = ANY(%s)
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
-   AND i.cancel_requested_at IS NULL
+   AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
  ORDER BY j.created_at, j.id, u.position LIMIT 1 FOR UPDATE OF j, u SKIP LOCKED"""
 EXPIRED = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
  WHERE u.state = 'running' AND u.lease_expires_at <= %s
@@ -72,7 +73,7 @@ STALE_OFFERS = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u
  JOIN jobs.items i ON i.id = u.item_id
  WHERE u.state = 'pending' AND u.not_before < %s AND j.execution_mode = 'worker'
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
-   AND i.cancel_requested_at IS NULL
+   AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
  ORDER BY u.not_before LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
 # Running units whose job or item cancellation is older than the containment timeout.
 CONTAINABLE = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id

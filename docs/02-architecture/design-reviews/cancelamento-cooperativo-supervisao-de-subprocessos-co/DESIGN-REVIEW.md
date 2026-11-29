@@ -93,3 +93,38 @@ recolhido pelo worker seguinte, daemon de dois forks, neto fora do grupo no suce
 cancelamento, memória acima da reserva, motivos dos eventos, registro privado, pid reaproveitado).
 Mutações detectadas: sem subreaper, sem kill da árvore, sem limite de memória, entrada não removida,
 `reap` que não mata, sem conferir `starttime`, sem o motivo `cancel_requested`.
+
+## Lote 3 — pausa por imagem, superfícies e tempestade de cancelamentos
+
+- **Pausa por imagem (decisão 9, REQ-BEX-007):** `items.paused_at` (jobs_v9) é uma flag, não um
+  estado; a imagem continua `pending` ou `running`. Enquanto pausada, nenhum estágio dela é
+  adquirido no modo direto, reivindicado ou oferecido no modo worker. O estágio que já rodava
+  termina, e a imagem mantém a sua vaga na janela de admissão. A retomada oferece de novo os
+  estágios pendentes, mantendo o backoff. Levantar a pausa do job não levanta a de uma imagem.
+- **Fim da pausa:** fechar a imagem ou pedir o seu cancelamento encerra a pausa. A restrição
+  `items_pause_only_when_open` faz o banco recusar uma pausa em qualquer outro caso. A invariante
+  `item_pause` do `reconcile` confere que nenhum estágio começou depois da pausa da sua imagem.
+- **Contratos:** `state-machine.json` 1.9.0 (eventos `ItemPaused` e `ItemResumed`, seção
+  `pause.item`); OpenAPI 2.10.0, com `POST /jobs/{jobId}/items/{itemId}/pause` e `/resume` e
+  `JobItem.paused`; `rest-sse.json` 1.5.0; `access.json` 1.3.0; `cli.json` 1.3.0, com
+  `jobs pause-item` e `jobs resume-item` e a coluna `paused` em `jobs items`.
+- **Autorização:** pausar e retomar uma imagem usam as ações do próprio job, `job:pause` e
+  `job:resume`: quem pode pausar o job pode pausar uma imagem dele. Assim a política do BC-002
+  não ganha ações novas.
+- **Tempestade (REQ-BEX-010):** `tests/job/supervision/test_storm.py`, marcada `scale` (roda no
+  noturno e no disparo manual). Na escada 40/100/300, três workers rodam lotes de imagens com dois
+  estágios supervisionados, enquanto imagens são canceladas, pausadas e retomadas ao acaso. Ao
+  fim: toda imagem terminou; só as canceladas terminaram canceladas; nenhuma ficou pausada; as
+  invariantes valem; o registro está vazio; nenhum processo de estágio sobrou. Execução local:
+  40 imagens em 7 s, 100 em 17 s, 300 em 55 s (27/13, 70/30 e 220/80 entre sucesso e
+  cancelamento).
+
+Evidência dos requisitos do épico:
+- **REQ-BEX-003** (veredito por imagem): a tempestade termina com sucesso e cancelamento lado a
+  lado no mesmo lote.
+- **REQ-BEX-005** (retry técnico separado de nova tentativa): `stage_timeout` e `handler_crashed`
+  são `transient`, e `resource_exceeded`, `invalid_result` e `handler_not_isolable` são
+  `permanent`.
+- **REQ-BEX-007** (cancelamento e pausa cooperativos e escopados): job e imagem, nos testes de
+  serviço, HTTP, CLI e na tempestade.
+- **REQ-WORKER-004** (isolamento de processos): Lotes 1 e 2.

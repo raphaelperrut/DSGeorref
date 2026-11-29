@@ -135,3 +135,11 @@ def daemonizes_and_returns(envelope, context):
     _pid(int(shell.stdout.strip()))
     time.sleep(1.5)  # a memory sample sees the orphan in the tree
     return "artifacts://unit/out"
+
+
+def brief(envelope, context):
+    """A short stage with safe points, as the storm runs it hundreds of times."""
+    for _ in range(3):
+        context()
+        time.sleep(0.05)
+    return "artifacts://unit/out"

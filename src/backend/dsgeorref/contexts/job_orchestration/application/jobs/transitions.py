@@ -127,6 +127,8 @@ def _move_item(
         "revision": item["revision"] + 1,
         "updated_at": now,
     }
+    if target not in ITEM_OPEN:
+        changes["paused_at"] = None  # a closed item is no longer paused (jobs_v9)
     if target == "succeeded":
         # The item publishes what its last stage published (REQ-EPIC-062).
         changes["result_ref"] = units[-1]["result_ref"]
@@ -228,8 +230,11 @@ def offer(store: Store, job: Record, unit: Record, now: datetime, delay: int = 0
     `available_at` is reached. Returns the instant from which the unit may run.
     """
     available = now + timedelta(seconds=delay)
-    # A paused job offers nothing; unpausing offers its pending units again (EPIC-018).
-    if job["execution_mode"] == "worker" and not job.get("paused"):
+    # A paused job or item offers nothing; resuming offers its pending units again
+    # (EPIC-018, EPIC-067).
+    item = store.get("items", {"id": unit["item_id"]}) if unit.get("item_id") else None
+    item_paused = item is not None and item.get("paused_at") is not None
+    if job["execution_mode"] == "worker" and not job.get("paused") and not item_paused:
         envelope = task_envelope(
             task_id=unit["id"],
             job_id=job["id"],

@@ -114,7 +114,7 @@ def test_epic_020_dominio_text_output_for_people(cli, scene):
     items = cli("jobs", "items", scene["job"], "--limit", "1", token=scene["admin"])
     assert items.code == 0, items.err
     lines = items.out.splitlines()
-    assert lines[0].split("\t") == ["position", "key", "state", "waitReason", "resultRef"]
+    assert lines[0].split("\t") == ["position", "key", "state", "paused", "waitReason", "resultRef"]
     assert len(lines) == 2
     assert "--cursor 1" in items.err  # where the next page starts
     shown = cli("projects", "show", scene["project"], token=scene["admin"])

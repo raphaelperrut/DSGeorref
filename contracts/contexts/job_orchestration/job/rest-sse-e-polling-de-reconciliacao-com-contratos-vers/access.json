@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -12,6 +12,8 @@
     "post_jobs_jobid_pause": "job:pause",
     "get_jobs_jobid_items": "job_item:list",
     "post_jobs_jobid_items_itemid_cancel": "job_item:cancel",
+    "post_jobs_jobid_items_itemid_pause": "job:pause",
+    "post_jobs_jobid_items_itemid_resume": "job:resume",
     "get_admin_governor": "admin_governor:read"
   },
   "project_role_grants": {

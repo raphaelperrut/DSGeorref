@@ -142,6 +142,20 @@ class Routes:
 
         return self.respond(202, run)
 
+    def pause_item(self, request: Request, jobId: UUID, itemId: UUID) -> Any:
+        def run() -> Any:
+            row = self.surface.pause_item(Caller(request, True), jobId, itemId, _key(request))
+            return {"data": accepted(row, "pause_item")}
+
+        return self.respond(202, run)
+
+    def resume_item(self, request: Request, jobId: UUID, itemId: UUID) -> Any:
+        def run() -> Any:
+            row = self.surface.resume_item(Caller(request, True), jobId, itemId, _key(request))
+            return {"data": accepted(row, "resume_item")}
+
+        return self.respond(202, run)
+
     def governor(self, request: Request) -> Any:
         return self.respond(200, lambda: {"data": self.surface.governor(Caller(request, False))})
 
@@ -210,6 +224,20 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
             routes.cancel_item,
             202,
             "post_jobs_jobid_items_itemid_cancel",
+        ),
+        (
+            "/jobs/{jobId}/items/{itemId}/pause",
+            "POST",
+            routes.pause_item,
+            202,
+            "post_jobs_jobid_items_itemid_pause",
+        ),
+        (
+            "/jobs/{jobId}/items/{itemId}/resume",
+            "POST",
+            routes.resume_item,
+            202,
+            "post_jobs_jobid_items_itemid_resume",
         ),
         ("/admin/governor", "GET", routes.governor, 200, "get_admin_governor"),
     ):

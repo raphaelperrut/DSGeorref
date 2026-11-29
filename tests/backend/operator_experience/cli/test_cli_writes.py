@@ -338,3 +338,24 @@ def test_epic_020_dominio_follow_reads_every_page_of_an_ended_job():
     args = SimpleNamespace(job_id=uuid.uuid4(), after=0, timeout=None)
     assert follow(session, args, out, False, StepClock()) == 0
     assert [line.split("\t")[0] for line in out.getvalue().splitlines()] == ["1", "2", "3"]
+
+
+def test_epic_067_dominio_pause_and_resume_one_image(api, cli, owner):
+    job_id = job(api, owner["project"], units=2)
+    items = cli("jobs", "items", job_id, "--json", token=owner["token"]).json()["items"]
+    target = items[0]["itemId"]
+    paused = cli("jobs", "pause-item", job_id, target, "--json", token=owner["token"])
+    assert paused.code == 0, paused.err
+    validate("PostJobsJobidItemsItemidPauseResponse", paused.json())
+    assert paused.json()["data"]["operationId"] == target
+    listed = cli("jobs", "items", job_id, token=owner["token"])
+    header, first = listed.out.splitlines()[:2]
+    assert "paused" in header.split("\t")
+    assert first.split("\t")[header.split("\t").index("paused")] == "true"
+    again = cli("jobs", "pause-item", job_id, target, token=owner["token"])
+    assert again.code != 0  # already paused: conflict
+    resumed = cli("jobs", "resume-item", job_id, target, "--json", token=owner["token"])
+    assert resumed.code == 0, resumed.err
+    validate("PostJobsJobidItemsItemidResumeResponse", resumed.json())
+    after = cli("jobs", "items", job_id, "--json", token=owner["token"]).json()["items"]
+    assert after[0]["paused"] is False
