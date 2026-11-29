@@ -1,4 +1,10 @@
 name: foundation-ci
+# A pull_request run names the base it verified: on push, main can then prove its tree
+# was already tested (.github/scripts/already_verified.py).
+run-name: >-
+  ${{ github.event_name == 'pull_request'
+  && format('PR #{0} · base {1}', github.event.pull_request.number, github.event.pull_request.base.sha)
+  || (github.event.head_commit.message || github.workflow) }}
 
 on:
   push:
@@ -6,6 +12,10 @@ on:
       - main
   pull_request:
   workflow_dispatch:
+  # Nightly, on main: the full suite with the scale ladders and load tests (marker
+  # `scale`), skipped when main has not changed since the last successful nightly run.
+  schedule:
+    - cron: '17 6 * * *'
 
 permissions:
   contents: read
@@ -15,7 +25,30 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  already-verified:
+    # push: skip the suite when a pull_request run already verified this exact tree;
+    # schedule: skip when this commit already passed a nightly run. Any doubt runs it.
+    if: github.event_name == 'push' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      verified: ${{ steps.decide.outputs.verified }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/already_verified.py
+
   verify-foundation:
+    needs: already-verified
+    if: ${{ !cancelled() && needs.already-verified.outputs.verified != 'true' }}
     runs-on: ubuntu-latest
     env:
       FOUNDATION_INTEGRATION: "1"
@@ -122,9 +155,11 @@ jobs:
 
       - name: Product test suites on disposable PostgreSQL and RabbitMQ
         # Every directory with tests under the product roots (tools/run_tests.py); none is
-        # listed by hand.
+        # listed by hand. Pull requests and pushes skip the scale tests; the nightly run and
+        # a manual dispatch (run it before closing an epic) include them.
         env:
           PYTHONPATH: src/backend
+          TEST_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '' || '--no-scale' }}
           IDENTITY_TEST_DSN: postgresql://foundation:foundation@127.0.0.1:5432/local_identity_validation
           IDENTITY_MIGRATION_DSN: postgresql+psycopg://foundation:foundation@127.0.0.1:5432/local_identity_validation
         run: |
@@ -135,7 +170,7 @@ jobs:
           with psycopg.connect(os.environ["FOUNDATION_DATABASE_URL"], autocommit=True) as connection:
               connection.execute("CREATE DATABASE local_identity_validation")
           PY
-          make test
+          make test TEST_ARGS="$TEST_ARGS"
 
       - name: Fail-closed evidence referenced by the EPIC-041 matrix (#164)
         env:

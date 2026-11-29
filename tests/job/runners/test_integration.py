@@ -241,6 +241,7 @@ def test_broker_loss_keeps_the_outbox_until_it_returns(service, broker, workers)
     invariants(dsn)
 
 
+@pytest.mark.scale
 def test_load_two_workers(service, broker, workers):
     """100 units over two worker processes with two children each."""
     app, topology = broker

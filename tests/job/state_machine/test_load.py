@@ -7,9 +7,13 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
+import pytest
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import build_engine
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from test_fault_injection import invariants, sql
+
+# Load tests: the nightly run and a manual dispatch run them, not every pull request.
+pytestmark = pytest.mark.scale
 
 ACTOR, PROJECT = uuid.uuid4(), uuid.uuid4()
 JOBS, UNITS, WORKERS = 200, 5, 8

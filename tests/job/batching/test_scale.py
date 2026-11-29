@@ -120,6 +120,7 @@ def check_batch(dsn, job_id, images):
     reconciled(dsn)
 
 
+@pytest.mark.scale
 def test_epic_018_escala_ladder_keeps_fan_out_and_memory_bounded(
     service, supervisor, workers, record_property
 ):
