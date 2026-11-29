@@ -1,8 +1,9 @@
 """BC-010 authorization through BC-002: project role grants from access.json (EPIC-017).
 
-Job actions are decided only on the project of the job, by the caller's membership role;
-there is no instance grant and no administrator bypass. Every other action is delegated
-to the access it wraps, so the workspace and provenance grants keep working.
+Job actions are decided only on the project of the job, by the caller's membership role,
+with no administrator bypass. The one instance action (EPIC-019 `admin_governor:read`)
+is granted only to administrator accounts, without a project. Every other action is
+delegated to the access it wraps, so the workspace and provenance grants keep working.
 """
 
 from dataclasses import replace
@@ -26,10 +27,16 @@ class JobsAccess(Access):
             role: frozenset(items) for role, items in document["project_role_grants"].items()
         }
         self.actions = frozenset().union(*self.roles.values())
+        self.instance = frozenset(document["instance_grants"]["administrator"])
 
     def enforce(
         self, store: Store, principal: Principal, action: str, project: UUID | None = None
     ) -> None:
+        if action in self.instance and project is None:
+            allowed = self.instance if principal.account.administrator is True else frozenset()
+            policy = replace(self.policy, account_grants={principal.account.id: allowed})
+            Access(self.uow, policy, self.profile).enforce(store, principal, action, None)
+            return
         if action not in self.actions:
             self.inner.enforce(store, principal, action, project)
             return
@@ -47,7 +54,12 @@ class JobsAuthorizer:
             raise Denied("internal_error")
         self.tx = tx
 
-    def authorize(self, credential: Any, operation: str, project: UUID, *, mutation: bool) -> UUID:
+    def authorize_instance(self, credential: Any, operation: str) -> UUID:
+        return self.authorize(credential, operation, None, mutation=False)
+
+    def authorize(
+        self, credential: Any, operation: str, project: UUID | None, *, mutation: bool
+    ) -> UUID:
         try:
             with self.tx.access.uow() as store:
                 principal = self.tx.access.load(store, credential.secret, credential.kind)

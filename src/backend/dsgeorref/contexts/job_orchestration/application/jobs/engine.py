@@ -18,7 +18,7 @@ a paused job starts nothing, and a cancelled item stops like a cancelled job.
 
 from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Protocol
 from uuid import UUID
@@ -35,7 +35,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
 )
 
 from . import transitions as tx
-from .governor import GovernedStore, Governor
+from .governor import GovernedStore, Governor, placement
 
 Record = dict[str, Any]
 
@@ -63,6 +63,7 @@ class Lease:
     owner: str
     expires_at: datetime
     envelope: dict[str, Any]
+    placement: dict[str, Any] = field(default_factory=dict)  # GPU device, CPU fallback
 
 
 class Engine:
@@ -258,12 +259,10 @@ class Engine:
     def _lease(
         self, store: EngineStore, job: Record, unit: Record, now: datetime, attempt_id: UUID
     ) -> Lease | None:
-        reservation: Record = {}
-        if self.governor is not None:
-            admitted = self.governor.reserve(store, job, unit, now)
-            if admitted is None:
-                return None
-            reservation = admitted
+        reservation = self.governor.reserve(store, job, unit, now) if self.governor else {}
+        if reservation is None:
+            return None
+        now = store.now()  # admitted now: after the governor lock, so started_at is exact
         transition(UNIT_TRANSITIONS, unit["state"], "running")
         token, number = unit["lease_token"] + 1, unit["attempts"] + 1
         expires = now + timedelta(seconds=self.lease_seconds)
@@ -310,7 +309,8 @@ class Engine:
             idempotency_key=f"unit-{unit['id']}-try-{number}",
             resource_class=unit["resource_class"],
         )
-        return Lease(job["id"], unit["id"], attempt_id, token, self.owner, expires, envelope)
+        where = placement(reservation)
+        return Lease(job["id"], unit["id"], attempt_id, token, self.owner, expires, envelope, where)
 
     def _fenced(self, store: EngineStore, lease: Lease) -> tuple[Record, Record, datetime]:
         # Global lock order (lock-and-queue policy): job, attempt, work unit.
@@ -372,8 +372,7 @@ class Engine:
         result_ref: str | None = None,
     ) -> Record:
         if target == "pending" and tx.stop_requested(store, job, unit):
-            # A retry would outlive the cancellation request: the unit ends here.
-            target = "cancelled"
+            target = "cancelled"  # a retry would outlive the cancellation request
         transition(UNIT_TRANSITIONS, unit["state"], target)
         changes: Record = {
             "state": target,
@@ -396,4 +395,6 @@ class Engine:
         tx.unit_moved(store, job["id"], unit, target, now)
         if target == "succeeded":
             self._release_next(store, job, unit, now)
+        if self.governor is not None:  # the reservation is back: wake who waited for it
+            self.governor.wake(store, now)
         return tx.settle(store, job, now)

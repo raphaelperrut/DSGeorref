@@ -47,6 +47,8 @@ PUBLIC_ACTIONS = frozenset(
         "job:pause",
         "job_item:list",
         "job_item:cancel",
+        # EPIC-019 Resource Governor state: administrators only (BC-010 access.json 1.2.0).
+        "admin_governor:read",
     }
 )
 

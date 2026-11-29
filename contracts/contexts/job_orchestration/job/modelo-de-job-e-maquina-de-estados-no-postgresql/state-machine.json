@@ -1,5 +1,5 @@
 {
-  "version": "1.7.0",
+  "version": "1.8.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -303,7 +303,8 @@
     "1.4.0": "batch items with chained stages, blocked unit state, outcome and progress from items (EPIC-018 Lote 1)",
     "1.5.0": "admission window, pause and per-item cancellation (EPIC-018 Lote 2)",
     "1.6.0": "Resource Governor admission with reservations on attempts and deferral (EPIC-019 Lote 1)",
-    "1.7.0": "fair admission: waiting_since and the fairness wait reasons (EPIC-019 Lote 2, jobs_v7)"
+    "1.7.0": "fair admission: waiting_since and the fairness wait reasons (EPIC-019 Lote 2, jobs_v7)",
+    "1.8.0": "GPU device and CPU fallback on attempts (EPIC-019 Lote 3, jobs_v8)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {
@@ -321,6 +322,7 @@
     "reservation": "attempts.reserved_memory_bytes, reserved_cpu_millicores, reserved_temp_disk_bytes and reserved_vram_bytes, fixed with the lease; the reservation ends when the attempt leaves running",
     "deferral": "a stage that does not fit stays pending with work_units.wait_reason and waiting_since (set on the first deferral, kept across the next ones), its not_before moved by defer_seconds (and, in worker mode, a new TaskReady offered then); no attempt is spent; UnitDeferred {unitId, reason} when the reason changes; the lease clears wait_reason and waiting_since",
     "capacity": "the latest hardware snapshot of BC-014; none, or one older than max_snapshot_age_seconds, admits nothing; supervise records a new snapshot every snapshot_refresh_seconds",
-    "fairness": "under the same lock the decision also weighs who else waits: circuit breaker per kind (circuit_open), project and job shares (project_share, job_share), the interactive reserve (interactive_reserve) and aging by class weight (aging); the rules are in the fairness section of the resource profile"
+    "fairness": "under the same lock the decision also weighs who else waits: circuit breaker per kind (circuit_open), project and job shares (project_share, job_share), the interactive reserve (interactive_reserve) and aging by class weight (aging); the rules are in the fairness section of the resource profile",
+    "placement": "a running attempt that holds VRAM names its device (attempts.gpu_device); a gpu stage run on CPU records attempts.fallback = 'cpu' and UnitFellBack {unitId, from, to, reason}; both are fixed with the lease (jobs_v8)"
   }
 }

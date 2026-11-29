@@ -1,4 +1,4 @@
-"""Authorized job operations for the HTTP surface (EPIC-017 Lote 1, #202; EPIC-018 Lote 3).
+"""Authorized job operations for the HTTP surface (EPIC-017 Lote 1, #202; EPIC-018/019 Lote 3).
 
 The job services receive an actor that is already authorized (#173). Here every call
 is decided by BC-002 on the project of the job, through the `Authorizer` port: the job
@@ -6,8 +6,11 @@ is read first (absent: `job_not_found`), then the caller's role on its project d
 Commands keep the persistent idempotency of `Jobs` (REQ-RUN-007).
 """
 
+from collections.abc import Callable
 from typing import Any, Protocol
 from uuid import UUID
+
+from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 
 from .service import MAX_PAGE, Jobs
 from .stream import Source
@@ -19,11 +22,21 @@ class Authorizer(Protocol):
     def authorize(
         self, credential: Any, operation: str, project: UUID, *, mutation: bool
     ) -> UUID: ...
+    def authorize_instance(self, credential: Any, operation: str) -> UUID: ...
 
 
 class JobSurface:
-    def __init__(self, jobs: Jobs, access: Authorizer) -> None:
-        self.jobs, self.access = jobs, access
+    def __init__(
+        self, jobs: Jobs, access: Authorizer, governor: Callable[[], Record] | None = None
+    ) -> None:
+        self.jobs, self.access, self.governor_state = jobs, access, governor
+
+    def governor(self, credential: Any) -> Record:
+        """EPIC-019: the Resource Governor of the machine, for administrators only."""
+        self.access.authorize_instance(credential, "admin_governor:read")
+        if self.governor_state is None:
+            raise JobError("authority_unavailable")
+        return self.governor_state()
 
     def create(self, credential: Any, project: UUID, key: str, plan_id: UUID, mode: str) -> Record:
         actor = self.access.authorize(credential, "job:create", project, mutation=True)

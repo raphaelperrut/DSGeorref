@@ -66,3 +66,37 @@ worker. As regras ficam em `domain/jobs/fairness.py` (puro); a aplicação só m
 | Interativo | Isento de cotas e aging; obedece só à capacidade e ao circuit breaker |
 | Testes | 17 testes em `test_fairness.py`: regras puras e cenários no PostgreSQL. As 9 mutações das regras (cada cota, isenção de quem está ocioso, aging, precedência do mais velho, circuit e sonda, reserva, filtro de contenção) são pegas |
 | Limite | Valores de cotas, pesos e circuit são provisórios como as demandas; a calibração é do EPIC-040 |
+
+## Lote 3 — GPU por dispositivo, fallback, REST e escada
+
+Migração `jobs_v8`, `resource-profile.json` 1.2.0, `state-machine.json` 1.8.0, OpenAPI 2.9.0
+(só adições), `access.json` 1.2.0 e `rest-sse.json` 1.3.0.
+
+| Peça | Decisão |
+|---|---|
+| VRAM por dispositivo | VRAM não se soma entre placas: a capacidade traz o orçamento de cada GPU (`index` do BC-014, ou a posição) e o estágio reserva num dispositivo só, o que tem mais folga. Nenhum dispositivo com folga é `vram`, mesmo que a soma coubesse. A tentativa grava `gpu_device`, imutável pelo guard |
+| Fallback para CPU | Um estágio `gpu` segurado por `vram` roda em CPU com a demanda da classe `standard`: na hora, se a máquina não tem GPU; depois de 120 s de espera, se tem. É admitido como um estágio `standard` (cotas, reserva, aging) e, se não couber, espera com esse motivo. `denied_kinds` lista os `kind`s sem implementação em CPU: esses continuam esperando (fail-closed) |
+| Registro | `attempts.fallback = 'cpu'` (sem dispositivo, sem VRAM) e o evento `UnitFellBack {unitId, from, to, reason}`. O handler lê onde roda em `Context.placement` (`gpuDevice`, `fallback`); o envelope de tarefa 1.0.0 não muda |
+| Reserva interativa | Deixa de reter VRAM: estágios interativos não usam GPU. A escada e os testes de dispositivo mostraram o corte indevido |
+| Despertar | Achado da escada: um estágio adiado esperava os 5 s inteiros mesmo com a vaga livre 50 ms depois (4 estágios a cada 5 s). Agora, quando uma tentativa sai de `running`, os 4 (`wake_on_release`) mais antigos que esperam por capacidade são oferecidos de novo na hora (`TaskReady` imediato no modo worker), com `SKIP LOCKED`. Eles ainda passam pela admissão. O mesmo degrau caiu de 55,6 s para 3,2 s |
+| `waitReason` | Campo opcional novo no `JobItem` (`GET /jobs/{jobId}/items`): por que o próximo estágio da imagem espera o governor, ou `null` |
+| `GET /admin/governor` | API-010, BC-010, `admin_governor:read` só para contas administradoras (`instance_grants` no `access.json`; um PAT precisa do escopo). Mostra a capacidade (`fresh`, `stale` ou `unknown`, o orçamento e cada GPU com a VRAM reservada), as reservas, quantos rodam, quem espera por motivo e os `kind`s com circuit aberto. Uma transação só de leitura |
+| Escada | `tests/job/resource-governor-.../test_ladder.py`: máquina de 4 núcleos (dois estágios `standard` por vez), 6 runners concorrentes, três lotes de dois projetos, com 8, 32 e 96 imagens por lote × 2 estágios. A linha do tempo exata das tentativas gravadas mostra que as reservas nunca passaram do orçamento e que a máquina foi usada (dois por vez). Todo estágio rodou uma vez só, o segundo projeto começou muito antes de o primeiro terminar, e o reconcile passa. A parcela do segundo projeto enquanto o primeiro rodava fica no relatório: ~0,33 com as cotas e ~0,20 sem elas (o despertar por ordem de espera já evita fome); as cotas são provadas de forma determinística em `test_fairness.py`. O `started_at` passou a ser lido depois do lock do governor: antes, o horário anterior à espera do lock fazia a linha do tempo mostrar sobreposições que não existiram. Tempo linear: 3,1 s, 12,5 s e 35,8 s; roda na CI sem broker |
+| Testes | 11 em `test_devices.py`, 11 em `test_governor_http.py`, 2 de despertar em `test_governor.py` e a escada. As 10 mutações das peças novas (folga máxima, fallback sem GPU, espera antes do fallback, `denied_kinds`, dispositivo obrigatório, orçamento do fallback, só administrador, `waitReason`, VRAM fora da reserva, despertar) são pegas |
+
+## Fechamento do EPIC-019
+
+| Requisito | Onde |
+|---|---|
+| REQ-RES-001 | Lote 1 (reserva no lease, fail-closed), Lote 3 (VRAM por dispositivo, escada) |
+| REQ-DIS-002 | `wait_reason` e `UnitDeferred` (Lote 1), motivos de fairness (Lote 2), `waitReason` no JobItem e `GET /admin/governor` (Lote 3) |
+| REQ-SCH-001 | Reserva interativa e circuit breaker (Lote 2) |
+| REQ-SCH-003 | Cotas de projeto e de job (Lote 2), confirmadas sob carga na escada (Lote 3) |
+| REQ-SCH-004 | Aging por peso de classe (Lote 2) |
+| REQ-SCL-001 | Escada com lotes concorrentes em orçamento apertado (Lote 3) |
+| REQ-BEX-* (concorrência) | Advisory lock e reserva por tentativa (Lote 1), despertar (Lote 3) |
+| REQ-MAT-001, REQ-MOS-004 | Só os ganchos: demanda por `kind` e fallback recusável por `kind` |
+
+Continua fora (decisão 8): fora de memória e tiles (EPIC-047/098), números calibrados (EPIC-040,
+que substitui os valores provisórios de demanda, cotas, pesos e circuit) e residência de modelo na
+GPU (EPIC-052).

@@ -219,10 +219,14 @@ def test_no_fresh_snapshot_admits_nothing(service):
     assert sql(dsn, "SELECT wait_reason FROM jobs.work_units") == [("capacity_unknown",)]
 
 
-def test_a_gpu_stage_waits_on_a_machine_without_gpu(service):
+def test_a_gpu_stage_with_no_cpu_fallback_waits_on_a_machine_without_gpu(service):
+    # Lote 3 lets other gpu stages fall back to CPU (test_devices.py); a denied kind waits.
     _jobs, _plans, dsn = service
+    document = resource_document()
+    document["fallback"]["denied_kinds"] = ["test.ok"]
+    governor = build_governor(dsn, ResourceProfile.load(document))
     create(service, ["a"], resource_class="gpu")
-    assert build_engine(dsn, "worker-v").acquire() is None
+    assert build_engine(dsn, "worker-v", governor=governor).acquire() is None
     assert sql(dsn, "SELECT wait_reason FROM jobs.work_units") == [("vram",)]
 
 
@@ -284,3 +288,33 @@ def test_the_governor_reads_the_snapshot_bc_014_recorded(service):
         dsn, "SELECT resources FROM operations.hardware_snapshots ORDER BY recorded_at DESC LIMIT 1"
     )[0]
     assert json.loads(json.dumps(resources))["cpu"]["logicalCores"] == 8
+
+
+def test_a_returned_reservation_wakes_the_oldest_waiting_stage(service):
+    # Lote 3: a deferred stage does not sit out defer_seconds once room is back.
+    _jobs, _plans, dsn = service
+    small_machine(dsn)
+    job = create(service, ["a", "b"])
+    engine = build_engine(dsn, "worker-k")
+    first = engine.acquire()
+    assert engine.acquire() is None  # b deferred by 5 s
+    engine.succeed(first, "artifacts://a")
+    second = engine.acquire()  # no ready_now: the success offered b again
+    assert second is not None and second.job_id == job["id"]
+
+
+def test_in_worker_mode_a_returned_reservation_offers_the_waiting_stage_now(service):
+    _jobs, _plans, dsn = service
+    small_machine(dsn)
+    job = create(service, ["a", "b"], mode="worker")
+    offers = "SELECT payload, available_at FROM jobs.outbox WHERE kind = 'TaskReady' "
+    offers += "AND aggregate_id = %s ORDER BY created_at, id"
+    first, second = sql(dsn, offers, (job["id"],))
+    engine = build_engine(dsn, "worker-x")
+    lease = engine.claim(first[0])
+    assert engine.claim(second[0]) is None  # deferred: offered again in 5 s
+    engine.succeed(lease, "artifacts://a")
+    latest = sql(dsn, offers, (job["id"],))[-1]
+    assert latest[0]["work_unit_id"] == second[0]["work_unit_id"]
+    assert latest[1] <= sql(dsn, "SELECT now()")[0][0]  # available at once
+    assert engine.claim(latest[0]) is not None

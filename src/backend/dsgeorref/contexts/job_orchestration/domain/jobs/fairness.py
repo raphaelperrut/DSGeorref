@@ -8,7 +8,7 @@ while another stage actually waits for resources.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from typing import Any
 
@@ -100,10 +100,13 @@ def share(
 
 
 def budget_for(profile: ResourceProfile, budget: Demand, resource_class: str) -> Demand:
-    """The interactive reserve is kept out of reach of every other class."""
+    """The interactive reserve is kept out of reach of every other class.
+
+    Interactive stages use no VRAM, so VRAM is never held back for them."""
     if resource_class == "interactive":
         return budget
-    return scale(budget, 1 - profile.fairness.interactive_reserve_ratio)
+    kept = scale(budget, 1 - profile.fairness.interactive_reserve_ratio)
+    return replace(kept, vram_bytes=budget.vram_bytes)
 
 
 def protected(

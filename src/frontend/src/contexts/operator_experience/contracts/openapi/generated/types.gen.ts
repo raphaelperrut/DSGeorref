@@ -827,7 +827,60 @@ export type JobItem = {
     resultRef: string | null;
     stages: number;
     stagesSucceeded: number;
+    /**
+     * Por que o próximo estágio da imagem espera o Resource Governor (EPIC-019); null quando não espera.
+     */
+    waitReason?: 'capacity_unknown' | 'capacity_stale' | 'circuit_open' | 'project_share' | 'job_share' | 'memory' | 'cpu' | 'temp_disk' | 'vram' | 'interactive_reserve' | 'aging' | null;
     updatedAt: string;
+};
+
+/**
+ * GovernorResources
+ *
+ * Recursos em quatro dimensões (EPIC-019).
+ */
+export type GovernorResources = {
+    memoryBytes: number;
+    cpuMillicores: number;
+    tempDiskBytes: number;
+    vramBytes: number;
+};
+
+/**
+ * GovernorState
+ *
+ * O Resource Governor da máquina (EPIC-019) — capacidade, reservas e quem espera pelo quê.
+ */
+export type GovernorState = {
+    observedAt: string;
+    capacity: {
+        state: 'fresh' | 'stale' | 'unknown';
+        recordedAt: string | null;
+        budget: GovernorResources | null;
+        devices: Array<{
+            index: number;
+            vramBytes: number;
+            reservedVramBytes: number;
+        }>;
+    };
+    reserved: GovernorResources;
+    running: number;
+    waiting: Array<{
+        reason: 'capacity_unknown' | 'capacity_stale' | 'circuit_open' | 'project_share' | 'job_share' | 'memory' | 'cpu' | 'temp_disk' | 'vram' | 'interactive_reserve' | 'aging';
+        stages: number;
+    }>;
+    openCircuits: Array<{
+        kind: string;
+        failures: number;
+        lastFailureAt: string;
+    }>;
+};
+
+/**
+ * GetAdminGovernorResponse
+ */
+export type GetAdminGovernorResponse = {
+    data: GovernorState;
 };
 
 /**
@@ -4026,6 +4079,59 @@ export type GetAdminResourcesResponses = {
 };
 
 export type GetAdminResourcesResponse2 = GetAdminResourcesResponses[keyof GetAdminResourcesResponses];
+
+export type GetAdminGovernorData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/governor';
+};
+
+export type GetAdminGovernorErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAdminGovernorError = GetAdminGovernorErrors[keyof GetAdminGovernorErrors];
+
+export type GetAdminGovernorResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAdminGovernorResponse;
+};
+
+export type GetAdminGovernorResponse2 = GetAdminGovernorResponses[keyof GetAdminGovernorResponses];
 
 export type PostAdminDrainData = {
     body: PostAdminDrainRequest;

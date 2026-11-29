@@ -39,7 +39,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.7.0"
+SUPPORTED = "1.8.0"
 BATCH_PROFILE = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"
@@ -51,7 +51,7 @@ RESOURCES = (
     / "contracts/contexts/job_orchestration/job"
     / "resource-governor-admission-control-e-orcamento-adaptat/resource-profile.json"
 )
-RESOURCES_SUPPORTED = "1.1.0"
+RESOURCES_SUPPORTED = "1.2.0"
 SNAPSHOTS = "dsgeorref.contexts.operations_audit.adapters.hardware.postgres"
 
 
@@ -88,6 +88,17 @@ def batch_profile(path: Path = BATCH_PROFILE) -> BatchProfile:
     if document.get("version") != BATCH_SUPPORTED:
         raise JobError("invalid_input")
     return BatchProfile.load(document)
+
+
+def build_governor_state(dsn: str) -> Any:
+    """What GET /admin/governor reads: one read-only transaction per call (EPIC-019)."""
+    governor, uow = build_governor(dsn), PostgresJobsUnitOfWork(dsn)
+
+    def state() -> dict[str, Any]:
+        with uow() as store:
+            return governor.state(store)
+
+    return state
 
 
 def build_jobs(

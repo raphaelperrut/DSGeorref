@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -11,7 +11,8 @@
     "get_jobs_jobid_events": "job_event:list",
     "post_jobs_jobid_pause": "job:pause",
     "get_jobs_jobid_items": "job_item:list",
-    "post_jobs_jobid_items_itemid_cancel": "job_item:cancel"
+    "post_jobs_jobid_items_itemid_cancel": "job_item:cancel",
+    "get_admin_governor": "admin_governor:read"
   },
   "project_role_grants": {
     "owner": [
@@ -46,5 +47,13 @@
     ]
   },
   "administrator_project_bypass": false,
-  "batch": "EPIC-018 (#177): pausing and cancelling one image are run by whoever runs jobs; listing images by whoever follows them."
+  "batch": "EPIC-018 (#177): pausing and cancelling one image are run by whoever runs jobs; listing images by whoever follows them.",
+  "instance_grants": {
+    "administrator": [
+      "admin_governor:read"
+    ],
+    "source": "administrator_account",
+    "project_scope": false,
+    "rule": "EPIC-019 (#178): the Resource Governor is the machine's, not a project's; only administrator accounts read it, a PAT still needs the explicit scope"
+  }
 }

@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "story": "EPIC-019",
   "owner": "BC-010",
   "requirements": [
@@ -47,21 +47,25 @@
   "capacity": {
     "source": "the latest hardware snapshot of BC-014 (operations.hardware_snapshots, ResourceSnapshot of OpenAPI API-010); supervise records a new one every snapshot_refresh_seconds",
     "headroom_ratio": 0.2,
-    "budget": "memory: total x (1 - headroom); cpu: logical cores x 1000 millicores x (1 - headroom); temp disk: free bytes of temp_disk_label x (1 - headroom); vram: total of the present GPU devices x (1 - headroom)",
+    "budget": "memory: total x (1 - headroom); cpu: logical cores x 1000 millicores x (1 - headroom); temp disk: free bytes of temp_disk_label x (1 - headroom); vram: total of the present GPU devices x (1 - headroom), and the same per device",
     "temp_disk_label": "workspace_objects",
     "max_snapshot_age_seconds": 300,
     "snapshot_refresh_seconds": 60,
-    "fail_closed": "no snapshot (capacity_unknown) or one older than max_snapshot_age_seconds (capacity_stale) admits nothing; a dimension the snapshot does not report has no budget"
+    "fail_closed": "no snapshot (capacity_unknown) or one older than max_snapshot_age_seconds (capacity_stale) admits nothing; a dimension the snapshot does not report has no budget",
+    "devices": "VRAM is not pooled: a stage's VRAM is reserved on one device (attempts.gpu_device), the one with the most room left; no device that can hold it is wait_reason vram"
   },
   "admission": {
     "serialization": "admissions take the PostgreSQL advisory lock jobs:governor after the job and work unit locks, so two leases never overcommit",
     "defer_seconds": 5,
     "deferral": "a stage that does not fit stays pending with wait_reason (capacity_unknown, capacity_stale, circuit_open, project_share, job_share, memory, cpu, temp_disk, vram, interactive_reserve or aging), is offered again after defer_seconds and spends no retry attempt; UnitDeferred is emitted when the reason changes",
-    "scope": "one machine (Owner decision 5); GPU devices are Lote 3"
+    "scope": "one machine (Owner decision 5)",
+    "wake_on_release": 4,
+    "wake": "when an attempt leaves running its reservation is back: the wake_on_release oldest stages waiting for capacity (memory, cpu, temp_disk, vram, interactive_reserve, aging or a share) are offered again at once (a new TaskReady in worker mode), skipping rows another transaction holds; they still pass admission"
   },
   "changes": {
     "1.0.0": "budget per resource class, reservation on the attempt, deferral (EPIC-019 Lote 1)",
-    "1.1.0": "fair admission: circuit breaker per kind, project and job shares, interactive reserve, aging by class weight (EPIC-019 Lote 2)"
+    "1.1.0": "fair admission: circuit breaker per kind, project and job shares, interactive reserve, aging by class weight (EPIC-019 Lote 2)",
+    "1.2.0": "VRAM per GPU device, the recorded CPU fallback and waking deferred stages when a reservation is returned (EPIC-019 Lote 3)"
   },
   "fairness": {
     "order": "capacity freshness, circuit breaker of the kind, project and job shares, fit against the budget, interactive reserve, aging; the first rule that holds the stage back is its wait_reason",
@@ -71,7 +75,7 @@
     "job_share": 0.6,
     "shares_rule": "under contention a project may hold at most project_share of each budget dimension, and a job at most job_share of its project's share (0.36 of the machine), counting the running reservations plus the stage asking; interactive stages are exempt",
     "interactive_reserve_ratio": 0.15,
-    "interactive_reserve_rule": "stages of every class but interactive see the budget minus this ratio, so previews and short interactive work always find room",
+    "interactive_reserve_rule": "stages of every class but interactive see the memory, cpu and temp disk budgets minus this ratio, so previews and short interactive work always find room; VRAM is not reserved (interactive stages use none)",
     "weights": {
       "interactive": 8,
       "standard": 2,
@@ -87,5 +91,14 @@
       "cooldown_seconds": 120,
       "rule": "with failures or more inside the window the kind is not admitted until cooldown_seconds after the last one; then one probe runs at a time until the window clears"
     }
+  },
+  "fallback": {
+    "from": "gpu",
+    "to": "standard",
+    "after_seconds": 120,
+    "denied_kinds": [],
+    "rule": "a gpu stage held back by vram runs on CPU with the demand of the class `to`: at once when the machine has no GPU device, otherwise after waiting after_seconds since waiting_since; it is then admitted like a stage of that class (shares, reserve, aging) and, if it still does not fit, waits with that reason",
+    "record": "attempts.fallback = 'cpu' (no gpu_device, no VRAM) and the event UnitFellBack {unitId, from, to, reason}; the handler reads it from Context.placement",
+    "denied": "kinds in denied_kinds have no CPU implementation: they keep waiting for a device (fail-closed)"
   }
 }

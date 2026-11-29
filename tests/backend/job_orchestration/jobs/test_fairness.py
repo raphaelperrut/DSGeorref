@@ -79,7 +79,7 @@ def test_the_repository_profile_declares_the_fairness_rules():
         fairness.weights["interactive"] > fairness.weights["standard"] > fairness.weights["batch"]
     )
     assert 0 < fairness.job_share <= 1 and 0 < fairness.project_share <= 1
-    assert resource_document()["version"] == "1.1.0"
+    assert resource_document()["version"] == "1.2.0"
 
 
 @pytest.mark.parametrize(
@@ -145,6 +145,11 @@ def test_req_sch_001_the_interactive_reserve_is_out_of_reach_of_other_classes():
     assert arbitrate(PROFILE, MACHINE, almost, cpu(500), who(), NOW) == "interactive_reserve"
     interactive = who(resource_class="interactive")
     assert arbitrate(PROFILE, MACHINE, almost, cpu(500), interactive, NOW) is None
+    # Interactive stages use no VRAM: none of it is held back for them.
+    gpu = Capacity(NOW, Demand(64 * GIB, 3200, 100 * GIB, 10 * GIB))
+    nearly = view(total=Demand(vram_bytes=9 * GIB))
+    vram = Demand(vram_bytes=GIB)
+    assert arbitrate(PROFILE, gpu, nearly, vram, who(resource_class="gpu"), NOW) is None
 
 
 def aged(resource_class, need, seconds):
