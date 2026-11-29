@@ -17,6 +17,8 @@ from dsgeorref.contexts.project_workspace.domain.catalog.model import CatalogErr
 
 WORKSPACE = "dsgeorref.contexts.project_workspace.adapters.catalog"
 JOBS = "dsgeorref.contexts.job_orchestration.adapters.http"
+# A token is a short line; a larger file is not a token file.
+TOKEN_FILE_LIMIT = 4096
 EXIT_CODES = {
     "internal_error": 1,
     "validation_failed": 2,
@@ -46,17 +48,26 @@ def read_token(env: Mapping[str, str]) -> str:
     if value and path:
         raise CliError("unauthorized", "error.token_both")
     if path:
-        try:
-            info = os.stat(path)
-            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
-                raise CliError("unauthorized", "error.token_file")
-            with open(path, encoding="utf-8") as handle:
-                value = handle.read().strip()
-        except OSError:
-            raise CliError("unauthorized", "error.token_file") from None
+        value = _token_file(path)
     if not value or any(char.isspace() for char in value):
         raise CliError("unauthorized", "error.token_missing")
     return value
+
+
+def _token_file(path: str) -> str:
+    """Open without following a link, then check what was opened (no check-then-use race)."""
+    try:
+        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(descriptor, "rb") as handle:
+            info = os.fstat(handle.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                raise CliError("unauthorized", "error.token_file")
+            raw = handle.read(TOKEN_FILE_LIMIT + 1)
+        if len(raw) > TOKEN_FILE_LIMIT:
+            raise CliError("unauthorized", "error.token_file")
+        return raw.decode("utf-8").strip()
+    except (OSError, UnicodeDecodeError):
+        raise CliError("unauthorized", "error.token_file") from None
 
 
 def development_composition() -> Any:
