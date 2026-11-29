@@ -20,6 +20,43 @@ if "local_identity_fixtures" not in sys.modules:
 database = sys.modules["local_identity_fixtures"].database
 
 
+GIB = 1024**3
+
+
+def seed_capacity(dsn, cores=64, memory=256 * GIB, disk=1024 * GIB, gpus=()):
+    """Record a fresh hardware snapshot, as supervise does (EPIC-019 reads capacity from it).
+
+    The Resource Governor admits nothing without one; tests that are not about capacity
+    get a machine large enough never to defer a stage."""
+    from datetime import UTC, datetime
+
+    from dsgeorref.contexts.operations_audit.adapters.hardware.migration import (
+        migrate as migrate_hardware,
+    )
+    from dsgeorref.contexts.operations_audit.adapters.hardware.postgres import (
+        PostgresSnapshotStore,
+    )
+    from dsgeorref.contexts.operations_audit.adapters.hardware.runtime import load_catalog
+    from dsgeorref.contexts.operations_audit.domain.hardware.model import Snapshot, eligibility
+
+    migrate_hardware(dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
+    snapshot = Snapshot(
+        captured_at=datetime.now(UTC),
+        logical_cores=cores,
+        architecture="x86_64",
+        cpu_model="test",
+        memory_total_bytes=memory,
+        memory_available_bytes=memory,
+        disks={"workspace_objects": (disk, disk)},
+        gpu_state="present" if gpus else "absent",
+        gpus=tuple(gpus),
+    )
+    catalog = load_catalog()
+    decisions = eligibility(catalog, snapshot)
+    baseline = next(d for d in decisions if d["profileId"] == catalog.baseline)
+    PostgresSnapshotStore(dsn).record(snapshot, decisions, catalog.version, baseline["available"])
+
+
 @pytest.fixture
 def jobs_db(database):
     import psycopg
@@ -32,6 +69,7 @@ def jobs_db(database):
             "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, jobs.checkpoints, jobs.items, "
             "jobs.attempts, jobs.work_units, jobs.jobs"
         )
+    seed_capacity(database)
     return database
 
 

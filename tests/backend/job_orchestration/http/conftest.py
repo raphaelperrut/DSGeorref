@@ -100,6 +100,7 @@ def api(development_env):
     migrate(env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
     with psycopg.connect(env.dsn) as connection:
         connection.execute(JOBS)
+    jobs_fixtures.seed_capacity(env.dsn)
     return Api(env, Plans())
 
 
