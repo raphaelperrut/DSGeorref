@@ -64,3 +64,31 @@ def ready_now(dsn):
         "UPDATE jobs.work_units SET not_before = now() - interval '1 second', "
         "revision = revision + 1 WHERE state = 'pending'",
     )
+
+
+def wait_pids(path, count=1, timeout=30):
+    import time
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if path.exists() and len(lines := path.read_text().split()) >= count:
+            return [int(line) for line in lines if line.isdigit()]
+        time.sleep(0.05)
+    raise AssertionError("the supervised handler never started")
+
+
+def running(pid):
+    """A zombie is dead: in a container nobody may reap a reparented grandchild."""
+    try:
+        state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+    except FileNotFoundError:
+        return False
+    return state not in ("Z", "X")
+
+
+def stage_events(dsn):
+    return sql(
+        dsn,
+        "SELECT type, payload FROM jobs.job_events "
+        "WHERE type IN ('StageKilled', 'OrphanReaped') ORDER BY sequence",
+    )

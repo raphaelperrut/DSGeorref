@@ -1,6 +1,7 @@
 """Compose BC-010 job services on PostgreSQL; the plan authority fails closed by default."""
 
 import json
+import os
 from collections.abc import Mapping
 from importlib import import_module
 from pathlib import Path
@@ -34,6 +35,7 @@ from psycopg.conninfo import conninfo_to_dict
 
 from .invariants import Invariants
 from .postgres import PostgresJobsUnitOfWork
+from .registry import Registry
 from .supervisor import ProcessSupervisor
 
 CONTRACT = (
@@ -60,7 +62,7 @@ SUPERVISION = (
     / "contracts/contexts/job_orchestration/job"
     / "cancelamento-cooperativo-supervisao-de-subprocessos-co/supervision.json"
 )
-SUPERVISION_SUPPORTED = "1.0.0"
+SUPERVISION_SUPPORTED = "1.1.0"
 
 
 def resource_document(path: Path = RESOURCES) -> dict[str, Any]:
@@ -149,13 +151,22 @@ def supervision_profile(path: Path = SUPERVISION) -> SupervisionProfile:
 
 
 def build_supervisor(
-    lease_seconds: int, profile: SupervisionProfile | None = None
+    lease_seconds: int,
+    profile: SupervisionProfile | None = None,
+    registry: Path | None = None,
 ) -> ProcessSupervisor:
-    """The heartbeat of a supervised stage renews the lease at least twice before it expires."""
+    """The heartbeat of a supervised stage renews the lease at least twice before it
+    expires; supervised kinds need the private registry of live stages on this host
+    (DSGEOREF_SUPERVISION_DIR) to reap what a dead worker left."""
     profile = profile or supervision_profile()
-    if profile.kinds and 2 * profile.heartbeat_seconds > lease_seconds:
+    if not profile.kinds:
+        return ProcessSupervisor(profile)
+    if 2 * profile.heartbeat_seconds > lease_seconds:
         raise ValueError("heartbeat_seconds must be at most half of the lease")
-    return ProcessSupervisor(profile)
+    directory = registry or os.environ.get("DSGEOREF_SUPERVISION_DIR")
+    if not directory:
+        raise ValueError("supervised kinds need DSGEOREF_SUPERVISION_DIR")
+    return ProcessSupervisor(profile, Registry(Path(directory)))
 
 
 def build_dispatcher(dsn: str, publish: Publish) -> Dispatcher:
@@ -174,6 +185,7 @@ def build_worker(
     kinds run in a child process of their own (EPIC-067)."""
     engine = build_engine(dsn, owner, lease_seconds)
     supervisor = build_supervisor(lease_seconds, supervision)
+    supervisor.reap(engine)  # decision 8: what a dead worker left on this host
     return Worker(Runner(engine, handlers, supervisor), drain)
 
 

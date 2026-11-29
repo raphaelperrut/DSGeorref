@@ -1,5 +1,8 @@
 """Stage supervision profile (EPIC-067): which kinds run in a supervised child process.
 
+The worker heartbeats a supervised stage every `heartbeat_seconds` and measures its
+process tree every `memory_sample_seconds`.
+
 A kind declared with mode `process` gets a wall clock and a grace between SIGTERM and
 SIGKILL; every other kind runs in the worker process and stops only at its safe points.
 """
@@ -24,6 +27,7 @@ class StageLimits:
 @dataclass(frozen=True)
 class SupervisionProfile:
     heartbeat_seconds: int
+    memory_sample_seconds: int
     kinds: Mapping[str, StageLimits]
 
     def limits(self, kind: str) -> StageLimits | None:
@@ -34,6 +38,7 @@ class SupervisionProfile:
     def load(cls, document: Mapping[str, Any]) -> "SupervisionProfile":
         try:
             heartbeat = _positive(document["heartbeat_seconds"])
+            sample = _positive(document["memory_sample_seconds"])
             defaults = document["process_defaults"]
             kinds = {
                 kind: limits
@@ -42,7 +47,7 @@ class SupervisionProfile:
             }
         except (KeyError, TypeError, AttributeError) as error:
             raise JobError("invalid_input") from error
-        return cls(heartbeat, MappingProxyType(kinds))
+        return cls(heartbeat, sample, MappingProxyType(kinds))
 
 
 def _entry(kind: Any, entry: Any, defaults: Mapping[str, Any]) -> StageLimits | None:

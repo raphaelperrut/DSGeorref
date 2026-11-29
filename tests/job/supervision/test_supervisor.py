@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from conftest import ACTOR, PROJECT, expire, key, ready_now, sql
+from dsgeorref.contexts.job_orchestration.adapters.jobs.registry import Registry
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_supervisor,
     supervision_profile,
@@ -27,16 +28,30 @@ import supervised_handlers as handlers
 KIND = "classic.match"
 
 
-def supervisor(wall_clock=30, grace=1):
-    return ProcessSupervisor(
-        SupervisionProfile.load(
-            {
-                "heartbeat_seconds": 1,
-                "process_defaults": {"wall_clock_seconds": wall_clock, "grace_seconds": grace},
-                "kinds": {KIND: {"mode": "process"}},
-            }
-        )
+REGISTRY = {}
+
+
+def profile(wall_clock=30, grace=1, kind=KIND):
+    return SupervisionProfile.load(
+        {
+            "heartbeat_seconds": 1,
+            "memory_sample_seconds": 1,
+            "process_defaults": {"wall_clock_seconds": wall_clock, "grace_seconds": grace},
+            "kinds": {kind: {"mode": "process"}},
+        }
     )
+
+
+def supervisor(wall_clock=30, grace=1):
+    return ProcessSupervisor(profile(wall_clock, grace), Registry(REGISTRY["path"]))
+
+
+@pytest.fixture(autouse=True)
+def registry(tmp_path):
+    REGISTRY["path"] = tmp_path / "registry"
+    yield REGISTRY["path"]
+    # Every stage removes its entry when it ends.
+    assert list(REGISTRY["path"].glob("*.json")) == []
 
 
 @pytest.fixture
@@ -249,20 +264,12 @@ def test_a_lost_lease_kills_the_group_and_commits_nothing(service, engine, pidfi
 def test_unsupervised_kinds_still_run_in_the_worker(service, engine):
     _jobs, _plans, dsn = service
     one_job(service)
-    unsupervised = ProcessSupervisor(
-        SupervisionProfile.load(
-            {
-                "heartbeat_seconds": 1,
-                "process_defaults": {"wall_clock_seconds": 30, "grace_seconds": 1},
-                "kinds": {"other.kind": {"mode": "process"}},
-            }
-        )
-    )
+    unsupervised = ProcessSupervisor(profile(kind="other.kind"), Registry(REGISTRY["path"]))
     Runner(engine, {KIND: lambda e, c: f"artifacts://unit/{os.getpid()}"}, unsupervised).run_once()
     assert unit(dsn) == ("succeeded", None, f"artifacts://unit/{os.getpid()}")
 
 
 def test_the_contract_supervises_nothing_until_a_kind_is_declared():
-    profile = supervision_profile()
-    assert profile.heartbeat_seconds == 5 and dict(profile.kinds) == {}
+    contract = supervision_profile()
+    assert contract.heartbeat_seconds == 5 and dict(contract.kinds) == {}
     assert not build_supervisor(60).supervises(KIND)
