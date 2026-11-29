@@ -38,6 +38,9 @@ disallow_untyped_decorators = false
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"
 testpaths = ["tests"]
+markers = [
+  "scale: escadas de escala e testes de carga; rodam no run noturno e sob demanda, não em cada PR (tools/run_tests.py --no-scale)",
+]
 
 [tool.coverage.run]
 branch = true

@@ -227,6 +227,7 @@ def test_epic_016_resiliencia_resume_partial(service, supervisor, workers):
     reconciled(dsn)
 
 
+@pytest.mark.scale
 def test_epic_016_resiliencia_load_with_transient_failures(service, supervisor, workers):
     """40 units, each failing once, over two workers with two children each."""
     _jobs, _plans, dsn = service

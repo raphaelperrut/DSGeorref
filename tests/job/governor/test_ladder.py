@@ -14,6 +14,7 @@ import threading
 import time
 import uuid
 
+import pytest
 from conftest import ACTOR, fixtures, key, sql
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_engine,
@@ -103,6 +104,7 @@ def peak_running(dsn):
     return int(rows[0][0] or 0)
 
 
+@pytest.mark.scale
 def test_epic_019_escala_concurrent_batches_never_pass_the_budget(service, record_property):
     _jobs, _plans, dsn = service
     fixtures.seed_capacity(dsn, cores=4)

@@ -43,7 +43,10 @@ def suites(roots: list[str]) -> list[list[Path]]:
 
 def main(argv: list[str]) -> int:
     listing = "--list" in argv
-    roots = [arg for arg in argv if arg != "--list"] or list(SUITES)
+    # --no-scale: pull requests skip the scale ladders and load tests (marker `scale`);
+    # the nightly run and a manual dispatch run them (.github/workflows/ci.yml).
+    selection = ["-m", "not scale"] if "--no-scale" in argv else []
+    roots = [arg for arg in argv if arg not in ("--list", "--no-scale")] or list(SUITES)
     failed = []
     for files in suites(roots):
         directory = files[0].parent.relative_to(ROOT)
@@ -51,6 +54,7 @@ def main(argv: list[str]) -> int:
             print(f"{directory} ({len(files)})")
             continue
         command = [sys.executable, "-X", "utf8", "-m", "pytest", "-q", "-p", "no:cacheprovider"]
+        command += selection
         if any("from ." in file.read_text(encoding="utf-8") for file in files):
             command.append("--import-mode=importlib")  # the suite imports its conftest relatively
         started = time.monotonic()
