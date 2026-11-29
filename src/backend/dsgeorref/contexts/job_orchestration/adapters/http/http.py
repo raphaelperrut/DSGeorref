@@ -13,7 +13,7 @@ Problem Details.
 import re
 import time
 from collections.abc import Callable
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from anyio import sleep
@@ -63,6 +63,11 @@ class CreateBody(BaseModel):
 class CancelBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     reason: str | None = Field(default=None, max_length=500)
+
+
+class PriorityBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    priority: Literal["low", "normal", "high"]
 
 
 class Caller:
@@ -142,6 +147,14 @@ class Routes:
 
         return self.respond(202, run)
 
+    def priority(self, request: Request, jobId: UUID, body: PriorityBody) -> Any:
+        def run() -> Any:
+            caller = Caller(request, True)
+            row = self.surface.set_priority(caller, jobId, body.priority, _key(request))
+            return {"data": accepted(row, "priority")}
+
+        return self.respond(202, run)
+
     def pause_item(self, request: Request, jobId: UUID, itemId: UUID) -> Any:
         def run() -> Any:
             row = self.surface.pause_item(Caller(request, True), jobId, itemId, _key(request))
@@ -217,6 +230,7 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
         ("/jobs/{jobId}/resume", "POST", routes.resume, 202, "post_jobs_jobid_resume"),
         ("/jobs/{jobId}/events", "GET", routes.events, 200, "get_jobs_jobid_events"),
         ("/jobs/{jobId}/pause", "POST", routes.pause, 202, "post_jobs_jobid_pause"),
+        ("/jobs/{jobId}/priority", "POST", routes.priority, 202, "post_jobs_jobid_priority"),
         ("/jobs/{jobId}/items", "GET", routes.items, 200, "get_jobs_jobid_items"),
         (
             "/jobs/{jobId}/items/{itemId}/cancel",

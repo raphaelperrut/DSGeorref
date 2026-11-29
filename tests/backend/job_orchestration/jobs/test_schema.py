@@ -98,5 +98,5 @@ def test_downgrade_refuses_to_drop_jobs_and_round_trips_when_empty(job):
     migrate(url, "upgrade")
     with psycopg.connect(dsn) as connection:
         assert connection.execute("SELECT version_num FROM jobs.alembic_version").fetchone() == (
-            "jobs_v9",
+            "jobs_v10",
         )

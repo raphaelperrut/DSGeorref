@@ -56,6 +56,7 @@ ROUTES = {
     ("GET", "/api/v1/jobs/{jobId}/events"),
     # EPIC-018 batch control (OpenAPI 2.8.0).
     ("POST", "/api/v1/jobs/{jobId}/pause"),
+    ("POST", "/api/v1/jobs/{jobId}/priority"),
     ("GET", "/api/v1/jobs/{jobId}/items"),
     ("POST", "/api/v1/jobs/{jobId}/items/{itemId}/cancel"),
     # EPIC-067 pause and resume one image (OpenAPI 2.10.0).

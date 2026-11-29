@@ -1,4 +1,4 @@
-"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.10.0 and BC-002."""
+"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.11.0 and BC-002."""
 
 import copy
 import csv
@@ -37,10 +37,11 @@ JOB_ERRORS = {
 
 
 def test_epic_017_contrato_versions_and_operations():
-    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.10.0"
-    assert CATALOG["baseline_version"] == "2.10.0"
-    # 2.9.0: get_admin_governor; 2.10.0: pause and resume one image (EPIC-067).
-    assert len(CATALOG["operations"]) == len(OPERATIONS) == 63
+    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.11.0"
+    assert CATALOG["baseline_version"] == "2.11.0"
+    # 2.9.0: get_admin_governor; 2.10.0: pause and resume one image (EPIC-067);
+    # 2.11.0: the job priority (EPIC-068).
+    assert len(CATALOG["operations"]) == len(OPERATIONS) == 64
     catalog = {op["operation_id"]: op for op in CATALOG["operations"]}
     with (ROOT / "contracts/http/API_CONTRACT_INDEX.csv").open(encoding="utf-8") as index:
         rows = {row["operation_id"]: row for row in csv.DictReader(index)}
@@ -96,8 +97,9 @@ def test_epic_017_contrato_every_job_error_has_a_problem_code():
 def test_epic_017_contrato_grants_follow_the_owner_decision():
     roles = {role: set(items) for role, items in ACCESS["project_role_grants"].items()}
     # EPIC-019: the governor is the machine's; administrators read it, no project role does.
+    # EPIC-068: only administrators set a job's priority.
     instance = set(ACCESS["instance_grants"]["administrator"])
-    assert instance == {"admin_governor:read"}
+    assert instance == {"admin_governor:read", "job_priority:update"}
     assert ACCESS["instance_grants"]["project_scope"] is False
     assert not instance & set().union(*roles.values())
     everything = set(ACCESS["operations"].values()) - instance

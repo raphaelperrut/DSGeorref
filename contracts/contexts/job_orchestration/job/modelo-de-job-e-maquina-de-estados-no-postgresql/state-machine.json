@@ -1,5 +1,5 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -74,7 +74,8 @@
       "cancelled": [],
       "succeeded": []
     },
-    "resume": "partial or failed back to queued, by explicit command only; failed work units return to pending and their items run again"
+    "resume": "partial or failed back to queued, by explicit command only; failed work units return to pending and their items run again",
+    "priority": "jobs.priority (jobs_v10): low, normal (default) or high; set by an administrator on an open job, not on one whose cancellation was requested (JobPriorityChanged {from, to, actor}); a resume of failed work starts again at normal; its effect is the Resource Governor's (resource-profile priority_rule)"
   },
   "work_unit": {
     "states": [
@@ -306,7 +307,8 @@
     "1.6.0": "Resource Governor admission with reservations on attempts and deferral (EPIC-019 Lote 1)",
     "1.7.0": "fair admission: waiting_since and the fairness wait reasons (EPIC-019 Lote 2, jobs_v7)",
     "1.8.0": "GPU device and CPU fallback on attempts (EPIC-019 Lote 3, jobs_v8)",
-    "1.9.0": "pause and resume per item, ItemPaused and ItemResumed (EPIC-067 Lote 3, jobs_v9)"
+    "1.9.0": "pause and resume per item, ItemPaused and ItemResumed (EPIC-067 Lote 3, jobs_v9)",
+    "1.10.0": "job priority and JobPriorityChanged (EPIC-068 Lote 2, jobs_v10)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {

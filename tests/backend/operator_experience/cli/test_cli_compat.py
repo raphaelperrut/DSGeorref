@@ -38,6 +38,7 @@ NAMES = {
     "--sha256": ("body", "expectedSha256"),
     "--plan": ("body", "planId"),
     "--mode": ("body", "executionMode"),
+    "priority": ("body", "priority"),
 }
 # CLI-only behaviour, not part of any request.
 LOCAL = {"--follow", "--timeout"}
@@ -80,6 +81,8 @@ def test_epic_020_compat_every_cli_name_is_in_its_operation(command):
             assert (low, high) == (schema["minimum"], schema.get("maximum")), (command, name)
         if "choices" in settings:
             assert set(settings["choices"]) == set(schema["enum"]), (command, name)
+        if name in main.CHOICES:  # a positional argument with fixed values
+            assert set(main.CHOICES[name]) == set(schema["enum"]), (command, name)
 
 
 @pytest.mark.parametrize("command", sorted(CONTRACT["commands"]))

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.10.0
+  version: 2.11.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -3539,6 +3539,160 @@ paths:
           format: uuid
         description: Identificador de jobId.
       - $ref: '#/components/parameters/IdempotencyKey'
+      x-bounded-context: BC-010
+  /jobs/{jobId}/priority:
+    post:
+      tags:
+      - API-005
+      summary: Jobs {Jobid} Priority
+      operationId: post_jobs_jobid_priority
+      x-contract-status: FROZEN
+      x-required-permission: job_priority:update
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '202':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostJobsJobidPriorityResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: post_jobs_jobid_priority
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Identificador de jobId.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostJobsJobidPriorityRequest'
+            example:
+              priority: high
       x-bounded-context: BC-010
   /jobs/{jobId}/events:
     get:
@@ -9434,6 +9588,13 @@ components:
         paused:
           type: boolean
           description: Lote pausado (EPIC-018); o job segue queued ou running.
+        priority:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+          description: Prioridade definida pelo administrador (EPIC-068); ordena a fila e acelera o aging, sem relaxar nenhum gate.
       required:
       - jobId
       - projectId
@@ -10571,6 +10732,29 @@ components:
           $ref: '#/components/schemas/AcceptedOperation'
       required:
       - data
+    PostJobsJobidPriorityResponse:
+      type: object
+      title: PostJobsJobidPriorityResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/AcceptedOperation'
+      required:
+      - data
+    PostJobsJobidPriorityRequest:
+      type: object
+      title: PostJobsJobidPriorityRequest
+      additionalProperties: false
+      properties:
+        priority:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+      required:
+      - priority
+      description: Request específico de post_jobs_jobid_priority (EPIC-068).
     PostJobsJobidItemsItemidCancelResponse:
       type: object
       title: PostJobsJobidItemsItemidCancelResponse
@@ -10802,6 +10986,53 @@ components:
             - kind
             - failures
             - lastFailureAt
+        queue:
+          description: Os estágios em espera, do maior aging efetivo para o menor (EPIC-068); no máximo 50.
+          type: array
+          maxItems: 50
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              unitId:
+                type: string
+                format: uuid
+              jobId:
+                type: string
+                format: uuid
+              kind:
+                type: string
+                minLength: 1
+              resourceClass:
+                type: string
+                enum:
+                - interactive
+                - standard
+                - batch
+                - gpu
+              priority:
+                type: string
+                enum:
+                - low
+                - normal
+                - high
+              waitReason:
+                type: string
+              waitingSeconds:
+                type: number
+                minimum: 0
+              effectiveAging:
+                type: number
+                minimum: 0
+            required:
+            - unitId
+            - jobId
+            - kind
+            - resourceClass
+            - priority
+            - waitReason
+            - waitingSeconds
+            - effectiveAging
       required:
       - observedAt
       - capacity
@@ -10809,6 +11040,7 @@ components:
       - running
       - waiting
       - openCircuits
+      - queue
     GetAdminGovernorResponse:
       type: object
       title: GetAdminGovernorResponse

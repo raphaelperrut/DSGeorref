@@ -1,9 +1,10 @@
 """BC-010 authorization through BC-002: project role grants from access.json (EPIC-017).
 
 Job actions are decided only on the project of the job, by the caller's membership role,
-with no administrator bypass. The one instance action (EPIC-019 `admin_governor:read`)
-is granted only to administrator accounts, without a project. Every other action is
-delegated to the access it wraps, so the workspace and provenance grants keep working.
+with no administrator bypass. The instance actions (EPIC-019 `admin_governor:read`,
+EPIC-068 `job_priority:update`) are granted only to administrator accounts, without a
+project. Every other action is delegated to the access it wraps, so the workspace and
+provenance grants keep working.
 """
 
 from dataclasses import replace
@@ -75,8 +76,10 @@ class JobsAuthorizer:
                 )
             raise
 
-    def authorize_instance(self, credential: Any, operation: str) -> UUID:
-        return self.authorize(credential, operation, None, mutation=False)
+    def authorize_instance(
+        self, credential: Any, operation: str, *, mutation: bool = False
+    ) -> UUID:
+        return self.authorize(credential, operation, None, mutation=mutation)
 
     def authorize(
         self, credential: Any, operation: str, project: UUID | None, *, mutation: bool

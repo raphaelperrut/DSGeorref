@@ -173,6 +173,10 @@ export type Job = {
      * Lote pausado (EPIC-018); o job segue queued ou running.
      */
     paused?: boolean;
+    /**
+     * Prioridade definida pelo administrador (EPIC-068); ordena a fila e acelera o aging, sem relaxar nenhum gate.
+     */
+    priority?: 'low' | 'normal' | 'high';
 };
 
 /**
@@ -805,6 +809,22 @@ export type PostJobsJobidPauseResponse = {
 };
 
 /**
+ * PostJobsJobidPriorityResponse
+ */
+export type PostJobsJobidPriorityResponse = {
+    data: AcceptedOperation;
+};
+
+/**
+ * PostJobsJobidPriorityRequest
+ *
+ * Request específico de post_jobs_jobid_priority (EPIC-068).
+ */
+export type PostJobsJobidPriorityRequest = {
+    priority: 'low' | 'normal' | 'high';
+};
+
+/**
  * PostJobsJobidItemsItemidCancelResponse
  */
 export type PostJobsJobidItemsItemidCancelResponse = {
@@ -891,6 +911,19 @@ export type GovernorState = {
         kind: string;
         failures: number;
         lastFailureAt: string;
+    }>;
+    /**
+     * Os estágios em espera, do maior aging efetivo para o menor (EPIC-068); no máximo 50.
+     */
+    queue: Array<{
+        unitId: string;
+        jobId: string;
+        kind: string;
+        resourceClass: 'interactive' | 'standard' | 'batch' | 'gpu';
+        priority: 'low' | 'normal' | 'high';
+        waitReason: string;
+        waitingSeconds: number;
+        effectiveAging: number;
     }>;
 };
 
@@ -2725,6 +2758,67 @@ export type PostJobsJobidPauseResponses = {
 };
 
 export type PostJobsJobidPauseResponse2 = PostJobsJobidPauseResponses[keyof PostJobsJobidPauseResponses];
+
+export type PostJobsJobidPriorityData = {
+    body: PostJobsJobidPriorityRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+    };
+    query?: never;
+    url: '/jobs/{jobId}/priority';
+};
+
+export type PostJobsJobidPriorityErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostJobsJobidPriorityError = PostJobsJobidPriorityErrors[keyof PostJobsJobidPriorityErrors];
+
+export type PostJobsJobidPriorityResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    202: PostJobsJobidPriorityResponse;
+};
+
+export type PostJobsJobidPriorityResponse2 = PostJobsJobidPriorityResponses[keyof PostJobsJobidPriorityResponses];
 
 export type GetJobsJobidEventsData = {
     body?: never;

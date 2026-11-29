@@ -30,6 +30,7 @@ class Waiting:
     demand: Demand
     since: datetime | None
     reason: str
+    priority: str = "normal"
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,7 @@ class Candidate:
     project_id: Any
     resource_class: str
     since: datetime | None
+    priority: str = "normal"
 
 
 def scale(budget: Demand, ratio: float) -> Demand:
@@ -113,17 +115,18 @@ def protected(
     profile: ResourceProfile, budget: Demand, view: Contention, who: Candidate, now: datetime
 ) -> Waiting | None:
     """The aged stage that newer stages must leave room for, if any (starvation guard)."""
-    fairness, mine = profile.fairness, profile.fairness.age(who.resource_class, who.since, now)
+    fairness = profile.fairness
+    mine = fairness.age(who.resource_class, who.since, now, who.priority)
     best: Waiting | None = None
     for stage in view.waiting:
         if stage.unit_id == who.unit_id or stage.reason not in CONTENDING:
             continue
-        aged = fairness.age(stage.resource_class, stage.since, now)
+        aged = fairness.age(stage.resource_class, stage.since, now, stage.priority)
         if aged < fairness.aging_seconds or aged <= mine:
             continue
         if exceeds(stage.demand, budget_for(profile, budget, stage.resource_class), stage.demand):
             continue  # never fits alone: guarding it would stop the machine
-        if best is None or aged > fairness.age(best.resource_class, best.since, now):
+        if best is None or aged > fairness.age(best.resource_class, best.since, now, best.priority):
             best = stage
     return best
 

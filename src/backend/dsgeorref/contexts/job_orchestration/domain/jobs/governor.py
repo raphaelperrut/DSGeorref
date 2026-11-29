@@ -7,13 +7,15 @@ snapshot admits nothing (fail-closed).
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
+from types import MappingProxyType
 from typing import Any
 
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import RESOURCE_CLASSES, JobError
 
 DIMENSIONS = ("memory_bytes", "cpu_millicores", "temp_disk_bytes", "vram_bytes")
+PRIORITIES = ("low", "normal", "high")  # a job's priority (EPIC-068)
 
 
 @dataclass(frozen=True)
@@ -83,6 +85,10 @@ class Fairness:
     circuit_window_seconds: int
     circuit_cooldown_seconds: int
     fresh_defers: int
+    # EPIC-068: the aging of a job's stages is multiplied by its priority's factor.
+    priorities: Mapping[str, float] = field(
+        default_factory=lambda: MappingProxyType({"low": 0.25, "normal": 1.0, "high": 4.0})
+    )
 
     @classmethod
     def load(cls, document: Mapping[str, Any]) -> "Fairness":
@@ -108,14 +114,36 @@ class Fairness:
         if type(reserve) not in (int, float) or not 0 <= reserve < 1:
             raise JobError("invalid_input")
         return cls(
-            weights, counts[0], float(ratios[0]), float(ratios[1]), float(reserve), *counts[1:]
+            weights,
+            counts[0],
+            float(ratios[0]),
+            float(ratios[1]),
+            float(reserve),
+            *counts[1:],
+            priorities=_priorities(document.get("priority_factors")),
         )
 
-    def age(self, resource_class: str, since: datetime | None, now: datetime) -> float:
-        """Waiting seconds times the class weight: interactive ages fastest."""
+    def age(
+        self, resource_class: str, since: datetime | None, now: datetime, priority: str = "normal"
+    ) -> float:
+        """Waiting seconds times the class weight and the job's priority factor: interactive
+        ages fastest, and a high-priority job's stages age faster than a normal one's."""
         if since is None:
             return 0.0
-        return (now - since).total_seconds() * self.weights[resource_class]
+        waited = (now - since).total_seconds()
+        return waited * self.weights[resource_class] * self.priorities[priority]
+
+
+def _priorities(document: Any) -> Mapping[str, float]:
+    """EPIC-068: one factor per priority; normal is 1, low at most 1, high at least 1."""
+    if not isinstance(document, Mapping) or set(document) != set(PRIORITIES):
+        raise JobError("invalid_input")
+    factors = {name: document[name] for name in PRIORITIES}
+    if any(type(v) not in (int, float) or v <= 0 for v in factors.values()):
+        raise JobError("invalid_input")
+    if factors["normal"] != 1 or not factors["low"] <= 1 <= factors["high"]:
+        raise JobError("invalid_input")
+    return MappingProxyType({name: float(value) for name, value in factors.items()})
 
 
 @dataclass(frozen=True)

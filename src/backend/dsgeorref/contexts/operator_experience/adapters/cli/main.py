@@ -18,7 +18,7 @@ from typing import IO, Any, NoReturn
 from uuid import UUID
 
 from . import language, ops
-from .commands import ARGUMENTS, HANDLERS, TEXT
+from .commands import ARGUMENTS, CHOICES, HANDLERS, TEXT
 from .language import LanguageError, Messages
 from .session import Session, public
 from .watch import Clock, follow, wait
@@ -29,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.3.0"
+SUPPORTED = "1.4.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -129,7 +129,7 @@ def _leaf(group: Any, name: str, spec: dict[str, Any], m: Messages, shared: Any)
     leaf.set_defaults(command=name)
     for argument in spec.get("arguments", []):
         key, kind = ARGUMENTS[argument]
-        leaf.add_argument(argument, type=kind, help=m(key))
+        leaf.add_argument(argument, type=kind, help=m(key), choices=CHOICES.get(argument))
     for option in spec.get("options", []):
         _option(leaf, option, OPTIONS[option] | OVERRIDES.get((name, option), {}), m)
 

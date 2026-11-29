@@ -9,6 +9,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
+from dsgeorref.contexts.job_orchestration.domain.jobs.governor import PRIORITIES
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     ITEM_OPEN,
     JOB_TERMINAL,
@@ -32,6 +33,23 @@ def claimable(store: Store, job: Record, unit: Record, now: datetime) -> bool:
     if item is not None and item.get("paused_at") is not None:
         return False
     return unit["not_before"] is None or unit["not_before"] <= now
+
+
+def set_priority(store: Store, job_id: UUID, priority: str, actor: UUID) -> Record:
+    """EPIC-068: an administrator sets the priority of an open job (decisions 1-3 of #232).
+
+    It orders the queue and multiplies the aging of the job's stages; it never relaxes a
+    gate. Setting the priority the job already has is a conflict, like a second pause."""
+    if priority not in PRIORITIES:
+        raise JobError("invalid_input")
+    job = tx.locked_job(store, job_id)
+    if job["state"] in JOB_TERMINAL or job["cancel_requested"] or job["priority"] == priority:
+        raise JobError("transition_not_allowed")
+    now = store.now()
+    payload = {"from": job["priority"], "to": priority, "actor": str(actor)}
+    job = tx.save(store, job, now, priority=priority)
+    tx.event(store, job_id, "JobPriorityChanged", payload, now)
+    return job
 
 
 def pause(store: Store, job_id: UUID) -> Record:

@@ -37,5 +37,6 @@ Sem corpo.
 - `reserved` soma o que as tentativas em execução reservam; `running` conta essas tentativas.
 - `waiting` conta os estágios adiados há pouco, por `wait_reason`; `openCircuits` lista os `kind`s com circuit breaker aberto.
 - Uma leitura, uma transação só de leitura. Desde a baseline 2.9.0 (EPIC-019).
+- `queue` lista até 50 estágios em espera, do maior aging efetivo para o menor, com a prioridade do job (desde a 2.11.0, EPIC-068).
 - Nenhum campo não documentado pode ser inferido pelo implementador.
 - Falha usa `application/problem+json` e um dos códigos acima.

@@ -85,6 +85,14 @@ def _item_command(name: str) -> Any:
     return run
 
 
+def jobs_priority(session: Session, args: Any) -> Document:
+    """EPIC-068: an administrator sets a job's priority."""
+    surface = session.context(JOBS).surface
+    key = idempotency_key(args)
+    row = surface.set_priority(session.credential, args.job_id, args.priority, key)
+    return {"data": accepted(row, "priority")}
+
+
 WRITES = {
     "projects create": projects_create,
     "projects update": projects_update,
@@ -93,6 +101,7 @@ WRITES = {
     "jobs cancel": _command("cancel"),
     "jobs resume": _command("resume"),
     "jobs pause": _command("pause"),
+    "jobs priority": jobs_priority,
     "jobs cancel-item": _item_command("cancel"),
     "jobs pause-item": _item_command("pause"),
     "jobs resume-item": _item_command("resume"),

@@ -52,6 +52,9 @@ class GovernedStore(tx.Store, Protocol):
 CapacitySource = Callable[[], Record | None]
 
 
+QUEUE_SHOWN = 50  # GET /admin/governor shows at most this many waiting stages
+
+
 class Governor:
     def __init__(
         self,
@@ -83,7 +86,8 @@ class Governor:
         now = store.now()
         view = self.contention(store, job, unit, now)
         since = unit.get("waiting_since")
-        who = Candidate(unit["id"], job["id"], job["project_id"], resource_class, since)
+        priority = job.get("priority", "normal")
+        who = Candidate(unit["id"], job["id"], job["project_id"], resource_class, since, priority)
         return need, arbitrate(self.profile, self.capacity(), view, need, who, now)
 
     def contention(
@@ -101,6 +105,7 @@ class Governor:
                 self.profile.demand(row["kind"], row["resource_class"]),
                 row["waiting_since"],
                 row["wait_reason"],
+                row.get("priority", "normal"),
             )
             for row in store.waiting(fresh)
         ]
@@ -176,7 +181,8 @@ class Governor:
             tx.event(store, job["id"], "UnitDeferred", payload, now)
 
     def state(self, store: GovernedStore) -> Record:
-        """OpenAPI 2.9.0 `GovernorState`: what the machine has, holds and who waits for what."""
+        """OpenAPI 2.11.0 `GovernorState`: what the machine has, holds and who waits for what,
+        with the queue of waiting stages by effective aging (EPIC-068)."""
         now, fairness = store.now(), self.profile.fairness
         fresh = now - timedelta(seconds=fairness.fresh_defers * self.profile.defer_seconds)
         since = now - timedelta(seconds=fairness.circuit_window_seconds)
@@ -213,7 +219,33 @@ class Governor:
                 for row in overview["waiting"]
             ],
             "openCircuits": circuits,
+            "queue": self._queue(store, fresh, now),
         }
+
+    def _queue(self, store: GovernedStore, fresh: datetime, now: datetime) -> list[Record]:
+        """The waiting stages, the most aged first: aging is waiting seconds times the class
+        weight times the job's priority factor (EPIC-068), so this is the order in which the
+        starvation guard protects them."""
+        fairness, rows = self.profile.fairness, store.waiting(fresh)
+        queue = [
+            {
+                "unitId": str(row["id"]),
+                "jobId": str(row["job_id"]),
+                "kind": row["kind"],
+                "resourceClass": row["resource_class"],
+                "priority": row["priority"],
+                "waitReason": row["wait_reason"],
+                "waitingSeconds": round((now - row["waiting_since"]).total_seconds(), 1),
+                "effectiveAging": round(
+                    fairness.age(row["resource_class"], row["waiting_since"], now, row["priority"]),
+                    1,
+                ),
+            }
+            for row in rows
+            if row["waiting_since"] is not None
+        ]
+        queue.sort(key=lambda stage: (-stage["effectiveAging"], stage["unitId"]))
+        return queue[:QUEUE_SHOWN]
 
     def capacity(self) -> Capacity | None:
         now = self.clock()

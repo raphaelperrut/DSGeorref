@@ -50,6 +50,8 @@ PUBLIC_ACTIONS = frozenset(
         "job_item:cancel",
         # EPIC-019 Resource Governor state: administrators only (BC-010 access.json 1.2.0).
         "admin_governor:read",
+        # EPIC-068 job priority override: administrators only (BC-010 access.json 1.4.0).
+        "job_priority:update",
     }
 )
 # Actions granted only by a role on a project (the project_role_grants of BC-002, BC-003

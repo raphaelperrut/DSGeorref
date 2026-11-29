@@ -24,7 +24,7 @@ HELD = """SELECT a.job_id, j.project_id, sum(a.reserved_memory_bytes) AS memory_
  GROUP BY a.job_id, j.project_id"""
 # Stages the governor turned away that still ask (deferred again recently).
 WAITING = """SELECT u.id, u.job_id, j.project_id, u.kind, u.resource_class, u.waiting_since,
-   u.wait_reason
+   u.wait_reason, j.priority
  FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id JOIN jobs.items i ON i.id = u.item_id
  WHERE u.wait_reason IS NOT NULL AND u.state = 'pending' AND u.updated_at >= %s
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
@@ -42,7 +42,8 @@ DEFERRED = """SELECT u.*, j.execution_mode AS job_mode, j.paused AS job_paused
      'project_share', 'job_share')
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
    AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
- ORDER BY u.waiting_since, u.id LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
+ ORDER BY CASE j.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,
+   u.waiting_since, u.id LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
 # What waits and for what, and the kinds that lost leases in the window (GET /admin/governor).
 WAIT_COUNTS = """SELECT u.wait_reason, count(*) AS stages FROM jobs.work_units u
  JOIN jobs.jobs j ON j.id = u.job_id
