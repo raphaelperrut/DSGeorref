@@ -29,7 +29,7 @@ WORKER_CONCURRENCY = 4
 
 spec = importlib.util.spec_from_file_location(
     "epic016_resilience",
-    ROOT / "tests/job/retries-redelivery-cancelamento-retomada-e-idempotencia/test_resilience.py",
+    ROOT / "tests/job/resilience/test_resilience.py",
 )
 resilience = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(resilience)

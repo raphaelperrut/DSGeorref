@@ -14,12 +14,12 @@ SLUG = "openapi-cliente-typescript-e-contratos-cli-jobs-evento"
 TASK_REL = Path(".codex/tasks/TASK-0018.json")
 TASK_SCHEMA_REL = Path(".codex/tasks/TASK_ENVELOPE.schema.json")
 WORKFLOW_REL = Path(f".github/workflows/{SLUG}.yaml")
-AUTOMATION_TEST_REL = Path(f"tests/fnd/{SLUG}/test_automation.py")
+AUTOMATION_TEST_REL = Path(f"tests/fnd/contracts/test_automation.py")
 ACCEPTANCE_EVIDENCE = {
     f"AC-ISSUE-0128-{index:02d}": "test_epic_004_automacao" for index in range(1, 5)
 }
 EXPECTED_ALLOW_PATHS = [
-    f"tests/fnd/{SLUG}/**",
+    f"tests/fnd/contracts/**",
     f"tools/quality/contexts/engineering_governance/{SLUG}/**",
     f".github/workflows/{SLUG}.yaml",
 ]

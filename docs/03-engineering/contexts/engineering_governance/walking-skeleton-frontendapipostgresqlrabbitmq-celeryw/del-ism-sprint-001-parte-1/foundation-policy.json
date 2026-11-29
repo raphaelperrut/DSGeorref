@@ -52,19 +52,19 @@
   },
   "requirement_evidence": {
     "REQ-DEL-001": {
-      "test_path": "tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/test_foundation.py",
+      "test_path": "tests/fnd/monorepo/test_foundation.py",
       "test_id": "test_walking_skeleton_end_to_end_and_vertical_slice_definition_of_done",
-      "checkpoint": "tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/test_foundation.py::test_walking_skeleton_end_to_end_and_vertical_slice_definition_of_done"
+      "checkpoint": "tests/fnd/monorepo/test_foundation.py::test_walking_skeleton_end_to_end_and_vertical_slice_definition_of_done"
     },
     "REQ-DEL-002": {
-      "test_path": "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/test_implementation.py",
+      "test_path": "tests/fnd/walking_skeleton/test_implementation.py",
       "test_id": "test_private_operational_baseline_scope_cpu_only_clean_install",
-      "checkpoint": "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/test_implementation.py::test_private_operational_baseline_scope_cpu_only_clean_install"
+      "checkpoint": "tests/fnd/walking_skeleton/test_implementation.py::test_private_operational_baseline_scope_cpu_only_clean_install"
     },
     "REQ-ISM-003": {
-      "test_path": "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/test_implementation.py",
+      "test_path": "tests/fnd/walking_skeleton/test_implementation.py",
       "test_id": "test_thin_vertical_integrable_slices_and_pr_sequence",
-      "checkpoint": "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/test_implementation.py::test_thin_vertical_integrable_slices_and_pr_sequence"
+      "checkpoint": "tests/fnd/walking_skeleton/test_implementation.py::test_thin_vertical_integrable_slices_and_pr_sequence"
     },
     "REQ-SPRINT-001-001": {
       "test_path": "tests/fnd/governanca-de-decisoes-arquiteturais-e-manutencao-da-b/test_materialization.py",
@@ -107,7 +107,7 @@
     "Makefile",
     "tools/governance/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/del-ism-sprint-001-parte-1/**",
     "docs/03-engineering/contexts/engineering_governance/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/del-ism-sprint-001-parte-1/**",
-    "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/test_implementation.py",
+    "tests/fnd/walking_skeleton/test_implementation.py",
     "evidence/implementation/walking-skeleton-frontendapipostgresqlrabbitmq-cel/del-ism-sprint-001-parte-1/**"
   ],
   "evidence_set": {

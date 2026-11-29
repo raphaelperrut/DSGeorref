@@ -80,7 +80,7 @@ def test_epic_003_fundacao() -> None:
     assert task["allow_paths"] == task["phase_f_review"]["files"]["allow_paths"]
     assert {
         ".codex/tasks/TASK-0012.json",
-        "tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/test_foundation.py",
+        "tests/fnd/monorepo/test_foundation.py",
         "evidence/implementation/epic-003/story-0012/**",
     } <= set(task["allow_paths"])
 

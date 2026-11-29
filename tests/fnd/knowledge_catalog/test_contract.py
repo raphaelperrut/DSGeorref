@@ -69,7 +69,7 @@ def test_epic_006_contrato() -> None:
     required_allow_paths = {
         ".codex/tasks/TASK-0026.json",
         "contracts/contexts/CONTEXT_CONTRACT_OWNERSHIP.csv",
-        "tests/fnd/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/test_contract.py",
+        "tests/fnd/knowledge_catalog/test_contract.py",
         "evidence/implementation/epic-006/story-0026/**",
     }
     assert required_allow_paths <= set(task["allow_paths"])

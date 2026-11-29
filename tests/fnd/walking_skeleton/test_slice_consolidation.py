@@ -248,7 +248,7 @@ def test_story_0535_slice_consolidation() -> None:
         "duplicates": [],
         "unassigned": [],
         "test": (
-            "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/"
+            "tests/fnd/walking_skeleton/"
             "test_slice_consolidation.py::test_story_0535_slice_consolidation"
         ),
     }

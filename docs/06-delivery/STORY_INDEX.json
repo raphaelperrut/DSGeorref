@@ -670,7 +670,7 @@
       "rr_status": "PASS",
       "file": "STORY-0013-ISSUE-0123-automatizar-validacoes-e-controles-monorepo-greenfield-com-cli-api-web-min.md",
       "allow_paths": [
-        "tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**",
+        "tests/fnd/monorepo/**",
         "tools/quality/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**",
         ".github/workflows/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r.yaml"
       ],
@@ -933,7 +933,7 @@
       "rr_status": "PASS",
       "file": "STORY-0018-ISSUE-0128-automatizar-validacoes-e-controles-openapi-cliente-typescript-e-contratos.md",
       "allow_paths": [
-        "tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/**",
+        "tests/fnd/contracts/**",
         "tools/quality/openapi-cliente-typescript-e-contratos-cli-jobs-evento/**",
         ".github/workflows/openapi-cliente-typescript-e-contratos-cli-jobs-evento.yaml"
       ],
@@ -1212,7 +1212,7 @@
       "rr_status": "PASS",
       "file": "STORY-0023-ISSUE-0133-automatizar-validacoes-e-controles-migrations-ci-secret-dependency-scan-e.md",
       "allow_paths": [
-        "tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/**",
+        "tests/fnd/migrations_ci/**",
         "tools/quality/migrations-ci-secret-dependency-scan-e-telemetria-mini/**",
         ".github/workflows/migrations-ci-secret-dependency-scan-e-telemetria-mini.yaml"
       ],
@@ -1479,7 +1479,7 @@
       "rr_status": "PASS",
       "file": "STORY-0028-ISSUE-0138-automatizar-validacoes-e-controles-catalogo-de-conhecimento-tecnico-e-deco.md",
       "allow_paths": [
-        "tests/fnd/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**",
+        "tests/fnd/knowledge_catalog/**",
         "tools/quality/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**",
         ".github/workflows/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca.yaml"
       ],
@@ -1737,7 +1737,7 @@
       "rr_status": "PASS",
       "file": "STORY-0033-ISSUE-0143-automatizar-validacoes-e-controles-license-citation-cff-contribuicao-dco-c.md",
       "allow_paths": [
-        "tests/fnd/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**",
+        "tests/fnd/licensing/**",
         "tools/quality/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**",
         ".github/workflows/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu.yaml"
       ],
@@ -3874,7 +3874,7 @@
       "rr_status": "PASS",
       "file": "STORY-0072-ISSUE-0182-implementar-falhas-retry-e-recuperacao-modelo-de-job-e-maquina-de-estados.md",
       "allow_paths": [
-        "tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/**",
+        "tests/job/state_machine/**",
         "tools/quality/modelo-de-job-e-maquina-de-estados-no-postgresql/**",
         ".github/workflows/modelo-de-job-e-maquina-de-estados-no-postgresql.yaml"
       ],
@@ -3934,7 +3934,7 @@
       "rr_status": "PASS",
       "file": "STORY-0073-ISSUE-0183-executar-integracao-real-carga-e-fault-injection-modelo-de-job-e-maquina-d.md",
       "allow_paths": [
-        "tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/**",
+        "tests/job/state_machine/**",
         "tools/quality/modelo-de-job-e-maquina-de-estados-no-postgresql/**",
         ".github/workflows/modelo-de-job-e-maquina-de-estados-no-postgresql.yaml"
       ],
@@ -4248,7 +4248,7 @@
       "rr_status": "PASS",
       "file": "STORY-0079-ISSUE-0189-implementar-falhas-retry-e-recuperacao-runner-direto-e-celery-rabbitmq-sob.md",
       "allow_paths": [
-        "tests/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**",
+        "tests/job/runners/**",
         "tools/quality/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**",
         ".github/workflows/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo.yaml"
       ],
@@ -4302,7 +4302,7 @@
       "rr_status": "PASS",
       "file": "STORY-0080-ISSUE-0190-executar-integracao-real-carga-e-fault-injection-runner-direto-e-celery-ra.md",
       "allow_paths": [
-        "tests/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**",
+        "tests/job/runners/**",
         "tools/quality/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**",
         ".github/workflows/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo.yaml"
       ],
@@ -28449,7 +28449,7 @@
       "rr_status": "PASS",
       "file": "STORY-0536-ISSUE-0646-automatizar-validacoes-e-controles-walking-skeleton-frontendapipostgresqlr.md",
       "allow_paths": [
-        "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/**",
+        "tests/fnd/walking_skeleton/**",
         "tools/quality/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/**",
         ".github/workflows/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw.yaml"
       ],

@@ -4,6 +4,10 @@
 - **Histórias:** `120`
 - **Épicos:** `15`
 
+## Antes das histórias: spike classic-first
+
+O sprint começa pelo spike [#1127](https://github.com/raphaelperrut/DSGeorref/issues/1127), de 3 dias: o matching clássico funciona no acervo real? Os limiares de *go/no-go* são fixados no planejamento, antes de rodar o spike. Se o resultado for *no-go*, um ADR revisa o ADR-051 e este backlog é refinado antes das histórias de EPIC-023 e EPIC-024.
+
 ## Histórias por épico
 
 ### EPIC-021 — corpus versionado com décadas e condições distintas

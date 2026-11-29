@@ -42,7 +42,7 @@ TERMINAL = {"succeeded", "partial", "failed", "cancelled"}
 
 spec = importlib.util.spec_from_file_location(
     "epic014_faults",
-    ROOT / "tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/test_fault_injection.py",
+    ROOT / "tests/job/state_machine/test_fault_injection.py",
 )
 faults = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(faults)

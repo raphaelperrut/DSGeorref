@@ -54,7 +54,7 @@
     "Makefile",
     "tools/governance/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/sprint-001-parte-2/**",
     "docs/03-engineering/contexts/engineering_governance/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/sprint-001-parte-2/**",
-    "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/test_completion.py",
+    "tests/fnd/walking_skeleton/test_completion.py",
     "evidence/implementation/walking-skeleton-frontendapipostgresqlrabbitmq-cel/sprint-001-parte-2/**"
   ],
   "evidence_set": {

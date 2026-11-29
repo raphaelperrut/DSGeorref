@@ -12,14 +12,14 @@ SLUG = "migrations-ci-secret-dependency-scan-e-telemetria-mini"
 TASK_REL = Path(".codex/tasks/TASK-0023.json")
 TASK_SCHEMA_REL = Path(".codex/tasks/TASK_ENVELOPE.schema.json")
 WORKFLOW_REL = Path(f".github/workflows/{SLUG}.yaml")
-AUTOMATION_TEST_REL = Path(f"tests/fnd/{SLUG}/test_automation.py")
+AUTOMATION_TEST_REL = Path(f"tests/fnd/migrations_ci/test_automation.py")
 VALIDATOR_REL = Path(f"tools/quality/contexts/engineering_governance/{SLUG}/validator.py")
 ACCEPTANCE_EVIDENCE = {
     f"AC-ISSUE-0133-{index:02d}": "test_epic_005_automacao" for index in range(1, 5)
 }
 EXPECTED_ALLOW_PATHS = [
     ".codex/tasks/TASK-0023.json",
-    f"tests/fnd/{SLUG}/**",
+    f"tests/fnd/migrations_ci/**",
     f"tools/quality/contexts/engineering_governance/{SLUG}/**",
     f".github/workflows/{SLUG}.yaml",
     "evidence/operations/epic-005/story-0023/**",

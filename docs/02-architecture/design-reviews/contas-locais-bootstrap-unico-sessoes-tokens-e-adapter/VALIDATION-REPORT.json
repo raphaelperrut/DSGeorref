@@ -59,7 +59,7 @@
     "test_epic_008_politica": "PASS"
   },
   "pytest": {
-    "command": "py -3.12 -X utf8 -m pytest -q -p no:cacheprovider contracts\\contexts\\identity_access\\plt\\contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/test_auth_freeze.py tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/test_contract_foundation.py::test_project_members_idempotency_owner_decision --junitxml=docs\\02-architecture\\design-reviews\\contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/test-results.xml",
+    "command": "py -3.12 -X utf8 -m pytest -q -p no:cacheprovider contracts\\contexts\\identity_access\\plt\\contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/test_auth_freeze.py tests/fnd/contracts/test_contract_foundation.py::test_project_members_idempotency_owner_decision --junitxml=docs\\02-architecture\\design-reviews\\contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/test-results.xml",
     "tests": 171,
     "failures": 0,
     "errors": 0,

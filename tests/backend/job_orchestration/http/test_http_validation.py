@@ -40,7 +40,7 @@ from test_sse import auth, events_only, parse, sse
 
 BROKER = os.environ.get("FOUNDATION_BROKER_URL")
 pytestmark = pytest.mark.skipif(not BROKER, reason="needs RabbitMQ (FOUNDATION_BROKER_URL)")
-HARNESS = ROOT / "tests/job/retries-redelivery-cancelamento-retomada-e-idempotencia"
+HARNESS = ROOT / "tests/job/resilience"
 LEASE, CONTAIN_AFTER = 3, 1
 # Long enough to follow a job with retries to its end in one stream.
 FOLLOW = {"poll_interval_seconds": 0.1, "heartbeat_seconds": 1, "max_duration_seconds": 60}

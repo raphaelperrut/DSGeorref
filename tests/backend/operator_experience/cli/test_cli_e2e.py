@@ -30,7 +30,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import Plan, UnitSpe
 
 BROKER = os.environ.get("FOUNDATION_BROKER_URL")
 pytestmark = pytest.mark.skipif(not BROKER, reason="needs RabbitMQ (FOUNDATION_BROKER_URL)")
-TEST_WORKER = ROOT / "tests/job/retries-redelivery-cancelamento-retomada-e-idempotencia"
+TEST_WORKER = ROOT / "tests/job/resilience"
 TEST_WORKER = TEST_WORKER / "resilience_worker.py"
 IMAGES = ("cena-1", "cena-2", "cena-3")
 

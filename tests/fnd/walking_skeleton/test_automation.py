@@ -39,7 +39,7 @@ BASE_COPY_PATHS = (
     PROFILE_REL,
     Path(".codex/tasks/TASK-0536.json"),
     Path(
-        "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/"
+        "tests/fnd/walking_skeleton/"
         "test_automation.py"
     ),
     WORKFLOW_REL,

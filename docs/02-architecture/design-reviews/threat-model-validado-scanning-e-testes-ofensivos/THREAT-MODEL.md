@@ -49,7 +49,7 @@ sempre aprova é decisão explícita de quem configura o ambiente.
 
 ### Suíte ofensiva (#147)
 
-`tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py`
+`tests/security/contexts/operations_audit/threat_model/test_offensive.py`
 ataca todas as rotas do app de desenvolvimento: sem credencial ou com token forjado, com
 corpo excessivo ou em partes, e com JSON malformado, profundo ou com operadores. A lista de
 rotas é fixa no teste, então uma rota nova precisa entrar na suíte.

@@ -23,7 +23,7 @@ CONTRACT_EXAMPLE_REL = CONTRACT_ROOT_REL / "examples/license-publication-governa
 FOUNDATION_ROOT_REL = Path(f"tools/governance/{SLUG}")
 CHECKPOINT_REL = FOUNDATION_ROOT_REL / "foundation-checkpoint.json"
 DOC_ROOT_REL = Path(f"docs/03-engineering/contexts/engineering_governance/{SLUG}")
-SENTINEL_REL = Path(f"tests/fnd/{SLUG}/unrelated-sentinel.txt")
+SENTINEL_REL = Path(f"tests/fnd/licensing/unrelated-sentinel.txt")
 SENTINEL_BYTES = b"ISSUE-0143 unrelated sentinel\n"
 
 SOURCE_FILES = (

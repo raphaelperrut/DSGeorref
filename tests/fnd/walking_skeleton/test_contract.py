@@ -222,7 +222,7 @@ def test_epic_086_contrato() -> None:
     assert registered >= PUBLISHED_PATHS
 
     required_allow_paths = {
-        "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/test_contract.py",
+        "tests/fnd/walking_skeleton/test_contract.py",
         "evidence/implementation/epic-086/story-0534/**",
         "contracts/contexts/CONTEXT_CONTRACT_OWNERSHIP.csv",
     }

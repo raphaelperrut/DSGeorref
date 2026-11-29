@@ -23,7 +23,7 @@ EXPECTED_ALLOW_PATHS = (
     ".codex/tasks/TASK-0029.json",
     f"tools/governance/{SLUG}/**",
     f"docs/03-engineering/contexts/engineering_governance/{SLUG}/**",
-    f"tests/fnd/{SLUG}/test_foundation.py",
+    f"tests/fnd/knowledge_catalog/test_foundation.py",
     "evidence/implementation/epic-006/story-0029/**",
 )
 EXPECTED_DEPENDENCIES = ("STORY-0027", "STORY-0028")

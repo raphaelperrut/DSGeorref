@@ -12,7 +12,7 @@ from validation_types import Finding
 
 SLUG = "migrations-ci-secret-dependency-scan-e-telemetria-mini"
 CONTRACT_ROOT = Path(f"contracts/contexts/engineering_governance/fnd/{SLUG}")
-TEST_ROOT = Path(f"tests/fnd/{SLUG}")
+TEST_ROOT = Path(f"tests/fnd/migrations_ci")
 CONSOLIDATION_REL = Path(
     f"docs/03-engineering/contexts/engineering_governance/{SLUG}/consolidacao/CONSOLIDATION.json"
 )
