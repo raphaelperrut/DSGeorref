@@ -25,7 +25,7 @@ COLUMNS = {
     "work_units": (
         "id job_id position kind payload_ref resource_class state attempts failure_code "
         "revision created_at updated_at lease_owner lease_token lease_expires_at not_before "
-        "spec_digest retry_base result_ref item_id stage"
+        "spec_digest retry_base result_ref item_id stage wait_reason"
     ),
     "items": (
         "id job_id position key state failure_code result_ref revision created_at updated_at "
@@ -35,7 +35,8 @@ COLUMNS = {
     "outbox": ("id kind aggregate_id payload payload_version created_at published_at available_at"),
     "attempts": (
         "id work_unit_id job_id number owner fencing_token state failure_code "
-        "started_at finished_at spec_digest"
+        "started_at finished_at spec_digest reserved_memory_bytes reserved_cpu_millicores "
+        "reserved_temp_disk_bytes reserved_vram_bytes"
     ),
     "checkpoints": "id work_unit_id attempt_id spec_digest compat_digest ref created_at",
     "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
@@ -46,6 +47,12 @@ UNITS = "SELECT * FROM jobs.work_units WHERE job_id = %s ORDER BY position"
 UNITS_FOR_UPDATE = UNITS + " FOR UPDATE"
 ITEMS = "SELECT * FROM jobs.items WHERE job_id = %s ORDER BY position"
 STAGES = "SELECT * FROM jobs.work_units WHERE item_id = %s ORDER BY stage"
+# What the running attempts hold now (EPIC-019): the machine's reservations.
+RESERVED = """SELECT COALESCE(sum(reserved_memory_bytes), 0) AS memory_bytes,
+   COALESCE(sum(reserved_cpu_millicores), 0) AS cpu_millicores,
+   COALESCE(sum(reserved_temp_disk_bytes), 0) AS temp_disk_bytes,
+   COALESCE(sum(reserved_vram_bytes), 0) AS vram_bytes
+ FROM jobs.attempts WHERE state = 'running'"""
 # One page of the images of a batch with their stage counts (EPIC-018, get_jobs_jobid_items).
 ITEM_PAGE = """SELECT i.*, count(u.id) AS stages,
    count(u.id) FILTER (WHERE u.state = 'succeeded') AS stages_succeeded
@@ -134,7 +141,23 @@ class RecoveryQueries:
         return self.connection.execute(LATEST_CHECKPOINT, (unit_id, spec, compat)).fetchone()
 
 
-class PostgresJobStore(RecoveryQueries):
+class GovernorQueries:
+    """Admission queries of the Resource Governor (EPIC-019)."""
+
+    connection: psycopg.Connection[Record]
+
+    def lock_governor(self) -> None:
+        """Serialize admissions (EPIC-019): taken after the job and unit locks, until commit."""
+        self.connection.execute("SELECT pg_advisory_xact_lock(hashtext('jobs:governor'))")
+
+    def reserved(self) -> Record:
+        row = self.connection.execute(RESERVED).fetchone()
+        if row is None:
+            raise JobError("authority_unavailable")
+        return {name: int(value) for name, value in row.items()}
+
+
+class PostgresJobStore(RecoveryQueries, GovernorQueries):
     def __init__(self, connection: psycopg.Connection[Record]) -> None:
         self.connection = connection
 

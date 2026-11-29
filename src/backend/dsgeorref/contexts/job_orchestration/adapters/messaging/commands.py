@@ -35,6 +35,7 @@ from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_invariants,
     build_reconciler,
     build_worker,
+    resource_document,
 )
 from dsgeorref.contexts.job_orchestration.application.jobs.runner import Handler
 from dsgeorref.contexts.job_orchestration.application.jobs.worker import DrainAuthority, Worker
@@ -47,6 +48,7 @@ from .tasks import register
 from .topology import Topology
 
 IDENTITY_RUNTIME = "dsgeorref.contexts.identity_access.adapters.administration.runtime"
+HARDWARE_RUNTIME = "dsgeorref.contexts.operations_audit.adapters.hardware.runtime"
 PROVENANCE_RUNTIME = "dsgeorref.contexts.artifact_provenance.adapters.backup.runtime"
 
 
@@ -142,12 +144,17 @@ def main(argv: list[str], env: Mapping[str, str] = os.environ) -> int:
             build_dispatcher(dsn, CeleryPublisher(app, topology)),
         )
         reconciler, every = build_reconciler(dsn, drain), topology.intervals
+        hardware = import_module(HARDWARE_RUNTIME)
+        preflight = hardware.build_preflight(dsn, hardware.directories_from(env))
+        refresh = resource_document()["capacity"]["snapshot_refresh_seconds"]
         supervise(
             {
                 "dispatch": (every["dispatch"], dispatcher.run_once),
                 "recover": (every["recover"], engine.recover),
                 "contain": (every["contain"], engine.contain),
                 "drain": (every["drain"], reconciler.reconcile),
+                # EPIC-019: the Resource Governor reads capacity from this snapshot.
+                "capacity": (refresh, preflight.run),
             },
             Stop(),
         )

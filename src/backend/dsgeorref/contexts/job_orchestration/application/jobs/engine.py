@@ -10,6 +10,8 @@ REQ-EPIC-016: retries repeat the unit spec with jittered backoff and a budget pe
 checkpoints are reused only when spec and compat digests match.
 REQ-EPIC-018: a unit that ignores cancellation past the containment timeout is fenced
 off and cancelled; results become visible only with the success commit.
+REQ-RES-001 (EPIC-019): a stage starts only if the Resource Governor admits it; its demand
+is reserved on the attempt and returned when the attempt leaves running.
 REQ-SCH-002 (EPIC-018): the success of a stage makes the next stage of its item runnable;
 a paused job starts nothing, and a cancelled item stops like a cancelled job.
 """
@@ -33,6 +35,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
 )
 
 from . import transitions as tx
+from .governor import Governor
 
 Record = dict[str, Any]
 
@@ -44,10 +47,13 @@ class EngineStore(tx.Store, Protocol):
     def expired(self, now: datetime, limit: int) -> list[Record]: ...
     def stale_offers(self, before: datetime, limit: int) -> list[Record]: ...
     def containable(self, before: datetime, limit: int) -> list[Record]: ...
+    def lock_governor(self) -> None: ...
+    def reserved(self) -> Record: ...
     def latest_checkpoint(self, unit_id: UUID, spec: str, compat: str) -> Record | None: ...
 
 
 UnitOfWork = Callable[[], AbstractContextManager[EngineStore]]
+CANDIDATES = 16
 
 
 @dataclass(frozen=True)
@@ -69,10 +75,11 @@ class Engine:
         policy: RetryPolicy | None = None,
         lease_seconds: int = 60,
         cancel_timeout: int = 60,
+        governor: Governor | None = None,
     ) -> None:
         if not owner or any(type(v) is not int or v < 1 for v in (lease_seconds, cancel_timeout)):
             raise JobError("invalid_input")
-        self.uow, self.owner = uow, owner
+        self.uow, self.owner, self.governor = uow, owner, governor
         self.policy, self.lease_seconds = policy or RetryPolicy(), lease_seconds
         self.cancel_timeout = cancel_timeout
 
@@ -104,14 +111,21 @@ class Engine:
     def acquire(
         self, classes: Sequence[str] = tuple(RESOURCE_CLASSES), modes: Sequence[str] = ("direct",)
     ) -> Lease | None:
-        """Poll for the oldest runnable unit (direct runner); SKIP LOCKED, never waits."""
+        """Poll for the oldest runnable unit (direct runner); SKIP LOCKED, never waits.
+
+        A unit the governor defers is pushed back; the next candidate is tried, up to
+        CANDIDATES per call (EPIC-019)."""
         with self.uow() as store:
-            now = store.now()
-            unit = store.next_ready(list(classes), list(modes), now)
-            if unit is None:
-                return None
-            job = tx.locked_job(store, unit["job_id"])
-            return self._lease(store, job, unit, now, store.new_id())
+            for _ in range(CANDIDATES):
+                now = store.now()
+                unit = store.next_ready(list(classes), list(modes), now)
+                if unit is None:
+                    return None
+                job = tx.locked_job(store, unit["job_id"])
+                lease = self._lease(store, job, unit, now, store.new_id())
+                if lease is not None:
+                    return lease
+        return None
 
     # Running attempt ----------------------------------------------------------------------
 
@@ -245,7 +259,13 @@ class Engine:
 
     def _lease(
         self, store: EngineStore, job: Record, unit: Record, now: datetime, attempt_id: UUID
-    ) -> Lease:
+    ) -> Lease | None:
+        reservation: Record = {}
+        if self.governor is not None:
+            admitted = self.governor.reserve(store, job, unit, now)
+            if admitted is None:
+                return None
+            reservation = admitted
         transition(UNIT_TRANSITIONS, unit["state"], "running")
         token, number = unit["lease_token"] + 1, unit["attempts"] + 1
         expires = now + timedelta(seconds=self.lease_seconds)
@@ -258,13 +278,15 @@ class Engine:
                 "lease_owner": self.owner,
                 "lease_token": token,
                 "lease_expires_at": expires,
+                "wait_reason": None,
                 "revision": unit["revision"] + 1,
                 "updated_at": now,
             },
         )
         store.insert(
             "attempts",
-            {
+            reservation
+            | {
                 "id": attempt_id,
                 "work_unit_id": unit["id"],
                 "job_id": job["id"],

@@ -1,0 +1,62 @@
+{
+  "version": "1.0.0",
+  "story": "EPIC-019",
+  "owner": "BC-010",
+  "requirements": [
+    "REQ-RES-001",
+    "REQ-SCL-001",
+    "REQ-DIS-002"
+  ],
+  "adrs": [
+    "ADR-039"
+  ],
+  "provisional": true,
+  "calibration": "initial conservative values (Owner decision 3 of #178); EPIC-040 (#710) replaces them with peaks measured per stage kind on the versioned corpus",
+  "rule": "a stage starts only if the demands reserved by the running stages plus its own fit the budget; the reservation is taken with the lease and returned when the attempt leaves running",
+  "classes": {
+    "interactive": {
+      "memory_bytes": 268435456,
+      "cpu_millicores": 500,
+      "temp_disk_bytes": 268435456,
+      "vram_bytes": 0
+    },
+    "standard": {
+      "memory_bytes": 1073741824,
+      "cpu_millicores": 1000,
+      "temp_disk_bytes": 2147483648,
+      "vram_bytes": 0
+    },
+    "batch": {
+      "memory_bytes": 1073741824,
+      "cpu_millicores": 1000,
+      "temp_disk_bytes": 2147483648,
+      "vram_bytes": 0
+    },
+    "gpu": {
+      "memory_bytes": 2147483648,
+      "cpu_millicores": 1000,
+      "temp_disk_bytes": 2147483648,
+      "vram_bytes": 2147483648
+    }
+  },
+  "kinds": {},
+  "kinds_rule": "a kind declared here overrides the demand of its resource class; every unit has a resource class, so no stage runs without a declared demand",
+  "capacity": {
+    "source": "the latest hardware snapshot of BC-014 (operations.hardware_snapshots, ResourceSnapshot of OpenAPI API-010); supervise records a new one every snapshot_refresh_seconds",
+    "headroom_ratio": 0.2,
+    "budget": "memory: total x (1 - headroom); cpu: logical cores x 1000 millicores x (1 - headroom); temp disk: free bytes of temp_disk_label x (1 - headroom); vram: total of the present GPU devices x (1 - headroom)",
+    "temp_disk_label": "workspace_objects",
+    "max_snapshot_age_seconds": 300,
+    "snapshot_refresh_seconds": 60,
+    "fail_closed": "no snapshot (capacity_unknown) or one older than max_snapshot_age_seconds (capacity_stale) admits nothing; a dimension the snapshot does not report has no budget"
+  },
+  "admission": {
+    "serialization": "admissions take the PostgreSQL advisory lock jobs:governor after the job and work unit locks, so two leases never overcommit",
+    "defer_seconds": 5,
+    "deferral": "a stage that does not fit stays pending with wait_reason (capacity_unknown, capacity_stale, memory, cpu, temp_disk or vram), is offered again after defer_seconds and spends no retry attempt; UnitDeferred is emitted when the reason changes",
+    "scope": "one machine (Owner decision 5); fairness, quotas and circuit breakers are Lote 2; GPU devices are Lote 3"
+  },
+  "changes": {
+    "1.0.0": "budget per resource class, reservation on the attempt, deferral (EPIC-019 Lote 1)"
+  }
+}

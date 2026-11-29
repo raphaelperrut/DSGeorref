@@ -137,7 +137,10 @@ def test_supervise_runs_containment(jobs_db, monkeypatch):
     interval, step = captured["contain"]
     assert interval == 5
     assert step.__func__ is Engine.contain and step.__self__.cancel_timeout == 60
-    assert list(captured) == ["dispatch", "recover", "contain", "drain"]
+    assert list(captured) == ["dispatch", "recover", "contain", "drain", "capacity"]
+    # EPIC-019: supervise records the hardware snapshot the Resource Governor reads.
+    refresh, preflight = captured["capacity"]
+    assert refresh == 60 and preflight.__func__.__name__ == "run"
 
 
 def test_supervise_loop_contains_an_ignored_cancellation(service):

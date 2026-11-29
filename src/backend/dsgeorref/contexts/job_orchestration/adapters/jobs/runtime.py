@@ -2,11 +2,16 @@
 
 import json
 from collections.abc import Mapping
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
 from dsgeorref.contexts.job_orchestration.application.jobs.dispatch import Dispatcher, Publish
 from dsgeorref.contexts.job_orchestration.application.jobs.engine import Engine
+from dsgeorref.contexts.job_orchestration.application.jobs.governor import (
+    CapacitySource,
+    Governor,
+)
 from dsgeorref.contexts.job_orchestration.application.jobs.runner import Handler, Runner
 from dsgeorref.contexts.job_orchestration.application.jobs.service import (
     Jobs,
@@ -19,6 +24,7 @@ from dsgeorref.contexts.job_orchestration.application.jobs.worker import (
     Worker,
 )
 from dsgeorref.contexts.job_orchestration.domain.jobs.batch import BatchProfile
+from dsgeorref.contexts.job_orchestration.domain.jobs.governor import ResourceProfile
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     JobError,
     RetryPolicy,
@@ -33,13 +39,47 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.5.0"
+SUPPORTED = "1.6.0"
 BATCH_PROFILE = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"
     / "batch-hierarquico-chunking-backpressure-checkpoints-e-retomada/batch-profile.json"
 )
 BATCH_SUPPORTED = "1.0.0"
+RESOURCES = (
+    Path(__file__).resolve().parents[7]
+    / "contracts/contexts/job_orchestration/job"
+    / "resource-governor-admission-control-e-orcamento-adaptat/resource-profile.json"
+)
+RESOURCES_SUPPORTED = "1.0.0"
+SNAPSHOTS = "dsgeorref.contexts.operations_audit.adapters.hardware.postgres"
+
+
+def resource_document(path: Path = RESOURCES) -> dict[str, Any]:
+    document: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
+    if document.get("version") != RESOURCES_SUPPORTED:
+        raise JobError("invalid_input")
+    return document
+
+
+def resource_profile(path: Path = RESOURCES) -> ResourceProfile:
+    """The Resource Governor profile (EPIC-019), checked against its version."""
+    return ResourceProfile.load(resource_document(path))
+
+
+def snapshot_source(dsn: str) -> CapacitySource:
+    """The latest hardware snapshot that BC-014 recorded (ResourceSnapshot, API-010)."""
+    store = import_module(SNAPSHOTS).PostgresSnapshotStore(dsn)
+
+    def latest() -> dict[str, Any] | None:
+        row: dict[str, Any] | None = store.latest()
+        return row
+
+    return latest
+
+
+def build_governor(dsn: str, profile: ResourceProfile | None = None) -> Governor:
+    return Governor(profile or resource_profile(), snapshot_source(dsn))
 
 
 def batch_profile(path: Path = BATCH_PROFILE) -> BatchProfile:
@@ -65,8 +105,11 @@ def _contract() -> dict[str, Any]:
     return document
 
 
-def build_engine(dsn: str, owner: str, lease_seconds: int = 60) -> Engine:
-    """Engine with the retry policy and containment timeout of the state-machine contract."""
+def build_engine(
+    dsn: str, owner: str, lease_seconds: int = 60, governor: Governor | None = None
+) -> Engine:
+    """Engine with the retry policy and containment timeout of the state-machine contract,
+    admitting every stage through the Resource Governor (EPIC-019)."""
     document = _contract()
     return Engine(
         PostgresJobsUnitOfWork(dsn),
@@ -74,6 +117,7 @@ def build_engine(dsn: str, owner: str, lease_seconds: int = 60) -> Engine:
         RetryPolicy.load(document["retry"]),
         lease_seconds,
         document["cancellation"]["containment_timeout_seconds"],
+        governor or build_governor(dsn),
     )
 
 

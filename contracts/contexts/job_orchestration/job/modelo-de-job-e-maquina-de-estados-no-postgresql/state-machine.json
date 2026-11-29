@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -10,11 +10,13 @@
     "REQ-BEX-008",
     "REQ-DBSCHEMA-008",
     "REQ-DBSCHEMA-009",
+    "REQ-DIS-002",
     "REQ-EPIC-014",
     "REQ-EPIC-015",
     "REQ-EPIC-016",
     "REQ-EPIC-018",
     "REQ-EPIC-062",
+    "REQ-RES-001",
     "REQ-SCH-002",
     "REQ-WORKER-001",
     "REQ-WORKER-005",
@@ -296,7 +298,8 @@
     "1.2.0": "retry jitter and budget per run, attempt spec, cancellation containment, results only on success, checkpoints (EPIC-016 Lote 1)",
     "1.3.0": "reconcile command checks the cross-row invariants (EPIC-016 Lote 2)",
     "1.4.0": "batch items with chained stages, blocked unit state, outcome and progress from items (EPIC-018 Lote 1)",
-    "1.5.0": "admission window, pause and per-item cancellation (EPIC-018 Lote 2)"
+    "1.5.0": "admission window, pause and per-item cancellation (EPIC-018 Lote 2)",
+    "1.6.0": "Resource Governor admission with reservations on attempts and deferral (EPIC-019 Lote 1)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {
@@ -306,5 +309,13 @@
     "command": "pause: only an open job, not paused and not cancelled (JobPaused event)",
     "unpause": "resume lifts the pause (JobUnpaused event): pending stages are offered again, keeping any backoff, and the window is filled",
     "ends": "a job that reaches a terminal state, or whose cancellation is requested, is no longer paused"
+  },
+  "governor": {
+    "requirement": "REQ-RES-001, REQ-DIS-002 (EPIC-019)",
+    "profile": "contracts/contexts/job_orchestration/job/resource-governor-admission-control-e-orcamento-adaptat/resource-profile.json",
+    "admission": "every lease asks the Resource Governor first, inside the lease transaction and under the advisory lock jobs:governor; the demand of the stage plus what the running attempts reserve must fit the budget",
+    "reservation": "attempts.reserved_memory_bytes, reserved_cpu_millicores, reserved_temp_disk_bytes and reserved_vram_bytes, fixed with the lease; the reservation ends when the attempt leaves running",
+    "deferral": "a stage that does not fit stays pending with work_units.wait_reason, its not_before moved by defer_seconds (and, in worker mode, a new TaskReady offered then); no attempt is spent; UnitDeferred {unitId, reason} when the reason changes; the lease clears wait_reason",
+    "capacity": "the latest hardware snapshot of BC-014; none, or one older than max_snapshot_age_seconds, admits nothing; supervise records a new snapshot every snapshot_refresh_seconds"
   }
 }
