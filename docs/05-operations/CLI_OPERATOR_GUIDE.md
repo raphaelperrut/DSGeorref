@@ -1,0 +1,103 @@
+# Guia do operador — CLI `dsgeorref` (EPIC-020)
+
+A CLI faz, na linha de comando, o que a API REST faz: mesmo núcleo, mesmas permissões, mesma
+auditoria. Contrato: `contracts/contexts/operator_experience/cli/cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json`.
+
+## Antes de começar
+
+- **Onde roda:** na máquina da instância, com a mesma configuração do servidor (`DSGEOREF_IDENTITY_*`,
+  `DSGEOREF_WORKSPACE_OBJECTS_DIR`…). Até o instalador (BC-015) existir, o comando é
+  `python -m dsgeorref`, com `src/backend` no `PYTHONPATH`.
+- **Token:** crie um token de acesso pessoal pela web ou por `POST /auth/tokens`, com os escopos do que
+  vai fazer. Entregue o token à CLI por um destes meios, nunca na linha de comando:
+  - `DSGEOREF_TOKEN=pat_...` no ambiente;
+  - `DSGEOREF_TOKEN_FILE=/caminho/do/arquivo`, um arquivo comum seu com modo `0600` (não pode ser link,
+    nem legível pelo grupo).
+- **O escopo limita, o papel decide:** o token só faz o que os seus escopos dizem, e cada chamada
+  ainda exige o seu papel atual no projeto. Se você perder o papel ou o administrador, o token perde junto.
+
+## Idioma
+
+A ajuda e as mensagens existem em inglês e português.
+
+| Para | Faça |
+|---|---|
+| Ver o idioma em uso e de onde veio | `dsgeorref language` |
+| Guardar a sua preferência | `dsgeorref language set en` (ou `pt-BR`) |
+| Usar outro idioma numa chamada só | `--lang en` em qualquer posição |
+| Padrão da instância | `DSGEOREF_LANGUAGE`, definido na instalação |
+
+Comandos, opções, códigos de saída e o JSON não mudam com o idioma.
+
+## Fluxo típico
+
+```sh
+dsgeorref projects create --name "Acervo 1960"               # mostra o projectId
+dsgeorref workspace roots                                     # raízes registradas
+dsgeorref workspace ls <rootId> --parent <entryId>            # navegue até o arquivo
+dsgeorref assets add <projectId> <entryId> --sha256 <hash>    # ingestão, recusa se o hash diferir
+dsgeorref jobs create <projectId> --plan <planId>             # precisa do EPIC-029 (planos)
+dsgeorref jobs wait <jobId> --timeout 3600                    # progresso no stderr
+dsgeorref jobs items <jobId>                                  # veredito e resultRef por imagem
+```
+
+- `jobs events <jobId> --follow` mostra os eventos conforme acontecem, até o job terminar.
+- `jobs pause`, `jobs resume`, `jobs cancel` e `jobs cancel-item <jobId> <itemId>` controlam o lote.
+- `projects update <projectId> --revision <n> --name ...` exige a revisão que você leu em
+  `projects show`; se alguém mudou o projeto no meio-tempo, é recusado.
+- Para repetir um comando com segurança (por exemplo, depois de uma queda de rede), passe a mesma
+  `--idempotency-key`: o servidor devolve o mesmo resultado sem duplicar.
+
+## Saída e scripts
+
+- Sem opção, a saída é texto para pessoas: não use o texto em scripts.
+- `--json` escreve o corpo JSON da resposta da API, com o mesmo schema do OpenAPI. Em
+  `events --follow`, é um evento JSON por linha.
+- Erros vão para o stderr; com `--json`, como `{"code": ..., "message": ...}`.
+
+| Código | Significado |
+|---|---|
+| 0 | sucesso |
+| 1 | erro interno ou configuração ausente |
+| 2 | uso inválido ou entrada inválida |
+| 3 | não autenticado (token ausente, inválido ou expirado) |
+| 4 | proibido (escopo ou papel) |
+| 5 | não encontrado |
+| 6 | conflito ou o recurso mudou |
+| 7 | limite de requisições |
+| 10, 11, 12 | `jobs wait`: o job terminou parcial, falhou ou foi cancelado |
+| 13 | `--timeout` esgotado |
+| 130 | interrompido (Ctrl-C); nada é cancelado no servidor |
+
+```sh
+dsgeorref jobs wait "$JOB" --timeout 3600
+case $? in 0) echo ok ;; 10) echo "parcial: veja jobs items" ;; *) echo "falhou" ;; esac
+```
+
+## Processos da instância
+
+Os processos ficam no mesmo executável e não precisam de token:
+
+| Comando | O que faz |
+|---|---|
+| `dsgeorref ops supervise` | despacho, recuperação de leases, contenção, drenagem e snapshot de capacidade |
+| `dsgeorref ops worker` | worker Celery (filas em `DSGEOREF_JOBS_QUEUES`) |
+| `dsgeorref ops direct` | runner direto |
+| `dsgeorref ops ready` | diz se o worker pode rodar (drenagem) |
+| `dsgeorref ops reconcile` | confere os invariantes dos jobs (0 quando valem) |
+| `dsgeorref ops preflight` | preflight de hardware (0 cabe, 3 não cabe, 1 não rodou) |
+
+Eles leem `DSGEOREF_JOBS_DSN`, `DSGEOREF_BROKER_URL` e as demais variáveis da instância. Sem uma delas,
+saem com 1 e não mostram a configuração.
+
+## Administração
+
+`dsgeorref admin resources` e `dsgeorref admin governor` são só para administradores. O governor
+mostra a capacidade, as reservas, quem espera e por quê, e os circuit breakers abertos. Por imagem, o
+motivo de espera aparece em `jobs items` (coluna `waitReason`).
+
+## Ainda não disponível
+
+- Resultados e exportações: chegam com o BC-012 (EPIC-030, EPIC-037). Até lá, use `jobs items`.
+- `jobs create` com planos reais: chega com o EPIC-029. Até lá, é recusado com código 1.
+- Login com senha pela CLI: fora do escopo; use um token.

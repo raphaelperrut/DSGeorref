@@ -335,6 +335,10 @@
     "info.interrupted": {
       "en": "interrupted: nothing was cancelled on the server",
       "pt-BR": "interrompido: nada foi cancelado no servidor"
+    },
+    "error.preference": {
+      "en": "could not keep the preference in {path} (it must be a regular file of yours)",
+      "pt-BR": "não foi possível guardar a preferência em {path} (precisa ser um arquivo comum seu)"
     }
   },
   "argparse": {

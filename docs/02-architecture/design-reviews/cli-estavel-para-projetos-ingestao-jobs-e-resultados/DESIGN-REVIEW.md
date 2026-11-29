@@ -75,6 +75,30 @@ Contrato `cli.json` 1.1.0.
 | Views | As views de job (`job_view`, `item_view`, `event_view`, `accepted`) foram para `application/jobs/views.py`, usadas pela REST e pela CLI |
 | Testes | 14 em `test_cli_writes.py` sobre o app de desenvolvimento, com relógio de passos (cada `sleep` avança o job um passo, então `wait` e `follow` são determinísticos), mais checagens de contrato: `mutation` igual ao catálogo, códigos de saída, colunas de texto que existem no schema. As mutações (chave ignorada, `follow` repetindo ou parando cedo, código de `partial`, progresso, `update` mandando campos vazios) são pegas; duas delas só depois de casos novos, e uma revelou a coluna `state` inexistente em `projects list` |
 
-## Próximos lotes
+## Lote 3 — ponta a ponta, compatibilidade, ofensivos e guia
 
-- **Lote 3:** ponta a ponta com workers reais, compatibilidade com o OpenAPI, ofensivos, guia do operador e fechamento.
+Contrato `cli.json` 1.2.0; guia em `docs/05-operations/CLI_OPERATOR_GUIDE.md`.
+
+| Peça | Decisão |
+|---|---|
+| Ponta a ponta | `test_cli_e2e.py`, com RabbitMQ, roda a instância como o operador rodaria: `python -m dsgeorref ops supervise` e um worker Celery. Só pela CLI: cria projeto, ingere um arquivo do workspace, cria um job em modo worker de três imagens, espera (`jobs wait`, código 0), lê os vereditos (`resultRef` por imagem, sem `waitReason`), segue os eventos até o fim e roda `ops reconcile`. Com o worker de produção (`ops worker`), que ainda não conhece nenhum `kind` de processamento, o mesmo fluxo termina `failed` com `unknown_kind` em cada imagem e `jobs wait` sai com 11: fail-closed |
+| Compatibilidade | `test_cli_compat.py`, nos dois sentidos e para todo comando: cada argumento e opção é um parâmetro ou campo da operação, com os mesmos limites e enums; cada campo obrigatório (e cada opcional, menos `Last-Event-ID` e `reason`) é alcançável pela CLI. Um campo obrigatório novo ou um limite diferente no OpenAPI quebra o teste (as duas mutações foram conferidas) |
+| Ofensivos | `tests/security/contexts/operator_experience/...`: um token digitado na linha de comando nunca volta no erro (`pat_***`); o arquivo do token só é lido se for um arquivo comum e privado do usuário, aberto sem seguir link e conferido depois de aberto, com até 4096 bytes UTF-8 (link, FIFO, diretório, grande demais, binário e modos 0640/0604/0660 são recusados); dados do servidor com caracteres de controle saem escapados no texto; a preferência nunca é escrita através de um link; um token só de leitura de um administrador não cria nada; um token forjado é `unauthorized` em todo comando |
+| Achados | Os ofensivos acharam e o lote corrigiu: o token repetido no erro do argparse, códigos de controle crus no terminal, links seguidos no arquivo do token e na preferência, um diretório como arquivo do token saindo como erro interno, e um traceback ao gravar a preferência num link |
+| Achado anterior | A surface de jobs lê o job antes de autenticar (ordem documentada no `rest-sse.json` do EPIC-017, igual na REST): um id inexistente responde `not_found` até a um token forjado, o que revela se um id existe. Os ids são UUIDv7, então o risco é baixo; mudar a ordem é uma alteração do contrato REST, levada ao Owner no #179. O teste ofensivo fixa o comportamento atual |
+| Guia | Token e escopos, idioma, fluxo típico, saída para scripts com os códigos, processos `ops`, administração e o que ainda não existe |
+
+## Fechamento do EPIC-020
+
+| Requisito ou decisão | Onde |
+|---|---|
+| REQ-FS1-009 (mesmo núcleo por REST, CLI, runner direto e Celery) | Composição compartilhada (Lote 1); corpo REST idêntico em todo comando (Lotes 1 e 2); ponta a ponta com `ops supervise` e worker Celery (Lote 3) |
+| REQ-FS1-001 (fatia ponta a ponta com contratos) | Superfície de CLI da fatia: projeto, ingestão, job, acompanhamento e vereditos (Lote 3); a fatia geoespacial fecha na Sprint 5 |
+| REQ-FS1-004 (ProcessingPlan versionado) | `jobs create --plan` ligado e testado com o plano de teste; a autoridade real é do EPIC-029 |
+| REQ-FS1-002/003 (raízes locais autorizadas, ingestão fail-closed com hash) | `workspace roots/ls` e `assets add --sha256` sobre o BC-003 |
+| Decisão 2 e 10 (PAT; o escopo limita, o papel decide) | Lote 1, com o contrato de autorização do BC-002 em 1.1.0 |
+| Decisão 9 (bilíngue) | Lotes 1 a 3: toda mensagem em `en` e `pt-BR`, preferência por usuário, padrão da instalação |
+| REQ-FS1-005 a 008 e 010 | Fora deste épico: pipeline clássico, homografia, SGV, ArtifactSet e corpus (Sprint 5) |
+
+Continua fora: resultados e exportações (BC-012), planos reais (EPIC-029), login por senha na CLI e o
+comando instalável, que vem com o pacote do BC-015.

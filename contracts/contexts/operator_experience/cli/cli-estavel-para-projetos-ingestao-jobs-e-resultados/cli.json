@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -18,9 +18,9 @@
     "kind": "pat",
     "token_env": "DSGEOREF_TOKEN",
     "token_file_env": "DSGEOREF_TOKEN_FILE",
-    "token_file": "a regular file owned by the user, with no permission for group or others (0600 or stricter); its content is the token",
+    "token_file": "a regular file owned by the user, with no permission for group or others (0600 or stricter), opened without following a link and checked after it is opened; at most 4096 bytes of UTF-8; its content is the token",
     "both_set": "refused (unauthorized): one source only",
-    "argv": "never: a token on the command line would be visible to other users of the machine",
+    "argv": "never: a token on the command line would be visible to other users of the machine; a token typed there by mistake is redacted (pat_***) from usage errors",
     "missing": "unauthorized"
   },
   "language": {
@@ -35,13 +35,15 @@
       "DSGEOREF_LANGUAGE, chosen at installation for the instance",
       "pt-BR"
     ],
-    "unknown": "refused with exit 2 wherever it comes from: no silent fallback"
+    "unknown": "refused with exit 2 wherever it comes from: no silent fallback",
+    "preference_file": "written with owner-only permissions and never through a link; a preference file that is not valid is refused (exit 2)"
   },
   "output": {
     "default": "text for people, not contractual",
     "json": "--json writes the body of the REST success response of the operation (its OpenAPI schema) as one JSON document on stdout",
     "stderr": "errors and hints; with --json an error is the JSON object {code, message} on stderr",
-    "global_options": "--json and --lang are accepted before or after the command"
+    "global_options": "--json and --lang are accepted before or after the command",
+    "text": "values from the server are printed with control characters escaped (\\xNN), so they cannot drive the terminal; JSON escapes them by itself"
   },
   "exit_codes": {
     "0": "success",
@@ -259,7 +261,8 @@
   },
   "changes": {
     "1.0.0": "read commands, PAT authentication, exit codes, JSON output and bilingual help (EPIC-020 Lote 1)",
-    "1.1.0": "commands that change state, idempotency keys, events --follow, jobs wait and ops (EPIC-020 Lote 2)"
+    "1.1.0": "commands that change state, idempotency keys, events --follow, jobs wait and ops (EPIC-020 Lote 2)",
+    "1.2.0": "hardening from the offensive tests: token file without links and size bound, argv token redaction, escaped control characters, preference never written through a link (EPIC-020 Lote 3)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

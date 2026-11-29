@@ -36,7 +36,7 @@ class Clock:
 def _event_line(event: dict[str, Any], as_json: bool) -> str:
     if as_json:
         return json.dumps(event, ensure_ascii=False)
-    return f"{event['sequence']}\t{event['type']}\t{event['occurredAt']}"
+    return f"{event['sequence']}\t{event['type']}\t{event['occurredAt']}"  # all server-made
 
 
 def follow(session: Session, args: Any, out: IO[str], as_json: bool, clock: Clock) -> int:
