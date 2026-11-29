@@ -98,3 +98,40 @@ def grandchild_ignores_sigterm(envelope, context):
     time.sleep(0.2)  # let the trap be set before the stage ends
     _pid(child.pid)
     return "artifacts://unit/out"
+
+
+def _escape():
+    # start_new_session: the grandchild leaves the stage's process group (setsid).
+    child = subprocess.Popen(["sleep", "600"], start_new_session=True)
+    _pid(child.pid)
+
+
+def escapes_and_returns(envelope, context):
+    _escape()
+    return "artifacts://unit/out"
+
+
+def escapes_and_hangs(envelope, context):
+    _escape()
+    time.sleep(600)
+
+
+def hogs_memory(envelope, context):
+    _pid()
+    data = b"x" * (400 * 1024 * 1024)  # written, so resident: above an interactive reserve
+    time.sleep(600)
+    return str(len(data))
+
+
+def daemonizes_and_returns(envelope, context):
+    """A daemon by double fork: its parent (sh) exits at once, so the sleep is orphaned
+    and, out of the group too, is found only because the stage's child is a subreaper."""
+    shell = subprocess.run(
+        ["sh", "-c", "setsid sleep 600 >/dev/null 2>&1 & echo $!"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    _pid(int(shell.stdout.strip()))
+    time.sleep(1.5)  # a memory sample sees the orphan in the tree
+    return "artifacts://unit/out"

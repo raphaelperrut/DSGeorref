@@ -1,13 +1,30 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "EPIC-067",
   "owner": "BC-010",
-  "requirements": ["REQ-WORKER-004", "REQ-WORKER-009", "REQ-BEX-007"],
-  "adrs": ["ADR-036", "ADR-039", "ADR-054"],
+  "requirements": [
+    "REQ-WORKER-004",
+    "REQ-WORKER-009",
+    "REQ-BEX-007"
+  ],
+  "adrs": [
+    "ADR-036",
+    "ADR-039",
+    "ADR-054"
+  ],
   "rule": "a kind declared with mode process runs its handler in a child process that leads a session of its own; the worker heartbeats on its behalf and kills the whole process group (SIGTERM, then SIGKILL after the grace) as soon as cancellation is requested, the lease is lost or the wall clock runs out; whatever is left of the group is killed when the stage ends, so nothing it started outlives it",
   "platform": "Linux: setsid and killpg",
   "heartbeat_seconds": 5,
   "heartbeat_rule": "the worker heartbeats a supervised stage every heartbeat_seconds, independently of the handler's safe points; at most half of the lease, so a lease is renewed at least twice before it can expire",
+  "memory_sample_seconds": 1,
+  "memory_rule": "every memory_sample_seconds the worker sums the resident memory of the stage's process tree; above the memory the governor reserved for the attempt the tree is killed and the attempt fails permanent resource_exceeded, resumable by command (calibration belongs to EPIC-040); an attempt without a memory reservation is not measured",
+  "tree_rule": "the child is a subreaper (PR_SET_CHILD_SUBREAPER), so a descendant that leaves the process group stays in its tree; every process seen in the tree is signalled with the group, and only while its (pid, starttime) still matches, so a reused pid is never signalled",
+  "registry": "DSGEOREF_SUPERVISION_DIR: a private directory (the worker's user, mode 0700, never a link) with one entry per live supervised stage on the host, naming the worker and the stage by (pid, starttime); required when any kind is supervised",
+  "orphans": "when a worker starts, it kills the stage trees whose worker is gone and records OrphanReaped; on the same host only, across hosts the lease fencing still holds",
+  "events": {
+    "StageKilled": "{unitId, attemptId, reason}: the worker ended a running stage; reason is cancel_requested, cancel_grace_exceeded, lease_lost, stage_timeout or resource_exceeded",
+    "OrphanReaped": "{unitId, attemptId, processes}: a stage left by a worker that is gone was killed on this host"
+  },
   "process_defaults": {
     "wall_clock_seconds": 3600,
     "grace_seconds": 10
@@ -22,9 +39,11 @@
     "cancel_seen_by_heartbeat": "the group is killed without waiting for a safe point; the unit ends cancelled",
     "wall_clock_exceeded": "the group is killed; transient stage_timeout, retried by the retry policy",
     "died_without_outcome": "transient handler_crashed",
-    "lease_lost": "the group is killed and the attempt commits nothing"
+    "lease_lost": "the group is killed and the attempt commits nothing",
+    "memory_exceeded": "the tree is killed; permanent resource_exceeded"
   },
   "changes": {
-    "1.0.0": "supervised child process per kind, heartbeat by the worker, group kill on cancellation, lease loss and wall clock (EPIC-067 Lote 1)"
+    "1.0.0": "supervised child process per kind, heartbeat by the worker, group kill on cancellation, lease loss and wall clock (EPIC-067 Lote 1)",
+    "1.1.0": "memory of the process tree against the reservation, subreaper tree, registry of live stages and reaping of orphans, StageKilled and OrphanReaped events (EPIC-067 Lote 2)"
   }
 }
