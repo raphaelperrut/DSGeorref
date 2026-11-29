@@ -29,10 +29,12 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     JobError,
     RetryPolicy,
 )
+from dsgeorref.contexts.job_orchestration.domain.jobs.supervision import SupervisionProfile
 from psycopg.conninfo import conninfo_to_dict
 
 from .invariants import Invariants
 from .postgres import PostgresJobsUnitOfWork
+from .supervisor import ProcessSupervisor
 
 CONTRACT = (
     Path(__file__).resolve().parents[7]
@@ -53,6 +55,12 @@ RESOURCES = (
 )
 RESOURCES_SUPPORTED = "1.2.0"
 SNAPSHOTS = "dsgeorref.contexts.operations_audit.adapters.hardware.postgres"
+SUPERVISION = (
+    Path(__file__).resolve().parents[7]
+    / "contracts/contexts/job_orchestration/job"
+    / "cancelamento-cooperativo-supervisao-de-subprocessos-co/supervision.json"
+)
+SUPERVISION_SUPPORTED = "1.0.0"
 
 
 def resource_document(path: Path = RESOURCES) -> dict[str, Any]:
@@ -132,6 +140,24 @@ def build_engine(
     )
 
 
+def supervision_profile(path: Path = SUPERVISION) -> SupervisionProfile:
+    """Which kinds run in a supervised child process (EPIC-067), checked against its version."""
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if document.get("version") != SUPERVISION_SUPPORTED:
+        raise JobError("invalid_input")
+    return SupervisionProfile.load(document)
+
+
+def build_supervisor(
+    lease_seconds: int, profile: SupervisionProfile | None = None
+) -> ProcessSupervisor:
+    """The heartbeat of a supervised stage renews the lease at least twice before it expires."""
+    profile = profile or supervision_profile()
+    if profile.kinds and 2 * profile.heartbeat_seconds > lease_seconds:
+        raise ValueError("heartbeat_seconds must be at most half of the lease")
+    return ProcessSupervisor(profile)
+
+
 def build_dispatcher(dsn: str, publish: Publish) -> Dispatcher:
     return Dispatcher(PostgresJobsUnitOfWork(dsn), publish)
 
@@ -142,9 +168,13 @@ def build_worker(
     handlers: Mapping[str, Handler],
     drain: DrainAuthority,
     lease_seconds: int = 60,
+    supervision: SupervisionProfile | None = None,
 ) -> Worker:
-    """The single execution core used by the direct loop and the Celery task."""
-    return Worker(Runner(build_engine(dsn, owner, lease_seconds), handlers), drain)
+    """The single execution core used by the direct loop and the Celery task; supervised
+    kinds run in a child process of their own (EPIC-067)."""
+    engine = build_engine(dsn, owner, lease_seconds)
+    supervisor = build_supervisor(lease_seconds, supervision)
+    return Worker(Runner(engine, handlers, supervisor), drain)
 
 
 def build_reconciler(dsn: str, drain: DrainAuthority) -> DrainReconciler:

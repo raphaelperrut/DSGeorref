@@ -12,7 +12,7 @@ A handler receives the TaskEnvelope and a `Context` bound to its attempt (EPIC-0
 """
 
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import Any, Protocol
 
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     RESOURCE_CLASSES,
@@ -82,9 +82,28 @@ def _result(value: Any) -> str | None:
 Handler = Callable[[dict[str, Any], Context], str | None]
 
 
+class Supervisor(Protocol):
+    """Runs the handler of a supervised kind out of the worker process (EPIC-067).
+
+    `run` returns what the handler returned, or raises what the in-process call would:
+    Cancelled, TaskFailure (including transient stage_timeout and handler_crashed) or
+    JobError lease_lost. Nothing the handler started survives the call."""
+
+    def supervises(self, kind: str) -> bool: ...
+
+    def run(
+        self, kind: str, handler: Handler, envelope: dict[str, Any], context: Context
+    ) -> Any: ...
+
+
 class Runner:
-    def __init__(self, engine: Engine, handlers: Mapping[str, Handler]) -> None:
-        self.engine, self.handlers = engine, dict(handlers)
+    def __init__(
+        self,
+        engine: Engine,
+        handlers: Mapping[str, Handler],
+        supervisor: Supervisor | None = None,
+    ) -> None:
+        self.engine, self.handlers, self.supervisor = engine, dict(handlers), supervisor
 
     def run_once(self, classes: Sequence[str] = tuple(RESOURCE_CLASSES)) -> bool:
         """Run one direct-mode unit if any is ready; False when there was nothing to do."""
@@ -109,7 +128,7 @@ class Runner:
             if handler is None:
                 # Nothing can ever run this task: retrying would loop forever.
                 raise TaskFailure("poison", "unknown_kind")
-            result = _result(handler(lease.envelope, Context(self.engine, lease)))
+            result = _result(self._call(handler, lease))
         except Cancelled:
             self.engine.stop(lease)
         except TaskFailure as failure:
@@ -121,3 +140,9 @@ class Runner:
             self.engine.fail(lease, "transient", "handler_crashed")
         else:
             self.engine.succeed(lease, result)
+
+    def _call(self, handler: Handler, lease: Lease) -> Any:
+        kind, context = lease.envelope["kind"], Context(self.engine, lease)
+        if self.supervisor is not None and self.supervisor.supervises(kind):
+            return self.supervisor.run(kind, handler, lease.envelope, context)
+        return handler(lease.envelope, context)
