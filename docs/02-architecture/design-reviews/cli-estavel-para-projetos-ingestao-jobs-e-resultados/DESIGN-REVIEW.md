@@ -57,7 +57,24 @@ sobre o app de desenvolvimento, com PAT real. Todo comando devolve o mesmo corpo
 schema; texto, códigos de saída, papel decidindo, token por arquivo, token nunca impresso e
 configuração quebrada sem detalhes.
 
+## Lote 2 — comandos que alteram, acompanhamento e ops
+
+Contrato `cli.json` 1.1.0.
+
+| Peça | Decisão |
+|---|---|
+| Comandos | `projects create/update`, `assets add` (ingestão), `jobs create/cancel/resume/pause/cancel-item` (`writes.py`). Cada um chama o comando REST da mesma surface e devolve o corpo REST (o teste valida o schema). O contrato marca `mutation` exatamente quando a operação do catálogo altera estado e exige `--idempotency-key` nela |
+| Idempotência | Uma chave nova por chamada (`cli-<uuid>`) ou `--idempotency-key` (16 a 128 caracteres): a mesma chave e o mesmo corpo repetem o primeiro resultado; outro corpo é `conflict` (6) |
+| `projects update` | `--revision` obrigatório (o `If-Match` da REST): uma revisão velha é `precondition_failed` (6). Só os campos dados mudam; a descrição não é apagada por omissão |
+| `assets add` | Registra uma entrada do workspace (de `workspace ls`) como asset; `--sha256` recusa um arquivo diferente do esperado (`conflict`) |
+| `jobs create` | Ligado à surface; até o EPIC-029 compor os planos, é recusado com código 1. O teste passa um plano de teste e cria de verdade |
+| `jobs events --follow` | Lê a mesma sequência persistida da REST e do SSE, no intervalo do `rest-sse.json`, nunca o broker. Imprime cada evento uma vez, em ordem, de `--after` até o job terminar e não restar evento, página por página. Com `--json`, um `JobEvent` por linha |
+| `jobs wait` | Progresso (estado e porcentagem) no stderr quando muda; no fim, o job no stdout. Sai com 0 `succeeded`, 10 `partial`, 11 `failed`, 12 `cancelled` |
+| Tempo e interrupção | `--timeout` encerra com 13; Ctrl-C encerra com 130 e não cancela nada no servidor |
+| `ops` | `supervise`, `worker`, `direct`, `ready`, `reconcile` e `preflight` delegam para os pontos de entrada que já existiam (`messaging.commands.main`, `hardware.cli.main`), sem duplicar lógica. Não precisam de token; uma variável obrigatória ausente sai com 1 sem ecoar a configuração |
+| Views | As views de job (`job_view`, `item_view`, `event_view`, `accepted`) foram para `application/jobs/views.py`, usadas pela REST e pela CLI |
+| Testes | 14 em `test_cli_writes.py` sobre o app de desenvolvimento, com relógio de passos (cada `sleep` avança o job um passo, então `wait` e `follow` são determinísticos), mais checagens de contrato: `mutation` igual ao catálogo, códigos de saída, colunas de texto que existem no schema. As mutações (chave ignorada, `follow` repetindo ou parando cedo, código de `partial`, progresso, `update` mandando campos vazios) são pegas; duas delas só depois de casos novos, e uma revelou a coluna `state` inexistente em `projects list` |
+
 ## Próximos lotes
 
-- **Lote 2:** comandos que alteram (`projects create/update`, `assets add`, `jobs create/cancel/resume/pause/cancel-item`), `jobs events --follow`, `jobs wait`, progresso no stderr e `ops`.
 - **Lote 3:** ponta a ponta com workers reais, compatibilidade com o OpenAPI, ofensivos, guia do operador e fechamento.

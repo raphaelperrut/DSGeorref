@@ -60,14 +60,26 @@ def cli(tmp_path):
     """Run `python -m dsgeorref` in process with a token and a private config home."""
     from dsgeorref.contexts.operator_experience.adapters.cli.main import main
 
-    def run(*argv, token=None, **env):
+    def run(*argv, token=None, plans=None, clock=None, **env):
+        """`plans` stands in for the EPIC-029 ProcessingPlan authority; `clock` for time."""
+        from dsgeorref.contexts.identity_access.adapters.local_identity.asgi import (
+            compose_development,
+        )
+        from dsgeorref.contexts.operator_experience.adapters.cli.session import Session
+
         environ = {**os.environ, "XDG_CONFIG_HOME": str(tmp_path / "config")}
         environ.pop("DSGEOREF_TOKEN", None)
         if token is not None:
             environ["DSGEOREF_TOKEN"] = token
         environ.update(env)
+
+        def session(e):
+            if plans is None:
+                return Session(e)
+            return Session(e, compose=lambda: compose_development(job_plans=plans))
+
         out, err = io.StringIO(), io.StringIO()
-        code = main(list(argv), environ, out, err)
+        code = main(list(argv), environ, out, err, session=session, clock=clock)
         return Result(code, out.getvalue(), err.getvalue())
 
     return run

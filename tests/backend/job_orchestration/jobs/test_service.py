@@ -11,8 +11,8 @@ from dsgeorref.contexts.job_orchestration.adapters.jobs.postgres import Postgres
 from dsgeorref.contexts.job_orchestration.application.jobs.service import (
     Jobs,
     event_document,
-    job_view,
 )
+from dsgeorref.contexts.job_orchestration.application.jobs.views import job_view
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from jsonschema import Draft202012Validator
 

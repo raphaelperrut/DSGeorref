@@ -1,0 +1,90 @@
+"""The commands that change state (EPIC-020 Lote 2): each one runs its REST command.
+
+Every command sends an Idempotency-Key: a new one per call, or `--idempotency-key` to
+repeat a call safely (the server replays the first outcome for the same key and body).
+The body printed by `--json` is the REST success body of the operation.
+"""
+
+import uuid
+from typing import Any
+
+from dsgeorref.contexts.job_orchestration.application.jobs.views import accepted, job_view
+from dsgeorref.contexts.project_workspace.application.catalog.assets import asset_view
+from dsgeorref.contexts.project_workspace.application.catalog.projects import view
+
+from .session import JOBS, WORKSPACE, CliError, Session
+
+Document = dict[str, Any]
+
+
+def idempotency_key(args: Any) -> str:
+    given = getattr(args, "idempotency_key", None)
+    if given is None:
+        return f"cli-{uuid.uuid4().hex}"
+    if not 16 <= len(given) <= 128 or not given.strip():
+        raise CliError("validation_failed")
+    return str(given)
+
+
+def projects_create(session: Session, args: Any) -> Document:
+    projects = session.context(WORKSPACE).projects
+    row = projects.create(session.credential, idempotency_key(args), args.name, args.description)
+    return {"data": view(row)}
+
+
+def projects_update(session: Session, args: Any) -> Document:
+    changes = {
+        field: getattr(args, field)
+        for field in ("name", "description")
+        if getattr(args, field) is not None
+    }
+    projects = session.context(WORKSPACE).projects
+    row = projects.update(
+        session.credential, args.project_id, idempotency_key(args), args.revision, changes
+    )
+    return {"data": view(row)}
+
+
+def assets_add(session: Session, args: Any) -> Document:
+    """Ingestion (EPIC-012): register a workspace entry as an asset of the project."""
+    workspace = session.context(WORKSPACE).workspace
+    row = workspace.register(
+        session.credential, args.project_id, idempotency_key(args), args.entry_id, args.sha256
+    )
+    return {"data": asset_view(row)}
+
+
+def jobs_create(session: Session, args: Any) -> Document:
+    surface = session.context(JOBS).surface
+    row = surface.create(
+        session.credential, args.project_id, idempotency_key(args), args.plan, args.mode
+    )
+    return {"data": job_view(row)}
+
+
+def _command(name: str) -> Any:
+    def run(session: Session, args: Any) -> Document:
+        surface = session.context(JOBS).surface
+        row = getattr(surface, name)(session.credential, args.job_id, idempotency_key(args))
+        return {"data": accepted(row, name)}
+
+    run.__name__ = f"jobs_{name}"
+    return run
+
+
+def jobs_cancel_item(session: Session, args: Any) -> Document:
+    surface = session.context(JOBS).surface
+    row = surface.cancel_item(session.credential, args.job_id, args.item_id, idempotency_key(args))
+    return {"data": accepted(row, "cancel_item")}
+
+
+WRITES = {
+    "projects create": projects_create,
+    "projects update": projects_update,
+    "assets add": assets_add,
+    "jobs create": jobs_create,
+    "jobs cancel": _command("cancel"),
+    "jobs resume": _command("resume"),
+    "jobs pause": _command("pause"),
+    "jobs cancel-item": jobs_cancel_item,
+}

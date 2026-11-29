@@ -26,7 +26,7 @@ from . import control
 from . import transitions as tx
 from .transitions import event_document
 
-__all__ = ["Jobs", "event_document", "item_view", "job_view", "unavailable_plans"]
+__all__ = ["Jobs", "event_document", "unavailable_plans"]
 
 Record = dict[str, Any]
 MAX_PAGE = 200
@@ -56,52 +56,6 @@ PlanAuthority = Callable[[UUID, UUID], Plan | None]
 def unavailable_plans(_project: UUID, _plan: UUID) -> Plan | None:
     """Fail-closed default until EPIC-029 composes the ProcessingPlan authority."""
     raise JobError("plan_authority_unavailable")
-
-
-def event_view(row: Record) -> dict[str, Any]:
-    """OpenAPI `JobEvent`."""
-    return {
-        "eventId": str(row["id"]),
-        "jobId": str(row["job_id"]),
-        "sequence": row["sequence"],
-        "type": row["type"],
-        "occurredAt": row["occurred_at"].isoformat(),
-        "payload": row["payload"],
-    }
-
-
-def job_view(row: Record) -> dict[str, Any]:
-    """OpenAPI 2.6.0 `Job`."""
-    return {
-        "jobId": str(row["id"]),
-        "projectId": str(row["project_id"]),
-        "planId": str(row["plan_id"]),
-        "state": row["state"],
-        "progress": float(row["progress"]),
-        "revision": row["revision"],
-        "createdAt": row["created_at"].isoformat(),
-        "updatedAt": row["updated_at"].isoformat(),
-        "paused": bool(row.get("paused", False)),
-    }
-
-
-def item_view(row: Record) -> dict[str, Any]:
-    """OpenAPI 2.9.0 `JobItem`: one image of the batch and its verdict (EPIC-018); waitReason
-    is why its next stage waits for the Resource Governor, if it does (EPIC-019)."""
-    return {
-        "itemId": str(row["id"]),
-        "key": row["key"],
-        "position": row["position"],
-        "state": row["state"],
-        "admitted": row["admitted_at"] is not None,
-        "cancelRequested": row["cancel_requested_at"] is not None,
-        "failureCode": row["failure_code"],
-        "resultRef": row["result_ref"],
-        "stages": int(row["stages"]),
-        "stagesSucceeded": int(row["stages_succeeded"]),
-        "waitReason": row.get("wait_reason"),
-        "updatedAt": row["updated_at"].isoformat(),
-    }
 
 
 def _digest(value: str) -> str:

@@ -1,8 +1,12 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "EPIC-020",
   "owner": "BC-016",
-  "requirements": ["REQ-FS1-001", "REQ-FS1-004", "REQ-FS1-009"],
+  "requirements": [
+    "REQ-FS1-001",
+    "REQ-FS1-004",
+    "REQ-FS1-009"
+  ],
   "decisions": "Owner, 2026-11-29 (#179): in process over the shared core, PAT from the environment, argparse, one executable, bilingual help and messages",
   "invocation": "python -m dsgeorref (the installable `dsgeorref` command comes with the BC-015 package)",
   "transport": {
@@ -20,7 +24,10 @@
     "missing": "unauthorized"
   },
   "language": {
-    "supported": ["en", "pt-BR"],
+    "supported": [
+      "en",
+      "pt-BR"
+    ],
     "scope": "help, messages and the text output labels; command names, options, codes and JSON keys are the contract and never change with the language",
     "precedence": [
       "--lang on the call",
@@ -44,30 +51,224 @@
     "4": "forbidden",
     "5": "not_found",
     "6": "conflict or precondition_failed",
-    "7": "rate_limited"
+    "7": "rate_limited",
+    "10": "jobs wait: the job ended partial",
+    "11": "jobs wait: the job ended failed",
+    "12": "jobs wait: the job ended cancelled",
+    "13": "jobs wait or events --follow: --timeout reached",
+    "130": "interrupted (Ctrl-C)"
   },
   "commands": {
-    "projects list": {"operation": "get_projects", "permission": "project:list", "options": ["--limit", "--cursor"]},
-    "projects show": {"operation": "get_projects_projectid", "permission": "project:read", "arguments": ["project_id"]},
-    "workspace roots": {"operation": "get_workspace_roots", "permission": "workspace_root:list"},
-    "workspace ls": {"operation": "get_workspace_entries", "permission": "workspace_entry:list", "arguments": ["root_id"], "options": ["--parent", "--limit", "--cursor"]},
-    "assets show": {"operation": "get_assets_assetid", "permission": "asset:read", "arguments": ["asset_id"]},
-    "jobs show": {"operation": "get_jobs_jobid", "permission": "job:read", "arguments": ["job_id"]},
-    "jobs items": {"operation": "get_jobs_jobid_items", "permission": "job_item:list", "arguments": ["job_id"], "options": ["--limit", "--cursor"]},
-    "jobs events": {"operation": "get_jobs_jobid_events", "permission": "job_event:list", "arguments": ["job_id"], "options": ["--after", "--limit"]},
-    "admin resources": {"operation": "get_admin_resources", "permission": "admin_resource:read"},
-    "admin governor": {"operation": "get_admin_governor", "permission": "admin_governor:read"}
+    "projects list": {
+      "operation": "get_projects",
+      "permission": "project:list",
+      "options": [
+        "--limit",
+        "--cursor"
+      ]
+    },
+    "projects show": {
+      "operation": "get_projects_projectid",
+      "permission": "project:read",
+      "arguments": [
+        "project_id"
+      ]
+    },
+    "workspace roots": {
+      "operation": "get_workspace_roots",
+      "permission": "workspace_root:list"
+    },
+    "workspace ls": {
+      "operation": "get_workspace_entries",
+      "permission": "workspace_entry:list",
+      "arguments": [
+        "root_id"
+      ],
+      "options": [
+        "--parent",
+        "--limit",
+        "--cursor"
+      ]
+    },
+    "assets show": {
+      "operation": "get_assets_assetid",
+      "permission": "asset:read",
+      "arguments": [
+        "asset_id"
+      ]
+    },
+    "jobs show": {
+      "operation": "get_jobs_jobid",
+      "permission": "job:read",
+      "arguments": [
+        "job_id"
+      ]
+    },
+    "jobs items": {
+      "operation": "get_jobs_jobid_items",
+      "permission": "job_item:list",
+      "arguments": [
+        "job_id"
+      ],
+      "options": [
+        "--limit",
+        "--cursor"
+      ]
+    },
+    "jobs events": {
+      "operation": "get_jobs_jobid_events",
+      "permission": "job_event:list",
+      "arguments": [
+        "job_id"
+      ],
+      "options": [
+        "--after",
+        "--limit",
+        "--follow",
+        "--timeout"
+      ]
+    },
+    "admin resources": {
+      "operation": "get_admin_resources",
+      "permission": "admin_resource:read"
+    },
+    "admin governor": {
+      "operation": "get_admin_governor",
+      "permission": "admin_governor:read"
+    },
+    "projects create": {
+      "operation": "post_projects",
+      "permission": "project:create",
+      "mutation": true,
+      "options": [
+        "--name",
+        "--description",
+        "--idempotency-key"
+      ]
+    },
+    "projects update": {
+      "operation": "patch_projects_projectid",
+      "permission": "project:update",
+      "mutation": true,
+      "arguments": [
+        "project_id"
+      ],
+      "options": [
+        "--revision",
+        "--name",
+        "--description",
+        "--idempotency-key"
+      ]
+    },
+    "assets add": {
+      "operation": "post_projects_projectid_assets",
+      "permission": "asset:create",
+      "mutation": true,
+      "arguments": [
+        "project_id",
+        "entry_id"
+      ],
+      "options": [
+        "--sha256",
+        "--idempotency-key"
+      ]
+    },
+    "jobs create": {
+      "operation": "post_projects_projectid_jobs",
+      "permission": "job:create",
+      "mutation": true,
+      "arguments": [
+        "project_id"
+      ],
+      "options": [
+        "--plan",
+        "--mode",
+        "--idempotency-key"
+      ]
+    },
+    "jobs cancel": {
+      "operation": "post_jobs_jobid_cancel",
+      "permission": "job:cancel",
+      "mutation": true,
+      "arguments": [
+        "job_id"
+      ],
+      "options": [
+        "--idempotency-key"
+      ]
+    },
+    "jobs resume": {
+      "operation": "post_jobs_jobid_resume",
+      "permission": "job:resume",
+      "mutation": true,
+      "arguments": [
+        "job_id"
+      ],
+      "options": [
+        "--idempotency-key"
+      ]
+    },
+    "jobs pause": {
+      "operation": "post_jobs_jobid_pause",
+      "permission": "job:pause",
+      "mutation": true,
+      "arguments": [
+        "job_id"
+      ],
+      "options": [
+        "--idempotency-key"
+      ]
+    },
+    "jobs cancel-item": {
+      "operation": "post_jobs_jobid_items_itemid_cancel",
+      "permission": "job_item:cancel",
+      "mutation": true,
+      "arguments": [
+        "job_id",
+        "item_id"
+      ],
+      "options": [
+        "--idempotency-key"
+      ]
+    },
+    "jobs wait": {
+      "operation": "get_jobs_jobid",
+      "permission": "job:read",
+      "arguments": [
+        "job_id"
+      ],
+      "options": [
+        "--timeout"
+      ]
+    }
   },
   "local_commands": {
     "language": "shows the language in use and where it came from; needs no token",
-    "language set": "keeps the user's preference (en or pt-BR); needs no token"
+    "language set": "keeps the user's preference (en or pt-BR); needs no token",
+    "ops supervise": "runs the BC-010 supervision loop (dispatch, recover, contain, drain, capacity); the same entry point as before, under the one executable",
+    "ops worker": "runs a Celery worker on the shared core",
+    "ops direct": "runs the direct runner loop",
+    "ops ready": "prints whether the worker could run (drain state) and exits 0 or 1",
+    "ops reconcile": "runs the BC-010 invariants and exits 0 when they hold",
+    "ops preflight": "runs the BC-014 hardware preflight (exit 0 fits, 3 does not, 1 could not run)",
+    "ops_configuration": "ops commands read the instance configuration of the processes they start (DSGEOREF_JOBS_DSN, DSGEOREF_BROKER_URL, DSGEOREF_IDENTITY_DSN...) and need no token; they keep the exit codes of the commands they start"
   },
   "not_yet": {
-    "mutations": "projects create/update, assets add (ingestion), jobs create/cancel/resume/pause/cancel-item, events --follow and jobs wait: EPIC-020 Lote 2",
     "results": "BC-012 (EPIC-030, EPIC-037); until then per-image verdicts and resultRef come from `jobs items`",
-    "plans": "jobs create needs the ProcessingPlan authority of EPIC-029"
+    "plans": "jobs create is wired; it is refused (plan authority unavailable, exit 1) until EPIC-029 composes the ProcessingPlan authority"
   },
   "changes": {
-    "1.0.0": "read commands, PAT authentication, exit codes, JSON output and bilingual help (EPIC-020 Lote 1)"
+    "1.0.0": "read commands, PAT authentication, exit codes, JSON output and bilingual help (EPIC-020 Lote 1)",
+    "1.1.0": "commands that change state, idempotency keys, events --follow, jobs wait and ops (EPIC-020 Lote 2)"
+  },
+  "idempotency": {
+    "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"
+  },
+  "follow": {
+    "source": "the persisted event sequence the REST polling and SSE read, never the broker, at the poll interval of the rest-sse contract",
+    "events": "jobs events --follow prints each event once, in sequence order, from --after until the job is terminal and no event is left; with --json one JobEvent per line (JSON Lines)",
+    "wait": "jobs wait polls the job; progress (state and percent) goes to stderr when it changes; at the end the job (GetJobsJobidResponse with --json, else its state) goes to stdout",
+    "timeout": "--timeout SECONDS stops following or waiting with exit 13; without it there is no limit",
+    "interrupt": "Ctrl-C ends the command with exit 130; nothing is cancelled on the server"
   }
 }

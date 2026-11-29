@@ -9,8 +9,8 @@
       "pt-BR": "Linha de comando do DSGeorref: projetos, workspace, assets, jobs e administração, sobre o mesmo núcleo da API."
     },
     "help.epilog": {
-      "en": "Authentication: a personal access token in DSGEOREF_TOKEN or in the file named by DSGEOREF_TOKEN_FILE (0600). Exit codes: 0 ok, 1 internal error, 2 usage or invalid input, 3 unauthorized, 4 forbidden, 5 not found, 6 conflict, 7 rate limited.",
-      "pt-BR": "Autenticação: um token de acesso pessoal em DSGEOREF_TOKEN ou no arquivo indicado por DSGEOREF_TOKEN_FILE (0600). Códigos de saída: 0 ok, 1 erro interno, 2 uso ou entrada inválida, 3 não autenticado, 4 proibido, 5 não encontrado, 6 conflito, 7 limite de requisições."
+      "en": "Authentication: a personal access token in DSGEOREF_TOKEN or in the file named by DSGEOREF_TOKEN_FILE (0600). Exit codes: 0 ok, 1 internal error, 2 usage or invalid input, 3 unauthorized, 4 forbidden, 5 not found, 6 conflict, 7 rate limited; jobs wait: 10 partial, 11 failed, 12 cancelled; 13 timeout; 130 interrupted.",
+      "pt-BR": "Autenticação: um token de acesso pessoal em DSGEOREF_TOKEN ou no arquivo indicado por DSGEOREF_TOKEN_FILE (0600). Códigos de saída: 0 ok, 1 erro interno, 2 uso ou entrada inválida, 3 não autenticado, 4 proibido, 5 não encontrado, 6 conflito, 7 limite de requisições; jobs wait: 10 parcial, 11 falhou, 12 cancelado; 13 tempo esgotado; 130 interrompido."
     },
     "help.lang": {
       "en": "language of help and messages for this call (en or pt-BR)",
@@ -215,6 +215,126 @@
     "source.default": {
       "en": "the default",
       "pt-BR": "o padrão"
+    },
+    "cmd.projects.create": {
+      "en": "create a project (you become its owner)",
+      "pt-BR": "cria um projeto (você vira o dono)"
+    },
+    "cmd.projects.update": {
+      "en": "change the name or description of a project",
+      "pt-BR": "muda o nome ou a descrição de um projeto"
+    },
+    "cmd.assets.add": {
+      "en": "ingest a workspace entry as an asset of the project",
+      "pt-BR": "ingere uma entrada do workspace como asset do projeto"
+    },
+    "cmd.jobs.create": {
+      "en": "create a job from a processing plan",
+      "pt-BR": "cria um job a partir de um plano de processamento"
+    },
+    "cmd.jobs.cancel": {
+      "en": "cancel a job",
+      "pt-BR": "cancela um job"
+    },
+    "cmd.jobs.resume": {
+      "en": "resume a paused or interrupted job",
+      "pt-BR": "retoma um job pausado ou interrompido"
+    },
+    "cmd.jobs.pause": {
+      "en": "pause a job (running stages finish, nothing new starts)",
+      "pt-BR": "pausa um job (os estágios em execução terminam, nada novo começa)"
+    },
+    "cmd.jobs.cancel-item": {
+      "en": "cancel one image of a job",
+      "pt-BR": "cancela uma imagem de um job"
+    },
+    "cmd.jobs.wait": {
+      "en": "wait for a job to end; the exit code tells how it ended",
+      "pt-BR": "espera um job terminar; o código de saída diz como terminou"
+    },
+    "cmd.ops": {
+      "en": "instance processes: supervision, workers, preflight",
+      "pt-BR": "processos da instância: supervisão, workers, preflight"
+    },
+    "cmd.ops.supervise": {
+      "en": "run the job supervision loop",
+      "pt-BR": "roda o laço de supervisão dos jobs"
+    },
+    "cmd.ops.worker": {
+      "en": "run a Celery worker",
+      "pt-BR": "roda um worker Celery"
+    },
+    "cmd.ops.direct": {
+      "en": "run the direct runner",
+      "pt-BR": "roda o runner direto"
+    },
+    "cmd.ops.ready": {
+      "en": "tell whether this worker may run",
+      "pt-BR": "diz se este worker pode rodar"
+    },
+    "cmd.ops.reconcile": {
+      "en": "check the job invariants",
+      "pt-BR": "confere os invariantes dos jobs"
+    },
+    "cmd.ops.preflight": {
+      "en": "run the hardware preflight",
+      "pt-BR": "roda o preflight de hardware"
+    },
+    "arg.item_id": {
+      "en": "image (item) id",
+      "pt-BR": "id da imagem (item)"
+    },
+    "arg.entry_id": {
+      "en": "workspace entry id (from `workspace ls`)",
+      "pt-BR": "id da entrada do workspace (de `workspace ls`)"
+    },
+    "arg.name": {
+      "en": "project name",
+      "pt-BR": "nome do projeto"
+    },
+    "arg.description": {
+      "en": "project description",
+      "pt-BR": "descrição do projeto"
+    },
+    "arg.revision": {
+      "en": "revision you read (from `projects show`): refused if it changed",
+      "pt-BR": "revisão que você leu (de `projects show`): recusado se tiver mudado"
+    },
+    "arg.sha256": {
+      "en": "expected SHA-256 of the file: refused if it differs",
+      "pt-BR": "SHA-256 esperado do arquivo: recusado se for diferente"
+    },
+    "arg.plan": {
+      "en": "processing plan id",
+      "pt-BR": "id do plano de processamento"
+    },
+    "arg.mode": {
+      "en": "worker (Celery) or direct runner",
+      "pt-BR": "worker (Celery) ou runner direto"
+    },
+    "arg.idempotency_key": {
+      "en": "key to repeat this call safely (16 to 128 characters)",
+      "pt-BR": "chave para repetir esta chamada com segurança (16 a 128 caracteres)"
+    },
+    "arg.follow": {
+      "en": "keep printing new events until the job ends",
+      "pt-BR": "continua mostrando eventos novos até o job terminar"
+    },
+    "arg.timeout": {
+      "en": "give up after this many seconds (exit 13)",
+      "pt-BR": "desiste depois de tantos segundos (código 13)"
+    },
+    "info.progress": {
+      "en": "job {state}: {percent}%",
+      "pt-BR": "job {state}: {percent}%"
+    },
+    "info.timeout": {
+      "en": "gave up after {seconds} s",
+      "pt-BR": "desisti depois de {seconds} s"
+    },
+    "info.interrupted": {
+      "en": "interrupted: nothing was cancelled on the server",
+      "pt-BR": "interrompido: nada foi cancelado no servidor"
     }
   },
   "argparse": {

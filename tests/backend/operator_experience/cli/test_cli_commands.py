@@ -95,7 +95,8 @@ def calls(scene):
 
 def test_epic_020_dominio_every_command_answers_the_rest_body(api, cli, scene):
     table = calls(scene)
-    assert set(table) == set(CLI["commands"])
+    reads = {n for n, c in CLI["commands"].items() if not c.get("mutation") and n != "jobs wait"}
+    assert set(table) == reads
     for name, (argv, path) in table.items():
         result = cli(*argv, "--json", token=scene["admin"])
         assert result.code == 0, (name, result.err)
