@@ -23,7 +23,9 @@ class Authorizer(Protocol):
     def authorize(
         self, credential: Any, operation: str, project: UUID, *, mutation: bool
     ) -> UUID: ...
-    def authorize_instance(self, credential: Any, operation: str) -> UUID: ...
+    def authorize_instance(
+        self, credential: Any, operation: str, *, mutation: bool = False
+    ) -> UUID: ...
     def authenticate(self, credential: Any) -> UUID: ...
 
 
@@ -74,6 +76,14 @@ class JobSurface:
         actor = self._actor(credential, "job_item:cancel", job_id)
         self.jobs.cancel_item(actor, job_id, item_id, key)
         return self.jobs.item(job_id, item_id)
+
+    def set_priority(self, credential: Any, job_id: UUID, priority: str, key: str) -> Record:
+        """EPIC-068: only an administrator sets a job's priority (decision 1 of #232). The
+        caller is authorized before the job is read, so a non-administrator learns nothing
+        about job ids."""
+        actor = self.access.authorize_instance(credential, "job_priority:update", mutation=True)
+        self.jobs.set_priority(actor, job_id, priority, key)
+        return self.jobs.get(job_id)
 
     def pause_item(self, credential: Any, job_id: UUID, item_id: UUID, key: str) -> Record:
         """EPIC-067: whoever may pause the job may pause one of its images (job:pause)."""

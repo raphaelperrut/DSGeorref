@@ -359,3 +359,25 @@ def test_epic_067_dominio_pause_and_resume_one_image(api, cli, owner):
     validate("PostJobsJobidItemsItemidResumeResponse", resumed.json())
     after = cli("jobs", "items", job_id, "--json", token=owner["token"]).json()["items"]
     assert after[0]["paused"] is False
+
+
+def test_epic_068_dominio_an_administrator_sets_the_priority(api, cli, owner):
+    job_id = job(api, owner["project"])
+    changed = cli("jobs", "priority", job_id, "high", "--json", token=owner["token"])
+    assert changed.code == 0, changed.err
+    validate("PostJobsJobidPriorityResponse", changed.json())
+    shown = cli("jobs", "show", job_id, "--json", token=owner["token"]).json()["data"]
+    assert shown["priority"] == "high"
+    again = cli("jobs", "priority", job_id, "high", token=owner["token"])
+    assert again.code != 0  # already high: conflict
+    invalid = cli("jobs", "priority", job_id, "urgent", token=owner["token"])
+    assert invalid.code == 2  # refused by the parser, nothing sent
+
+
+def test_epic_068_seguranca_only_an_administrator_sets_the_priority(api, cli, owner):
+    job_id = job(api, owner["project"])
+    viewer = token(api, "leitor", VIEWER)
+    result = cli("jobs", "priority", job_id, "low", token=viewer)
+    assert result.code == 4 and "proibido" in result.err
+    shown = cli("jobs", "show", job_id, "--json", token=owner["token"]).json()["data"]
+    assert shown["priority"] == "normal"

@@ -29,6 +29,7 @@ def job_view(row: Record) -> dict[str, Any]:
         "createdAt": row["created_at"].isoformat(),
         "updatedAt": row["updated_at"].isoformat(),
         "paused": bool(row.get("paused", False)),
+        "priority": row.get("priority", "normal"),
     }
 
 
@@ -58,6 +59,8 @@ def accepted(row: Record, command: str) -> dict[str, Any]:
     if command in {"cancel", "cancel_item"}:
         state = "cancelled" if row["state"] == "cancelled" else "accepted"
         submitted = row["cancel_requested_at"]
+    elif command == "priority":
+        state, submitted = "accepted", row["updated_at"]
     elif command in {"pause", "pause_item"}:
         state, submitted = "accepted", row["paused_at"] or row["updated_at"]
     else:

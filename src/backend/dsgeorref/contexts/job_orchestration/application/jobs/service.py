@@ -128,6 +128,17 @@ class Jobs:
             lambda s: control.cancel_item(s, job_id, item_id),
         )
 
+    def set_priority(self, actor: UUID, job_id: UUID, priority: str, key: str) -> Record:
+        """EPIC-068: the administrator's priority override, audited as JobPriorityChanged."""
+        request = {"job": str(job_id), "priority": priority}
+        return self._idempotent(
+            "post_jobs_jobid_priority",
+            actor,
+            _key(key),
+            request,
+            lambda s: control.set_priority(s, job_id, priority, actor),
+        )
+
     def pause_item(self, actor: UUID, job_id: UUID, item_id: UUID, key: str) -> Record:
         """EPIC-067: one image starts nothing new; the rest of the batch goes on."""
         return self._item_command("pause", control.pause_item, actor, job_id, item_id, key)
@@ -364,7 +375,8 @@ class Jobs:
                 },
             )
         items = tx.refresh(store, job, now)
-        return tx.move(store, job, "queued", now, progress=progress(items))
+        # A resume starts a new run at normal priority (EPIC-068 decision 3).
+        return tx.move(store, job, "queued", now, progress=progress(items), priority="normal")
 
     def _job(self, store: JobStore, job_id: UUID, *, lock: bool = False) -> Record:
         row = store.get("jobs", {"id": job_id}, lock=lock)

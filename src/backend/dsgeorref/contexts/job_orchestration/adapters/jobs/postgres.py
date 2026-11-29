@@ -22,7 +22,7 @@ COLUMNS = {
     "jobs": (
         "id project_id plan_id plan_version execution_mode state cancel_requested progress "
         "revision created_by created_at updated_at cancel_requested_at "
-        "items_in_flight paused paused_at"
+        "items_in_flight paused paused_at priority"
     ),
     "work_units": (
         "id job_id position kind payload_ref resource_class state attempts failure_code "
@@ -56,7 +56,8 @@ ITEM_PAGE = """SELECT i.*, count(u.id) AS stages,
  FROM jobs.items i JOIN jobs.work_units u ON u.item_id = i.id
  WHERE i.job_id = %s AND i.position >= %s
  GROUP BY i.id ORDER BY i.position LIMIT %s"""
-# Runnable units, oldest job first; job and unit rows are locked, busy rows skipped.
+# Runnable units, the higher priority first and then the oldest job (EPIC-068); job and
+# unit rows are locked, busy rows skipped.
 # A paused job or item and an item whose cancellation was requested start nothing
 # (EPIC-018, EPIC-067).
 NEXT_READY = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
@@ -65,7 +66,8 @@ NEXT_READY = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.j
    AND u.resource_class = ANY(%s) AND j.execution_mode = ANY(%s)
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
    AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
- ORDER BY j.created_at, j.id, u.position LIMIT 1 FOR UPDATE OF j, u SKIP LOCKED"""
+ ORDER BY CASE j.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,
+   j.created_at, j.id, u.position LIMIT 1 FOR UPDATE OF j, u SKIP LOCKED"""
 EXPIRED = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
  WHERE u.state = 'running' AND u.lease_expires_at <= %s
  ORDER BY u.lease_expires_at LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""

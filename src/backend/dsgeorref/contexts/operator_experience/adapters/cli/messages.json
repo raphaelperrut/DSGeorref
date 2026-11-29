@@ -244,6 +244,10 @@
       "en": "pause a job (running stages finish, nothing new starts)",
       "pt-BR": "pausa um job (os estágios em execução terminam, nada novo começa)"
     },
+    "cmd.jobs.priority": {
+      "en": "set a job's priority (administrators only): low, normal or high",
+      "pt-BR": "define a prioridade de um job (só administradores): low, normal ou high"
+    },
     "cmd.jobs.cancel-item": {
       "en": "cancel one image of a job",
       "pt-BR": "cancela uma imagem de um job"
@@ -315,6 +319,10 @@
     "arg.plan": {
       "en": "processing plan id",
       "pt-BR": "id do plano de processamento"
+    },
+    "arg.priority": {
+      "en": "low, normal or high: orders the queue and speeds up aging, never relaxes a limit",
+      "pt-BR": "low, normal ou high: ordena a fila e acelera o aging, nunca relaxa um limite"
     },
     "arg.mode": {
       "en": "worker (Celery) or direct runner",

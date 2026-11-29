@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "story": "EPIC-019",
   "owner": "BC-010",
   "requirements": [
@@ -65,7 +65,8 @@
   "changes": {
     "1.0.0": "budget per resource class, reservation on the attempt, deferral (EPIC-019 Lote 1)",
     "1.1.0": "fair admission: circuit breaker per kind, project and job shares, interactive reserve, aging by class weight (EPIC-019 Lote 2)",
-    "1.2.0": "VRAM per GPU device, the recorded CPU fallback and waking deferred stages when a reservation is returned (EPIC-019 Lote 3)"
+    "1.2.0": "VRAM per GPU device, the recorded CPU fallback and waking deferred stages when a reservation is returned (EPIC-019 Lote 3)",
+    "1.3.0": "priority factors on the aging and the queue order by priority (EPIC-068 Lote 2)"
   },
   "fairness": {
     "order": "capacity freshness, circuit breaker of the kind, project and job shares, fit against the budget, interactive reserve, aging; the first rule that holds the stage back is its wait_reason",
@@ -84,6 +85,12 @@
     },
     "aging_seconds": 120,
     "aging_rule": "a waiting stage ages by waiting seconds x the weight of its class; the oldest stage past aging_seconds that fits the machine alone is protected: a newer stage is admitted only if both fit together; interactive stages are exempt",
+    "priority_factors": {
+      "low": 0.25,
+      "normal": 1,
+      "high": 4
+    },
+    "priority_rule": "EPIC-068 (Owner decisions 1-3 of #232): an administrator sets a job's priority (low, normal or high). The aging of the job's stages is multiplied by its factor, and the queue takes the higher priority first, then the oldest job; a priority never relaxes the budget, the interactive reserve, a circuit breaker or a share. A resume of failed work starts again at normal",
     "circuit": {
       "signal": "attempts of the same kind that ended expired (lease lost: crash, OOM kill, hang)",
       "failures": 3,

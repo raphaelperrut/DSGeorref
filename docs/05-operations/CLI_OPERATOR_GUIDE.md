@@ -43,6 +43,7 @@ dsgeorref jobs items <jobId>                                  # veredito e resul
 
 - `jobs events <jobId> --follow` mostra os eventos conforme acontecem, até o job terminar.
 - `jobs pause`, `jobs resume`, `jobs cancel` e `jobs cancel-item <jobId> <itemId>` controlam o lote.
+- `jobs priority <jobId> <low|normal|high>` muda a prioridade de um job (só administradores): ordena a fila e acelera o aging dos estágios dele, sem relaxar nenhum limite. Um resume do trabalho falho volta a `normal`.
 - `jobs pause-item <jobId> <itemId>` pausa uma imagem: o estágio em execução termina e nada novo começa nela, enquanto o resto do lote continua. `jobs resume-item <jobId> <itemId>` a retoma. Quem pode pausar ou retomar o job pode fazer o mesmo com uma imagem dele.
 - `projects update <projectId> --revision <n> --name ...` exige a revisão que você leu em
   `projects show`; se alguém mudou o projeto no meio-tempo, é recusado.

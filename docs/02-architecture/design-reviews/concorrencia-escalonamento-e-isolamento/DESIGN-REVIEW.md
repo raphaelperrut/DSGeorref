@@ -51,3 +51,26 @@ cotas por projeto, a auditoria da prioridade efetiva e o override de prioridade 
 Mutações detectadas: sem share por projeto, fallback que ignora `denied_kinds`, sem a janela
 do lote na admissão seguinte (essa mutação levou o teste a cobrir a entrada de uma imagem nova
 quando outra termina).
+
+## Lote 2 — prioridade de job com override auditado
+
+- **Quem muda:** só o administrador da instância (`job_priority:update`, ação de instância como
+  `admin_governor:read`). Qualquer outro papel recebe 403 antes de o job ser lido, então um id
+  desconhecido responde igual a um existente.
+- **Onde age:** `jobs.jobs.priority` (`low`, `normal`, `high`; migration `jobs_v10`). A prioridade
+  multiplica o aging dos estágios em espera (`fairness.priority_factors` 0,25 / 1 / 4 no
+  `resource-profile.json` 1.3.0) e ordena a fila de pronto e a de adiados (`high` antes de
+  `normal` antes de `low`; dentro da mesma prioridade, a ordem de chegada). Não relaxa
+  orçamento, reserva interativa, breaker nem share: o teste `test_a_priority_never_relaxes_the_budget`
+  mostra um job `high` esperando como qualquer outro quando o orçamento acaba.
+- **Duração:** vale até o job terminar. O resume de trabalho falho volta a `normal`; o job
+  terminado guarda a prioridade com que rodou.
+- **Auditoria:** cada mudança gera `JobPriorityChanged` com `from`, `to` e `actor`. Repetir a
+  mesma prioridade é conflito (409), e mudar a prioridade de um job terminal ou em cancelamento
+  também.
+- **Superfícies:** `POST /jobs/{jobId}/priority` (OpenAPI 2.11.0, idempotente), `Job.priority`,
+  `GovernorState.queue` (até 50 estágios em espera, ordenados pelo aging efetivo, com a
+  prioridade e o motivo da espera) e `dsgeorref jobs priority <job> <low|normal|high>`
+  (`cli.json` 1.4.0).
+
+As cotas por projeto e a prioridade efetiva gravada na tentativa ficam no Lote 3.

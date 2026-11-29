@@ -79,7 +79,7 @@ def test_the_repository_profile_declares_the_fairness_rules():
         fairness.weights["interactive"] > fairness.weights["standard"] > fairness.weights["batch"]
     )
     assert 0 < fairness.job_share <= 1 and 0 < fairness.project_share <= 1
-    assert resource_document()["version"] == "1.2.0"
+    assert resource_document()["version"] == "1.3.0"
 
 
 @pytest.mark.parametrize(

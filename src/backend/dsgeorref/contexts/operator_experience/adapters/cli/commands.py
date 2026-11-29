@@ -120,4 +120,7 @@ ARGUMENTS: dict[str, tuple[str, type]] = {
     "job_id": ("arg.job_id", UUID),
     "item_id": ("arg.item_id", UUID),
     "entry_id": ("arg.entry_id", str),
+    "priority": ("arg.priority", str),
 }
+# Arguments that take one of a few values (EPIC-068: the job priority).
+CHOICES: dict[str, tuple[str, ...]] = {"priority": ("low", "normal", "high")}
