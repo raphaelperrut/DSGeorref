@@ -1,4 +1,4 @@
-"""EPIC-068 Lote 1 (#232): the canonical evidence of REQ-SCH-001, REQ-SCH-002 and REQ-SCH-003.
+"""EPIC-068 (#232): the canonical evidence of REQ-SCH-001, 002, 003 (Lote 1) and 004 (Lote 3).
 
 Each test is the one its requirement names, and puts together on a real PostgreSQL what
 EPIC-018 and EPIC-019 built rule by rule:
@@ -8,7 +8,10 @@ EPIC-018 and EPIC-019 built rule by rule:
 - REQ-SCH-002: a hierarchical DAG under a bounded window, backpressure, fenced leases and
   safe boundaries;
 - REQ-SCH-003: GPU leases per device, VRAM budgets and a CPU fallback only when allowed
-  and recorded. Model residency on the GPU belongs to EPIC-052 and is not exercised here.
+  and recorded. Model residency on the GPU belongs to EPIC-052 and is not exercised here;
+- REQ-SCH-004: an administrator's project quota contains a project, the interactive
+  reserve and the circuit breaker hold whatever the priority, and the priority each run
+  had and every quota change stay audited.
 """
 
 import uuid
@@ -18,6 +21,7 @@ import pytest
 from conftest import GIB, seed_capacity
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_engine,
+    build_quotas,
     resource_document,
     snapshot_source,
 )
@@ -196,3 +200,86 @@ def test_device_aware_gpu_leases_vram_budgets_model_residency_and_explicit_fallb
         (dense["id"],),
     )[0]
     assert (payload["from"], payload["to"]) == ("gpu", "standard")
+
+
+def key():
+    return f"canonical-{uuid.uuid4().hex}"
+
+
+def expire(dsn, engine, leases):
+    ids = [lease.unit_id for lease in leases]
+    sql(
+        dsn,
+        "UPDATE jobs.work_units SET lease_expires_at = now() - interval '1 second', "
+        "revision = revision + 1 WHERE id = ANY(%s)",
+        (ids,),
+    )
+    assert engine.recover()["expired"] == len(ids)
+
+
+def test_policy_quotas_reservations_circuit_breakers_containment_and_effective_priority_audit(
+    service,
+):
+    jobs, _plans, dsn = service
+    # Projects of this test alone: the quota must not reach the other canonical tests.
+    noisy_project, quiet_project, flaky_project = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    seed_capacity(dsn, cores=16)  # room for many standard stages: only policy holds them
+    engine, quotas = build_engine(dsn, "canonical-sch-004"), build_quotas(dsn)
+    # Quotas are the administrator's, and never grant more than the global share.
+    with pytest.raises(JobError):
+        quotas.set(ACTOR, noisy_project, 0.9, None, key())
+    quotas.set(ACTOR, noisy_project, None, 2, key())
+    noisy = create(service, noisy_project, [f"n{i}" for i in range(4)])
+    jobs.set_priority(ACTOR, noisy["id"], "high", key())
+    # Containment: two stages run and the third waits, though the machine has room, nobody
+    # else waits and the job has high priority: a priority never relaxes a quota.
+    running = [engine.acquire(), engine.acquire()]
+    assert engine.acquire() is None
+    waiting = "SELECT wait_reason FROM jobs.work_units WHERE job_id = %s AND state = 'pending'"
+    assert set(sql(dsn, waiting, (noisy["id"],))) == {("project_share",)}
+    # Another project is not contained by it.
+    quiet = create(service, quiet_project, ["q"])
+    ready_now(dsn)
+    assert engine.acquire().job_id == quiet["id"]
+    # Reservations: interactive work is exempt from the quota and keeps its reserve.
+    preview = create(service, noisy_project, ["p"], resource_class="interactive")
+    assert engine.acquire(classes=("interactive",)).job_id == preview["id"]
+    # Circuit breakers hold whatever the priority: a kind that keeps losing leases waits.
+    flaky = create(service, flaky_project, ["f0", "f1", "f2", "f3"], kind="test.flaky")
+    jobs.set_priority(ACTOR, flaky["id"], "high", key())
+    lost = [engine.acquire() for _ in range(3)]
+    assert {lease.job_id for lease in lost} == {flaky["id"]}
+    expire(dsn, engine, lost)
+    ready_now(dsn)
+    assert engine.acquire() is None
+    assert set(sql(dsn, waiting, (flaky["id"],))) == {("circuit_open",)}
+    # Effective priority: each attempt keeps the priority its job had when it started.
+    jobs.set_priority(ACTOR, noisy["id"], "low", key())
+    engine.succeed(running[0], "artifacts://n")
+    ready_now(dsn)
+    later = engine.acquire()
+    assert later.job_id == noisy["id"]
+    priorities = sql(
+        dsn,
+        "SELECT a.priority FROM jobs.attempts a WHERE a.job_id = %s ORDER BY a.started_at",
+        (noisy["id"],),
+    )
+    assert priorities == [("high",), ("high",), ("low",)]
+    changes = sql(
+        dsn,
+        "SELECT payload->>'from', payload->>'to', payload->>'actor' FROM jobs.job_events "
+        "WHERE job_id = %s AND type = 'JobPriorityChanged' ORDER BY sequence",
+        (noisy["id"],),
+    )
+    assert changes == [("normal", "high", str(ACTOR)), ("high", "low", str(ACTOR))]
+    # Every quota change is audited, and the audit cannot be rewritten.
+    quotas.set(ACTOR, noisy_project, 0.3, 2, key())
+    shown = quotas.get(noisy_project)
+    assert (shown["share"], shown["max_stages"], shown["revision"]) == (0.3, 2, 2)
+    assert [(c["revision"], c["max_stages_to"]) for c in shown["changes"]] == [(2, 2), (1, 2)]
+    for statement in (
+        "UPDATE jobs.project_quota_changes SET max_stages_to = 99",
+        "DELETE FROM jobs.project_quota_changes",
+    ):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            sql(dsn, statement)

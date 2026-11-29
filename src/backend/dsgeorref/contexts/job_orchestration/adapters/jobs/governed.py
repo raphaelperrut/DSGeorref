@@ -44,6 +44,14 @@ DEFERRED = """SELECT u.*, j.execution_mode AS job_mode, j.paused AS job_paused
    AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
  ORDER BY CASE j.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,
    u.waiting_since, u.id LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
+# A project's quota (EPIC-068; no row is the global policy) and its running stages that the
+# quota counts: interactive stages are exempt.
+QUOTA = """SELECT q.share, q.max_stages,
+   (SELECT count(*) FROM jobs.attempts a JOIN jobs.jobs j ON j.id = a.job_id
+     JOIN jobs.work_units u ON u.id = a.work_unit_id
+     WHERE a.state = 'running' AND j.project_id = %s AND u.resource_class <> 'interactive')
+   AS stages
+ FROM (SELECT 1) AS one LEFT JOIN jobs.project_quotas q ON q.project_id = %s"""
 # What waits and for what, and the kinds that lost leases in the window (GET /admin/governor).
 WAIT_COUNTS = """SELECT u.wait_reason, count(*) AS stages FROM jobs.work_units u
  JOIN jobs.jobs j ON j.id = u.job_id
@@ -94,6 +102,9 @@ class GovernorQueries:
 
     def waiting(self, fresh_after: datetime, limit: int = 200) -> list[Record]:
         return list(self.connection.execute(WAITING, (fresh_after, limit)).fetchall())
+
+    def quota(self, project_id: UUID) -> Record:
+        return self._one(QUOTA, (project_id, project_id))
 
     def circuit(self, kind: str, since: datetime) -> Record:
         return self._one(CIRCUIT, (kind, since))

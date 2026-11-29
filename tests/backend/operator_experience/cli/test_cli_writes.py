@@ -381,3 +381,34 @@ def test_epic_068_seguranca_only_an_administrator_sets_the_priority(api, cli, ow
     assert result.code == 4 and "proibido" in result.err
     shown = cli("jobs", "show", job_id, "--json", token=owner["token"]).json()["data"]
     assert shown["priority"] == "normal"
+
+
+def test_epic_068_dominio_an_administrator_sets_a_project_quota(api, cli, owner):
+    project = owner["project"]
+    changed = cli(
+        "admin",
+        "set-quota",
+        project,
+        "--share",
+        "0.3",
+        "--max-stages",
+        "2",
+        "--json",
+        token=owner["token"],
+    )
+    assert changed.code == 0, changed.err
+    validate("PutAdminProjectsProjectidQuotaResponse", changed.json())
+    shown = cli("admin", "quota", project, "--json", token=owner["token"]).json()["data"]
+    assert (shown["share"], shown["maxStages"], shown["revision"]) == (0.3, 2, 1)
+    invalid = cli("admin", "set-quota", project, "--max-stages", "0", token=owner["token"])
+    assert invalid.code == 2  # refused by the parser, nothing sent
+    cleared = cli("admin", "set-quota", project, "--json", token=owner["token"]).json()["data"]
+    assert cleared["maxStages"] is None and cleared["revision"] == 2
+
+
+def test_epic_068_seguranca_only_an_administrator_sets_a_quota(api, cli, owner):
+    viewer = token(api, "leitor", VIEWER)
+    result = cli("admin", "set-quota", owner["project"], "--max-stages", "1", token=viewer)
+    assert result.code == 4 and "proibido" in result.err
+    shown = cli("admin", "quota", owner["project"], "--json", token=owner["token"]).json()
+    assert shown["data"]["revision"] == 0

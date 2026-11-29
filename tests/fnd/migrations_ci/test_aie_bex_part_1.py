@@ -51,9 +51,7 @@ def _ai_decision() -> Any:
             recommendation_runs=("modelpack@sha256:pack", "modelpack@sha256:pack"),
             selected_modelpack_id="modelpack@sha256:pack",
         ),
-        budget=CONTROLS.NeuralBudgetEvidence(
-            PROFILE_DIGEST, True, True, True, True, True
-        ),
+        budget=CONTROLS.NeuralBudgetEvidence(PROFILE_DIGEST, True, True, True, True, True),
         continuity=CONTROLS.CapabilityContinuity(True, True, True, ""),
         sgv=CONTROLS.SGVEvidence(True, True, True, False, False),
         modelpack=CONTROLS.ModelPackEvidence(
@@ -67,9 +65,7 @@ def _ai_decision() -> Any:
             "independent SGV required",
             False,
         ),
-        promotion=CONTROLS.PromotionEvidence(
-            CORPUS_DIGEST, True, True, True, "rollback-ref"
-        ),
+        promotion=CONTROLS.PromotionEvidence(CORPUS_DIGEST, True, True, True, "rollback-ref"),
     )
 
 

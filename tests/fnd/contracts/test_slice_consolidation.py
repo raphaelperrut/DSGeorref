@@ -125,13 +125,13 @@ def test_story_0016_slice_consolidation() -> None:
     }
     assert manifest["status"] == "FROZEN"
     assert manifest["contract_version"] == profile["contract_version"] == "1.0.0"
-    assert manifest["proof"]["required_tests"] == [
-        "test_story_0016_slice_consolidation"
-    ]
+    assert manifest["proof"]["required_tests"] == ["test_story_0016_slice_consolidation"]
 
-    assert {item["story_id"] for item in profile["slices"]} == _graph_edges(
-        target="STORY-0016"
-    ) == {"STORY-0701", "STORY-0702"}
+    assert (
+        {item["story_id"] for item in profile["slices"]}
+        == _graph_edges(target="STORY-0016")
+        == {"STORY-0701", "STORY-0702"}
+    )
     assert {item["task_id"] for item in profile["slices"]} == {
         "TASK-0701",
         "TASK-0702",
@@ -155,21 +155,18 @@ def test_story_0016_slice_consolidation() -> None:
     assert len(contract_ids) == len(set(profile_ids)) == 2
     assert control_names[0].isdisjoint(control_names[1])
     assert profile["integration"]["profile_namespaces"] == profile_ids
-    assert contracts[1][0]["contract"]["extends"] == contracts[0][0]["contract"][
-        "example"
-    ]
+    assert contracts[1][0]["contract"]["extends"] == contracts[0][0]["contract"]["example"]
 
     relationship = profile["integration"]["extension_relationship"]
     assert relationship["base_profile"] == profile_ids[0]
     assert relationship["extension_profile"] == profile_ids[1]
-    assert _load_yaml(ROOT / relationship["declared_by"])["contract"]["extends"] == (
-        contracts[0][0]["contract"]["example"]
+    assert (
+        _load_yaml(ROOT / relationship["declared_by"])["contract"]["extends"]
+        == (contracts[0][0]["contract"]["example"])
     )
     assert profile["integration"]["contract_collisions"] == []
     assert profile["integration"]["redundant_implementations"] == []
-    assert profile["integration"]["runtime_materialization"] == (
-        "DOWNSTREAM_STORIES_ONLY"
-    )
+    assert profile["integration"]["runtime_materialization"] == ("DOWNSTREAM_STORIES_ONLY")
 
     checkpoint_paths = {
         artifact["path"]
@@ -213,9 +210,7 @@ def test_consolidation_rejects_untracked_extension() -> None:
     schema = _load_json(SCHEMA_PATH)
     validator = Draft202012Validator(schema)
     untracked = copy.deepcopy(_load_json(EXAMPLE_PATH))
-    untracked["integration"]["extension_relationship"]["declared_by"] = (
-        "contracts/untracked.yaml"
-    )
+    untracked["integration"]["extension_relationship"]["declared_by"] = "contracts/untracked.yaml"
 
     errors = list(validator.iter_errors(untracked))
     assert {error.validator for error in errors} == {"const"}

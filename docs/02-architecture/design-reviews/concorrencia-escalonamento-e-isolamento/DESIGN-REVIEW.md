@@ -74,3 +74,37 @@ quando outra termina).
   (`cli.json` 1.4.0).
 
 As cotas por projeto e a prioridade efetiva gravada na tentativa ficam no Lote 3.
+
+## Lote 3 — cotas por projeto, prioridade efetiva e o REQ-SCH-004
+
+- **Quem define:** só o administrador da instância lê (`admin_governor:read`) e define
+  (`project_quota:update`) a cota de um projeto, por `GET` e `PUT /admin/projects/{projectId}/quota`
+  (OpenAPI 2.12.0) e por `dsgeorref admin quota` e `admin set-quota` (`cli.json` 1.5.0).
+- **O que a cota faz** (`resource-profile.json` 1.4.0, `quota_rule`):
+  - `share` é o teto do share do projeto, entre 0 e o share global. Uma cota só estreita,
+    nunca amplia. Continua work-conserving como o share global, e o share de job escala com ele.
+  - `maxStages` é contenção: com esse número de estágios não interativos rodando, o projeto
+    não admite outro, haja ou não alguém esperando.
+  - Estágios interativos ficam fora da cota. A cota nunca relaxa orçamento, reserva interativa
+    nem circuit breaker, e a prioridade nunca relaxa a cota.
+  - Sem cota (ou com os dois limites nulos), vale a política global.
+- **Motivo de espera:** o estágio contido espera com `project_share`. Os motivos de espera fazem
+  parte do contrato congelado: um valor novo no enum de resposta é uma mudança incompatível para
+  o gate do OpenAPI. Por isso a contenção reaproveita o motivo que já quer dizer "o limite do
+  projeto segura este estágio".
+- **Auditoria:** cada mudança acrescenta uma linha a `jobs.project_quota_changes` (revisão,
+  valores anteriores e novos, ator), protegida por `jobs.append_only()`. Definir os limites que o
+  projeto já tem é conflito. O GET mostra as 20 mudanças mais recentes.
+- **Prioridade efetiva:** cada tentativa grava a prioridade que o job tinha quando o lease foi
+  tomado (`attempts.priority`, `jobs_v11`). Mudar a prioridade depois não reescreve as tentativas.
+- **Fora do BC-010:** os projetos são do BC-003. A cota é guardada pelo `projectId` informado, e
+  uma cota para um id sem jobs não tem efeito.
+- **Evidência canônica:** `test_policy_quotas_reservations_circuit_breakers_containment_and_effective_priority_audit`
+  (REQ-SCH-004). Um projeto com cota de 2 estágios e prioridade `high` roda 2 e espera, numa
+  máquina com folga e sem mais ninguém esperando. Outro projeto não é contido, e um estágio
+  interativo do projeto contido roda. Um kind que perde três leases fica em `circuit_open`
+  mesmo com prioridade `high`. As tentativas guardam `high, high, low` depois da troca de
+  prioridade. A auditoria das cotas recusa `UPDATE` e `DELETE`.
+- **Refatoração:** a idempotência dos comandos foi para `application/jobs/requests.py`, que
+  `Jobs` e `Quotas` usam. As rotas de administração foram para `AdminRoutes`, para `Routes`
+  ficar dentro do limite de métodos.

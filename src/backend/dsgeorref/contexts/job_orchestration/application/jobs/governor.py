@@ -20,6 +20,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.fairness import (
     Candidate,
     Circuit,
     Contention,
+    Quota,
     Waiting,
     arbitrate,
     circuit_open,
@@ -42,6 +43,7 @@ class GovernedStore(tx.Store, Protocol):
     def held(self, job_id: Any, project_id: Any) -> dict[str, Record]: ...
     def waiting(self, fresh_after: datetime, limit: int = 200) -> list[Record]: ...
     def circuit(self, kind: str, since: datetime) -> Record: ...
+    def quota(self, project_id: Any) -> Record: ...
     def devices(self) -> dict[int, int]: ...
     def reserved(self) -> Record: ...
     def overview(self, fresh_after: datetime, since: datetime) -> Record: ...
@@ -111,12 +113,16 @@ class Governor:
         ]
         row = store.circuit(unit["kind"], now - timedelta(seconds=fairness.circuit_window_seconds))
         circuit = Circuit(int(row["failures"]), row["last_failure"], int(row["running"]))
+        limits = store.quota(job["project_id"])
+        share = None if limits["share"] is None else float(limits["share"])
         return Contention(
             Demand(**held["total"]),
             Demand(**held["project"]),
             Demand(**held["job"]),
             waiting,
             circuit,
+            Quota(share, limits["max_stages"]),
+            int(limits["stages"]),
         )
 
     def reserve(

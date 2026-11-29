@@ -5,8 +5,6 @@ BC-002 before each call; these services receive the authorized actor. Every chan
 appends a job event and an outbox row in the same transaction.
 """
 
-import hashlib
-import json
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from datetime import datetime
@@ -24,15 +22,13 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
 
 from . import control
 from . import transitions as tx
+from .requests import checked_key, idempotent
 from .transitions import event_document
 
 __all__ = ["Jobs", "event_document", "unavailable_plans"]
 
 Record = dict[str, Any]
 MAX_PAGE = 200
-MIN_KEY, MAX_KEY = 16, 128
-# A concurrent request with the same key may commit first; each round re-reads it.
-ATTEMPTS = 3
 
 
 class JobStore(Protocol):
@@ -58,16 +54,6 @@ def unavailable_plans(_project: UUID, _plan: UUID) -> Plan | None:
     raise JobError("plan_authority_unavailable")
 
 
-def _digest(value: str) -> str:
-    return hashlib.sha256(value.encode()).hexdigest()
-
-
-def _key(key: Any) -> str:
-    if not isinstance(key, str) or not MIN_KEY <= len(key) <= MAX_KEY or not key.strip():
-        raise JobError("invalid_input")
-    return key
-
-
 class Jobs:
     def __init__(
         self,
@@ -88,7 +74,7 @@ class Jobs:
         return self._idempotent(
             "post_projects_projectid_jobs",
             actor,
-            _key(key),
+            checked_key(key),
             request,
             lambda store: self._create(store, actor, project, plan_id, execution_mode),
         )
@@ -98,7 +84,7 @@ class Jobs:
         return self._idempotent(
             "post_jobs_jobid_cancel",
             actor,
-            _key(key),
+            checked_key(key),
             request,
             lambda store: self._cancel(store, job_id),
         )
@@ -107,14 +93,22 @@ class Jobs:
         """Lift a pause, or reopen the failed work of a partial or failed job."""
         request = {"job": str(job_id)}
         return self._idempotent(
-            "post_jobs_jobid_resume", actor, _key(key), request, lambda s: self._resume(s, job_id)
+            "post_jobs_jobid_resume",
+            actor,
+            checked_key(key),
+            request,
+            lambda s: self._resume(s, job_id),
         )
 
     def pause(self, actor: UUID, job_id: UUID, key: str) -> Record:
         """EPIC-018: admit and start nothing new; running stages finish (decision 4)."""
         request = {"job": str(job_id)}
         return self._idempotent(
-            "post_jobs_jobid_pause", actor, _key(key), request, lambda s: control.pause(s, job_id)
+            "post_jobs_jobid_pause",
+            actor,
+            checked_key(key),
+            request,
+            lambda s: control.pause(s, job_id),
         )
 
     def cancel_item(self, actor: UUID, job_id: UUID, item_id: UUID, key: str) -> Record:
@@ -123,7 +117,7 @@ class Jobs:
         return self._idempotent(
             "post_jobs_jobid_items_itemid_cancel",
             actor,
-            _key(key),
+            checked_key(key),
             request,
             lambda s: control.cancel_item(s, job_id, item_id),
         )
@@ -134,7 +128,7 @@ class Jobs:
         return self._idempotent(
             "post_jobs_jobid_priority",
             actor,
-            _key(key),
+            checked_key(key),
             request,
             lambda s: control.set_priority(s, job_id, priority, actor),
         )
@@ -153,7 +147,7 @@ class Jobs:
         return self._idempotent(
             f"post_jobs_jobid_items_itemid_{name}",
             actor,
-            _key(key),
+            checked_key(key),
             request,
             lambda s: command(s, job_id, item_id),
         )
@@ -214,40 +208,7 @@ class Jobs:
         request: Record,
         action: Callable[[JobStore], Record],
     ) -> Record:
-        payload_hash = _digest(json.dumps(request, sort_keys=True))
-        identity = {"operation": operation, "principal_id": actor, "key_hash": _digest(key)}
-        for _attempt in range(ATTEMPTS):
-            try:
-                with self.uow() as store:
-                    earlier = store.get("requests", identity)
-                    if earlier is not None:
-                        if earlier["payload_hash"] != payload_hash:
-                            raise JobError("duplicate")
-                        return self._job(store, earlier["outcome_id"])
-                    row = action(store)
-                    store.insert(
-                        "requests",
-                        {
-                            **identity,
-                            "payload_hash": payload_hash,
-                            "outcome_id": row["id"],
-                            "created_at": store.now(),
-                        },
-                    )
-                    return row
-            except JobError:
-                # A concurrent twin may have committed the same key while this attempt ran:
-                # its insert collides (duplicate), or its effect makes this one invalid
-                # (a second resume of the same job). Replay its outcome next round
-                # (REQ-RUN-007); without such a twin the error stands.
-                if self._replayable(identity, payload_hash) is None:
-                    raise
-        raise JobError("duplicate")
-
-    def _replayable(self, identity: Record, payload_hash: str) -> Record | None:
-        with self.uow() as store:
-            earlier = store.get("requests", identity)
-        return earlier if earlier is not None and earlier["payload_hash"] == payload_hash else None
+        return idempotent(self.uow, operation, actor, key, request, action, self._job)
 
     def _create(
         self, store: JobStore, actor: UUID, project: UUID, plan_id: UUID, mode: str

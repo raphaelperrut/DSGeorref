@@ -90,6 +90,10 @@ def calls(scene):
         "jobs events": (["jobs", "events", scene["job"]], f"/jobs/{scene['job']}/events"),
         "admin resources": (["admin", "resources"], "/admin/resources"),
         "admin governor": (["admin", "governor"], "/admin/governor"),
+        "admin quota": (
+            ["admin", "quota", scene["project"]],
+            f"/admin/projects/{scene['project']}/quota",
+        ),
     }
 
 

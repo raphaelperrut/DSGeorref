@@ -52,6 +52,8 @@ PUBLIC_ACTIONS = frozenset(
         "admin_governor:read",
         # EPIC-068 job priority override: administrators only (BC-010 access.json 1.4.0).
         "job_priority:update",
+        # EPIC-068 project quotas: administrators only (BC-010 access.json 1.5.0).
+        "project_quota:update",
     }
 )
 # Actions granted only by a role on a project (the project_role_grants of BC-002, BC-003

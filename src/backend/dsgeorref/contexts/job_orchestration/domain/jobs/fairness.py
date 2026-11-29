@@ -1,10 +1,12 @@
 """EPIC-019 Lote 2 rules: fair admission on one machine (REQ-SCH-001, REQ-SCH-003, REQ-SCH-004).
 
 Pure domain: the application gathers a Contention view under the governor lock and
-`arbitrate` decides. Order: circuit breaker of the kind, shares (quotas) of project and
-job, fit against the budget (minus the interactive reserve), aging of the oldest
-waiting stage. Every rule is work-conserving: shares and aging only hold a stage back
-while another stage actually waits for resources.
+`arbitrate` decides. Order: circuit breaker of the kind, the project's quota of concurrent
+stages, shares of project and job, fit against the budget (minus the interactive reserve),
+aging of the oldest waiting stage. Shares and aging are work-conserving: they only hold a
+stage back while another stage actually waits for resources. The quota of concurrent
+stages (EPIC-068) is containment, set by an administrator: it holds whether anyone waits
+or not. Interactive stages are exempt from quota, shares and aging.
 """
 
 from collections.abc import Sequence
@@ -16,7 +18,13 @@ from .governor import DIMENSIONS, Capacity, Demand, Fairness, ResourceProfile, d
 
 # Waiting for one of these means wanting capacity now: it is contention.
 CONTENDING = frozenset({"memory", "cpu", "temp_disk", "vram", "interactive_reserve", "aging"})
-REASONS = ("circuit_open", "project_share", "job_share", "interactive_reserve", "aging")
+REASONS = (
+    "circuit_open",
+    "project_share",
+    "job_share",
+    "interactive_reserve",
+    "aging",
+)
 
 
 @dataclass(frozen=True)
@@ -43,12 +51,22 @@ class Circuit:
 
 
 @dataclass(frozen=True)
+class Quota:
+    """An administrator's limits on a project (EPIC-068); None is the global policy."""
+
+    share: float | None = None
+    max_stages: int | None = None
+
+
+@dataclass(frozen=True)
 class Contention:
     total: Demand
     project: Demand
     job: Demand
     waiting: Sequence[Waiting] = ()
     circuit: Circuit = Circuit()
+    quota: Quota = Quota()
+    project_stages: int = 0  # the project's running non-interactive stages
 
 
 @dataclass(frozen=True)
@@ -90,15 +108,28 @@ def share(
     Only while a rival waits for capacity, and only once it already holds something:
     a project or job with nothing running may always start one stage, however large."""
     rivals = [w for w in view.waiting if w.reason in CONTENDING and w.unit_id != who.unit_id]
-    project_limit = scale(budget, fairness.project_share)
+    project_share = project_share_of(fairness, view.quota)
+    project_limit = scale(budget, project_share)
     others = any(w.project_id != who.project_id for w in rivals)
     if others and view.project != Demand() and exceeds(view.project + need, project_limit, need):
         return "project_share"
     siblings = any(w.project_id == who.project_id and w.job_id != who.job_id for w in rivals)
-    job_limit = scale(budget, fairness.project_share * fairness.job_share)
+    job_limit = scale(budget, project_share * fairness.job_share)
     if siblings and view.job != Demand() and exceeds(view.job + need, job_limit, need):
         return "job_share"
     return None
+
+
+def project_share_of(fairness: Fairness, quota: Quota) -> float:
+    """A quota only narrows the global share: it never grants more."""
+    return (
+        fairness.project_share if quota.share is None else min(quota.share, fairness.project_share)
+    )
+
+
+def contained(view: Contention) -> bool:
+    """The project already runs as many stages as its quota allows."""
+    return view.quota.max_stages is not None and view.project_stages >= view.quota.max_stages
 
 
 def budget_for(profile: ResourceProfile, budget: Demand, resource_class: str) -> Demand:
@@ -146,6 +177,8 @@ def arbitrate(
     if circuit_open(profile.fairness, view.circuit, now):
         return "circuit_open"
     interactive = who.resource_class == "interactive"
+    if not interactive and contained(view):
+        return "project_share"  # the project's quota holds it back (wait reasons are frozen)
     if not interactive and (reason := share(profile.fairness, capacity.budget, view, need, who)):
         return reason
     if dimension := exceeds(view.total + need, capacity.budget, need):

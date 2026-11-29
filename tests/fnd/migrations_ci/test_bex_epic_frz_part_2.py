@@ -208,13 +208,9 @@ def test_first_functional_slice_decision_02(monkeypatch: pytest.MonkeyPatch) -> 
     assert evidence.target.path_is_authorized() is True
     assert evidence.reference.path_is_authorized() is True
     CONTROLS.validate_first_functional_slice(evidence)
-    traversal = replace(
-        evidence.target, file_path=str(Path(LOCAL_ROOT) / ".." / "escaped.tif")
-    )
+    traversal = replace(evidence.target, file_path=str(Path(LOCAL_ROOT) / ".." / "escaped.tif"))
     _assert_slice_rejected(replace(evidence, target=traversal), "REQ-FS1-002")
-    unregistered = replace(
-        evidence.reference, registered_roots=(str(Path(LOCAL_ROOT).parent),)
-    )
+    unregistered = replace(evidence.reference, registered_roots=(str(Path(LOCAL_ROOT).parent),))
     _assert_slice_rejected(replace(evidence, reference=unregistered), "REQ-FS1-002")
     symlink = replace(evidence.target, symlink_free=False)
     _assert_slice_rejected(replace(evidence, target=symlink), "REQ-FS1-002")

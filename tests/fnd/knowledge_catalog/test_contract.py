@@ -58,10 +58,14 @@ def test_epic_006_contrato() -> None:
         "issue_id": "ISSUE-0136",
         "task_id": "TASK-0026",
     }
-    assert manifest["requirements"] == contract["requirement_ids"] == [
-        "REQ-AI-007",
-        "REQ-TST-001",
-    ]
+    assert (
+        manifest["requirements"]
+        == contract["requirement_ids"]
+        == [
+            "REQ-AI-007",
+            "REQ-TST-001",
+        ]
+    )
     assert manifest["acceptance_criteria"] == task["acceptance_criterion_ids"]
     assert manifest["proof"]["required_tests"] == task["tests"]
     assert manifest["review"]["self_approval"] == "PROHIBITED"
@@ -76,8 +80,7 @@ def test_epic_006_contrato() -> None:
     assert task["allow_paths"] == task["phase_f_review"]["files"]["allow_paths"]
 
     expected_contracts = {
-        path.relative_to(ROOT).as_posix()
-        for path in (MANIFEST_PATH, SCHEMA_PATH, EXAMPLE_PATH)
+        path.relative_to(ROOT).as_posix() for path in (MANIFEST_PATH, SCHEMA_PATH, EXAMPLE_PATH)
     }
     with OWNERSHIP_PATH.open(encoding="utf-8", newline="") as ownership_file:
         registered = {
@@ -111,9 +114,7 @@ def test_capability_and_corpus_contract_is_complete() -> None:
         "owner",
         "contract",
     ]
-    assert contract["catalog_contract"]["runtime_materialization"] == (
-        "DOWNSTREAM_STORIES_ONLY"
-    )
+    assert contract["catalog_contract"]["runtime_materialization"] == ("DOWNSTREAM_STORIES_ONLY")
     assert contract["knowledge_boundary"] == {
         "prior_system_use": "REQUIREMENTS_AND_ATTRIBUTED_CORPUS_ONLY",
         "code_import": "PROHIBITED",

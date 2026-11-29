@@ -57,7 +57,10 @@ def test_layered_spdx_reuse_license_notices_dependency_and_asset_compatibility(
 ) -> None:
     result = TOOL.validate_license_inventory(ROOT)
     assert result["license_classes"] == [
-        "AGPL-3.0-or-later", "Apache-2.0", "CC-BY-4.0", "MIT",
+        "AGPL-3.0-or-later",
+        "Apache-2.0",
+        "CC-BY-4.0",
+        "MIT",
     ]
     assert result["dep5_license_classes"] == 4
     assert result["license_text_digests"] == TOOL.EXPECTED_LICENSE_DIGESTS
@@ -128,7 +131,9 @@ def test_mit_is_rejected_for_explicit_asset_license_record() -> None:
     asset_path = "assets/model.onnx"
     inventory["asset_records"].append({"path": asset_path, "license": "MIT"})
 
-    with pytest.raises(TOOL.FoundationValidationError, match="unknown asset license expression: MIT"):
+    with pytest.raises(
+        TOOL.FoundationValidationError, match="unknown asset license expression: MIT"
+    ):
         TOOL.classify_paths(inventory, [asset_path])
 
 
@@ -180,12 +185,13 @@ def test_dependency_review_baseline(dependency_root: Path) -> None:
 
 @pytest.mark.parametrize("mutation", ["extra", "version", "missing", "empty", "source"])
 def test_runtime_python_requires_exact_approved_dependencies(
-    dependency_root: Path, mutation: str,
+    dependency_root: Path,
+    mutation: str,
 ) -> None:
     path = dependency_root / "pyproject.toml"
     text = path.read_text(encoding="utf-8")
     if mutation == "extra":
-        text = text.replace('dependencies = [', 'dependencies = ["unapproved==1.0.0", ', 1)
+        text = text.replace("dependencies = [", 'dependencies = ["unapproved==1.0.0", ', 1)
     elif mutation == "version":
         text = text.replace("fastapi==0.165.0", "fastapi==0.165.1")
     elif mutation == "missing":
@@ -202,7 +208,9 @@ def test_runtime_python_requires_exact_approved_dependencies(
 @pytest.mark.parametrize("relative", list(TOOL.APPROVED_PYTHON_DIGESTS))
 @pytest.mark.parametrize("mutation", ["changed", "missing"])
 def test_runtime_python_rejects_unapproved_authority_or_lock(
-    dependency_root: Path, relative: str, mutation: str,
+    dependency_root: Path,
+    relative: str,
+    mutation: str,
 ) -> None:
     path = dependency_root / relative
     if mutation == "changed":

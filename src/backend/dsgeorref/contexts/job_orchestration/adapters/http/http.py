@@ -32,6 +32,7 @@ from dsgeorref.contexts.job_orchestration.application.jobs.views import (
     event_view,
     item_view,
     job_view,
+    quota_view,
 )
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from fastapi import FastAPI, Query, Request
@@ -68,6 +69,14 @@ class CancelBody(BaseModel):
 class PriorityBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     priority: Literal["low", "normal", "high"]
+
+
+class QuotaBody(BaseModel):
+    """A project's quota (EPIC-068): an absent or null limit is the global policy."""
+
+    model_config = ConfigDict(extra="forbid")
+    share: float | None = Field(default=None, gt=0, le=1, strict=True)
+    maxStages: int | None = Field(default=None, ge=1, le=1024, strict=True)
 
 
 class Caller:
@@ -169,9 +178,6 @@ class Routes:
 
         return self.respond(202, run)
 
-    def governor(self, request: Request) -> Any:
-        return self.respond(200, lambda: {"data": self.surface.governor(Caller(request, False))})
-
     def events(
         self, request: Request, jobId: UUID, afterSequence: After = 0, limit: Limit = 100
     ) -> Any:
@@ -217,12 +223,33 @@ def _last_event_id(request: Request, after: int) -> int:
     return int(value)
 
 
+class AdminRoutes(Routes):
+    """The instance administration of BC-010: the Resource Governor and project quotas."""
+
+    def governor(self, request: Request) -> Any:
+        return self.respond(200, lambda: {"data": self.surface.governor(Caller(request, False))})
+
+    def quota(self, request: Request, projectId: UUID) -> Any:
+        def run() -> Any:
+            return {"data": quota_view(self.surface.quota(Caller(request, False), projectId))}
+
+        return self.respond(200, run)
+
+    def set_quota(self, request: Request, projectId: UUID, body: QuotaBody) -> Any:
+        def run() -> Any:
+            caller, key = Caller(request, True), _key(request)
+            row = self.surface.set_quota(caller, projectId, body.share, body.maxStages, key)
+            return {"data": quota_view(row)}
+
+        return self.respond(200, run)
+
+
 def _key(request: Request) -> str:
     return _single_header(request, "Idempotency-Key", "validation_failed")
 
 
 def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
-    routes = Routes(runtime, web)
+    routes = AdminRoutes(runtime, web)
     for path, method, handler, status, operation in (
         ("/projects/{projectId}/jobs", "POST", routes.create, 201, "post_projects_projectid_jobs"),
         ("/jobs/{jobId}", "GET", routes.read, 200, "get_jobs_jobid"),
@@ -254,6 +281,20 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
             "post_jobs_jobid_items_itemid_resume",
         ),
         ("/admin/governor", "GET", routes.governor, 200, "get_admin_governor"),
+        (
+            "/admin/projects/{projectId}/quota",
+            "GET",
+            routes.quota,
+            200,
+            "get_admin_projects_projectid_quota",
+        ),
+        (
+            "/admin/projects/{projectId}/quota",
+            "PUT",
+            routes.set_quota,
+            200,
+            "put_admin_projects_projectid_quota",
+        ),
     ):
         app.add_api_route(
             "/api/v1" + path, handler, methods=[method], status_code=status, operation_id=operation

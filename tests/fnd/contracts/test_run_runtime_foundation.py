@@ -13,8 +13,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 TOOL_ROOT = ROOT / (
-    "tools/governance/openapi-cliente-typescript-e-contratos-cli-jobs-evento/"
-    "run-runtime-parte-2"
+    "tools/governance/openapi-cliente-typescript-e-contratos-cli-jobs-evento/run-runtime-parte-2"
 )
 CHECKPOINT_PATH = TOOL_ROOT / "runtime-foundation-checkpoint.json"
 VALIDATOR_PATH = TOOL_ROOT / "validate_runtime_foundation.py"
@@ -163,9 +162,7 @@ def test_checkpoint_binds_frozen_contracts_and_dependency() -> None:
 
 
 def test_requirements_and_task_envelope_are_contained() -> None:
-    requirement_map = {
-        item["id"]: item["test"] for item in _checkpoint()["requirements"]
-    }
+    requirement_map = {item["id"]: item["test"] for item in _checkpoint()["requirements"]}
     assert requirement_map == _validator_module().REQUIREMENT_TESTS
     task = json.loads(TASK_PATH.read_text(encoding="utf-8"))
     allow_paths = task["allow_paths"]
@@ -173,8 +170,7 @@ def test_requirements_and_task_envelope_are_contained() -> None:
     assert str(Path(__file__).relative_to(ROOT)).replace("\\", "/") in allow_paths
     assert (
         "evidence/implementation/openapi-cliente-typescript-e-contratos-cli-jobs-ev/"
-        "run-runtime-parte-2/IMPLEMENTATION_EVIDENCE.yaml"
-        in allow_paths
+        "run-runtime-parte-2/IMPLEMENTATION_EVIDENCE.yaml" in allow_paths
     )
     assert allow_paths == task["phase_f_review"]["files"]["allow_paths"]
 

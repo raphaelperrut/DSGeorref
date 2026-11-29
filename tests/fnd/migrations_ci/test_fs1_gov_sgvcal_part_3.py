@@ -89,9 +89,7 @@ def _sgv_evidence() -> Any:
         ),
         transfer_error=controls["robust_error_distribution"]["transfer_error"],
         error_distribution=controls["robust_error_distribution"]["distribution"],
-        coverage_dimensions=tuple(
-            controls["multidimensional_coverage"]["required_dimensions"]
-        ),
+        coverage_dimensions=tuple(controls["multidimensional_coverage"]["required_dimensions"]),
         stability_checks=tuple(controls["stability_gates"]["required_checks"]),
         local_deformation_measure=controls["local_deformation"]["measurement"],
         missing_or_invalid="REJECT",
@@ -141,14 +139,11 @@ def test_first_functional_slice_decision_09() -> None:
     for surface_runs in (
         evidence.surface_runs[:-1],
         (("REST", "alternate-service", DIGESTS[3]),) + evidence.surface_runs[1:],
-        evidence.surface_runs[:-1]
-        + (("CELERY", evidence.shared_application_service, DIGESTS[4]),),
+        evidence.surface_runs[:-1] + (("CELERY", evidence.shared_application_service, DIGESTS[4]),),
         (("REST", evidence.shared_application_service, []),) + evidence.surface_runs[1:],
         (None,) + evidence.surface_runs[1:],
     ):
-        _assert_functional_rejected(
-            replace(evidence, surface_runs=surface_runs), "REQ-FS1-009"
-        )
+        _assert_functional_rejected(replace(evidence, surface_runs=surface_runs), "REQ-FS1-009")
 
 
 def test_first_functional_slice_decision_10() -> None:
@@ -208,26 +203,18 @@ def test_req_sgvcal_002() -> None:
             ("metric", "map", "metre", "lower-is-better", "scale"),
         ),
     ):
-        _assert_sgv_rejected(
-            replace(evidence, metric_declarations=declarations), "REQ-SGVCAL-002"
-        )
+        _assert_sgv_rejected(replace(evidence, metric_declarations=declarations), "REQ-SGVCAL-002")
 
 
 def test_req_sgvcal_003() -> None:
     evidence = _sgv_evidence()
-    _assert_sgv_rejected(
-        replace(evidence, transfer_error="FORWARD_ONLY"), "REQ-SGVCAL-003"
-    )
-    _assert_sgv_rejected(
-        replace(evidence, error_distribution="MEAN_ONLY"), "REQ-SGVCAL-003"
-    )
+    _assert_sgv_rejected(replace(evidence, transfer_error="FORWARD_ONLY"), "REQ-SGVCAL-003")
+    _assert_sgv_rejected(replace(evidence, error_distribution="MEAN_ONLY"), "REQ-SGVCAL-003")
 
 
 def test_req_sgvcal_004() -> None:
     evidence = _sgv_evidence()
-    _assert_sgv_rejected(
-        replace(evidence, coverage_dimensions=("leverage",)), "REQ-SGVCAL-004"
-    )
+    _assert_sgv_rejected(replace(evidence, coverage_dimensions=("leverage",)), "REQ-SGVCAL-004")
 
 
 def test_req_sgvcal_005() -> None:

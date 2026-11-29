@@ -283,18 +283,14 @@ def test_pnpm_setup_pin_is_fail_closed() -> None:
             _copy_sources(sandbox)
             path = sandbox / WORKFLOW_REL
             source = path.read_text(encoding="utf-8")
-            lines = [
-                line for line in source.splitlines() if "uses: pnpm/action-setup@" in line
-            ]
+            lines = [line for line in source.splitlines() if "uses: pnpm/action-setup@" in line]
             assert len(lines) == 1
             line = lines[0]
             indent = line[: len(line) - len(line.lstrip())]
             mutation = f"{indent}- {replacement}"
             if operation == "append":
                 mutation = f"{line}\n{mutation}"
-            path.write_text(
-                source.replace(line, mutation, 1), encoding="utf-8"
-            )
+            path.write_text(source.replace(line, mutation, 1), encoding="utf-8")
             execution = _execute(sandbox, dry_run=True)
             _assert_failure(execution, "WORKFLOW_INVALID")
             report = json.loads(execution.stdout)
@@ -323,9 +319,7 @@ def test_setup_node_pin_is_fail_closed() -> None:
             _copy_sources(sandbox)
             path = sandbox / WORKFLOW_REL
             source = path.read_text(encoding="utf-8")
-            lines = [
-                line for line in source.splitlines() if "uses: actions/setup-node@" in line
-            ]
+            lines = [line for line in source.splitlines() if "uses: actions/setup-node@" in line]
             assert len(lines) == 1
             line = lines[0]
             indent = line[: len(line) - len(line.lstrip())]

@@ -355,6 +355,22 @@
     "error.preference": {
       "en": "could not keep the preference in {path} (it must be a regular file of yours)",
       "pt-BR": "não foi possível guardar a preferência em {path} (precisa ser um arquivo comum seu)"
+    },
+    "cmd.admin.quota": {
+      "en": "show a project's quota and its latest changes (administrators only)",
+      "pt-BR": "mostra a cota de um projeto e as mudanças mais recentes (só administradores)"
+    },
+    "cmd.admin.set-quota": {
+      "en": "set a project's quota (administrators only); a limit not given is the global policy",
+      "pt-BR": "define a cota de um projeto (só administradores); um limite não informado segue a política global"
+    },
+    "arg.share": {
+      "en": "share cap of the project, at most the global share",
+      "pt-BR": "teto do share do projeto, no máximo o share global"
+    },
+    "arg.max_stages": {
+      "en": "maximum concurrent non-interactive stages of the project (1-1024)",
+      "pt-BR": "máximo de estágios não interativos simultâneos do projeto (1-1024)"
     }
   },
   "argparse": {

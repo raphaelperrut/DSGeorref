@@ -928,6 +928,59 @@ export type GovernorState = {
 };
 
 /**
+ * GetAdminProjectsProjectidQuotaResponse
+ */
+export type GetAdminProjectsProjectidQuotaResponse = {
+    data: ProjectQuota;
+};
+
+/**
+ * PutAdminProjectsProjectidQuotaResponse
+ */
+export type PutAdminProjectsProjectidQuotaResponse = {
+    data: ProjectQuota;
+};
+
+/**
+ * PutAdminProjectsProjectidQuotaRequest
+ *
+ * Request específico de put_admin_projects_projectid_quota (EPIC-068).
+ */
+export type PutAdminProjectsProjectidQuotaRequest = {
+    /**
+     * Teto do share do projeto; nunca acima do share global (globalShare). Ausente ou nulo é a política global.
+     */
+    share?: number | null;
+    /**
+     * Máximo de estágios não interativos simultâneos do projeto. Ausente ou nulo é a política global.
+     */
+    maxStages?: number | null;
+};
+
+/**
+ * ProjectQuota
+ *
+ * Cota de um projeto definida pelo administrador (EPIC-068) e suas mudanças mais recentes, da mais nova para a mais antiga.
+ */
+export type ProjectQuota = {
+    projectId: string;
+    share: number | null;
+    maxStages: number | null;
+    globalShare: number;
+    revision: number;
+    updatedAt: string | null;
+    changes: Array<{
+        revision: number;
+        shareFrom: number | null;
+        shareTo: number | null;
+        maxStagesFrom: number | null;
+        maxStagesTo: number | null;
+        actor: string;
+        changedAt: string;
+    }>;
+};
+
+/**
  * GetAdminGovernorResponse
  */
 export type GetAdminGovernorResponse = {
@@ -4374,6 +4427,125 @@ export type GetAdminGovernorResponses = {
 };
 
 export type GetAdminGovernorResponse2 = GetAdminGovernorResponses[keyof GetAdminGovernorResponses];
+
+export type GetAdminProjectsProjectidQuotaData = {
+    body?: never;
+    path: {
+        /**
+         * Identificador de projectId.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/admin/projects/{projectId}/quota';
+};
+
+export type GetAdminProjectsProjectidQuotaErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAdminProjectsProjectidQuotaError = GetAdminProjectsProjectidQuotaErrors[keyof GetAdminProjectsProjectidQuotaErrors];
+
+export type GetAdminProjectsProjectidQuotaResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAdminProjectsProjectidQuotaResponse;
+};
+
+export type GetAdminProjectsProjectidQuotaResponse2 = GetAdminProjectsProjectidQuotaResponses[keyof GetAdminProjectsProjectidQuotaResponses];
+
+export type PutAdminProjectsProjectidQuotaData = {
+    body: PutAdminProjectsProjectidQuotaRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * Identificador de projectId.
+         */
+        projectId: string;
+    };
+    query?: never;
+    url: '/admin/projects/{projectId}/quota';
+};
+
+export type PutAdminProjectsProjectidQuotaErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PutAdminProjectsProjectidQuotaError = PutAdminProjectsProjectidQuotaErrors[keyof PutAdminProjectsProjectidQuotaErrors];
+
+export type PutAdminProjectsProjectidQuotaResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PutAdminProjectsProjectidQuotaResponse;
+};
+
+export type PutAdminProjectsProjectidQuotaResponse2 = PutAdminProjectsProjectidQuotaResponses[keyof PutAdminProjectsProjectidQuotaResponses];
 
 export type PostAdminDrainData = {
     body: PostAdminDrainRequest;

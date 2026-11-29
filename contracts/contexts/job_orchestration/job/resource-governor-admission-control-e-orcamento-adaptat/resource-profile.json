@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "story": "EPIC-019",
   "owner": "BC-010",
   "requirements": [
@@ -66,10 +66,11 @@
     "1.0.0": "budget per resource class, reservation on the attempt, deferral (EPIC-019 Lote 1)",
     "1.1.0": "fair admission: circuit breaker per kind, project and job shares, interactive reserve, aging by class weight (EPIC-019 Lote 2)",
     "1.2.0": "VRAM per GPU device, the recorded CPU fallback and waking deferred stages when a reservation is returned (EPIC-019 Lote 3)",
-    "1.3.0": "priority factors on the aging and the queue order by priority (EPIC-068 Lote 2)"
+    "1.3.0": "priority factors on the aging and the queue order by priority (EPIC-068 Lote 2)",
+    "1.4.0": "project quotas: share cap and maximum of concurrent stages, both waited for as project_share (EPIC-068 Lote 3)"
   },
   "fairness": {
-    "order": "capacity freshness, circuit breaker of the kind, project and job shares, fit against the budget, interactive reserve, aging; the first rule that holds the stage back is its wait_reason",
+    "order": "capacity freshness, circuit breaker of the kind, the project's quota of concurrent stages, project and job shares, fit against the budget, interactive reserve, aging; the first rule that holds the stage back is its wait_reason",
     "work_conserving": "shares and aging hold a stage back only while another stage waits for capacity (wait_reason memory, cpu, temp_disk, vram, interactive_reserve or aging, refreshed within contention_fresh_defers x defer_seconds); with nobody waiting a job may use the whole machine",
     "contention_fresh_defers": 3,
     "project_share": 0.6,
@@ -97,7 +98,8 @@
       "window_seconds": 300,
       "cooldown_seconds": 120,
       "rule": "with failures or more inside the window the kind is not admitted until cooldown_seconds after the last one; then one probe runs at a time until the window clears"
-    }
+    },
+    "quota_rule": "EPIC-068 (Owner decision 4 of #232): an administrator may set a project's quota. Its share caps the project's share (never above project_share; the job share scales with it) and stays work-conserving like the global share. Its max_stages is containment: a project already running that many non-interactive stages waits with wait_reason project_share (the wait reasons are a frozen contract) whether or not anyone else waits. Without a quota the global policy applies; interactive stages are exempt; a quota never relaxes the budget, the interactive reserve or a circuit breaker"
   },
   "fallback": {
     "from": "gpu",

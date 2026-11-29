@@ -12,9 +12,7 @@ from typing import Any
 
 
 ROOT = Path(__file__).resolve().parents[3]
-MODULE_ROOT = ROOT / (
-    "tools/governance/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r"
-)
+MODULE_ROOT = ROOT / ("tools/governance/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r")
 sys.path.insert(0, str(MODULE_ROOT))
 
 from repository_integration import (  # noqa: E402

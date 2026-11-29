@@ -105,9 +105,7 @@ def test_explicit_axis_order_and_adapter_normalization() -> None:
         "adapter_normalization": "ALWAYS_XY",
         "invalid_crs": "REJECT",
     }
-    assert "CRS_OR_AXIS_CONVENTION_MISSING" in _manifest_entry("REQ-CRS-002")[
-        "failure_modes"
-    ]
+    assert "CRS_OR_AXIS_CONVENTION_MISSING" in _manifest_entry("REQ-CRS-002")["failure_modes"]
     _assert_control_rejected("coordinate_boundary", "adapter_normalization", "NATIVE")
     _assert_control_rejected("coordinate_boundary", "invalid_crs", "BEST_EFFORT")
 
@@ -140,7 +138,7 @@ def generated_client_component_accessibility_e2e() -> None:
 
     openapi = _load_yaml(OPENAPI_PATH)
     assert openapi["openapi"] == "3.1.0"
-    assert openapi["info"]["version"] == "2.11.0"
+    assert openapi["info"]["version"] == "2.12.0"
     _assert_control_rejected("generated_client_quality", "missing_gate", "WARN")
 
 
