@@ -15,7 +15,7 @@ from dsgeorref.contexts.identity_access.application.local_identity.transactions 
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 
 APPLICATION = "dsgeorref.contexts.identity_access.application.resource_authorization"
-CONTRACT_SHA256 = "ad3c5071a673c151e56998d3d73b44ee2a77cd9045d4e4aa65f719f0f9e80a1c"
+CONTRACT_SHA256 = "59addb976dff72675ed16453ad32e3c56f4854d2dc80def08a43af781ac289be"
 
 
 def build_authorization(
@@ -35,7 +35,7 @@ def build_authorization(
         document = json.loads(raw)
         if document["contract_id"] != "identity-access-resource-authorization":
             raise ValueError("unknown contract")
-        if document["contract_version"] != "1.0.0":
+        if document["contract_version"] != "1.1.0":
             raise ValueError("unknown version")
         for source, expected in document["source_sha256"].items():
             content = (contract_path.parent / source).read_bytes().replace(b"\r\n", b"\n")

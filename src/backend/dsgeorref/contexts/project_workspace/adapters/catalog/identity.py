@@ -54,6 +54,10 @@ class WorkspaceAccess(Access):
             policy = replace(self.policy, role_grants=merged)
         Access(self.uow, policy, self.profile).enforce(store, principal, action, project)
 
+    def known_actions(self) -> frozenset[str]:
+        own = self.for_admin | self.for_everyone | self.for_editors
+        return super().known_actions() | own | frozenset().union(*self.roles.values())
+
     def _edits(self, store: Store, principal: Principal) -> bool:
         rows = store.rows("memberships", {"account_id": principal.account.id})
         return any(row["role"] in EDITING_ROLES for row in rows)

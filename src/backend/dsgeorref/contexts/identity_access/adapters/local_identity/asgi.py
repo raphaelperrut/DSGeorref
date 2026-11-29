@@ -3,6 +3,7 @@
 import json
 import os
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import timedelta
 from importlib import import_module
 from pathlib import Path
@@ -79,6 +80,72 @@ def _project_authority_unavailable(_store: Store, _project: UUID) -> bool:
     raise Denied("internal_error")
 
 
+@dataclass(frozen=True)
+class Composition:
+    """Everything a surface needs, composed once from the validated configuration."""
+
+    tx: Any
+    policy: WebPolicy
+    throttle: LoginThrottle
+    controls: Any
+    contexts: dict[str, Any]
+    hardware: Any
+    project_exists: Callable[[Store, UUID], bool]
+
+
+def _development_settings() -> tuple[str, SecurityProfile, WebPolicy, LoginThrottle]:
+    origin = os.environ["DSGEOREF_IDENTITY_ORIGIN"]
+    if os.environ["DSGEOREF_IDENTITY_MODE"] != "development" or urlsplit(origin).hostname not in {
+        "127.0.0.1",
+        "::1",
+        "localhost",
+    }:
+        raise ValueError("development requires a loopback origin")
+    profile = _security_profile(
+        Path(os.environ["DSGEOREF_IDENTITY_SECURITY_PROFILE"]),
+        development=True,
+    )
+    config = Path(os.environ["DSGEOREF_IDENTITY_THROTTLE_PROFILE"])
+    throttle = LoginThrottle(
+        LoginThrottleProfile(**json.loads(config.read_text(encoding="utf-8"))),
+        bytes.fromhex(os.environ["DSGEOREF_IDENTITY_THROTTLE_KEY_HEX"]),
+    )
+    dsn = os.environ["DSGEOREF_IDENTITY_DSN"]
+    settings = conninfo_to_dict(dsn)
+    host = settings.get("host")
+    if not settings.get("dbname") or host not in {"127.0.0.1", "::1", "localhost"}:
+        raise ValueError("development requires local PostgreSQL")
+    address = settings.get("hostaddr", "127.0.0.1" if host == "localhost" else host)
+    if address not in {"127.0.0.1", "::1"}:
+        raise ValueError("development requires a loopback PostgreSQL address")
+    return make_conninfo(dsn, hostaddr=address), profile, WebPolicy(origin), throttle
+
+
+def compose_development(
+    *,
+    project_exists: Callable[[Store, UUID], bool] = _project_authority_unavailable,
+    installation_authorized: bool = False,
+    stage_recovery: Callable[[UUID, str], None] | None = None,
+    job_plans: Callable[[UUID, UUID], Any] | None = None,
+) -> Composition:
+    """The development composition without a transport: the HTTP app and the CLI
+    (EPIC-020, BC-016) both run on it, so they share one implementation of every service."""
+    try:
+        dsn, profile, policy, throttle = _development_settings()
+        return _compose(
+            dsn,
+            profile,
+            policy,
+            throttle,
+            project_exists,
+            installation_authorized,
+            stage_recovery,
+            job_plans,
+        )
+    except (Denied, OSError, KeyError, TypeError, ValueError, OverflowError, ProgrammingError):
+        raise RuntimeError("Invalid or missing BC-002 development configuration") from None
+
+
 def create_development_app(
     *,
     project_exists: Callable[[Store, UUID], bool] = _project_authority_unavailable,
@@ -91,40 +158,14 @@ def create_development_app(
 
     `job_plans` is the ProcessingPlan authority for creating jobs; without it (#285)
     creating a job fails closed and the other job operations still work."""
+    composition = compose_development(
+        project_exists=project_exists,
+        installation_authorized=installation_authorized,
+        stage_recovery=stage_recovery,
+        job_plans=job_plans,
+    )
     try:
-        origin = os.environ["DSGEOREF_IDENTITY_ORIGIN"]
-        if os.environ["DSGEOREF_IDENTITY_MODE"] != "development" or urlsplit(
-            origin
-        ).hostname not in {"127.0.0.1", "::1", "localhost"}:
-            raise ValueError("development requires a loopback origin")
-        profile = _security_profile(
-            Path(os.environ["DSGEOREF_IDENTITY_SECURITY_PROFILE"]),
-            development=True,
-        )
-        config = Path(os.environ["DSGEOREF_IDENTITY_THROTTLE_PROFILE"])
-        throttle = LoginThrottle(
-            LoginThrottleProfile(**json.loads(config.read_text(encoding="utf-8"))),
-            bytes.fromhex(os.environ["DSGEOREF_IDENTITY_THROTTLE_KEY_HEX"]),
-        )
-        dsn = os.environ["DSGEOREF_IDENTITY_DSN"]
-        settings = conninfo_to_dict(dsn)
-        host = settings.get("host")
-        if not settings.get("dbname") or host not in {"127.0.0.1", "::1", "localhost"}:
-            raise ValueError("development requires local PostgreSQL")
-        address = settings.get("hostaddr", "127.0.0.1" if host == "localhost" else host)
-        if address not in {"127.0.0.1", "::1"}:
-            raise ValueError("development requires a loopback PostgreSQL address")
-        return _development_routes(
-            make_conninfo(dsn, hostaddr=address),
-            profile,
-            WebPolicy(origin),
-            throttle,
-            project_exists,
-            installation_authorized,
-            oidc,
-            stage_recovery,
-            job_plans,
-        )
+        return _development_routes(composition, oidc, stage_recovery)
     except (Denied, OSError, KeyError, TypeError, ValueError, OverflowError, ProgrammingError):
         raise RuntimeError("Invalid or missing BC-002 development configuration") from None
 
@@ -191,24 +232,22 @@ def _maintenance(broker_url):
     return import_module(messaging + ".maintenance").MaintenancePublisher(app, topology)
 
 
-def _register_hardware(app, tx, dsn, web):
-    """BC-014 GET /admin/resources: hardware preflight over the configured directories."""
+def _hardware(tx, dsn):
+    """BC-014 hardware preflight over the configured directories (GET /admin/resources)."""
     runtime = import_module(_HARDWARE + ".runtime")
-    hardware = runtime.build_hardware(tx, dsn, runtime.directories_from(os.environ))
-    import_module(_HARDWARE + ".http").register(app, hardware, web)
+    return runtime.build_hardware(tx, dsn, runtime.directories_from(os.environ))
 
 
-def _development_routes(
+def _compose(
     dsn,
     profile,
     policy,
     throttle,
     project_exists,
     installation_authorized,
-    oidc,
     stage_recovery,
     job_plans=None,
-):
+) -> Composition:
     from .postgres import PostgresUnitOfWork
 
     uow = PostgresUnitOfWork(dsn)
@@ -235,17 +274,28 @@ def _development_routes(
     if workspace is not None and project_exists is _project_authority_unavailable:
         # BC-003 is also the real project authority for BC-002.
         project_exists = workspace.project_exists
-    web = WebResponses(policy)
+    return Composition(tx, policy, throttle, controls, contexts, _hardware(tx, dsn), project_exists)
+
+
+def _development_routes(composition: Composition, oidc, stage_recovery):
+    tx, web = composition.tx, WebResponses(composition.policy)
     app = create_app(Sessions(tx), web)
-    import_module(_ADMIN + ".http").register(app, controls, web)
-    for module, context in contexts.items():
+    import_module(_ADMIN + ".http").register(app, composition.controls, web)
+    for module, context in composition.contexts.items():
         import_module(module + ".http").register(app, context, web)
-    _register_hardware(app, tx, dsn, web)
+    import_module(_HARDWARE + ".http").register(app, composition.hardware, web)
+    runtime = import_module(_INSTANCE_RUNTIME)
     memberships = import_module(runtime.APPLICATION + ".memberships").Memberships(
-        tx, project_exists
+        tx, composition.project_exists
     )
     callback = (Federation(tx, oidc[0]), oidc[1]) if oidc is not None else None
     DevelopmentRoutes(
-        tx, web, LocalAccounts(tx, throttle), memberships, project_exists, callback, stage_recovery
+        tx,
+        web,
+        LocalAccounts(tx, composition.throttle),
+        memberships,
+        composition.project_exists,
+        callback,
+        stage_recovery,
     ).register(app)
     return app

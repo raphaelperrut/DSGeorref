@@ -35,6 +35,9 @@ class ProvenanceAccess(Access):
         policy = replace(self.policy, account_grants={principal.account.id: allowed})
         Access(self.uow, policy, self.profile).enforce(store, principal, action, project)
 
+    def known_actions(self) -> frozenset[str]:
+        return self.inner.known_actions() | self.grants
+
 
 class ProvenanceAuthorizer:
     def __init__(self, tx: IdentityTransactions) -> None:

@@ -1,0 +1,73 @@
+{
+  "version": "1.0.0",
+  "story": "EPIC-020",
+  "owner": "BC-016",
+  "requirements": ["REQ-FS1-001", "REQ-FS1-004", "REQ-FS1-009"],
+  "decisions": "Owner, 2026-11-29 (#179): in process over the shared core, PAT from the environment, argparse, one executable, bilingual help and messages",
+  "invocation": "python -m dsgeorref (the installable `dsgeorref` command comes with the BC-015 package)",
+  "transport": {
+    "mode": "in process: the CLI calls the same application services and surfaces as the REST adapter (monorepo foundation contract: CLI_ADAPTER -> APPLICATION_SERVICE_PORT), never the database directly",
+    "composition": "identity_access asgi.compose_development: the composition the development app runs on, with the same validated DSGEOREF_IDENTITY_* configuration; a production composition comes with BC-015",
+    "authorization": "BC-002 decides and audits every call exactly as for REST, with the caller's personal access token"
+  },
+  "authentication": {
+    "kind": "pat",
+    "token_env": "DSGEOREF_TOKEN",
+    "token_file_env": "DSGEOREF_TOKEN_FILE",
+    "token_file": "a regular file owned by the user, with no permission for group or others (0600 or stricter); its content is the token",
+    "both_set": "refused (unauthorized): one source only",
+    "argv": "never: a token on the command line would be visible to other users of the machine",
+    "missing": "unauthorized"
+  },
+  "language": {
+    "supported": ["en", "pt-BR"],
+    "scope": "help, messages and the text output labels; command names, options, codes and JSON keys are the contract and never change with the language",
+    "precedence": [
+      "--lang on the call",
+      "the user's preference, set with `language set` and kept in $XDG_CONFIG_HOME/dsgeorref/cli.json (~/.config when unset), mode 0600",
+      "DSGEOREF_LANGUAGE, chosen at installation for the instance",
+      "pt-BR"
+    ],
+    "unknown": "refused with exit 2 wherever it comes from: no silent fallback"
+  },
+  "output": {
+    "default": "text for people, not contractual",
+    "json": "--json writes the body of the REST success response of the operation (its OpenAPI schema) as one JSON document on stdout",
+    "stderr": "errors and hints; with --json an error is the JSON object {code, message} on stderr",
+    "global_options": "--json and --lang are accepted before or after the command"
+  },
+  "exit_codes": {
+    "0": "success",
+    "1": "internal_error, or the CLI could not be composed (configuration, database)",
+    "2": "usage or validation_failed",
+    "3": "unauthorized",
+    "4": "forbidden",
+    "5": "not_found",
+    "6": "conflict or precondition_failed",
+    "7": "rate_limited"
+  },
+  "commands": {
+    "projects list": {"operation": "get_projects", "permission": "project:list", "options": ["--limit", "--cursor"]},
+    "projects show": {"operation": "get_projects_projectid", "permission": "project:read", "arguments": ["project_id"]},
+    "workspace roots": {"operation": "get_workspace_roots", "permission": "workspace_root:list"},
+    "workspace ls": {"operation": "get_workspace_entries", "permission": "workspace_entry:list", "arguments": ["root_id"], "options": ["--parent", "--limit", "--cursor"]},
+    "assets show": {"operation": "get_assets_assetid", "permission": "asset:read", "arguments": ["asset_id"]},
+    "jobs show": {"operation": "get_jobs_jobid", "permission": "job:read", "arguments": ["job_id"]},
+    "jobs items": {"operation": "get_jobs_jobid_items", "permission": "job_item:list", "arguments": ["job_id"], "options": ["--limit", "--cursor"]},
+    "jobs events": {"operation": "get_jobs_jobid_events", "permission": "job_event:list", "arguments": ["job_id"], "options": ["--after", "--limit"]},
+    "admin resources": {"operation": "get_admin_resources", "permission": "admin_resource:read"},
+    "admin governor": {"operation": "get_admin_governor", "permission": "admin_governor:read"}
+  },
+  "local_commands": {
+    "language": "shows the language in use and where it came from; needs no token",
+    "language set": "keeps the user's preference (en or pt-BR); needs no token"
+  },
+  "not_yet": {
+    "mutations": "projects create/update, assets add (ingestion), jobs create/cancel/resume/pause/cancel-item, events --follow and jobs wait: EPIC-020 Lote 2",
+    "results": "BC-012 (EPIC-030, EPIC-037); until then per-image verdicts and resultRef come from `jobs items`",
+    "plans": "jobs create needs the ProcessingPlan authority of EPIC-029"
+  },
+  "changes": {
+    "1.0.0": "read commands, PAT authentication, exit codes, JSON output and bilingual help (EPIC-020 Lote 1)"
+  }
+}

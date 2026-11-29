@@ -1,10 +1,7 @@
 """HTTP translation for API-002 projects and API-003 workspace/assets (OpenAPI 2.6.0)."""
 
-import base64
-import binascii
 import re
 from collections.abc import Callable
-from datetime import datetime
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -19,6 +16,12 @@ from dsgeorref.contexts.identity_access.domain.local_identity.models import Deni
 from dsgeorref.contexts.project_workspace.application.catalog.assets import asset_view
 from dsgeorref.contexts.project_workspace.application.catalog.ports import Credential
 from dsgeorref.contexts.project_workspace.application.catalog.projects import view
+from dsgeorref.contexts.project_workspace.application.catalog.views import (
+    decode_cursor,
+    entry_view,
+    next_cursor,
+    root_view,
+)
 from dsgeorref.contexts.project_workspace.domain.catalog.model import CatalogError
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
@@ -60,26 +63,6 @@ def _key(request: Request) -> str:
     return _single_header(request, "Idempotency-Key", "validation_failed")
 
 
-def _cursor(value: str | None) -> tuple[datetime, UUID] | None:
-    if value is None:
-        return None
-    try:
-        stamp, _, ident = (
-            base64.urlsafe_b64decode(value + "=" * (-len(value) % 4)).decode().partition("|")
-        )
-        return datetime.fromisoformat(stamp), UUID(ident)
-    except (binascii.Error, UnicodeDecodeError, ValueError) as error:
-        raise CatalogError("invalid_input") from error
-
-
-def _next(rows: list[dict], limit: int) -> str | None:
-    if len(rows) < limit:
-        return None
-    last = rows[-1]
-    raw = f"{last['created_at'].isoformat()}|{last['id']}".encode()
-    return base64.urlsafe_b64encode(raw).decode().rstrip("=")
-
-
 class Routes:
     def __init__(self, runtime: Any, web: WebResponses) -> None:
         self.projects, self.workspace, self.web = runtime.projects, runtime.workspace, web
@@ -96,8 +79,8 @@ class Routes:
 
     def list_projects(self, request: Request, cursor: str | None = None, limit: Limit = 100):
         def run():
-            rows = self.projects.list(_caller(request, False), _cursor(cursor), limit)
-            page = {"limit": limit, "nextCursor": _next(rows, limit)}
+            rows = self.projects.list(_caller(request, False), decode_cursor(cursor), limit)
+            page = {"limit": limit, "nextCursor": next_cursor(rows, limit)}
             return {"items": [view(row) for row in rows], "page": page}
 
         return self.respond(200, run)
@@ -135,15 +118,7 @@ class Routes:
     def list_roots(self, request: Request):
         def run():
             rows = self.workspace.roots(_caller(request, False))
-            items = [
-                {
-                    "rootId": str(r["id"]),
-                    "name": r["name"],
-                    "readOnly": r["read_only"],
-                    "capabilities": list(r["capabilities"]),
-                }
-                for r in rows
-            ]
+            items = [root_view(r) for r in rows]
             return {"items": items, "page": {"limit": max(1, len(items)), "nextCursor": None}}
 
         return self.respond(200, run)
@@ -160,18 +135,7 @@ class Routes:
             entries, following = self.workspace.entries(
                 _caller(request, False), rootId, parentId, cursor, limit
             )
-            items = [
-                {
-                    "entryId": e.entry_id,
-                    "rootId": str(rootId),
-                    "parentId": e.parent_id,
-                    "name": e.name,
-                    "kind": e.kind,
-                    "sizeBytes": e.size_bytes,
-                    "mediaType": None,
-                }
-                for e in entries
-            ]
+            items = [entry_view(e, rootId) for e in entries]
             return {"items": items, "page": {"limit": limit, "nextCursor": following}}
 
         return self.respond(200, run)

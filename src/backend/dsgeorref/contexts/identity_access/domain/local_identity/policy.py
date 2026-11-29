@@ -51,6 +51,28 @@ PUBLIC_ACTIONS = frozenset(
         "admin_governor:read",
     }
 )
+# Actions granted only by a role on a project (the project_role_grants of BC-002, BC-003
+# and BC-010). On a personal access token without a project such a scope only limits the
+# token: each call is decided by the caller's current role on the project of the resource
+# (EPIC-020, Owner decision of 2026-11-29 on #179). The token never can more than its user.
+PROJECT_ACTIONS = frozenset(
+    {
+        "project_member:list",
+        "project_member:create",
+        "project:read",
+        "project:update",
+        "asset:create",
+        "asset:read",
+        "job:create",
+        "job:read",
+        "job:cancel",
+        "job:resume",
+        "job:pause",
+        "job_event:list",
+        "job_item:list",
+        "job_item:cancel",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -148,8 +170,16 @@ class AuthorizationPolicy:
                 return False
             grants = self.role_grants.get(membership.role, frozenset())
         token = principal.credential
-        if isinstance(token, PersonalAccessToken) and (
-            token.project_id != project or action not in token.scopes
-        ):
+        if isinstance(token, PersonalAccessToken) and not token_allows(token, action, project):
             return False
         return action in grants
+
+
+def token_allows(token: PersonalAccessToken, action: str, project: UUID | None) -> bool:
+    """The scope limits a PAT; one bound to a project acts only there, and an unbound one
+    reaches a project only through a project action (EPIC-020, #179). The role decides."""
+    if action not in token.scopes:
+        return False
+    if token.project_id is not None:
+        return token.project_id == project
+    return project is None or action in PROJECT_ACTIONS

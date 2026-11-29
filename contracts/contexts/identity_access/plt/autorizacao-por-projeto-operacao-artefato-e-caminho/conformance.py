@@ -91,8 +91,17 @@ def current_grant(operation: str, snapshot: dict[str, Any]) -> bool:
         and bool(scopes)
         and all(isinstance(scope, str) for scope in scopes)
         and permission in scopes
-        and project == snapshot["token_project_id"]
+        and token_binding(permission, project, snapshot["token_project_id"])
     )
+
+
+def token_binding(permission: str, project: Any, bound: Any) -> bool:
+    """Contract 1.1.0 (#179): a token bound to a project acts only there; an unbound one
+    reaches a project only through a project role action, which the role then decides."""
+    if bound is not None:
+        return bool(project == bound)
+    project_actions = {p for grants in POLICY["project_role_grants"].values() for p in grants}
+    return project is None or permission in project_actions
 
 
 def decide(operation: str, snapshot: dict[str, Any], facts: dict[str, bool]) -> dict[str, Any]:

@@ -45,6 +45,9 @@ class JobsAccess(Access):
         policy = replace(self.policy, account_grants={}, role_grants=self.roles)
         Access(self.uow, policy, self.profile).enforce(store, principal, action, project)
 
+    def known_actions(self) -> frozenset[str]:
+        return self.inner.known_actions() | self.actions | self.instance
+
 
 class JobsAuthorizer:
     """Implements the BC-010 `Authorizer` port on BC-002 transactions; denials are audited."""

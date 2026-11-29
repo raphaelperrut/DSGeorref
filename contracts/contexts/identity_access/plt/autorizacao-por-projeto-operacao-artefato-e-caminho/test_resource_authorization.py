@@ -67,6 +67,19 @@ def test_epic_010_politica(operation: str) -> None:
 
 
 @pytest.mark.parametrize("operation", PROJECT_OPERATIONS)
+def test_an_unbound_token_scope_limits_and_the_role_decides(operation: str) -> None:
+    subject = snapshot(operation)
+    permission = POLICY["operations"][operation]["permission"]
+    unbound = subject | {"token_scopes": [permission], "token_project_id": None}
+    assert decide(operation, unbound, facts(operation))["allowed"] is True
+    other = [p for p in POLICY["self_service_grants"] if p != permission][:1]
+    assert not decide(operation, unbound | {"token_scopes": other}, facts(operation))["allowed"]
+    assert not decide(operation, unbound | {"role": "nobody"}, facts(operation))["allowed"]
+    bound = unbound | {"token_project_id": "other-project"}
+    assert not decide(operation, bound, facts(operation))["allowed"]
+
+
+@pytest.mark.parametrize("operation", PROJECT_OPERATIONS)
 @pytest.mark.parametrize("role", ["owner", "editor", "reviewer", "viewer", "administrator"])
 def test_existing_role_grants(operation: str, role: str) -> None:
     expected = role in POLICY["project_roles"] and (
@@ -243,7 +256,7 @@ def test_contract_compatibility() -> None:
             hashlib.sha256((HERE / source).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
             == digest
         )
-    assert CONTRACT["contract_version"] == "1.0.0"
+    assert CONTRACT["contract_version"] == "1.1.0"
     assert CONTRACT["policy_version"] == POLICY["version"] == "1.1.0"
     assert CONTRACT["runtime_implemented"] is False
     assert CONTRACT["default_decision"] == POLICY["default_decision"] == "deny"
