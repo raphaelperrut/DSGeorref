@@ -1,5 +1,6 @@
 """Explicit versioned policy and bounded calibration; no production defaults."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import timedelta
 from math import isfinite
@@ -134,8 +135,8 @@ class SecurityProfile:
 @dataclass(frozen=True)
 class AuthorizationPolicy:
     version: str
-    account_grants: dict[UUID, frozenset[str]]
-    role_grants: dict[str, frozenset[str]]
+    account_grants: Mapping[UUID, frozenset[str]]
+    role_grants: Mapping[str, frozenset[str]]
     installation_actions: frozenset[str]
     authentication_actions: frozenset[str]
 

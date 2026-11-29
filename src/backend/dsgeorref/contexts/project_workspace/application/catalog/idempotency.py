@@ -33,7 +33,8 @@ def prior(
         return None
     if row["payload_hash"] != _digest(json.dumps(payload, sort_keys=True, default=str)):
         raise CatalogError("duplicate")
-    return row["outcome_id"]
+    outcome: UUID = row["outcome_id"]
+    return outcome
 
 
 def remember(

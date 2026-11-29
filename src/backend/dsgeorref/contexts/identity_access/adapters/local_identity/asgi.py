@@ -170,7 +170,7 @@ def create_development_app(
         raise RuntimeError("Invalid or missing BC-002 development configuration") from None
 
 
-def _workspace(tx, dsn, objects_dir):
+def _workspace(tx: Any, dsn: str, objects_dir: str) -> Any:
     """BC-003 with the hostile-ingest settings; no scanner means no asset registration."""
     limit = os.environ.get("DSGEOREF_WORKSPACE_MAX_ASSET_BYTES")
     return import_module(_WORKSPACE + ".runtime").build_workspace(
@@ -182,7 +182,7 @@ def _workspace(tx, dsn, objects_dir):
     )
 
 
-def _provenance(tx, dsn, objects_dir):
+def _provenance(tx: Any, dsn: str, objects_dir: str) -> Any:
     """BC-013 backup/restore over the same database and workspace object store."""
     backup_dir = os.environ.get("DSGEOREF_BACKUP_DIR")
     if not backup_dir:
@@ -197,7 +197,7 @@ def _provenance(tx, dsn, objects_dir):
     )
 
 
-def _contexts(tx, dsn, job_plans):
+def _contexts(tx: Any, dsn: str, job_plans: Any) -> tuple[Any, dict[str, Any]]:
     """BC-003 projects/workspace/assets, then BC-013 provenance and BC-010 jobs on top of it.
 
     Each runtime wraps the BC-002 transactions with its grants; returns the outermost
@@ -214,7 +214,7 @@ def _contexts(tx, dsn, job_plans):
     return contexts[_JOBS].tx, contexts
 
 
-def _jobs(tx, dsn, plans):
+def _jobs(tx: Any, dsn: str, plans: Any) -> Any:
     # BC-010 REST of jobs (EPIC-017); plans default to the fail-closed authority.
     runtime = import_module(_JOBS + ".runtime")
     if plans is None:
@@ -222,7 +222,7 @@ def _jobs(tx, dsn, plans):
     return runtime.build_job_surface(tx, dsn, plans)
 
 
-def _maintenance(broker_url):
+def _maintenance(broker_url: str | None) -> Any:
     """EPIC-015: with a broker, backup and restore validation run on the maintenance queue."""
     if not broker_url:
         return None
@@ -232,27 +232,27 @@ def _maintenance(broker_url):
     return import_module(messaging + ".maintenance").MaintenancePublisher(app, topology)
 
 
-def _hardware(tx, dsn):
+def _hardware(tx: Any, dsn: str) -> Any:
     """BC-014 hardware preflight over the configured directories (GET /admin/resources)."""
     runtime = import_module(_HARDWARE + ".runtime")
     return runtime.build_hardware(tx, dsn, runtime.directories_from(os.environ))
 
 
 def _compose(
-    dsn,
-    profile,
-    policy,
-    throttle,
-    project_exists,
-    installation_authorized,
-    stage_recovery,
-    job_plans=None,
+    dsn: str,
+    profile: SecurityProfile,
+    policy: WebPolicy,
+    throttle: LoginThrottle,
+    project_exists: Callable[[Store, UUID], bool],
+    installation_authorized: Any,
+    stage_recovery: Callable[[UUID, str], None] | None,
+    job_plans: Any = None,
 ) -> Composition:
     from .postgres import PostgresUnitOfWork
 
     uow = PostgresUnitOfWork(dsn)
 
-    def eligibility(_store, operation, actor):
+    def eligibility(_store: Store, operation: str, actor: UUID | None) -> bool:
         return throttle.admit(uow, operation, actor)
 
     runtime = import_module(_INSTANCE_RUNTIME)
@@ -277,7 +277,7 @@ def _compose(
     return Composition(tx, policy, throttle, controls, contexts, _hardware(tx, dsn), project_exists)
 
 
-def _development_routes(composition: Composition, oidc, stage_recovery):
+def _development_routes(composition: Composition, oidc: Any, stage_recovery: Any) -> FastAPI:
     tx, web = composition.tx, WebResponses(composition.policy)
     app = create_app(Sessions(tx), web)
     import_module(_ADMIN + ".http").register(app, composition.controls, web)

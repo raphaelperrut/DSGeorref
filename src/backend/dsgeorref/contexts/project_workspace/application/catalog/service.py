@@ -9,7 +9,7 @@ import json
 from collections.abc import Callable, Sequence
 from contextlib import AbstractContextManager
 from datetime import datetime, timedelta
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 from uuid import UUID
 
 from dsgeorref.contexts.project_workspace.domain.catalog.model import (
@@ -103,7 +103,8 @@ class Catalog:
                 "updated_at": now,
             }
             store.insert("assets", asset)
-            self._event(store, "AssetIngesting", asset["id"], {"projectId": str(project)}, now)
+            asset_id = cast(UUID, asset["id"])
+            self._event(store, "AssetIngesting", asset_id, {"projectId": str(project)}, now)
             return asset
 
     def settle_asset(self, asset_id: UUID, revision: int, target: str) -> Record:

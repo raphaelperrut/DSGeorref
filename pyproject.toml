@@ -23,8 +23,7 @@ no_implicit_reexport = true
 namespace_packages = true
 explicit_package_bases = true
 
-# Progressive strict typing (Lote A): a context joins when it passes `make python-quality`;
-# the others are checked but their errors are not reported until they are adopted.
+# Every context is strict; only untyped third-party libraries are exempted below.
 [[tool.mypy.overrides]]
 module = ["celery", "celery.*", "kombu", "kombu.*", "yaml"]
 ignore_missing_imports = true
@@ -35,13 +34,6 @@ module = ["dsgeorref.contexts.job_orchestration.adapters.messaging.*"]
 disallow_untyped_calls = false
 disallow_untyped_decorators = false
 
-[[tool.mypy.overrides]]
-module = [
-  "dsgeorref.contexts.artifact_provenance.*",
-  "dsgeorref.contexts.identity_access.*",
-  "dsgeorref.contexts.project_workspace.*",
-]
-ignore_errors = true
 
 [tool.pytest.ini_options]
 addopts = "-ra --strict-config --strict-markers"

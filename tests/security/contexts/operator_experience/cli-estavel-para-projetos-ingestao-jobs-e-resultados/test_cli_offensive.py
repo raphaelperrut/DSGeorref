@@ -109,8 +109,7 @@ def test_a_forged_token_is_unauthorized_everywhere(api, cli):
         ["admin", "governor"],
     ):
         assert cli(*argv, token=FORGED).code == 3, argv
-    # Known, pre-existing (EPIC-017 rest-sse.json authorization_order, also over REST): a
-    # job is read before the caller is authenticated, so an unknown job id answers
-    # not_found even to a forged token. Reported to the Owner on #179.
+    # #179: the caller is authenticated before the job is read, so an unknown job id
+    # tells nothing to a forged token.
     unknown = cli("jobs", "show", "00000000-0000-7000-8000-000000000000", token=FORGED)
-    assert unknown.code == 5
+    assert unknown.code == 3

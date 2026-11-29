@@ -16,7 +16,7 @@ MYPY_PATHS := tools/governance/migrations-ci-secret-dependency-scan-e-telemetria
 
 verify: python-quality frontend-quality technical-tests integration-tests
 
-# mypy -p dsgeorref: strict per context; contexts not adopted yet are listed in pyproject.toml.
+# mypy -p dsgeorref: every context is strict (pyproject.toml exempts only untyped libraries).
 python-quality:
 	$(PYTHON) -m ruff check $(RUFF_PATHS)
 	$(PYTHON) -m ruff format --check $(PRODUCT_PATHS)
@@ -30,6 +30,8 @@ technical-tests:
 	$(PYTHON) -X utf8 $(FOUNDATION_VALIDATORS)/openapi-cliente-typescript-e-contratos-cli-jobs-evento/validator.py --technical
 	$(PYTHON) -X utf8 $(LICENSING) --technical
 	$(PYTEST) tests/fnd/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/test_foundation.py -k 'not test_epic_007_fundacao'
+	# uv.lock agrees with pyproject.toml (uv sync --frozen would not notice a missing relock).
+	$(PYTEST) tests/fnd/ci/test_lock_matches_pyproject.py tests/fnd/ci/test_adr_index.py
 	$(PYTHON) -X utf8 -m pytest -q -p no:cacheprovider tests/integration/walking_skeleton/test_runtime.py::test_process_cleanup_escalates_after_graceful_shutdown_timeout
 	$(PYTEST) tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/test_foundation_contract.py::test_cli_api_semantic_contract \
 		tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/test_foundation_contract.py::test_foundation_contract_rejects_silent_fallback_and_duplicate_authority \

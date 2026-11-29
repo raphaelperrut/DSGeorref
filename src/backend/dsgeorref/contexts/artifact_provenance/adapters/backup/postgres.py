@@ -67,7 +67,8 @@ class SqlBackupStore:
         self.connection = connection
 
     def now(self) -> datetime:
-        return self.connection.execute(text("SELECT clock_timestamp()")).scalar_one()
+        now: datetime = self.connection.execute(text("SELECT clock_timestamp()")).scalar_one()
+        return now
 
     def new_id(self) -> UUID:
         return uuid7()

@@ -111,7 +111,12 @@ class Projects:
             return store.page_projects(ids, cursor, limit)
 
     def update(
-        self, credential: Credential, project: UUID, key: str, revision: int, changes: dict
+        self,
+        credential: Credential,
+        project: UUID,
+        key: str,
+        revision: int,
+        changes: dict[str, Any],
     ) -> Record:
         if not changes or set(changes) - {"name", "description"}:
             raise CatalogError("invalid_input")

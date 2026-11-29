@@ -101,13 +101,15 @@ class BackupEngine:
     def _capture(self, backup: UUID, classes: tuple[str, ...], target: Path) -> Manifest:
         with psycopg.connect(self.settings.dsn, autocommit=False) as connection:
             connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
-            snapshot = connection.execute("SELECT pg_export_snapshot()").fetchone()[0]
-            watermark = connection.execute("SELECT now()").fetchone()[0]
+            snapshot = _value(connection.execute("SELECT pg_export_snapshot()"))
+            watermark = _value(connection.execute("SELECT now()"))
             heads = {
-                schema: connection.execute(
-                    # closed SCHEMAS
-                    f"SELECT version_num FROM {schema}.alembic_version"  # nosec B608
-                ).fetchone()[0]
+                schema: _value(
+                    connection.execute(
+                        # closed SCHEMAS
+                        f"SELECT version_num FROM {schema}.alembic_version"  # nosec B608
+                    )
+                )
                 for schema in SCHEMAS
             }
             database: dict[str, Any] = {}
@@ -197,3 +199,11 @@ class BackupEngine:
             return None
         with self.registry.uow() as store:
             return store.get("backup_sets", {"id": identifier})
+
+
+def _value(cursor: Any) -> Any:
+    """The single value of a one-row query; an empty result is a failure, never None[0]."""
+    row = cursor.fetchone()
+    if row is None:
+        raise RuntimeError("the query returned no row")
+    return row[0]

@@ -102,7 +102,13 @@ class Workspace:
         raise CatalogError("duplicate")
 
     def _record(
-        self, project: UUID, root: UUID, entry_id: str, name: str, stored: Any, origin: tuple
+        self,
+        project: UUID,
+        root: UUID,
+        entry_id: str,
+        name: str,
+        stored: Any,
+        origin: tuple[Any, ...],
     ) -> Record:
         actor, key, request = origin
         with self.uow() as store:

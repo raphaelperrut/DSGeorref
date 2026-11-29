@@ -1,6 +1,7 @@
 """HTTP translation for the production identity boundary."""
 
 import re
+from typing import Any
 
 from dsgeorref.contexts.identity_access.application.local_identity.sessions import Sessions
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
@@ -100,7 +101,7 @@ def create_app(sessions: Sessions, web: WebResponses) -> FastAPI:
         headers["Set-Cookie"] = web.clear_cookie()
         return Response(status_code=204, headers=headers)
 
-    async def too_large(scope, receive, send) -> None:
+    async def too_large(scope: Any, receive: Any, send: Any) -> None:
         problem = _problem("validation_failed", web.headers(), {"validation_failed": 422})
         await problem(scope, receive, send)
 

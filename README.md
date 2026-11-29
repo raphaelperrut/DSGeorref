@@ -28,127 +28,103 @@ O [roadmap](docs/06-delivery/ROADMAP.md) organiza capacidades em 12 sprints e qu
 
 ## Sprints da baseline
 
-As contagens excluem as histórias canceladas na reorganização do backlog, cujas atividades de auditoria e consolidação viraram checklist no épico.
+Esta seção descreve o objetivo de cada sprint. O estado (o que já foi entregue e o que está em andamento) fica só nas [issues](https://github.com/raphaelperrut/DSGeorref/issues), no Project #3 e nas tags `sprint-NNN-complete`. Os backlogs de cada sprint são o planejamento original da baseline.
 
-### [X] SPRINT-001 — Repositório, governança e fundação executável
-
-**12 épicos · 94 histórias**
+### SPRINT-001 — Repositório, governança e fundação executável
 
 **Objetivo:** materializar a fundação de engenharia do produto: governança arquitetural, repositório, workflow e Project, contratos iniciais, monorepo, CI, migrations, checks e controles necessários ao restante da implementação.
 
 **Resultado esperado:** uma fundação executável, reproduzível e governada sobre a qual os demais sprints possam ser implementados.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-001-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-001-BACKLOG.md)
 
-### [X] SPRINT-002 — Identidade, autorização, workspace e persistência inicial
-
-**8 épicos · 49 histórias**
+### SPRINT-002 — Identidade, autorização, workspace e persistência inicial
 
 **Objetivo:** estabelecer contas, sessões, identidade, autorização, papéis, workspace seguro, persistência inicial, auditoria e mecanismos fundamentais de proteção.
 
 **Resultado esperado:** uma base segura de usuários, permissões, projetos, workspaces e armazenamento para suportar os workloads do sistema.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-002-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-002-BACKLOG.md)
 
-### [ ] SPRINT-003 — Jobs, runners, lote básico e CLI
-
-**7 épicos · 42 histórias**
+### SPRINT-003 — Jobs, runners, lote básico e CLI
 
 **Objetivo:** materializar jobs, máquina de estados, runners, execução direta e distribuída, retries, cancelamento, retomada, interfaces de acompanhamento, processamento em lote e CLI.
 
 **Resultado esperado:** um núcleo de execução capaz de receber, executar, acompanhar e recuperar workloads individuais e em lote.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-003-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-003-BACKLOG.md)
 
-### [ ] SPRINT-004 — Resiliência, scheduler, replay e escala operacional
-
-**6 épicos · 36 histórias**
+### SPRINT-004 — Resiliência, scheduler, replay e escala operacional
 
 **Objetivo:** fortalecer o runtime com retry técnico, checkpoints, cancelamento cooperativo, supervisão, concorrência, scheduler, observabilidade e replay.
 
 **Resultado esperado:** execução resiliente, diagnosticável e recuperável sob concorrência e falhas.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-004-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-004-BACKLOG.md)
 
-### [ ] SPRINT-005 — Primeira fatia geoespacial classic-first
-
-**15 épicos · 100 histórias**
+### SPRINT-005 — Primeira fatia geoespacial classic-first
 
 **Objetivo:** materializar a primeira grande fatia geoespacial, incluindo corpus versionado, busca provável, correspondências, estimação geométrica robusta e os componentes classic-first do pipeline.
 
 **Resultado esperado:** um pipeline geoespacial funcional e verificável capaz de produzir os primeiros resultados de georreferenciamento sobre corpus controlado.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-005-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-005-BACKLOG.md)
 
-### [ ] SPRINT-006 — Correspondências, referências, providers e revisão assistida
-
-**12 épicos · 73 histórias**
+### SPRINT-006 — Correspondências, referências, providers e revisão assistida
 
 **Objetivo:** expandir e robustecer correspondências, referências e providers, incorporando mecanismos de seleção, validação e revisão assistida.
 
 **Resultado esperado:** maior cobertura e robustez do georreferenciamento, com referências e correspondências controladas e revisáveis.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-006-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-006-BACKLOG.md)
 
-### [ ] SPRINT-007 — Contratos de coordenadas, grade e mosaico relativo
-
-**6 épicos · 36 histórias**
+### SPRINT-007 — Contratos de coordenadas, grade e mosaico relativo
 
 **Objetivo:** formalizar e implementar contratos espaciais de coordenadas, grades e relações necessárias à composição de mosaicos relativos.
 
 **Resultado esperado:** uma base espacial consistente para relacionar múltiplas imagens e representar sua geometria relativa.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-007-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-007-BACKLOG.md)
 
-### [ ] SPRINT-008 — Qualidade, reporting e materialização do mosaico relativo
-
-**5 épicos · 30 histórias**
+### SPRINT-008 — Qualidade, reporting e materialização do mosaico relativo
 
 **Objetivo:** materializar verificação, métricas, reporting, visualização, exportação, budgets e persistência do mosaico relativo.
 
 **Resultado esperado:** mosaicos relativos verificáveis e materializados, acompanhados de evidências de qualidade e artefatos persistentes.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-008-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-008-BACKLOG.md)
 
-### [ ] SPRINT-009 — Frontend cartográfico, revisão e aprendizagem
-
-**9 épicos · 56 histórias**
+### SPRINT-009 — Frontend cartográfico, revisão e aprendizagem
 
 **Objetivo:** materializar a experiência web e cartográfica, incluindo workspace visual, configuração, acompanhamento, revisão, qualidade, assistência guiada, correções e aprendizagem.
 
 **Resultado esperado:** uma interface operacional para configurar, acompanhar, inspecionar, compreender e revisar o processamento geoespacial.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-009-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-009-BACKLOG.md)
 
-### [ ] SPRINT-010 — Resultados, lineage, schemas e reprodutibilidade
-
-**6 épicos · 34 histórias**
+### SPRINT-010 — Resultados, lineage, schemas e reprodutibilidade
 
 **Objetivo:** consolidar persistência e exportação de resultados, diagnósticos, lineage, manifests, reprodução, cache e deduplicação, snapshots e registry de schemas.
 
 **Resultado esperado:** resultados versionados, rastreáveis e reproduzíveis, com proveniência suficiente para auditoria e comparação entre execuções.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-010-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-010-BACKLOG.md)
 
-### [ ] SPRINT-011 — Operações, segurança, backup, IA governada e hardening
-
-**14 épicos · 70 histórias**
+### SPRINT-011 — Operações, segurança, backup, IA governada e hardening
 
 **Objetivo:** preparar o sistema para operação sustentada por meio de observabilidade, benchmarks, budgets, backup e restore, retenção e GC, auditoria, segurança, IA governada e hardening.
 
 **Resultado esperado:** uma plataforma operacionalmente robusta, observável, recuperável e protegida, com controles explícitos para riscos técnicos e uso de IA.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-011-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-011-BACKLOG.md)
 
-### [ ] SPRINT-012 — Instalação, release train e publicação
-
-**10 épicos · 50 histórias**
+### SPRINT-012 — Instalação, release train e publicação
 
 **Objetivo:** fechar o ciclo de entrega com instalação, upgrade e downgrade, migrations, health e smoke tests, rollback e restore, documentação, licença, milestones e release train.
 
 **Resultado esperado:** um produto instalável, atualizável e publicável por um processo de release reproduzível, auditável e com rollback definido.
 
-[Backlog do sprint](docs/06-delivery/sprint-backlogs/SPRINT-012-BACKLOG.md)
+[Backlog planejado](docs/06-delivery/sprint-backlogs/SPRINT-012-BACKLOG.md)
 
 ## Validação
 
