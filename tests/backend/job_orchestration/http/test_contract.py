@@ -1,4 +1,4 @@
-"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.8.0 and BC-002."""
+"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.9.0 and BC-002."""
 
 import copy
 import csv
@@ -37,9 +37,9 @@ JOB_ERRORS = {
 
 
 def test_epic_017_contrato_versions_and_operations():
-    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.8.0"
-    assert CATALOG["baseline_version"] == "2.8.0"
-    assert len(CATALOG["operations"]) == len(OPERATIONS) == 60
+    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.9.0"
+    assert CATALOG["baseline_version"] == "2.9.0"
+    assert len(CATALOG["operations"]) == len(OPERATIONS) == 61  # 2.9.0: get_admin_governor
     catalog = {op["operation_id"]: op for op in CATALOG["operations"]}
     with (ROOT / "contracts/http/API_CONTRACT_INDEX.csv").open(encoding="utf-8") as index:
         rows = {row["operation_id"]: row for row in csv.DictReader(index)}
@@ -94,7 +94,13 @@ def test_epic_017_contrato_every_job_error_has_a_problem_code():
 
 def test_epic_017_contrato_grants_follow_the_owner_decision():
     roles = {role: set(items) for role, items in ACCESS["project_role_grants"].items()}
-    everything = set(ACCESS["operations"].values())
+    # EPIC-019: the governor is the machine's; administrators read it, no project role does.
+    instance = set(ACCESS["instance_grants"]["administrator"])
+    assert instance == {"admin_governor:read"}
+    assert ACCESS["instance_grants"]["project_scope"] is False
+    assert not instance & set().union(*roles.values())
+    everything = set(ACCESS["operations"].values()) - instance
+    assert instance <= PUBLIC_ACTIONS
     assert roles == {
         "owner": everything,
         "editor": everything,

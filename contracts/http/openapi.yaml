@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.8.0
+  version: 2.9.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -6993,6 +6993,143 @@ paths:
       - sessionCookie: []
       - personalAccessToken: []
       x-bounded-context: BC-014
+  /admin/governor:
+    get:
+      tags:
+      - API-010
+      summary: Admin Governor
+      operationId: get_admin_governor
+      x-contract-status: FROZEN
+      x-required-permission: admin_governor:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAdminGovernorResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: get_admin_governor
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      x-bounded-context: BC-010
   /admin/drain:
     post:
       tags:
@@ -10179,6 +10316,24 @@ components:
         stagesSucceeded:
           type: integer
           minimum: 0
+        waitReason:
+          description: Por que o próximo estágio da imagem espera o Resource Governor (EPIC-019); null quando não espera.
+          type:
+          - string
+          - 'null'
+          enum:
+          - capacity_unknown
+          - capacity_stale
+          - circuit_open
+          - project_share
+          - job_share
+          - memory
+          - cpu
+          - temp_disk
+          - vram
+          - interactive_reserve
+          - aging
+          - null
         updatedAt:
           type: string
           format: date-time
@@ -10194,6 +10349,147 @@ components:
       - stages
       - stagesSucceeded
       - updatedAt
+    GovernorResources:
+      title: GovernorResources
+      description: Recursos em quatro dimensões (EPIC-019).
+      type: object
+      additionalProperties: false
+      properties:
+        memoryBytes:
+          type: integer
+          minimum: 0
+        cpuMillicores:
+          type: integer
+          minimum: 0
+        tempDiskBytes:
+          type: integer
+          minimum: 0
+        vramBytes:
+          type: integer
+          minimum: 0
+      required:
+      - memoryBytes
+      - cpuMillicores
+      - tempDiskBytes
+      - vramBytes
+    GovernorState:
+      type: object
+      title: GovernorState
+      description: O Resource Governor da máquina (EPIC-019) — capacidade, reservas e quem espera pelo quê.
+      additionalProperties: false
+      properties:
+        observedAt:
+          type: string
+          format: date-time
+        capacity:
+          type: object
+          additionalProperties: false
+          properties:
+            state:
+              type: string
+              enum:
+              - fresh
+              - stale
+              - unknown
+            recordedAt:
+              type:
+              - string
+              - 'null'
+              format: date-time
+            budget:
+              oneOf:
+              - $ref: '#/components/schemas/GovernorResources'
+              - type: 'null'
+            devices:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  index:
+                    type: integer
+                    minimum: 0
+                  vramBytes:
+                    type: integer
+                    minimum: 0
+                  reservedVramBytes:
+                    type: integer
+                    minimum: 0
+                required:
+                - index
+                - vramBytes
+                - reservedVramBytes
+          required:
+          - state
+          - recordedAt
+          - budget
+          - devices
+        reserved:
+          $ref: '#/components/schemas/GovernorResources'
+        running:
+          type: integer
+          minimum: 0
+        waiting:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              reason:
+                type: string
+                enum:
+                - capacity_unknown
+                - capacity_stale
+                - circuit_open
+                - project_share
+                - job_share
+                - memory
+                - cpu
+                - temp_disk
+                - vram
+                - interactive_reserve
+                - aging
+              stages:
+                type: integer
+                minimum: 1
+            required:
+            - reason
+            - stages
+        openCircuits:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              kind:
+                type: string
+                minLength: 1
+              failures:
+                type: integer
+                minimum: 1
+              lastFailureAt:
+                type: string
+                format: date-time
+            required:
+            - kind
+            - failures
+            - lastFailureAt
+      required:
+      - observedAt
+      - capacity
+      - reserved
+      - running
+      - waiting
+      - openCircuits
+    GetAdminGovernorResponse:
+      type: object
+      title: GetAdminGovernorResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/GovernorState'
+      required:
+      - data
     GetJobsJobidItemsResponse:
       type: object
       title: GetJobsJobidItemsResponse

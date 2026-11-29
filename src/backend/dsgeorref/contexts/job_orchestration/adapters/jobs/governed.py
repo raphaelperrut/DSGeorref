@@ -30,6 +30,31 @@ WAITING = """SELECT u.id, u.job_id, j.project_id, u.kind, u.resource_class, u.wa
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
    AND i.cancel_requested_at IS NULL
  ORDER BY u.waiting_since, u.id LIMIT %s"""
+# VRAM the running attempts hold on each GPU device (EPIC-019 Lote 3).
+DEVICES = """SELECT gpu_device, sum(reserved_vram_bytes) AS vram_bytes FROM jobs.attempts
+ WHERE state = 'running' AND gpu_device IS NOT NULL GROUP BY gpu_device"""
+# The oldest stages waiting for capacity, to offer again when a reservation is returned.
+# SKIP LOCKED: the finishing lease never waits for another job's locks.
+DEFERRED = """SELECT u.*, j.execution_mode AS job_mode, j.paused AS job_paused
+ FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id JOIN jobs.items i ON i.id = u.item_id
+ WHERE u.state = 'pending' AND u.not_before > %s
+   AND u.wait_reason IN ('memory', 'cpu', 'temp_disk', 'vram', 'interactive_reserve', 'aging',
+     'project_share', 'job_share')
+   AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
+   AND i.cancel_requested_at IS NULL
+ ORDER BY u.waiting_since, u.id LIMIT %s FOR UPDATE OF j, u SKIP LOCKED"""
+# What waits and for what, and the kinds that lost leases in the window (GET /admin/governor).
+WAIT_COUNTS = """SELECT u.wait_reason, count(*) AS stages FROM jobs.work_units u
+ JOIN jobs.jobs j ON j.id = u.job_id
+ WHERE u.wait_reason IS NOT NULL AND u.state = 'pending' AND u.updated_at >= %s
+   AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
+ GROUP BY u.wait_reason ORDER BY u.wait_reason"""
+LOST_KINDS = """SELECT u.kind, count(*) AS failures, max(a.finished_at) AS last_failure,
+   (SELECT count(*) FROM jobs.attempts r JOIN jobs.work_units ru ON ru.id = r.work_unit_id
+     WHERE r.state = 'running' AND ru.kind = u.kind) AS running
+ FROM jobs.attempts a JOIN jobs.work_units u ON u.id = a.work_unit_id
+ WHERE a.state = 'expired' AND a.finished_at >= %s GROUP BY u.kind ORDER BY u.kind"""
+RUNNING = "SELECT count(*) AS running FROM jobs.attempts WHERE state = 'running'"
 # Leases of a kind lost inside the window (crash, OOM kill, hang) and its live attempts.
 CIRCUIT = """SELECT count(*) FILTER (WHERE a.state = 'expired') AS failures,
    max(a.finished_at) FILTER (WHERE a.state = 'expired') AS last_failure,
@@ -71,3 +96,18 @@ class GovernorQueries:
 
     def circuit(self, kind: str, since: datetime) -> Record:
         return self._one(CIRCUIT, (kind, since))
+
+    def devices(self) -> dict[int, int]:
+        rows = self.connection.execute(DEVICES).fetchall()
+        return {int(row["gpu_device"]): int(row["vram_bytes"]) for row in rows}
+
+    def overview(self, fresh_after: datetime, since: datetime) -> Record:
+        """Read-only view for GET /admin/governor: waits by reason, lost kinds, running."""
+        return {
+            "waiting": list(self.connection.execute(WAIT_COUNTS, (fresh_after,)).fetchall()),
+            "kinds": list(self.connection.execute(LOST_KINDS, (since,)).fetchall()),
+            "running": int(self._one(RUNNING, ())["running"]),
+        }
+
+    def deferred(self, now: datetime, limit: int) -> list[Record]:
+        return list(self.connection.execute(DEFERRED, (now, limit)).fetchall())

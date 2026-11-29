@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "story": "STORY-0089",
   "owner": "BC-010",
   "requirements": [
@@ -14,7 +14,7 @@
   ],
   "http": {
     "authority": "contracts/http/openapi.yaml",
-    "version": "2.8.0",
+    "version": "2.9.0",
     "access": "access.json",
     "authorization_order": "the job is read first (absent: not_found); then BC-002 decides on the project of the job (no role: forbidden)"
   },
@@ -93,14 +93,21 @@
   "changes": {
     "1.0.0": "REST of jobs, resume, idempotency, Problem Details, polling and SSE rules (EPIC-017 Lote 1)",
     "1.1.0": "SSE failure, Last-Event-ID format, stream headers and thread use (EPIC-017 Lote 2)",
-    "1.2.0": "pause, image listing and per-image cancellation (EPIC-018 Lote 3, OpenAPI 2.8.0)"
+    "1.2.0": "pause, image listing and per-image cancellation (EPIC-018 Lote 3, OpenAPI 2.8.0)",
+    "1.3.0": "Resource Governor state for administrators and waitReason on JobItem (EPIC-019 Lote 3, OpenAPI 2.9.0)"
   },
   "items": {
     "operation": "get_jobs_jobid_items",
     "order": "plan order (items.position)",
     "cursor": "cursor: the position to start from, as page.nextCursor gave it; absent starts at the first image",
     "page": "at most 200 items; page.nextCursor is the position of the next image, null on the last page",
-    "verdict": "state, failureCode while failed, resultRef once succeeded, admitted, cancelRequested, stages and stagesSucceeded",
+    "verdict": "state, failureCode while failed, resultRef once succeeded, admitted, cancelRequested, stages and stagesSucceeded; waitReason while its next stage waits for the Resource Governor (EPIC-019), else null",
     "events": "image moves reach the event stream as ItemStateChanged, ItemAdmitted and ItemCancelRequested; JobPaused and JobUnpaused mark the pause"
+  },
+  "governor": {
+    "operation": "get_admin_governor",
+    "access": "administrators only (access.json instance_grants), no project",
+    "state": "capacity (fresh, stale or unknown, the snapshot time, the budget after headroom and each GPU device with its reserved VRAM), what the running attempts reserve, how many run, the stages waiting per reason and the kinds whose circuit is open",
+    "consistency": "one read-only transaction; the capacity is the governor's cached view of the latest BC-014 snapshot"
   }
 }

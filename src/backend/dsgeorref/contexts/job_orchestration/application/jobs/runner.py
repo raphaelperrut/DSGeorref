@@ -42,6 +42,11 @@ class Context:
     def __init__(self, engine: Engine, lease: Lease) -> None:
         self.engine, self.lease = engine, lease
 
+    @property
+    def placement(self) -> dict[str, Any]:
+        """Where the stage runs (EPIC-019): gpuDevice (index or None), fallback ("cpu" or None)."""
+        return dict(self.lease.placement)
+
     def __call__(self) -> None:
         if self.engine.heartbeat(self.lease):
             raise Cancelled

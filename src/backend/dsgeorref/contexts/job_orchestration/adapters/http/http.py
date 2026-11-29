@@ -1,4 +1,6 @@
-"""HTTP translation of API-005 jobs (OpenAPI 2.8.0; EPIC-017, EPIC-018 Lote 3).
+"""HTTP translation of API-005 jobs (OpenAPI 2.9.0; EPIC-017, EPIC-018/019 Lote 3).
+
+GET /admin/governor (API-010, EPIC-019) shows the Resource Governor to administrators.
 
 Every job error leaves as one Problem Details code from the rest-sse contract
 (REQ-RUN-006); commands require Idempotency-Key (REQ-RUN-007). The events operation
@@ -159,6 +161,9 @@ class Routes:
 
         return self.respond(202, run)
 
+    def governor(self, request: Request) -> Any:
+        return self.respond(200, lambda: {"data": self.surface.governor(Caller(request, False))})
+
     def events(
         self, request: Request, jobId: UUID, afterSequence: After = 0, limit: Limit = 100
     ) -> Any:
@@ -225,6 +230,7 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
             202,
             "post_jobs_jobid_items_itemid_cancel",
         ),
+        ("/admin/governor", "GET", routes.governor, 200, "get_admin_governor"),
     ):
         app.add_api_route(
             "/api/v1" + path, handler, methods=[method], status_code=status, operation_id=operation

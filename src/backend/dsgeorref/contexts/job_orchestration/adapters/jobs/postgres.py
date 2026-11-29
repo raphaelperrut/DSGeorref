@@ -38,7 +38,7 @@ COLUMNS = {
     "attempts": (
         "id work_unit_id job_id number owner fencing_token state failure_code "
         "started_at finished_at spec_digest reserved_memory_bytes reserved_cpu_millicores "
-        "reserved_temp_disk_bytes reserved_vram_bytes"
+        "reserved_temp_disk_bytes reserved_vram_bytes gpu_device fallback"
     ),
     "checkpoints": "id work_unit_id attempt_id spec_digest compat_digest ref created_at",
     "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
@@ -51,7 +51,8 @@ ITEMS = "SELECT * FROM jobs.items WHERE job_id = %s ORDER BY position"
 STAGES = "SELECT * FROM jobs.work_units WHERE item_id = %s ORDER BY stage"
 # One page of the images of a batch with their stage counts (EPIC-018, get_jobs_jobid_items).
 ITEM_PAGE = """SELECT i.*, count(u.id) AS stages,
-   count(u.id) FILTER (WHERE u.state = 'succeeded') AS stages_succeeded
+   count(u.id) FILTER (WHERE u.state = 'succeeded') AS stages_succeeded,
+   min(u.wait_reason) FILTER (WHERE u.state = 'pending') AS wait_reason
  FROM jobs.items i JOIN jobs.work_units u ON u.item_id = i.id
  WHERE i.job_id = %s AND i.position >= %s
  GROUP BY i.id ORDER BY i.position LIMIT %s"""

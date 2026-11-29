@@ -34,6 +34,7 @@ Sem corpo.
 
 - Lista as imagens do lote na ordem do plano, cada uma com o seu veredito: `state`, `failureCode` quando `failed`, `resultRef` quando `succeeded`, se já foi admitida na janela e se teve cancelamento pedido.
 - `stages` e `stagesSucceeded` contam os estágios da imagem.
+- `waitReason` diz por que o próximo estágio da imagem espera o Resource Governor, ou `null` quando não espera (desde a 2.9.0, EPIC-019).
 - `page.nextCursor` é a posição da próxima imagem, ou `null` na última página.
 - Desde a baseline 2.8.0 (EPIC-018).
 - Nenhum campo não documentado pode ser inferido pelo implementador.

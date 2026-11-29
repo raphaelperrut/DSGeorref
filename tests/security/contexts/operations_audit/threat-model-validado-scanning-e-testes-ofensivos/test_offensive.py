@@ -58,6 +58,8 @@ ROUTES = {
     ("POST", "/api/v1/jobs/{jobId}/pause"),
     ("GET", "/api/v1/jobs/{jobId}/items"),
     ("POST", "/api/v1/jobs/{jobId}/items/{itemId}/cancel"),
+    # EPIC-019 Resource Governor state (OpenAPI 2.9.0).
+    ("GET", "/api/v1/admin/governor"),
 }
 # Without OIDC configured the callback reports an unavailable provider.
 UPSTREAM = {("GET", "/api/v1/auth/oidc/callback"): 502}

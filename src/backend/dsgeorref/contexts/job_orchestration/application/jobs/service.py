@@ -74,7 +74,8 @@ def job_view(row: Record) -> dict[str, Any]:
 
 
 def item_view(row: Record) -> dict[str, Any]:
-    """OpenAPI 2.8.0 `JobItem`: one image of the batch and its verdict (EPIC-018)."""
+    """OpenAPI 2.9.0 `JobItem`: one image of the batch and its verdict (EPIC-018); waitReason
+    is why its next stage waits for the Resource Governor, if it does (EPIC-019)."""
     return {
         "itemId": str(row["id"]),
         "key": row["key"],
@@ -86,6 +87,7 @@ def item_view(row: Record) -> dict[str, Any]:
         "resultRef": row["result_ref"],
         "stages": int(row["stages"]),
         "stagesSucceeded": int(row["stages_succeeded"]),
+        "waitReason": row.get("wait_reason"),
         "updatedAt": row["updated_at"].isoformat(),
     }
 

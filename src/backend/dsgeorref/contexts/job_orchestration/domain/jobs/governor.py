@@ -48,6 +48,28 @@ class Demand:
 class Capacity:
     recorded_at: datetime
     budget: Demand
+    # VRAM budget per present GPU device, by index: a stage's VRAM lives on one device.
+    devices: tuple[tuple[int, int], ...] = ()
+
+
+@dataclass(frozen=True)
+class Fallback:
+    """A gpu stage may run on CPU with the demand of `to`, when no device can take it."""
+
+    to: str
+    after_seconds: int
+    denied_kinds: frozenset[str]
+
+    @classmethod
+    def load(cls, document: Mapping[str, Any]) -> "Fallback":
+        try:
+            to, after = document["to"], document["after_seconds"]
+            denied = frozenset(document["denied_kinds"])
+        except (KeyError, TypeError) as error:
+            raise JobError("invalid_input") from error
+        if to not in RESOURCE_CLASSES or to == "gpu" or type(after) is not int or after < 1:
+            raise JobError("invalid_input")
+        return cls(to, after, denied)
 
 
 @dataclass(frozen=True)
@@ -107,6 +129,8 @@ class ResourceProfile:
     temp_disk_label: str
     defer_seconds: int
     fairness: Fairness
+    fallback: Fallback
+    wake: int = 4  # deferred stages offered again when a reservation is returned
 
     @classmethod
     def load(cls, document: Mapping[str, Any]) -> "ResourceProfile":
@@ -116,17 +140,18 @@ class ResourceProfile:
             capacity, admission = document["capacity"], document["admission"]
             headroom = capacity["headroom_ratio"]
             age, label = capacity["max_snapshot_age_seconds"], capacity["temp_disk_label"]
-            defer = admission["defer_seconds"]
+            defer, wake = admission["defer_seconds"], admission["wake_on_release"]
             fairness = Fairness.load(document["fairness"])
+            fallback = Fallback.load(document["fallback"])
         except (KeyError, TypeError, AttributeError) as error:
             raise JobError("invalid_input") from error
         if set(classes) != set(RESOURCE_CLASSES):
             raise JobError("invalid_input")  # every unit has a class: none runs undeclared
         if type(headroom) not in (int, float) or not 0 <= headroom < 1:
             raise JobError("invalid_input")
-        if any(type(v) is not int or v < 1 for v in (age, defer)) or not label:
+        if any(type(v) is not int or v < 1 for v in (age, defer, wake)) or not label:
             raise JobError("invalid_input")
-        return cls(classes, kinds, float(headroom), age, label, defer, fairness)
+        return cls(classes, kinds, float(headroom), age, label, defer, fairness, fallback, wake)
 
     def demand(self, kind: str, resource_class: str) -> Demand:
         """A kind declared on its own wins; otherwise its resource class decides."""
@@ -146,13 +171,17 @@ class ResourceProfile:
         gpu = resources.get("gpu") or {}
         devices = gpu.get("devices") if gpu.get("state") == "present" else []
         vram = sum(int(device["memoryTotalBytes"]) for device in devices or [])
+        per_device = tuple(  # BC-014 names each device by index; else its position
+            (int(device.get("index", position)), int(int(device["memoryTotalBytes"]) * keep))
+            for position, device in enumerate(devices or [])
+        )
         budget = Demand(
             memory_bytes=int(int(resources["memory"]["totalBytes"]) * keep),
             cpu_millicores=int(int(resources["cpu"]["logicalCores"]) * 1000 * keep),
             temp_disk_bytes=int(int(disk.get("freeBytes", 0)) * keep),
             vram_bytes=int(vram * keep),
         )
-        return Capacity(recorded_at, budget)
+        return Capacity(recorded_at, budget, per_device)
 
 
 def decide(

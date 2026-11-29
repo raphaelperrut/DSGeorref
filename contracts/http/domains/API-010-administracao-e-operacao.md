@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `5`
+- **Operações:** `6`
 
 ## Operações
 
@@ -11,6 +11,7 @@
 | `GET` | `/admin/health` | `get_admin_health` | `—` | `GetAdminHealthResponse` | `admin_health:read` | `FROZEN` |
 | `GET` | `/admin/readiness` | `get_admin_readiness` | `—` | `GetAdminReadinessResponse` | `admin_readiness:read` | `FROZEN` |
 | `GET` | `/admin/resources` | `get_admin_resources` | `—` | `GetAdminResourcesResponse` | `admin_resource:read` | `FROZEN` |
+| `GET` | `/admin/governor` | `get_admin_governor` | `—` | `GetAdminGovernorResponse` | `admin_governor:read` | `FROZEN` |
 | `POST` | `/admin/drain` | `post_admin_drain` | `PostAdminDrainRequest` | `PostAdminDrainResponse` | `admin_drain:create` | `FROZEN` |
 | `GET` | `/admin/audit` | `get_admin_audit` | `—` | `GetAdminAuditResponse` | `audit:list` | `FROZEN` |
 
