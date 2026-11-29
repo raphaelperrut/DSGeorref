@@ -77,15 +77,17 @@ class Routes:
             return _problem(error.public, headers, ERRORS)
         return JSONResponse(data, status_code=status, headers=headers)
 
-    def list_projects(self, request: Request, cursor: str | None = None, limit: Limit = 100):
-        def run():
+    def list_projects(
+        self, request: Request, cursor: str | None = None, limit: Limit = 100
+    ) -> JSONResponse:
+        def run() -> dict[str, Any]:
             rows = self.projects.list(_caller(request, False), decode_cursor(cursor), limit)
             page = {"limit": limit, "nextCursor": next_cursor(rows, limit)}
             return {"items": [view(row) for row in rows], "page": page}
 
         return self.respond(200, run)
 
-    def create_project(self, request: Request, body: ProjectBody):
+    def create_project(self, request: Request, body: ProjectBody) -> JSONResponse:
         return self.respond(
             201,
             lambda: {
@@ -97,13 +99,13 @@ class Routes:
             },
         )
 
-    def read_project(self, request: Request, projectId: UUID):
+    def read_project(self, request: Request, projectId: UUID) -> JSONResponse:
         return self.respond(
             200, lambda: {"data": view(self.projects.get(_caller(request, False), projectId))}
         )
 
-    def update_project(self, request: Request, projectId: UUID, body: ProjectBody):
-        def run():
+    def update_project(self, request: Request, projectId: UUID, body: ProjectBody) -> JSONResponse:
+        def run() -> dict[str, Any]:
             match = REVISION.fullmatch(_single_header(request, "If-Match", "precondition_failed"))
             if match is None:
                 raise Denied("precondition_failed")
@@ -115,8 +117,8 @@ class Routes:
 
         return self.respond(200, run)
 
-    def list_roots(self, request: Request):
-        def run():
+    def list_roots(self, request: Request) -> JSONResponse:
+        def run() -> dict[str, Any]:
             rows = self.workspace.roots(_caller(request, False))
             items = [root_view(r) for r in rows]
             return {"items": items, "page": {"limit": max(1, len(items)), "nextCursor": None}}
@@ -130,8 +132,8 @@ class Routes:
         parentId: str | None = None,
         cursor: str | None = None,
         limit: Limit = 100,
-    ):
-        def run():
+    ) -> JSONResponse:
+        def run() -> dict[str, Any]:
             entries, following = self.workspace.entries(
                 _caller(request, False), rootId, parentId, cursor, limit
             )
@@ -140,7 +142,7 @@ class Routes:
 
         return self.respond(200, run)
 
-    def create_asset(self, request: Request, projectId: UUID, body: AssetBody):
+    def create_asset(self, request: Request, projectId: UUID, body: AssetBody) -> JSONResponse:
         return self.respond(
             201,
             lambda: {
@@ -156,7 +158,7 @@ class Routes:
             },
         )
 
-    def read_asset(self, request: Request, assetId: UUID):
+    def read_asset(self, request: Request, assetId: UUID) -> JSONResponse:
         return self.respond(
             200,
             lambda: {"data": asset_view(self.workspace.asset(_caller(request, False), assetId))},

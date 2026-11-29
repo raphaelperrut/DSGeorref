@@ -21,7 +21,12 @@ class BodyLimit:
     def __init__(self, app: App, reject: App, limit: int = MAX_BODY_BYTES) -> None:
         self.app, self.reject, self.limit = app, reject, limit
 
-    async def __call__(self, scope: Message, receive, send) -> None:
+    async def __call__(
+        self,
+        scope: Message,
+        receive: Callable[[], Awaitable[Message]],
+        send: Callable[[Message], Awaitable[None]],
+    ) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
@@ -49,7 +54,8 @@ class BodyLimit:
         async def replay() -> Message:
             nonlocal replayed
             if replayed:
-                return await receive()
+                message: Message = await receive()
+                return message
             replayed = True
             return {"type": "http.request", "body": b"".join(chunks), "more_body": False}
 

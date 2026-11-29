@@ -1,8 +1,9 @@
 """Authorized job operations for the HTTP surface (EPIC-017 Lote 1, #202; EPIC-018/019 Lote 3).
 
 The job services receive an actor that is already authorized (#173). Here every call
-is decided by BC-002 on the project of the job, through the `Authorizer` port: the job
-is read first (absent: `job_not_found`), then the caller's role on its project decides.
+is decided by BC-002 on the project of the job, through the `Authorizer` port: the caller
+is authenticated first (unauthorized), then the job is read (absent: `job_not_found`),
+then the caller's role on its project decides (forbidden).
 Commands keep the persistent idempotency of `Jobs` (REQ-RUN-007).
 """
 
@@ -23,6 +24,7 @@ class Authorizer(Protocol):
         self, credential: Any, operation: str, project: UUID, *, mutation: bool
     ) -> UUID: ...
     def authorize_instance(self, credential: Any, operation: str) -> UUID: ...
+    def authenticate(self, credential: Any) -> UUID: ...
 
 
 class JobSurface:
@@ -43,7 +45,7 @@ class JobSurface:
         return self.jobs.create(actor, project, key, plan_id, mode)
 
     def get(self, credential: Any, job_id: UUID) -> Record:
-        job = self.jobs.get(job_id)
+        job = self._job(credential, job_id)
         self.access.authorize(credential, "job:read", job["project_id"], mutation=False)
         return job
 
@@ -63,7 +65,7 @@ class JobSurface:
         self, credential: Any, job_id: UUID, start: int, limit: int
     ) -> tuple[list[Record], int | None]:
         """Images from `start`, at most MAX_PAGE of them whatever larger `limit` was asked."""
-        job = self.jobs.get(job_id)
+        job = self._job(credential, job_id)
         self.access.authorize(credential, "job_item:list", job["project_id"], mutation=False)
         return self.jobs.items(job_id, start, min(limit, MAX_PAGE))
 
@@ -75,7 +77,7 @@ class JobSurface:
 
     def events(self, credential: Any, job_id: UUID, after: int, limit: int) -> list[Record]:
         """Events after `after`, at most MAX_PAGE of them whatever larger `limit` was asked."""
-        job = self.jobs.get(job_id)
+        job = self._job(credential, job_id)
         self.access.authorize(credential, "job_event:list", job["project_id"], mutation=False)
         return self.jobs.events(job_id, after, min(limit, MAX_PAGE))
 
@@ -83,7 +85,7 @@ class JobSurface:
         """Authorize once and return what a stream reads: `after -> (job state, events)`.
 
         Each read is one transaction: the job state, then the events (Jobs.page)."""
-        job = self.jobs.get(job_id)
+        job = self._job(credential, job_id)
         self.access.authorize(credential, "job_event:list", job["project_id"], mutation=False)
 
         def source(after: int) -> tuple[str, list[Record]]:
@@ -91,6 +93,12 @@ class JobSurface:
 
         return source
 
+    def _job(self, credential: Any, job_id: UUID) -> Record:
+        """The caller is authenticated before the job is read, so an unknown job id
+        tells nothing to an unauthenticated caller (EPIC-020 finding, #179)."""
+        self.access.authenticate(credential)
+        return self.jobs.get(job_id)
+
     def _actor(self, credential: Any, operation: str, job_id: UUID) -> UUID:
-        job = self.jobs.get(job_id)
+        job = self._job(credential, job_id)
         return self.access.authorize(credential, operation, job["project_id"], mutation=True)

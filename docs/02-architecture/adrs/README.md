@@ -1,0 +1,73 @@
+# Índice de ADRs vigentes
+
+Uma linha por ADR, com o estado atual. Antes de seguir uma regra de uma ADR, confira aqui se ela continua valendo.
+A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../GOVERNANCE.md), que registra as disposições substituídas pela decisão da #1047.
+
+- **Vigentes:** 55
+- **Vigentes em parte:** 3 (ADR-007, ADR-059 e ADR-060)
+- **Superadas:** 2 (ADR-006 e ADR-058)
+
+| ADR | Decisão | Estado | Observação |
+|---|---|---|---|
+| [ADR-001](ADR-001-topologia-do-repositorio-monorepo-e-workspaces.md) | Topologia do repositório, monorepo e workspaces | Vigente |  |
+| [ADR-002](ADR-002-topologia-do-produto-monolito-modular-e-instancia-unica.md) | Topologia do produto: monólito modular e instância única | Vigente |  |
+| [ADR-003](ADR-003-bounded-contexts-subdominios-e-linguagem-ubiqua.md) | Bounded Contexts, subdomínios e linguagem ubíqua | Vigente |  |
+| [ADR-004](ADR-004-integracao-entre-contexts-e-modelos-publicados.md) | Integração entre contexts e modelos publicados | Vigente |  |
+| [ADR-005](ADR-005-layout-context-first-e-direcao-de-dependencias.md) | Layout context-first e direção de dependências | Vigente |  |
+| [ADR-006](ADR-006-prompts-permanentes-taskenvelope-e-precedencia-de-instrucoes.md) | Prompts permanentes, TaskEnvelope e precedência de instruções | Superada | Superada pela ADR-060 (preservada para snapshots históricos); partes operacionais também substituídas pela decisão da #1047 |
+| [ADR-007](ADR-007-write-scopes-lanes-paralelas-e-isolamento-de-mudanca.md) | Write scopes, lanes paralelas e isolamento de mudança | Vigente em parte | Vigente, exceto as disposições operacionais substituídas pela decisão da #1047 (ver GOVERNANCE.md) |
+| [ADR-008](ADR-008-granularidade-de-historias-e-limites-anti-monolito.md) | Granularidade de histórias e limites anti-monólito | Vigente |  |
+| [ADR-009](ADR-009-runtime-python-3-12-toolchain-e-stack-nativa-reproduzivel.md) | Runtime Python 3.12, toolchain e stack nativa reproduzível | Vigente |  |
+| [ADR-010](ADR-010-api-first-versionamento-e-contract-freeze.md) | API-first, versionamento e contract freeze | Vigente |  |
+| [ADR-011](ADR-011-boundary-http-fastapi-pydantic-e-openapi.md) | Boundary HTTP com FastAPI, Pydantic e OpenAPI | Vigente |  |
+| [ADR-012](ADR-012-modelo-de-interacao-rest-sse-e-polling.md) | Modelo de interação REST, SSE e polling | Vigente |  |
+| [ADR-013](ADR-013-cliente-typescript-gerado-e-diff-gate-openapi.md) | Cliente TypeScript gerado e diff gate OpenAPI | Vigente |  |
+| [ADR-014](ADR-014-frontend-react-vite-openlayers-e-workspace-cartografico.md) | Frontend React, Vite, OpenLayers e workspace cartográfico | Vigente |  |
+| [ADR-015](ADR-015-cli-direct-runner-e-nucleo-compartilhado.md) | CLI, Direct Runner e núcleo compartilhado | Vigente |  |
+| [ADR-016](ADR-016-application-services-uow-erros-e-idempotencia.md) | Application services, Unit of Work, erros e idempotência | Vigente |  |
+| [ADR-017](ADR-017-feature-flags-e-registro-de-capabilities.md) | Feature flags e registro de capabilities | Vigente |  |
+| [ADR-018](ADR-018-postgresql-postgis-como-system-of-record.md) | PostgreSQL/PostGIS como system of record | Vigente |  |
+| [ADR-019](ADR-019-schemas-fisicos-uuidv7-escopo-e-concorrencia.md) | Schemas físicos, UUIDv7, escopo e concorrência | Vigente |  |
+| [ADR-020](ADR-020-transactional-outbox-e-consumidores-idempotentes.md) | Transactional outbox e consumidores idempotentes | Vigente |  |
+| [ADR-021](ADR-021-filesystem-gerenciado-roots-e-resolucao-segura.md) | Filesystem gerenciado, roots e resolução segura | Vigente |  |
+| [ADR-022](ADR-022-object-model-agregados-identidade-e-state-machines.md) | Object Model: aggregates, identidade e state machines | Vigente |  |
+| [ADR-023](ADR-023-artifactset-manifest-e-bundles-imutaveis.md) | ArtifactSet, manifest e bundles imutáveis | Vigente |  |
+| [ADR-024](ADR-024-publicacao-atomica-checksums-e-content-addressing.md) | Publicação atômica, checksums e content addressing | Vigente |  |
+| [ADR-025](ADR-025-result-snapshots-lineage-e-visao-corrente.md) | Result snapshots, lineage e visão corrente | Vigente |  |
+| [ADR-026](ADR-026-schema-registry-migrations-e-compatibilidade.md) | Schema registry, migrations e compatibilidade | Vigente |  |
+| [ADR-027](ADR-027-backup-restore-retencao-e-gc-reference-aware.md) | Backup, restore, retenção e GC reference-aware | Vigente |  |
+| [ADR-028](ADR-028-contas-locais-sessoes-server-side-e-argon2id.md) | Contas locais, sessões server-side e Argon2id | Vigente |  |
+| [ADR-029](ADR-029-federacao-oidc-e-vinculo-de-identidade.md) | Federação OIDC e vínculo de identidade | Vigente |  |
+| [ADR-030](ADR-030-pats-autorizacao-central-e-scopes.md) | PATs, autorização central e scopes | Vigente | Vigente; o contrato de autorização do BC-002 1.1.0 (#179) detalha que um PAT sem projeto pode levar ações de projeto: o escopo limita, o papel decide |
+| [ADR-031](ADR-031-csrf-cors-security-headers-e-protecao-web.md) | CSRF, CORS, security headers e proteção Web | Vigente |  |
+| [ADR-032](ADR-032-secrets-tls-e-ingress-unico.md) | Secrets, TLS e ingress único | Vigente |  |
+| [ADR-033](ADR-033-supply-chain-sbom-assinaturas-e-dependencias.md) | Supply chain, SBOM, assinaturas e dependências | Vigente |  |
+| [ADR-034](ADR-034-oci-compose-instalacao-bootstrap-e-readiness.md) | OCI/Compose, instalação, bootstrap e readiness | Vigente |  |
+| [ADR-035](ADR-035-upgrade-controller-mixed-versions-e-rollback.md) | Upgrade Controller, mixed versions e rollback | Vigente |  |
+| [ADR-036](ADR-036-celery-rabbitmq-e-taskenvelope-minimo.md) | Celery, RabbitMQ e TaskEnvelope mínimo | Vigente |  |
+| [ADR-037](ADR-037-workers-duraveis-leases-e-fencing.md) | Workers duráveis, leases e fencing | Vigente |  |
+| [ADR-038](ADR-038-retry-quarantine-checkpoints-cancelamento-e-drain.md) | Retry, quarantine, checkpoints, cancelamento e drain | Vigente |  |
+| [ADR-039](ADR-039-scheduler-fairness-backpressure-e-resource-governor.md) | Scheduler, fairness, backpressure e Resource Governor | Vigente |  |
+| [ADR-040](ADR-040-progresso-event-ledger-replay-e-eta.md) | Progresso, event ledger, replay e ETA | Vigente |  |
+| [ADR-041](ADR-041-crs-espacos-de-coordenadas-e-axis-order.md) | CRS, espaços de coordenadas e axis order | Vigente |  |
+| [ADR-042](ADR-042-raster-validity-output-grid-resampling-e-cog.md) | Raster validity, output grid, resampling e COG | Vigente |  |
+| [ADR-043](ADR-043-stack-geoespacial-nativa-abi-e-isolamento.md) | Stack geoespacial nativa, ABI e isolamento | Vigente |  |
+| [ADR-044](ADR-044-pipeline-classico-matching-coarse-to-fine.md) | Pipeline clássico de matching coarse-to-fine | Vigente |  |
+| [ADR-045](ADR-045-estimacao-geometrica-homografia-e-selecao-de-gcps.md) | Estimação geométrica, homografia e seleção de GCPs | Vigente |  |
+| [ADR-046](ADR-046-sgv-quality-profiles-e-aceitacao-fail-closed.md) | SGV, Quality Profiles e aceitação fail-closed | Vigente |  |
+| [ADR-047](ADR-047-referencias-providers-aquisicao-e-cache-governado.md) | Referências, providers, aquisição e cache governado | Vigente |  |
+| [ADR-048](ADR-048-edit-bundles-correctionset-anchorset-e-revisao-humana.md) | Edit Bundles: CorrectionSet, AnchorSet e revisão humana | Vigente |  |
+| [ADR-049](ADR-049-mosaico-relativo-grafo-otimizacao-e-ancoragem.md) | Mosaico relativo: grafo, otimização e ancoragem | Vigente |  |
+| [ADR-050](ADR-050-mosaico-relativo-verificador-reporting-e-materializacao.md) | Mosaico relativo: verificador, reporting e materialização | Vigente |  |
+| [ADR-051](ADR-051-ai-router-planner-e-escalonamento-classic-first.md) | AI Router, planner e escalonamento classic-first | Vigente |  |
+| [ADR-052](ADR-052-inference-engine-modelrunner-modelpack-e-offline.md) | Inference Engine, ModelRunner, ModelPack e offline | Vigente |  |
+| [ADR-053](ADR-053-reprodutibilidade-cientifica-benchmarks-promocao-e-rollback.md) | Reprodutibilidade científica, benchmarks, promoção e rollback | Vigente |  |
+| [ADR-054](ADR-054-observabilidade-telemetria-e-diagnosticos-operacionais.md) | Observabilidade, telemetria e diagnósticos operacionais | Vigente |  |
+| [ADR-055](ADR-055-audit-ledger-privacidade-redaction-e-support-bundles.md) | Audit ledger, privacidade, redaction e support bundles | Vigente |  |
+| [ADR-056](ADR-056-licenciamento-contribuicoes-provider-attribution-e-citacao.md) | Licenciamento, contribuições, provider attribution e citação | Vigente |  |
+| [ADR-057](ADR-057-release-train-publicacao-e-gates-de-distribuicao.md) | Release train, publicação e gates de distribuição | Vigente |  |
+| [ADR-058](ADR-058-delivery-approval-authority-e-attestations-criptograficas-independentes.md) | Delivery Approval Authority e attestations criptográficas independentes | Superada | Superada pela ADR-059 para a DAA 2.0.0; a DAA em si foi depois substituída pela decisão da #1047 |
+| [ADR-059](ADR-059-delivery-approval-authority-em-desenvolvimento-solo.md) | Delivery Approval Authority em desenvolvimento solo | Vigente em parte | Disposições de DAA V1/V2, trust por tarefa e attestations substituídas pela decisão da #1047 (merge do Owner com CI verde é a aprovação) |
+| [ADR-060](ADR-060-governanca-operacional-solo-e-recuperacao-excepcional-de-bootstrap.md) | Governança operacional solo e recuperação excepcional de bootstrap | Vigente em parte | Vigente, exceto as disposições operacionais substituídas pela decisão da #1047 (ver GOVERNANCE.md) |
+
+Ao aceitar, superar ou restringir uma ADR, atualize a linha dela aqui no mesmo PR. O teste `tests/fnd/ci/test_adr_index.py` confere que toda ADR do diretório está no índice, com o estado coerente com o arquivo.

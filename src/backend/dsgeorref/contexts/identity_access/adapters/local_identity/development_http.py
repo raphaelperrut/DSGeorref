@@ -2,7 +2,7 @@
 
 from collections.abc import Callable
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from dsgeorref.contexts.identity_access.application.local_identity.accounts import LocalAccounts
@@ -85,7 +85,7 @@ def _key(request: Request) -> str:
     return key
 
 
-def _session(issued: IssuedSession, headers: dict[str, str], web: WebResponses) -> dict:
+def _session(issued: IssuedSession, headers: dict[str, str], web: WebResponses) -> dict[str, Any]:
     headers.update(
         {"Set-Cookie": web.cookie(issued.secret), "ETag": f'"{issued.session.revision}"'}
     )
@@ -97,7 +97,7 @@ def _session(issued: IssuedSession, headers: dict[str, str], web: WebResponses) 
     }
 
 
-def _member(member) -> dict:
+def _member(member: Any) -> dict[str, Any]:
     return {
         "projectId": str(member.project_id),
         "userId": str(member.account_id),
@@ -112,7 +112,7 @@ class DevelopmentRoutes:
         tx: IdentityTransactions,
         web: WebResponses,
         accounts: LocalAccounts,
-        memberships,
+        memberships: Any,
         project_exists: Callable[[Store, UUID], bool],
         oidc: tuple[Federation, Callable[[Request], str]] | None,
         stage_recovery: Callable[[UUID, str], None] | None,
@@ -123,7 +123,12 @@ class DevelopmentRoutes:
         self.oidc = oidc
         self.stage_recovery = stage_recovery
 
-    def _respond(self, errors, status, operation) -> JSONResponse:
+    def _respond(
+        self,
+        errors: dict[str, int],
+        status: int,
+        operation: Callable[[dict[str, str]], Any],
+    ) -> JSONResponse:
         headers = self.web.headers()
         try:
             data = operation(headers)
@@ -132,7 +137,7 @@ class DevelopmentRoutes:
         return JSONResponse(data, status_code=status, headers=headers)
 
     def login(self, request: Request, body: LoginBody) -> JSONResponse:
-        def execute(headers):
+        def execute(headers: dict[str, str]) -> Any:
             if "\x00" in body.username:
                 raise Denied("validation_failed")
             issued = self.accounts.login(
@@ -146,7 +151,7 @@ class DevelopmentRoutes:
         return self._respond(_LOGIN, 202, execute)
 
     def bootstrap(self, request: Request, body: BootstrapBody) -> JSONResponse:
-        def execute(_headers):
+        def execute(_headers: dict[str, str]) -> Any:
             if "\x00" in body.username:
                 raise Denied("validation_failed")
             account, issued, _ = self.accounts.bootstrap(
@@ -169,7 +174,7 @@ class DevelopmentRoutes:
         return self._respond(_BOOTSTRAP, 202, execute)
 
     def token(self, request: Request, body: TokenBody) -> JSONResponse:
-        def execute(_headers):
+        def execute(_headers: dict[str, str]) -> Any:
             secret, kind = _credential(request)
             issued = self.tokens.issue(
                 secret,
@@ -193,7 +198,7 @@ class DevelopmentRoutes:
         return self._respond(_PROTECTED, 201, execute)
 
     def list_members(self, request: Request, projectId: UUID) -> JSONResponse:
-        def execute(_headers):
+        def execute(_headers: dict[str, str]) -> Any:
             items = [
                 _member(member)
                 for member in self.memberships.list(
@@ -206,7 +211,7 @@ class DevelopmentRoutes:
         return self._respond(_PROTECTED, 200, execute)
 
     def add_member(self, request: Request, projectId: UUID, body: MemberBody) -> JSONResponse:
-        def execute(_headers):
+        def execute(_headers: dict[str, str]) -> Any:
             secret, kind = _credential(request)
             member = self.memberships.add(
                 secret,
@@ -228,7 +233,7 @@ class DevelopmentRoutes:
         resourceType: str,
         resourceId: UUID | None = None,
     ) -> JSONResponse:
-        def execute(_headers):
+        def execute(_headers: dict[str, str]) -> Any:
             if (resourceType, resourceId is not None) not in {
                 ("instance", False),
                 ("project", True),
@@ -258,7 +263,7 @@ class DevelopmentRoutes:
         self.tx.eligible(store, "get_authorization_check", principal.account.id)
 
     def oidc_callback(self, request: Request) -> JSONResponse:
-        def execute(headers):
+        def execute(headers: dict[str, str]) -> Any:
             if self.oidc is None:
                 raise Denied("oidc_exchange_failed")
             federation, browser_binding = self.oidc

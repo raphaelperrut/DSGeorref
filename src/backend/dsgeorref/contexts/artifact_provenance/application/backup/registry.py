@@ -47,8 +47,9 @@ class BackupRegistry:
             raise BackupError("invalid_input")
         with self.uow() as store:
             now = store.now()
-            row = {
-                "id": store.new_id(),
+            backup = store.new_id()
+            row: Record = {
+                "id": backup,
                 "label": label,
                 "classes": selected,
                 "state": "queued",
@@ -58,7 +59,7 @@ class BackupRegistry:
                 "updated_at": now,
             }
             store.insert("backup_sets", row)
-            self._event(store, "BackupQueued", row["id"], {"classes": selected}, now)
+            self._event(store, "BackupQueued", backup, {"classes": selected}, now)
             return row
 
     def start(self, backup: UUID) -> Record:
@@ -120,8 +121,9 @@ class BackupRegistry:
             if store.get("backup_sets", {"id": backup}) is None:
                 raise BackupError("backup_not_found")
             now = store.now()
-            row = {
-                "id": store.new_id(),
+            validation = store.new_id()
+            row: Record = {
+                "id": validation,
                 "backup_set_id": backup,
                 "target_profile": target_profile,
                 "state": "queued",
@@ -132,7 +134,8 @@ class BackupRegistry:
                 "updated_at": now,
             }
             store.insert("restore_validations", row)
-            self._event(store, "RestoreValidationQueued", row["id"], {"backup": str(backup)}, now)
+            payload = {"backup": str(backup)}
+            self._event(store, "RestoreValidationQueued", validation, payload, now)
             return row
 
     def settle_validation(self, validation: UUID, target: str, findings: list[str]) -> Record:
@@ -179,7 +182,7 @@ class BackupRegistry:
         with self.uow() as store:
             current = store.get("retention_policies", {"backup_class": "instance"}, lock=True)
             now = store.now()
-            row = {
+            row: Record = {
                 "keep_last": policy.keep_last,
                 "max_age_days": policy.max_age_days,
                 "updated_by": actor,

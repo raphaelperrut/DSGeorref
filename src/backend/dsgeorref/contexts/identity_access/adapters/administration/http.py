@@ -67,9 +67,10 @@ def register(app: FastAPI, controls: Any, web: WebResponses) -> None:
     ) -> JSONResponse:
         def execute() -> dict[str, Any]:
             secret, kind = _credential(request)
-            return controls.audit(
+            page: dict[str, Any] = controls.audit(
                 secret, kind, after=after, actor=actorId, action=action, cursor=cursor, limit=limit
             )
+            return page
 
         return respond(200, execute)
 

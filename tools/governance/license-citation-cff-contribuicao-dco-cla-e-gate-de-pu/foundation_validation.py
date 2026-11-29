@@ -37,7 +37,7 @@ APPROVED_PYTHON_DIGESTS = {
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/supplement-pyproject-proposed.toml":
         "f6671e82a5eb44bcc00107ffb2122944a6d6390dbcfd48d2f6fa801430fc8e67",
     # 2026-11-28 (Lote A): only [tool.mypy] overrides changed; dependencies untouched.
-    "pyproject.toml": "916a9fd3e783ea4c34557de972b404da529f3e5050a394450c18fbe2c12f312d",
+    "pyproject.toml": "0bc203619ffdfd0084d5e4e3bdbd47646c5c0845423f2b97dca327fc24e01c4e",
     "uv.lock": "afcce198eb976c4355cfeed00f040389c487524a4564b2915efa685bf4402efb",
 }
 

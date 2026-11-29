@@ -114,7 +114,8 @@ class LocalAccounts:
             or "session:create" not in self.tx.access.policy.authentication_actions
         ):
             raise Denied("invalid_credentials")
-        return row["id"]
+        account: UUID = row["id"]
+        return account
 
     def _throttled_login(self, username: str, password: str, key: str) -> IssuedSession:
         if self.throttle is None:

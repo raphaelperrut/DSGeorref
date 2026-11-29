@@ -147,3 +147,27 @@ def test_req_auth_impl_006_a_lost_instance_scope_invalidates_the_token_in_bc_010
         connection.execute("UPDATE identity.accounts SET administrator = false")
     # Still the owner of the project, but the token carries a scope its user lost.
     assert api.http.get(f"/api/v1/jobs/{job_id}", headers=bearer).status_code == 403
+
+
+@pytest.mark.parametrize(
+    "path", ("/api/v1/jobs/{job}", "/api/v1/jobs/{job}/items", "/api/v1/jobs/{job}/events")
+)
+def test_an_unauthenticated_caller_learns_nothing_about_job_ids(api, path):
+    """#179: authenticate first. A forged token gets 401 whether the job exists or not;
+    only an authenticated caller can tell not_found (404) from forbidden (403)."""
+    project = api.project()
+    real = job(api, project)
+    unknown = "00000000-0000-7000-8000-000000000000"
+    forged = {"Authorization": "Bearer pat_" + "forged" * 4}
+    for target in (real, unknown):
+        assert api.http.get(path.format(job=target), headers=forged).status_code == 401
+    outsider = token(api, "estranho", ["job:read", "job_item:list", "job_event:list"])
+    assert api.http.get(path.format(job=real), headers=outsider).status_code == 403
+    assert api.http.get(path.format(job=unknown), headers=outsider).status_code == 404
+
+
+def test_commands_on_jobs_also_authenticate_first(api):
+    forged = {"Authorization": "Bearer pat_" + "forged" * 4, "Idempotency-Key": key()}
+    unknown = "00000000-0000-7000-8000-000000000000"
+    response = api.http.post(f"/api/v1/jobs/{unknown}/cancel", json={}, headers=forged)
+    assert response.status_code == 401

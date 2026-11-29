@@ -79,7 +79,8 @@ class BackupService:
             return None
         if row["payload_hash"] != _digest(json.dumps(request, sort_keys=True)):
             raise BackupError("duplicate")
-        return row["outcome_id"]
+        outcome: UUID = row["outcome_id"]
+        return outcome
 
     def _claim(
         self, operation: str, actor: UUID, key: str, request: Record, outcome: UUID

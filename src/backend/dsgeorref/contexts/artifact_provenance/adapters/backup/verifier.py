@@ -158,10 +158,12 @@ class RestoreVerifier:
         )
         with psycopg.connect(make_conninfo(settings.dsn, dbname=scratch)) as connection:
             heads = {
-                schema: connection.execute(
-                    # closed SCHEMAS
-                    f"SELECT version_num FROM {schema}.alembic_version"  # nosec B608
-                ).fetchone()[0]
+                schema: _value(
+                    connection.execute(
+                        # closed SCHEMAS
+                        f"SELECT version_num FROM {schema}.alembic_version"  # nosec B608
+                    )
+                )
                 # A backup taken before a schema was covered is compared on its own list.
                 for schema in SCHEMAS
                 if schema in manifest["schema_heads"]
@@ -174,3 +176,11 @@ class RestoreVerifier:
             object_list_digest(objects) == manifest["objects"]["list_sha256"]
         )
         return heads == manifest["schema_heads"] and same_objects
+
+
+def _value(cursor: Any) -> Any:
+    """The single value of a one-row query; an empty result is a failure, never None[0]."""
+    row = cursor.fetchone()
+    if row is None:
+        raise RuntimeError("the query returned no row")
+    return row[0]

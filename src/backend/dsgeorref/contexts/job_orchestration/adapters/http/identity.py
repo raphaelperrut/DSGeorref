@@ -57,6 +57,24 @@ class JobsAuthorizer:
             raise Denied("internal_error")
         self.tx = tx
 
+    def authenticate(self, credential: Any) -> UUID:
+        """Who calls, before anything is read; a bad credential is audited and refused."""
+        try:
+            with self.tx.access.uow() as store:
+                return self.tx.access.load(store, credential.secret, credential.kind).account.id
+        except Denied as error:
+            with self.tx.access.uow() as store:
+                store.audit(
+                    None,
+                    "authenticate",
+                    None,
+                    "DENIED",
+                    self.tx.access.policy.version,
+                    uuid7(),
+                    reason=error.code,
+                )
+            raise
+
     def authorize_instance(self, credential: Any, operation: str) -> UUID:
         return self.authorize(credential, operation, None, mutation=False)
 
