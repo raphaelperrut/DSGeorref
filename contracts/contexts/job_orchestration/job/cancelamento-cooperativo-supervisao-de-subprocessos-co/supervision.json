@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "story": "EPIC-067",
+  "owner": "BC-010",
+  "requirements": ["REQ-WORKER-004", "REQ-WORKER-009", "REQ-BEX-007"],
+  "adrs": ["ADR-036", "ADR-039", "ADR-054"],
+  "rule": "a kind declared with mode process runs its handler in a child process that leads a session of its own; the worker heartbeats on its behalf and kills the whole process group (SIGTERM, then SIGKILL after the grace) as soon as cancellation is requested, the lease is lost or the wall clock runs out; whatever is left of the group is killed when the stage ends, so nothing it started outlives it",
+  "platform": "Linux: setsid and killpg",
+  "heartbeat_seconds": 5,
+  "heartbeat_rule": "the worker heartbeats a supervised stage every heartbeat_seconds, independently of the handler's safe points; at most half of the lease, so a lease is renewed at least twice before it can expire",
+  "process_defaults": {
+    "wall_clock_seconds": 3600,
+    "grace_seconds": 10
+  },
+  "kinds": {},
+  "kinds_rule": "an entry is {mode: in_process | process, wall_clock_seconds?, grace_seconds?}; a process kind takes process_defaults for what it omits; a kind not declared here runs in the worker process and stops only at its safe points",
+  "context": "a supervised handler gets the same Context (safe point, save, restore, placement); each call travels to the worker over a pipe and is fenced by the lease there",
+  "outcomes": {
+    "returned": "succeeded with the returned reference",
+    "classified_failure": "the failure class and code the handler raised",
+    "cancelled_at_safe_point": "cancelled; the handler stops on its own within the grace, or is killed",
+    "cancel_seen_by_heartbeat": "the group is killed without waiting for a safe point; the unit ends cancelled",
+    "wall_clock_exceeded": "the group is killed; transient stage_timeout, retried by the retry policy",
+    "died_without_outcome": "transient handler_crashed",
+    "lease_lost": "the group is killed and the attempt commits nothing"
+  },
+  "changes": {
+    "1.0.0": "supervised child process per kind, heartbeat by the worker, group kill on cancellation, lease loss and wall clock (EPIC-067 Lote 1)"
+  }
+}
