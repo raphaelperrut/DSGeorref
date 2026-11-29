@@ -31,7 +31,7 @@ technical-tests:
 	$(PYTHON) -X utf8 $(LICENSING) --technical
 	$(PYTEST) tests/fnd/licensing/test_foundation.py -k 'not test_epic_007_fundacao'
 	# uv.lock agrees with pyproject.toml (uv sync --frozen would not notice a missing relock).
-	$(PYTEST) tests/fnd/ci/test_lock_matches_pyproject.py tests/fnd/ci/test_adr_index.py tests/fnd/ci/test_already_verified.py
+	$(PYTEST) tests/fnd/ci/test_lock_matches_pyproject.py tests/fnd/ci/test_adr_index.py tests/fnd/ci/test_already_verified.py tests/fnd/ci/test_scale_tests.py
 	$(PYTHON) -X utf8 -m pytest -q -p no:cacheprovider tests/integration/walking_skeleton/test_runtime.py::test_process_cleanup_escalates_after_graceful_shutdown_timeout
 	$(PYTEST) tests/fnd/monorepo/test_foundation_contract.py::test_cli_api_semantic_contract \
 		tests/fnd/monorepo/test_foundation_contract.py::test_foundation_contract_rejects_silent_fallback_and_duplicate_authority \

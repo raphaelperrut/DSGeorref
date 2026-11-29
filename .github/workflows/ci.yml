@@ -153,13 +153,20 @@ jobs:
           echo "DSGEOREF_PG_BIN=/usr/lib/postgresql/18/bin" >> "$GITHUB_ENV"
           /usr/lib/postgresql/18/bin/pg_dump --version
 
+      - name: Decide whether the scale tests run
+        # Nightly, on a manual dispatch and in the pull request that closes an epic
+        # ("Closes #N"); every other run skips them (.github/scripts/scale_tests.py).
+        id: scale
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python .github/scripts/scale_tests.py
+
       - name: Product test suites on disposable PostgreSQL and RabbitMQ
         # Every directory with tests under the product roots (tools/run_tests.py); none is
-        # listed by hand. Pull requests and pushes skip the scale tests; the nightly run and
-        # a manual dispatch (run it before closing an epic) include them.
+        # listed by hand.
         env:
           PYTHONPATH: src/backend
-          TEST_ARGS: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '' || '--no-scale' }}
+          TEST_ARGS: ${{ steps.scale.outputs.args }}
           IDENTITY_TEST_DSN: postgresql://foundation:foundation@127.0.0.1:5432/local_identity_validation
           IDENTITY_MIGRATION_DSN: postgresql+psycopg://foundation:foundation@127.0.0.1:5432/local_identity_validation
         run: |
