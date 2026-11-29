@@ -10,7 +10,7 @@ from collections.abc import Callable
 from typing import Any
 from uuid import UUID
 
-from dsgeorref.contexts.job_orchestration.application.jobs.service import (
+from dsgeorref.contexts.job_orchestration.application.jobs.views import (
     event_view,
     item_view,
     job_view,
@@ -107,7 +107,7 @@ HANDLERS: dict[str, Handler] = {
 }
 # Columns of the text table of each list; resources print as fields.
 TEXT: dict[str, tuple[str, ...]] = {
-    "projects list": ("projectId", "name", "state", "updatedAt"),
+    "projects list": ("projectId", "name", "revision", "updatedAt"),
     "workspace roots": ("rootId", "name", "readOnly"),
     "workspace ls": ("entryId", "kind", "name", "sizeBytes"),
     "jobs items": ("position", "key", "state", "waitReason", "resultRef"),
@@ -118,4 +118,6 @@ ARGUMENTS: dict[str, tuple[str, type]] = {
     "root_id": ("arg.root_id", UUID),
     "asset_id": ("arg.asset_id", UUID),
     "job_id": ("arg.job_id", UUID),
+    "item_id": ("arg.item_id", UUID),
+    "entry_id": ("arg.entry_id", str),
 }

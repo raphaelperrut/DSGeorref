@@ -13,9 +13,11 @@ import stat
 
 import pytest
 from conftest import ROOT
-from dsgeorref.contexts.operator_experience.adapters.cli import language, main
+from dsgeorref.contexts.operator_experience.adapters.cli import language, main, ops
 from dsgeorref.contexts.operator_experience.adapters.cli.commands import HANDLERS, TEXT
 from dsgeorref.contexts.operator_experience.adapters.cli.session import EXIT_CODES
+from dsgeorref.contexts.operator_experience.adapters.cli.watch import FINAL, TIMEOUT
+from dsgeorref.contexts.operator_experience.adapters.cli.writes import WRITES
 
 CONTRACT = main.load_contract()
 CATALOG = {
@@ -27,19 +29,24 @@ CATALOG = {
 
 
 def test_epic_020_contrato_every_command_is_a_rest_operation_with_its_permission():
-    assert CONTRACT["version"] == "1.0.0" and CONTRACT["owner"] == "BC-016"
-    assert set(CONTRACT["commands"]) == set(HANDLERS)
+    assert CONTRACT["version"] == "1.1.0" and CONTRACT["owner"] == "BC-016"
+    assert set(CONTRACT["commands"]) == set(HANDLERS) | set(WRITES) | set(main.STREAMS)
     for name, command in CONTRACT["commands"].items():
         operation = CATALOG[command["operation"]]
         assert operation["permission"] == command["permission"], name
-        assert operation["method"] == "GET", name  # Lote 1 only reads
+        # A command changes state exactly when its operation does, and then needs a key.
+        assert command.get("mutation", False) is operation["mutating"], name
+        assert operation["method"] == ("GET" if not operation["mutating"] else operation["method"])
+        if operation["mutating"]:
+            assert "--idempotency-key" in command["options"], name
+            assert operation["idempotency"] == "Obrigatória", name
     lists = {n for n, c in CONTRACT["commands"].items() if "list" in c["operation"] or n in TEXT}
     assert set(TEXT) <= lists
 
 
 def test_epic_020_contrato_exit_codes_follow_the_problem_codes():
     contract = {int(code) for code in CONTRACT["exit_codes"]}
-    assert contract == {0, *EXIT_CODES.values()}
+    assert contract == {0, *EXIT_CODES.values(), *FINAL.values(), TIMEOUT, main.INTERRUPTED}
     errors = set(CATALOG["get_jobs_jobid"]["error_codes"])
     assert errors == set(EXIT_CODES)  # every Problem code has its exit code
 
@@ -56,7 +63,9 @@ def leaves(parser, prefix=()):
 def test_epic_020_contrato_the_parser_is_the_contract():
     parser = main.build_parser(CONTRACT, language.Messages("en"))
     commands = set(leaves(parser))
-    assert commands == set(CONTRACT["commands"]) | {"language set"}
+    assert commands == set(CONTRACT["commands"]) | {"language set"} | {
+        f"ops {action}" for action in ops.COMMANDS
+    }
 
 
 def test_epic_020_idioma_every_message_exists_in_both_languages():
@@ -69,6 +78,11 @@ def test_epic_020_idioma_every_message_exists_in_both_languages():
     needed |= {f"cmd.{name.split(' ')[0]}" for name in CONTRACT["commands"]}
     needed |= {f"error.{code}" for code in EXIT_CODES}
     needed |= {f"source.{s}" for s in ("flag", "user", "instance", "default")}
+    needed |= {"cmd.ops"} | {f"cmd.ops.{action}" for action in ops.COMMANDS}
+    needed |= (
+        {key for key, _kind in main.ARGUMENTS.values()} if hasattr(main, "ARGUMENTS") else set()
+    )
+    needed |= {settings["help"] for settings in main.OPTIONS.values()}
     assert needed <= set(messages)
 
 
@@ -159,3 +173,14 @@ def test_epic_020_contrato_an_unsupported_contract_fails_closed(tmp_path):
     path.write_text(json.dumps(changed))
     with pytest.raises(ValueError):
         main.load_contract(path)
+
+
+def test_epic_020_contrato_text_columns_are_fields_of_the_items():
+    import yaml
+
+    openapi = yaml.safe_load((ROOT / "contracts/http/openapi.yaml").read_text(encoding="utf-8"))
+    schemas = openapi["components"]["schemas"]
+    for command, columns in TEXT.items():
+        response = CATALOG[CONTRACT["commands"][command]["operation"]]["response_schema"]
+        item = schemas[response]["properties"]["items"]["items"]["$ref"].rsplit("/", 1)[1]
+        assert set(columns) <= set(schemas[item]["properties"]), command

@@ -26,12 +26,13 @@ from dsgeorref.contexts.identity_access.adapters.local_identity.http import (
 )
 from dsgeorref.contexts.identity_access.adapters.local_identity.web import WebResponses
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
-from dsgeorref.contexts.job_orchestration.application.jobs.service import (
+from dsgeorref.contexts.job_orchestration.application.jobs.stream import stream
+from dsgeorref.contexts.job_orchestration.application.jobs.views import (
+    accepted,
     event_view,
     item_view,
     job_view,
 )
-from dsgeorref.contexts.job_orchestration.application.jobs.stream import stream
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -69,18 +70,6 @@ class Caller:
         self.secret, self.kind = _credential(request)
         guarded = mutation and self.kind == "session"
         self.request = _provenance(request, "forbidden") if guarded else None
-
-
-def accepted(row: dict[str, Any], command: str) -> dict[str, Any]:
-    """OpenAPI `AcceptedOperation`: the job is the operation; the image, for cancel_item."""
-    if command in {"cancel", "cancel_item"}:
-        state = "cancelled" if row["state"] == "cancelled" else "accepted"
-        submitted = row["cancel_requested_at"]
-    elif command == "pause":
-        state, submitted = "accepted", row["paused_at"] or row["updated_at"]
-    else:
-        state, submitted = "accepted", row["updated_at"]
-    return {"operationId": str(row["id"]), "state": state, "submittedAt": submitted.isoformat()}
 
 
 class Routes:

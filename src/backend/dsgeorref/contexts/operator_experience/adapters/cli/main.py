@@ -2,7 +2,8 @@
 
 The commands, their arguments and options come from the published contract `cli.json`,
 so the parser cannot drift from it. Exit codes follow the contract: 0 success, then one
-code per REST Problem code (see `session.EXIT_CODES`).
+code per REST Problem code (see `session.EXIT_CODES`), the final state of `jobs wait`,
+13 on --timeout and 130 when interrupted.
 """
 
 import argparse
@@ -13,34 +14,50 @@ from collections.abc import Callable, Mapping, Sequence
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from typing import IO, Any
+from uuid import UUID
 
-from . import language
+from . import language, ops
 from .commands import ARGUMENTS, HANDLERS, TEXT
 from .language import LanguageError, Messages
 from .session import Session, public
+from .watch import Clock, follow, wait
+from .writes import WRITES
 
 CONTRACT = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.0.0"
-# Paging options: jobs items pages by position; events allow up to 500 (clamped to 200).
+SUPPORTED = "1.1.0"
+STREAMS = ("jobs wait",)
+INTERRUPTED = 130
+# How each option of the contract is parsed; `range` is inclusive, None means unbounded.
 OPTIONS: dict[str, dict[str, Any]] = {
     "--limit": {"range": (1, 200), "default": 100, "help": "arg.limit"},
-    "--cursor": {"default": None, "help": "arg.cursor"},
-    "--parent": {"default": None, "help": "arg.parent"},
+    "--cursor": {"help": "arg.cursor"},
+    "--parent": {"help": "arg.parent"},
     "--after": {"range": (0, None), "default": 0, "help": "arg.after"},
+    "--name": {"help": "arg.name"},
+    "--description": {"help": "arg.description"},
+    "--revision": {"range": (1, None), "required": True, "help": "arg.revision"},
+    "--sha256": {"help": "arg.sha256"},
+    "--plan": {"type": UUID, "required": True, "help": "arg.plan"},
+    "--mode": {"choices": ("worker", "direct"), "default": "worker", "help": "arg.mode"},
+    "--idempotency-key": {"help": "arg.idempotency_key"},
+    "--follow": {"flag": True, "help": "arg.follow"},
+    "--timeout": {"range": (1, None), "help": "arg.timeout"},
 }
 OVERRIDES: dict[tuple[str, str], dict[str, Any]] = {
     ("jobs items", "--cursor"): {"range": (0, None), "default": 0},
     ("jobs events", "--limit"): {"range": (1, 500)},
+    ("projects create", "--name"): {"required": True},
 }
 
 
 def load_contract(path: Path = CONTRACT) -> dict[str, Any]:
     document: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-    if document.get("version") != SUPPORTED or set(document["commands"]) != set(HANDLERS):
+    known = set(HANDLERS) | set(WRITES) | set(STREAMS)
+    if document.get("version") != SUPPORTED or set(document["commands"]) != known:
         raise ValueError("unsupported CLI contract")
     return document
 
@@ -68,6 +85,23 @@ def common(m: Messages) -> argparse.ArgumentParser:
     return parent
 
 
+def _option(
+    leaf: argparse.ArgumentParser, option: str, settings: dict[str, Any], m: Messages
+) -> None:
+    if settings.get("flag"):
+        leaf.add_argument(option, action="store_true", help=m(settings["help"]))
+        return
+    low_high = settings.get("range")
+    leaf.add_argument(
+        option,
+        type=bounded(*low_high) if low_high else settings.get("type", str),
+        default=settings.get("default"),
+        required=settings.get("required", False),
+        choices=settings.get("choices"),
+        help=m(settings["help"]),
+    )
+
+
 def _leaf(group: Any, name: str, spec: dict[str, Any], m: Messages, shared: Any) -> None:
     action = name.split(" ", 1)[1]
     leaf = group.add_parser(
@@ -78,14 +112,7 @@ def _leaf(group: Any, name: str, spec: dict[str, Any], m: Messages, shared: Any)
         key, kind = ARGUMENTS[argument]
         leaf.add_argument(argument, type=kind, help=m(key))
     for option in spec.get("options", []):
-        settings = OPTIONS[option] | OVERRIDES.get((name, option), {})
-        low_high = settings.get("range")
-        leaf.add_argument(
-            option,
-            type=bounded(*low_high) if low_high else str,
-            default=settings["default"],
-            help=m(settings["help"]),
-        )
+        _option(leaf, option, OPTIONS[option] | OVERRIDES.get((name, option), {}), m)
 
 
 def build_parser(contract: dict[str, Any], m: Messages) -> argparse.ArgumentParser:
@@ -100,7 +127,7 @@ def build_parser(contract: dict[str, Any], m: Messages) -> argparse.ArgumentPars
     groups = parser.add_subparsers(dest="group", required=True, title=m("help.commands"))
     names = sorted({name.split(" ")[0] for name in contract["commands"]})
     subgroups = {}
-    for name in [*names, "language"]:
+    for name in [*names, "language", "ops"]:
         sub = groups.add_parser(name, help=m(f"cmd.{name}"), add_help=False, parents=[shared])
         subgroups[name] = sub.add_subparsers(dest="action", required=name != "language")
     for name, spec in contract["commands"].items():
@@ -109,6 +136,10 @@ def build_parser(contract: dict[str, Any], m: Messages) -> argparse.ArgumentPars
         "set", help=m("cmd.language.set"), add_help=False, parents=[shared]
     )
     setter.add_argument("value", choices=language.SUPPORTED, help=m("arg.language"))
+    for action in ops.COMMANDS:
+        subgroups["ops"].add_parser(
+            action, help=m(f"cmd.ops.{action}"), add_help=False, parents=[shared]
+        )
     return parser
 
 
@@ -139,23 +170,28 @@ def _language(env: Mapping[str, str], args: Any, out: IO[str], m: Messages, sour
     return 0
 
 
+def _unknown_language(error: LanguageError, err: IO[str]) -> int:
+    for code in language.SUPPORTED:  # neither language is known yet: say it in both
+        said = Messages(code)
+        where = said(f"source.{error.source}")
+        print(said("error.language", value=error.value, source=where), file=err)
+    return 2
+
+
 def main(
     argv: Sequence[str] | None = None,
     env: Mapping[str, str] | None = None,
     out: IO[str] | None = None,
     err: IO[str] | None = None,
     session: Callable[[Mapping[str, str]], Session] = Session,
+    clock: Clock | None = None,
 ) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     env, out, err = os.environ if env is None else env, out or sys.stdout, err or sys.stderr
     try:
         chosen, source = language.resolve(argv, env)
     except LanguageError as error:
-        for code in language.SUPPORTED:  # neither language is known yet: say it in both
-            said = Messages(code)
-            where = said(f"source.{error.source}")
-            print(said("error.language", value=error.value, source=where), file=err)
-        return 2
+        return _unknown_language(error, err)
     m = Messages(chosen)
     language.localize_argparse(m)
     try:
@@ -168,20 +204,31 @@ def main(
         return 1
     if args.group == "language":
         return _language(env, args, out, m, source)
-    return run(args, session(env), out, err, m)
+    try:
+        if args.group == "ops":
+            return ops.run(args.action, env, err, m)
+        return run(args, session(env), out, err, m, clock or Clock())
+    except KeyboardInterrupt:
+        print(m("info.interrupted"), file=err)
+        return INTERRUPTED
 
 
-def run(args: Any, session: Session, out: IO[str], err: IO[str], m: Messages) -> int:
+def run(args: Any, session: Session, out: IO[str], err: IO[str], m: Messages, clock: Clock) -> int:
     as_json = getattr(args, "json", False)
     try:
-        document = HANDLERS[args.command](session, args)
+        if args.command == "jobs wait":
+            return wait(session, args, out, err, as_json, m, clock)
+        if args.command == "jobs events" and args.follow:
+            return follow(session, args, out, as_json, clock)
+        document = (HANDLERS | WRITES)[args.command](session, args)
+    except KeyboardInterrupt:
+        raise
     except Exception as raised:
         error = public(raised, session)
         message = m(error.message)
         if as_json:
-            print(
-                json.dumps({"code": error.code, "message": message}, ensure_ascii=False), file=err
-            )
+            problem = {"code": error.code, "message": message}
+            print(json.dumps(problem, ensure_ascii=False), file=err)
         else:
             print(f"dsgeorref: {message} ({error.code})", file=err)
         return error.exit_code
