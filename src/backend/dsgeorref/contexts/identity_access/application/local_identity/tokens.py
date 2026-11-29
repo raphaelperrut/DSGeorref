@@ -44,7 +44,7 @@ class Tokens:
             if not scopes or len(scopes) != len(set(scopes)):
                 raise Denied("validation_failed")
             for scope in scopes:
-                self.tx.access.enforce(store, principal, scope, project)
+                self.tx.access.check_scope(store, principal, scope, project)
             now = store.now()
             expiry = expires or now + self.tx.access.profile.pat_lifetime
             if (

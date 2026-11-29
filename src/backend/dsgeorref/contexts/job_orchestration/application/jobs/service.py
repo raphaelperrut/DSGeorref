@@ -58,6 +58,18 @@ def unavailable_plans(_project: UUID, _plan: UUID) -> Plan | None:
     raise JobError("plan_authority_unavailable")
 
 
+def event_view(row: Record) -> dict[str, Any]:
+    """OpenAPI `JobEvent`."""
+    return {
+        "eventId": str(row["id"]),
+        "jobId": str(row["job_id"]),
+        "sequence": row["sequence"],
+        "type": row["type"],
+        "occurredAt": row["occurred_at"].isoformat(),
+        "payload": row["payload"],
+    }
+
+
 def job_view(row: Record) -> dict[str, Any]:
     """OpenAPI 2.6.0 `Job`."""
     return {

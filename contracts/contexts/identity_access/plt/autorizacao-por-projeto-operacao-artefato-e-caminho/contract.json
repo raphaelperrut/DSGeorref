@@ -1,6 +1,6 @@
 {
   "contract_id": "identity-access-resource-authorization",
-  "contract_version": "1.0.0",
+  "contract_version": "1.1.0",
   "owner": "BC-002",
   "task_id": "TASK-0046",
   "baseline_main_sha": "737dab68225367eeb5ebf116f54c4511141cd0cf",
@@ -46,7 +46,7 @@
     "scope": ["token_scopes", "token_project_id"],
     "version": ["policy_version"],
     "resource": ["resource_type", "resource_id", "project_id", "resource_exists"],
-    "credential_scope": "Explicit null token_scopes denotes a validated session; a PAT requires a nonempty list of exact permission strings and the exact project binding. Absent is not null.",
+    "credential_scope": "Explicit null token_scopes denotes a validated session; a PAT requires a nonempty list of exact permission strings. A PAT bound to a project acts only on that project; a PAT without a project may hold project actions (PROJECT_ACTIONS): the scope only limits it and each call is decided by the caller's current role on the project of the resource, so the token never can more than its user (Owner decision 2026-11-29, #179, contract 1.1.0). Scopes are checked when the token is issued and at every use. Absent is not null.",
     "revision": "Positive authoritative revision equals current revision on every use; stale/missing fails. No reusable allow cache or authorization ticket."
   },
   "artifact_boundary": {

@@ -1,0 +1,252 @@
+{
+  "languages": [
+    "en",
+    "pt-BR"
+  ],
+  "messages": {
+    "help.description": {
+      "en": "DSGeorref command line: projects, workspace, assets, jobs and administration, on the same core as the API.",
+      "pt-BR": "Linha de comando do DSGeorref: projetos, workspace, assets, jobs e administração, sobre o mesmo núcleo da API."
+    },
+    "help.epilog": {
+      "en": "Authentication: a personal access token in DSGEOREF_TOKEN or in the file named by DSGEOREF_TOKEN_FILE (0600). Exit codes: 0 ok, 1 internal error, 2 usage or invalid input, 3 unauthorized, 4 forbidden, 5 not found, 6 conflict, 7 rate limited.",
+      "pt-BR": "Autenticação: um token de acesso pessoal em DSGEOREF_TOKEN ou no arquivo indicado por DSGEOREF_TOKEN_FILE (0600). Códigos de saída: 0 ok, 1 erro interno, 2 uso ou entrada inválida, 3 não autenticado, 4 proibido, 5 não encontrado, 6 conflito, 7 limite de requisições."
+    },
+    "help.lang": {
+      "en": "language of help and messages for this call (en or pt-BR)",
+      "pt-BR": "idioma da ajuda e das mensagens nesta chamada (en ou pt-BR)"
+    },
+    "help.json": {
+      "en": "write the JSON body of the API response (its OpenAPI schema)",
+      "pt-BR": "escreve o corpo JSON da resposta da API (o schema do OpenAPI)"
+    },
+    "help.help": {
+      "en": "show this help and exit",
+      "pt-BR": "mostra esta ajuda e sai"
+    },
+    "help.commands": {
+      "en": "commands",
+      "pt-BR": "comandos"
+    },
+    "cmd.projects": {
+      "en": "projects you can see",
+      "pt-BR": "projetos que você pode ver"
+    },
+    "cmd.projects.list": {
+      "en": "list projects",
+      "pt-BR": "lista os projetos"
+    },
+    "cmd.projects.show": {
+      "en": "show one project",
+      "pt-BR": "mostra um projeto"
+    },
+    "cmd.workspace": {
+      "en": "registered workspace roots and their entries",
+      "pt-BR": "raízes registradas do workspace e suas entradas"
+    },
+    "cmd.workspace.roots": {
+      "en": "list the workspace roots",
+      "pt-BR": "lista as raízes do workspace"
+    },
+    "cmd.workspace.ls": {
+      "en": "list the entries of a root (or of a folder in it)",
+      "pt-BR": "lista as entradas de uma raiz (ou de uma pasta dela)"
+    },
+    "cmd.assets": {
+      "en": "ingested assets",
+      "pt-BR": "assets ingeridos"
+    },
+    "cmd.assets.show": {
+      "en": "show one asset with its hash",
+      "pt-BR": "mostra um asset com o seu hash"
+    },
+    "cmd.jobs": {
+      "en": "jobs, their images and events",
+      "pt-BR": "jobs, suas imagens e eventos"
+    },
+    "cmd.jobs.show": {
+      "en": "show one job",
+      "pt-BR": "mostra um job"
+    },
+    "cmd.jobs.items": {
+      "en": "list the images of a job with their verdicts",
+      "pt-BR": "lista as imagens de um job com os vereditos"
+    },
+    "cmd.jobs.events": {
+      "en": "list the events of a job",
+      "pt-BR": "lista os eventos de um job"
+    },
+    "cmd.admin": {
+      "en": "instance administration (administrators only)",
+      "pt-BR": "administração da instância (só administradores)"
+    },
+    "cmd.admin.resources": {
+      "en": "show the machine resources",
+      "pt-BR": "mostra os recursos da máquina"
+    },
+    "cmd.admin.governor": {
+      "en": "show the Resource Governor: capacity, reservations, who waits",
+      "pt-BR": "mostra o Resource Governor: capacidade, reservas, quem espera"
+    },
+    "cmd.language": {
+      "en": "show the language in use, or change your preference",
+      "pt-BR": "mostra o idioma em uso, ou muda a sua preferência"
+    },
+    "cmd.language.set": {
+      "en": "keep your language preference",
+      "pt-BR": "guarda a sua preferência de idioma"
+    },
+    "arg.project_id": {
+      "en": "project id",
+      "pt-BR": "id do projeto"
+    },
+    "arg.root_id": {
+      "en": "workspace root id",
+      "pt-BR": "id da raiz do workspace"
+    },
+    "arg.asset_id": {
+      "en": "asset id",
+      "pt-BR": "id do asset"
+    },
+    "arg.job_id": {
+      "en": "job id",
+      "pt-BR": "id do job"
+    },
+    "arg.parent": {
+      "en": "entry id of the folder to list",
+      "pt-BR": "id da entrada da pasta a listar"
+    },
+    "arg.limit": {
+      "en": "items per page",
+      "pt-BR": "itens por página"
+    },
+    "arg.cursor": {
+      "en": "continue from the cursor of the previous page",
+      "pt-BR": "continua a partir do cursor da página anterior"
+    },
+    "arg.after": {
+      "en": "events after this sequence number",
+      "pt-BR": "eventos depois deste número de sequência"
+    },
+    "arg.language": {
+      "en": "en or pt-BR",
+      "pt-BR": "en ou pt-BR"
+    },
+    "error.validation_failed": {
+      "en": "invalid input",
+      "pt-BR": "entrada inválida"
+    },
+    "error.unauthorized": {
+      "en": "not authenticated: check your access token",
+      "pt-BR": "não autenticado: confira o seu token de acesso"
+    },
+    "error.forbidden": {
+      "en": "forbidden: your account has no permission for this",
+      "pt-BR": "proibido: a sua conta não tem permissão para isso"
+    },
+    "error.not_found": {
+      "en": "not found",
+      "pt-BR": "não encontrado"
+    },
+    "error.conflict": {
+      "en": "conflict with the current state",
+      "pt-BR": "conflito com o estado atual"
+    },
+    "error.precondition_failed": {
+      "en": "the resource changed: read it again and retry",
+      "pt-BR": "o recurso mudou: leia de novo e tente outra vez"
+    },
+    "error.rate_limited": {
+      "en": "too many requests: wait and retry",
+      "pt-BR": "requisições demais: espere e tente de novo"
+    },
+    "error.internal_error": {
+      "en": "internal error: the operation did not complete",
+      "pt-BR": "erro interno: a operação não foi concluída"
+    },
+    "error.token_missing": {
+      "en": "no access token: set DSGEOREF_TOKEN or DSGEOREF_TOKEN_FILE",
+      "pt-BR": "sem token de acesso: defina DSGEOREF_TOKEN ou DSGEOREF_TOKEN_FILE"
+    },
+    "error.token_both": {
+      "en": "set only one of DSGEOREF_TOKEN and DSGEOREF_TOKEN_FILE",
+      "pt-BR": "defina só um entre DSGEOREF_TOKEN e DSGEOREF_TOKEN_FILE"
+    },
+    "error.token_file": {
+      "en": "the token file must be a regular file of yours with mode 0600 or stricter",
+      "pt-BR": "o arquivo do token deve ser um arquivo comum seu, com modo 0600 ou mais restrito"
+    },
+    "error.configuration": {
+      "en": "the instance configuration is missing or invalid",
+      "pt-BR": "a configuração da instância está ausente ou inválida"
+    },
+    "error.language": {
+      "en": "unknown language {value!r} (source: {source}); use en or pt-BR",
+      "pt-BR": "idioma desconhecido {value!r} (origem: {source}); use en ou pt-BR"
+    },
+    "info.more": {
+      "en": "more results: repeat with --cursor {cursor}",
+      "pt-BR": "há mais resultados: repita com --cursor {cursor}"
+    },
+    "info.empty": {
+      "en": "nothing to show",
+      "pt-BR": "nada para mostrar"
+    },
+    "info.language": {
+      "en": "language: {language} (source: {source})",
+      "pt-BR": "idioma: {language} (origem: {source})"
+    },
+    "info.language_set": {
+      "en": "your language preference is now {language}",
+      "pt-BR": "a sua preferência de idioma agora é {language}"
+    },
+    "source.flag": {
+      "en": "--lang",
+      "pt-BR": "--lang"
+    },
+    "source.user": {
+      "en": "your preference",
+      "pt-BR": "a sua preferência"
+    },
+    "source.instance": {
+      "en": "the installation (DSGEOREF_LANGUAGE)",
+      "pt-BR": "a instalação (DSGEOREF_LANGUAGE)"
+    },
+    "source.default": {
+      "en": "the default",
+      "pt-BR": "o padrão"
+    }
+  },
+  "argparse": {
+    "usage: ": {
+      "pt-BR": "uso: "
+    },
+    "positional arguments": {
+      "pt-BR": "argumentos posicionais"
+    },
+    "options": {
+      "pt-BR": "opções"
+    },
+    "the following arguments are required: %s": {
+      "pt-BR": "os seguintes argumentos são obrigatórios: %s"
+    },
+    "unrecognized arguments: %s": {
+      "pt-BR": "argumentos não reconhecidos: %s"
+    },
+    "invalid choice: %(value)r (choose from %(choices)s)": {
+      "pt-BR": "escolha inválida: %(value)r (escolha entre %(choices)s)"
+    },
+    "argument %(argument_name)s: %(message)s": {
+      "pt-BR": "argumento %(argument_name)s: %(message)s"
+    },
+    "expected one argument": {
+      "pt-BR": "esperava um argumento"
+    },
+    "invalid %(type)s value: %(value)r": {
+      "pt-BR": "valor %(type)s inválido: %(value)r"
+    },
+    "%(prog)s: error: %(message)s\n": {
+      "pt-BR": "%(prog)s: erro: %(message)s\n"
+    }
+  }
+}

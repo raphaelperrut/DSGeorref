@@ -14,6 +14,7 @@ from dsgeorref.contexts.identity_access.domain.local_identity.models import (
     Session,
 )
 from dsgeorref.contexts.identity_access.domain.local_identity.policy import (
+    PROJECT_ACTIONS,
     PUBLIC_ACTIONS,
     AuthorizationPolicy,
     SecurityProfile,
@@ -63,8 +64,29 @@ class Access:
             if link is None or link["state"] != "linked":
                 raise Denied("unauthorized")
         if isinstance(credential, PersonalAccessToken):
+            # REQ-AUTH-IMPL-006: a scope the account no longer holds invalidates the token.
+            # Each access judges the scopes it can decide; a scope of another context is
+            # left to the access that owns it, which still decides it at each call.
+            known = self.known_actions()
             for action in credential.scopes:
-                self.enforce(store, principal, action, credential.project_id)
+                if action in known:
+                    self.check_scope(store, principal, action, credential.project_id)
+
+    def known_actions(self) -> frozenset[str]:
+        """The actions this access can decide (its policy grants and self-service)."""
+        known = set(getattr(self, "self_service", ())) | set(getattr(self, "administration", ()))
+        for grants in (*self.policy.role_grants.values(), *self.policy.account_grants.values()):
+            known |= set(grants)
+        return frozenset(known)
+
+    def check_scope(
+        self, store: Store, principal: Principal, action: str, project: UUID | None
+    ) -> None:
+        """A token scope the account may hold. A project action on a token without a
+        project is decided at each call by the role on the resource's project (EPIC-020)."""
+        if project is None and action in PROJECT_ACTIONS:
+            return
+        self.enforce(store, principal, action, project)
 
     def expired(self, credential: Session | PersonalAccessToken, now: datetime) -> bool:
         if credential.expires_at <= now:

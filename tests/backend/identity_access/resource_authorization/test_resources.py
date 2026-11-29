@@ -108,7 +108,7 @@ def test_missing_or_drifted_contract_fails_closed(runtime, tmp_path):
     with pytest.raises(Denied, match="internal_error"):
         build(runtime.tx, lambda store, pid: True, tmp_path / "absent")
     drift = tmp_path / "contract.json"
-    drift.write_text(CONTRACT.read_text().replace('"1.0.0"', '"2.0.0"'))
+    drift.write_text(CONTRACT.read_text().replace('"1.1.0"', '"2.0.0"'))
     with pytest.raises(Denied, match="internal_error"):
         build(runtime.tx, lambda store, pid: True, drift)
 

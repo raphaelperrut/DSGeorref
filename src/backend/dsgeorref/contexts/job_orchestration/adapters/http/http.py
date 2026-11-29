@@ -26,7 +26,11 @@ from dsgeorref.contexts.identity_access.adapters.local_identity.http import (
 )
 from dsgeorref.contexts.identity_access.adapters.local_identity.web import WebResponses
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
-from dsgeorref.contexts.job_orchestration.application.jobs.service import item_view, job_view
+from dsgeorref.contexts.job_orchestration.application.jobs.service import (
+    event_view,
+    item_view,
+    job_view,
+)
 from dsgeorref.contexts.job_orchestration.application.jobs.stream import stream
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from fastapi import FastAPI, Query, Request
@@ -65,18 +69,6 @@ class Caller:
         self.secret, self.kind = _credential(request)
         guarded = mutation and self.kind == "session"
         self.request = _provenance(request, "forbidden") if guarded else None
-
-
-def event_view(row: dict[str, Any]) -> dict[str, Any]:
-    """OpenAPI `JobEvent`."""
-    return {
-        "eventId": str(row["id"]),
-        "jobId": str(row["job_id"]),
-        "sequence": row["sequence"],
-        "type": row["type"],
-        "occurredAt": row["occurred_at"].isoformat(),
-        "payload": row["payload"],
-    }
 
 
 def accepted(row: dict[str, Any], command: str) -> dict[str, Any]:
