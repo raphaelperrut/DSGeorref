@@ -1,0 +1,53 @@
+# EPIC-068 — Concorrência, escalonamento e isolamento (#232)
+
+Owner: BC-010. Segue a ADR-039 (scheduler, fairness, backpressure e Resource Governor).
+
+Requisitos: REQ-SCH-001 a REQ-SCH-004 e REQ-BEX-004 (classes, fairness, aging e overrides
+auditados). O REQ-BEX-009 (progresso e ETA) fica com o EPIC-069, junto do REQ-SMO-002.
+
+## Ponto de partida
+
+Boa parte do escalonamento já existe:
+- EPIC-018: lote hierárquico, janela por lote, leases com fencing e safe points.
+- EPIC-019: orçamento por classe, shares por projeto e job, reserva interativa, aging, circuit
+  breaker por `kind`, VRAM por dispositivo e fallback para CPU.
+- EPIC-067: contenção real por processo.
+
+Faltavam a evidência canônica dos REQ-SCH-001 a 003 (os testes que os requisitos nomeiam), as
+cotas por projeto, a auditoria da prioridade efetiva e o override de prioridade auditado.
+
+## Decisões do Owner (29/11, #232)
+
+| # | Decisão |
+|---|---|
+| 1 | Só o administrador da instância muda a prioridade de um job |
+| 2 | Prioridade `low`, `normal` ou `high`: multiplicador no aging (×0,25, ×1, ×4) e desempate na fila; nunca relaxa orçamento, reserva, breaker ou shares |
+| 3 | O override vale até o job terminar; um resume não o herda |
+| 4 | Cotas por projeto, definidas só pelo administrador: teto de share (nunca acima do global) e máximo de estágios simultâneos; sem cota, vale a política global |
+| 5 | Auditoria: eventos de job para a prioridade, tabela append-only para mudanças de cota e a prioridade efetiva gravada na tentativa |
+| 6 | Fora: vários hosts (decisão 5 do EPIC-019), números calibrados (EPIC-040) e ETA (EPIC-069) |
+
+## Lote 1 — evidência canônica dos REQ-SCH-001, 002 e 003
+
+`tests/backend/job_orchestration/jobs/test_scheduling_canonical.py`, sobre PostgreSQL real:
+
+- **`test_class_aware_weighted_fair_scheduler_aging_and_no_starvation` (REQ-SCH-001):** um
+  projeto enche a máquina sozinho, o que é permitido enquanto ninguém espera. Outro projeto
+  chega e não fica atrás dos seis estágios restantes: os dois se alternam e o recém-chegado
+  termina até a terceira admissão. Um preview interativo encontra lugar na reserva com a
+  máquina cheia. A soma reservada nunca passa do orçamento. O aging de um estágio grande contra
+  estágios novos menores está em `test_fairness.py`.
+- **`test_hierarchical_dag_chunk_limits_backpressure_leases_and_safe_boundaries`
+  (REQ-SCH-002):** um lote de 12 imagens com 3 estágios admite 8 de cada vez. Cada imagem só
+  roda o estágio seguinte depois do anterior, e quando uma imagem termina exatamente uma outra
+  entra. Um lease expirado não commita nada, e o cancelamento chega ao trabalho em curso no
+  heartbeat seguinte.
+- **`test_device_aware_gpu_leases_vram_budgets_model_residency_and_explicit_fallback`
+  (REQ-SCH-003):** um estágio por dispositivo, sem somar VRAM entre dispositivos. Um `kind`
+  sem implementação em CPU continua esperando, mesmo numa máquina sem GPU. Um `kind` que tem
+  implementação roda em CPU e registra `UnitFellBack`. A residência de modelo na GPU é do
+  EPIC-052 e não é exercitada aqui.
+
+Mutações detectadas: sem share por projeto, fallback que ignora `denied_kinds`, sem a janela
+do lote na admissão seguinte (essa mutação levou o teste a cobrir a entrada de uma imagem nova
+quando outra termina).
