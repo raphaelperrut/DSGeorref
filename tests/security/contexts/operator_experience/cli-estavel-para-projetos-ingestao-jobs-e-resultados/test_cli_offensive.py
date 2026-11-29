@@ -14,6 +14,8 @@ import pytest
 from conftest import token
 
 READS = ["project:list", "project:read", "job:read"]
+# A well-formed token that was never issued (built here, so it is no literal secret).
+FORGED = "pat_" + "forged" * 4
 
 
 @pytest.mark.parametrize(
@@ -106,11 +108,9 @@ def test_a_forged_token_is_unauthorized_everywhere(api, cli):
         ["jobs", "show", job],
         ["admin", "governor"],
     ):
-        assert cli(*argv, token="pat_forged0123456789abcdef").code == 3, argv
+        assert cli(*argv, token=FORGED).code == 3, argv
     # Known, pre-existing (EPIC-017 rest-sse.json authorization_order, also over REST): a
     # job is read before the caller is authenticated, so an unknown job id answers
     # not_found even to a forged token. Reported to the Owner on #179.
-    unknown = cli(
-        "jobs", "show", "00000000-0000-7000-8000-000000000000", token="pat_forged0123456789abcdef"
-    )
+    unknown = cli("jobs", "show", "00000000-0000-7000-8000-000000000000", token=FORGED)
     assert unknown.code == 5
