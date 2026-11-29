@@ -142,10 +142,10 @@ jobs:
           PYTHONPATH: src/backend
         run: |
           python -m pytest -q -p no:cacheprovider --import-mode=importlib \
-            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_aie_bex_part_1.py \
-            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_contract_foundation.py \
-            tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/test_bex_epic_frz_part_2.py \
-            tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/test_foundation_materialization.py \
+            tests/fnd/migrations_ci/test_aie_bex_part_1.py \
+            tests/fnd/migrations_ci/test_contract_foundation.py \
+            tests/fnd/migrations_ci/test_bex_epic_frz_part_2.py \
+            tests/fnd/contracts/test_foundation_materialization.py \
             -k "ai_escalation or malicious_file_suite or artlayout_0010"
 
       - name: Check whitespace errors

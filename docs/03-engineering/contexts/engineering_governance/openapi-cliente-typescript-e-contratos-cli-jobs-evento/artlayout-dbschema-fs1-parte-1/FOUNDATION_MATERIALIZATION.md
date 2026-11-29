@@ -67,5 +67,5 @@ implementation is introduced into `BC-001`.
 ## Focused command
 
 ```text
-py -3.12 -m pytest -p no:cacheprovider tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/test_foundation_materialization.py -q
+py -3.12 -m pytest -p no:cacheprovider tests/fnd/contracts/test_foundation_materialization.py -q
 ```

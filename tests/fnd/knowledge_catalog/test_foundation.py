@@ -105,7 +105,7 @@ def test_epic_006_fundacao() -> None:
     assert task["allow_paths"] == task["phase_f_review"]["files"]["allow_paths"]
     required_paths = {
         ".codex/tasks/TASK-0027.json",
-        f"tests/fnd/{SLUG}/test_foundation.py",
+        f"tests/fnd/knowledge_catalog/test_foundation.py",
         "evidence/implementation/epic-006/story-0027/**",
     }
     assert required_paths <= set(task["allow_paths"])

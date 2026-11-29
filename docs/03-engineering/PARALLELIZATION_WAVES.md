@@ -183,11 +183,11 @@
 |---|---|---|---|---|---|
 | `STORY-0006` | `ISSUE-0116` | `EPIC-002` | `SPRINT-001` | Arquiteto | `contracts/fnd/repositorio-privado-project-central-views-campos-label/consolidacao/**`<br>`docs/02-architecture/design-reviews/repositorio-privado-project-central-views-campos-label/consolidacao/**` |
 | `STORY-0012` | `ISSUE-0122` | `EPIC-003` | `SPRINT-001` | Tech Lead | `tools/governance/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**`<br>`docs/03-engineering/capabilities/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**` |
-| `STORY-0013` | `ISSUE-0123` | `EPIC-003` | `SPRINT-001` | DevOps | `tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**`<br>`tools/quality/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**`<br>`.github/workflows/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r.yaml` |
+| `STORY-0013` | `ISSUE-0123` | `EPIC-003` | `SPRINT-001` | DevOps | `tests/fnd/monorepo/**`<br>`tools/quality/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**`<br>`.github/workflows/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r.yaml` |
 | `STORY-0027` | `ISSUE-0137` | `EPIC-006` | `SPRINT-001` | Tech Lead | `tools/governance/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**`<br>`docs/03-engineering/capabilities/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**` |
-| `STORY-0028` | `ISSUE-0138` | `EPIC-006` | `SPRINT-001` | DevOps | `tests/fnd/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**`<br>`tools/quality/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**`<br>`.github/workflows/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca.yaml` |
+| `STORY-0028` | `ISSUE-0138` | `EPIC-006` | `SPRINT-001` | DevOps | `tests/fnd/knowledge_catalog/**`<br>`tools/quality/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**`<br>`.github/workflows/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca.yaml` |
 | `STORY-0032` | `ISSUE-0142` | `EPIC-007` | `SPRINT-001` | Tech Lead | `tools/governance/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**`<br>`docs/03-engineering/capabilities/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**` |
-| `STORY-0033` | `ISSUE-0143` | `EPIC-007` | `SPRINT-001` | DevOps | `tests/fnd/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**`<br>`tools/quality/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**`<br>`.github/workflows/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu.yaml` |
+| `STORY-0033` | `ISSUE-0143` | `EPIC-007` | `SPRINT-001` | DevOps | `tests/fnd/licensing/**`<br>`tools/quality/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**`<br>`.github/workflows/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu.yaml` |
 
 ## Onda 008
 
@@ -244,8 +244,8 @@
 
 | História | Issue | Épico | Sprint | Papel | Write scope |
 |---|---|---|---|---|---|
-| `STORY-0018` | `ISSUE-0128` | `EPIC-004` | `SPRINT-001` | DevOps | `tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/**`<br>`tools/quality/openapi-cliente-typescript-e-contratos-cli-jobs-evento/**`<br>`.github/workflows/openapi-cliente-typescript-e-contratos-cli-jobs-evento.yaml` |
-| `STORY-0023` | `ISSUE-0133` | `EPIC-005` | `SPRINT-001` | DevOps | `tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/**`<br>`tools/quality/migrations-ci-secret-dependency-scan-e-telemetria-mini/**`<br>`.github/workflows/migrations-ci-secret-dependency-scan-e-telemetria-mini.yaml` |
+| `STORY-0018` | `ISSUE-0128` | `EPIC-004` | `SPRINT-001` | DevOps | `tests/fnd/contracts/**`<br>`tools/quality/openapi-cliente-typescript-e-contratos-cli-jobs-evento/**`<br>`.github/workflows/openapi-cliente-typescript-e-contratos-cli-jobs-evento.yaml` |
+| `STORY-0023` | `ISSUE-0133` | `EPIC-005` | `SPRINT-001` | DevOps | `tests/fnd/migrations_ci/**`<br>`tools/quality/migrations-ci-secret-dependency-scan-e-telemetria-mini/**`<br>`.github/workflows/migrations-ci-secret-dependency-scan-e-telemetria-mini.yaml` |
 | `STORY-0116` | `ISSUE-0226` | `EPIC-021` | `SPRINT-005` | Geoprocessamento | `src/geo/dsgeorref_geo/corpus-versionado-com-decadas-e-condicoes-distintas/consolidacao/**` |
 | `STORY-0528` | `ISSUE-0638` | `EPIC-085` | `SPRINT-012` | Tech Lead | `src/backend/dsgeorref/application/definicao-e-automacao-de-milestones-internal-alpha-bet/**` |
 | `STORY-0555` | `ISSUE-0665` | `EPIC-090` | `SPRINT-001` | Arquiteto | `contracts/fnd/issue-forms-templates-e-taxonomia-de-tipos-com-validac/**`<br>`docs/02-architecture/design-reviews/issue-forms-templates-e-taxonomia-de-tipos-com-validac/**` |
@@ -320,7 +320,7 @@
 | `STORY-0038` | `ISSUE-0148` | `EPIC-008` | `SPRINT-002` | Frontend | `src/frontend/src/features/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/**` |
 | `STORY-0070` | `ISSUE-0180` | `EPIC-014` | `SPRINT-003` | Backend | `src/backend/dsgeorref/application/modelo-de-job-e-maquina-de-estados-no-postgresql/**`<br>`src/backend/dsgeorref/adapters/modelo-de-job-e-maquina-de-estados-no-postgresql/**` |
 | `STORY-0071` | `ISSUE-0181` | `EPIC-014` | `SPRINT-003` | Backend | `src/backend/dsgeorref/application/modelo-de-job-e-maquina-de-estados-no-postgresql/**`<br>`src/backend/dsgeorref/adapters/modelo-de-job-e-maquina-de-estados-no-postgresql/**` |
-| `STORY-0072` | `ISSUE-0182` | `EPIC-014` | `SPRINT-003` | DevOps | `tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/**`<br>`tools/quality/modelo-de-job-e-maquina-de-estados-no-postgresql/**`<br>`.github/workflows/modelo-de-job-e-maquina-de-estados-no-postgresql.yaml` |
+| `STORY-0072` | `ISSUE-0182` | `EPIC-014` | `SPRINT-003` | DevOps | `tests/job/state_machine/**`<br>`tools/quality/modelo-de-job-e-maquina-de-estados-no-postgresql/**`<br>`.github/workflows/modelo-de-job-e-maquina-de-estados-no-postgresql.yaml` |
 | `STORY-0123` | `ISSUE-0233` | `EPIC-022` | `SPRINT-005` | Geoprocessamento | `src/geo/dsgeorref_geo/busca-provavel-greenfield-validada/consolidacao/**` |
 | `STORY-0134` | `ISSUE-0244` | `EPIC-023` | `SPRINT-005` | QA | `tests/geo/correspondencias-e-estimacao-robusta-da-homografia-pro/**`<br>`tools/quality/correspondencias-e-estimacao-robusta-da-homografia-pro/**`<br>`.github/workflows/correspondencias-e-estimacao-robusta-da-homografia-pro.yaml` |
 | `STORY-0172` | `ISSUE-0282` | `EPIC-029` | `SPRINT-005` | Geoprocessamento | `src/geo/dsgeorref_geo/etapas-capacidades-canonicas-e-processingplan-reproduz/**` |
@@ -330,7 +330,7 @@
 | `STORY-0500` | `ISSUE-0610` | `EPIC-080` | `SPRINT-011` | Arquiteto | `contracts/sec/lockfiles-pins-por-digest-sha-scanners-sbom-assinatura/**`<br>`docs/02-architecture/design-reviews/lockfiles-pins-por-digest-sha-scanners-sbom-assinatura/**` |
 | `STORY-0501` | `ISSUE-0611` | `EPIC-080` | `SPRINT-011` | Backend | `src/backend/dsgeorref/application/lockfiles-pins-por-digest-sha-scanners-sbom-assinatura/**`<br>`src/backend/dsgeorref/adapters/lockfiles-pins-por-digest-sha-scanners-sbom-assinatura/**` |
 | `STORY-0502` | `ISSUE-0612` | `EPIC-080` | `SPRINT-011` | Security | `src/backend/dsgeorref/security/lockfiles-pins-por-digest-sha-scanners-sbom-assinatura/**`<br>`tests/security/lockfiles-pins-por-digest-sha-scanners-sbom-assinatura/**` |
-| `STORY-0536` | `ISSUE-0646` | `EPIC-086` | `SPRINT-001` | DevOps | `tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/**`<br>`tools/quality/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/**`<br>`.github/workflows/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw.yaml` |
+| `STORY-0536` | `ISSUE-0646` | `EPIC-086` | `SPRINT-001` | DevOps | `tests/fnd/walking_skeleton/**`<br>`tools/quality/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/**`<br>`.github/workflows/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw.yaml` |
 | `STORY-0561` | `ISSUE-0671` | `EPIC-091` | `SPRINT-001` | Tech Lead | `tools/governance/ruleset-de-main-checks-unicos-codeowners-politica-de-b/**`<br>`docs/03-engineering/capabilities/ruleset-de-main-checks-unicos-codeowners-politica-de-b/**` |
 | `STORY-0562` | `ISSUE-0672` | `EPIC-091` | `SPRINT-001` | DevOps | `tests/fnd/ruleset-de-main-checks-unicos-codeowners-politica-de-b/**`<br>`tools/quality/ruleset-de-main-checks-unicos-codeowners-politica-de-b/**`<br>`.github/workflows/ruleset-de-main-checks-unicos-codeowners-politica-de-b.yaml` |
 | `STORY-0712` | `ISSUE-0822` | `EPIC-008` | `SPRINT-002` | Backend | `src/backend/dsgeorref/application/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/auth-impl-dbschema-parte-1/**`<br>`src/backend/dsgeorref/adapters/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/auth-impl-dbschema-parte-1/**` |
@@ -358,7 +358,7 @@
 | História | Issue | Épico | Sprint | Papel | Write scope |
 |---|---|---|---|---|---|
 | `STORY-0039` | `ISSUE-0149` | `EPIC-008` | `SPRINT-002` | Security | `src/backend/dsgeorref/security/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/**`<br>`tests/security/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/**` |
-| `STORY-0073` | `ISSUE-0183` | `EPIC-014` | `SPRINT-003` | QA | `tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/**`<br>`tools/quality/modelo-de-job-e-maquina-de-estados-no-postgresql/**`<br>`.github/workflows/modelo-de-job-e-maquina-de-estados-no-postgresql.yaml` |
+| `STORY-0073` | `ISSUE-0183` | `EPIC-014` | `SPRINT-003` | QA | `tests/job/state_machine/**`<br>`tools/quality/modelo-de-job-e-maquina-de-estados-no-postgresql/**`<br>`.github/workflows/modelo-de-job-e-maquina-de-estados-no-postgresql.yaml` |
 | `STORY-0128` | `ISSUE-0238` | `EPIC-022` | `SPRINT-005` | Reviewer | `evidence/reviews/busca-provavel-greenfield-validada/**` |
 | `STORY-0177` | `ISSUE-0287` | `EPIC-029` | `SPRINT-005` | Reviewer | `evidence/reviews/etapas-capacidades-canonicas-e-processingplan-reproduz/**` |
 | `STORY-0504` | `ISSUE-0614` | `EPIC-080` | `SPRINT-011` | Reviewer | `evidence/reviews/lockfiles-pins-por-digest-sha-scanners-sbom-assinatura/**` |
@@ -398,7 +398,7 @@
 | `STORY-0076` | `ISSUE-0186` | `EPIC-015` | `SPRINT-003` | Backend | `src/backend/dsgeorref/application/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`src/backend/dsgeorref/adapters/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**` |
 | `STORY-0077` | `ISSUE-0187` | `EPIC-015` | `SPRINT-003` | Backend | `src/backend/dsgeorref/application/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`src/backend/dsgeorref/adapters/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**` |
 | `STORY-0078` | `ISSUE-0188` | `EPIC-015` | `SPRINT-003` | Backend | `src/backend/dsgeorref/application/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`src/backend/dsgeorref/adapters/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**` |
-| `STORY-0079` | `ISSUE-0189` | `EPIC-015` | `SPRINT-003` | DevOps | `tests/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`tools/quality/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`.github/workflows/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo.yaml` |
+| `STORY-0079` | `ISSUE-0189` | `EPIC-015` | `SPRINT-003` | DevOps | `tests/job/runners/**`<br>`tools/quality/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`.github/workflows/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo.yaml` |
 | `STORY-0090` | `ISSUE-0200` | `EPIC-017` | `SPRINT-003` | Backend | `src/backend/dsgeorref/application/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/**`<br>`src/backend/dsgeorref/adapters/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/**` |
 | `STORY-0091` | `ISSUE-0201` | `EPIC-017` | `SPRINT-003` | Backend | `src/backend/dsgeorref/application/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/**`<br>`src/backend/dsgeorref/adapters/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/**` |
 | `STORY-0092` | `ISSUE-0202` | `EPIC-017` | `SPRINT-003` | Backend | `src/backend/dsgeorref/application/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/**`<br>`src/backend/dsgeorref/adapters/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/**` |
@@ -417,7 +417,7 @@
 | História | Issue | Épico | Sprint | Papel | Write scope |
 |---|---|---|---|---|---|
 | `STORY-0042` | `ISSUE-0152` | `EPIC-009` | `SPRINT-002` | Backend | `src/backend/dsgeorref/application/usuarios-e-papeis-da-instancia/consolidacao/**`<br>`src/backend/dsgeorref/adapters/usuarios-e-papeis-da-instancia/consolidacao/**` |
-| `STORY-0080` | `ISSUE-0190` | `EPIC-015` | `SPRINT-003` | QA | `tests/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`tools/quality/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`.github/workflows/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo.yaml` |
+| `STORY-0080` | `ISSUE-0190` | `EPIC-015` | `SPRINT-003` | QA | `tests/job/runners/**`<br>`tools/quality/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**`<br>`.github/workflows/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo.yaml` |
 | `STORY-0094` | `ISSUE-0204` | `EPIC-017` | `SPRINT-003` | QA | `tests/job/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/**`<br>`tools/quality/rest-sse-e-polling-de-reconciliacao-com-contratos-vers/**`<br>`.github/workflows/rest-sse-e-polling-de-reconciliacao-com-contratos-vers.yaml` |
 | `STORY-0141` | `ISSUE-0251` | `EPIC-024` | `SPRINT-005` | QA | `tests/geo/strong-geometric-verifier-fail-closed-para-homografia/**`<br>`tools/quality/strong-geometric-verifier-fail-closed-para-homografia/**`<br>`.github/workflows/strong-geometric-verifier-fail-closed-para-homografia.yaml` |
 | `STORY-0491` | `ISSUE-0601` | `EPIC-078` | `SPRINT-011` | DevOps | `tests/sec/contrato-de-secrets-setup-permissoes-rotacao-recuperac/**`<br>`tools/quality/contrato-de-secrets-setup-permissoes-rotacao-recuperac/**`<br>`.github/workflows/contrato-de-secrets-setup-permissoes-rotacao-recuperac.yaml` |

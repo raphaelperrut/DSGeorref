@@ -10,33 +10,24 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
-
 
 ROOT = Path(__file__).resolve().parents[3]
-SLUG = "openapi-cliente-typescript-e-contratos-cli-jobs-evento"
-VALIDATOR_REL = Path(f"tools/quality/contexts/engineering_governance/{SLUG}/validator.py")
+SLUG = "monorepo-greenfield-com-cli-api-web-minimos-e-checks-r"
+VALIDATOR_REL = Path(
+    f"tools/quality/contexts/engineering_governance/{SLUG}/validator.py"
+)
 QUALITY_DIR_REL = VALIDATOR_REL.parent
+FOUNDATION_TOOL_DIR_REL = Path(f"tools/governance/{SLUG}")
+FOUNDATION_REL = Path(
+    f"docs/03-engineering/contexts/engineering_governance/{SLUG}/foundation-plan.json"
+)
 CONTRACT_ROOT_REL = Path(f"contracts/contexts/engineering_governance/fnd/{SLUG}")
-TASK_REL = Path(".codex/tasks/TASK-0018.json")
+TASK_REL = Path(".codex/tasks/TASK-0013.json")
 TASK_SCHEMA_REL = Path(".codex/tasks/TASK_ENVELOPE.schema.json")
-TEST_DIR_REL = Path(f"tests/fnd/{SLUG}")
+TEST_DIR_REL = Path(f"tests/fnd/monorepo")
 WORKFLOW_REL = Path(f".github/workflows/{SLUG}.yaml")
-REGISTRY_REL = CONTRACT_ROOT_REL / "runtime-scm-tool-parte-2/schema-compatibility-checkpoint.json"
-RUNTIME_EXAMPLE_REL = CONTRACT_ROOT_REL / (
-    "runtime-scm-tool-parte-2/examples/runtime-schema-conformance.json"
-)
-OPENAPI_REL = Path("contracts/http/openapi.yaml")
-CANONICAL_CONTRACTS = (
-    OPENAPI_REL,
-    Path("contracts/events/job-event.schema.json"),
-    Path("contracts/artifacts/artifact-set-manifest.schema.json"),
-    Path("contracts/domain/processing-plan.schema.json"),
-    Path("contracts/domain/quality-report.schema.json"),
-    Path("contracts/domain/failure-diagnostic.schema.json"),
-)
 SENTINEL_REL = Path("unrelated-sentinel.bin")
-SENTINEL_BYTES = b"ISSUE-0128 unrelated sentinel\x00\xff\n"
+SENTINEL_BYTES = b"ISSUE-0123 unrelated sentinel\x00\xff\n"
 
 
 @dataclass(frozen=True)
@@ -67,10 +58,10 @@ def _snapshot(root: Path) -> tuple[tuple[str, str], ...]:
 def _copy_sources(root: Path) -> None:
     sources = [
         *(ROOT / QUALITY_DIR_REL).glob("*.py"),
+        *(ROOT / FOUNDATION_TOOL_DIR_REL).glob("*.py"),
         *(ROOT / CONTRACT_ROOT_REL).rglob("*"),
-        *(ROOT / TEST_DIR_REL).glob("test_contract_foundation.py"),
-        *(ROOT / TEST_DIR_REL).glob("test_runtime_schema_contract.py"),
-        *(ROOT / relative for relative in CANONICAL_CONTRACTS),
+        *(ROOT / TEST_DIR_REL).glob("test_foundation*.py"),
+        ROOT / FOUNDATION_REL,
         ROOT / TASK_REL,
         ROOT / TASK_SCHEMA_REL,
         ROOT / WORKFLOW_REL,
@@ -85,7 +76,13 @@ def _copy_sources(root: Path) -> None:
 
 
 def _execute(root: Path, *, dry_run: bool = False) -> Execution:
-    command = [sys.executable, "-B", str(root / VALIDATOR_REL), "--repository-root", str(root)]
+    command = [
+        sys.executable,
+        "-B",
+        str(root / VALIDATOR_REL),
+        "--repository-root",
+        str(root),
+    ]
     if dry_run:
         command.append("--dry-run")
     environment = os.environ.copy()
@@ -110,42 +107,30 @@ def _write_json(root: Path, relative: Path, value: dict[str, object]) -> None:
     (root / relative).write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
 
 
-def _missing_contract(root: Path) -> None:
-    (root / Path("contracts/domain/quality-report.schema.json")).unlink()
+def _missing_foundation(root: Path) -> None:
+    (root / FOUNDATION_REL).unlink()
+
+
+def _missing_mandatory_validator(root: Path) -> None:
+    (root / FOUNDATION_TOOL_DIR_REL / "foundation_validation.py").unlink()
 
 
 def _silent_fallback(root: Path) -> None:
-    profile = _read_json(root, RUNTIME_EXAMPLE_REL)
-    controls = profile["controls"]
-    assert isinstance(controls, dict)
-    compatibility = controls["schema_compatibility"]
-    assert isinstance(compatibility, dict)
-    compatibility["unknown_major"] = "WARN"
-    _write_json(root, RUNTIME_EXAMPLE_REL, profile)
+    plan = _read_json(root, FOUNDATION_REL)
+    policy = plan["failure_policy"]
+    assert isinstance(policy, dict)
+    policy["mode"] = "BEST_EFFORT"
+    policy["silent_fallback"] = True
+    _write_json(root, FOUNDATION_REL, plan)
 
 
 def _missing_requirement_test(root: Path) -> None:
-    path = root / TEST_DIR_REL / "test_contract_foundation.py"
+    path = root / TEST_DIR_REL / "test_foundation_contract.py"
     source = path.read_text(encoding="utf-8")
     path.write_text(
-        source.replace("def test_req_run_008", "def removed_req_run_008"),
+        source.replace("def test_cli_api_semantic_contract", "def removed_contract_test"),
         encoding="utf-8",
     )
-
-
-def _incomplete_registry(root: Path) -> None:
-    registry = _read_json(root, REGISTRY_REL)
-    entries = registry["entries"]
-    assert isinstance(entries, list)
-    registry["entries"] = entries[:-1]
-    _write_json(root, REGISTRY_REL, registry)
-
-
-def _invalid_openapi(root: Path) -> None:
-    path = root / OPENAPI_REL
-    document = yaml.safe_load(path.read_text(encoding="utf-8"))
-    del document["components"]["schemas"]["FailureDiagnostic"]
-    path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
 
 
 def _invalid_task(root: Path) -> None:
@@ -168,8 +153,8 @@ def _assert_failure(execution: Execution, code: str) -> None:
     assert code in {finding["code"] for finding in report["findings"]}
 
 
-def test_epic_004_automacao() -> None:
-    with tempfile.TemporaryDirectory(prefix="issue-0128-valid-") as temporary:
+def test_epic_003_automacao() -> None:
+    with tempfile.TemporaryDirectory(prefix="issue-0123-valid-") as temporary:
         sandbox = Path(temporary)
         _copy_sources(sandbox)
         before = _snapshot(sandbox)
@@ -190,27 +175,29 @@ def test_epic_004_automacao() -> None:
         assert report["status"] == "PASS"
         assert report["mode"] == "READ_ONLY"
         assert json.loads(dry_first.stdout)["mode"] == "DRY_RUN"
-        assert len(report["contracts"]) == 7
-        assert len(report["requirements"]) == 15
+        assert report["requirements"] == ["REQ-DEL-001", "REQ-DEV-001", "REQ-TOP-001"]
         assert report["acceptance_criteria"] == [
-            "AC-ISSUE-0128-01",
-            "AC-ISSUE-0128-02",
-            "AC-ISSUE-0128-03",
-            "AC-ISSUE-0128-04",
+            "AC-ISSUE-0123-01",
+            "AC-ISSUE-0123-02",
+            "AC-ISSUE-0123-03",
+            "AC-ISSUE-0123-04",
         ]
         assert dict(first.snapshot)[SENTINEL_REL.as_posix()] == _sha256(SENTINEL_BYTES)
 
     cases: tuple[tuple[str, str, Mutation], ...] = (
-        ("missing_contract", "CONTRACT_UNREADABLE", _missing_contract),
-        ("silent_fallback", "CONTRACT_SCHEMA_INVALID", _silent_fallback),
+        ("missing_foundation", "FOUNDATION_UNREADABLE", _missing_foundation),
+        (
+            "missing_mandatory_validator",
+            "FOUNDATION_VALIDATOR_MISSING",
+            _missing_mandatory_validator,
+        ),
+        ("silent_fallback", "FAILURE_POLICY_INVALID", _silent_fallback),
         ("missing_requirement_test", "REQUIREMENT_TEST_MISSING", _missing_requirement_test),
-        ("incomplete_registry", "REGISTRY_INVALID", _incomplete_registry),
-        ("invalid_openapi", "OPENAPI_INVALID", _invalid_openapi),
         ("invalid_task", "TASK_CONTROL_INVALID", _invalid_task),
         ("invalid_workflow", "WORKFLOW_INVALID", _invalid_workflow),
     )
     for name, code, mutate in cases:
-        with tempfile.TemporaryDirectory(prefix=f"issue-0128-{name}-") as temporary:
+        with tempfile.TemporaryDirectory(prefix=f"issue-0123-{name}-") as temporary:
             sandbox = Path(temporary)
             _copy_sources(sandbox)
             mutate(sandbox)

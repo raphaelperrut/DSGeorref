@@ -58,6 +58,6 @@ paths required by the acceptance contract.
 ## Focused commands
 
 ```text
-py -3.12 -m pytest -p no:cacheprovider tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/test_runtime_tool_upgrade_foundation.py -q
+py -3.12 -m pytest -p no:cacheprovider tests/fnd/contracts/test_runtime_tool_upgrade_foundation.py -q
 py -3.12 tools/governance/openapi-cliente-typescript-e-contratos-cli-jobs-evento/runtime-tool-upg-parte-3/validate_runtime_tool_upgrade_foundation.py --repo-root .
 ```

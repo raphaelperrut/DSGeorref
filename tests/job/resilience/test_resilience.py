@@ -35,7 +35,7 @@ TERMINAL = {"succeeded", "partial", "failed", "cancelled"}
 
 spec = importlib.util.spec_from_file_location(
     "epic015_integration",
-    ROOT / "tests/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/test_integration.py",
+    ROOT / "tests/job/runners/test_integration.py",
 )
 epic015 = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(epic015)

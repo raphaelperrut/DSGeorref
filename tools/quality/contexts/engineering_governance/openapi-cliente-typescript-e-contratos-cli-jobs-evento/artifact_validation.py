@@ -15,7 +15,7 @@ from validation_types import Finding
 
 SLUG = "openapi-cliente-typescript-e-contratos-cli-jobs-evento"
 CONTRACT_ROOT = Path(f"contracts/contexts/engineering_governance/fnd/{SLUG}")
-TEST_ROOT = Path(f"tests/fnd/{SLUG}")
+TEST_ROOT = Path(f"tests/fnd/contracts")
 CONSOLIDATION_ROOT = CONTRACT_ROOT / "consolidacao"
 CONSOLIDATION_MANIFEST_REL = CONSOLIDATION_ROOT / "contract-manifest.yaml"
 CONSOLIDATION_SCHEMA_REL = CONSOLIDATION_ROOT / "slice-consolidation.schema.json"

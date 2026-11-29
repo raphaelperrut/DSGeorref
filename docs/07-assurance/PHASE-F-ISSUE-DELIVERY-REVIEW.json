@@ -6331,7 +6331,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**",
+            "tests/fnd/monorepo/**",
             "tools/quality/contexts/engineering_governance/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/**",
             ".github/workflows/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r.yaml"
           ],
@@ -6830,7 +6830,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/**",
+            "tests/fnd/contracts/**",
             "tools/quality/contexts/engineering_governance/openapi-cliente-typescript-e-contratos-cli-jobs-evento/**",
             ".github/workflows/openapi-cliente-typescript-e-contratos-cli-jobs-evento.yaml"
           ],
@@ -7346,7 +7346,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/fnd/migrations-ci-secret-dependency-scan-e-telemetria-mini/**",
+            "tests/fnd/migrations_ci/**",
             "tools/quality/contexts/engineering_governance/migrations-ci-secret-dependency-scan-e-telemetria-mini/**",
             ".github/workflows/migrations-ci-secret-dependency-scan-e-telemetria-mini.yaml"
           ],
@@ -7838,7 +7838,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/fnd/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**",
+            "tests/fnd/knowledge_catalog/**",
             "tools/quality/contexts/engineering_governance/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/**",
             ".github/workflows/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca.yaml"
           ],
@@ -8308,7 +8308,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/fnd/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**",
+            "tests/fnd/licensing/**",
             "tools/quality/contexts/engineering_governance/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/**",
             ".github/workflows/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu.yaml"
           ],
@@ -8901,7 +8901,7 @@
           "status": "PASS",
           "allow_paths": [
             "src/backend/dsgeorref/contexts/identity_access/adapters/security/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/**",
-            "tests/security/contexts/identity_access/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/**"
+            "tests/security/contexts/identity_access/local_identity/**"
           ],
           "deny_paths": [
             "src/frontend/**",
@@ -9405,7 +9405,7 @@
           "status": "PASS",
           "allow_paths": [
             "src/backend/dsgeorref/contexts/identity_access/adapters/security/usuarios-e-papeis-da-instancia/**",
-            "tests/security/contexts/identity_access/usuarios-e-papeis-da-instancia/**"
+            "tests/security/contexts/identity_access/instance_roles/**"
           ],
           "deny_paths": [
             "src/frontend/**",
@@ -9905,7 +9905,7 @@
           "status": "PASS",
           "allow_paths": [
             "src/backend/dsgeorref/contexts/identity_access/adapters/security/autorizacao-por-projeto-operacao-artefato-e-caminho/**",
-            "tests/security/contexts/identity_access/autorizacao-por-projeto-operacao-artefato-e-caminho/**"
+            "tests/security/contexts/identity_access/authorization/**"
           ],
           "deny_paths": [
             "src/frontend/**",
@@ -11110,7 +11110,7 @@
           "status": "PASS",
           "allow_paths": [
             "src/backend/dsgeorref/contexts/project_workspace/adapters/security/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/**",
-            "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/**"
+            "tests/security/contexts/project_workspace/workspace_roots/**"
           ],
           "deny_paths": [
             "src/frontend/**",
@@ -11799,7 +11799,7 @@
           "status": "PASS",
           "allow_paths": [
             "src/backend/dsgeorref/contexts/artifact_provenance/adapters/security/backup-restore-consistente-entre-banco-e-arquivos/**",
-            "tests/security/contexts/artifact_provenance/backup-restore-consistente-entre-banco-e-arquivos/**"
+            "tests/security/contexts/artifact_provenance/backup/**"
           ],
           "deny_paths": [
             "src/frontend/**",
@@ -12449,7 +12449,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/**",
+            "tests/job/state_machine/**",
             "tools/quality/contexts/job_orchestration/modelo-de-job-e-maquina-de-estados-no-postgresql/**",
             ".github/workflows/modelo-de-job-e-maquina-de-estados-no-postgresql.yaml"
           ],
@@ -12551,7 +12551,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/**",
+            "tests/job/state_machine/**",
             "tools/quality/contexts/job_orchestration/modelo-de-job-e-maquina-de-estados-no-postgresql/**",
             ".github/workflows/modelo-de-job-e-maquina-de-estados-no-postgresql.yaml"
           ],
@@ -13162,7 +13162,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**",
+            "tests/job/runners/**",
             "tools/quality/contexts/job_orchestration/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**",
             ".github/workflows/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo.yaml"
           ],
@@ -13258,7 +13258,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/job/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**",
+            "tests/job/runners/**",
             "tools/quality/contexts/job_orchestration/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo/**",
             ".github/workflows/runner-direto-e-celery-rabbitmq-sobre-o-mesmo-nucleo.yaml"
           ],
@@ -29971,7 +29971,7 @@
           "status": "PASS",
           "allow_paths": [
             "src/backend/dsgeorref/contexts/operations_audit/adapters/security/threat-model-validado-scanning-e-testes-ofensivos/**",
-            "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/**"
+            "tests/security/contexts/operations_audit/threat_model/**"
           ],
           "deny_paths": [
             "src/frontend/**",
@@ -30254,7 +30254,7 @@
           "status": "PASS",
           "allow_paths": [
             "src/backend/dsgeorref/contexts/operations_audit/adapters/security/threat-model-validado-scanning-e-testes-ofensivos/**",
-            "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/**"
+            "tests/security/contexts/operations_audit/threat_model/**"
           ],
           "deny_paths": [
             "src/frontend/**",
@@ -57266,7 +57266,7 @@
           "status": "PASS",
           "allow_paths": [
             "src/backend/dsgeorref/contexts/operations_audit/adapters/security/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/**",
-            "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/**"
+            "tests/security/contexts/operations_audit/hardware_preflight/**"
           ],
           "deny_paths": [
             "src/frontend/**",
@@ -59469,7 +59469,7 @@
         "files": {
           "status": "PASS",
           "allow_paths": [
-            "tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/**",
+            "tests/fnd/walking_skeleton/**",
             "tools/quality/contexts/engineering_governance/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/**",
             ".github/workflows/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw.yaml"
           ],

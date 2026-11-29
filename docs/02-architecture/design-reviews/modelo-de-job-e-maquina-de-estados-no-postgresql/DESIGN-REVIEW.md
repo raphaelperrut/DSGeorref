@@ -81,7 +81,7 @@ que também passou backup e validação de restore para a fila `maintenance`.
 
 ## Resiliência e carga (Lote 3 — #184, #185)
 
-`tests/job/modelo-de-job-e-maquina-de-estados-no-postgresql/`, na CI com PostgreSQL real.
+`tests/job/state_machine/`, na CI com PostgreSQL real.
 Todo cenário termina verificando os mesmos invariantes: uma tentativa aberta por unidade em
 execução, nenhuma tentativa aberta fora dela, eventos sem lacuna e todo evento com sua linha
 de outbox.

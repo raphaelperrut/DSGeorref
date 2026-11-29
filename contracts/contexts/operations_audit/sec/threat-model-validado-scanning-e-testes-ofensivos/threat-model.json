@@ -59,7 +59,7 @@
       "control": "PostgreSQL-backed throttle; only state open admits (REQ-AUTH-IMPL-007, quantitative calibration deferred to BP-003)",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/identity_access/usuarios-e-papeis-da-instancia/test_instance_security.py::test_epic_009_seguranca_negative_paths_abuse",
+        "tests/security/contexts/identity_access/instance_roles/test_instance_security.py::test_epic_009_seguranca_negative_paths_abuse",
         "contracts/contexts/identity_access/plt/usuarios-e-papeis-da-instancia/test_instance_policy.py::test_req_auth_impl_007"
       ]
     },
@@ -100,7 +100,7 @@
       "control": "Scopes enforced on every use; a query never widens a PAT",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/identity_access/autorizacao-por-projeto-operacao-artefato-e-caminho/test_resource_authorization_security.py::test_query_permission_does_not_expand_pat_scope",
+        "tests/security/contexts/identity_access/authorization/test_resource_authorization_security.py::test_query_permission_does_not_expand_pat_scope",
         "tests/backend/identity_access/administration/test_administration.py::test_req_auth_impl_004"
       ]
     },
@@ -127,8 +127,8 @@
       "control": "Project role grants with no administrator bypass; asset reads authorize the asset's project",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_cross_project_and_role_boundaries",
-        "tests/security/contexts/identity_access/autorizacao-por-projeto-operacao-artefato-e-caminho/test_resource_authorization_security.py::test_epic_010_seguranca_negative_paths"
+        "tests/security/contexts/project_workspace/workspace_roots/test_security.py::test_cross_project_and_role_boundaries",
+        "tests/security/contexts/identity_access/authorization/test_resource_authorization_security.py::test_epic_010_seguranca_negative_paths"
       ]
     },
     {
@@ -152,7 +152,7 @@
       "control": "Resolution and read share the same no-follow descriptor chain",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_epic_012_resiliencia"
+        "tests/security/contexts/project_workspace/workspace_roots/test_security.py::test_epic_012_resiliencia"
       ]
     },
     {
@@ -164,8 +164,8 @@
       "control": "Special files refused without blocking; ingest copies at most DSGEOREF_WORKSPACE_MAX_ASSET_BYTES (default 8 GiB, also while the file grows), never parses or decompresses, and publishes only after the configured scanner passes; no scanner means no registration",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_special_files_and_names_do_not_hang_or_escape",
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_hostile_ingest_is_limited_scanned_and_fail_closed"
+        "tests/security/contexts/project_workspace/workspace_roots/test_security.py::test_special_files_and_names_do_not_hang_or_escape",
+        "tests/security/contexts/operations_audit/threat_model/test_offensive.py::test_hostile_ingest_is_limited_scanned_and_fail_closed"
       ]
     },
     {
@@ -202,8 +202,8 @@
       "control": "Hash-only secrets, allowlisted audit fields, redacted Problem Details",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/identity_access/autorizacao-por-projeto-operacao-artefato-e-caminho/test_resource_authorization_security.py::test_persisted_secret_minimization_and_audit_allowlist",
-        "tests/security/contexts/identity_access/contas-locais-bootstrap-unico-sessoes-tokens-e-adapter/test_security.py::test_secret_permissions_rotation_redaction_fail_closed"
+        "tests/security/contexts/identity_access/authorization/test_resource_authorization_security.py::test_persisted_secret_minimization_and_audit_allowlist",
+        "tests/security/contexts/identity_access/local_identity/test_security.py::test_secret_permissions_rotation_redaction_fail_closed"
       ]
     },
     {
@@ -253,7 +253,7 @@
       "control": "Network exposure policy checked on every deployment manifest in the repository",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_threat_model.py::test_single_ingress_tls_private_service_ports"
+        "tests/security/contexts/operations_audit/threat_model/test_threat_model.py::test_single_ingress_tls_private_service_ports"
       ]
     },
     {
@@ -265,7 +265,7 @@
       "control": "Web policy accepts only https origins; development surface is loopback-only",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_threat_model.py::test_single_ingress_tls_private_service_ports"
+        "tests/security/contexts/operations_audit/threat_model/test_threat_model.py::test_single_ingress_tls_private_service_ports"
       ]
     },
     {
@@ -277,7 +277,7 @@
       "control": "Persistent idempotency keyed by operation, principal and key; contention converges",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/project_workspace/raizes-de-workspace-api-de-navegacao-segura-catalogo-h/test_security.py::test_concurrent_project_creation_is_idempotent",
+        "tests/security/contexts/project_workspace/workspace_roots/test_security.py::test_concurrent_project_creation_is_idempotent",
         "tests/backend/identity_access/administration/test_administration.py::test_concurrent_requests_serialize_on_postgres"
       ]
     },
@@ -291,7 +291,7 @@
       "status": "mitigated",
       "evidence": [
         "tests/backend/artifact_provenance/engine/test_engine.py::test_epic_013_armazenamento_recovery",
-        "tests/security/contexts/artifact_provenance/backup-restore-consistente-entre-banco-e-arquivos/test_resilience.py::test_epic_013_resiliencia"
+        "tests/security/contexts/artifact_provenance/backup/test_resilience.py::test_epic_013_resiliencia"
       ]
     },
     {
@@ -303,7 +303,7 @@
       "control": "Backup root forced to 0700, owned by the service user and never a symlink; partial runs are created 0700",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_backup_directory_is_private"
+        "tests/security/contexts/operations_audit/threat_model/test_offensive.py::test_backup_directory_is_private"
       ]
     },
     {
@@ -315,9 +315,9 @@
       "control": "Every route reads at most 256 KiB: declared, duplicated, negative and chunked lengths are refused with validation_failed before routing; malformed JSON never yields internal_error",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_every_route_bounds_request_bodies",
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_malformed_bodies_never_cause_internal_errors",
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_offensive.py::test_every_route_rejects_anonymous_callers"
+        "tests/security/contexts/operations_audit/threat_model/test_offensive.py::test_every_route_bounds_request_bodies",
+        "tests/security/contexts/operations_audit/threat_model/test_offensive.py::test_malformed_bodies_never_cause_internal_errors",
+        "tests/security/contexts/operations_audit/threat_model/test_offensive.py::test_every_route_rejects_anonymous_callers"
       ]
     },
     {
@@ -329,10 +329,10 @@
       "control": "Denial bursts over the audited BC-002 decisions are detected by versioned rules (flood, operation, resource, actor); the monitor fails closed and leaks no credentials; runbook docs/05-operations/RUNBOOK_DENIAL_BURST.md",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_denial_bursts_raise_alerts_from_the_audit_trail",
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_denials_outside_the_window_do_not_count",
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_untrusted_rules_fail_closed",
-        "tests/security/contexts/operations_audit/threat-model-validado-scanning-e-testes-ofensivos/test_detection.py::test_monitor_fails_closed_without_leaking_connection_details"
+        "tests/security/contexts/operations_audit/threat_model/test_detection.py::test_denial_bursts_raise_alerts_from_the_audit_trail",
+        "tests/security/contexts/operations_audit/threat_model/test_detection.py::test_denials_outside_the_window_do_not_count",
+        "tests/security/contexts/operations_audit/threat_model/test_detection.py::test_untrusted_rules_fail_closed",
+        "tests/security/contexts/operations_audit/threat_model/test_detection.py::test_monitor_fails_closed_without_leaking_connection_details"
       ]
     },
     {
@@ -366,7 +366,7 @@
       "control": "Strict parsing (columns, ranges, printable text, unique indices); anything unexpected is probe_failed, never 'no GPU'",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_hostile_gpu_tool_yields_probe_failed",
+        "tests/security/contexts/operations_audit/hardware_preflight/test_security.py::test_hostile_gpu_tool_yields_probe_failed",
         "tests/backend/operations_audit/hardware/test_probe.py::test_untrusted_gpu_output_is_a_failed_probe"
       ]
     },
@@ -379,7 +379,7 @@
       "control": "Deadline and a 64 KiB read limit; the tool is killed past either",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_endless_output_is_cut_and_the_tool_killed"
+        "tests/security/contexts/operations_audit/hardware_preflight/test_security.py::test_endless_output_is_cut_and_the_tool_killed"
       ]
     },
     {
@@ -391,7 +391,7 @@
       "control": "Fixed argv without shell; output is data and never evaluated",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_tool_output_is_data_never_executed"
+        "tests/security/contexts/operations_audit/hardware_preflight/test_security.py::test_tool_output_is_data_never_executed"
       ]
     },
     {
@@ -403,9 +403,9 @@
       "control": "admin_resource:read for administrators only, PAT needs the explicit scope, denials audited; a recent snapshot is reused",
       "status": "mitigated",
       "evidence": [
-        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_non_administrators_never_trigger_the_probe",
-        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_read_flood_runs_the_probe_once",
-        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_tokens_need_the_explicit_scope",
+        "tests/security/contexts/operations_audit/hardware_preflight/test_security.py::test_non_administrators_never_trigger_the_probe",
+        "tests/security/contexts/operations_audit/hardware_preflight/test_security.py::test_read_flood_runs_the_probe_once",
+        "tests/security/contexts/operations_audit/hardware_preflight/test_security.py::test_tokens_need_the_explicit_scope",
         "tests/backend/operations_audit/hardware/test_http.py::test_only_administrators_read_resources"
       ]
     },
@@ -419,7 +419,7 @@
       "status": "mitigated",
       "evidence": [
         "tests/backend/operations_audit/hardware/test_persistence.py::test_evidence_is_append_only",
-        "tests/security/contexts/operations_audit/preflight-de-hardware-e-executionprofiles-cpu-gpu-hibr/test_security.py::test_evidence_is_not_readable_or_writable_by_public"
+        "tests/security/contexts/operations_audit/hardware_preflight/test_security.py::test_evidence_is_not_readable_or_writable_by_public"
       ]
     },
     {

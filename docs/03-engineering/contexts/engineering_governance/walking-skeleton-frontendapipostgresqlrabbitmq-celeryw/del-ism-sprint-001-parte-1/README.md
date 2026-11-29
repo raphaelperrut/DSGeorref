@@ -7,7 +7,7 @@ coverage, unsafe checkpoint paths, expanded scope, and silent fallback.
 Run the focused materialization checks with:
 
 ```text
-python -m pytest -q -p no:cacheprovider tests/fnd/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/test_implementation.py
+python -m pytest -q -p no:cacheprovider tests/fnd/walking_skeleton/test_implementation.py
 ```
 
 The end-to-end checkpoint remains the already integrated PostgreSQL and

@@ -109,7 +109,7 @@ def test_epic_003_contrato() -> None:
     required_allow_paths = {
         ".codex/tasks/TASK-0011.json",
         "contracts/contexts/CONTEXT_CONTRACT_OWNERSHIP.csv",
-        "tests/fnd/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/test_foundation_contract.py",
+        "tests/fnd/monorepo/test_foundation_contract.py",
         "evidence/implementation/epic-003/story-0011/**",
     }
     assert required_allow_paths <= set(task["allow_paths"])

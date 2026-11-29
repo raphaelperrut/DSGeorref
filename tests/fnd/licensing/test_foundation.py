@@ -471,7 +471,7 @@ def test_epic_007_fundacao() -> None:
         "Makefile",
         "NOTICE",
         "THIRD_PARTY_NOTICES.md",
-        f"tests/fnd/{SLUG}/test_foundation.py",
+        f"tests/fnd/licensing/test_foundation.py",
         "evidence/implementation/epic-007/story-0032/**",
     }
     assert required_allow_paths <= set(task["allow_paths"])

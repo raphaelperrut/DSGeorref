@@ -123,7 +123,7 @@ EXPECTED_CANDIDATE_EVIDENCE = {
 PORTABLE_COMMAND = f"python -X utf8 tools/governance/{SLUG}/foundation_validation.py"
 MAKE_VALIDATION_COMMAND = f"$(PYTHON) -X utf8 tools/governance/{SLUG}/foundation_validation.py"
 MAKE_TEST_COMMAND = (
-    f"$(PYTHON) -X utf8 -m pytest -q -p no:cacheprovider tests/fnd/{SLUG}/test_foundation.py"
+    f"$(PYTHON) -X utf8 -m pytest -q -p no:cacheprovider tests/fnd/licensing/test_foundation.py"
 )
 SIGNOFF_PATTERN = re.compile(
     r"^Signed-off-by:\s+[^<>\r\n]+\s+<[^<>\s]+@[^<>\s]+>\s*$",
