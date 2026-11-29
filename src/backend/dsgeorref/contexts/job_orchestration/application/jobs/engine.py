@@ -35,20 +35,18 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
 )
 
 from . import transitions as tx
-from .governor import Governor
+from .governor import GovernedStore, Governor
 
 Record = dict[str, Any]
 
 
-class EngineStore(tx.Store, Protocol):
+class EngineStore(GovernedStore, Protocol):
     def next_ready(
         self, classes: Sequence[str], modes: Sequence[str], now: datetime
     ) -> Record | None: ...
     def expired(self, now: datetime, limit: int) -> list[Record]: ...
     def stale_offers(self, before: datetime, limit: int) -> list[Record]: ...
     def containable(self, before: datetime, limit: int) -> list[Record]: ...
-    def lock_governor(self) -> None: ...
-    def reserved(self) -> Record: ...
     def latest_checkpoint(self, unit_id: UUID, spec: str, compat: str) -> Record | None: ...
 
 
@@ -279,6 +277,7 @@ class Engine:
                 "lease_token": token,
                 "lease_expires_at": expires,
                 "wait_reason": None,
+                "waiting_since": None,
                 "revision": unit["revision"] + 1,
                 "updated_at": now,
             },

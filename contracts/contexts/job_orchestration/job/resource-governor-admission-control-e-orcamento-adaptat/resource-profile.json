@@ -1,11 +1,14 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "EPIC-019",
   "owner": "BC-010",
   "requirements": [
     "REQ-RES-001",
     "REQ-SCL-001",
-    "REQ-DIS-002"
+    "REQ-DIS-002",
+    "REQ-SCH-001",
+    "REQ-SCH-003",
+    "REQ-SCH-004"
   ],
   "adrs": [
     "ADR-039"
@@ -53,10 +56,36 @@
   "admission": {
     "serialization": "admissions take the PostgreSQL advisory lock jobs:governor after the job and work unit locks, so two leases never overcommit",
     "defer_seconds": 5,
-    "deferral": "a stage that does not fit stays pending with wait_reason (capacity_unknown, capacity_stale, memory, cpu, temp_disk or vram), is offered again after defer_seconds and spends no retry attempt; UnitDeferred is emitted when the reason changes",
-    "scope": "one machine (Owner decision 5); fairness, quotas and circuit breakers are Lote 2; GPU devices are Lote 3"
+    "deferral": "a stage that does not fit stays pending with wait_reason (capacity_unknown, capacity_stale, circuit_open, project_share, job_share, memory, cpu, temp_disk, vram, interactive_reserve or aging), is offered again after defer_seconds and spends no retry attempt; UnitDeferred is emitted when the reason changes",
+    "scope": "one machine (Owner decision 5); GPU devices are Lote 3"
   },
   "changes": {
-    "1.0.0": "budget per resource class, reservation on the attempt, deferral (EPIC-019 Lote 1)"
+    "1.0.0": "budget per resource class, reservation on the attempt, deferral (EPIC-019 Lote 1)",
+    "1.1.0": "fair admission: circuit breaker per kind, project and job shares, interactive reserve, aging by class weight (EPIC-019 Lote 2)"
+  },
+  "fairness": {
+    "order": "capacity freshness, circuit breaker of the kind, project and job shares, fit against the budget, interactive reserve, aging; the first rule that holds the stage back is its wait_reason",
+    "work_conserving": "shares and aging hold a stage back only while another stage waits for capacity (wait_reason memory, cpu, temp_disk, vram, interactive_reserve or aging, refreshed within contention_fresh_defers x defer_seconds); with nobody waiting a job may use the whole machine",
+    "contention_fresh_defers": 3,
+    "project_share": 0.6,
+    "job_share": 0.6,
+    "shares_rule": "under contention a project may hold at most project_share of each budget dimension, and a job at most job_share of its project's share (0.36 of the machine), counting the running reservations plus the stage asking; interactive stages are exempt",
+    "interactive_reserve_ratio": 0.15,
+    "interactive_reserve_rule": "stages of every class but interactive see the budget minus this ratio, so previews and short interactive work always find room",
+    "weights": {
+      "interactive": 8,
+      "standard": 2,
+      "batch": 1,
+      "gpu": 2
+    },
+    "aging_seconds": 120,
+    "aging_rule": "a waiting stage ages by waiting seconds x the weight of its class; the oldest stage past aging_seconds that fits the machine alone is protected: a newer stage is admitted only if both fit together; interactive stages are exempt",
+    "circuit": {
+      "signal": "attempts of the same kind that ended expired (lease lost: crash, OOM kill, hang)",
+      "failures": 3,
+      "window_seconds": 300,
+      "cooldown_seconds": 120,
+      "rule": "with failures or more inside the window the kind is not admitted until cooldown_seconds after the last one; then one probe runs at a time until the window clears"
+    }
   }
 }
