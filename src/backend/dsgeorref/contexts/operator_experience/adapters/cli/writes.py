@@ -72,10 +72,17 @@ def _command(name: str) -> Any:
     return run
 
 
-def jobs_cancel_item(session: Session, args: Any) -> Document:
-    surface = session.context(JOBS).surface
-    row = surface.cancel_item(session.credential, args.job_id, args.item_id, idempotency_key(args))
-    return {"data": accepted(row, "cancel_item")}
+def _item_command(name: str) -> Any:
+    """A command on one image of a job: cancel, pause or resume (EPIC-018, EPIC-067)."""
+
+    def run(session: Session, args: Any) -> Document:
+        surface = session.context(JOBS).surface
+        command = getattr(surface, f"{name}_item")
+        row = command(session.credential, args.job_id, args.item_id, idempotency_key(args))
+        return {"data": accepted(row, f"{name}_item")}
+
+    run.__name__ = f"jobs_{name}_item"
+    return run
 
 
 WRITES = {
@@ -86,5 +93,7 @@ WRITES = {
     "jobs cancel": _command("cancel"),
     "jobs resume": _command("resume"),
     "jobs pause": _command("pause"),
-    "jobs cancel-item": jobs_cancel_item,
+    "jobs cancel-item": _item_command("cancel"),
+    "jobs pause-item": _item_command("pause"),
+    "jobs resume-item": _item_command("resume"),
 }

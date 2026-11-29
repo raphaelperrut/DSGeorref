@@ -248,6 +248,14 @@
       "en": "cancel one image of a job",
       "pt-BR": "cancela uma imagem de um job"
     },
+    "cmd.jobs.pause-item": {
+      "en": "pause one image of a job (its running stage finishes, nothing new starts)",
+      "pt-BR": "pausa uma imagem de um job (o estágio em execução termina, nada novo começa)"
+    },
+    "cmd.jobs.resume-item": {
+      "en": "resume a paused image of a job",
+      "pt-BR": "retoma uma imagem pausada de um job"
+    },
     "cmd.jobs.wait": {
       "en": "wait for a job to end; the exit code tells how it ended",
       "pt-BR": "espera um job terminar; o código de saída diz como terminou"

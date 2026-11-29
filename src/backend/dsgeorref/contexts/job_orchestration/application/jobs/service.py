@@ -128,6 +128,25 @@ class Jobs:
             lambda s: control.cancel_item(s, job_id, item_id),
         )
 
+    def pause_item(self, actor: UUID, job_id: UUID, item_id: UUID, key: str) -> Record:
+        """EPIC-067: one image starts nothing new; the rest of the batch goes on."""
+        return self._item_command("pause", control.pause_item, actor, job_id, item_id, key)
+
+    def resume_item(self, actor: UUID, job_id: UUID, item_id: UUID, key: str) -> Record:
+        return self._item_command("resume", control.resume_item, actor, job_id, item_id, key)
+
+    def _item_command(
+        self, name: str, command: Any, actor: UUID, job_id: UUID, item_id: UUID, key: str
+    ) -> Record:
+        request = {"job": str(job_id), "item": str(item_id)}
+        return self._idempotent(
+            f"post_jobs_jobid_items_itemid_{name}",
+            actor,
+            _key(key),
+            request,
+            lambda s: command(s, job_id, item_id),
+        )
+
     # Queries ----------------------------------------------------------------------------
 
     def get(self, job_id: UUID) -> Record:

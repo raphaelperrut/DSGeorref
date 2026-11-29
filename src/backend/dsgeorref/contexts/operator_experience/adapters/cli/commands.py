@@ -110,7 +110,7 @@ TEXT: dict[str, tuple[str, ...]] = {
     "projects list": ("projectId", "name", "revision", "updatedAt"),
     "workspace roots": ("rootId", "name", "readOnly"),
     "workspace ls": ("entryId", "kind", "name", "sizeBytes"),
-    "jobs items": ("position", "key", "state", "waitReason", "resultRef"),
+    "jobs items": ("position", "key", "state", "paused", "waitReason", "resultRef"),
     "jobs events": ("sequence", "type", "occurredAt"),
 }
 ARGUMENTS: dict[str, tuple[str, type]] = {

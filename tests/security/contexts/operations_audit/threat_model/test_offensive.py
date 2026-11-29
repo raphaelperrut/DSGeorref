@@ -58,6 +58,9 @@ ROUTES = {
     ("POST", "/api/v1/jobs/{jobId}/pause"),
     ("GET", "/api/v1/jobs/{jobId}/items"),
     ("POST", "/api/v1/jobs/{jobId}/items/{itemId}/cancel"),
+    # EPIC-067 pause and resume one image (OpenAPI 2.10.0).
+    ("POST", "/api/v1/jobs/{jobId}/items/{itemId}/pause"),
+    ("POST", "/api/v1/jobs/{jobId}/items/{itemId}/resume"),
     # EPIC-019 Resource Governor state (OpenAPI 2.9.0).
     ("GET", "/api/v1/admin/governor"),
 }

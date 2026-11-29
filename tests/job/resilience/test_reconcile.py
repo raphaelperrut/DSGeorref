@@ -48,7 +48,7 @@ def history(service, engine):
 
 def test_contract_lists_every_check():
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert document["version"] == "1.8.0"
+    assert document["version"] == "1.9.0"
     assert set(document["reconcile"]["checks"]) == set(CHECKS)
 
 
@@ -85,6 +85,8 @@ CORRUPTIONS = {
     "item_cancel": "UPDATE jobs.items SET cancel_requested_at = now() WHERE state = 'cancelled'; "
     "UPDATE jobs.work_units SET state = 'pending' WHERE state = 'cancelled'",
     "job_pause": "UPDATE jobs.jobs SET paused = true, paused_at = now() WHERE state = 'partial'",
+    "item_pause": "UPDATE jobs.items SET paused_at = now() - interval '1 hour', "
+    "revision = revision + 1 WHERE state = 'running'",
     "item_result": "UPDATE jobs.items SET result_ref = 'artifacts://other' "
     "WHERE state = 'succeeded'",
     "job_outcome": "UPDATE jobs.jobs SET state = 'succeeded', progress = 1 WHERE id = "

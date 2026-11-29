@@ -13,7 +13,7 @@ off and cancelled; results become visible only with the success commit.
 REQ-RES-001 (EPIC-019): a stage starts only if the Resource Governor admits it; its demand
 is reserved on the attempt and returned when the attempt leaves running.
 REQ-SCH-002 (EPIC-018): the success of a stage makes the next stage of its item runnable;
-a paused job starts nothing, and a cancelled item stops like a cancelled job.
+a paused job or item starts nothing, and a cancelled item stops like a cancelled job.
 """
 
 from collections.abc import Callable, Sequence
@@ -34,6 +34,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     transition,
 )
 
+from . import control
 from . import transitions as tx
 from .governor import GovernedStore, Governor, placement
 
@@ -99,7 +100,7 @@ class Engine:
             job = tx.locked_job(store, job_id)
             unit = store.get("work_units", {"id": unit_id, "job_id": job_id}, lock=True)
             now = store.now()
-            if unit is None or not self._claimable(job, unit, now):
+            if unit is None or not control.claimable(store, job, unit, now):
                 return None
             if tx.stop_requested(store, job, unit):
                 return None
@@ -245,16 +246,6 @@ class Engine:
     @staticmethod
     def _run_attempts(unit: Record) -> int:
         return int(unit["attempts"]) - int(unit["retry_base"])
-
-    @staticmethod
-    def _claimable(job: Record, unit: Record | None, now: datetime) -> bool:
-        if unit is None or unit["state"] != "pending" or job["cancel_requested"]:
-            return False
-        if job["state"] not in {"queued", "running"} or job["execution_mode"] != "worker":
-            return False
-        if job.get("paused"):
-            return False
-        return unit["not_before"] is None or unit["not_before"] <= now
 
     def _lease(
         self, store: EngineStore, job: Record, unit: Record, now: datetime, attempt_id: UUID

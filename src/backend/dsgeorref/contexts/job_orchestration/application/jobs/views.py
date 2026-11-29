@@ -33,7 +33,7 @@ def job_view(row: Record) -> dict[str, Any]:
 
 
 def item_view(row: Record) -> dict[str, Any]:
-    """OpenAPI 2.9.0 `JobItem`: one image of the batch and its verdict (EPIC-018); waitReason
+    """OpenAPI 2.10.0 `JobItem`: one image of the batch and its verdict (EPIC-018); waitReason
     is why its next stage waits for the Resource Governor, if it does (EPIC-019)."""
     return {
         "itemId": str(row["id"]),
@@ -42,6 +42,7 @@ def item_view(row: Record) -> dict[str, Any]:
         "state": row["state"],
         "admitted": row["admitted_at"] is not None,
         "cancelRequested": row["cancel_requested_at"] is not None,
+        "paused": row.get("paused_at") is not None,
         "failureCode": row["failure_code"],
         "resultRef": row["result_ref"],
         "stages": int(row["stages"]),
@@ -52,11 +53,12 @@ def item_view(row: Record) -> dict[str, Any]:
 
 
 def accepted(row: Record, command: str) -> dict[str, Any]:
-    """OpenAPI `AcceptedOperation`: the job is the operation; the image, for cancel_item."""
+    """OpenAPI `AcceptedOperation`: the job is the operation; the image, for the item
+    commands (cancel_item, pause_item, resume_item)."""
     if command in {"cancel", "cancel_item"}:
         state = "cancelled" if row["state"] == "cancelled" else "accepted"
         submitted = row["cancel_requested_at"]
-    elif command == "pause":
+    elif command in {"pause", "pause_item"}:
         state, submitted = "accepted", row["paused_at"] or row["updated_at"]
     else:
         state, submitted = "accepted", row["updated_at"]

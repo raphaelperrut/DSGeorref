@@ -812,6 +812,20 @@ export type PostJobsJobidItemsItemidCancelResponse = {
 };
 
 /**
+ * PostJobsJobidItemsItemidPauseResponse
+ */
+export type PostJobsJobidItemsItemidPauseResponse = {
+    data: AcceptedOperation;
+};
+
+/**
+ * PostJobsJobidItemsItemidResumeResponse
+ */
+export type PostJobsJobidItemsItemidResumeResponse = {
+    data: AcceptedOperation;
+};
+
+/**
  * JobItem
  *
  * Uma imagem do lote (EPIC-018), com o seu veredito.
@@ -823,6 +837,10 @@ export type JobItem = {
     state: 'pending' | 'running' | 'succeeded' | 'failed' | 'cancelled';
     admitted: boolean;
     cancelRequested: boolean;
+    /**
+     * A imagem está pausada (EPIC-067); não inicia estágio novo até ser retomada.
+     */
+    paused: boolean;
     failureCode: string | null;
     resultRef: string | null;
     stages: number;
@@ -2909,6 +2927,136 @@ export type PostJobsJobidItemsItemidCancelResponses = {
 };
 
 export type PostJobsJobidItemsItemidCancelResponse2 = PostJobsJobidItemsItemidCancelResponses[keyof PostJobsJobidItemsItemidCancelResponses];
+
+export type PostJobsJobidItemsItemidPauseData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+        /**
+         * Identificador de itemId (uma imagem do lote).
+         */
+        itemId: string;
+    };
+    query?: never;
+    url: '/jobs/{jobId}/items/{itemId}/pause';
+};
+
+export type PostJobsJobidItemsItemidPauseErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostJobsJobidItemsItemidPauseError = PostJobsJobidItemsItemidPauseErrors[keyof PostJobsJobidItemsItemidPauseErrors];
+
+export type PostJobsJobidItemsItemidPauseResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    202: PostJobsJobidItemsItemidPauseResponse;
+};
+
+export type PostJobsJobidItemsItemidPauseResponse2 = PostJobsJobidItemsItemidPauseResponses[keyof PostJobsJobidItemsItemidPauseResponses];
+
+export type PostJobsJobidItemsItemidResumeData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+        /**
+         * Identificador de itemId (uma imagem do lote).
+         */
+        itemId: string;
+    };
+    query?: never;
+    url: '/jobs/{jobId}/items/{itemId}/resume';
+};
+
+export type PostJobsJobidItemsItemidResumeErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostJobsJobidItemsItemidResumeError = PostJobsJobidItemsItemidResumeErrors[keyof PostJobsJobidItemsItemidResumeErrors];
+
+export type PostJobsJobidItemsItemidResumeResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    202: PostJobsJobidItemsItemidResumeResponse;
+};
+
+export type PostJobsJobidItemsItemidResumeResponse2 = PostJobsJobidItemsItemidResumeResponses[keyof PostJobsJobidItemsItemidResumeResponses];
 
 export type GetJobsJobidResultsData = {
     body?: never;

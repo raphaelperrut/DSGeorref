@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -159,7 +159,7 @@
     "authority": "derived from its stages in the same transaction, under the job lock; reconcile checks it (item_state)",
     "failure_code": "the failure code of the stage that failed, only while failed",
     "result_ref": "the result_ref of the last stage, published once with the item success",
-    "events": "ItemStateChanged {itemId, key, from, to} on every item transition; ItemAdmitted {itemId, key}; ItemCancelRequested {itemId, key}",
+    "events": "ItemStateChanged {itemId, key, from, to} on every item transition; ItemAdmitted {itemId, key}; ItemCancelRequested {itemId, key}; ItemPaused {itemId, key}; ItemResumed {itemId, key}",
     "isolation": "the failure of one item never stops another; the batch ends partial without waiting for review (REQ-EPIC-062)",
     "admission": {
       "requirement": "REQ-BEX-002, REQ-BEX-008",
@@ -294,7 +294,8 @@
       "item_waiting": "a waiting item has every stage blocked or cancelled",
       "item_window": "no batch has more open admitted items than its window; an open, unpaused, uncancelled batch with waiting items keeps its window full",
       "item_cancel": "a cancelled item has no pending or blocked stage",
-      "job_pause": "only an open, uncancelled job is paused"
+      "job_pause": "only an open, uncancelled job is paused",
+      "item_pause": "a paused item started no stage after its pause"
     }
   },
   "changes": {
@@ -304,7 +305,8 @@
     "1.5.0": "admission window, pause and per-item cancellation (EPIC-018 Lote 2)",
     "1.6.0": "Resource Governor admission with reservations on attempts and deferral (EPIC-019 Lote 1)",
     "1.7.0": "fair admission: waiting_since and the fairness wait reasons (EPIC-019 Lote 2, jobs_v7)",
-    "1.8.0": "GPU device and CPU fallback on attempts (EPIC-019 Lote 3, jobs_v8)"
+    "1.8.0": "GPU device and CPU fallback on attempts (EPIC-019 Lote 3, jobs_v8)",
+    "1.9.0": "pause and resume per item, ItemPaused and ItemResumed (EPIC-067 Lote 3, jobs_v9)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {
@@ -313,7 +315,15 @@
     "effect": "nothing is admitted, claimed or offered while paused; stages already running finish their current stage",
     "command": "pause: only an open job, not paused and not cancelled (JobPaused event)",
     "unpause": "resume lifts the pause (JobUnpaused event): pending stages are offered again, keeping any backoff, and the window is filled",
-    "ends": "a job that reaches a terminal state, or whose cancellation is requested, is no longer paused"
+    "ends": "a job that reaches a terminal state, or whose cancellation is requested, is no longer paused",
+    "item": {
+      "requirement": "REQ-BEX-007 (EPIC-067 Lote 3, decision 9 of #231)",
+      "flag": "items.paused_at (jobs_v9); no item state is added: a paused item stays pending or running",
+      "effect": "no stage of the item is claimed or offered while paused; its running stage finishes; it keeps its slot in the admission window",
+      "command": "pause_item: only an open item of an open job, not paused and whose cancellation was not requested (ItemPaused)",
+      "resume": "resume_item lifts it (ItemResumed): its pending stages are offered again, keeping any backoff; a paused job still offers nothing",
+      "ends": "an item that closes, or whose cancellation is requested, is no longer paused (constraint items_pause_only_when_open)"
+    }
   },
   "governor": {
     "requirement": "REQ-RES-001, REQ-DIS-002, REQ-SCH-001, REQ-SCH-003, REQ-SCH-004 (EPIC-019)",
