@@ -39,7 +39,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.6.0"
+SUPPORTED = "1.7.0"
 BATCH_PROFILE = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"
@@ -51,7 +51,7 @@ RESOURCES = (
     / "contracts/contexts/job_orchestration/job"
     / "resource-governor-admission-control-e-orcamento-adaptat/resource-profile.json"
 )
-RESOURCES_SUPPORTED = "1.0.0"
+RESOURCES_SUPPORTED = "1.1.0"
 SNAPSHOTS = "dsgeorref.contexts.operations_audit.adapters.hardware.postgres"
 
 

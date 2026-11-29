@@ -51,6 +51,52 @@ class Capacity:
 
 
 @dataclass(frozen=True)
+class Fairness:
+    weights: Mapping[str, int]
+    aging_seconds: int
+    project_share: float
+    job_share: float
+    interactive_reserve_ratio: float
+    circuit_failures: int
+    circuit_window_seconds: int
+    circuit_cooldown_seconds: int
+    fresh_defers: int
+
+    @classmethod
+    def load(cls, document: Mapping[str, Any]) -> "Fairness":
+        try:
+            weights, circuit = dict(document["weights"]), document["circuit"]
+            ratios = (document["project_share"], document["job_share"])
+            reserve = document["interactive_reserve_ratio"]
+            counts = (
+                document["aging_seconds"],
+                circuit["failures"],
+                circuit["window_seconds"],
+                circuit["cooldown_seconds"],
+                document["contention_fresh_defers"],
+            )
+        except (KeyError, TypeError, ValueError) as error:
+            raise JobError("invalid_input") from error
+        if set(weights) != set(RESOURCE_CLASSES):
+            raise JobError("invalid_input")
+        if any(type(v) is not int or v < 1 for v in (*weights.values(), *counts)):
+            raise JobError("invalid_input")
+        if any(type(v) not in (int, float) or not 0 < v <= 1 for v in ratios):
+            raise JobError("invalid_input")
+        if type(reserve) not in (int, float) or not 0 <= reserve < 1:
+            raise JobError("invalid_input")
+        return cls(
+            weights, counts[0], float(ratios[0]), float(ratios[1]), float(reserve), *counts[1:]
+        )
+
+    def age(self, resource_class: str, since: datetime | None, now: datetime) -> float:
+        """Waiting seconds times the class weight: interactive ages fastest."""
+        if since is None:
+            return 0.0
+        return (now - since).total_seconds() * self.weights[resource_class]
+
+
+@dataclass(frozen=True)
 class ResourceProfile:
     """The resource profile contract: demands per class (and per kind), headroom, freshness."""
 
@@ -60,6 +106,7 @@ class ResourceProfile:
     max_snapshot_age_seconds: int
     temp_disk_label: str
     defer_seconds: int
+    fairness: Fairness
 
     @classmethod
     def load(cls, document: Mapping[str, Any]) -> "ResourceProfile":
@@ -70,6 +117,7 @@ class ResourceProfile:
             headroom = capacity["headroom_ratio"]
             age, label = capacity["max_snapshot_age_seconds"], capacity["temp_disk_label"]
             defer = admission["defer_seconds"]
+            fairness = Fairness.load(document["fairness"])
         except (KeyError, TypeError, AttributeError) as error:
             raise JobError("invalid_input") from error
         if set(classes) != set(RESOURCE_CLASSES):
@@ -78,7 +126,7 @@ class ResourceProfile:
             raise JobError("invalid_input")
         if any(type(v) is not int or v < 1 for v in (age, defer)) or not label:
             raise JobError("invalid_input")
-        return cls(classes, kinds, float(headroom), age, label, defer)
+        return cls(classes, kinds, float(headroom), age, label, defer, fairness)
 
     def demand(self, kind: str, resource_class: str) -> Demand:
         """A kind declared on its own wins; otherwise its resource class decides."""

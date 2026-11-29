@@ -298,7 +298,7 @@ def test_downgrade_is_refused_while_a_batch_has_chained_stages(service):
     jobs.create(ACTOR, PROJECT, key("keep"), batch(plans, images=("a",)), "direct")
     with pytest.raises(Exception, match="batch items exist"):
         migrate(dsn.replace("postgresql://", "postgresql+psycopg://", 1), "downgrade")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v6",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v7",)]
 
 
 def ready_envelopes(dsn, job_id):

@@ -47,3 +47,22 @@ Migração `jobs_v6`, `resource-profile.json` 1.0.0 e `state-machine.json` 1.6.0
 | Testes | Os fixtures de jobs registram um snapshot sintético grande (64 núcleos, 256 GiB), com a elegibilidade real do catálogo do EPIC-082, como o `supervise` faria |
 | Ordem de locks | O advisory lock fica depois de job e unit; a `lock-and-queue-policy` congelada não muda |
 | Limite | Sem fairness: o primeiro a pedir leva. Isso é o Lote 2 |
+
+## Lote 2 — admissão justa
+
+Migração `jobs_v7`, `resource-profile.json` 1.1.0 (seção `fairness`) e `state-machine.json` 1.7.0.
+Tudo continua na admissão do lease, sob o mesmo advisory lock, então vale igual nos modos direto e
+worker. As regras ficam em `domain/jobs/fairness.py` (puro); a aplicação só monta a visão.
+
+| Peça | Decisão |
+|---|---|
+| Ordem | Frescor da capacidade, circuit breaker do `kind`, cotas de projeto e de job, encaixe no orçamento, reserva interativa, aging. A primeira regra que segura o estágio vira o `wait_reason` |
+| Contenção | Só conta quem espera por capacidade (`memory`, `cpu`, `temp_disk`, `vram`, `interactive_reserve`, `aging`) e foi adiado há pouco (3 × `defer_seconds`). Quem espera pelo circuit breaker, por snapshot ou pela própria cota não é contenção |
+| Work-conserving | Cotas e aging só seguram um estágio enquanto há contenção. Sem ninguém esperando, um job usa a máquina toda |
+| Cotas | Sob contenção, um projeto que já tem algo rodando não passa de 60% de cada dimensão (`project_share`), e um job não passa de 60% da cota do projeto (`job_share`, 36% da máquina) quando outro job do mesmo projeto espera. Quem não tem nada rodando sempre pode começar um estágio, por maior que seja |
+| Reserva interativa | Todas as classes menos `interactive` enxergam o orçamento menos 15%. Um estágio que caberia no total mas não nessa fatia espera com `interactive_reserve` |
+| Aging | `waiting_since` marca o primeiro adiamento e some com o lease. A idade é segundos de espera × peso da classe (`interactive` 8, `standard` e `gpu` 2, `batch` 1). O estágio mais velho acima de 120 que caiba sozinho na máquina fica protegido: um estágio mais novo só entra se os dois couberem juntos |
+| Circuit breaker | Sinal: tentativas do mesmo `kind` que terminaram `expired` (lease perdido: queda, OOM kill, travamento). Com 3 na janela de 300 s, o `kind` não entra até 120 s depois da última; depois, uma sonda por vez até a janela limpar. Outros `kind`s não são afetados |
+| Interativo | Isento de cotas e aging; obedece só à capacidade e ao circuit breaker |
+| Testes | 17 testes em `test_fairness.py`: regras puras e cenários no PostgreSQL. As 9 mutações das regras (cada cota, isenção de quem está ocioso, aging, precedência do mais velho, circuit e sonda, reserva, filtro de contenção) são pegas |
+| Limite | Valores de cotas, pesos e circuit são provisórios como as demandas; a calibração é do EPIC-040 |
