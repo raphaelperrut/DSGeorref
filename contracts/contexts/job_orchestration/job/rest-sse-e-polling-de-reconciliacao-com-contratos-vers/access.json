@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -8,13 +8,43 @@
     "get_jobs_jobid": "job:read",
     "post_jobs_jobid_cancel": "job:cancel",
     "post_jobs_jobid_resume": "job:resume",
-    "get_jobs_jobid_events": "job_event:list"
+    "get_jobs_jobid_events": "job_event:list",
+    "post_jobs_jobid_pause": "job:pause",
+    "get_jobs_jobid_items": "job_item:list",
+    "post_jobs_jobid_items_itemid_cancel": "job_item:cancel"
   },
   "project_role_grants": {
-    "owner": ["job:create", "job:read", "job:cancel", "job:resume", "job_event:list"],
-    "editor": ["job:create", "job:read", "job:cancel", "job:resume", "job_event:list"],
-    "reviewer": ["job:read", "job_event:list"],
-    "viewer": ["job:read", "job_event:list"]
+    "owner": [
+      "job:create",
+      "job:read",
+      "job:cancel",
+      "job:resume",
+      "job_event:list",
+      "job:pause",
+      "job_item:list",
+      "job_item:cancel"
+    ],
+    "editor": [
+      "job:create",
+      "job:read",
+      "job:cancel",
+      "job:resume",
+      "job_event:list",
+      "job:pause",
+      "job_item:list",
+      "job_item:cancel"
+    ],
+    "reviewer": [
+      "job:read",
+      "job_event:list",
+      "job_item:list"
+    ],
+    "viewer": [
+      "job:read",
+      "job_event:list",
+      "job_item:list"
+    ]
   },
-  "administrator_project_bypass": false
+  "administrator_project_bypass": false,
+  "batch": "EPIC-018 (#177): pausing and cancelling one image are run by whoever runs jobs; listing images by whoever follows them."
 }

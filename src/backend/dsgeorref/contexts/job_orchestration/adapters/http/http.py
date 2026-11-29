@@ -1,4 +1,4 @@
-"""HTTP translation of API-005 jobs (OpenAPI 2.7.0; EPIC-017 Lote 1).
+"""HTTP translation of API-005 jobs (OpenAPI 2.8.0; EPIC-017, EPIC-018 Lote 3).
 
 Every job error leaves as one Problem Details code from the rest-sse contract
 (REQ-RUN-006); commands require Idempotency-Key (REQ-RUN-007). The events operation
@@ -24,7 +24,7 @@ from dsgeorref.contexts.identity_access.adapters.local_identity.http import (
 )
 from dsgeorref.contexts.identity_access.adapters.local_identity.web import WebResponses
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
-from dsgeorref.contexts.job_orchestration.application.jobs.service import job_view
+from dsgeorref.contexts.job_orchestration.application.jobs.service import item_view, job_view
 from dsgeorref.contexts.job_orchestration.application.jobs.stream import stream
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from fastapi import FastAPI, Query, Request
@@ -42,6 +42,7 @@ ERRORS = {
     "internal_error": 500,
 }
 Limit = Annotated[int, Query(ge=1, le=500)]
+ItemLimit = Annotated[int, Query(ge=1, le=200)]
 After = Annotated[int, Query(ge=0)]
 SEQUENCE = re.compile(r"0|[1-9][0-9]{0,9}")
 
@@ -77,10 +78,12 @@ def event_view(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def accepted(row: dict[str, Any], command: str) -> dict[str, Any]:
-    """OpenAPI `AcceptedOperation` for cancel and resume: the job is the operation."""
-    if command == "cancel":
+    """OpenAPI `AcceptedOperation`: the job is the operation; the image, for cancel_item."""
+    if command in {"cancel", "cancel_item"}:
         state = "cancelled" if row["state"] == "cancelled" else "accepted"
         submitted = row["cancel_requested_at"]
+    elif command == "pause":
+        state, submitted = "accepted", row["paused_at"] or row["updated_at"]
     else:
         state, submitted = "accepted", row["updated_at"]
     return {"operationId": str(row["id"]), "state": state, "submittedAt": submitted.isoformat()}
@@ -126,6 +129,33 @@ class Routes:
         def run() -> Any:
             row = self.surface.resume(Caller(request, True), jobId, _key(request))
             return {"data": accepted(row, "resume")}
+
+        return self.respond(202, run)
+
+    def pause(self, request: Request, jobId: UUID) -> Any:
+        def run() -> Any:
+            row = self.surface.pause(Caller(request, True), jobId, _key(request))
+            return {"data": accepted(row, "pause")}
+
+        return self.respond(202, run)
+
+    def items(
+        self, request: Request, jobId: UUID, cursor: str | None = None, limit: ItemLimit = 100
+    ) -> Any:
+        def run() -> Any:
+            if cursor is not None and SEQUENCE.fullmatch(cursor) is None:
+                raise Denied("validation_failed")
+            start = int(cursor) if cursor is not None else 0
+            rows, following = self.surface.items(Caller(request, False), jobId, start, limit)
+            page = {"limit": limit, "nextCursor": None if following is None else str(following)}
+            return {"items": [item_view(row) for row in rows], "page": page}
+
+        return self.respond(200, run)
+
+    def cancel_item(self, request: Request, jobId: UUID, itemId: UUID) -> Any:
+        def run() -> Any:
+            row = self.surface.cancel_item(Caller(request, True), jobId, itemId, _key(request))
+            return {"data": accepted(row, "cancel_item")}
 
         return self.respond(202, run)
 
@@ -186,6 +216,15 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
         ("/jobs/{jobId}/cancel", "POST", routes.cancel, 202, "post_jobs_jobid_cancel"),
         ("/jobs/{jobId}/resume", "POST", routes.resume, 202, "post_jobs_jobid_resume"),
         ("/jobs/{jobId}/events", "GET", routes.events, 200, "get_jobs_jobid_events"),
+        ("/jobs/{jobId}/pause", "POST", routes.pause, 202, "post_jobs_jobid_pause"),
+        ("/jobs/{jobId}/items", "GET", routes.items, 200, "get_jobs_jobid_items"),
+        (
+            "/jobs/{jobId}/items/{itemId}/cancel",
+            "POST",
+            routes.cancel_item,
+            202,
+            "post_jobs_jobid_items_itemid_cancel",
+        ),
     ):
         app.add_api_route(
             "/api/v1" + path, handler, methods=[method], status_code=status, operation_id=operation

@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "story": "STORY-0089",
   "owner": "BC-010",
   "requirements": [
@@ -14,7 +14,7 @@
   ],
   "http": {
     "authority": "contracts/http/openapi.yaml",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "access": "access.json",
     "authorization_order": "the job is read first (absent: not_found); then BC-002 decides on the project of the job (no role: forbidden)"
   },
@@ -23,23 +23,31 @@
     "operations": [
       "post_projects_projectid_jobs",
       "post_jobs_jobid_cancel",
-      "post_jobs_jobid_resume"
+      "post_jobs_jobid_resume",
+      "post_jobs_jobid_pause",
+      "post_jobs_jobid_items_itemid_cancel"
     ],
     "store": "jobs.requests, per operation, principal and key hash; the same key and payload replays the outcome, a different payload is conflict"
   },
   "accepted_operation": {
     "operations": [
       "post_jobs_jobid_cancel",
-      "post_jobs_jobid_resume"
+      "post_jobs_jobid_resume",
+      "post_jobs_jobid_pause",
+      "post_jobs_jobid_items_itemid_cancel"
     ],
-    "operationId": "the jobId: the job is the long-running operation",
+    "operationId": "the jobId: the job is the long-running operation (the itemId for the cancellation of one image)",
     "state": {
       "cancel": "cancelled when the request ended the job at once (no unit running), accepted while the job is cancelling",
-      "resume": "accepted: the job is queued again"
+      "resume": "accepted: the job is queued again",
+      "pause": "accepted: the job stays queued or running, with Job.paused true",
+      "cancel_item": "cancelled when the request ended the image at once (no stage running), accepted while its running stage has not stopped"
     },
     "submittedAt": {
       "cancel": "jobs.cancel_requested_at",
-      "resume": "updated_at of the job after the resume"
+      "resume": "updated_at of the job after the resume",
+      "pause": "jobs.paused_at",
+      "cancel_item": "items.cancel_requested_at"
     },
     "cancel_reason": "validated (string of at most 500 characters) and not stored: the job model has no field for it"
   },
@@ -53,7 +61,8 @@
       "duplicate": "conflict",
       "stale_revision": "conflict",
       "plan_authority_unavailable": "internal_error",
-      "authority_unavailable": "internal_error"
+      "authority_unavailable": "internal_error",
+      "item_not_found": "not_found"
     },
     "unknown": "internal_error"
   },
@@ -83,6 +92,15 @@
   },
   "changes": {
     "1.0.0": "REST of jobs, resume, idempotency, Problem Details, polling and SSE rules (EPIC-017 Lote 1)",
-    "1.1.0": "SSE failure, Last-Event-ID format, stream headers and thread use (EPIC-017 Lote 2)"
+    "1.1.0": "SSE failure, Last-Event-ID format, stream headers and thread use (EPIC-017 Lote 2)",
+    "1.2.0": "pause, image listing and per-image cancellation (EPIC-018 Lote 3, OpenAPI 2.8.0)"
+  },
+  "items": {
+    "operation": "get_jobs_jobid_items",
+    "order": "plan order (items.position)",
+    "cursor": "cursor: the position to start from, as page.nextCursor gave it; absent starts at the first image",
+    "page": "at most 200 items; page.nextCursor is the position of the next image, null on the last page",
+    "verdict": "state, failureCode while failed, resultRef once succeeded, admitted, cancelRequested, stages and stagesSucceeded",
+    "events": "image moves reach the event stream as ItemStateChanged, ItemAdmitted and ItemCancelRequested; JobPaused and JobUnpaused mark the pause"
   }
 }

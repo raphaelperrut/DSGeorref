@@ -43,6 +43,10 @@ PUBLIC_ACTIONS = frozenset(
         "job:cancel",
         "job:resume",
         "job_event:list",
+        # EPIC-018 batch control (BC-010 access.json 1.1.0).
+        "job:pause",
+        "job_item:list",
+        "job_item:cancel",
     }
 )
 

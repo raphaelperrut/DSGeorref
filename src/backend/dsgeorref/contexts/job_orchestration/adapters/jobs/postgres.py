@@ -46,6 +46,12 @@ UNITS = "SELECT * FROM jobs.work_units WHERE job_id = %s ORDER BY position"
 UNITS_FOR_UPDATE = UNITS + " FOR UPDATE"
 ITEMS = "SELECT * FROM jobs.items WHERE job_id = %s ORDER BY position"
 STAGES = "SELECT * FROM jobs.work_units WHERE item_id = %s ORDER BY stage"
+# One page of the images of a batch with their stage counts (EPIC-018, get_jobs_jobid_items).
+ITEM_PAGE = """SELECT i.*, count(u.id) AS stages,
+   count(u.id) FILTER (WHERE u.state = 'succeeded') AS stages_succeeded
+ FROM jobs.items i JOIN jobs.work_units u ON u.item_id = i.id
+ WHERE i.job_id = %s AND i.position >= %s
+ GROUP BY i.id ORDER BY i.position LIMIT %s"""
 # Runnable units, oldest job first; job and unit rows are locked, busy rows skipped.
 # A paused job and an item whose cancellation was requested start nothing (EPIC-018).
 NEXT_READY = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id
@@ -183,6 +189,9 @@ class PostgresJobStore(RecoveryQueries):
 
     def items(self, job_id: UUID) -> list[Record]:
         return list(self.connection.execute(ITEMS, (job_id,)).fetchall())
+
+    def item_page(self, job_id: UUID, start: int, limit: int) -> list[Record]:
+        return list(self.connection.execute(ITEM_PAGE, (job_id, start, limit)).fetchall())
 
     def stages(self, item_id: UUID, *, lock: bool = False) -> list[Record]:
         query = STAGES + (" FOR UPDATE" if lock else "")

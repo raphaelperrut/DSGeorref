@@ -73,6 +73,7 @@ def test_job_event_sequence_and_outbox(service, engine):
         "revision",
         "createdAt",
         "updatedAt",
+        "paused",  # OpenAPI 2.8.0 (EPIC-018)
     }
 
 

@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `6`
+- **Operações:** `9`
 
 ## Operações
 
@@ -12,7 +12,10 @@
 | `GET` | `/jobs/{jobId}` | `get_jobs_jobid` | `—` | `GetJobsJobidResponse` | `job:read` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/cancel` | `post_jobs_jobid_cancel` | `PostJobsJobidCancelRequest` | `PostJobsJobidCancelResponse` | `job:cancel` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/resume` | `post_jobs_jobid_resume` | `—` | `PostJobsJobidResumeResponse` | `job:resume` | `FROZEN` |
+| `POST` | `/jobs/{jobId}/pause` | `post_jobs_jobid_pause` | `—` | `PostJobsJobidPauseResponse` | `job:pause` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/events` | `get_jobs_jobid_events` | `—` | `GetJobsJobidEventsResponse` | `job_event:list` | `FROZEN` |
+| `GET` | `/jobs/{jobId}/items` | `get_jobs_jobid_items` | `—` | `GetJobsJobidItemsResponse` | `job_item:list` | `FROZEN` |
+| `POST` | `/jobs/{jobId}/items/{itemId}/cancel` | `post_jobs_jobid_items_itemid_cancel` | `—` | `PostJobsJobidItemsItemidCancelResponse` | `job_item:cancel` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/results` | `get_jobs_jobid_results` | `—` | `GetJobsJobidResultsResponse` | `result:list` | `FROZEN` |
 
 ## Invariantes

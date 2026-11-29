@@ -1,4 +1,4 @@
-"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.7.0 and BC-002."""
+"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.8.0 and BC-002."""
 
 import copy
 import csv
@@ -22,10 +22,11 @@ OPERATIONS = {
     for method, op in item.items()
     if isinstance(op, dict) and "operationId" in op
 }
-# Every code the job services raise (EPIC-014..016).
+# Every code the job services raise (EPIC-014..016; item_not_found since EPIC-018).
 JOB_ERRORS = {
     "invalid_input",
     "job_not_found",
+    "item_not_found",
     "plan_not_found",
     "transition_not_allowed",
     "duplicate",
@@ -36,9 +37,9 @@ JOB_ERRORS = {
 
 
 def test_epic_017_contrato_versions_and_operations():
-    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.7.0"
-    assert CATALOG["baseline_version"] == "2.7.0"
-    assert len(CATALOG["operations"]) == len(OPERATIONS) == 57
+    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.8.0"
+    assert CATALOG["baseline_version"] == "2.8.0"
+    assert len(CATALOG["operations"]) == len(OPERATIONS) == 60
     catalog = {op["operation_id"]: op for op in CATALOG["operations"]}
     with (ROOT / "contracts/http/API_CONTRACT_INDEX.csv").open(encoding="utf-8") as index:
         rows = {row["operation_id"]: row for row in csv.DictReader(index)}
@@ -97,8 +98,9 @@ def test_epic_017_contrato_grants_follow_the_owner_decision():
     assert roles == {
         "owner": everything,
         "editor": everything,
-        "reviewer": {"job:read", "job_event:list"},
-        "viewer": {"job:read", "job_event:list"},
+        # EPIC-018: whoever follows a job also lists its images.
+        "reviewer": {"job:read", "job_event:list", "job_item:list"},
+        "viewer": {"job:read", "job_event:list", "job_item:list"},
     }
     assert everything <= PUBLIC_ACTIONS
     assert ACCESS["administrator_project_bypass"] is False

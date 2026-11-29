@@ -169,6 +169,10 @@ export type Job = {
     revision: number;
     createdAt: string;
     updatedAt: string;
+    /**
+     * Lote pausado (EPIC-018); o job segue queued ou running.
+     */
+    paused?: boolean;
 };
 
 /**
@@ -791,6 +795,47 @@ export type PostJobsJobidCancelResponse = {
  */
 export type PostJobsJobidResumeResponse = {
     data: AcceptedOperation;
+};
+
+/**
+ * PostJobsJobidPauseResponse
+ */
+export type PostJobsJobidPauseResponse = {
+    data: AcceptedOperation;
+};
+
+/**
+ * PostJobsJobidItemsItemidCancelResponse
+ */
+export type PostJobsJobidItemsItemidCancelResponse = {
+    data: AcceptedOperation;
+};
+
+/**
+ * JobItem
+ *
+ * Uma imagem do lote (EPIC-018), com o seu veredito.
+ */
+export type JobItem = {
+    itemId: string;
+    key: string;
+    position: number;
+    state: 'pending' | 'running' | 'succeeded' | 'failed' | 'cancelled';
+    admitted: boolean;
+    cancelRequested: boolean;
+    failureCode: string | null;
+    resultRef: string | null;
+    stages: number;
+    stagesSucceeded: number;
+    updatedAt: string;
+};
+
+/**
+ * GetJobsJobidItemsResponse
+ */
+export type GetJobsJobidItemsResponse = {
+    items: Array<JobItem>;
+    page: PageMeta;
 };
 
 /**
@@ -2549,6 +2594,67 @@ export type PostJobsJobidResumeResponses = {
 
 export type PostJobsJobidResumeResponse2 = PostJobsJobidResumeResponses[keyof PostJobsJobidResumeResponses];
 
+export type PostJobsJobidPauseData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+    };
+    query?: never;
+    url: '/jobs/{jobId}/pause';
+};
+
+export type PostJobsJobidPauseErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostJobsJobidPauseError = PostJobsJobidPauseErrors[keyof PostJobsJobidPauseErrors];
+
+export type PostJobsJobidPauseResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    202: PostJobsJobidPauseResponse;
+};
+
+export type PostJobsJobidPauseResponse2 = PostJobsJobidPauseResponses[keyof PostJobsJobidPauseResponses];
+
 export type GetJobsJobidEventsData = {
     body?: never;
     headers?: {
@@ -2618,6 +2724,138 @@ export type GetJobsJobidEventsResponses = {
 };
 
 export type GetJobsJobidEventsResponse2 = GetJobsJobidEventsResponses[keyof GetJobsJobidEventsResponses];
+
+export type GetJobsJobidItemsData = {
+    body?: never;
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+    };
+    query?: {
+        /**
+         * page.nextCursor da página anterior; ausente começa na primeira imagem.
+         */
+        cursor?: string;
+        /**
+         * Tamanho de página, até 200 imagens.
+         */
+        limit?: number;
+    };
+    url: '/jobs/{jobId}/items';
+};
+
+export type GetJobsJobidItemsErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetJobsJobidItemsError = GetJobsJobidItemsErrors[keyof GetJobsJobidItemsErrors];
+
+export type GetJobsJobidItemsResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetJobsJobidItemsResponse;
+};
+
+export type GetJobsJobidItemsResponse2 = GetJobsJobidItemsResponses[keyof GetJobsJobidItemsResponses];
+
+export type PostJobsJobidItemsItemidCancelData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+        /**
+         * Identificador de itemId (uma imagem do lote).
+         */
+        itemId: string;
+    };
+    query?: never;
+    url: '/jobs/{jobId}/items/{itemId}/cancel';
+};
+
+export type PostJobsJobidItemsItemidCancelErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostJobsJobidItemsItemidCancelError = PostJobsJobidItemsItemidCancelErrors[keyof PostJobsJobidItemsItemidCancelErrors];
+
+export type PostJobsJobidItemsItemidCancelResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    202: PostJobsJobidItemsItemidCancelResponse;
+};
+
+export type PostJobsJobidItemsItemidCancelResponse2 = PostJobsJobidItemsItemidCancelResponses[keyof PostJobsJobidItemsItemidCancelResponses];
 
 export type GetJobsJobidResultsData = {
     body?: never;
