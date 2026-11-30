@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.12.0
+  version: 2.13.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -11127,14 +11127,15 @@ components:
           type: integer
           minimum: 0
         waitReason:
-          description: Por que o próximo estágio da imagem espera o Resource Governor (EPIC-019); null quando não espera.
+          description: Por que o próximo estágio da imagem espera o Resource Governor (EPIC-019); null quando não espera. A lista é extensível desde a 2.13.0 (EPIC-069), e o cliente aceita um motivo que não conhece.
           type:
           - string
           - 'null'
-          enum:
+          x-extensible-enum:
           - capacity_unknown
           - capacity_stale
           - circuit_open
+          - project_quota
           - project_share
           - job_share
           - memory
@@ -11143,7 +11144,6 @@ components:
           - vram
           - interactive_reserve
           - aging
-          - null
         updatedAt:
           type: string
           format: date-time
@@ -11248,10 +11248,12 @@ components:
             properties:
               reason:
                 type: string
-                enum:
+                description: Motivo de espera. A lista é extensível desde a 2.13.0 (EPIC-069), e o cliente aceita um motivo que não conhece.
+                x-extensible-enum:
                 - capacity_unknown
                 - capacity_stale
                 - circuit_open
+                - project_quota
                 - project_share
                 - job_share
                 - memory
@@ -11317,6 +11319,20 @@ components:
                 - high
               waitReason:
                 type: string
+                description: Motivo de espera. A lista é extensível desde a 2.13.0 (EPIC-069), e o cliente aceita um motivo que não conhece.
+                x-extensible-enum:
+                - capacity_unknown
+                - capacity_stale
+                - circuit_open
+                - project_quota
+                - project_share
+                - job_share
+                - memory
+                - cpu
+                - temp_disk
+                - vram
+                - interactive_reserve
+                - aging
               waitingSeconds:
                 type: number
                 minimum: 0

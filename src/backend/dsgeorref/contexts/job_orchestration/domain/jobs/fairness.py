@@ -18,10 +18,19 @@ from .governor import DIMENSIONS, Capacity, Demand, Fairness, ResourceProfile, d
 
 # Waiting for one of these means wanting capacity now: it is contention.
 CONTENDING = frozenset({"memory", "cpu", "temp_disk", "vram", "interactive_reserve", "aging"})
-REASONS = (
+# Every reason a stage may wait for, as the database stores it (jobs_v12) and the API shows
+# it. The API list is extensible (EPIC-069): clients accept a reason they do not know.
+WAIT_REASONS = (
+    "capacity_unknown",
+    "capacity_stale",
     "circuit_open",
+    "project_quota",
     "project_share",
     "job_share",
+    "memory",
+    "cpu",
+    "temp_disk",
+    "vram",
     "interactive_reserve",
     "aging",
 )
@@ -178,7 +187,7 @@ def arbitrate(
         return "circuit_open"
     interactive = who.resource_class == "interactive"
     if not interactive and contained(view):
-        return "project_share"  # the project's quota holds it back (wait reasons are frozen)
+        return "project_quota"
     if not interactive and (reason := share(profile.fairness, capacity.budget, view, need, who)):
         return reason
     if dimension := exceeds(view.total + need, capacity.budget, need):

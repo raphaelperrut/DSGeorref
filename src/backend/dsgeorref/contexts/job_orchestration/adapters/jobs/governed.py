@@ -39,7 +39,7 @@ DEFERRED = """SELECT u.*, j.execution_mode AS job_mode, j.paused AS job_paused
  FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id JOIN jobs.items i ON i.id = u.item_id
  WHERE u.state = 'pending' AND u.not_before > %s
    AND u.wait_reason IN ('memory', 'cpu', 'temp_disk', 'vram', 'interactive_reserve', 'aging',
-     'project_share', 'job_share')
+     'project_quota', 'project_share', 'job_share')
    AND j.state IN ('queued', 'running') AND NOT j.cancel_requested AND NOT j.paused
    AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
  ORDER BY CASE j.priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,

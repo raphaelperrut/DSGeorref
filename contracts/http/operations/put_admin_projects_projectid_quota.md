@@ -34,7 +34,7 @@ Nenhum.
 
 - Só o administrador da instância define a cota de um projeto (EPIC-068, decisão 4); qualquer outro chamador recebe `forbidden`.
 - `share` fica em (0, `globalShare`]: uma cota só estreita o share global, nunca o amplia; acima dele responde `validation_failed`. `maxStages` fica entre 1 e 1024.
-- `share` é o teto do share do projeto sob contenção (o share de job escala com ele) e continua work-conserving. `maxStages` é contenção: com esse número de estágios não interativos rodando, o próximo espera com `waitReason` `project_share` (o mesmo motivo do share: o limite do projeto), haja ou não outro esperando. Estágios interativos ficam fora da cota. A cota nunca relaxa orçamento, reserva interativa ou circuit breaker.
+- `share` é o teto do share do projeto sob contenção (o share de job escala com ele) e continua work-conserving. `maxStages` é contenção: com esse número de estágios não interativos rodando, o próximo espera com `waitReason` `project_quota` (desde a 2.13.0; na 2.12.0 era `project_share`), haja ou não outro esperando. Estágios interativos ficam fora da cota. A cota nunca relaxa orçamento, reserva interativa ou circuit breaker.
 - Definir os limites que o projeto já tem responde `conflict`.
 - Cada mudança acrescenta uma linha a `jobs.project_quota_changes` (revisão, valores anteriores e novos, ator), que nunca é alterada nem apagada.
 - A mesma `Idempotency-Key` com o mesmo corpo repete a resposta com a cota atual; com outro corpo responde `conflict`.

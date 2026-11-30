@@ -98,4 +98,4 @@ def test_downgrade_refuses_to_lose_results_or_checkpoints(service, engine):
     with pytest.raises(Exception, match="checkpoints or results exist"):
         alembic(dsn, "downgrade", "jobs_v2")
     # The refused downgrade rolls back whole: the schema stays at head.
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v11",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v12",)]
