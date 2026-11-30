@@ -1,5 +1,5 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -272,9 +272,12 @@
   },
   "checkpoints": {
     "table": "jobs.checkpoints, append-only",
-    "write": "only the running attempt of the unit, under its lease; the row records the unit spec_digest and a compat_digest",
-    "compat_digest": "SHA-256 chosen by the handler over input hashes, schema versions and code version",
-    "reuse": "an attempt may reuse the most recent checkpoint of its unit only when spec_digest and compat_digest both match; otherwise it starts from scratch"
+    "write": "only the running attempt of the unit, under its lease; the row records the unit spec_digest, the canonical manifest, its compat_digest and the content_digest",
+    "manifest": "declared by the handler (checkpoint-manifest.schema.json): format, codeVersion, inputs (name -> SHA-256) and schemas (name -> version); stored as its canonical text, JSON with sorted keys, no spaces, ASCII",
+    "compat_digest": "SHA-256 of the canonical manifest, derived by the server; PostgreSQL checks the pair (jobs_v13), so a row cannot claim a compatibility it does not declare",
+    "content_digest": "SHA-256 of the checkpoint content, given by the handler when it saves",
+    "reuse": "an attempt may reuse the most recent checkpoint of its unit only when spec_digest and the manifest both match and the runner's verifier reads the same content_digest from the ref; without a verifier, or when the content changed or cannot be read, it starts from scratch (ADR-038, fail-closed)",
+    "legacy": "rows written before jobs_v13 have no manifest and are never reused"
   },
   "reconcile": {
     "command": "python -m dsgeorref.contexts.job_orchestration.adapters.messaging.commands reconcile",
@@ -313,7 +316,8 @@
     "1.10.0": "job priority and JobPriorityChanged (EPIC-068 Lote 2, jobs_v10)",
     "1.11.0": "project quotas and their append-only audit, the effective priority on the attempt (EPIC-068 Lote 3, jobs_v11)",
     "1.12.0": "wait_reason project_quota (EPIC-069 Lote 1, jobs_v12)",
-    "1.13.0": "attemptId and attempt number on WorkUnitStateChanged into and out of running (EPIC-069 Lote 2)"
+    "1.13.0": "attemptId and attempt number on WorkUnitStateChanged into and out of running (EPIC-069 Lote 2)",
+    "1.14.0": "checkpoint compatibility manifests, server-derived compat_digest and verified content_digest (EPIC-066 Lote 1, jobs_v13)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {

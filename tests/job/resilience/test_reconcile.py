@@ -14,7 +14,8 @@ from dsgeorref.contexts.job_orchestration.adapters.jobs.invariants import CHECKS
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import CONTRACT
 from dsgeorref.contexts.job_orchestration.adapters.messaging import commands
 
-V1 = "1" * 64
+V1 = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
+CONTENT = "c" * 64  # the content digest these checkpoints declare
 
 
 def reconcile(dsn, capsys):
@@ -34,7 +35,7 @@ def history(service, engine):
     jobs, plans, dsn = service
     done = jobs.create(ACTOR, PROJECT, key("done"), plans.add(PROJECT, units=2), "direct")
     lease = engine.acquire()
-    engine.save_checkpoint(lease, V1, "checkpoints://a/1")
+    engine.save_checkpoint(lease, V1, "checkpoints://a/1", CONTENT)
     engine.succeed(lease, "artifacts://a")
     engine.fail(engine.acquire(), "transient", "io_timeout")
     ready_now(dsn)
@@ -48,7 +49,7 @@ def history(service, engine):
 
 def test_contract_lists_every_check():
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert document["version"] == "1.13.0"
+    assert document["version"] == "1.14.0"
     assert set(document["reconcile"]["checks"]) == set(CHECKS)
 
 

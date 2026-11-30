@@ -17,6 +17,7 @@ test.checkpoint  first run: saves a checkpoint and kills its own process; next r
 A marker file LOG_DIR/<NAME>.ready appears once the worker consumes.
 """
 
+import hashlib
 import os
 import sys
 import time
@@ -36,7 +37,12 @@ from dsgeorref.contexts.job_orchestration.application.jobs.runner import TaskFai
 DSN, BROKER, NAME, LOG_DIR, LEASE, CONCURRENCY = sys.argv[1:7]
 LOGS = Path(LOG_DIR)
 STUCK_SECONDS = 5
-COMPAT = "c" * 64
+MANIFEST = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
+
+
+def content(ref):
+    """The content digest of a fake checkpoint: its content is the ref text itself."""
+    return hashlib.sha256(ref.encode()).hexdigest()
 
 
 def started(envelope, note=""):
@@ -85,10 +91,11 @@ def invalid(envelope, context):
 
 
 def checkpoint(envelope, context):
-    restored = context.restore(COMPAT)
+    restored = context.restore(MANIFEST)
     unit, _runs = started(envelope, restored or "")
     if restored is None:
-        context.save(COMPAT, f"checkpoints://{unit}/half")
+        ref = f"checkpoints://{unit}/half"
+        context.save(MANIFEST, ref, content(ref))
         os._exit(1)  # the pool child dies after the checkpoint commit
     return f"artifacts://{unit}"
 
@@ -112,7 +119,9 @@ if __name__ == "__main__":
     topology = Topology.load()
     app = build_celery(BROKER, topology)
     declare(app, topology)
-    worker = build_worker(DSN, NAME, HANDLERS, commands.drain_reports(DSN), int(LEASE))
+    worker = build_worker(
+        DSN, NAME, HANDLERS, commands.drain_reports(DSN), int(LEASE), verifier=content
+    )
     register(app, topology, worker)
     app.worker_main(
         [

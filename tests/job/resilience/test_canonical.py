@@ -18,7 +18,8 @@ from dsgeorref.contexts.job_orchestration.application.jobs.runner import Runner
 from dsgeorref.contexts.job_orchestration.application.jobs.worker import Worker
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import RetryPolicy
 
-COMPAT = "c" * 64
+COMPAT = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
+CONTENT = "c" * 64  # the content digest these checkpoints declare
 
 
 def reconciled(dsn):
@@ -175,7 +176,7 @@ def test_cooperative_cancel_containment_no_partial_publish(service):
     job = jobs.create(ACTOR, PROJECT, key("cancel"), plans.add(PROJECT, units=4), "direct")
     engine.succeed(engine.acquire(), "artifacts://done")  # finished before the request
     cooperative, stuck = engine.acquire(), engine.acquire()
-    engine.save_checkpoint(cooperative, COMPAT, "checkpoints://half")
+    engine.save_checkpoint(cooperative, COMPAT, "checkpoints://half", CONTENT)
     jobs.request_cancel(ACTOR, job["id"], key("cancel"))
     assert engine.heartbeat(cooperative) is True  # the safe point sees the request
     engine.stop(cooperative)
@@ -183,7 +184,7 @@ def test_cooperative_cancel_containment_no_partial_publish(service):
     time.sleep(1.2)
     assert engine.contain() == 1
     rejected("lease_lost", engine.succeed, stuck, "artifacts://late")
-    rejected("lease_lost", engine.save_checkpoint, stuck, COMPAT, "checkpoints://late")
+    rejected("lease_lost", engine.save_checkpoint, stuck, COMPAT, "checkpoints://late", CONTENT)
     assert [row[0] for row in unit_rows(dsn, job["id"])] == [
         "succeeded",
         "cancelled",

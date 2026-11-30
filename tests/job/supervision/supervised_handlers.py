@@ -5,6 +5,7 @@ module (imported as `supervised_handlers`) instead of the test module. Each hand
 the tests must watch writes its pid to $SUPERVISION_PIDFILE before blocking.
 """
 
+import hashlib
 import os
 import signal
 import subprocess
@@ -12,7 +13,12 @@ import time
 
 from dsgeorref.contexts.job_orchestration.application.jobs.runner import TaskFailure
 
-V1 = "1" * 64
+MANIFEST = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
+
+
+def content(ref):
+    """The content digest of a fake checkpoint: its content is the ref text itself."""
+    return hashlib.sha256(ref.encode()).hexdigest()
 
 
 def _pid(value=None):
@@ -26,14 +32,14 @@ def returns(envelope, context):
 
 
 def checkpoints(envelope, context):
-    if context.restore(V1) is None:
-        context.save(V1, "checkpoints://unit/step-1")
+    if context.restore(MANIFEST) is None:
+        context.save(MANIFEST, "checkpoints://unit/step-1", content("checkpoints://unit/step-1"))
         raise TaskFailure("transient", "first_run_fails")
     return "artifacts://unit/resumed"
 
 
 def bad_checkpoint(envelope, context):
-    context.save("not-a-digest", "checkpoints://unit/x")
+    context.save({"format": "unit-state/1"}, "checkpoints://unit/x", content("x"))
     return "artifacts://unit/never"
 
 

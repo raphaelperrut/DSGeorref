@@ -116,7 +116,7 @@ def test_result_comes_back_from_another_process(service, engine):
 def test_checkpoints_and_failure_classes_cross_the_pipe(service, engine):
     _jobs, _plans, dsn = service
     one_job(service)
-    runner = Runner(engine, {KIND: handlers.checkpoints}, supervisor())
+    runner = Runner(engine, {KIND: handlers.checkpoints}, supervisor(), handlers.content)
     runner.run_once()
     assert unit(dsn) == ("pending", None, None)  # transient: retried by policy
     assert attempt_codes(dsn) == ["first_run_fails"]

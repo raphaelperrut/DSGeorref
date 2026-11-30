@@ -45,7 +45,10 @@ COLUMNS = {
     "project_quota_changes": (
         "id project_id revision share_from share_to max_stages_from max_stages_to actor changed_at"
     ),
-    "checkpoints": "id work_unit_id attempt_id spec_digest compat_digest ref created_at",
+    "checkpoints": (
+        "id work_unit_id attempt_id spec_digest compat_digest ref created_at "
+        "manifest content_digest"
+    ),
     "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
 }
 
@@ -93,8 +96,9 @@ CONTAINABLE = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.
    OR i.cancel_requested_at <= %(before)s)
  ORDER BY LEAST(j.cancel_requested_at, i.cancel_requested_at), u.id LIMIT %(limit)s
  FOR UPDATE OF j, u SKIP LOCKED"""
+# A row without a manifest predates jobs_v13 and is never reused (EPIC-066).
 LATEST_CHECKPOINT = """SELECT * FROM jobs.checkpoints
- WHERE work_unit_id = %s AND spec_digest = %s AND compat_digest = %s
+ WHERE work_unit_id = %s AND spec_digest = %s AND compat_digest = %s AND manifest IS NOT NULL
  ORDER BY created_at DESC, id DESC LIMIT 1"""
 # Read without a row lock: the transport is called outside any transaction (policy).
 NEXT_OUTBOX = """SELECT * FROM jobs.outbox WHERE published_at IS NULL AND available_at <= %s

@@ -276,8 +276,8 @@ OUTCOMES: dict[str, Callable[[tuple[Any, ...]], Any]] = {
 }
 CALLS: dict[str, Callable[..., Any]] = {
     "safe": lambda context: context(),
-    "save": lambda context, compat, ref: context.save(compat, ref),
-    "restore": lambda context, compat: context.restore(compat),
+    "save": lambda context, manifest, ref, content: context.save(manifest, ref, content),
+    "restore": lambda context, manifest: context.restore(manifest),
 }
 
 
@@ -294,11 +294,11 @@ class _ChildContext:
     def __call__(self) -> None:
         self._ask("safe")
 
-    def save(self, compat_digest: str, ref: str) -> None:
-        self._ask("save", compat_digest, ref)
+    def save(self, manifest: Any, ref: str, content_digest: str) -> None:
+        self._ask("save", manifest, ref, content_digest)
 
-    def restore(self, compat_digest: str) -> str | None:
-        value: str | None = self._ask("restore", compat_digest)
+    def restore(self, manifest: Any) -> str | None:
+        value: str | None = self._ask("restore", manifest)
         return value
 
     def _ask(self, *message: Any) -> Any:

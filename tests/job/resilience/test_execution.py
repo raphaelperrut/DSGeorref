@@ -5,6 +5,7 @@ its `Context`; both go through the lease, so a contained or lost attempt commits
 nothing. The supervisor loop runs `Engine.contain` at the contract interval.
 """
 
+import hashlib
 import time
 
 import psycopg
@@ -17,7 +18,18 @@ from dsgeorref.contexts.job_orchestration.application.jobs.engine import Engine
 from dsgeorref.contexts.job_orchestration.application.jobs.runner import Runner, TaskFailure
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import RetryPolicy
 
-V1, V2 = "1" * 64, "2" * 64
+
+def manifest(code="1.0.0"):
+    """A checkpoint manifest (EPIC-066); only the code version varies in these tests."""
+    return {"format": "unit-state/1", "codeVersion": code, "inputs": {}, "schemas": {}}
+
+
+def content(ref):
+    """The content digest of a fake checkpoint: its content is the ref text itself."""
+    return hashlib.sha256(ref.encode()).hexdigest()
+
+
+V1, V2 = manifest("1.0.0"), manifest("2.0.0")
 
 
 def unit(dsn):
@@ -44,12 +56,12 @@ def test_epic_016_execucao_checkpoint_survives_a_crash(service, engine):
     def handler(envelope, context):
         seen.append((context.restore(V1), context.restore(V2)))
         if len(seen) == 1:
-            context.save(V1, "checkpoints://unit/step-1")
+            context.save(V1, "checkpoints://unit/step-1", content("checkpoints://unit/step-1"))
             raise RuntimeError("worker crashed after the checkpoint")
         context()
         return "artifacts://unit/out"
 
-    runner = Runner(engine, {"classic.match": handler})
+    runner = Runner(engine, {"classic.match": handler}, verifier=content)
     runner.run_once()
     assert unit(dsn) == ("pending", None, None)  # transient: retried by policy
     ready_now(dsn)
@@ -64,9 +76,13 @@ def test_epic_016_execucao_checkpoint_survives_a_crash(service, engine):
     (
         (lambda e, c: "/var/lib/dsgeorref/out.tif", "invalid_result"),
         (lambda e, c: 7, "invalid_result"),
-        (lambda e, c: c.save("short", "checkpoints://x"), "invalid_checkpoint"),
-        (lambda e, c: c.save(V1, "/abs/path"), "invalid_checkpoint"),
-        (lambda e, c: c.restore("A" * 64), "invalid_checkpoint"),
+        (
+            lambda e, c: c.save({"codeVersion": "1"}, "checkpoints://x", "a" * 64),
+            "invalid_checkpoint",
+        ),
+        (lambda e, c: c.save(V1, "/abs/path", "a" * 64), "invalid_checkpoint"),
+        (lambda e, c: c.save(V1, "checkpoints://x", "A" * 64), "invalid_checkpoint"),
+        (lambda e, c: c.restore("a" * 64), "invalid_checkpoint"),
     ),
 )
 def test_epic_016_execucao_untrusted_handler_values_fail_permanently(
@@ -84,7 +100,7 @@ def test_epic_016_execucao_cancel_at_a_safe_point_keeps_nothing_partial(service,
     job = one_unit(service, "safe-point")
 
     def handler(envelope, context):
-        context.save(V1, "checkpoints://unit/half")
+        context.save(V1, "checkpoints://unit/half", content("checkpoints://unit/half"))
         jobs.request_cancel(ACTOR, job["id"], key("cancel"))
         context()  # raises Cancelled
         return "artifacts://never"
