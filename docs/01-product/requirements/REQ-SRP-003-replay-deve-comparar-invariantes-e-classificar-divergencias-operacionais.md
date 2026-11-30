@@ -4,7 +4,7 @@
 - **Categoria:** `SRP`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-053`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Jobs/Quality/Reporting`
 
 ## Requisito

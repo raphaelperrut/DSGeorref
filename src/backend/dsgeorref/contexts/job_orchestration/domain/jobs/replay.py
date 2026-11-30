@@ -57,9 +57,12 @@ class Library:
         return found if isinstance(found, kind) else None
 
 
-def simulate(snapshot: Mapping[str, Any], library: Library) -> Simulated:
+def simulate(
+    snapshot: Mapping[str, Any], library: Library, instead: ResourceProfile | None = None
+) -> Simulated:
     """Compute the recorded decision again from its inputs; JobError for a snapshot that
-    is not scheduler-snapshot/1."""
+    is not scheduler-snapshot/1. `instead` asks what an admission or deferral would have
+    been under another resource profile (Lote 3, what-if)."""
     if not isinstance(snapshot, Mapping) or snapshot.get("schema") != SCHEMA:
         raise JobError("invalid_input")
     kind, recorded, profiles = (
@@ -70,7 +73,7 @@ def simulate(snapshot: Mapping[str, Any], library: Library) -> Simulated:
     if not isinstance(recorded, Mapping) or not isinstance(profiles, Mapping):
         raise JobError("invalid_input")
     if kind in ("admission", "deferral"):
-        resource = library.find(profiles.get("resource"), ResourceProfile)
+        resource = instead or library.find(profiles.get("resource"), ResourceProfile)
         if resource is None:
             return Simulated(kind, dict(recorded), None, None)
         computed = admission_outcome(admission(resource, decode_admission(snapshot)))
