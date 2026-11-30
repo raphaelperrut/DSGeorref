@@ -13,6 +13,13 @@ test.permanent   fails permanently on the first run of the unit, succeeds afterw
 test.invalid     returns an absolute host path as its result
 test.checkpoint  first run: saves a checkpoint and kills its own process; next run:
                  restores it (logged as the note) and succeeds
+test.upgraded    EPIC-066: first run saves with code 1.0.0 and dies; next run declares
+                 code 2.0.0, finds nothing compatible and starts from scratch
+test.tampered    EPIC-066: first run saves a checkpoint whose content is not what it
+                 declares and dies; next run cannot verify it and starts from scratch
+test.staged      EPIC-066: saves one checkpoint per step (each supersedes the last) and
+                 succeeds; the first run of every fourth unit fails transiently after
+                 step 2, and the retry resumes from that step
 
 A marker file LOG_DIR/<NAME>.ready appears once the worker consumes.
 """
@@ -100,6 +107,48 @@ def checkpoint(envelope, context):
     return f"artifacts://{unit}"
 
 
+def _resumed(envelope, context, manifest, content_of):
+    """Restore and log what came back; the first run saves and dies after the commit."""
+    restored = context.restore(manifest)
+    unit, runs = started(envelope, restored or "")
+    if runs == 1:
+        ref = f"checkpoints://{unit}/half"
+        context.save(manifest, ref, content_of(ref))
+        os._exit(1)
+    return f"artifacts://{unit}"
+
+
+def ran_before(envelope):
+    unit = envelope["work_unit_id"]
+    return any(
+        line.startswith(unit)
+        for path in LOGS.glob("*.log")
+        for line in path.read_text().splitlines()
+    )
+
+
+def upgraded(envelope, context):
+    manifest = {**MANIFEST, "codeVersion": "2.0.0"} if ran_before(envelope) else MANIFEST
+    return _resumed(envelope, context, manifest, content)
+
+
+def tampered(envelope, context):
+    return _resumed(envelope, context, MANIFEST, lambda ref: content(ref + "/other"))
+
+
+def staged(envelope, context):
+    restored = context.restore(MANIFEST)
+    unit, runs = started(envelope, restored or "")
+    first = 0 if restored is None else int(restored.rsplit("/", 1)[1]) + 1
+    for step in range(first, 3):
+        context()  # a safe point between steps
+        ref = f"checkpoints://{unit}/{step}"
+        context.save(MANIFEST, ref, content(ref))
+        if step == 1 and runs == 1 and int(unit[-1], 16) % 4 == 0:
+            raise RuntimeError("transient failure after step 1")
+    return f"artifacts://{unit}"
+
+
 HANDLERS = {
     "test.ok": ok,
     "test.stuck": stuck,
@@ -107,6 +156,9 @@ HANDLERS = {
     "test.permanent": permanent,
     "test.invalid": invalid,
     "test.checkpoint": checkpoint,
+    "test.upgraded": upgraded,
+    "test.tampered": tampered,
+    "test.staged": staged,
 }
 
 
