@@ -9,8 +9,11 @@ then the caller's role on its project decides (forbidden).
 Commands keep the persistent idempotency of `Jobs` (REQ-RUN-007).
 """
 
+from collections.abc import Callable
 from typing import Any, Protocol
 from uuid import UUID
+
+from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 
 from .service import MAX_PAGE, Jobs
 from .stream import Source
@@ -29,8 +32,18 @@ class Authorizer(Protocol):
 
 
 class JobSurface:
-    def __init__(self, jobs: Jobs, access: Authorizer) -> None:
-        self.jobs, self.access = jobs, access
+    def __init__(
+        self, jobs: Jobs, access: Authorizer, progress: Callable[[UUID], Record] | None = None
+    ) -> None:
+        self.jobs, self.access, self.progress_of = jobs, access, progress
+
+    def progress(self, credential: Any, job_id: UUID) -> Record:
+        """EPIC-069: the job's progress per stage and its ETA, for whoever reads the job."""
+        job = self._job(credential, job_id)
+        self.access.authorize(credential, "job:read", job["project_id"], mutation=False)
+        if self.progress_of is None:
+            raise JobError("authority_unavailable")
+        return self.progress_of(job_id)
 
     def create(self, credential: Any, project: UUID, key: str, plan_id: UUID, mode: str) -> Record:
         actor = self.access.authorize(credential, "job:create", project, mutation=True)

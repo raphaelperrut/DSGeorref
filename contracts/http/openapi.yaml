@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.14.0
+  version: 2.15.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -4201,6 +4201,151 @@ paths:
           maximum: 200
           default: 100
         description: Tamanho de página, até 200 tentativas.
+      x-bounded-context: BC-010
+  /jobs/{jobId}/progress:
+    get:
+      tags:
+      - API-005
+      summary: Jobs {Jobid} Progress
+      operationId: get_jobs_jobid_progress
+      x-contract-status: FROZEN
+      x-required-permission: job:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetJobsJobidProgressResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: get_jobs_jobid_progress
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Identificador de jobId.
       x-bounded-context: BC-010
   /jobs/{jobId}/items/{itemId}/cancel:
     post:
@@ -12035,6 +12180,126 @@ components:
       - stages
       - waiting
       - attempts
+    GetJobsJobidProgressResponse:
+      type: object
+      title: GetJobsJobidProgressResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/JobProgress'
+      required:
+      - data
+    JobProgress:
+      type: object
+      title: JobProgress
+      additionalProperties: false
+      description: Progresso de um job por estágio do plano e o ETA como intervalo com confiança
+        (EPIC-069). O ETA vem da duração observada de estágios do mesmo kind nesta máquina e é
+        unknown quando não há amostras suficientes, sem inventar precisão.
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        state:
+          type: string
+        progress:
+          type: number
+          minimum: 0
+          maximum: 1
+        stages:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              stage:
+                type: integer
+                minimum: 0
+              total:
+                type: integer
+                minimum: 1
+              done:
+                type: integer
+                minimum: 0
+              running:
+                type: integer
+                minimum: 0
+              pending:
+                type: integer
+                minimum: 0
+              blocked:
+                type: integer
+                minimum: 0
+            required:
+            - stage
+            - total
+            - done
+            - running
+            - pending
+            - blocked
+        throughputPerHour:
+          type: number
+          minimum: 0
+          description: Estágios do job que terminaram com sucesso na janela do ETA, por hora.
+        eta:
+          type: object
+          additionalProperties: false
+          properties:
+            state:
+              type: string
+              enum:
+              - known
+              - unknown
+              - done
+            reason:
+              type:
+              - string
+              - 'null'
+              description: Por que o ETA é unknown. A lista é extensível, e o cliente aceita um
+                motivo que não conhece.
+              x-extensible-enum:
+              - insufficient_samples
+              - paused
+            lowSeconds:
+              type:
+              - number
+              - 'null'
+              minimum: 0
+            highSeconds:
+              type:
+              - number
+              - 'null'
+              minimum: 0
+            confidence:
+              type:
+              - string
+              - 'null'
+              enum:
+              - low
+              - medium
+              - high
+              - null
+            samples:
+              type: integer
+              minimum: 0
+            windowSeconds:
+              type: integer
+              minimum: 60
+          required:
+          - state
+          - reason
+          - lowSeconds
+          - highSeconds
+          - confidence
+          - samples
+          - windowSeconds
+      required:
+      - jobId
+      - state
+      - progress
+      - stages
+      - throughputPerHour
+      - eta
     GetAdminGovernorResponse:
       type: object
       title: GetAdminGovernorResponse

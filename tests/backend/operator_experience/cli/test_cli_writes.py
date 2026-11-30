@@ -436,3 +436,12 @@ def test_epic_069_dominio_a_viewer_reads_the_timeline_not_the_metrics(api, cli, 
     metrics = cli("admin", "metrics", "--json", token=owner["token"])
     assert metrics.code == 0, metrics.err
     validate("GetAdminSchedulerMetricsResponse", metrics.json())
+
+
+def test_epic_069_dominio_a_viewer_reads_the_progress(api, cli, owner):
+    job_id = job(api, owner["project"], units=2)
+    viewer = token(api, "leitor", VIEWER)
+    shown = cli("jobs", "progress", job_id, "--json", token=viewer)
+    assert shown.code == 0, shown.err
+    validate("GetJobsJobidProgressResponse", shown.json())
+    assert shown.json()["data"]["eta"]["state"] == "unknown"

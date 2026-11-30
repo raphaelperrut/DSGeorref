@@ -1067,6 +1067,48 @@ export type SchedulerMetrics = {
 };
 
 /**
+ * GetJobsJobidProgressResponse
+ */
+export type GetJobsJobidProgressResponse = {
+    data: JobProgress;
+};
+
+/**
+ * JobProgress
+ *
+ * Progresso de um job por estágio do plano e o ETA como intervalo com confiança (EPIC-069). O ETA vem da duração observada de estágios do mesmo kind nesta máquina e é unknown quando não há amostras suficientes, sem inventar precisão.
+ */
+export type JobProgress = {
+    jobId: string;
+    state: string;
+    progress: number;
+    stages: Array<{
+        stage: number;
+        total: number;
+        done: number;
+        running: number;
+        pending: number;
+        blocked: number;
+    }>;
+    /**
+     * Estágios do job que terminaram com sucesso na janela do ETA, por hora.
+     */
+    throughputPerHour: number;
+    eta: {
+        state: 'known' | 'unknown' | 'done';
+        /**
+         * Por que o ETA é unknown. A lista é extensível, e o cliente aceita um motivo que não conhece.
+         */
+        reason: string | null;
+        lowSeconds: number | null;
+        highSeconds: number | null;
+        confidence: 'low' | 'medium' | 'high' | null;
+        samples: number;
+        windowSeconds: number;
+    };
+};
+
+/**
  * GetAdminGovernorResponse
  */
 export type GetAdminGovernorResponse = {
@@ -3162,6 +3204,64 @@ export type GetJobsJobidAttemptsResponses = {
 };
 
 export type GetJobsJobidAttemptsResponse2 = GetJobsJobidAttemptsResponses[keyof GetJobsJobidAttemptsResponses];
+
+export type GetJobsJobidProgressData = {
+    body?: never;
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+    };
+    query?: never;
+    url: '/jobs/{jobId}/progress';
+};
+
+export type GetJobsJobidProgressErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetJobsJobidProgressError = GetJobsJobidProgressErrors[keyof GetJobsJobidProgressErrors];
+
+export type GetJobsJobidProgressResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetJobsJobidProgressResponse;
+};
+
+export type GetJobsJobidProgressResponse2 = GetJobsJobidProgressResponses[keyof GetJobsJobidProgressResponses];
 
 export type PostJobsJobidItemsItemidCancelData = {
     body?: never;

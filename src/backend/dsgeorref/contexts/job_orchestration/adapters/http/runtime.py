@@ -9,7 +9,10 @@ from dsgeorref.contexts.identity_access.application.local_identity.transactions 
     IdentityTransactions,
 )
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
-from dsgeorref.contexts.job_orchestration.adapters.jobs.observing import build_metrics
+from dsgeorref.contexts.job_orchestration.adapters.jobs.observing import (
+    build_metrics,
+    build_progress,
+)
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_governor_state,
     build_jobs,
@@ -32,7 +35,7 @@ CONTRACTS = (
     / "rest-sse-e-polling-de-reconciliacao-com-contratos-vers"
 )
 ACCESS, SURFACE = CONTRACTS / "access.json", CONTRACTS / "rest-sse.json"
-ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.6.0", "1.9.0"
+ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.7.0", "1.10.0"
 
 
 @dataclass(frozen=True)
@@ -67,7 +70,7 @@ def build_job_surface(
             JobsAccess(tx.access, access), tx.passwords, tx.web, tx.eligibility, tx._replay_key
         )
         authorizer, state = JobsAuthorizer(governed), build_governor_state(dsn)
-        surface = JobSurface(build_jobs(dsn, plans), authorizer)
+        surface = JobSurface(build_jobs(dsn, plans), authorizer, build_progress(dsn).read)
         metrics = build_metrics(dsn).read
         admin = AdminSurface(authorizer, state, build_quotas(dsn), metrics)
         stream = StreamProfile.load(contract["sse"])

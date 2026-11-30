@@ -70,6 +70,8 @@ ROUTES = {
     # EPIC-069 timeline and scheduler metrics (OpenAPI 2.14.0).
     ("GET", "/api/v1/jobs/{jobId}/attempts"),
     ("GET", "/api/v1/admin/scheduler/metrics"),
+    # EPIC-069 progress and ETA (OpenAPI 2.15.0).
+    ("GET", "/api/v1/jobs/{jobId}/progress"),
 }
 # Without OIDC configured the callback reports an unavailable provider.
 UPSTREAM = {("GET", "/api/v1/auth/oidc/callback"): 502}

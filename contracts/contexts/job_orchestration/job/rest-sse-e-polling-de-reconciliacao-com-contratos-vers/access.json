@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -19,7 +19,8 @@
     "get_admin_projects_projectid_quota": "admin_governor:read",
     "put_admin_projects_projectid_quota": "project_quota:update",
     "get_jobs_jobid_attempts": "job_event:list",
-    "get_admin_scheduler_metrics": "admin_governor:read"
+    "get_admin_scheduler_metrics": "admin_governor:read",
+    "get_jobs_jobid_progress": "job:read"
   },
   "project_role_grants": {
     "owner": [

@@ -79,3 +79,42 @@ Lotes: 1 `waitReason` extensível e `project_quota`; 2 métricas agregadas e lin
   UUID aparece nas métricas. Uma tentativa perdida e a retentativa aparecem na linha do tempo na
   ordem de início. Cada tentativa tem exatamente dois eventos com o seu `attemptId`, e a que está
   rodando tem só o de início.
+
+## Lote 3 — progresso por estágio e ETA (REQ-SMO-002, REQ-BEX-009)
+
+- **Onde:** `GET /jobs/{jobId}/progress` (`job:read`) e `dsgeorref jobs progress <job>`. O plano
+  dizia um campo opcional em `Job`. Ficou um endpoint próprio para não calcular o ETA em toda
+  leitura e todo comando que devolve um job (criar, cancelar, pausar, listar). `Job.progress`
+  continua onde estava.
+- **Progresso:** por estágio do plano, as work units totais, feitas, rodando, pendentes e
+  bloqueadas, pela mesma regra de `progress` do `state-machine.json`. Os estágios abertos de uma
+  imagem que terminou contam como feitos e não como trabalho restante. Também mostra o throughput
+  do job: estágios concluídos na janela, por hora.
+- **ETA** (`scheduler-observability.json` 1.1.0, seção `eta`, decisão 3), um intervalo
+  `[lowSeconds, highSeconds]`:
+  - o mínimo usa o p50 da duração de cada estágio restante, com a janela de admissão do lote como
+    paralelismo (nunca mais do que os estágios que restam);
+  - o máximo usa o p95 e só o paralelismo que o job tem agora (pelo menos um estágio);
+  - um estágio rodando conta só o que ainda falta da duração;
+  - as amostras são as tentativas com sucesso do mesmo kind nesta máquina nas últimas 24 h.
+    Tentativas que falharam não contam.
+- **Confiança:** a do kind restante com menos amostras: `low` abaixo de 20, `medium` abaixo de
+  100 e `high` a partir de 100. Os números são provisórios e a calibração é do EPIC-040.
+- **Sem invenção:** com menos de 5 amostras de algum kind restante, o ETA é `unknown` com o
+  motivo `insufficient_samples`. Com o job pausado, é `unknown` com o motivo `paused`. Sem
+  estágio restante, é `done`. A lista de motivos é extensível.
+- **Recálculo:** o ETA é calculado na leitura, então um resume, uma imagem cancelada, uma falha
+  ou uma amostra nova mudam a próxima resposta.
+- **Contratos:** OpenAPI 2.15.0 (69 operações), `access.json` 1.7.0, `rest-sse.json` 1.10.0,
+  `cli.json` 1.7.0.
+- **Evidência canônica:** `test_stage_work_units_progress_eta_range_confidence_replanning_and_unknown_state`
+  cobre, no PostgreSQL:
+  - o estado `unknown` antes de haver amostras;
+  - o intervalo com confiança `low` quando chegam três amostras;
+  - a falha que encerra uma imagem com o estágio seguinte ainda bloqueado, sem que a tentativa
+    falha vire amostra;
+  - o recálculo depois de cancelar uma imagem;
+  - a pausa e a retomada;
+  - o estado `done` no fim.
+
+  A conta exata do intervalo e da confiança fica nos testes de domínio de `estimate`.
