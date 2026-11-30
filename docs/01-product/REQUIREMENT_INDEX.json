@@ -10650,7 +10650,7 @@
         "EPIC-104"
       ],
       "evidence_or_test": "test_scheduler_execution_snapshot_selective_immutable_redacted_and_versioned",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Jobs/Operations/Security",
       "file": "REQ-SRP-001-cada-attempt-deve-preservar-snapshot-seletivo-e-imutavel-de-policy-plano.md",
       "owning_context": "BC-014",

@@ -91,7 +91,7 @@ def test_downgrade_refuses_to_drop_jobs_and_round_trips_when_empty(job):
         migrate(url, "downgrade")
     with psycopg.connect(dsn) as connection:
         connection.execute(
-            "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, "
+            "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, jobs.scheduler_decisions, "
             "jobs.checkpoint_decisions, jobs.checkpoint_releases, jobs.checkpoints, jobs.items, "
             "jobs.attempts, jobs.work_units, jobs.jobs"
         )
@@ -99,5 +99,5 @@ def test_downgrade_refuses_to_drop_jobs_and_round_trips_when_empty(job):
     migrate(url, "upgrade")
     with psycopg.connect(dsn) as connection:
         assert connection.execute("SELECT version_num FROM jobs.alembic_version").fetchone() == (
-            "jobs_v15",
+            "jobs_v16",
         )

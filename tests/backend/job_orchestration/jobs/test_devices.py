@@ -154,6 +154,13 @@ def test_each_stage_holds_its_vram_on_one_device(service):
     ]
     devices = sql(dsn, "SELECT gpu_device FROM jobs.attempts ORDER BY gpu_device")
     assert devices == [(0,), (1,)]
+    # EPIC-104: the deferral snapshot holds the VRAM the governor saw reserved per device.
+    reserved = dict(sql(dsn, "SELECT gpu_device::text, reserved_vram_bytes FROM jobs.attempts"))
+    (seen,) = sql(
+        dsn,
+        "SELECT snapshot->'input'->'devices' FROM jobs.scheduler_decisions WHERE kind = 'deferral'",
+    )[0]
+    assert seen == reserved and len(seen) == 2
     with pytest.raises(psycopg.errors.CheckViolation):
         sql(dsn, "UPDATE jobs.attempts SET gpu_device = 5 WHERE state = 'running'")
 
@@ -186,6 +193,12 @@ def test_without_gpu_a_stage_runs_on_cpu_and_the_fallback_is_recorded(service):
         "to": "standard",
         "reason": "vram",
     }
+    # EPIC-104: the admission snapshot says it fell back, and why.
+    (outcome,) = sql(
+        dsn, "SELECT snapshot->'outcome' FROM jobs.scheduler_decisions WHERE kind = 'admission'"
+    )[0]
+    assert (outcome["fallback"], outcome["firstReason"], outcome["device"]) == ("cpu", "vram", None)
+    assert outcome["need"]["cpu_millicores"] == standard.cpu_millicores
 
 
 def test_with_a_busy_gpu_a_stage_falls_back_only_after_waiting(service):

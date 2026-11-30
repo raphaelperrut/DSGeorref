@@ -11,7 +11,16 @@ from dsgeorref.contexts.job_orchestration.adapters.jobs import migration
 from sqlalchemy import create_engine
 
 # Rows of tables newer than v2; TRUNCATE skips their append-only triggers.
-V3_ONLY = "jobs.checkpoint_decisions, jobs.checkpoint_releases, jobs.checkpoints"
+V3_ONLY = ", ".join(
+    ("jobs.scheduler_decisions", "jobs.checkpoint_decisions", "jobs.checkpoint_releases",
+     "jobs.checkpoints")
+)  # fmt: skip
+
+
+def without_snapshots(dsn):
+    """Scheduler snapshots (jobs_v16) would refuse first: only the migration under test may."""
+    with psycopg.connect(dsn) as connection:
+        connection.execute("TRUNCATE jobs.scheduler_decisions")
 
 
 def alembic(dsn, action, target):
@@ -96,10 +105,11 @@ def test_downgrade_refuses_to_lose_results_or_checkpoints(service, engine):
     jobs, plans, dsn = service
     jobs.create(ACTOR, PROJECT, key("keep"), plans.add(PROJECT, units=1), "direct")
     engine.succeed(engine.acquire(), "artifacts://kept")
+    without_snapshots(dsn)
     with pytest.raises(Exception, match="checkpoints or results exist"):
         alembic(dsn, "downgrade", "jobs_v2")
     # The refused downgrade rolls back whole: the schema stays at head.
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v15",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v16",)]
 
 
 MANIFEST = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
@@ -117,9 +127,10 @@ def test_v13_downgrade_refuses_to_lose_declared_manifests(service, engine):
         connection.execute("TRUNCATE jobs.checkpoint_decisions, jobs.checkpoint_releases")
     jobs.create(ACTOR, PROJECT, key("manifest"), plans.add(PROJECT, units=1), "direct")
     engine.save_checkpoint(engine.acquire(), MANIFEST, "checkpoints://kept", "c" * 64)
+    without_snapshots(dsn)
     with pytest.raises(Exception, match="checkpoints with a manifest exist"):
         alembic(dsn, "downgrade", "jobs_v12")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v15",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v16",)]
     assert sql(dsn, COLUMNS) == [("content_digest",), ("manifest",)]
 
 
@@ -142,9 +153,10 @@ def test_v14_downgrade_refuses_to_lose_restore_evidence(service, engine):
         connection.execute("TRUNCATE jobs.checkpoint_decisions, jobs.checkpoint_releases")
     jobs.create(ACTOR, PROJECT, key("evidence"), plans.add(PROJECT, units=1), "direct")
     assert engine.checkpoint(engine.acquire(), MANIFEST) is None  # records "none"
+    without_snapshots(dsn)
     with pytest.raises(Exception, match="checkpoint decisions exist"):
         alembic(dsn, "downgrade", "jobs_v13")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v15",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v16",)]
 
 
 def test_v15_downgrade_refuses_to_make_released_checkpoints_reusable(service, engine):
@@ -153,9 +165,10 @@ def test_v15_downgrade_refuses_to_make_released_checkpoints_reusable(service, en
     lease = engine.acquire()
     engine.save_checkpoint(lease, MANIFEST, "checkpoints://old", "c" * 64)
     engine.save_checkpoint(lease, MANIFEST, "checkpoints://new", "c" * 64)  # supersedes
+    without_snapshots(dsn)
     with pytest.raises(Exception, match="released checkpoints exist"):
         alembic(dsn, "downgrade", "jobs_v14")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v15",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v16",)]
 
 
 def test_v15_round_trip_restores_the_v14_outcomes(service):
