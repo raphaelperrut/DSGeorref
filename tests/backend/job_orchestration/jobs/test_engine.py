@@ -72,7 +72,7 @@ def test_req_worker_005_fencing_blocks_late_effects(service, jobs_db):
     first = a.acquire()
     assert first.token == 1 and b.acquire() is None
     expire(dsn, first.unit_id)
-    assert a.recover() == {"expired": 1, "reoffered": 0}
+    assert a.recover() == {"expired": 1, "reoffered": 0, "released": 0}
     ready_now(dsn)
     second = b.acquire()
     assert second.token == 2 and second.owner == "worker-b"
@@ -174,7 +174,7 @@ def test_unclaimed_offers_are_redelivered(service, engine):
         "UPDATE jobs.work_units SET not_before = now() - interval '10 minutes', "
         "revision = revision + 1",
     )
-    assert engine.recover() == {"expired": 0, "reoffered": 1}
+    assert engine.recover() == {"expired": 0, "reoffered": 1, "released": 0}
     offers = sql(dsn, "SELECT payload->>'attempt_id' FROM jobs.outbox WHERE kind = 'TaskReady'")
     assert len({row[0] for row in offers}) == 2
 

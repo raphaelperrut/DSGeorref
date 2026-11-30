@@ -16,20 +16,29 @@ class BatchProfile:
 
     The window bounds the fan-out of a batch (REQ-BEX-002/008, ADR-039); limits of the
     whole machine (RAM, CPU, GPU, disk) belong to the Resource Governor (EPIC-019).
+    `checkpoint_retention_seconds` (EPIC-066 Lote 3): how long a terminal job keeps its
+    checkpoints before they are released.
     """
 
     items_in_flight: int = 8
+    checkpoint_retention_seconds: int = 604800
     MAX: ClassVar[int] = 256
+    MAX_RETENTION: ClassVar[int] = 366 * 86400
 
     def __post_init__(self) -> None:
-        value = self.items_in_flight
+        value, retention = self.items_in_flight, self.checkpoint_retention_seconds
         if type(value) is not int or not 1 <= value <= self.MAX:
+            raise JobError("invalid_input")
+        if type(retention) is not int or not 1 <= retention <= self.MAX_RETENTION:
             raise JobError("invalid_input")
 
     @classmethod
     def load(cls, document: Mapping[str, Any]) -> "BatchProfile":
         try:
-            return cls(document["window"]["items_in_flight"])
+            return cls(
+                document["window"]["items_in_flight"],
+                document["checkpoints"]["retention_seconds"],
+            )
         except (KeyError, TypeError) as error:
             raise JobError("invalid_input") from error
 

@@ -36,7 +36,7 @@ Sem corpo.
 - Quem segue os eventos do job (`job_event:list`) lê a linha do tempo. O chamador é autenticado antes de o job ser lido; job inexistente responde `not_found`.
 - `attemptId` e `unitId` correlacionam cada tentativa com os eventos `WorkUnitStateChanged` do job, que levam `attemptId` e `attempt` ao entrar e ao sair de `running`.
 - `durationSeconds` e `finishedAt` são nulos enquanto a tentativa roda.
-- `checkpoint` traz a última decisão de checkpoint da tentativa (EPIC-066, desde a 2.18.0): `reused`, `none`, `incompatible` (com `mismatch`, os nomes do que diverge), `digest_mismatch` ou `unverified`; null quando a tentativa nunca pediu checkpoint. A lista de resultados é extensível.
+- `checkpoint` traz a última decisão de checkpoint da tentativa (EPIC-066, desde a 2.18.0): `reused`, `none`, `incompatible` (com `mismatch`, os nomes do que diverge), `digest_mismatch`, `unverified` ou `released` (desde a 2.19.0: o checkpoint que seria reaproveitado foi liberado); null quando a tentativa nunca pediu checkpoint. A lista de resultados é extensível.
 - Desde a baseline 2.14.0 (EPIC-069).
 - Nenhum campo não documentado pode ser inferido pelo implementador.
 - Falha usa `application/problem+json` e um dos códigos acima.

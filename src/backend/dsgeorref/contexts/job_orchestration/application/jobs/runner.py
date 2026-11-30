@@ -68,8 +68,7 @@ class Context:
         found = self.engine.checkpoint(self.lease, manifest)
         if found is None:
             return None  # the engine recorded why (none or incompatible)
-        outcome = self._verified(found)
-        self.engine.checkpoint_decided(self.lease, found, outcome)
+        outcome = self.engine.checkpoint_decided(self.lease, found, self._verified(found))
         return found["ref"] if outcome == "reused" else None
 
     def _verified(self, found: dict[str, Any]) -> str:

@@ -51,6 +51,9 @@ class EngineStore(GovernedStore, Protocol):
     def containable(self, before: datetime, limit: int) -> list[Record]: ...
     def latest_checkpoint(self, unit_id: UUID, spec: str, compat: str) -> Record | None: ...
     def latest_declared(self, unit_id: UUID, spec: str) -> Record | None: ...
+    def releasable(self, before: datetime, limit: int) -> list[Record]: ...
+    def unreleased(self, unit_id: UUID, keep: UUID) -> list[Record]: ...
+    def release(self, checkpoint_id: UUID, reason: str, now: datetime) -> bool: ...
 
 
 UnitOfWork = Callable[[], AbstractContextManager[EngineStore]]
@@ -78,12 +81,14 @@ class Engine(Checkpointing):
         lease_seconds: int = 60,
         cancel_timeout: int = 60,
         governor: Governor | None = None,
+        checkpoint_retention: int = 604800,
     ) -> None:
-        if not owner or any(type(v) is not int or v < 1 for v in (lease_seconds, cancel_timeout)):
+        timings = (lease_seconds, cancel_timeout, checkpoint_retention)
+        if not owner or any(type(v) is not int or v < 1 for v in timings):
             raise JobError("invalid_input")
         self.uow, self.owner, self.governor = uow, owner, governor
         self.policy, self.lease_seconds = policy or RetryPolicy(), lease_seconds
-        self.cancel_timeout = cancel_timeout
+        self.cancel_timeout, self.checkpoint_retention = cancel_timeout, checkpoint_retention
 
     # Acquisition --------------------------------------------------------------------------
 
@@ -213,7 +218,9 @@ class Engine(Checkpointing):
                     },
                 )
                 reoffered += 1
-        return {"expired": expired, "reoffered": reoffered}
+        # EPIC-066 Lote 3: checkpoints no longer needed are released on the same beat.
+        released = self.release_checkpoints(limit)
+        return {"expired": expired, "reoffered": reoffered, "released": released}
 
     # Internals ----------------------------------------------------------------------------
 

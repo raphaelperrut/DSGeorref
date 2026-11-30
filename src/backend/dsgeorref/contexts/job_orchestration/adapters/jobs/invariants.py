@@ -51,6 +51,10 @@ CHECKS: dict[str, str] = {
  JOIN jobs.attempts a ON a.id = d.attempt_id
  LEFT JOIN jobs.checkpoints c ON c.id = d.checkpoint_id
  WHERE a.work_unit_id <> d.work_unit_id OR c.work_unit_id <> d.work_unit_id""",
+    # A released checkpoint was never reused afterwards (EPIC-066 Lote 3).
+    "released_reuse": """SELECT d.id FROM jobs.checkpoint_decisions d
+ JOIN jobs.checkpoint_releases r ON r.checkpoint_id = d.checkpoint_id
+ WHERE d.outcome = 'reused' AND d.decided_at >= r.released_at""",
     # The current run never used more attempts than the retry budget.
     "retry_budget": """SELECT u.id FROM jobs.work_units u
  WHERE u.attempts - u.retry_base > %(max_attempts)s""",

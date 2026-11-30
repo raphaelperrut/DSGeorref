@@ -1,5 +1,5 @@
 {
-  "version": "1.15.0",
+  "version": "1.16.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -277,8 +277,9 @@
     "compat_digest": "SHA-256 of the canonical manifest, derived by the server; PostgreSQL checks the pair (jobs_v13), so a row cannot claim a compatibility it does not declare",
     "content_digest": "SHA-256 of the checkpoint content, given by the handler when it saves",
     "reuse": "an attempt may reuse the most recent checkpoint of its unit only when spec_digest and the manifest both match and the runner's verifier reads the same content_digest from the ref; without a verifier, or when the content changed or cannot be read, it starts from scratch (ADR-038, fail-closed)",
-    "legacy": "rows written before jobs_v13 have no manifest and are never reused",
-    "decisions": "jobs.checkpoint_decisions, append-only: every restore of a running attempt records one outcome, reused, none (no checkpoint with a manifest for the unit and spec), incompatible (the latest declares something else; mismatch names format, codeVersion, inputs.<name> or schemas.<name>), digest_mismatch (content changed or unreadable) or unverified (no verifier); none and incompatible are recorded in the transaction that looked, the others by the runner after it read the content outside any transaction; GET /jobs/{jobId}/attempts shows the latest of each attempt (OpenAPI 2.18.0)"
+    "legacy": "rows written before jobs_v13 have no manifest, are never reused and are released with reason legacy_without_manifest",
+    "decisions": "jobs.checkpoint_decisions, append-only: every restore of a running attempt records one outcome, reused, none (no checkpoint with a manifest for the unit and spec), incompatible (the latest declares something else; mismatch names format, codeVersion, inputs.<name> or schemas.<name>), digest_mismatch (content changed or unreadable) unverified (no verifier) or released (the checkpoint it would reuse was released); none, incompatible and released are recorded in the transaction that looked, the others by the runner after it read the content outside any transaction; GET /jobs/{jobId}/attempts shows the latest of each attempt (OpenAPI 2.19.0)",
+    "lifecycle": "jobs.checkpoint_releases, append-only, one row per checkpoint: superseded (its unit saved a newer one, at that save), unit_closed (its unit succeeded or was cancelled), retention (its job terminal for the batch profile's checkpoints.retention_seconds) or legacy_without_manifest (written before jobs_v13); the recover beat releases them, at most once even with concurrent sweepers; a released checkpoint is never reused (guard, released_reuse check); each release is a CheckpointReleased job event {checkpointId, unitId, ref, reason} for BC-013, which owns the content: BC-010 never deletes it"
   },
   "reconcile": {
     "command": "python -m dsgeorref.contexts.job_orchestration.adapters.messaging.commands reconcile",
@@ -303,7 +304,8 @@
       "item_cancel": "a cancelled item has no pending or blocked stage",
       "job_pause": "only an open, uncancelled job is paused",
       "item_pause": "a paused item started no stage after its pause",
-      "checkpoint_decision_binding": "a restore decision was recorded by an attempt of its own unit and names a checkpoint of the same unit"
+      "checkpoint_decision_binding": "a restore decision was recorded by an attempt of its own unit and names a checkpoint of the same unit",
+      "released_reuse": "a released checkpoint was never reused afterwards"
     }
   },
   "changes": {
@@ -320,7 +322,8 @@
     "1.12.0": "wait_reason project_quota (EPIC-069 Lote 1, jobs_v12)",
     "1.13.0": "attemptId and attempt number on WorkUnitStateChanged into and out of running (EPIC-069 Lote 2)",
     "1.14.0": "checkpoint compatibility manifests, server-derived compat_digest and verified content_digest (EPIC-066 Lote 1, jobs_v13)",
-    "1.15.0": "checkpoint restore decisions and the checkpoint_decision_binding check (EPIC-066 Lote 2, jobs_v14)"
+    "1.15.0": "checkpoint restore decisions and the checkpoint_decision_binding check (EPIC-066 Lote 2, jobs_v14)",
+    "1.16.0": "checkpoint lifecycle, the released outcome, CheckpointReleased and the released_reuse check (EPIC-066 Lote 3, jobs_v15)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {

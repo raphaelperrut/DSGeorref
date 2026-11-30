@@ -48,13 +48,13 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.15.0"
+SUPPORTED = "1.16.0"
 BATCH_PROFILE = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"
     / "batch-hierarquico-chunking-backpressure-checkpoints-e-retomada/batch-profile.json"
 )
-BATCH_SUPPORTED = "1.0.0"
+BATCH_SUPPORTED = "1.1.0"
 RESOURCES = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"
@@ -148,6 +148,7 @@ def build_engine(
         lease_seconds,
         document["cancellation"]["containment_timeout_seconds"],
         governor or build_governor(dsn),
+        batch_profile().checkpoint_retention_seconds,
     )
 
 

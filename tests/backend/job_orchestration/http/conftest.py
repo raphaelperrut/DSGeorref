@@ -36,7 +36,7 @@ Plans = jobs_fixtures.Plans
 
 JOBS = (
     "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, "
-    "jobs.checkpoint_decisions, jobs.checkpoints, jobs.items, "
+    "jobs.checkpoint_decisions, jobs.checkpoint_releases, jobs.checkpoints, jobs.items, "
     "jobs.attempts, jobs.work_units, jobs.jobs"
 )
 
