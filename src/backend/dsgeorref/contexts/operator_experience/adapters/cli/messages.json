@@ -379,6 +379,10 @@
     "cmd.admin.metrics": {
       "en": "show the scheduler's aggregated metrics (administrators only)",
       "pt-BR": "mostra as métricas agregadas do scheduler (só administradores)"
+    },
+    "cmd.jobs.progress": {
+      "en": "show a job's progress per stage and its ETA, a range with a confidence",
+      "pt-BR": "mostra o progresso de um job por estágio e o ETA, um intervalo com confiança"
     }
   },
   "argparse": {

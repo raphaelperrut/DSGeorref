@@ -100,6 +100,11 @@ def admin_metrics(session: Session, _args: Any) -> Document:
     return {"data": session.context(JOBS).admin.metrics(session.credential)}
 
 
+def jobs_progress(session: Session, args: Any) -> Document:
+    """EPIC-069: the job's progress per stage and its ETA."""
+    return {"data": session.context(JOBS).surface.progress(session.credential, args.job_id)}
+
+
 def jobs_attempts(session: Session, args: Any) -> Document:
     """EPIC-069: the job's attempts by start time, its timeline."""
     surface = session.context(JOBS).surface
@@ -124,6 +129,7 @@ HANDLERS: dict[str, Handler] = {
     "jobs items": jobs_items,
     "jobs events": jobs_events,
     "jobs attempts": jobs_attempts,
+    "jobs progress": jobs_progress,
     "admin resources": admin_resources,
     "admin governor": admin_governor,
     "admin quota": admin_quota,

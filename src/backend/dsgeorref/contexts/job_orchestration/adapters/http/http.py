@@ -150,6 +150,12 @@ class Routes:
 
         return self.respond(200, run)
 
+    def progress(self, request: Request, jobId: UUID) -> Any:
+        """EPIC-069: progress per stage and the ETA as a range with a confidence."""
+        return self.respond(
+            200, lambda: {"data": self.surface.progress(Caller(request, False), jobId)}
+        )
+
     def attempts(
         self, request: Request, jobId: UUID, cursor: str | None = None, limit: ItemLimit = 100
     ) -> Any:
@@ -307,6 +313,7 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
         ("/admin/governor", "GET", routes.governor, 200, "get_admin_governor"),
         ("/admin/scheduler/metrics", "GET", routes.metrics, 200, "get_admin_scheduler_metrics"),
         ("/jobs/{jobId}/attempts", "GET", routes.attempts, 200, "get_jobs_jobid_attempts"),
+        ("/jobs/{jobId}/progress", "GET", routes.progress, 200, "get_jobs_jobid_progress"),
         (
             "/admin/projects/{projectId}/quota",
             "GET",

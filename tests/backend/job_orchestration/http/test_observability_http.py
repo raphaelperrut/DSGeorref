@@ -1,4 +1,5 @@
-"""EPIC-069 Lote 2: REST of the job timeline and the scheduler metrics (OpenAPI 2.14.0).
+"""EPIC-069 Lotes 2 e 3: REST of the job timeline, the scheduler metrics (OpenAPI 2.14.0) and
+the job progress with its ETA (2.15.0).
 
 Whoever follows a job's events reads its timeline (job_event:list); only an administrator
 reads the scheduler metrics (admin_governor:read).
@@ -79,3 +80,23 @@ def test_epic_069_seguranca_only_administrators_read_the_metrics(api, who):
     api.project(editor="editor", leitor="viewer")
     response = api.http.get("/api/v1/admin/scheduler/metrics", headers=api.headers(who))
     problem(response, 403, "forbidden")
+
+
+@pytest.mark.parametrize("who", ["admin", "editor", "leitor"])
+def test_epic_069_dominio_whoever_reads_a_job_reads_its_progress(api, who):
+    project = api.project(editor="editor", leitor="viewer")
+    job_id = ran(api, project, units=2)
+    response = api.http.get(f"/api/v1/jobs/{job_id}/progress", headers=api.headers(who))
+    assert response.status_code == 200, response.body
+    validate("GetJobsJobidProgressResponse", response.json())
+    data = response.json()["data"]
+    assert data["eta"]["state"] == "done" and data["progress"] == 1.0
+    assert sum(stage["done"] for stage in data["stages"]) == 2
+
+
+def test_epic_069_seguranca_progress_follows_the_project(api):
+    job_id = ran(api, api.project(editor="editor"), units=1)
+    response = api.http.get(f"/api/v1/jobs/{job_id}/progress", headers=api.headers("estranho"))
+    problem(response, 403, "forbidden")
+    missing = api.http.get(f"/api/v1/jobs/{uuid.uuid4()}/progress", headers=api.headers("admin"))
+    problem(missing, 404, "not_found")

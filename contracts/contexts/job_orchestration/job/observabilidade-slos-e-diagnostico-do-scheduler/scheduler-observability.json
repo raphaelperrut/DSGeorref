@@ -1,9 +1,19 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "EPIC-069",
   "owner": "BC-010",
-  "requirements": ["REQ-SMO-001", "REQ-SMO-002", "REQ-SMO-003", "REQ-SMO-004", "REQ-BEX-009"],
-  "adrs": ["ADR-039", "ADR-040", "ADR-054"],
+  "requirements": [
+    "REQ-SMO-001",
+    "REQ-SMO-002",
+    "REQ-SMO-003",
+    "REQ-SMO-004",
+    "REQ-BEX-009"
+  ],
+  "adrs": [
+    "ADR-039",
+    "ADR-040",
+    "ADR-054"
+  ],
   "provisional": true,
   "calibration": "EPIC-040: the numbers here are conservative first values, to be replaced by benchmarked ones",
   "authority": "PostgreSQL is the source of every signal (ADR-040): they are computed when read, never stored apart, and telemetry derived from them (EPIC-039) does not replace them",
@@ -25,6 +35,21 @@
     "timeline": "GET /jobs/{jobId}/attempts lists the job's attempts by start time, with their stage, kind, priority, outcome and duration"
   },
   "changes": {
-    "1.0.0": "metrics window, closed labels and correlation (EPIC-069 Lote 2)"
+    "1.0.0": "metrics window, closed labels and correlation (EPIC-069 Lote 2)",
+    "1.1.0": "ETA with range and confidence, and progress per stage (EPIC-069 Lote 3)"
+  },
+  "eta": {
+    "window_seconds": 86400,
+    "min_samples": 5,
+    "medium_samples": 20,
+    "high_samples": 100,
+    "rule": "the time a job still needs, as a range [low, high]: low takes the p50 duration of each remaining stage's kind and the job's admission window as parallelism (never more than the stages it has left); high takes the p95 and only the parallelism it has now (at least one stage). A running stage counts what it still has left. Durations are the succeeded attempts of the same kind on this machine inside window_seconds",
+    "confidence": "the weakest of the remaining kinds: low below medium_samples, medium below high_samples, high from high_samples on",
+    "unknown": "insufficient_samples when a remaining kind has fewer than min_samples; paused while the job is paused. The ETA is never invented (Owner decision 3 of #233)",
+    "replanning": "computed when read: a resume, a priority change, a cancelled image or a new sample changes the next answer"
+  },
+  "progress": {
+    "rule": "per stage of the plan: how many work units it has, how many are done, running, pending or blocked; done follows state-machine.json progress",
+    "throughput": "stages of the job that succeeded inside the ETA window, per hour"
   }
 }
