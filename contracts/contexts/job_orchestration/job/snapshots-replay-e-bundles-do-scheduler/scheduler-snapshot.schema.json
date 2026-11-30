@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/schemas/scheduler-snapshot.schema/1.0.0",
+  "title": "SchedulerSnapshot",
+  "description": "scheduler-snapshot/1 (EPIC-104, REQ-SRP-001): the inputs and the outcome of one scheduler decision, enough to compute it again offline. An admission (bound to the attempt it opened) or a deferral is the whole Resource Governor decision (arbitration, GPU device, CPU fallback); a retry is the retry policy's decision when an attempt ended. Profiles are named by version and the SHA-256 of their canonical JSON. No payload or result reference, no actor, no secret.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "kind",
+        "decidedAt",
+        "profiles",
+        "plan",
+        "runner",
+        "input",
+        "outcome"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scheduler-snapshot/1"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "resource": {
+              "$ref": "#/$defs/profileRef"
+            },
+            "retry": {
+              "$ref": "#/$defs/profileRef"
+            }
+          }
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planId",
+            "planVersion",
+            "specDigest"
+          ],
+          "properties": {
+            "planId": {
+              "type": "string"
+            },
+            "planVersion": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "specDigest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "runner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "executionMode"
+          ],
+          "properties": {
+            "owner": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "executionMode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "enum": [
+            "admission",
+            "deferral"
+          ]
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "candidate",
+            "view",
+            "capacity",
+            "devices"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "candidate": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unitId",
+                "jobId",
+                "projectId",
+                "resourceClass",
+                "since",
+                "priority"
+              ],
+              "properties": {
+                "unitId": {
+                  "$ref": "#/$defs/uuid"
+                },
+                "jobId": {
+                  "$ref": "#/$defs/uuid"
+                },
+                "projectId": {
+                  "$ref": "#/$defs/uuid"
+                },
+                "resourceClass": {
+                  "type": "string"
+                },
+                "since": {
+                  "$ref": "#/$defs/instant"
+                },
+                "priority": {
+                  "type": "string"
+                }
+              }
+            },
+            "view": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total",
+                "project",
+                "job",
+                "waiting",
+                "circuit",
+                "quota",
+                "projectStages"
+              ],
+              "properties": {
+                "total": {
+                  "$ref": "#/$defs/demand"
+                },
+                "project": {
+                  "$ref": "#/$defs/demand"
+                },
+                "job": {
+                  "$ref": "#/$defs/demand"
+                },
+                "waiting": {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "unitId",
+                      "jobId",
+                      "projectId",
+                      "resourceClass",
+                      "demand",
+                      "since",
+                      "reason",
+                      "priority"
+                    ],
+                    "properties": {
+                      "unitId": {
+                        "$ref": "#/$defs/uuid"
+                      },
+                      "jobId": {
+                        "$ref": "#/$defs/uuid"
+                      },
+                      "projectId": {
+                        "$ref": "#/$defs/uuid"
+                      },
+                      "resourceClass": {
+                        "type": "string"
+                      },
+                      "demand": {
+                        "$ref": "#/$defs/demand"
+                      },
+                      "since": {
+                        "$ref": "#/$defs/instant"
+                      },
+                      "reason": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "priority": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "circuit": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "failures",
+                    "lastFailure",
+                    "running"
+                  ],
+                  "properties": {
+                    "failures": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "lastFailure": {
+                      "$ref": "#/$defs/instant"
+                    },
+                    "running": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "quota": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "share",
+                    "maxStages"
+                  ],
+                  "properties": {
+                    "share": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "maxStages": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  }
+                },
+                "projectStages": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "capacity": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "additionalProperties": false,
+              "required": [
+                "recordedAt",
+                "budget",
+                "devices"
+              ],
+              "properties": {
+                "recordedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "budget": {
+                  "$ref": "#/$defs/demand"
+                },
+                "devices": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "prefixItems": [
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    ],
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            },
+            "devices": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[0-9]+$"
+              },
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reason",
+            "need",
+            "device",
+            "fallback",
+            "firstReason"
+          ],
+          "properties": {
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "need": {
+              "$ref": "#/$defs/demand"
+            },
+            "device": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "fallback": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "firstReason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "kind",
+        "decidedAt",
+        "profiles",
+        "plan",
+        "runner",
+        "input",
+        "outcome"
+      ],
+      "properties": {
+        "schema": {
+          "const": "scheduler-snapshot/1"
+        },
+        "decidedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "resource": {
+              "$ref": "#/$defs/profileRef"
+            },
+            "retry": {
+              "$ref": "#/$defs/profileRef"
+            }
+          }
+        },
+        "plan": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "planId",
+            "planVersion",
+            "specDigest"
+          ],
+          "properties": {
+            "planId": {
+              "type": "string"
+            },
+            "planVersion": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "specDigest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "runner": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "owner",
+            "executionMode"
+          ],
+          "properties": {
+            "owner": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "executionMode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "kind": {
+          "enum": [
+            "retry"
+          ]
+        },
+        "input": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "failureClass",
+            "attempts"
+          ],
+          "properties": {
+            "failureClass": {
+              "type": "string"
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "outcome": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "delaySeconds"
+          ],
+          "properties": {
+            "target": {
+              "type": "string"
+            },
+            "delaySeconds": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "instant": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "demand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "memory_bytes",
+        "cpu_millicores",
+        "temp_disk_bytes",
+        "vram_bytes"
+      ],
+      "properties": {
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cpu_millicores": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "temp_disk_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "vram_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "profileRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

@@ -51,7 +51,7 @@ def history(service, engine):
 
 def test_contract_lists_every_check():
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert document["version"] == "1.16.0"
+    assert document["version"] == "1.17.0"
     assert set(document["reconcile"]["checks"]) == set(CHECKS)
 
 
@@ -86,6 +86,8 @@ CORRUPTIONS = {
     "INSERT INTO jobs.checkpoint_decisions SELECT gen_random_uuid(), attempt_id, work_unit_id, "
     "checkpoint_id, compat_digest, 'reused', '{}', now() FROM jobs.checkpoint_decisions "
     "WHERE outcome = 'incompatible'",
+    "admission_snapshot": "UPDATE jobs.scheduler_decisions SET decided_at = decided_at "
+    "- interval '1 second' WHERE kind = 'admission'",
     "retry_budget": "UPDATE jobs.work_units SET attempts = 9 WHERE state = 'failed'",
     "item_state": "UPDATE jobs.items SET state = 'succeeded' WHERE state = 'running'",
     "item_chain": f"UPDATE jobs.work_units SET stage = 1 WHERE id = {RUNNING}",

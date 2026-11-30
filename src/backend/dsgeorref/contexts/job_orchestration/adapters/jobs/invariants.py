@@ -55,6 +55,13 @@ CHECKS: dict[str, str] = {
     "released_reuse": """SELECT d.id FROM jobs.checkpoint_decisions d
  JOIN jobs.checkpoint_releases r ON r.checkpoint_id = d.checkpoint_id
  WHERE d.outcome = 'reused' AND d.decided_at >= r.released_at""",
+    # An admission snapshot opened the attempt it names, when that attempt started, and
+    # says what the attempt reserved (EPIC-104 Lote 1).
+    "admission_snapshot": """SELECT d.id FROM jobs.scheduler_decisions d
+ JOIN jobs.attempts a ON a.id = d.attempt_id
+ WHERE d.kind = 'admission' AND (a.work_unit_id <> d.work_unit_id OR a.job_id <> d.job_id
+   OR d.decided_at <> a.started_at
+   OR (d.snapshot->'outcome'->'need'->>'memory_bytes')::bigint <> a.reserved_memory_bytes)""",
     # The current run never used more attempts than the retry budget.
     "retry_budget": """SELECT u.id FROM jobs.work_units u
  WHERE u.attempts - u.retry_base > %(max_attempts)s""",

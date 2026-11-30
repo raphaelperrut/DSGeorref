@@ -37,6 +37,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
 from . import control
 from . import transitions as tx
 from .checkpointing import Checkpointing
+from .decisions import Deciding, record_decision
 from .governor import GovernedStore, Governor, placement
 
 Record = dict[str, Any]
@@ -72,7 +73,7 @@ class Lease:
     placement: dict[str, Any] = field(default_factory=dict)  # GPU device, CPU fallback
 
 
-class Engine(Checkpointing):
+class Engine(Checkpointing, Deciding):
     def __init__(
         self,
         uow: UnitOfWork,
@@ -82,6 +83,7 @@ class Engine(Checkpointing):
         cancel_timeout: int = 60,
         governor: Governor | None = None,
         checkpoint_retention: int = 604800,
+        policy_ref: Record | None = None,
     ) -> None:
         timings = (lease_seconds, cancel_timeout, checkpoint_retention)
         if not owner or any(type(v) is not int or v < 1 for v in timings):
@@ -89,6 +91,8 @@ class Engine(Checkpointing):
         self.uow, self.owner, self.governor = uow, owner, governor
         self.policy, self.lease_seconds = policy or RetryPolicy(), lease_seconds
         self.cancel_timeout, self.checkpoint_retention = cancel_timeout, checkpoint_retention
+        # The retry policy by version and digest, as snapshots name it (EPIC-104).
+        self.policy_ref = policy_ref or {"version": None, "digest": None}
 
     # Acquisition --------------------------------------------------------------------------
 
@@ -165,7 +169,7 @@ class Engine(Checkpointing):
             raise JobError("invalid_input")
         with self.uow() as store:
             job, unit, now = self._fenced(store, lease)
-            target, delay = self.policy.decide(failure_class, self._run_attempts(unit))
+            target, delay = self._retry(store, job, unit, lease, failure_class, now)
             attempt_state = "quarantined" if target == "quarantined" else "failed"
             return self._close(store, job, unit, lease, now, target, attempt_state, code, delay)
 
@@ -201,8 +205,8 @@ class Engine(Checkpointing):
             now = store.now()
             for unit in store.expired(now, limit):
                 job = tx.locked_job(store, unit["job_id"])
-                target, delay = self.policy.decide("lease_expired", self._run_attempts(unit))
                 lease = self._current(store, unit)
+                target, delay = self._retry(store, job, unit, lease, "lease_expired", now)
                 self._close(store, job, unit, lease, now, target, "expired", "lease_expired", delay)
                 expired += 1
             before = now - timedelta(seconds=redeliver_after or 2 * self.lease_seconds)
@@ -231,9 +235,10 @@ class Engine(Checkpointing):
     def _lease(
         self, store: EngineStore, job: Record, unit: Record, now: datetime, attempt_id: UUID
     ) -> Lease | None:
-        reservation = self.governor.reserve(store, job, unit, now) if self.governor else {}
-        if reservation is None:
+        reserved = self._reserve(store, job, unit, now)
+        if reserved is None:
             return None
+        reservation, snapshot = reserved
         now = store.now()  # admitted now: after the governor lock, so started_at is exact
         transition(UNIT_TRANSITIONS, unit["state"], "running")
         token, number = unit["lease_token"] + 1, unit["attempts"] + 1
@@ -268,6 +273,8 @@ class Engine(Checkpointing):
                 "priority": job.get("priority", "normal"),  # effective priority (EPIC-068)
             },
         )
+        if snapshot is not None:  # EPIC-104: what the governor saw when it admitted
+            record_decision(store, job, unit, attempt_id, snapshot, "admitted", now)
         tx.unit_moved(store, job["id"], unit, "running", now, (attempt_id, number))
         tx.start_item(store, job, unit, now)
         if job["state"] == "queued":

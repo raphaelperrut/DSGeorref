@@ -35,6 +35,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     JobError,
     RetryPolicy,
 )
+from dsgeorref.contexts.job_orchestration.domain.jobs.scheduling import profile_ref
 from dsgeorref.contexts.job_orchestration.domain.jobs.supervision import SupervisionProfile
 from psycopg.conninfo import conninfo_to_dict
 
@@ -48,7 +49,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.16.0"
+SUPPORTED = "1.17.0"
 BATCH_PROFILE = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"
@@ -94,7 +95,14 @@ def snapshot_source(dsn: str) -> CapacitySource:
 
 
 def build_governor(dsn: str, profile: ResourceProfile | None = None) -> Governor:
-    return Governor(profile or resource_profile(), snapshot_source(dsn))
+    """The governor names the repository's resource profile in its snapshots (EPIC-104);
+    a profile given here is named only by the version it declares."""
+    if profile is None:
+        document = resource_document()
+        return Governor(
+            ResourceProfile.load(document), snapshot_source(dsn), profile_ref=profile_ref(document)
+        )
+    return Governor(profile, snapshot_source(dsn))
 
 
 def batch_profile(path: Path = BATCH_PROFILE) -> BatchProfile:
@@ -141,6 +149,7 @@ def build_engine(
     """Engine with the retry policy and containment timeout of the state-machine contract,
     admitting every stage through the Resource Governor (EPIC-019)."""
     document = _contract()
+    retry = {"version": document["version"], "retry": document["retry"]}
     return Engine(
         PostgresJobsUnitOfWork(dsn),
         owner,
@@ -149,6 +158,7 @@ def build_engine(
         document["cancellation"]["containment_timeout_seconds"],
         governor or build_governor(dsn),
         batch_profile().checkpoint_retention_seconds,
+        profile_ref(retry),  # the retry section of the state-machine contract
     )
 
 

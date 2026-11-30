@@ -15,14 +15,12 @@ from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import Any, Protocol
 
-from dsgeorref.contexts.job_orchestration.domain.jobs.devices import fallback_due, place
 from dsgeorref.contexts.job_orchestration.domain.jobs.fairness import (
     Candidate,
     Circuit,
     Contention,
     Quota,
     Waiting,
-    arbitrate,
     circuit_open,
 )
 from dsgeorref.contexts.job_orchestration.domain.jobs.governor import (
@@ -31,8 +29,14 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.governor import (
     ResourceProfile,
     decide,
 )
+from dsgeorref.contexts.job_orchestration.domain.jobs.scheduling import (
+    AdmissionInput,
+    admission,
+    admission_snapshot,
+)
 
 from . import transitions as tx
+from .decisions import decision_context, record_decision
 
 Record = dict[str, Any]
 
@@ -64,6 +68,7 @@ class Governor:
         source: CapacitySource,
         cache_seconds: float = 5.0,
         clock: Callable[[], float] = time.monotonic,
+        profile_ref: Record | None = None,
     ) -> None:
         self.profile, self.source, self.cache_seconds, self.clock = (
             profile,
@@ -72,25 +77,8 @@ class Governor:
             clock,
         )
         self._cached: tuple[float, Capacity | None] | None = None
-
-    def admit(
-        self, store: GovernedStore, job: Record, unit: Record, as_class: str | None = None
-    ) -> tuple[Demand, str | None]:
-        """The demand of the stage, and None to admit it or the reason it waits.
-
-        `as_class` asks for the stage as if it were of that class (the CPU fallback)."""
-        resource_class = as_class or unit["resource_class"]
-        if as_class is None:
-            need = self.profile.demand(unit["kind"], resource_class)
-        else:
-            need = self.profile.classes[as_class]
-        store.lock_governor()
-        now = store.now()
-        view = self.contention(store, job, unit, now)
-        since = unit.get("waiting_since")
-        priority = job.get("priority", "normal")
-        who = Candidate(unit["id"], job["id"], job["project_id"], resource_class, since, priority)
-        return need, arbitrate(self.profile, self.capacity(), view, need, who, now)
+        # The resource profile by version and digest, as snapshots name it (EPIC-104).
+        self.profile_ref = profile_ref or {"version": None, "digest": None}
 
     def contention(
         self, store: GovernedStore, job: Record, unit: Record, now: datetime
@@ -126,31 +114,50 @@ class Governor:
         )
 
     def reserve(
-        self, store: GovernedStore, job: Record, unit: Record, now: datetime
-    ) -> Record | None:
-        """The reservation columns of the attempt, or None after deferring the stage.
+        self,
+        store: GovernedStore,
+        job: Record,
+        unit: Record,
+        now: datetime,
+        owner: str | None = None,
+    ) -> tuple[Record, Record] | None:
+        """The reservation columns of the attempt and the snapshot of the admission
+        (EPIC-104), or None after deferring the stage.
 
         REQ-DIS-002: a deferred stage stays pending with its reason, is offered again
-        after defer_seconds and spends no attempt; UnitDeferred marks a new reason.
-        Lote 3: VRAM is placed on one device (gpu_device); a gpu stage no device can
-        take may fall back to CPU, recorded on the attempt and as UnitFellBack."""
-        need, reason = self.admit(store, job, unit)
-        device = None
-        if reason is None and need.vram_bytes:
-            capacity = self.capacity()
-            device = None if capacity is None else place(capacity, store.devices(), need.vram_bytes)
-            reason = "vram" if device is None else None
-        if reason is None:
-            return need.record() | {"gpu_device": device}
-        if fallback_due(self.profile, self.capacity(), unit, reason, now):
-            target = self.profile.fallback.to
-            cpu, fallback_reason = self.admit(store, job, unit, as_class=target)
-            if fallback_reason is None:
-                payload = {"unitId": str(unit["id"]), "from": "gpu", "to": target, "reason": reason}
+        after defer_seconds and spends no attempt; UnitDeferred marks a new reason, and so
+        does a deferral snapshot. Lote 3: VRAM is placed on one device (gpu_device); a gpu
+        stage no device can take may fall back to CPU, recorded on the attempt and as
+        UnitFellBack. The decision itself is `scheduling.admission`, a pure function."""
+        store.lock_governor()
+        decided = store.now()
+        priority = job.get("priority", "normal")
+        who = Candidate(
+            unit["id"], job["id"], job["project_id"], unit["resource_class"],
+            unit.get("waiting_since"), priority,
+        )  # fmt: skip
+        given = AdmissionInput(
+            unit["kind"], who, self.contention(store, job, unit, decided), self.capacity(),
+            store.devices(), decided,
+        )  # fmt: skip
+        outcome = admission(self.profile, given)
+        profiles = {"resource": self.profile_ref}
+        context = decision_context(job, unit, owner, profiles)
+        snapshot = admission_snapshot(given, outcome, context)
+        if outcome.reason is None:
+            if outcome.fallback is not None:
+                payload = {
+                    "unitId": str(unit["id"]),
+                    "from": "gpu",
+                    "to": self.profile.fallback.to,
+                    "reason": outcome.first_reason,
+                }
                 tx.event(store, job["id"], "UnitFellBack", payload, now)
-                return cpu.record() | {"fallback": "cpu"}
-            reason = fallback_reason
-        self._defer(store, job, unit, now, reason)
+                return outcome.need.record() | {"fallback": outcome.fallback}, snapshot
+            return outcome.need.record() | {"gpu_device": outcome.device}, snapshot
+        if unit.get("wait_reason") != outcome.reason:  # a new reason: as UnitDeferred
+            record_decision(store, job, unit, None, snapshot, outcome.reason, now)
+        self._defer(store, job, unit, now, outcome.reason)
         return None
 
     def wake(self, store: GovernedStore, now: datetime) -> None:

@@ -50,6 +50,7 @@ COLUMNS = {
         "manifest content_digest"
     ),
     "checkpoint_releases": "checkpoint_id reason released_at",
+    "scheduler_decisions": "id job_id work_unit_id attempt_id kind outcome snapshot decided_at",
     "checkpoint_decisions": (
         "id attempt_id work_unit_id checkpoint_id compat_digest outcome mismatch decided_at"
     ),
