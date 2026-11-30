@@ -150,27 +150,6 @@ class Routes:
 
         return self.respond(200, run)
 
-    def progress(self, request: Request, jobId: UUID) -> Any:
-        """EPIC-069: progress per stage and the ETA as a range with a confidence."""
-        return self.respond(
-            200, lambda: {"data": self.surface.progress(Caller(request, False), jobId)}
-        )
-
-    def attempts(
-        self, request: Request, jobId: UUID, cursor: str | None = None, limit: ItemLimit = 100
-    ) -> Any:
-        """EPIC-069: the job's attempts by start time, its timeline."""
-
-        def run() -> Any:
-            if cursor is not None and SEQUENCE.fullmatch(cursor) is None:
-                raise Denied("validation_failed")
-            start = int(cursor) if cursor is not None else 0
-            rows, following = self.surface.attempts(Caller(request, False), jobId, start, limit)
-            page = {"limit": limit, "nextCursor": None if following is None else str(following)}
-            return {"items": [attempt_view(row) for row in rows], "page": page}
-
-        return self.respond(200, run)
-
     def cancel_item(self, request: Request, jobId: UUID, itemId: UUID) -> Any:
         def run() -> Any:
             row = self.surface.cancel_item(Caller(request, True), jobId, itemId, _key(request))
@@ -245,7 +224,39 @@ def _last_event_id(request: Request, after: int) -> int:
     return int(value)
 
 
-class AdminRoutes(Routes):
+class JobObservationRoutes(Routes):
+    """EPIC-069: what a job's readers see of it beyond its state: its timeline, its progress
+    with the ETA, and its diagnosis."""
+
+    def attempts(
+        self, request: Request, jobId: UUID, cursor: str | None = None, limit: ItemLimit = 100
+    ) -> Any:
+        """EPIC-069: the job's attempts by start time, its timeline."""
+
+        def run() -> Any:
+            if cursor is not None and SEQUENCE.fullmatch(cursor) is None:
+                raise Denied("validation_failed")
+            start = int(cursor) if cursor is not None else 0
+            rows, following = self.surface.attempts(Caller(request, False), jobId, start, limit)
+            page = {"limit": limit, "nextCursor": None if following is None else str(following)}
+            return {"items": [attempt_view(row) for row in rows], "page": page}
+
+        return self.respond(200, run)
+
+    def progress(self, request: Request, jobId: UUID) -> Any:
+        """EPIC-069: progress per stage and the ETA as a range with a confidence."""
+        return self.respond(
+            200, lambda: {"data": self.surface.progress(Caller(request, False), jobId)}
+        )
+
+    def diagnosis(self, request: Request, jobId: UUID) -> Any:
+        """EPIC-069: why the job waits and the safe actions the caller may run on it."""
+        return self.respond(
+            200, lambda: {"data": self.surface.diagnose(Caller(request, False), jobId)}
+        )
+
+
+class AdminRoutes(JobObservationRoutes):
     """The instance administration of BC-010: the Resource Governor, project quotas and the
     scheduler metrics (AdminSurface)."""
 
@@ -318,6 +329,7 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
         ("/admin/scheduler/slos", "GET", routes.slos, 200, "get_admin_scheduler_slos"),
         ("/jobs/{jobId}/attempts", "GET", routes.attempts, 200, "get_jobs_jobid_attempts"),
         ("/jobs/{jobId}/progress", "GET", routes.progress, 200, "get_jobs_jobid_progress"),
+        ("/jobs/{jobId}/diagnosis", "GET", routes.diagnosis, 200, "get_jobs_jobid_diagnosis"),
         (
             "/admin/projects/{projectId}/quota",
             "GET",

@@ -387,6 +387,10 @@
     "cmd.admin.slos": {
       "en": "show the scheduler's SLOs per class and what violates them now (administrators only)",
       "pt-BR": "mostra os SLOs do scheduler por classe e o que os viola agora (só administradores)"
+    },
+    "cmd.jobs.diagnose": {
+      "en": "explain why a job does not progress and list the safe actions you may run on it",
+      "pt-BR": "explica por que um job não avança e lista as ações seguras que você pode executar nele"
     }
   },
   "argparse": {

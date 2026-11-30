@@ -454,3 +454,14 @@ def test_epic_069_dominio_only_an_administrator_reads_the_slos(api, cli, owner):
     viewer = token(api, "leitor", VIEWER)
     refused = cli("admin", "slos", token=viewer)
     assert refused.code == 4 and "proibido" in refused.err
+
+
+def test_epic_069_dominio_the_diagnosis_follows_the_role(api, cli, owner):
+    job_id = job(api, owner["project"], units=2)
+    viewer = token(api, "leitor", VIEWER)
+    seen = cli("jobs", "diagnose", job_id, "--json", token=viewer)
+    assert seen.code == 0, seen.err
+    validate("GetJobsJobidDiagnosisResponse", seen.json())
+    assert seen.json()["data"]["actions"] == []
+    admin = cli("jobs", "diagnose", job_id, "--json", token=owner["token"]).json()["data"]
+    assert [a["action"] for a in admin["actions"]] == ["cancel", "priority", "quota"]

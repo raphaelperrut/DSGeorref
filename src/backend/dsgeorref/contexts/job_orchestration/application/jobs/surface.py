@@ -9,10 +9,11 @@ then the caller's role on its project decides (forbidden).
 Commands keep the persistent idempotency of `Jobs` (REQ-RUN-007).
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Any, Protocol
 from uuid import UUID
 
+from dsgeorref.contexts.job_orchestration.domain.jobs.diagnosis import PERMISSIONS
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 
 from .service import MAX_PAGE, Jobs
@@ -29,13 +30,31 @@ class Authorizer(Protocol):
         self, credential: Any, operation: str, *, mutation: bool = False
     ) -> UUID: ...
     def authenticate(self, credential: Any) -> UUID: ...
+    def permitted(
+        self, credential: Any, project: UUID, actions: Iterable[str]
+    ) -> frozenset[str]: ...
 
 
 class JobSurface:
     def __init__(
-        self, jobs: Jobs, access: Authorizer, progress: Callable[[UUID], Record] | None = None
+        self,
+        jobs: Jobs,
+        access: Authorizer,
+        progress: Callable[[UUID], Record] | None = None,
+        diagnosis: Callable[[UUID, frozenset[str]], Record] | None = None,
     ) -> None:
-        self.jobs, self.access, self.progress_of = jobs, access, progress
+        self.jobs, self.access = jobs, access
+        self.progress_of, self.diagnosis_of = progress, diagnosis
+
+    def diagnose(self, credential: Any, job_id: UUID) -> Record:
+        """EPIC-069: why the job does not progress and the safe actions the caller's role
+        permits on it now; whoever reads the job reads its diagnosis."""
+        job = self._job(credential, job_id)
+        self.access.authorize(credential, "job:read", job["project_id"], mutation=False)
+        if self.diagnosis_of is None:
+            raise JobError("authority_unavailable")
+        permitted = self.access.permitted(credential, job["project_id"], PERMISSIONS)
+        return self.diagnosis_of(job_id, permitted)
 
     def progress(self, credential: Any, job_id: UUID) -> Record:
         """EPIC-069: the job's progress per stage and its ETA, for whoever reads the job."""

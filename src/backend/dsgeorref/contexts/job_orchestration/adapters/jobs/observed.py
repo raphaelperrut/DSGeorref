@@ -115,6 +115,23 @@ STREAKS = """SELECT u.kind, min(a.finished_at) AS since FROM jobs.attempts a
  GROUP BY u.kind"""
 
 
+# What holds one job back (EPIC-069 Lote 5): its own stages only, never another project's.
+DIAG_WAITING = """SELECT u.wait_reason AS reason, u.resource_class, count(*) AS stages,
+   max(extract(epoch FROM %(now)s - u.waiting_since)) AS oldest
+ FROM jobs.work_units u JOIN jobs.items i ON i.id = u.item_id
+ WHERE u.job_id = %(job)s AND u.state = 'pending' AND u.wait_reason IS NOT NULL
+   AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL
+ GROUP BY u.wait_reason, u.resource_class ORDER BY u.wait_reason, u.resource_class"""
+DIAG_COUNTS = """SELECT
+   (SELECT count(*) FROM jobs.work_units WHERE job_id = %(job)s AND state = 'running') AS running,
+   (SELECT count(*) FROM jobs.work_units WHERE job_id = %(job)s AND state = 'failed') AS failed,
+   (SELECT count(*) FROM jobs.items WHERE job_id = %(job)s AND paused_at IS NOT NULL
+     AND state IN ('pending', 'running')) AS paused_items"""
+# The job's latest control events: the append-only record of who changed what.
+CONTROL_EVENTS = """SELECT sequence, type, occurred_at FROM jobs.job_events
+ WHERE job_id = %s AND type = ANY(%s) ORDER BY sequence DESC LIMIT %s"""
+
+
 class ObservedQueries:
     connection: psycopg.Connection[Record]
 
@@ -161,3 +178,14 @@ class ObservedQueries:
     def streaks(self, kinds: list[str]) -> dict[str, datetime]:
         rows = self.connection.execute(STREAKS, {"kinds": kinds}).fetchall() if kinds else []
         return {row["kind"]: row["since"] for row in rows}
+
+    def diagnosis_rows(
+        self, job_id: UUID, now: datetime, controls: list[str], limit: int
+    ) -> Record:
+        """What GET /jobs/{jobId}/diagnosis reads about the job, in one transaction."""
+        run, values = self.connection.execute, {"now": now, "job": job_id}
+        return {
+            "waiting": list(run(DIAG_WAITING, values).fetchall()),
+            "counts": run(DIAG_COUNTS, values).fetchone(),
+            "controls": list(run(CONTROL_EVENTS, (job_id, controls, limit)).fetchall()),
+        }

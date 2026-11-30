@@ -1153,6 +1153,55 @@ export type SchedulerSlos = {
 };
 
 /**
+ * GetJobsJobidDiagnosisResponse
+ */
+export type GetJobsJobidDiagnosisResponse = {
+    data: JobDiagnosis;
+};
+
+/**
+ * JobDiagnosis
+ *
+ * Por que um job não avança e o que o chamador pode fazer (EPIC-069). Mostra só os estágios do próprio job e a cota do seu projeto, nunca outro projeto. As ações são as que o papel do chamador permite e que valem agora; executá-las continua passando pelo comando auditado de cada operação.
+ */
+export type JobDiagnosis = {
+    jobId: string;
+    state: string;
+    priority: 'low' | 'normal' | 'high';
+    agingFactor: number;
+    paused: boolean;
+    cancelRequested: boolean;
+    running: number;
+    pausedItems: number;
+    waiting: Array<{
+        /**
+         * Motivo de espera. A lista é extensível desde a 2.13.0 (EPIC-069), e o cliente aceita um motivo que não conhece.
+         */
+        reason: string;
+        resourceClass: string;
+        stages: number;
+        oldestWaitSeconds: number;
+    }>;
+    quota: {
+        share: number | null;
+        maxStages: number | null;
+        globalShare: number;
+    };
+    actions: Array<{
+        /**
+         * Ação segura. A lista é extensível, e o cliente aceita uma ação que não conhece.
+         */
+        action: string;
+        operationId: string;
+    }>;
+    audit: Array<{
+        sequence: number;
+        type: string;
+        occurredAt: string;
+    }>;
+};
+
+/**
  * GetAdminGovernorResponse
  */
 export type GetAdminGovernorResponse = {
@@ -3306,6 +3355,64 @@ export type GetJobsJobidProgressResponses = {
 };
 
 export type GetJobsJobidProgressResponse2 = GetJobsJobidProgressResponses[keyof GetJobsJobidProgressResponses];
+
+export type GetJobsJobidDiagnosisData = {
+    body?: never;
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+    };
+    query?: never;
+    url: '/jobs/{jobId}/diagnosis';
+};
+
+export type GetJobsJobidDiagnosisErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetJobsJobidDiagnosisError = GetJobsJobidDiagnosisErrors[keyof GetJobsJobidDiagnosisErrors];
+
+export type GetJobsJobidDiagnosisResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetJobsJobidDiagnosisResponse;
+};
+
+export type GetJobsJobidDiagnosisResponse2 = GetJobsJobidDiagnosisResponses[keyof GetJobsJobidDiagnosisResponses];
 
 export type PostJobsJobidItemsItemidCancelData = {
     body?: never;

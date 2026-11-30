@@ -18,6 +18,7 @@
 | `GET` | `/jobs/{jobId}/items` | `get_jobs_jobid_items` | `—` | `GetJobsJobidItemsResponse` | `job_item:list` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/attempts` | `get_jobs_jobid_attempts` | `—` | `GetJobsJobidAttemptsResponse` | `job_event:list` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/progress` | `get_jobs_jobid_progress` | `—` | `GetJobsJobidProgressResponse` | `job:read` | `FROZEN` |
+| `GET` | `/jobs/{jobId}/diagnosis` | `get_jobs_jobid_diagnosis` | `—` | `GetJobsJobidDiagnosisResponse` | `job:read` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/items/{itemId}/cancel` | `post_jobs_jobid_items_itemid_cancel` | `—` | `PostJobsJobidItemsItemidCancelResponse` | `job_item:cancel` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/items/{itemId}/pause` | `post_jobs_jobid_items_itemid_pause` | `—` | `PostJobsJobidItemsItemidPauseResponse` | `job:pause` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/items/{itemId}/resume` | `post_jobs_jobid_items_itemid_resume` | `—` | `PostJobsJobidItemsItemidResumeResponse` | `job:resume` | `FROZEN` |

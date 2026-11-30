@@ -10,6 +10,7 @@ from dsgeorref.contexts.identity_access.application.local_identity.transactions 
 )
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.job_orchestration.adapters.jobs.observing import (
+    build_diagnosis,
     build_metrics,
     build_progress,
     build_slos,
@@ -36,7 +37,7 @@ CONTRACTS = (
     / "rest-sse-e-polling-de-reconciliacao-com-contratos-vers"
 )
 ACCESS, SURFACE = CONTRACTS / "access.json", CONTRACTS / "rest-sse.json"
-ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.8.0", "1.11.0"
+ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.9.0", "1.12.0"
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,8 @@ def build_job_surface(
             JobsAccess(tx.access, access), tx.passwords, tx.web, tx.eligibility, tx._replay_key
         )
         authorizer, state = JobsAuthorizer(governed), build_governor_state(dsn)
-        surface = JobSurface(build_jobs(dsn, plans), authorizer, build_progress(dsn).read)
+        jobs, progress = build_jobs(dsn, plans), build_progress(dsn).read
+        surface = JobSurface(jobs, authorizer, progress, build_diagnosis(dsn).read)
         metrics = build_metrics(dsn).read
         slos = build_slos(dsn).read
         admin = AdminSurface(authorizer, state, build_quotas(dsn), metrics, slos)

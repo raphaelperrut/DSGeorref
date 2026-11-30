@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.16.0
+  version: 2.17.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -4231,6 +4231,151 @@ paths:
                 data:
                   contract: example
                   operationId: get_jobs_jobid_progress
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Identificador de jobId.
+      x-bounded-context: BC-010
+  /jobs/{jobId}/diagnosis:
+    get:
+      tags:
+      - API-005
+      summary: Jobs {Jobid} Diagnosis
+      operationId: get_jobs_jobid_diagnosis
+      x-contract-status: FROZEN
+      x-required-permission: job:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetJobsJobidDiagnosisResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: get_jobs_jobid_diagnosis
         '422':
           description: Falha conforme Problem Details.
           content:
@@ -12565,6 +12710,156 @@ components:
       - state
       - objectives
       - violations
+    GetJobsJobidDiagnosisResponse:
+      type: object
+      title: GetJobsJobidDiagnosisResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/JobDiagnosis'
+      required:
+      - data
+    JobDiagnosis:
+      type: object
+      title: JobDiagnosis
+      additionalProperties: false
+      description: Por que um job não avança e o que o chamador pode fazer (EPIC-069). Mostra só
+        os estágios do próprio job e a cota do seu projeto, nunca outro projeto. As ações são as
+        que o papel do chamador permite e que valem agora; executá-las continua passando pelo
+        comando auditado de cada operação.
+      properties:
+        jobId:
+          type: string
+          format: uuid
+        state:
+          type: string
+        priority:
+          type: string
+          enum:
+          - low
+          - normal
+          - high
+        agingFactor:
+          type: number
+          exclusiveMinimum: 0
+        paused:
+          type: boolean
+        cancelRequested:
+          type: boolean
+        running:
+          type: integer
+          minimum: 0
+        pausedItems:
+          type: integer
+          minimum: 0
+        waiting:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              reason:
+                type: string
+                description: Motivo de espera. A lista é extensível desde a 2.13.0 (EPIC-069), e
+                  o cliente aceita um motivo que não conhece.
+                x-extensible-enum:
+                - capacity_unknown
+                - capacity_stale
+                - circuit_open
+                - project_quota
+                - project_share
+                - job_share
+                - memory
+                - cpu
+                - temp_disk
+                - vram
+                - interactive_reserve
+                - aging
+              resourceClass:
+                type: string
+              stages:
+                type: integer
+                minimum: 1
+              oldestWaitSeconds:
+                type: number
+                minimum: 0
+            required:
+            - reason
+            - resourceClass
+            - stages
+            - oldestWaitSeconds
+        quota:
+          type: object
+          additionalProperties: false
+          properties:
+            share:
+              type:
+              - number
+              - 'null'
+            maxStages:
+              type:
+              - integer
+              - 'null'
+            globalShare:
+              type: number
+          required:
+          - share
+          - maxStages
+          - globalShare
+        actions:
+          type: array
+          maxItems: 5
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              action:
+                type: string
+                description: Ação segura. A lista é extensível, e o cliente aceita uma ação que
+                  não conhece.
+                x-extensible-enum:
+                - pause
+                - resume
+                - cancel
+                - priority
+                - quota
+              operationId:
+                type: string
+            required:
+            - action
+            - operationId
+        audit:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              sequence:
+                type: integer
+                minimum: 1
+              type:
+                type: string
+              occurredAt:
+                type: string
+                format: date-time
+            required:
+            - sequence
+            - type
+            - occurredAt
+      required:
+      - jobId
+      - state
+      - priority
+      - agingFactor
+      - paused
+      - cancelRequested
+      - running
+      - pausedItems
+      - waiting
+      - quota
+      - actions
+      - audit
     GetAdminGovernorResponse:
       type: object
       title: GetAdminGovernorResponse

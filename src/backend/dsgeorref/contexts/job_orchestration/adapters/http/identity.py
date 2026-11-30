@@ -7,6 +7,7 @@ project. Every other action is delegated to the access it wraps, so the workspac
 provenance grants keep working.
 """
 
+from collections.abc import Iterable
 from dataclasses import replace
 from typing import Any
 from uuid import UUID
@@ -80,6 +81,27 @@ class JobsAuthorizer:
         self, credential: Any, operation: str, *, mutation: bool = False
     ) -> UUID:
         return self.authorize(credential, operation, None, mutation=mutation)
+
+    def permitted(self, credential: Any, project: UUID, actions: Iterable[str]) -> frozenset[str]:
+        """The actions the caller may run on the project, or on the instance (EPIC-069).
+
+        The same decision as `authorize`, for a list the caller only looks at: a denial here is
+        not a refused request, so it is not audited. Running an action still is authorized."""
+        access = self.tx.access
+        if not isinstance(access, JobsAccess):
+            raise Denied("internal_error")
+        allowed = set()
+        with access.uow() as store:
+            principal = access.load(store, credential.secret, credential.kind)
+            for action in actions:
+                scope = None if action in access.instance else project
+                try:
+                    access.enforce(store, principal, action, scope)
+                    self.tx.eligible(store, action, principal.account.id)
+                except Denied:
+                    continue
+                allowed.add(action)
+        return frozenset(allowed)
 
     def authorize(
         self, credential: Any, operation: str, project: UUID | None, *, mutation: bool

@@ -46,6 +46,7 @@ dsgeorref jobs items <jobId>                                  # veredito e resul
 - `jobs priority <jobId> <low|normal|high>` muda a prioridade de um job (só administradores): ordena a fila e acelera o aging dos estágios dele, sem relaxar nenhum limite. Um resume do trabalho falho volta a `normal`.
 - `jobs attempts <jobId> [--limit] [--cursor]` mostra a linha do tempo do job: as tentativas pela hora de início, com estado, prioridade efetiva e duração. Quem lê os eventos do job pode usar.
 - `jobs progress <jobId>` mostra o progresso por estágio e o ETA, um intervalo com confiança (`low`, `medium` ou `high`) calculado pela duração observada de estágios do mesmo tipo. Com poucas amostras ou com o job pausado, o ETA aparece como `unknown`, com o motivo.
+- `jobs diagnose <jobId>` explica por que um job não avança (o que espera e por quê, pausas, prioridade efetiva e a cota do projeto) e lista as ações seguras que o seu papel permite agora, com a operação que executa cada uma. Também mostra os últimos eventos de controle do job.
 - `jobs pause-item <jobId> <itemId>` pausa uma imagem: o estágio em execução termina e nada novo começa nela, enquanto o resto do lote continua. `jobs resume-item <jobId> <itemId>` a retoma. Quem pode pausar ou retomar o job pode fazer o mesmo com uma imagem dele.
 - `projects update <projectId> --revision <n> --name ...` exige a revisão que você leu em
   `projects show`; se alguém mudou o projeto no meio-tempo, é recusado.
