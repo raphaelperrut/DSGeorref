@@ -1,6 +1,6 @@
 # Contract Freeze HTTP
 
-- **Baseline:** `2.17.0`
+- **Baseline:** `2.18.0`
 - **Estado:** `FROZEN`
 - **Operações:** `71/71`
 - **Requests genéricos:** `0`

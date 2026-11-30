@@ -57,3 +57,29 @@ escala e fechamento do épico.
 - **Reconcile:** sem check novo. O par manifest/digest é CHECK do PostgreSQL, que vale também
   com os triggers desligados, então um check de reconciliação seria redundante.
 - **Contratos:** `state-machine.json` 1.14.0, `checkpoint-manifest.schema.json` 1.0.0.
+
+## Lote 2 — evidência de compatibilidade antes do reuso
+
+- **Banco (`jobs_v14`):** `jobs.checkpoint_decisions`, append-only. Cada restore de uma
+  attempt em execução grava uma linha: attempt, unidade, checkpoint avaliado, digest pedido,
+  resultado, campos divergentes e hora. CHECKs: `none` se e só se não há checkpoint; campos
+  divergentes se e só se `incompatible`. Um guard exige que a attempt esteja rodando na própria
+  unidade e que o checkpoint seja dessa unidade. O downgrade recusa enquanto houver decisão.
+- **Resultados:** `reused`, `none`, `incompatible`, `digest_mismatch` e `unverified`. O
+  `unverified` não estava na lista da decisão 3: é o caso sem verifier, que reaproveita nada
+  (decisão 2). Registrá-lo como `digest_mismatch` diria que o conteúdo mudou, o que ninguém
+  verificou. `released` entra no Lote 3. Uma fonte: `checkpoints.DECISIONS`; um teste exige o
+  mesmo conjunto no CHECK do banco e na lista do OpenAPI, que é extensível.
+- **Quem grava:** a Engine grava `none` e `incompatible` na mesma transação da leitura. Com um
+  candidato compatível, o Runner lê o conteúdo fora de qualquer transação, para não segurar
+  locks durante I/O, e grava `reused`, `digest_mismatch` ou `unverified`
+  (`checkpoint_decided`).
+- **Divergência:** `mismatch` compara com o checkpoint mais recente da unidade que declara um
+  manifest e nomeia `format`, `codeVersion`, `inputs.<nome>` e `schemas.<nome>`, em ordem. Um
+  nome presente de um lado só também conta. Digests e versões não saem do servidor.
+- **API:** `JobAttempt.checkpoint` em `GET /jobs/{jobId}/attempts` (OpenAPI 2.18.0, sem
+  operação nova): a última decisão da attempt (`outcome`, `checkpointId`, `mismatch`,
+  `decidedAt`), ou null quando a attempt nunca pediu checkpoint.
+- **Reconcile:** `checkpoint_decision_binding`, porque o guard é trigger e pode ser contornado.
+- **Contratos:** `state-machine.json` 1.15.0, `rest-sse.json` 1.13.0, OpenAPI 2.18.0 (71
+  operações).

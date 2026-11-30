@@ -1015,6 +1015,31 @@ export type JobAttempt = {
     durationSeconds: number | null;
     gpuDevice: number | null;
     fallback: string | null;
+    /**
+     * A última decisão de checkpoint da tentativa (EPIC-066, desde a 2.18.0); null quando a tentativa nunca pediu um checkpoint.
+     */
+    checkpoint: CheckpointDecision | null;
+};
+
+/**
+ * CheckpointDecision
+ *
+ * O que aconteceu quando a tentativa pediu um checkpoint para retomar (EPIC-066, ADR-038). O checkpoint é reaproveitado só quando declara o mesmo manifest (formato, versão do código, entradas e schemas) e o conteúdo ainda tem o digest gravado.
+ */
+export type CheckpointDecision = {
+    /**
+     * reused (reaproveitado), none (nenhum checkpoint com manifest para o estágio), incompatible (o mais recente declara outra coisa; ver mismatch), digest_mismatch (o conteúdo mudou ou não pôde ser lido) ou unverified (não há verificador do conteúdo, e nada é reaproveitado). A lista é extensível, e o cliente aceita um resultado que não conhece.
+     */
+    outcome: string;
+    /**
+     * O checkpoint avaliado; null quando outcome é none.
+     */
+    checkpointId: string | null;
+    /**
+     * O que diverge do checkpoint mais recente quando outcome é incompatible (format, codeVersion, inputs.<nome> ou schemas.<nome>); vazio nos outros casos. Os digests e as versões não são expostos.
+     */
+    mismatch: Array<string>;
+    decidedAt: string;
 };
 
 /**

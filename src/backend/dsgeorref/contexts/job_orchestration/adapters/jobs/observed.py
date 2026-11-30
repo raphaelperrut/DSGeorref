@@ -40,10 +40,15 @@ FINISHED = """SELECT CASE WHEN u.kind = ANY(%(kinds)s) THEN u.kind ELSE %(other)
  FROM jobs.attempts a JOIN jobs.work_units u ON u.id = a.work_unit_id
  WHERE a.finished_at IS NOT NULL AND a.finished_at >= %(since)s
  GROUP BY 1, u.resource_class, a.state ORDER BY 1, u.resource_class, a.state"""
-# One page of a job's attempts by start time: its timeline (EPIC-069).
-ATTEMPT_PAGE = """SELECT a.*, u.kind, u.resource_class, u.stage, i.key AS item_key
+# One page of a job's attempts by start time: its timeline (EPIC-069), with the latest
+# checkpoint decision of each attempt (EPIC-066 Lote 2).
+ATTEMPT_PAGE = """SELECT a.*, u.kind, u.resource_class, u.stage, i.key AS item_key,
+   d.outcome AS checkpoint_outcome, d.checkpoint_id, d.mismatch AS checkpoint_mismatch,
+   d.decided_at AS checkpoint_decided_at
  FROM jobs.attempts a JOIN jobs.work_units u ON u.id = a.work_unit_id
  LEFT JOIN jobs.items i ON i.id = u.item_id
+ LEFT JOIN LATERAL (SELECT * FROM jobs.checkpoint_decisions c WHERE c.attempt_id = a.id
+   ORDER BY c.decided_at DESC, c.id DESC LIMIT 1) d ON true
  WHERE a.job_id = %s ORDER BY a.started_at, a.id OFFSET %s LIMIT %s"""
 
 

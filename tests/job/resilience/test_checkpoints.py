@@ -7,12 +7,18 @@ compatibility digest from its canonical text, and PostgreSQL checks the pair.
 
 import hashlib
 import json
+import re
 
 import psycopg
 import pytest
-from conftest import ACTOR, PROJECT, expire, key, ready_now, rejected, sql
+import yaml
+from conftest import ACTOR, PROJECT, ROOT, expire, key, ready_now, rejected, sql
 from dsgeorref.contexts.job_orchestration.application.jobs.runner import Runner
-from dsgeorref.contexts.job_orchestration.domain.jobs.checkpoints import canonical, compat_digest
+from dsgeorref.contexts.job_orchestration.domain.jobs.checkpoints import (
+    DECISIONS,
+    canonical,
+    compat_digest,
+)
 
 IMAGE = hashlib.sha256(b"image-a").hexdigest()
 V1 = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {"image": IMAGE},
@@ -37,8 +43,8 @@ def test_checkpoint_survives_a_lost_attempt_with_the_same_compatibility(service,
     engine.recover()
     ready_now(dsn)
     second = engine.acquire()
-    latest = {"ref": "checkpoints://unit/step-2", "content_digest": CONTENT}
-    assert engine.checkpoint(second, V1) == latest  # latest compatible
+    latest = engine.checkpoint(second, V1)  # latest compatible
+    assert (latest["ref"], latest["content_digest"]) == ("checkpoints://unit/step-2", CONTENT)
     assert engine.checkpoint(second, V2) is None  # different schema: start from scratch
     # The lost attempt can neither write nor read checkpoints any more.
     rejected("lease_lost", engine.save_checkpoint, first, V1, "checkpoints://late", CONTENT)
@@ -60,10 +66,8 @@ def test_the_server_derives_the_digest_from_the_canonical_manifest(service, engi
     ]
     # The same declaration in another key order is the same compatibility.
     reordered = dict(reversed(list(V1.items())))
-    assert engine.checkpoint(lease, reordered) == {
-        "ref": "checkpoints://unit/1",
-        "content_digest": CONTENT,
-    }
+    found = engine.checkpoint(lease, reordered)
+    assert (found["ref"], found["compat_digest"]) == ("checkpoints://unit/1", digest)
 
 
 @pytest.mark.parametrize(
@@ -198,15 +202,15 @@ def verifier_of(contents):
 
 
 @pytest.mark.parametrize(
-    ("verifier", "restored"),
+    ("verifier", "restored", "outcome"),
     (
-        (None, None),  # fail-closed: nothing can confirm the content
-        (verifier_of({"checkpoints://unit/1": CONTENT}), "checkpoints://unit/1"),
-        (verifier_of({"checkpoints://unit/1": "0" * 64}), None),  # changed content
-        (verifier_of({}), None),  # unreadable content
+        (None, None, "unverified"),  # fail-closed: nothing can confirm the content
+        (verifier_of({"checkpoints://unit/1": CONTENT}), "checkpoints://unit/1", "reused"),
+        (verifier_of({"checkpoints://unit/1": "0" * 64}), None, "digest_mismatch"),  # changed
+        (verifier_of({}), None, "digest_mismatch"),  # unreadable content
     ),
 )
-def test_the_runner_reuses_only_content_it_can_verify(service, engine, verifier, restored):
+def test_the_runner_reuses_only_content_it_can_verify(service, engine, verifier, restored, outcome):
     _jobs, _plans, dsn = service
     one_unit(service, "verified")
     engine.save_checkpoint(engine.acquire(), V1, "checkpoints://unit/1", CONTENT)
@@ -222,3 +226,123 @@ def test_the_runner_reuses_only_content_it_can_verify(service, engine, verifier,
     Runner(engine, {"classic.match": handler}, verifier=verifier).run_once()
     assert seen == [restored]
     assert sql(dsn, "SELECT state FROM jobs.work_units") == [("succeeded",)]
+    # The evidence names the attempt that asked and the checkpoint it judged (EPIC-066 Lote 2).
+    assert sql(
+        dsn,
+        "SELECT d.outcome, d.checkpoint_id = c.id, d.mismatch, d.compat_digest = c.compat_digest,"
+        " a.number FROM jobs.checkpoint_decisions d JOIN jobs.checkpoints c ON true "
+        "JOIN jobs.attempts a ON a.id = d.attempt_id",
+    ) == [(outcome, True, [], True, 2)]
+
+
+def decisions(dsn):
+    return sql(dsn, "SELECT outcome, checkpoint_id, mismatch FROM jobs.checkpoint_decisions "
+               "ORDER BY decided_at, id")  # fmt: skip
+
+
+def test_a_restore_without_any_checkpoint_records_none(service, engine):
+    _jobs, _plans, dsn = service
+    one_unit(service, "none")
+    assert engine.checkpoint(engine.acquire(), V1) is None
+    assert decisions(dsn) == [("none", None, [])]
+
+
+def test_an_incompatible_restore_names_what_differs(service, engine):
+    _jobs, _plans, dsn = service
+    one_unit(service, "incompatible")
+    lease = engine.acquire()
+    engine.save_checkpoint(lease, V1, "checkpoints://unit/1", CONTENT)
+    other = hashlib.sha256(b"image-b").hexdigest()
+    declared = {**V1, "codeVersion": "2.0.0", "inputs": {"image": other, "mask": other},
+                "schemas": {}}  # fmt: skip
+    assert engine.checkpoint(lease, declared) is None
+    (saved,) = sql(dsn, "SELECT id FROM jobs.checkpoints")[0]
+    assert decisions(dsn) == [
+        ("incompatible", saved, ["codeVersion", "inputs.image", "inputs.mask", "schemas.plan"])
+    ]
+
+
+def test_a_compatible_candidate_is_recorded_only_once_judged(service, engine):
+    """The engine leaves the verdict on a candidate to whoever reads its content."""
+    _jobs, _plans, dsn = service
+    one_unit(service, "candidate")
+    lease = engine.acquire()
+    engine.save_checkpoint(lease, V1, "checkpoints://unit/1", CONTENT)
+    found = engine.checkpoint(lease, V1)
+    assert decisions(dsn) == []
+    rejected("invalid_input", engine.checkpoint_decided, lease, found, "none")
+    rejected("invalid_input", engine.checkpoint_decided, lease, found, "incompatible")
+    engine.checkpoint_decided(lease, found, "reused")
+    assert decisions(dsn) == [("reused", found["id"], [])]
+    engine.succeed(lease)
+    rejected("lease_lost", engine.checkpoint_decided, lease, found, "reused")
+
+
+DECIDE = (
+    "INSERT INTO jobs.checkpoint_decisions (id, attempt_id, work_unit_id, checkpoint_id, "
+    "compat_digest, outcome, mismatch, decided_at) SELECT gen_random_uuid(), a.id, "
+    "{unit}, {checkpoint}, repeat('a', 64), {outcome}, {mismatch}, now() FROM jobs.attempts a "
+    "WHERE a.state = {state}"
+)
+
+
+@pytest.mark.parametrize(
+    ("values", "violation"),
+    (
+        ({"outcome": "'maybe'"}, "checkpoint_decisions_outcome_check"),
+        ({"outcome": "'reused'", "checkpoint": "NULL"}, "checkpoint_decisions_reference"),
+        ({"outcome": "'none'"}, "checkpoint_decisions_reference"),
+        ({"outcome": "'incompatible'"}, "checkpoint_decisions_mismatch"),
+        ({"outcome": "'reused'", "mismatch": "'{format}'"}, "checkpoint_decisions_mismatch"),
+        ({"state": "'succeeded'"}, "running attempt of its unit"),
+        ({"unit": "gen_random_uuid()"}, "checkpoint_decisions_work_unit_id_fkey|running attempt"),
+        ({"checkpoint": "(SELECT id FROM jobs.checkpoints WHERE ref = 'checkpoints://other')"},
+         "checkpoint of its own unit"),
+    ),
+)  # fmt: skip
+def test_postgresql_guards_the_restore_evidence(service, engine, values, violation):
+    jobs, plans, dsn = service
+    jobs.create(ACTOR, PROJECT, key("guard"), plans.add(PROJECT, units=2), "direct")
+    done = engine.acquire()
+    engine.save_checkpoint(done, V1, "checkpoints://other", CONTENT)
+    engine.succeed(done)
+    running = engine.acquire()
+    engine.save_checkpoint(running, V1, "checkpoints://mine", CONTENT)
+    fields = {
+        "unit": "a.work_unit_id",
+        "checkpoint": "(SELECT id FROM jobs.checkpoints WHERE ref = 'checkpoints://mine')",
+        "outcome": "'reused'",
+        "mismatch": "'{}'",
+        "state": "'running'",
+        **values,
+    }
+    with pytest.raises(psycopg.Error, match=violation):
+        sql(dsn, DECIDE.format(**fields))
+    assert sql(dsn, "SELECT count(*) FROM jobs.checkpoint_decisions") == [(0,)]
+
+
+def test_the_restore_evidence_is_append_only(service, engine):
+    _jobs, _plans, dsn = service
+    one_unit(service, "append-only")
+    engine.checkpoint(engine.acquire(), V1)
+    for statement in (
+        "UPDATE jobs.checkpoint_decisions SET outcome = 'reused'",
+        "DELETE FROM jobs.checkpoint_decisions",
+    ):
+        with pytest.raises(psycopg.errors.CheckViolation):
+            sql(dsn, statement)
+    assert decisions(dsn) == [("none", None, [])]
+
+
+def test_one_list_of_outcomes_in_code_database_and_api(service):
+    _jobs, _plans, dsn = service
+    (definition,) = sql(
+        dsn,
+        "SELECT pg_get_constraintdef(oid) FROM pg_constraint "
+        "WHERE conname = 'checkpoint_decisions_outcome_check'",
+    )[0]
+    assert set(re.findall(r"'([a-z_]+)'::text", definition)) == set(DECISIONS)
+    spec = yaml.safe_load((ROOT / "contracts/http/openapi.yaml").read_text(encoding="utf-8"))
+    outcome = spec["components"]["schemas"]["CheckpointDecision"]["properties"]["outcome"]
+    assert outcome["x-extensible-enum"] == list(DECISIONS)
+    assert "enum" not in outcome  # a later outcome must not break clients

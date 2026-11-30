@@ -57,6 +57,33 @@ def test_epic_069_dominio_whoever_follows_a_job_reads_its_timeline(api, who):
     assert second["items"][0]["attemptId"] == items[1]["attemptId"]
 
 
+MANIFEST = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
+
+
+def test_epic_066_the_timeline_shows_each_attempts_checkpoint_decision(api):
+    """EPIC-066 Lote 2 (OpenAPI 2.18.0): the latest restore of each attempt, never digests."""
+    project = api.project(leitor="viewer")
+    response = api.create("admin", project, units=2)
+    assert response.status_code == 201, response.body
+    job_id = response.json()["data"]["jobId"]
+    engine = build_engine(api.env.dsn, "observe-checkpoints")
+    judged = engine.acquire()
+    assert engine.checkpoint(judged, MANIFEST) is None  # none
+    engine.save_checkpoint(judged, MANIFEST, "checkpoints://unit/1", "c" * 64)
+    assert engine.checkpoint(judged, {**MANIFEST, "codeVersion": "2.0.0"}) is None
+    engine.succeed(judged)
+    engine.succeed(engine.acquire())  # never asked for a checkpoint
+    response = timeline(api, "leitor", job_id)
+    assert response.status_code == 200, response.body
+    validate("GetJobsJobidAttemptsResponse", response.json())
+    first, second = response.json()["items"]
+    decision = first["checkpoint"]
+    assert (decision["outcome"], decision["mismatch"]) == ("incompatible", ["codeVersion"])
+    assert uuid.UUID(decision["checkpointId"]) and decision["decidedAt"]
+    assert second["checkpoint"] is None
+    assert b"c" * 64 not in response.body  # neither digest nor manifest leave the server
+
+
 def test_epic_069_seguranca_the_timeline_follows_the_project(api):
     project = api.project(editor="editor")
     job_id = ran(api, project, units=1)

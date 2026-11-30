@@ -35,7 +35,8 @@ jobs_fixtures = _load("job_fixtures", "tests/backend/job_orchestration/jobs/conf
 Plans = jobs_fixtures.Plans
 
 JOBS = (
-    "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, jobs.checkpoints, jobs.items, "
+    "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, "
+    "jobs.checkpoint_decisions, jobs.checkpoints, jobs.items, "
     "jobs.attempts, jobs.work_units, jobs.jobs"
 )
 

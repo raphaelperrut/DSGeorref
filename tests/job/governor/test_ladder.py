@@ -113,7 +113,8 @@ def test_epic_019_escala_concurrent_batches_never_pass_the_budget(service, recor
     for size in (8, 32, 96):
         sql(
             dsn,
-            "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, jobs.checkpoints, "
+            "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, "
+            "jobs.checkpoint_decisions, jobs.checkpoints, "
             "jobs.items, jobs.attempts, jobs.work_units, jobs.jobs",
         )
         images = [f"img-{n:03}" for n in range(size)]
