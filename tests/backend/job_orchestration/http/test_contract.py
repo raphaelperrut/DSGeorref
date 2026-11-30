@@ -1,4 +1,4 @@
-"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.16.0 and BC-002."""
+"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.17.0 and BC-002."""
 
 import copy
 import csv
@@ -37,13 +37,13 @@ JOB_ERRORS = {
 
 
 def test_epic_017_contrato_versions_and_operations():
-    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.16.0"
-    assert CATALOG["baseline_version"] == "2.16.0"
+    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.17.0"
+    assert CATALOG["baseline_version"] == "2.17.0"
     # 2.9.0: get_admin_governor; 2.10.0: pause and resume one image (EPIC-067);
     # 2.11.0: the job priority; 2.12.0: project quotas (EPIC-068);
     # 2.13.0: extensible wait reasons; 2.14.0: timeline and metrics;
-    # 2.15.0: progress and ETA; 2.16.0: SLOs (EPIC-069).
-    assert len(CATALOG["operations"]) == len(OPERATIONS) == 70
+    # 2.15.0: progress and ETA; 2.16.0: SLOs; 2.17.0: diagnosis (EPIC-069).
+    assert len(CATALOG["operations"]) == len(OPERATIONS) == 71
     catalog = {op["operation_id"]: op for op in CATALOG["operations"]}
     with (ROOT / "contracts/http/API_CONTRACT_INDEX.csv").open(encoding="utf-8") as index:
         rows = {row["operation_id"]: row for row in csv.DictReader(index)}

@@ -151,3 +151,60 @@ Lotes: 1 `waitReason` extensível e `project_quota`; 2 métricas agregadas e lin
 
   Depois o teste resolve cada causa (uma execução bem-sucedida do kind, a pausa do job em espera
   e a recuperação dos leases) e confere que o estado volta a `ok`.
+
+## Lote 5 — diagnóstico por papel (REQ-SMO-004) e fechamento
+
+- **Onde:** `GET /jobs/{jobId}/diagnosis` (`job:read`) e `dsgeorref jobs diagnose <job>`.
+- **O que mostra** (decisão 5): só o próprio job, sem nada de outros projetos nem posição na
+  fila:
+  - estado, prioridade efetiva e seu fator de aging;
+  - pausa e cancelamento pedido;
+  - estágios rodando e imagens pausadas;
+  - estágios esperando, por motivo e classe, com a espera mais antiga;
+  - a cota do projeto.
+- **Ações seguras** (`domain/jobs/diagnosis.py`): `pause`, `resume`, `cancel`, `priority` e
+  `quota`, cada uma com o `operationId` que a executa. Uma ação só aparece se o papel do chamador
+  a permite e se ela vale para o job agora:
+  - `pause` só com o job rodando e sem pausa;
+  - `resume` para retirar uma pausa, ou para reabrir trabalho que falhou num job `partial` ou
+    `failed`;
+  - `cancel` e `priority` com o job aberto;
+  - `quota` sempre, para administradores.
+- **Decisão por papel sem auditar consulta:** `JobsAuthorizer.permitted` roda o mesmo `enforce` do
+  BC-002 (papel no projeto, escopos do token, grants de instância) para cada ação candidata. Uma
+  negação nessa lista não é um pedido, então não vira observação. Executar a ação continua passando
+  pelo `authorize` da operação, que audita a negação.
+- **Auditoria append-only:** o diagnóstico traz os 20 eventos de controle mais recentes do job, de
+  `jobs.job_events`. As negações ficam em `identity.observations`. Nenhuma das duas tabelas aceita
+  `UPDATE` ou `DELETE`.
+- **Estrutura:** as rotas de leitura de um job (linha do tempo, progresso, diagnóstico) ficaram em
+  `JobObservationRoutes`, para `Routes` não passar do limite de métodos.
+- **Contratos:** OpenAPI 2.17.0 (71 operações), `access.json` 1.9.0, `rest-sse.json` 1.12.0,
+  `cli.json` 1.9.0.
+- **Evidência canônica:** `test_role_based_scheduler_diagnostics_safe_controls_and_append_only_audit`,
+  na camada HTTP, com sessões reais:
+  - o leitor vê o que segura o job (a cota de um estágio e uma imagem pausada) e não recebe
+    nenhuma ação;
+  - o editor recebe `pause` e `cancel`; o administrador recebe também `priority` e `quota`;
+  - listar as ações não gera nenhuma negação;
+  - quem está fora do projeto é recusado, e a recusa é auditada;
+  - a tentativa de pausa do leitor é recusada e auditada; a do editor é aceita e registrada nos
+    eventos do job;
+  - as duas trilhas recusam `UPDATE` e `DELETE`.
+
+## Encerramento do EPIC-069
+
+| Requisito | Teste canônico | Lote |
+|---|---|---|
+| REQ-SMO-001 | `test_scheduler_low_cardinality_metrics_correlated_event_ledger_and_timeline` | 2 |
+| REQ-SMO-002, REQ-BEX-009 | `test_stage_work_units_progress_eta_range_confidence_replanning_and_unknown_state` | 3 |
+| REQ-SMO-003 | `test_class_slos_wait_starvation_stalled_jobs_gpu_lease_and_breaker_recovery_alerts` | 4 |
+| REQ-SMO-004 | `test_role_based_scheduler_diagnostics_safe_controls_and_append_only_audit` | 5 |
+
+Ficam para outros épicos, conforme a decisão 6:
+- a exportação OpenTelemetry e o envio de alertas (EPIC-039);
+- a calibração dos números provisórios (EPIC-040);
+- o canal de auditoria do BC-014 (EPIC-075);
+- o painel na UI (EPIC-034).
+
+Os kinds reais chegam com o EPIC-029. Até lá, as métricas e os breakers os agrupam como `other`.

@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -324,6 +324,13 @@
     "admin slos": {
       "operation": "get_admin_scheduler_slos",
       "permission": "admin_governor:read"
+    },
+    "jobs diagnose": {
+      "operation": "get_jobs_jobid_diagnosis",
+      "permission": "job:read",
+      "arguments": [
+        "job_id"
+      ]
     }
   },
   "local_commands": {
@@ -350,7 +357,8 @@
     "1.5.0": "admin quota <projectId> and admin set-quota <projectId> [--share] [--max-stages], administrators only (EPIC-068 Lote 3, OpenAPI 2.12.0)",
     "1.6.0": "jobs attempts <jobId> (the timeline) and admin metrics, administrators only (EPIC-069 Lote 2, OpenAPI 2.14.0)",
     "1.7.0": "jobs progress <jobId>: progress per stage and the ETA (EPIC-069 Lote 3, OpenAPI 2.15.0)",
-    "1.8.0": "admin slos: the scheduler's SLOs and their violations, administrators only (EPIC-069 Lote 4, OpenAPI 2.16.0)"
+    "1.8.0": "admin slos: the scheduler's SLOs and their violations, administrators only (EPIC-069 Lote 4, OpenAPI 2.16.0)",
+    "1.9.0": "jobs diagnose <jobId>: what holds the job back and the safe actions the caller may run (EPIC-069 Lote 5, OpenAPI 2.17.0)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

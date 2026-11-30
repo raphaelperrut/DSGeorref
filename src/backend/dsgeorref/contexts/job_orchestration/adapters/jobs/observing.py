@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from dsgeorref.contexts.job_orchestration.application.jobs.diagnosis import JobDiagnosis
 from dsgeorref.contexts.job_orchestration.application.jobs.observability import (
     JobProgress,
     SchedulerMetrics,
@@ -65,3 +66,8 @@ def build_slos(dsn: str, resources: ResourceProfile | None = None) -> SchedulerS
     other = observability_profile().other_kind
     profile = resources or resource_profile()
     return SchedulerSlos(PostgresJobsUnitOfWork(dsn), profile, slo_profile(), other)
+
+
+def build_diagnosis(dsn: str, resources: ResourceProfile | None = None) -> JobDiagnosis:
+    """What GET /jobs/{jobId}/diagnosis reads (EPIC-069 Lote 5)."""
+    return JobDiagnosis(PostgresJobsUnitOfWork(dsn), resources or resource_profile())

@@ -138,7 +138,7 @@ def generated_client_component_accessibility_e2e() -> None:
 
     openapi = _load_yaml(OPENAPI_PATH)
     assert openapi["openapi"] == "3.1.0"
-    assert openapi["info"]["version"] == "2.16.0"
+    assert openapi["info"]["version"] == "2.17.0"
     _assert_control_rejected("generated_client_quality", "missing_gate", "WARN")
 
 

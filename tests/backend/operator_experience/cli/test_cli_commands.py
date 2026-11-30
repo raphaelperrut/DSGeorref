@@ -90,6 +90,7 @@ def calls(scene):
         "jobs events": (["jobs", "events", scene["job"]], f"/jobs/{scene['job']}/events"),
         "jobs attempts": (["jobs", "attempts", scene["job"]], f"/jobs/{scene['job']}/attempts"),
         "jobs progress": (["jobs", "progress", scene["job"]], f"/jobs/{scene['job']}/progress"),
+        "jobs diagnose": (["jobs", "diagnose", scene["job"]], f"/jobs/{scene['job']}/diagnosis"),
         "admin resources": (["admin", "resources"], "/admin/resources"),
         "admin governor": (["admin", "governor"], "/admin/governor"),
         "admin metrics": (["admin", "metrics"], "/admin/scheduler/metrics"),

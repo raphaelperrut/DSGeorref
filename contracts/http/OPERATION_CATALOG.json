@@ -920,6 +920,38 @@
       "api_id": "API-005",
       "api_name": "Jobs, attempts e progresso",
       "domain": "JOB",
+      "method": "GET",
+      "path": "/jobs/{jobId}/diagnosis",
+      "authorization": "Política central server-side",
+      "idempotency": "Não aplicável",
+      "response": "JSON tipado ou `application/problem+json`",
+      "operation_id": "get_jobs_jobid_diagnosis",
+      "mutating": false,
+      "success_status": 200,
+      "request_schema": null,
+      "response_schema": "GetJobsJobidDiagnosisResponse",
+      "resource_schema": "JobDiagnosis",
+      "permission": "job:read",
+      "error_codes": [
+        "validation_failed",
+        "unauthorized",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "precondition_failed",
+        "rate_limited",
+        "internal_error"
+      ],
+      "contract_status": "FROZEN",
+      "specific_contract": true,
+      "contract_file": "contracts/http/operations/get_jobs_jobid_diagnosis.md",
+      "bounded_context": "BC-010",
+      "bounded_context_name": "Orquestração de Jobs e Recursos"
+    },
+    {
+      "api_id": "API-005",
+      "api_name": "Jobs, attempts e progresso",
+      "domain": "JOB",
       "method": "POST",
       "path": "/jobs/{jobId}/items/{itemId}/cancel",
       "authorization": "Política central server-side",
@@ -2216,5 +2248,5 @@
       "bounded_context_name": "Operações, Auditoria e Suporte"
     }
   ],
-  "baseline_version": "2.16.0"
+  "baseline_version": "2.17.0"
 }

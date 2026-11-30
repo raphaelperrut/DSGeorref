@@ -105,6 +105,11 @@ def admin_slos(session: Session, _args: Any) -> Document:
     return {"data": session.context(JOBS).admin.slos(session.credential)}
 
 
+def jobs_diagnose(session: Session, args: Any) -> Document:
+    """EPIC-069: why the job does not progress and the safe actions the caller may run."""
+    return {"data": session.context(JOBS).surface.diagnose(session.credential, args.job_id)}
+
+
 def jobs_progress(session: Session, args: Any) -> Document:
     """EPIC-069: the job's progress per stage and its ETA."""
     return {"data": session.context(JOBS).surface.progress(session.credential, args.job_id)}
@@ -135,6 +140,7 @@ HANDLERS: dict[str, Handler] = {
     "jobs events": jobs_events,
     "jobs attempts": jobs_attempts,
     "jobs progress": jobs_progress,
+    "jobs diagnose": jobs_diagnose,
     "admin resources": admin_resources,
     "admin governor": admin_governor,
     "admin quota": admin_quota,
