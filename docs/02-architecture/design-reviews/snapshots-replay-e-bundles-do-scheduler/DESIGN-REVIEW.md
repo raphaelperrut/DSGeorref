@@ -86,3 +86,29 @@ assinado, ADR-061 e fechamento do épico.
 - **Requisito:** REQ-SRP-002 `ACCEPTED`; o teste canônico
   `test_offline_scheduler_decision_replay_without_scientific_workload_or_providers` existe.
 - Sem mudança de contrato, migração ou API.
+
+## Lote 3 — replay e classificação (REQ-SRP-003)
+
+- **Relatório (`scheduler-replay/1`):** `domain/jobs/divergence.report` refaz cada decisão,
+  em ordem de `decidedAt`, e a classifica: `equivalent`, `code_change` (mesmas entradas e
+  mesmo profile, outra decisão), `profile_change` (outro profile de recursos dado de
+  propósito) e `incomplete_snapshot` (profile desconhecido aqui ou snapshot malformado).
+  Traz as contagens, todas as divergências com o desfecho gravado e o recalculado, e a
+  primeira divergência no tempo (`firstDivergence`), o primeiro evento causal de um
+  escalonamento diferente. Um item malformado entra primeiro e nunca é descartado.
+- **Escopo:** `scope: operational` e `scientificResults: not_compared`. O replay não lê
+  geometria, resíduos nem veredito do SGV; essa comparação é do BC-012 (EPIC-037).
+- **E se:** `simulate(..., instead=profile)` refaz admissões e esperas sob outro profile de
+  recursos; o relatório nomeia esse profile em `whatIf` (versão e SHA-256). Decisões de
+  retry continuam contra a política que nomeiam.
+- **Comando:** `dsgeorref ops replay ARQ [--profile ARQ]`, no grupo `ops` de comandos
+  locais, em vez de um grupo novo `scheduler` como dizia a decisão 5: o `ops` já é o lugar
+  dos comandos que rodam sem token e delegam ao BC-010
+  (`adapters/jobs/replaying.replay_file`). O arquivo traz `snapshots` e os `profiles` que
+  eles nomeiam (`{"kind": "resource" | "retry", "document": ...}`), o mesmo formato que o
+  bundle do Lote 4 terá; profiles do arquivo somam-se aos do repositório. Saída: 0 todas
+  equivalentes, 3 alguma diverge ou não pôde ser refeita, 1 arquivo inutilizável. Não usa
+  configuração, banco, broker nem token.
+- **Contratos:** `cli.json` 1.10.0. Sem mudança de OpenAPI, migração ou state-machine.
+- **Requisito:** REQ-SRP-003 `ACCEPTED`; o teste canônico
+  `test_invariant_equivalence_divergence_classification_and_first_causal_event` existe.

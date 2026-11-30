@@ -180,6 +180,10 @@
       "en": "the instance configuration is missing or invalid",
       "pt-BR": "a configuração da instância está ausente ou inválida"
     },
+    "error.replay_input": {
+      "en": "the file is not a set of scheduler snapshots and profiles",
+      "pt-BR": "o arquivo não é um conjunto de snapshots e profiles do scheduler"
+    },
     "error.language": {
       "en": "unknown language {value!r} (source: {source}); use en or pt-BR",
       "pt-BR": "idioma desconhecido {value!r} (origem: {source}); use en ou pt-BR"
@@ -292,6 +296,10 @@
       "en": "run the hardware preflight",
       "pt-BR": "roda o preflight de hardware"
     },
+    "cmd.ops.replay": {
+      "en": "replay recorded scheduler decisions offline",
+      "pt-BR": "refaz offline as decisões gravadas do scheduler"
+    },
     "arg.item_id": {
       "en": "image (item) id",
       "pt-BR": "id da imagem (item)"
@@ -391,6 +399,14 @@
     "cmd.jobs.diagnose": {
       "en": "explain why a job does not progress and list the safe actions you may run on it",
       "pt-BR": "explica por que um job não avança e lista as ações seguras que você pode executar nele"
+    },
+    "arg.replay_bundle": {
+      "en": "file with the snapshots and the profiles they name (a scheduler bundle)",
+      "pt-BR": "arquivo com os snapshots e os profiles que eles nomeiam (um bundle do scheduler)"
+    },
+    "arg.replay_profile": {
+      "en": "another resource profile, to see what it would have decided",
+      "pt-BR": "outro profile de recursos, para ver o que ele teria decidido"
     }
   },
   "argparse": {

@@ -10711,7 +10711,7 @@
         "EPIC-104"
       ],
       "evidence_or_test": "test_invariant_equivalence_divergence_classification_and_first_causal_event",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Jobs/Quality/Reporting",
       "file": "REQ-SRP-003-replay-deve-comparar-invariantes-e-classificar-divergencias-operacionais.md",
       "owning_context": "BC-012",
