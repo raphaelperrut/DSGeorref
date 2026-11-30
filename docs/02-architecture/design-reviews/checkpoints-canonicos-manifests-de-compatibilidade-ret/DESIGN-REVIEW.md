@@ -114,3 +114,46 @@ escala e fechamento do épico.
 - **Reconcile:** `released_reuse`, nenhum `reused` depois da liberação do checkpoint.
 - **Contratos:** `state-machine.json` 1.16.0, `rest-sse.json` 1.14.0, `batch-profile.json`
   1.1.0, OpenAPI 2.19.0 (71 operações).
+
+## Lote 4 — resiliência, escala e fechamento do épico
+
+- **Testes canônicos** (`tests/job/resilience/test_epic_066.py`, workers Celery reais e
+  RabbitMQ): o worker morre depois do commit do checkpoint e a nova tentativa
+  - reaproveita o checkpoint verificado (`none`, depois `reused`) e, com a unidade concluída,
+    o checkpoint é liberado com o evento (`unit_closed`);
+  - com código novo, não encontra nada compatível e recomeça do zero (`incompatible`, com
+    `codeVersion` como divergência);
+  - com o conteúdo diferente do declarado, não reaproveita (`digest_mismatch`).
+
+  Todos terminam com o reconcile passando.
+- **Escala** (`@pytest.mark.scale`): 300 estágios em dois workers com dois filhos cada, três
+  checkpoints por estágio; um quarto dos estágios falha uma vez depois do passo 1 e retoma
+  do passo 1 com o conteúdo verificado. Cada estágio termina com exatamente três checkpoints:
+  dois `superseded` e um `unit_closed`, com 900 eventos `CheckpointReleased`. A varredura
+  final termina em no máximo três passadas de 100 e menos de 30 s, e o reconcile passa.
+- **Handlers de teste:** `test.upgraded`, `test.tampered` e `test.staged` no worker de
+  resiliência, com o verifier ligado.
+
+## Rastreabilidade do épico
+
+| Requisito / regra | Onde é cumprido | Evidência |
+|---|---|---|
+| ADR-038: reuso só com hashes, schemas, inputs e versões compatíveis | manifest canônico, digest calculado pelo servidor, CHECK do par (jobs_v13) | `test_checkpoints.py`, `test_checkpoint_manifest.py`, `test_epic_066_canonico_new_code_starts_from_scratch` |
+| `canonical_reuse.checkpoints: CANONICAL_ONLY` | texto canônico e schema publicado | `test_checkpoint_manifest.py` |
+| `digest_verification: REQUIRED` | verifier do Runner, fail-closed | `test_the_runner_reuses_only_content_it_can_verify`, `test_epic_066_canonico_changed_content_is_never_reused` |
+| `compatibility_evidence: REQUIRED_BEFORE_REUSE` | `jobs.checkpoint_decisions` (jobs_v14), `JobAttempt.checkpoint` | `test_checkpoints.py`, `test_epic_066_the_timeline_shows_each_attempts_checkpoint_decision` |
+| REQ-BEX-006: checkpoints canônicos por estágio, imagem e tentativa | checkpoint ligado à work unit (imagem e estágio) e à attempt | `test_epic_066_escala_300_stages_checkpoint_every_step` |
+| REQ-BEX-005: retry técnico separado de nova tentativa algorítmica | o `spec_digest` inclui a `plan_version`; o reuso nunca cruza o spec | `test_a_new_plan_version_is_a_new_spec` (EPIC-016), `test_checkpoint_survives_a_lost_attempt_with_the_same_compatibility` |
+| Decisão 4: ciclo de vida só no BC-010 | `jobs.checkpoint_releases` (jobs_v15), sweeper, `CheckpointReleased` | `test_lifecycle.py`, escala |
+| Decisão 5: checkpoints antigos | liberados como `legacy_without_manifest`, nunca reaproveitados | `test_checkpoints_without_a_manifest_are_released_as_legacy` |
+
+## O que fica fora
+
+- O REQ-ANC-008 (edição de âncoras cria AnchorSet e nova tentativa) fica com o EPIC-100
+  (decisão 6).
+- A remoção do conteúdo dos checkpoints liberados é do GC do BC-013 (EPIC-074), que consome
+  `CheckpointReleased`. As classes de persistência dos intermediários (REQ-RMQ-002) ficam
+  com o EPIC-049, que este épico desbloqueia.
+- A produção ainda não liga um verifier: nenhum handler de produção grava checkpoints.
+  Quando o primeiro gravar, o worker recebe o verifier do armazenamento dele
+  (`build_worker(..., verifier=...)`).
