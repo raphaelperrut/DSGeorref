@@ -11,6 +11,7 @@ from typing import Any
 from uuid import UUID
 
 from dsgeorref.contexts.job_orchestration.application.jobs.views import (
+    attempt_view,
     event_view,
     item_view,
     job_view,
@@ -91,13 +92,26 @@ def admin_resources(session: Session, _args: Any) -> Document:
 
 
 def admin_governor(session: Session, _args: Any) -> Document:
-    return {"data": session.context(JOBS).surface.governor(session.credential)}
+    return {"data": session.context(JOBS).admin.governor(session.credential)}
+
+
+def admin_metrics(session: Session, _args: Any) -> Document:
+    """EPIC-069: the scheduler's aggregated metrics (administrators only)."""
+    return {"data": session.context(JOBS).admin.metrics(session.credential)}
+
+
+def jobs_attempts(session: Session, args: Any) -> Document:
+    """EPIC-069: the job's attempts by start time, its timeline."""
+    surface = session.context(JOBS).surface
+    rows, following = surface.attempts(session.credential, args.job_id, args.cursor, args.limit)
+    page = {"limit": args.limit, "nextCursor": None if following is None else str(following)}
+    return {"items": [attempt_view(row) for row in rows], "page": page}
 
 
 def admin_quota(session: Session, args: Any) -> Document:
     """EPIC-068: a project's quota and its latest changes (administrators only)."""
-    surface = session.context(JOBS).surface
-    return {"data": quota_view(surface.quota(session.credential, args.project_id))}
+    admin = session.context(JOBS).admin
+    return {"data": quota_view(admin.quota(session.credential, args.project_id))}
 
 
 HANDLERS: dict[str, Handler] = {
@@ -109,9 +123,11 @@ HANDLERS: dict[str, Handler] = {
     "jobs show": jobs_show,
     "jobs items": jobs_items,
     "jobs events": jobs_events,
+    "jobs attempts": jobs_attempts,
     "admin resources": admin_resources,
     "admin governor": admin_governor,
     "admin quota": admin_quota,
+    "admin metrics": admin_metrics,
 }
 # Columns of the text table of each list; resources print as fields.
 TEXT: dict[str, tuple[str, ...]] = {
@@ -120,6 +136,7 @@ TEXT: dict[str, tuple[str, ...]] = {
     "workspace ls": ("entryId", "kind", "name", "sizeBytes"),
     "jobs items": ("position", "key", "state", "paused", "waitReason", "resultRef"),
     "jobs events": ("sequence", "type", "occurredAt"),
+    "jobs attempts": ("number", "itemKey", "stage", "state", "priority", "durationSeconds"),
 }
 ARGUMENTS: dict[str, tuple[str, type]] = {
     "project_id": ("arg.project_id", UUID),

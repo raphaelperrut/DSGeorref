@@ -987,6 +987,86 @@ export type ProjectQuota = {
 };
 
 /**
+ * GetJobsJobidAttemptsResponse
+ */
+export type GetJobsJobidAttemptsResponse = {
+    items: Array<JobAttempt>;
+    page: PageMeta;
+};
+
+/**
+ * JobAttempt
+ *
+ * Uma tentativa de um estágio, na linha do tempo do job (EPIC-069). attemptId e unitId correlacionam a tentativa com os eventos WorkUnitStateChanged do job.
+ */
+export type JobAttempt = {
+    attemptId: string;
+    unitId: string;
+    itemKey: string | null;
+    stage: number | null;
+    kind: string;
+    resourceClass: 'interactive' | 'standard' | 'batch' | 'gpu';
+    number: number;
+    state: 'running' | 'succeeded' | 'failed' | 'cancelled' | 'expired' | 'quarantined';
+    priority: 'low' | 'normal' | 'high' | null;
+    failureCode: string | null;
+    startedAt: string;
+    finishedAt: string | null;
+    durationSeconds: number | null;
+    gpuDevice: number | null;
+    fallback: string | null;
+};
+
+/**
+ * GetAdminSchedulerMetricsResponse
+ */
+export type GetAdminSchedulerMetricsResponse = {
+    data: SchedulerMetrics;
+};
+
+/**
+ * SchedulerMetrics
+ *
+ * Métricas agregadas do scheduler (EPIC-069), calculadas do PostgreSQL na leitura. Só têm rótulos de conjuntos fechados (classe, kind declarado, estado, motivo, pausa); nunca ids de job, projeto, unidade ou tentativa. Um kind não declarado no resource profile conta como other.
+ */
+export type SchedulerMetrics = {
+    observedAt: string;
+    windowSeconds: number;
+    jobs: Array<{
+        state: 'queued' | 'running';
+        paused: boolean;
+        count: number;
+    }>;
+    stages: Array<{
+        resourceClass: string;
+        state: 'pending' | 'running';
+        count: number;
+    }>;
+    waiting: Array<{
+        resourceClass: string;
+        /**
+         * Motivo de espera. A lista é extensível desde a 2.13.0 (EPIC-069), e o cliente aceita um motivo que não conhece.
+         */
+        reason: string;
+        stages: number;
+        p50Seconds: number | null;
+        p95Seconds: number | null;
+        maxSeconds: number | null;
+    }>;
+    attempts: Array<{
+        /**
+         * Kind declarado no resource profile, ou other.
+         */
+        kind: string;
+        resourceClass: string;
+        state: string;
+        count: number;
+        p50Seconds: number | null;
+        p95Seconds: number | null;
+    }>;
+};
+
+/**
  * GetAdminGovernorResponse
  */
 export type GetAdminGovernorResponse = {
@@ -3016,6 +3096,73 @@ export type GetJobsJobidItemsResponses = {
 
 export type GetJobsJobidItemsResponse2 = GetJobsJobidItemsResponses[keyof GetJobsJobidItemsResponses];
 
+export type GetJobsJobidAttemptsData = {
+    body?: never;
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+    };
+    query?: {
+        /**
+         * page.nextCursor da página anterior; ausente começa na primeira tentativa.
+         */
+        cursor?: string;
+        /**
+         * Tamanho de página, até 200 tentativas.
+         */
+        limit?: number;
+    };
+    url: '/jobs/{jobId}/attempts';
+};
+
+export type GetJobsJobidAttemptsErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetJobsJobidAttemptsError = GetJobsJobidAttemptsErrors[keyof GetJobsJobidAttemptsErrors];
+
+export type GetJobsJobidAttemptsResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetJobsJobidAttemptsResponse;
+};
+
+export type GetJobsJobidAttemptsResponse2 = GetJobsJobidAttemptsResponses[keyof GetJobsJobidAttemptsResponses];
+
 export type PostJobsJobidItemsItemidCancelData = {
     body?: never;
     headers: {
@@ -4433,6 +4580,59 @@ export type GetAdminGovernorResponses = {
 };
 
 export type GetAdminGovernorResponse2 = GetAdminGovernorResponses[keyof GetAdminGovernorResponses];
+
+export type GetAdminSchedulerMetricsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/scheduler/metrics';
+};
+
+export type GetAdminSchedulerMetricsErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAdminSchedulerMetricsError = GetAdminSchedulerMetricsErrors[keyof GetAdminSchedulerMetricsErrors];
+
+export type GetAdminSchedulerMetricsResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAdminSchedulerMetricsResponse;
+};
+
+export type GetAdminSchedulerMetricsResponse2 = GetAdminSchedulerMetricsResponses[keyof GetAdminSchedulerMetricsResponses];
 
 export type GetAdminProjectsProjectidQuotaData = {
     body?: never;

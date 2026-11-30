@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -17,7 +17,9 @@
     "post_jobs_jobid_items_itemid_resume": "job:resume",
     "get_admin_governor": "admin_governor:read",
     "get_admin_projects_projectid_quota": "admin_governor:read",
-    "put_admin_projects_projectid_quota": "project_quota:update"
+    "put_admin_projects_projectid_quota": "project_quota:update",
+    "get_jobs_jobid_attempts": "job_event:list",
+    "get_admin_scheduler_metrics": "admin_governor:read"
   },
   "project_role_grants": {
     "owner": [
@@ -61,6 +63,6 @@
     ],
     "source": "administrator_account",
     "project_scope": false,
-    "rule": "EPIC-019 (#178): the Resource Governor is the machine's, not a project's; only administrator accounts read it, a PAT still needs the explicit scope; EPIC-068 (#232): only administrator accounts set a job's priority (job_priority:update), audited as JobPriorityChanged; EPIC-068 Lote 3: only administrator accounts read (admin_governor:read) and set (project_quota:update) a project's quota, audited in jobs.project_quota_changes"
+    "rule": "EPIC-019 (#178): the Resource Governor is the machine's, not a project's; only administrator accounts read it, a PAT still needs the explicit scope; EPIC-068 (#232): only administrator accounts set a job's priority (job_priority:update), audited as JobPriorityChanged; EPIC-068 Lote 3: only administrator accounts read (admin_governor:read) and set (project_quota:update) a project's quota, audited in jobs.project_quota_changes; EPIC-069: only administrator accounts read the scheduler metrics (admin_governor:read)"
   }
 }

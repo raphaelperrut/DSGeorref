@@ -88,8 +88,10 @@ def calls(scene):
         "jobs show": (["jobs", "show", scene["job"]], f"/jobs/{scene['job']}"),
         "jobs items": (["jobs", "items", scene["job"]], f"/jobs/{scene['job']}/items"),
         "jobs events": (["jobs", "events", scene["job"]], f"/jobs/{scene['job']}/events"),
+        "jobs attempts": (["jobs", "attempts", scene["job"]], f"/jobs/{scene['job']}/attempts"),
         "admin resources": (["admin", "resources"], "/admin/resources"),
         "admin governor": (["admin", "governor"], "/admin/governor"),
+        "admin metrics": (["admin", "metrics"], "/admin/scheduler/metrics"),
         "admin quota": (
             ["admin", "quota", scene["project"]],
             f"/admin/projects/{scene['project']}/quota",
@@ -109,7 +111,7 @@ def test_epic_020_dominio_every_command_answers_the_rest_body(api, cli, scene):
         rest = api.http.get(f"/api/v1{path}", headers=api.headers("admin"))
         assert rest.status_code == 200, (name, rest.body)
         expected = rest.json()
-        if name == "admin governor":  # a new observation each read
+        if name in ("admin governor", "admin metrics"):  # a new observation each read
             body["data"].pop("observedAt"), expected["data"].pop("observedAt")
         assert body == expected, name
 

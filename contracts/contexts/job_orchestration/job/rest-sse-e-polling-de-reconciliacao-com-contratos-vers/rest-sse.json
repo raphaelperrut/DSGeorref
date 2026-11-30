@@ -1,5 +1,5 @@
 {
-  "version": "1.8.0",
+  "version": "1.9.0",
   "story": "STORY-0089",
   "owner": "BC-010",
   "requirements": [
@@ -14,7 +14,7 @@
   ],
   "http": {
     "authority": "contracts/http/openapi.yaml",
-    "version": "2.13.0",
+    "version": "2.14.0",
     "access": "access.json",
     "authorization_order": "the caller is authenticated first (invalid, expired or forged credential: unauthorized, before anything is read); then the job is read (absent: not_found); then BC-002 decides on the project of the job (no role: forbidden)"
   },
@@ -112,7 +112,8 @@
     "1.5.0": "pause and resume one image, JobItem.paused (EPIC-067 Lote 3, OpenAPI 2.10.0); authorized as job:pause and job:resume",
     "1.6.0": "job priority set by an administrator, Job.priority and the queue of GovernorState (EPIC-068 Lote 2, OpenAPI 2.11.0)",
     "1.7.0": "project quotas read and set by an administrator, ProjectQuota with its latest changes (EPIC-068 Lote 3, OpenAPI 2.12.0); a repeated PUT with the same key replays the quota as it is now",
-    "1.8.0": "the wait reasons of JobItem and GovernorState are an extensible list, with project_quota (EPIC-069 Lote 1, OpenAPI 2.13.0)"
+    "1.8.0": "the wait reasons of JobItem and GovernorState are an extensible list, with project_quota (EPIC-069 Lote 1, OpenAPI 2.13.0)",
+    "1.9.0": "the timeline of a job's attempts, read by whoever follows its events (job_event:list), and the scheduler metrics for administrators (EPIC-069 Lote 2, OpenAPI 2.14.0)"
   },
   "items": {
     "operation": "get_jobs_jobid_items",

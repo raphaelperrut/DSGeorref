@@ -94,3 +94,26 @@ def quota_view(row: Record) -> Record:
             for change in row["changes"]
         ],
     }
+
+
+def attempt_view(row: Record) -> Record:
+    """OpenAPI 2.14.0 `JobAttempt` (EPIC-069): one acquisition of a stage, on the timeline."""
+    finished = row["finished_at"]
+    duration = None if finished is None else (finished - row["started_at"]).total_seconds()
+    return {
+        "attemptId": str(row["id"]),
+        "unitId": str(row["work_unit_id"]),
+        "itemKey": row.get("item_key"),
+        "stage": row.get("stage"),
+        "kind": row["kind"],
+        "resourceClass": row["resource_class"],
+        "number": row["number"],
+        "state": row["state"],
+        "priority": row.get("priority"),
+        "failureCode": row["failure_code"],
+        "startedAt": row["started_at"].isoformat(),
+        "finishedAt": _instant(finished),
+        "durationSeconds": None if duration is None else round(duration, 3),
+        "gpuDevice": row.get("gpu_device"),
+        "fallback": row.get("fallback"),
+    }

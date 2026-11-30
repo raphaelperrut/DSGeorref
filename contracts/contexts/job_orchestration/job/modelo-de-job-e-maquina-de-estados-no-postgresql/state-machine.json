@@ -1,5 +1,5 @@
 {
-  "version": "1.12.0",
+  "version": "1.13.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -247,7 +247,8 @@
       "digest": "spec_digest = SHA-256 of the canonical JSON of plan_id, plan_version, kind, payload_ref and resource_class, computed by PostgreSQL",
       "rule": "every attempt carries the spec of its unit, which never changes; a retry repeats the same spec and never relaxes quality (SGV) or parameters",
       "algorithmic_change": "a different algorithm or parameter set is a new plan version and therefore a new job (EPIC-030), never a retry"
-    }
+    },
+    "correlation": "WorkUnitStateChanged into or out of running carries attemptId and the attempt number (EPIC-069), so the job's events and its attempt timeline (GET /jobs/{jobId}/attempts) join on unitId and attemptId"
   },
   "dispatch": {
     "requirement": "REQ-WORKER-007",
@@ -311,7 +312,8 @@
     "1.9.0": "pause and resume per item, ItemPaused and ItemResumed (EPIC-067 Lote 3, jobs_v9)",
     "1.10.0": "job priority and JobPriorityChanged (EPIC-068 Lote 2, jobs_v10)",
     "1.11.0": "project quotas and their append-only audit, the effective priority on the attempt (EPIC-068 Lote 3, jobs_v11)",
-    "1.12.0": "wait_reason project_quota (EPIC-069 Lote 1, jobs_v12)"
+    "1.12.0": "wait_reason project_quota (EPIC-069 Lote 1, jobs_v12)",
+    "1.13.0": "attemptId and attempt number on WorkUnitStateChanged into and out of running (EPIC-069 Lote 2)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {

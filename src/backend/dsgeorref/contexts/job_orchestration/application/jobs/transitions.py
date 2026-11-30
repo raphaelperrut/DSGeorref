@@ -218,8 +218,18 @@ def start_item(store: Store, job: Record, unit: Record, now: datetime) -> None:
         _move_item(store, job, item, [], "running", now)
 
 
-def unit_moved(store: Store, job_id: UUID, unit: Record, target: str, now: datetime) -> None:
-    payload = {"unitId": str(unit["id"]), "from": unit["state"], "to": target}
+def unit_moved(
+    store: Store,
+    job_id: UUID,
+    unit: Record,
+    target: str,
+    now: datetime,
+    attempt: tuple[UUID, int] | None = None,
+) -> None:
+    """A move into or out of running names its attempt (EPIC-069 correlation)."""
+    payload: Record = {"unitId": str(unit["id"]), "from": unit["state"], "to": target}
+    if attempt is not None:
+        payload |= {"attemptId": str(attempt[0]), "attempt": attempt[1]}
     event(store, job_id, "WorkUnitStateChanged", payload, now)
 
 

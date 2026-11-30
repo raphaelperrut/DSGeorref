@@ -371,6 +371,14 @@
     "arg.max_stages": {
       "en": "maximum concurrent non-interactive stages of the project (1-1024)",
       "pt-BR": "máximo de estágios não interativos simultâneos do projeto (1-1024)"
+    },
+    "cmd.jobs.attempts": {
+      "en": "list a job's attempts by start time: its timeline",
+      "pt-BR": "lista as tentativas de um job pela hora de início: a linha do tempo dele"
+    },
+    "cmd.admin.metrics": {
+      "en": "show the scheduler's aggregated metrics (administrators only)",
+      "pt-BR": "mostra as métricas agregadas do scheduler (só administradores)"
     }
   },
   "argparse": {

@@ -16,6 +16,7 @@
 | `POST` | `/jobs/{jobId}/priority` | `post_jobs_jobid_priority` | `PostJobsJobidPriorityRequest` | `PostJobsJobidPriorityResponse` | `job_priority:update` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/events` | `get_jobs_jobid_events` | `—` | `GetJobsJobidEventsResponse` | `job_event:list` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/items` | `get_jobs_jobid_items` | `—` | `GetJobsJobidItemsResponse` | `job_item:list` | `FROZEN` |
+| `GET` | `/jobs/{jobId}/attempts` | `get_jobs_jobid_attempts` | `—` | `GetJobsJobidAttemptsResponse` | `job_event:list` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/items/{itemId}/cancel` | `post_jobs_jobid_items_itemid_cancel` | `—` | `PostJobsJobidItemsItemidCancelResponse` | `job_item:cancel` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/items/{itemId}/pause` | `post_jobs_jobid_items_itemid_pause` | `—` | `PostJobsJobidItemsItemidPauseResponse` | `job:pause` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/items/{itemId}/resume` | `post_jobs_jobid_items_itemid_resume` | `—` | `PostJobsJobidItemsItemidResumeResponse` | `job:resume` | `FROZEN` |

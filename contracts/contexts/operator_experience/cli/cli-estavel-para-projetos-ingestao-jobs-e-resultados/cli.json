@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -298,6 +298,21 @@
         "--max-stages",
         "--idempotency-key"
       ]
+    },
+    "jobs attempts": {
+      "operation": "get_jobs_jobid_attempts",
+      "permission": "job_event:list",
+      "arguments": [
+        "job_id"
+      ],
+      "options": [
+        "--limit",
+        "--cursor"
+      ]
+    },
+    "admin metrics": {
+      "operation": "get_admin_scheduler_metrics",
+      "permission": "admin_governor:read"
     }
   },
   "local_commands": {
@@ -321,7 +336,8 @@
     "1.2.0": "hardening from the offensive tests: token file without links and size bound, argv token redaction, escaped control characters, preference never written through a link (EPIC-020 Lote 3)",
     "1.3.0": "jobs pause-item and jobs resume-item, and the paused column of jobs items (EPIC-067 Lote 3, OpenAPI 2.10.0)",
     "1.4.0": "jobs priority <jobId> <low|normal|high>, administrators only, and the priority field of jobs show (EPIC-068 Lote 2, OpenAPI 2.11.0)",
-    "1.5.0": "admin quota <projectId> and admin set-quota <projectId> [--share] [--max-stages], administrators only (EPIC-068 Lote 3, OpenAPI 2.12.0)"
+    "1.5.0": "admin quota <projectId> and admin set-quota <projectId> [--share] [--max-stages], administrators only (EPIC-068 Lote 3, OpenAPI 2.12.0)",
+    "1.6.0": "jobs attempts <jobId> (the timeline) and admin metrics, administrators only (EPIC-069 Lote 2, OpenAPI 2.14.0)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"
