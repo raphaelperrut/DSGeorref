@@ -112,3 +112,51 @@ assinado, ADR-061 e fechamento do épico.
 - **Contratos:** `cli.json` 1.10.0. Sem mudança de OpenAPI, migração ou state-machine.
 - **Requisito:** REQ-SRP-003 `ACCEPTED`; o teste canônico
   `test_invariant_equivalence_divergence_classification_and_first_causal_event` existe.
+
+## Lote 4 — bundle assinado e fechamento do épico (REQ-SRP-004)
+
+- **Bundle (`scheduler-bundle/1`):** o job (id, projeto, estado, versão do plano, modo,
+  criação), os snapshots das decisões em ordem, até `MAX_SNAPSHOTS` (20 000; `truncated` diz
+  se havia mais), os profiles que eles nomeiam (de recursos e de retry desta versão), a
+  regra de redação, `integrity` (SHA-256 do JSON canônico sem `integrity` e `signature`) e
+  `signature` (Ed25519 sobre o JSON canônico sem `signature`, com `keyId`).
+- **Redação:** lista de campos permitidos. Os snapshots já não têm refs de payload ou
+  resultado, atores nem secrets; no bundle, ids de outros jobs, dos estágios deles e de
+  outros projetos viram pseudônimos `anon-…`, iguais em todo o bundle, de um HMAC com sal
+  sorteado e descartado. Como a igualdade se preserva, o replay continua reproduzindo as
+  decisões.
+- **Assinatura (ADR-061):** a chave Ed25519 do Owner, lida do caminho em
+  `DSGEOREF_BUNDLE_SIGNING_KEY` (PEM PKCS#8 ou OpenSSH; passphrase opcional em
+  `DSGEOREF_BUNDLE_SIGNING_PASSPHRASE`). Uma chave OpenSSH com passphrase exige o módulo
+  `bcrypt`, que o produto não traz; a mensagem pede a conversão para PEM PKCS#8
+  (`ssh-keygen -p -m PKCS8 -f CHAVE`). Sem chave, o endpoint responde `precondition_failed`
+  (`signing_unavailable`) e nenhum bundle sai sem assinatura.
+- **Retenção:** o bundle é gerado sob demanda e nunca armazenado, e gerá-lo não grava
+  evento nem outbox. A guarda e a retenção de bundles ficam com o BC-013 (EPIC-073); por
+  isso o REQ-SRP-004 segue `PENDING` (decisão 6).
+- **API e CLI:** `GET /admin/jobs/{jobId}/scheduler-bundle` (OpenAPI 2.20.0, 72 operações),
+  só administradores (`admin_governor:read`, `access.json` 1.10.0), e
+  `dsgeorref admin bundle JOB --json > bundle.json`. `dsgeorref ops replay` lê esse arquivo
+  como está, sempre confere o SHA-256 e, com `--public-key` (PEM ou `ssh-ed25519`), a
+  assinatura antes de refazer; se não confere, sai com 1 sem refazer nada.
+- **Escala:** um job de 300 estágios, com o lote de outro projeto esperando (até 8 estágios
+  na visão, a janela do lote), gera um bundle de ~850 KiB em ~0,05 s, e o replay offline
+  leva ~0,05 s, todas as decisões equivalentes. O risco de volume levantado na análise não
+  se confirmou: cerca de 3 KiB por snapshot.
+- **Contratos:** OpenAPI 2.20.0, `access.json` 1.10.0, `rest-sse.json` 1.15.0, `cli.json`
+  1.11.0, ADR-061.
+
+## Rastreabilidade do épico
+
+| Requisito | Onde é cumprido | Evidência |
+|---|---|---|
+| REQ-SRP-001 snapshot seletivo e imutável por attempt | `jobs.scheduler_decisions` (jobs_v16), `scheduler-snapshot/1` | `test_scheduler_execution_snapshot_selective_immutable_redacted_and_versioned` |
+| REQ-SRP-002 simulação offline sem imagens | `replay.simulate`, fixture que refaz cada snapshot da suíte do governor | `test_offline_scheduler_decision_replay_without_scientific_workload_or_providers` |
+| REQ-SRP-003 classificação e primeiro evento causal | `divergence.report`, `ops replay` | `test_invariant_equivalence_divergence_classification_and_first_causal_event` |
+| REQ-SRP-004 bundle assinado, redigido, sem raster nem credenciais | `bundle.assemble`, `signing`, endpoint admin, ADR-061 | `test_signed_redacted_retained_scheduler_reproduction_bundle_limits` (retenção: EPIC-073) |
+
+## O que fica fora
+
+- Guarda e retenção de bundles: BC-013, EPIC-073 (REQ-SRP-004 segue `PENDING` por isso).
+- Comparação de resultados científicos entre ciclos: BC-012, EPIC-037.
+- Redação centralizada e support bundles da instância: EPIC-076.

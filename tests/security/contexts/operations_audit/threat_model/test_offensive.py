@@ -74,6 +74,8 @@ ROUTES = {
     ("GET", "/api/v1/jobs/{jobId}/progress"),
     # EPIC-069 SLOs (OpenAPI 2.16.0).
     ("GET", "/api/v1/admin/scheduler/slos"),
+    # EPIC-104 scheduler bundle (OpenAPI 2.20.0).
+    ("GET", "/api/v1/admin/jobs/{jobId}/scheduler-bundle"),
     # EPIC-069 diagnosis (OpenAPI 2.17.0).
     ("GET", "/api/v1/jobs/{jobId}/diagnosis"),
 }

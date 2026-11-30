@@ -257,8 +257,8 @@ class JobObservationRoutes(Routes):
 
 
 class AdminRoutes(JobObservationRoutes):
-    """The instance administration of BC-010: the Resource Governor, project quotas and the
-    scheduler metrics (AdminSurface)."""
+    """The instance administration of BC-010: the Resource Governor, project quotas, the
+    scheduler metrics and SLOs, and the scheduler bundles (AdminSurface)."""
 
     def __init__(self, runtime: Any, web: WebResponses) -> None:
         super().__init__(runtime, web)
@@ -272,6 +272,12 @@ class AdminRoutes(JobObservationRoutes):
 
     def slos(self, request: Request) -> Any:
         return self.respond(200, lambda: {"data": self.admin.slos(Caller(request, False))})
+
+    def scheduler_bundle(self, request: Request, jobId: UUID) -> Any:
+        """EPIC-104: the job's scheduler decisions, redacted and signed (ADR-061)."""
+        return self.respond(
+            200, lambda: {"data": self.admin.scheduler_bundle(Caller(request, False), jobId)}
+        )
 
     def quota(self, request: Request, projectId: UUID) -> Any:
         def run() -> Any:
@@ -293,7 +299,7 @@ def _key(request: Request) -> str:
 
 
 def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
-    routes = AdminRoutes(runtime, web)
+    routes, bundle = AdminRoutes(runtime, web), "/admin/jobs/{jobId}/scheduler-bundle"
     for path, method, handler, status, operation in (
         ("/projects/{projectId}/jobs", "POST", routes.create, 201, "post_projects_projectid_jobs"),
         ("/jobs/{jobId}", "GET", routes.read, 200, "get_jobs_jobid"),
@@ -327,6 +333,7 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
         ("/admin/governor", "GET", routes.governor, 200, "get_admin_governor"),
         ("/admin/scheduler/metrics", "GET", routes.metrics, 200, "get_admin_scheduler_metrics"),
         ("/admin/scheduler/slos", "GET", routes.slos, 200, "get_admin_scheduler_slos"),
+        (bundle, "GET", routes.scheduler_bundle, 200, "get_admin_jobs_jobid_scheduler_bundle"),
         ("/jobs/{jobId}/attempts", "GET", routes.attempts, 200, "get_jobs_jobid_attempts"),
         ("/jobs/{jobId}/progress", "GET", routes.progress, 200, "get_jobs_jobid_progress"),
         ("/jobs/{jobId}/diagnosis", "GET", routes.diagnosis, 200, "get_jobs_jobid_diagnosis"),

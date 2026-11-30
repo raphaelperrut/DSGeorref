@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.19.0
+  version: 2.20.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -8315,6 +8315,151 @@ paths:
       - sessionCookie: []
       - personalAccessToken: []
       x-bounded-context: BC-010
+  /admin/jobs/{jobId}/scheduler-bundle:
+    get:
+      tags:
+      - API-010
+      summary: Admin Jobs {Jobid} Scheduler Bundle
+      operationId: get_admin_jobs_jobid_scheduler_bundle
+      x-contract-status: FROZEN
+      x-required-permission: admin_governor:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAdminJobsJobidSchedulerBundleResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: get_admin_jobs_jobid_scheduler_bundle
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Identificador de jobId.
+      x-bounded-context: BC-010
   /admin/projects/{projectId}/quota:
     get:
       tags:
@@ -12633,6 +12778,138 @@ components:
       - stages
       - throughputPerHour
       - eta
+    GetAdminJobsJobidSchedulerBundleResponse:
+      type: object
+      title: GetAdminJobsJobidSchedulerBundleResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/SchedulerBundle'
+      required:
+      - data
+    SchedulerBundle:
+      type: object
+      title: SchedulerBundle
+      additionalProperties: false
+      description: scheduler-bundle/1 (EPIC-104, REQ-SRP-004, ADR-061). As decisões do scheduler de
+        um job, redigidas e assinadas, para refazer offline com `dsgeorref ops replay`. Gerado sob
+        demanda, nunca armazenado. Ids de outros jobs, estágios e projetos viram pseudônimos;
+        não há refs de payload ou resultado, atores, secrets nem payloads raster. `integrity` é o
+        SHA-256 do JSON canônico sem `integrity` e `signature`; `signature` é Ed25519 sobre o
+        JSON canônico sem `signature`.
+      properties:
+        schema:
+          type: string
+          const: scheduler-bundle/1
+        generatedAt:
+          type: string
+          format: date-time
+        job:
+          type: object
+          additionalProperties: false
+          properties:
+            jobId:
+              type: string
+              format: uuid
+            projectId:
+              type: string
+              format: uuid
+            state:
+              type: string
+            planVersion:
+              type:
+              - string
+              - 'null'
+            executionMode:
+              type:
+              - string
+              - 'null'
+            createdAt:
+              type: string
+              format: date-time
+          required:
+          - jobId
+          - projectId
+          - state
+          - planVersion
+          - executionMode
+          - createdAt
+        redaction:
+          type: object
+          additionalProperties: true
+        limits:
+          type: object
+          additionalProperties: false
+          properties:
+            maxSnapshots:
+              type: integer
+              minimum: 1
+            truncated:
+              type: boolean
+          required:
+          - maxSnapshots
+          - truncated
+        snapshots:
+          type: array
+          description: scheduler-snapshot/1 (contracts/contexts/job_orchestration/job/snapshots-replay-e-bundles-do-scheduler/scheduler-snapshot.schema.json),
+            em ordem de decisão.
+          items:
+            type: object
+            additionalProperties: true
+        profiles:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              kind:
+                type: string
+                x-extensible-enum:
+                - resource
+                - retry
+              document:
+                type: object
+                additionalProperties: true
+            required:
+            - kind
+            - document
+        integrity:
+          type: object
+          additionalProperties: false
+          properties:
+            algorithm:
+              type: string
+            digest:
+              type: string
+              pattern: ^[0-9a-f]{64}$
+          required:
+          - algorithm
+          - digest
+        signature:
+          type: object
+          additionalProperties: false
+          properties:
+            algorithm:
+              type: string
+            keyId:
+              type: string
+              pattern: ^[0-9a-f]{64}$
+            value:
+              type: string
+          required:
+          - algorithm
+          - keyId
+          - value
+      required:
+      - schema
+      - generatedAt
+      - job
+      - redaction
+      - limits
+      - snapshots
+      - profiles
+      - integrity
+      - signature
     GetAdminSchedulerSlosResponse:
       type: object
       title: GetAdminSchedulerSlosResponse

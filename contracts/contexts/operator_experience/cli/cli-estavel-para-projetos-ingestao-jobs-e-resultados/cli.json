@@ -1,5 +1,5 @@
 {
-  "version": "1.10.0",
+  "version": "1.11.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -331,6 +331,13 @@
       "arguments": [
         "job_id"
       ]
+    },
+    "admin bundle": {
+      "operation": "get_admin_jobs_jobid_scheduler_bundle",
+      "permission": "admin_governor:read",
+      "arguments": [
+        "job_id"
+      ]
     }
   },
   "local_commands": {
@@ -342,7 +349,7 @@
     "ops ready": "prints whether the worker could run (drain state) and exits 0 or 1",
     "ops reconcile": "runs the BC-010 invariants and exits 0 when they hold",
     "ops preflight": "runs the BC-014 hardware preflight (exit 0 fits, 3 does not, 1 could not run)",
-    "ops replay": "replays recorded scheduler decisions offline from a file of snapshots and profiles (a scheduler bundle), optionally under another resource profile (--profile), and prints the scheduler-replay/1 report; exit 0 every decision equivalent, 3 some diverge or cannot be computed again, 1 unusable file; needs no configuration, database or token (EPIC-104 Lote 3)",
+    "ops replay": "checks the file's SHA-256 when it has one and, with --public-key, its Ed25519 signature (ADR-061; exit 1 when either fails), then replays recorded scheduler decisions offline from a file of snapshots and profiles (a scheduler bundle), optionally under another resource profile (--profile), and prints the scheduler-replay/1 report; exit 0 every decision equivalent, 3 some diverge or cannot be computed again, 1 unusable file; needs no configuration, database or token (EPIC-104 Lote 3)",
     "ops_configuration": "ops commands read the instance configuration of the processes they start (DSGEOREF_JOBS_DSN, DSGEOREF_BROKER_URL, DSGEOREF_IDENTITY_DSN...) and need no token; they keep the exit codes of the commands they start"
   },
   "not_yet": {
@@ -360,7 +367,8 @@
     "1.7.0": "jobs progress <jobId>: progress per stage and the ETA (EPIC-069 Lote 3, OpenAPI 2.15.0)",
     "1.8.0": "admin slos: the scheduler's SLOs and their violations, administrators only (EPIC-069 Lote 4, OpenAPI 2.16.0)",
     "1.9.0": "jobs diagnose <jobId>: what holds the job back and the safe actions the caller may run (EPIC-069 Lote 5, OpenAPI 2.17.0)",
-    "1.10.0": "ops replay FILE [--profile FILE]: offline replay of scheduler decisions (EPIC-104 Lote 3)"
+    "1.10.0": "ops replay FILE [--profile FILE]: offline replay of scheduler decisions (EPIC-104 Lote 3)",
+    "1.11.0": "admin bundle <jobId>: a job's scheduler bundle, redacted and signed, the file ops replay reads (EPIC-104 Lote 4, OpenAPI 2.20.0); ops replay --public-key FILE verifies the bundle first"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

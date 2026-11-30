@@ -5,9 +5,11 @@ the BC-010 supervision loop, worker, direct runner, readiness and reconcile, and
 hardware preflight. They read the instance configuration, need no token and keep the exit
 codes of the command they start.
 
-`ops replay FILE [--profile FILE]` (EPIC-104 Lote 3) replays recorded scheduler decisions
-offline and prints the scheduler-replay/1 report: exit 0 when every decision is
-equivalent, 3 when any diverges or cannot be computed again, 1 when the file is unusable.
+`ops replay FILE [--profile FILE] [--public-key FILE]` (EPIC-104 Lotes 3 and 4) checks the
+bundle's SHA-256 (and, with --public-key, its Ed25519 signature, ADR-061), replays the
+recorded scheduler decisions offline and prints the scheduler-replay/1 report: exit 0
+when every decision is equivalent, 3 when any diverges or cannot be computed again, 1
+when the file is unusable or does not verify.
 It needs neither configuration nor database.
 """
 
@@ -46,9 +48,14 @@ def run(
 
 
 def replay(args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
+    module = import_module(REPLAY)
     profile = None if args.profile is None else Path(args.profile)
+    public = None if args.public_key is None else Path(args.public_key)
     try:
-        report, code = import_module(REPLAY).replay_file(Path(args.bundle), profile)
+        report, code = module.replay_file(Path(args.bundle), profile, public)
+    except module.UnverifiedBundle:
+        print(m("error.replay_signature"), file=err)
+        return 1
     except ValueError:
         print(m("error.replay_input"), file=err)
         return 1

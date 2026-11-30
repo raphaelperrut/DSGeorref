@@ -3,7 +3,7 @@
 Uma linha por ADR, com o estado atual. Antes de seguir uma regra de uma ADR, confira aqui se ela continua valendo.
 A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../GOVERNANCE.md), que registra as disposições substituídas pela decisão da #1047.
 
-- **Vigentes:** 55
+- **Vigentes:** 56
 - **Vigentes em parte:** 3 (ADR-007, ADR-059 e ADR-060)
 - **Superadas:** 2 (ADR-006 e ADR-058)
 
@@ -69,5 +69,6 @@ A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../G
 | [ADR-058](ADR-058-delivery-approval-authority-e-attestations-criptograficas-independentes.md) | Delivery Approval Authority e attestations criptográficas independentes | Superada | Superada pela ADR-059 para a DAA 2.0.0; a DAA em si foi depois substituída pela decisão da #1047 |
 | [ADR-059](ADR-059-delivery-approval-authority-em-desenvolvimento-solo.md) | Delivery Approval Authority em desenvolvimento solo | Vigente em parte | Disposições de DAA V1/V2, trust por tarefa e attestations substituídas pela decisão da #1047 (merge do Owner com CI verde é a aprovação) |
 | [ADR-060](ADR-060-governanca-operacional-solo-e-recuperacao-excepcional-de-bootstrap.md) | Governança operacional solo e recuperação excepcional de bootstrap | Vigente em parte | Vigente, exceto as disposições operacionais substituídas pela decisão da #1047 (ver GOVERNANCE.md) |
+| [ADR-061](ADR-061-assinatura-dos-bundles-do-scheduler.md) | Assinatura dos bundles do scheduler | Vigente | EPIC-104 (#234): chave Ed25519 do Owner, lida de um caminho configurado |
 
 Ao aceitar, superar ou restringir uma ADR, atualize a linha dela aqui no mesmo PR. O teste `tests/fnd/ci/test_adr_index.py` confere que toda ADR do diretório está no índice, com o estado coerente com o arquivo.
