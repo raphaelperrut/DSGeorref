@@ -12,6 +12,7 @@ from dsgeorref.contexts.identity_access.domain.local_identity.models import Deni
 from dsgeorref.contexts.job_orchestration.adapters.jobs.observing import (
     build_metrics,
     build_progress,
+    build_slos,
 )
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_governor_state,
@@ -35,7 +36,7 @@ CONTRACTS = (
     / "rest-sse-e-polling-de-reconciliacao-com-contratos-vers"
 )
 ACCESS, SURFACE = CONTRACTS / "access.json", CONTRACTS / "rest-sse.json"
-ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.7.0", "1.10.0"
+ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.8.0", "1.11.0"
 
 
 @dataclass(frozen=True)
@@ -72,7 +73,8 @@ def build_job_surface(
         authorizer, state = JobsAuthorizer(governed), build_governor_state(dsn)
         surface = JobSurface(build_jobs(dsn, plans), authorizer, build_progress(dsn).read)
         metrics = build_metrics(dsn).read
-        admin = AdminSurface(authorizer, state, build_quotas(dsn), metrics)
+        slos = build_slos(dsn).read
+        admin = AdminSurface(authorizer, state, build_quotas(dsn), metrics, slos)
         stream = StreamProfile.load(contract["sse"])
         return JobsRuntime(governed, surface, contract, stream, admin)
     except (OSError, ValueError, TypeError, KeyError, JobError) as error:

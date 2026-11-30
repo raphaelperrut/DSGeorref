@@ -102,6 +102,8 @@ motivo de espera aparece em `jobs items` (coluna `waitReason`).
 
 `dsgeorref admin metrics` mostra as métricas agregadas do scheduler: o que roda e espera agora, há quanto tempo e como terminaram as tentativas da última hora. Só tem contagens por classe, kind, estado e motivo, nunca ids.
 
+`dsgeorref admin slos` mostra os SLOs do scheduler por classe e o que os viola agora: espera longa, starvation, job parado, lease preso e breaker que não se recupera. Cada violação vem com a contagem e a pior duração.
+
 `dsgeorref admin quota <projectId>` mostra a cota de um projeto e as últimas mudanças.
 `dsgeorref admin set-quota <projectId> [--share 0.3] [--max-stages 2]` define a cota (só
 administradores). O share nunca passa do global. Com `--max-stages`, o projeto não roda mais do

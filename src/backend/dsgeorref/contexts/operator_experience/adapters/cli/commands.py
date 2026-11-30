@@ -100,6 +100,11 @@ def admin_metrics(session: Session, _args: Any) -> Document:
     return {"data": session.context(JOBS).admin.metrics(session.credential)}
 
 
+def admin_slos(session: Session, _args: Any) -> Document:
+    """EPIC-069: the scheduler's SLOs and what violates them now (administrators only)."""
+    return {"data": session.context(JOBS).admin.slos(session.credential)}
+
+
 def jobs_progress(session: Session, args: Any) -> Document:
     """EPIC-069: the job's progress per stage and its ETA."""
     return {"data": session.context(JOBS).surface.progress(session.credential, args.job_id)}
@@ -134,6 +139,7 @@ HANDLERS: dict[str, Handler] = {
     "admin governor": admin_governor,
     "admin quota": admin_quota,
     "admin metrics": admin_metrics,
+    "admin slos": admin_slos,
 }
 # Columns of the text table of each list; resources print as fields.
 TEXT: dict[str, tuple[str, ...]] = {

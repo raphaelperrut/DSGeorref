@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.15.0
+  version: 2.16.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -8033,6 +8033,143 @@ paths:
       - sessionCookie: []
       - personalAccessToken: []
       x-bounded-context: BC-010
+  /admin/scheduler/slos:
+    get:
+      tags:
+      - API-010
+      summary: Admin Scheduler Slos
+      operationId: get_admin_scheduler_slos
+      x-contract-status: FROZEN
+      x-required-permission: admin_governor:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAdminSchedulerSlosResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: get_admin_scheduler_slos
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      x-bounded-context: BC-010
   /admin/projects/{projectId}/quota:
     get:
       tags:
@@ -12300,6 +12437,134 @@ components:
       - stages
       - throughputPerHour
       - eta
+    GetAdminSchedulerSlosResponse:
+      type: object
+      title: GetAdminSchedulerSlosResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/SchedulerSlos'
+      required:
+      - data
+    SchedulerSlos:
+      type: object
+      title: SchedulerSlos
+      additionalProperties: false
+      description: SLOs do scheduler por classe e o que os viola agora (EPIC-069), avaliados na
+        leitura a partir do PostgreSQL. As violações são contadas por classe (por kind declarado,
+        ou other, para breakers) com a pior duração; nunca por id de job ou estágio.
+      properties:
+        observedAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+          enum:
+          - ok
+          - violated
+        objectives:
+          type: object
+          additionalProperties: false
+          properties:
+            waitSeconds:
+              type: object
+              additionalProperties: false
+              properties:
+                batch:
+                  type: integer
+                  minimum: 1
+                gpu:
+                  type: integer
+                  minimum: 1
+                interactive:
+                  type: integer
+                  minimum: 1
+                standard:
+                  type: integer
+                  minimum: 1
+              required:
+              - batch
+              - gpu
+              - interactive
+              - standard
+            starvationSeconds:
+              type: object
+              additionalProperties: false
+              properties:
+                batch:
+                  type: integer
+                  minimum: 1
+                gpu:
+                  type: integer
+                  minimum: 1
+                interactive:
+                  type: integer
+                  minimum: 1
+                standard:
+                  type: integer
+                  minimum: 1
+              required:
+              - batch
+              - gpu
+              - interactive
+              - standard
+            stalledJobSeconds:
+              type: integer
+              minimum: 1
+            stuckLeaseSeconds:
+              type: integer
+              minimum: 1
+            breakerSeconds:
+              type: integer
+              minimum: 1
+          required:
+          - waitSeconds
+          - starvationSeconds
+          - stalledJobSeconds
+          - stuckLeaseSeconds
+          - breakerSeconds
+        violations:
+          type: array
+          maxItems: 64
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              signal:
+                type: string
+                description: Sinal violado. A lista é extensível, e o cliente aceita um sinal que
+                  não conhece.
+                x-extensible-enum:
+                - wait
+                - starvation
+                - stalled_job
+                - stuck_lease
+                - breaker
+              resourceClass:
+                type:
+                - string
+                - 'null'
+              kind:
+                type:
+                - string
+                - 'null'
+              count:
+                type: integer
+                minimum: 1
+              worstSeconds:
+                type: number
+                minimum: 0
+            required:
+            - signal
+            - resourceClass
+            - kind
+            - count
+            - worstSeconds
+      required:
+      - observedAt
+      - state
+      - objectives
+      - violations
     GetAdminGovernorResponse:
       type: object
       title: GetAdminGovernorResponse

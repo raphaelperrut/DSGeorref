@@ -11,6 +11,8 @@ from uuid import UUID
 
 import psycopg
 
+from .governed import LOST_KINDS
+
 Record = dict[str, Any]
 JOBS_OPEN = """SELECT j.state, j.paused, count(*) AS count FROM jobs.jobs j
  WHERE j.state IN ('queued', 'running') GROUP BY j.state, j.paused ORDER BY j.state, j.paused"""
@@ -73,6 +75,46 @@ JOB_DONE = """SELECT count(*) AS count FROM jobs.attempts
  WHERE job_id = %s AND state = 'succeeded' AND finished_at >= %s"""
 
 
+# Waiting stages over their class's wait and starvation limits (EPIC-069 Lote 4): the limits
+# come as arrays per class; paused or cancelling jobs and images do not wait.
+SLO_WAITS = """WITH limits AS (SELECT * FROM unnest(%(classes)s::text[], %(wait)s::float8[],
+   %(starve)s::float8[]) AS t(resource_class, wait, starve)),
+ waits AS (SELECT u.resource_class, extract(epoch FROM %(now)s - u.waiting_since) AS seconds
+   FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.job_id JOIN jobs.items i ON i.id = u.item_id
+   WHERE u.state = 'pending' AND u.wait_reason IS NOT NULL AND j.state IN ('queued', 'running')
+     AND NOT j.cancel_requested AND NOT j.paused
+     AND i.cancel_requested_at IS NULL AND i.paused_at IS NULL)
+ SELECT l.resource_class,
+   count(*) FILTER (WHERE w.seconds > l.wait) AS wait_count,
+   max(w.seconds) FILTER (WHERE w.seconds > l.wait) AS wait_worst,
+   count(*) FILTER (WHERE w.seconds > l.starve) AS starve_count,
+   max(w.seconds) FILTER (WHERE w.seconds > l.starve) AS starve_worst
+ FROM limits l JOIN waits w ON w.resource_class = l.resource_class
+ GROUP BY l.resource_class ORDER BY l.resource_class"""
+# Running jobs with nothing running and no attempt started or ended for the limit.
+STALLED = """SELECT count(*) AS count, max(idle) AS worst FROM (
+   SELECT extract(epoch FROM %(now)s - greatest(j.created_at, max(a.started_at),
+     max(a.finished_at))) AS idle
+   FROM jobs.jobs j LEFT JOIN jobs.attempts a ON a.job_id = j.id
+   WHERE j.state = 'running' AND NOT j.paused AND NOT j.cancel_requested
+     AND NOT EXISTS (SELECT 1 FROM jobs.attempts r WHERE r.job_id = j.id AND r.state = 'running')
+   GROUP BY j.id, j.created_at) AS jobs WHERE idle > %(limit)s"""
+# Running stages whose lease expired long ago and were not recovered.
+STUCK = """SELECT u.resource_class, count(*) AS count,
+   max(extract(epoch FROM %(now)s - u.lease_expires_at)) AS worst
+ FROM jobs.work_units u WHERE u.state = 'running'
+   AND u.lease_expires_at < %(now)s - make_interval(secs => %(limit)s)
+ GROUP BY u.resource_class ORDER BY u.resource_class"""
+# Since when each kind has lost leases without one success in between.
+STREAKS = """SELECT u.kind, min(a.finished_at) AS since FROM jobs.attempts a
+ JOIN jobs.work_units u ON u.id = a.work_unit_id
+ WHERE a.state = 'expired' AND u.kind = ANY(%(kinds)s)
+   AND a.finished_at > coalesce((SELECT max(o.finished_at) FROM jobs.attempts o
+     JOIN jobs.work_units ou ON ou.id = o.work_unit_id
+     WHERE o.state = 'succeeded' AND ou.kind = u.kind), '-infinity')
+ GROUP BY u.kind"""
+
+
 class ObservedQueries:
     connection: psycopg.Connection[Record]
 
@@ -105,3 +147,17 @@ class ObservedQueries:
             "samples": list(samples),
             "succeeded": int(done["count"]) if done else 0,
         }
+
+    def slo_rows(self, now: datetime, limits: Record) -> Record:
+        """What GET /admin/scheduler/slos reads, before the breakers are judged."""
+        run = self.connection.execute
+        return {
+            "waits": list(run(SLO_WAITS, {"now": now, **limits["waits"]}).fetchall()),
+            "stalled": run(STALLED, {"now": now, "limit": limits["stalled"]}).fetchone(),
+            "stuck": list(run(STUCK, {"now": now, "limit": limits["stuck"]}).fetchall()),
+            "lost": list(run(LOST_KINDS, (limits["circuit_since"],)).fetchall()),
+        }
+
+    def streaks(self, kinds: list[str]) -> dict[str, datetime]:
+        rows = self.connection.execute(STREAKS, {"kinds": kinds}).fetchall() if kinds else []
+        return {row["kind"]: row["since"] for row in rows}

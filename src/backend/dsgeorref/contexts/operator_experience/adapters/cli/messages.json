@@ -383,6 +383,10 @@
     "cmd.jobs.progress": {
       "en": "show a job's progress per stage and its ETA, a range with a confidence",
       "pt-BR": "mostra o progresso de um job por estágio e o ETA, um intervalo com confiança"
+    },
+    "cmd.admin.slos": {
+      "en": "show the scheduler's SLOs per class and what violates them now (administrators only)",
+      "pt-BR": "mostra os SLOs do scheduler por classe e o que os viola agora (só administradores)"
     }
   },
   "argparse": {

@@ -100,3 +100,17 @@ def test_epic_069_seguranca_progress_follows_the_project(api):
     problem(response, 403, "forbidden")
     missing = api.http.get(f"/api/v1/jobs/{uuid.uuid4()}/progress", headers=api.headers("admin"))
     problem(missing, 404, "not_found")
+
+
+def test_epic_069_dominio_an_administrator_reads_the_slos(api):
+    response = api.http.get("/api/v1/admin/scheduler/slos", headers=api.headers("admin"))
+    assert response.status_code == 200, response.body
+    validate("GetAdminSchedulerSlosResponse", response.json())
+    assert response.json()["data"]["state"] == "ok"
+
+
+@pytest.mark.parametrize("who", ["editor", "leitor", "estranho"])
+def test_epic_069_seguranca_only_administrators_read_the_slos(api, who):
+    api.project(editor="editor", leitor="viewer")
+    response = api.http.get("/api/v1/admin/scheduler/slos", headers=api.headers(who))
+    problem(response, 403, "forbidden")
