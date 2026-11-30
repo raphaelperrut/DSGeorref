@@ -8,12 +8,14 @@ from dsgeorref.contexts.job_orchestration.application.jobs.observability import 
     JobProgress,
     SchedulerMetrics,
 )
+from dsgeorref.contexts.job_orchestration.application.jobs.slos import SchedulerSlos
 from dsgeorref.contexts.job_orchestration.domain.jobs.governor import ResourceProfile
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from dsgeorref.contexts.job_orchestration.domain.jobs.observability import (
     EtaProfile,
     ObservabilityProfile,
 )
+from dsgeorref.contexts.job_orchestration.domain.jobs.slos import SloProfile
 
 from .postgres import PostgresJobsUnitOfWork
 from .runtime import batch_profile, resource_profile
@@ -23,7 +25,7 @@ OBSERVABILITY = (
     / "contracts/contexts/job_orchestration/job"
     / "observabilidade-slos-e-diagnostico-do-scheduler/scheduler-observability.json"
 )
-OBSERVABILITY_SUPPORTED = "1.1.0"
+OBSERVABILITY_SUPPORTED = "1.2.0"
 
 
 def observability_document(path: Path = OBSERVABILITY) -> dict[str, Any]:
@@ -52,3 +54,14 @@ def build_progress(dsn: str) -> JobProgress:
     """What GET /jobs/{jobId}/progress reads (EPIC-069 Lote 3): the job's admission window
     is the most it may run at once."""
     return JobProgress(PostgresJobsUnitOfWork(dsn), eta_profile(), batch_profile().items_in_flight)
+
+
+def slo_profile(path: Path = OBSERVABILITY) -> SloProfile:
+    return SloProfile.load(observability_document(path))
+
+
+def build_slos(dsn: str, resources: ResourceProfile | None = None) -> SchedulerSlos:
+    """What GET /admin/scheduler/slos reads (EPIC-069 Lote 4)."""
+    other = observability_profile().other_kind
+    profile = resources or resource_profile()
+    return SchedulerSlos(PostgresJobsUnitOfWork(dsn), profile, slo_profile(), other)

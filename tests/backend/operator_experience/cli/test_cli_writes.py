@@ -445,3 +445,12 @@ def test_epic_069_dominio_a_viewer_reads_the_progress(api, cli, owner):
     assert shown.code == 0, shown.err
     validate("GetJobsJobidProgressResponse", shown.json())
     assert shown.json()["data"]["eta"]["state"] == "unknown"
+
+
+def test_epic_069_dominio_only_an_administrator_reads_the_slos(api, cli, owner):
+    shown = cli("admin", "slos", "--json", token=owner["token"])
+    assert shown.code == 0, shown.err
+    validate("GetAdminSchedulerSlosResponse", shown.json())
+    viewer = token(api, "leitor", VIEWER)
+    refused = cli("admin", "slos", token=viewer)
+    assert refused.code == 4 and "proibido" in refused.err

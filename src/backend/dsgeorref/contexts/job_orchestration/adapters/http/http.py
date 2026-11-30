@@ -259,6 +259,9 @@ class AdminRoutes(Routes):
     def metrics(self, request: Request) -> Any:
         return self.respond(200, lambda: {"data": self.admin.metrics(Caller(request, False))})
 
+    def slos(self, request: Request) -> Any:
+        return self.respond(200, lambda: {"data": self.admin.slos(Caller(request, False))})
+
     def quota(self, request: Request, projectId: UUID) -> Any:
         def run() -> Any:
             return {"data": quota_view(self.admin.quota(Caller(request, False), projectId))}
@@ -312,6 +315,7 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
         ),
         ("/admin/governor", "GET", routes.governor, 200, "get_admin_governor"),
         ("/admin/scheduler/metrics", "GET", routes.metrics, 200, "get_admin_scheduler_metrics"),
+        ("/admin/scheduler/slos", "GET", routes.slos, 200, "get_admin_scheduler_slos"),
         ("/jobs/{jobId}/attempts", "GET", routes.attempts, 200, "get_jobs_jobid_attempts"),
         ("/jobs/{jobId}/progress", "GET", routes.progress, 200, "get_jobs_jobid_progress"),
         (

@@ -1109,6 +1109,50 @@ export type JobProgress = {
 };
 
 /**
+ * GetAdminSchedulerSlosResponse
+ */
+export type GetAdminSchedulerSlosResponse = {
+    data: SchedulerSlos;
+};
+
+/**
+ * SchedulerSlos
+ *
+ * SLOs do scheduler por classe e o que os viola agora (EPIC-069), avaliados na leitura a partir do PostgreSQL. As violações são contadas por classe (por kind declarado, ou other, para breakers) com a pior duração; nunca por id de job ou estágio.
+ */
+export type SchedulerSlos = {
+    observedAt: string;
+    state: 'ok' | 'violated';
+    objectives: {
+        waitSeconds: {
+            batch: number;
+            gpu: number;
+            interactive: number;
+            standard: number;
+        };
+        starvationSeconds: {
+            batch: number;
+            gpu: number;
+            interactive: number;
+            standard: number;
+        };
+        stalledJobSeconds: number;
+        stuckLeaseSeconds: number;
+        breakerSeconds: number;
+    };
+    violations: Array<{
+        /**
+         * Sinal violado. A lista é extensível, e o cliente aceita um sinal que não conhece.
+         */
+        signal: string;
+        resourceClass: string | null;
+        kind: string | null;
+        count: number;
+        worstSeconds: number;
+    }>;
+};
+
+/**
  * GetAdminGovernorResponse
  */
 export type GetAdminGovernorResponse = {
@@ -4733,6 +4777,59 @@ export type GetAdminSchedulerMetricsResponses = {
 };
 
 export type GetAdminSchedulerMetricsResponse2 = GetAdminSchedulerMetricsResponses[keyof GetAdminSchedulerMetricsResponses];
+
+export type GetAdminSchedulerSlosData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/scheduler/slos';
+};
+
+export type GetAdminSchedulerSlosErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAdminSchedulerSlosError = GetAdminSchedulerSlosErrors[keyof GetAdminSchedulerSlosErrors];
+
+export type GetAdminSchedulerSlosResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAdminSchedulerSlosResponse;
+};
+
+export type GetAdminSchedulerSlosResponse2 = GetAdminSchedulerSlosResponses[keyof GetAdminSchedulerSlosResponses];
 
 export type GetAdminProjectsProjectidQuotaData = {
     body?: never;

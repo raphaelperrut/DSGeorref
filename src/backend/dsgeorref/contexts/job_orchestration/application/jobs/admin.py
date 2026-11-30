@@ -24,13 +24,10 @@ class AdminSurface:
         governor: Callable[[], Record] | None = None,
         quotas: Quotas | None = None,
         metrics: Callable[[], Record] | None = None,
+        slos: Callable[[], Record] | None = None,
     ) -> None:
-        self.access, self.governor_state, self.quotas, self.metrics_source = (
-            access,
-            governor,
-            quotas,
-            metrics,
-        )
+        self.access, self.governor_state, self.quotas = access, governor, quotas
+        self.metrics_source, self.slos_source = metrics, slos
 
     def governor(self, credential: Any) -> Record:
         """EPIC-019: the Resource Governor of the machine."""
@@ -41,6 +38,11 @@ class AdminSurface:
         """EPIC-069: the scheduler's aggregated metrics, with labels from closed sets only."""
         self.access.authorize_instance(credential, "admin_governor:read")
         return _available(self.metrics_source)()
+
+    def slos(self, credential: Any) -> Record:
+        """EPIC-069: the scheduler's SLOs per class and what violates them now."""
+        self.access.authorize_instance(credential, "admin_governor:read")
+        return _available(self.slos_source)()
 
     def quota(self, credential: Any, project: UUID) -> Record:
         """EPIC-068: a project's quota and its latest changes."""

@@ -1,13 +1,13 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "story": "EPIC-069",
   "owner": "BC-010",
   "requirements": [
+    "REQ-BEX-009",
     "REQ-SMO-001",
     "REQ-SMO-002",
     "REQ-SMO-003",
-    "REQ-SMO-004",
-    "REQ-BEX-009"
+    "REQ-SMO-004"
   ],
   "adrs": [
     "ADR-039",
@@ -36,7 +36,8 @@
   },
   "changes": {
     "1.0.0": "metrics window, closed labels and correlation (EPIC-069 Lote 2)",
-    "1.1.0": "ETA with range and confidence, and progress per stage (EPIC-069 Lote 3)"
+    "1.1.0": "ETA with range and confidence, and progress per stage (EPIC-069 Lote 3)",
+    "1.2.0": "SLOs per class: wait, starvation, stalled job, stuck lease and persistent breaker (EPIC-069 Lote 4)"
   },
   "eta": {
     "window_seconds": 86400,
@@ -51,5 +52,30 @@
   "progress": {
     "rule": "per stage of the plan: how many work units it has, how many are done, running, pending or blocked; done follows state-machine.json progress",
     "throughput": "stages of the job that succeeded inside the ETA window, per hour"
+  },
+  "slos": {
+    "wait_seconds": {
+      "interactive": 30,
+      "standard": 900,
+      "batch": 3600,
+      "gpu": 1800
+    },
+    "starvation_seconds": {
+      "interactive": 120,
+      "standard": 3600,
+      "batch": 14400,
+      "gpu": 7200
+    },
+    "stalled_job_seconds": 1800,
+    "stuck_lease_seconds": 120,
+    "breaker_seconds": 600,
+    "signals": {
+      "wait": "a stage the governor holds back waits longer than wait_seconds of its class",
+      "starvation": "a stage waits longer than starvation_seconds of its class, which is always above wait_seconds",
+      "stalled_job": "a running job, not paused and not cancelling, has nothing running and no attempt started or ended for stalled_job_seconds",
+      "stuck_lease": "a running stage's lease expired more than stuck_lease_seconds ago and recovery has not closed it",
+      "breaker": "a kind whose circuit is open (resource-profile circuit) has not run once successfully since its current streak of lost leases began, breaker_seconds ago or more"
+    },
+    "rule": "evaluated when read, with no background process; a violation is state in the API, counted per class (per kind label for breaker) with the worst duration, never per job or stage id; delivering alerts belongs to EPIC-039 (Owner decision 4 of #233). Paused jobs and images, and those being cancelled, do not wait"
   }
 }

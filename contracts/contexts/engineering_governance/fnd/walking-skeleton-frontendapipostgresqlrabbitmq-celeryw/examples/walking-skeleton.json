@@ -63,7 +63,7 @@
   },
   "state_model": {
     "job_schema_version": "1.0.0",
-    "http_contract_version": "2.15.0",
+    "http_contract_version": "2.16.0",
     "walking_skeleton_job_states": [
       "queued",
       "running",

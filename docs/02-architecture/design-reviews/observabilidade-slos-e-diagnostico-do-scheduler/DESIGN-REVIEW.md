@@ -118,3 +118,36 @@ Lotes: 1 `waitReason` extensível e `project_quota`; 2 métricas agregadas e lin
   - o estado `done` no fim.
 
   A conta exata do intervalo e da confiança fica nos testes de domínio de `estimate`.
+
+## Lote 4 — SLOs por classe (REQ-SMO-003)
+
+- **Onde:** `GET /admin/scheduler/slos` e `dsgeorref admin slos`, só para administradores
+  (`admin_governor:read`). A avaliação acontece na leitura, sem processo em background. Uma
+  violação aparece como estado na resposta (`state` `violated`); o envio de alertas é do EPIC-039
+  (decisão 4).
+- **Limites** (`scheduler-observability.json` 1.2.0, seção `slos`): são provisórios e a
+  calibração é do EPIC-040.
+
+  | Sinal | Limite | Quando viola |
+  |---|---|---|
+  | `wait` | interactive 30 s, standard 900 s, batch 3600 s, gpu 1800 s | um estágio retido pelo governor espera mais que o limite da sua classe |
+  | `starvation` | interactive 120 s, standard 3600 s, batch 14400 s, gpu 7200 s | a espera passa do limite de starvation da classe, que é sempre maior que o de `wait` |
+  | `stalled_job` | 1800 s | um job rodando, sem pausa nem cancelamento, fica sem nada rodando e sem tentativa iniciada ou encerrada nesse tempo |
+  | `stuck_lease` | 120 s | um estágio rodando tem o lease vencido há mais que isso e a recuperação ainda não o fechou |
+  | `breaker` | 600 s | um kind está com o circuito aberto (pela mesma regra do governor) e não teve nenhuma execução bem-sucedida desde o início da sequência atual de leases perdidos, há mais que isso |
+
+- **Cardinalidade:** cada violação conta estágios ou jobs por classe (por rótulo de kind, no caso
+  de `breaker`) e informa a pior duração. Nunca há ids. Jobs e imagens pausados ou em
+  cancelamento não estão esperando. A lista de sinais é extensível.
+- **Contratos:** OpenAPI 2.16.0 (70 operações), `access.json` 1.8.0, `rest-sse.json` 1.11.0,
+  `cli.json` 1.8.0.
+- **Evidência canônica:** `test_class_slos_wait_starvation_stalled_jobs_gpu_lease_and_breaker_recovery_alerts`.
+  No PostgreSQL de verdade, o teste provoca os cinco sinais e confere os casos que não devem
+  violar:
+  - um job pausado sem nada rodando;
+  - um lease vencido há menos que o limite;
+  - um kind com um único lease perdido e o circuito fechado;
+  - o mesmo estado avaliado com um limite de breaker maior.
+
+  Depois o teste resolve cada causa (uma execução bem-sucedida do kind, a pausa do job em espera
+  e a recuperação dos leases) e confere que o estado volta a `ok`.
