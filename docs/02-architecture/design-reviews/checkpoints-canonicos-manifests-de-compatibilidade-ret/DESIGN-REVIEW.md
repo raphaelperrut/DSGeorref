@@ -83,3 +83,34 @@ escala e fechamento do épico.
 - **Reconcile:** `checkpoint_decision_binding`, porque o guard é trigger e pode ser contornado.
 - **Contratos:** `state-machine.json` 1.15.0, `rest-sse.json` 1.13.0, OpenAPI 2.18.0 (71
   operações).
+
+## Lote 3 — ciclo de vida dos checkpoints no BC-010
+
+- **Banco (`jobs_v15`):** `jobs.checkpoint_releases`, append-only, uma linha por checkpoint
+  liberado, com motivo e hora. Motivos: `superseded`, `unit_closed`, `retention` e
+  `legacy_without_manifest`. O guard das decisões recusa `reused` para checkpoint liberado.
+  O downgrade recusa enquanto houver liberação ou decisão `released`.
+- **Quando:** gravar um checkpoint libera os anteriores da mesma unidade (`superseded`), na
+  mesma transação. O sweeper `release_checkpoints` roda no mesmo ritmo do `recover()`, que
+  passa a devolver `released`, e libera os checkpoints de unidades que terminaram com sucesso
+  ou foram canceladas, os de jobs terminais (`succeeded`, `partial`, `failed`, `cancelled`)
+  há mais que a retenção, e os gravados antes da v13. Não criei um intervalo novo no contrato
+  de mensageria: o `recover` já é periódico no supervisor.
+- **Concorrência:** a liberação é `INSERT ... ON CONFLICT DO NOTHING`; com dois sweepers, só o
+  primeiro libera e emite o evento. O Runner grava `reused` só depois de conferir, na mesma
+  transação, que o checkpoint não foi liberado enquanto lia o conteúdo; se foi, grava
+  `released` e começa do zero.
+- **Evento:** `CheckpointReleased {checkpointId, unitId, ref, reason}` é um evento do job
+  (`jobs.job_events`) e sai pelo outbox como `JobEvent`, que o publisher e o exchange de
+  eventos já tratam. Um tipo novo no outbox exigiria mudar o publisher e o contrato de
+  mensageria sem nenhum consumidor ainda. O BC-010 nunca apaga o conteúdo; o GC do BC-013
+  (EPIC-074) consome o evento.
+- **Antigos (decisão 5):** o próprio sweeper libera os checkpoints sem manifest, com evento,
+  em vez de um backfill na migração, que sairia sem evento.
+- **Restore:** quando o checkpoint compatível mais recente foi liberado, a decisão é
+  `released` (OpenAPI 2.19.0; a lista de resultados é extensível).
+- **Profile:** `batch-profile.json` 1.1.0, `checkpoints.retention_seconds` = 604800 (7 dias,
+  decisão de 30/11), revisto com as políticas de retenção do BC-013 (EPIC-073).
+- **Reconcile:** `released_reuse`, nenhum `reused` depois da liberação do checkpoint.
+- **Contratos:** `state-machine.json` 1.16.0, `rest-sse.json` 1.14.0, `batch-profile.json`
+  1.1.0, OpenAPI 2.19.0 (71 operações).

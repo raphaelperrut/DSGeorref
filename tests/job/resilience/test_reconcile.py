@@ -51,7 +51,7 @@ def history(service, engine):
 
 def test_contract_lists_every_check():
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert document["version"] == "1.15.0"
+    assert document["version"] == "1.16.0"
     assert set(document["reconcile"]["checks"]) == set(CHECKS)
 
 
@@ -80,6 +80,12 @@ CORRUPTIONS = {
     # A decision without a checkpoint moved to another unit: only its attempt gives it away.
     "checkpoint_decision_binding": "UPDATE jobs.checkpoint_decisions SET work_unit_id = "
     "(SELECT id FROM jobs.work_units WHERE state = 'succeeded' LIMIT 1) WHERE outcome = 'none'",
+    # The checkpoint judged incompatible is released, then reused anyway.
+    "released_reuse": "INSERT INTO jobs.checkpoint_releases SELECT checkpoint_id, 'superseded', "
+    "now() - interval '1 minute' FROM jobs.checkpoint_decisions WHERE outcome = 'incompatible'; "
+    "INSERT INTO jobs.checkpoint_decisions SELECT gen_random_uuid(), attempt_id, work_unit_id, "
+    "checkpoint_id, compat_digest, 'reused', '{}', now() FROM jobs.checkpoint_decisions "
+    "WHERE outcome = 'incompatible'",
     "retry_budget": "UPDATE jobs.work_units SET attempts = 9 WHERE state = 'failed'",
     "item_state": "UPDATE jobs.items SET state = 'succeeded' WHERE state = 'running'",
     "item_chain": f"UPDATE jobs.work_units SET stage = 1 WHERE id = {RUNNING}",

@@ -67,7 +67,7 @@ def jobs_db(database):
         # TRUNCATE skips the row triggers that keep events and requests append-only.
         connection.execute(
             "TRUNCATE jobs.requests, jobs.outbox, jobs.job_events, "
-            "jobs.checkpoint_decisions, jobs.checkpoints, jobs.items, "
+            "jobs.checkpoint_decisions, jobs.checkpoint_releases, jobs.checkpoints, jobs.items, "
             "jobs.attempts, jobs.work_units, jobs.jobs"
         )
     seed_capacity(database)

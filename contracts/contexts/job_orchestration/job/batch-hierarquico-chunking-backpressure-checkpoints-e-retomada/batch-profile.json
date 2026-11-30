@@ -1,21 +1,28 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "story": "EPIC-018",
   "owner": "BC-010",
   "requirements": [
     "REQ-BEX-002",
     "REQ-BEX-008",
     "REQ-SCH-002",
-    "REQ-SCL-001"
+    "REQ-SCL-001",
+    "REQ-BEX-006"
   ],
   "window": {
     "items_in_flight": 8,
     "rule": "at most items_in_flight items of one batch are admitted and open at once; the next waiting item, in plan order, is admitted when an admitted item ends",
     "fixed_at": "job creation (jobs.items_in_flight); a later profile change applies to new jobs only"
   },
+  "checkpoints": {
+    "retention_seconds": 604800,
+    "rule": "a checkpoint whose job stays terminal (succeeded, partial, failed or cancelled) for retention_seconds is released with reason retention; a resume after that starts its stages from scratch (EPIC-066 Lote 3)",
+    "calibration": "initial value of the Owner's decision (30/11, #230): 7 days; revisited with the retention policies of BC-013 (EPIC-073)"
+  },
   "scope": "bounds the fan-out of one batch; the limits of the whole machine (RAM, CPU, GPU, disk) belong to the Resource Governor (EPIC-019, #178)",
   "calibration": "initial value; recalibrated from the 40/100/300 scale ladder (EPIC-018 Lote 3) and the resource benchmarks of EPIC-040 (#710)",
   "changes": {
-    "1.0.0": "admission window per batch (EPIC-018 Lote 2)"
+    "1.0.0": "admission window per batch (EPIC-018 Lote 2)",
+    "1.1.0": "checkpoint retention (EPIC-066 Lote 3)"
   }
 }

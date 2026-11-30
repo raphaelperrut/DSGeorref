@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.18.0
+  version: 2.19.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -12324,15 +12324,17 @@ components:
           type: string
           description: reused (reaproveitado), none (nenhum checkpoint com manifest para o estágio),
             incompatible (o mais recente declara outra coisa; ver mismatch), digest_mismatch (o
-            conteúdo mudou ou não pôde ser lido) ou unverified (não há verificador do conteúdo,
-            e nada é reaproveitado). A lista é extensível, e o cliente aceita um resultado que não
-            conhece.
+            conteúdo mudou ou não pôde ser lido), unverified (não há verificador do conteúdo,
+            e nada é reaproveitado) ou released (o checkpoint que seria reaproveitado foi
+            liberado, desde a 2.19.0). A lista é extensível, e o cliente aceita um resultado que
+            não conhece.
           x-extensible-enum:
           - reused
           - none
           - incompatible
           - digest_mismatch
           - unverified
+          - released
         checkpointId:
           description: O checkpoint avaliado; null quando outcome é none.
           type:

@@ -37,7 +37,7 @@ CONTRACTS = (
     / "rest-sse-e-polling-de-reconciliacao-com-contratos-vers"
 )
 ACCESS, SURFACE = CONTRACTS / "access.json", CONTRACTS / "rest-sse.json"
-ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.9.0", "1.13.0"
+ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.9.0", "1.14.0"
 
 
 @dataclass(frozen=True)

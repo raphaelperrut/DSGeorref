@@ -15,7 +15,14 @@ their canonical texts are equal, so the same declaration always gives the same d
 Every restore leaves one decision (Lote 2, jobs_v14): `reused`, `none` (no checkpoint with
 a manifest for this unit and spec), `incompatible` (the latest one declares something else;
 `mismatch` names what), `digest_mismatch` (the content changed or cannot be read) or
-`unverified` (no verifier can confirm the content, so nothing is reused).
+`unverified` (no verifier can confirm the content, so nothing is reused) or `released`
+(Lote 3: the checkpoint it would reuse was released).
+
+A checkpoint is released once (Lote 3, jobs_v15), for one of RELEASE_REASONS: `superseded`
+(its unit saved a newer one), `unit_closed` (its unit succeeded or was cancelled),
+`retention` (its job stayed terminal past the batch profile's retention) or
+`legacy_without_manifest` (written before jobs_v13). Released means never reused here; the
+content belongs to BC-013, which the CheckpointReleased job event tells.
 """
 
 import hashlib
@@ -26,7 +33,8 @@ from typing import Any
 from .model import JobError, check_digest
 
 # Every restore outcome, as the database stores it (jobs_v14) and the API shows it.
-DECISIONS = ("reused", "none", "incompatible", "digest_mismatch", "unverified")
+DECISIONS = ("reused", "none", "incompatible", "digest_mismatch", "unverified", "released")
+RELEASE_REASONS = ("superseded", "unit_closed", "retention", "legacy_without_manifest")
 FIELDS = frozenset({"format", "codeVersion", "inputs", "schemas"})
 MAX_ENTRIES = 64
 _NAME = re.compile(r"[a-z0-9][a-z0-9._/-]{0,127}")

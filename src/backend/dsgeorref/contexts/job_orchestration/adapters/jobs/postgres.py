@@ -49,6 +49,7 @@ COLUMNS = {
         "id work_unit_id attempt_id spec_digest compat_digest ref created_at "
         "manifest content_digest"
     ),
+    "checkpoint_releases": "checkpoint_id reason released_at",
     "checkpoint_decisions": (
         "id attempt_id work_unit_id checkpoint_id compat_digest outcome mismatch decided_at"
     ),
@@ -99,10 +100,33 @@ CONTAINABLE = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.
    OR i.cancel_requested_at <= %(before)s)
  ORDER BY LEAST(j.cancel_requested_at, i.cancel_requested_at), u.id LIMIT %(limit)s
  FOR UPDATE OF j, u SKIP LOCKED"""
-# A row without a manifest predates jobs_v13 and is never reused (EPIC-066).
-LATEST_CHECKPOINT = """SELECT * FROM jobs.checkpoints
- WHERE work_unit_id = %s AND spec_digest = %s AND compat_digest = %s AND manifest IS NOT NULL
- ORDER BY created_at DESC, id DESC LIMIT 1"""
+# A row without a manifest predates jobs_v13 and is never reused (EPIC-066). `released`
+# tells a restore that the checkpoint it would reuse was released (Lote 3).
+LATEST_CHECKPOINT = """SELECT c.*, EXISTS (SELECT 1 FROM jobs.checkpoint_releases r
+   WHERE r.checkpoint_id = c.id) AS released FROM jobs.checkpoints c
+ WHERE c.work_unit_id = %s AND c.spec_digest = %s AND c.compat_digest = %s
+   AND c.manifest IS NOT NULL
+ ORDER BY c.created_at DESC, c.id DESC LIMIT 1"""
+# Checkpoints no longer needed (EPIC-066 Lote 3), oldest first, with the reason to release
+# them: written before jobs_v13, their unit closed, or their job terminal since `before`.
+RELEASABLE = """SELECT c.id, c.ref, c.work_unit_id, u.job_id, CASE
+   WHEN c.manifest IS NULL THEN 'legacy_without_manifest'
+   WHEN u.state IN ('succeeded', 'cancelled') THEN 'unit_closed'
+   ELSE 'retention' END AS reason
+ FROM jobs.checkpoints c JOIN jobs.work_units u ON u.id = c.work_unit_id
+ JOIN jobs.jobs j ON j.id = u.job_id
+ WHERE NOT EXISTS (SELECT 1 FROM jobs.checkpoint_releases r WHERE r.checkpoint_id = c.id)
+   AND (c.manifest IS NULL OR u.state IN ('succeeded', 'cancelled')
+     OR (j.state IN ('succeeded', 'partial', 'failed', 'cancelled') AND j.updated_at <= %s))
+ ORDER BY c.created_at, c.id LIMIT %s"""
+# The unit's checkpoints a newer one supersedes (EPIC-066 Lote 3).
+UNRELEASED = """SELECT c.id, c.ref, c.work_unit_id FROM jobs.checkpoints c
+ WHERE c.work_unit_id = %s AND c.id <> %s
+   AND NOT EXISTS (SELECT 1 FROM jobs.checkpoint_releases r WHERE r.checkpoint_id = c.id)
+ ORDER BY c.created_at, c.id"""
+# Released at most once: a concurrent sweeper that got there first wins.
+RELEASE = """INSERT INTO jobs.checkpoint_releases (checkpoint_id, reason, released_at)
+ VALUES (%s, %s, %s) ON CONFLICT (checkpoint_id) DO NOTHING RETURNING checkpoint_id"""
 # The latest checkpoint of the unit and spec that declares any manifest (EPIC-066 Lote 2):
 # what an incompatible restore is compared against.
 LATEST_DECLARED = """SELECT * FROM jobs.checkpoints
@@ -135,7 +159,7 @@ def _bind(value: object) -> object:
 
 
 class RecoveryQueries:
-    """Read queries of lease recovery, containment, drain and checkpoints (EPIC-014..016)."""
+    """Read queries of lease recovery, containment, drain and checkpoints (EPIC-014..066)."""
 
     connection: psycopg.Connection[Record]
 
@@ -163,6 +187,16 @@ class RecoveryQueries:
 
     def latest_declared(self, unit_id: UUID, spec: str) -> Record | None:
         return self.connection.execute(LATEST_DECLARED, (unit_id, spec)).fetchone()
+
+    def releasable(self, before: datetime, limit: int) -> list[Record]:
+        return list(self.connection.execute(RELEASABLE, (before, limit)).fetchall())
+
+    def unreleased(self, unit_id: UUID, keep: UUID) -> list[Record]:
+        return list(self.connection.execute(UNRELEASED, (unit_id, keep)).fetchall())
+
+    def release(self, checkpoint_id: UUID, reason: str, now: datetime) -> bool:
+        row = self.connection.execute(RELEASE, (checkpoint_id, reason, now)).fetchone()
+        return row is not None
 
 
 class PostgresJobStore(RecoveryQueries, GovernorQueries, ObservedQueries):

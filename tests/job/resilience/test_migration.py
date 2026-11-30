@@ -11,7 +11,7 @@ from dsgeorref.contexts.job_orchestration.adapters.jobs import migration
 from sqlalchemy import create_engine
 
 # Rows of tables newer than v2; TRUNCATE skips their append-only triggers.
-V3_ONLY = "jobs.checkpoint_decisions, jobs.checkpoints"
+V3_ONLY = "jobs.checkpoint_decisions, jobs.checkpoint_releases, jobs.checkpoints"
 
 
 def alembic(dsn, action, target):
@@ -99,7 +99,7 @@ def test_downgrade_refuses_to_lose_results_or_checkpoints(service, engine):
     with pytest.raises(Exception, match="checkpoints or results exist"):
         alembic(dsn, "downgrade", "jobs_v2")
     # The refused downgrade rolls back whole: the schema stays at head.
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v14",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v15",)]
 
 
 MANIFEST = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
@@ -113,12 +113,13 @@ COLUMNS = (
 def test_v13_downgrade_refuses_to_lose_declared_manifests(service, engine):
     jobs, plans, dsn = service
     with psycopg.connect(dsn) as connection:
-        connection.execute("TRUNCATE jobs.checkpoint_decisions")  # only v13 refuses here
+        # Only the v13 downgrade may refuse here.
+        connection.execute("TRUNCATE jobs.checkpoint_decisions, jobs.checkpoint_releases")
     jobs.create(ACTOR, PROJECT, key("manifest"), plans.add(PROJECT, units=1), "direct")
     engine.save_checkpoint(engine.acquire(), MANIFEST, "checkpoints://kept", "c" * 64)
     with pytest.raises(Exception, match="checkpoints with a manifest exist"):
         alembic(dsn, "downgrade", "jobs_v12")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v14",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v15",)]
     assert sql(dsn, COLUMNS) == [("content_digest",), ("manifest",)]
 
 
@@ -136,8 +137,43 @@ def test_v13_round_trip_without_manifests(service):
 
 def test_v14_downgrade_refuses_to_lose_restore_evidence(service, engine):
     jobs, plans, dsn = service
+    with psycopg.connect(dsn) as connection:
+        # Only the v14 downgrade may refuse here.
+        connection.execute("TRUNCATE jobs.checkpoint_decisions, jobs.checkpoint_releases")
     jobs.create(ACTOR, PROJECT, key("evidence"), plans.add(PROJECT, units=1), "direct")
     assert engine.checkpoint(engine.acquire(), MANIFEST) is None  # records "none"
     with pytest.raises(Exception, match="checkpoint decisions exist"):
         alembic(dsn, "downgrade", "jobs_v13")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v14",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v15",)]
+
+
+def test_v15_downgrade_refuses_to_make_released_checkpoints_reusable(service, engine):
+    jobs, plans, dsn = service
+    jobs.create(ACTOR, PROJECT, key("released"), plans.add(PROJECT, units=1), "direct")
+    lease = engine.acquire()
+    engine.save_checkpoint(lease, MANIFEST, "checkpoints://old", "c" * 64)
+    engine.save_checkpoint(lease, MANIFEST, "checkpoints://new", "c" * 64)  # supersedes
+    with pytest.raises(Exception, match="released checkpoints exist"):
+        alembic(dsn, "downgrade", "jobs_v14")
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v15",)]
+
+
+def test_v15_round_trip_restores_the_v14_outcomes(service):
+    _jobs, _plans, dsn = service
+    with psycopg.connect(dsn) as connection:
+        connection.execute(f"TRUNCATE {V3_ONLY}")
+    outcomes = (
+        "SELECT position('released' IN pg_get_constraintdef(oid)) > 0 FROM pg_constraint "
+        "WHERE conname = 'checkpoint_decisions_outcome_check'"
+    )
+    guard = (
+        "SELECT position('never reused' IN prosrc) > 0 FROM pg_proc "
+        "WHERE proname = 'guard_checkpoint_decision'"
+    )
+    alembic(dsn, "downgrade", "jobs_v14")
+    try:
+        assert sql(dsn, outcomes) == [(False,)] and sql(dsn, guard) == [(False,)]
+        assert sql(dsn, "SELECT to_regclass('jobs.checkpoint_releases') IS NULL") == [(True,)]
+    finally:
+        alembic(dsn, "upgrade", "head")
+    assert sql(dsn, outcomes) == [(True,)] and sql(dsn, guard) == [(True,)]

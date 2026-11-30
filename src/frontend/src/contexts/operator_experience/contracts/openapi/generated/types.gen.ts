@@ -1028,7 +1028,7 @@ export type JobAttempt = {
  */
 export type CheckpointDecision = {
     /**
-     * reused (reaproveitado), none (nenhum checkpoint com manifest para o estágio), incompatible (o mais recente declara outra coisa; ver mismatch), digest_mismatch (o conteúdo mudou ou não pôde ser lido) ou unverified (não há verificador do conteúdo, e nada é reaproveitado). A lista é extensível, e o cliente aceita um resultado que não conhece.
+     * reused (reaproveitado), none (nenhum checkpoint com manifest para o estágio), incompatible (o mais recente declara outra coisa; ver mismatch), digest_mismatch (o conteúdo mudou ou não pôde ser lido), unverified (não há verificador do conteúdo, e nada é reaproveitado) ou released (o checkpoint que seria reaproveitado foi liberado, desde a 2.19.0). A lista é extensível, e o cliente aceita um resultado que não conhece.
      */
     outcome: string;
     /**
