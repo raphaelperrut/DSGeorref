@@ -1,5 +1,5 @@
 {
-  "version": "1.11.0",
+  "version": "1.12.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -310,7 +310,8 @@
     "1.8.0": "GPU device and CPU fallback on attempts (EPIC-019 Lote 3, jobs_v8)",
     "1.9.0": "pause and resume per item, ItemPaused and ItemResumed (EPIC-067 Lote 3, jobs_v9)",
     "1.10.0": "job priority and JobPriorityChanged (EPIC-068 Lote 2, jobs_v10)",
-    "1.11.0": "project quotas and their append-only audit, the effective priority on the attempt (EPIC-068 Lote 3, jobs_v11)"
+    "1.11.0": "project quotas and their append-only audit, the effective priority on the attempt (EPIC-068 Lote 3, jobs_v11)",
+    "1.12.0": "wait_reason project_quota (EPIC-069 Lote 1, jobs_v12)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {

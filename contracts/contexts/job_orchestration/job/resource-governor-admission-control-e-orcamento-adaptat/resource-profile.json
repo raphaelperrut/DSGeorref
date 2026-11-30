@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "story": "EPIC-019",
   "owner": "BC-010",
   "requirements": [
@@ -57,17 +57,19 @@
   "admission": {
     "serialization": "admissions take the PostgreSQL advisory lock jobs:governor after the job and work unit locks, so two leases never overcommit",
     "defer_seconds": 5,
-    "deferral": "a stage that does not fit stays pending with wait_reason (capacity_unknown, capacity_stale, circuit_open, project_share, job_share, memory, cpu, temp_disk, vram, interactive_reserve or aging), is offered again after defer_seconds and spends no retry attempt; UnitDeferred is emitted when the reason changes",
+    "deferral": "a stage that does not fit stays pending with wait_reason (capacity_unknown, capacity_stale, circuit_open, project_quota, project_share, job_share, memory, cpu, temp_disk, vram, interactive_reserve or aging), is offered again after defer_seconds and spends no retry attempt; UnitDeferred is emitted when the reason changes",
     "scope": "one machine (Owner decision 5)",
     "wake_on_release": 4,
-    "wake": "when an attempt leaves running its reservation is back: the wake_on_release oldest stages waiting for capacity (memory, cpu, temp_disk, vram, interactive_reserve, aging or a share) are offered again at once (a new TaskReady in worker mode), skipping rows another transaction holds; they still pass admission"
+    "wake": "when an attempt leaves running its reservation is back: the wake_on_release oldest stages waiting for capacity (memory, cpu, temp_disk, vram, interactive_reserve, aging or a share) are offered again at once (a new TaskReady in worker mode), skipping rows another transaction holds; they still pass admission",
+    "wait_reasons": "the reasons above are the complete set the governor writes (jobs.work_units CHECK, jobs_v12); the API publishes them as an extensible list (OpenAPI 2.13.0), so a later reason is not a breaking change and clients accept a reason they do not know"
   },
   "changes": {
     "1.0.0": "budget per resource class, reservation on the attempt, deferral (EPIC-019 Lote 1)",
     "1.1.0": "fair admission: circuit breaker per kind, project and job shares, interactive reserve, aging by class weight (EPIC-019 Lote 2)",
     "1.2.0": "VRAM per GPU device, the recorded CPU fallback and waking deferred stages when a reservation is returned (EPIC-019 Lote 3)",
     "1.3.0": "priority factors on the aging and the queue order by priority (EPIC-068 Lote 2)",
-    "1.4.0": "project quotas: share cap and maximum of concurrent stages, both waited for as project_share (EPIC-068 Lote 3)"
+    "1.4.0": "project quotas: share cap and maximum of concurrent stages, both waited for as project_share (EPIC-068 Lote 3)",
+    "1.5.0": "wait_reason project_quota for the project's quota of concurrent stages, and the wait reasons published as an extensible list (EPIC-069 Lote 1)"
   },
   "fairness": {
     "order": "capacity freshness, circuit breaker of the kind, the project's quota of concurrent stages, project and job shares, fit against the budget, interactive reserve, aging; the first rule that holds the stage back is its wait_reason",
@@ -99,7 +101,7 @@
       "cooldown_seconds": 120,
       "rule": "with failures or more inside the window the kind is not admitted until cooldown_seconds after the last one; then one probe runs at a time until the window clears"
     },
-    "quota_rule": "EPIC-068 (Owner decision 4 of #232): an administrator may set a project's quota. Its share caps the project's share (never above project_share; the job share scales with it) and stays work-conserving like the global share. Its max_stages is containment: a project already running that many non-interactive stages waits with wait_reason project_share (the wait reasons are a frozen contract) whether or not anyone else waits. Without a quota the global policy applies; interactive stages are exempt; a quota never relaxes the budget, the interactive reserve or a circuit breaker"
+    "quota_rule": "EPIC-068 (Owner decision 4 of #232): an administrator may set a project's quota. Its share caps the project's share (never above project_share; the job share scales with it) and stays work-conserving like the global share. Its max_stages is containment: a project already running that many non-interactive stages waits with wait_reason project_quota whether or not anyone else waits. Without a quota the global policy applies; interactive stages are exempt; a quota never relaxes the budget, the interactive reserve or a circuit breaker"
   },
   "fallback": {
     "from": "gpu",

@@ -866,9 +866,9 @@ export type JobItem = {
     stages: number;
     stagesSucceeded: number;
     /**
-     * Por que o próximo estágio da imagem espera o Resource Governor (EPIC-019); null quando não espera.
+     * Por que o próximo estágio da imagem espera o Resource Governor (EPIC-019); null quando não espera. A lista é extensível desde a 2.13.0 (EPIC-069), e o cliente aceita um motivo que não conhece.
      */
-    waitReason?: 'capacity_unknown' | 'capacity_stale' | 'circuit_open' | 'project_share' | 'job_share' | 'memory' | 'cpu' | 'temp_disk' | 'vram' | 'interactive_reserve' | 'aging' | null;
+    waitReason?: string | null;
     updatedAt: string;
 };
 
@@ -904,7 +904,10 @@ export type GovernorState = {
     reserved: GovernorResources;
     running: number;
     waiting: Array<{
-        reason: 'capacity_unknown' | 'capacity_stale' | 'circuit_open' | 'project_share' | 'job_share' | 'memory' | 'cpu' | 'temp_disk' | 'vram' | 'interactive_reserve' | 'aging';
+        /**
+         * Motivo de espera. A lista é extensível desde a 2.13.0 (EPIC-069), e o cliente aceita um motivo que não conhece.
+         */
+        reason: string;
         stages: number;
     }>;
     openCircuits: Array<{
@@ -921,6 +924,9 @@ export type GovernorState = {
         kind: string;
         resourceClass: 'interactive' | 'standard' | 'batch' | 'gpu';
         priority: 'low' | 'normal' | 'high';
+        /**
+         * Motivo de espera. A lista é extensível desde a 2.13.0 (EPIC-069), e o cliente aceita um motivo que não conhece.
+         */
         waitReason: string;
         waitingSeconds: number;
         effectiveAging: number;

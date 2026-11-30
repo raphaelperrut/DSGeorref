@@ -236,7 +236,7 @@ def test_policy_quotas_reservations_circuit_breakers_containment_and_effective_p
     running = [engine.acquire(), engine.acquire()]
     assert engine.acquire() is None
     waiting = "SELECT wait_reason FROM jobs.work_units WHERE job_id = %s AND state = 'pending'"
-    assert set(sql(dsn, waiting, (noisy["id"],))) == {("project_share",)}
+    assert set(sql(dsn, waiting, (noisy["id"],))) == {("project_quota",)}
     # Another project is not contained by it.
     quiet = create(service, quiet_project, ["q"])
     ready_now(dsn)

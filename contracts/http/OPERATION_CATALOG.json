@@ -2088,5 +2088,5 @@
       "bounded_context_name": "Operações, Auditoria e Suporte"
     }
   ],
-  "baseline_version": "2.12.0"
+  "baseline_version": "2.13.0"
 }

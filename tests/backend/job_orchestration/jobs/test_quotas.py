@@ -68,7 +68,7 @@ def test_a_quota_only_narrows_the_global_share():
 def test_the_stage_quota_contains_the_project_even_with_nobody_waiting():
     full = Contention(Demand(), STANDARD, Demand(), quota=Quota(max_stages=2), project_stages=2)
     assert contained(full)
-    assert arbitrate(PROFILE, MACHINE, full, STANDARD, who(), NOW) == "project_share"
+    assert arbitrate(PROFILE, MACHINE, full, STANDARD, who(), NOW) == "project_quota"
     room = Contention(Demand(), STANDARD, Demand(), quota=Quota(max_stages=2), project_stages=1)
     assert arbitrate(PROFILE, MACHINE, room, STANDARD, who(), NOW) is None
     interactive = PROFILE.classes["interactive"]
