@@ -1,0 +1,30 @@
+{
+  "version": "1.0.0",
+  "story": "EPIC-069",
+  "owner": "BC-010",
+  "requirements": ["REQ-SMO-001", "REQ-SMO-002", "REQ-SMO-003", "REQ-SMO-004", "REQ-BEX-009"],
+  "adrs": ["ADR-039", "ADR-040", "ADR-054"],
+  "provisional": true,
+  "calibration": "EPIC-040: the numbers here are conservative first values, to be replaced by benchmarked ones",
+  "authority": "PostgreSQL is the source of every signal (ADR-040): they are computed when read, never stored apart, and telemetry derived from them (EPIC-039) does not replace them",
+  "metrics": {
+    "window_seconds": 3600,
+    "other_kind": "other",
+    "labels": {
+      "resource_class": "the classes of resource-profile.json",
+      "kind": "the kinds declared in resource-profile.json; any other kind counts as other_kind",
+      "state": "the job, work unit and attempt states of state-machine.json",
+      "reason": "the wait reasons of resource-profile.json (an extensible list)",
+      "paused": "true or false"
+    },
+    "rule": "metrics carry only the labels above, all from closed sets: never a job, project, unit, attempt, item or worker id (Owner decision 2 of #233). Per-job detail is read through the job's own operations, authorized on its project",
+    "percentiles": "p50 and p95 of seconds, computed by PostgreSQL over the window; null when there is no sample"
+  },
+  "correlation": {
+    "rule": "every job event about a stage carries unitId; WorkUnitStateChanged into or out of running also carries attemptId and the attempt number, so the event ledger and the attempt timeline join on those ids",
+    "timeline": "GET /jobs/{jobId}/attempts lists the job's attempts by start time, with their stage, kind, priority, outcome and duration"
+  },
+  "changes": {
+    "1.0.0": "metrics window, closed labels and correlation (EPIC-069 Lote 2)"
+  }
+}

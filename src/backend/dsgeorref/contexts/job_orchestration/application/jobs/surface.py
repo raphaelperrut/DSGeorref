@@ -1,5 +1,7 @@
 """Authorized job operations for the HTTP surface (EPIC-017 Lote 1, #202; EPIC-018/019 Lote 3).
 
+The instance administration (governor, quotas, metrics) is in admin.py (EPIC-069).
+
 The job services receive an actor that is already authorized (#173). Here every call
 is decided by BC-002 on the project of the job, through the `Authorizer` port: the caller
 is authenticated first (unauthorized), then the job is read (absent: `job_not_found`),
@@ -7,13 +9,9 @@ then the caller's role on its project decides (forbidden).
 Commands keep the persistent idempotency of `Jobs` (REQ-RUN-007).
 """
 
-from collections.abc import Callable
 from typing import Any, Protocol
 from uuid import UUID
 
-from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
-
-from .quotas import Quotas
 from .service import MAX_PAGE, Jobs
 from .stream import Source
 
@@ -31,43 +29,8 @@ class Authorizer(Protocol):
 
 
 class JobSurface:
-    def __init__(
-        self,
-        jobs: Jobs,
-        access: Authorizer,
-        governor: Callable[[], Record] | None = None,
-        quotas: Quotas | None = None,
-    ) -> None:
-        self.jobs, self.access, self.governor_state, self.quotas = jobs, access, governor, quotas
-
-    def quota(self, credential: Any, project: UUID) -> Record:
-        """EPIC-068: a project's quota and its latest changes, for administrators only."""
-        self.access.authorize_instance(credential, "admin_governor:read")
-        return self._quotas().get(project)
-
-    def set_quota(
-        self,
-        credential: Any,
-        project: UUID,
-        share: float | None,
-        max_stages: int | None,
-        key: str,
-    ) -> Record:
-        """EPIC-068: only an administrator sets a project's quota (decision 4 of #232)."""
-        actor = self.access.authorize_instance(credential, "project_quota:update", mutation=True)
-        return self._quotas().set(actor, project, share, max_stages, key)
-
-    def _quotas(self) -> Quotas:
-        if self.quotas is None:
-            raise JobError("authority_unavailable")
-        return self.quotas
-
-    def governor(self, credential: Any) -> Record:
-        """EPIC-019: the Resource Governor of the machine, for administrators only."""
-        self.access.authorize_instance(credential, "admin_governor:read")
-        if self.governor_state is None:
-            raise JobError("authority_unavailable")
-        return self.governor_state()
+    def __init__(self, jobs: Jobs, access: Authorizer) -> None:
+        self.jobs, self.access = jobs, access
 
     def create(self, credential: Any, project: UUID, key: str, plan_id: UUID, mode: str) -> Record:
         actor = self.access.authorize(credential, "job:create", project, mutation=True)
@@ -122,6 +85,15 @@ class JobSurface:
         actor = self._actor(credential, "job:resume", job_id)
         self.jobs.resume_item(actor, job_id, item_id, key)
         return self.jobs.item(job_id, item_id)
+
+    def attempts(
+        self, credential: Any, job_id: UUID, start: int, limit: int
+    ) -> tuple[list[Record], int | None]:
+        """EPIC-069: the job's attempts by start time, its timeline; whoever follows its
+        events may read it (job_event:list). At most MAX_PAGE whatever larger was asked."""
+        job = self._job(credential, job_id)
+        self.access.authorize(credential, "job_event:list", job["project_id"], mutation=False)
+        return self.jobs.attempts(job_id, start, min(limit, MAX_PAGE))
 
     def events(self, credential: Any, job_id: UUID, after: int, limit: int) -> list[Record]:
         """Events after `after`, at most MAX_PAGE of them whatever larger `limit` was asked."""

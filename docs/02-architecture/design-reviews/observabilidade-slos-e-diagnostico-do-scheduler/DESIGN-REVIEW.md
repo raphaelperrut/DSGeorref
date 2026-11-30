@@ -47,3 +47,35 @@ Lotes: 1 `waitReason` extensível e `project_quota`; 2 métricas agregadas e lin
   das listas volte a ser `enum` fechado.
 - **Contratos:** `resource-profile.json` 1.5.0, `state-machine.json` 1.12.0, `rest-sse.json`
   1.8.0, OpenAPI 2.13.0 (66 operações, sem operação nova).
+
+## Lote 2 — métricas agregadas e linha do tempo (REQ-SMO-001)
+
+- **Profile:** `scheduler-observability.json` 1.0.0, novo, versionado e provisório. Tem a janela das
+  métricas (3600 s), os rótulos permitidos e a regra de correlação. Os Lotes 3 e 4 acrescentam
+  ETA e SLOs ao mesmo profile.
+- **Métricas** (`GET /admin/scheduler/metrics`, só administradores, `admin_governor:read`):
+  - jobs abertos por estado e pausa;
+  - estágios por classe e estado (`pending`, `running`);
+  - estágios esperando agora por classe e motivo, com p50, p95 e máximo da espera. Jobs e
+    imagens pausados ou em cancelamento não contam;
+  - tentativas que terminaram na janela por kind, classe e resultado, com p50 e p95 da duração.
+- **Cardinalidade:** só rótulos de conjuntos fechados. Um kind que o resource profile não declara
+  vira `other` no próprio PostgreSQL, então os percentis continuam exatos e um plano com kinds
+  novos não cria séries. Nenhum id de job, projeto, unidade ou tentativa aparece. Hoje o profile
+  não declara nenhum kind (os kinds reais chegam com o EPIC-029), então tudo é `other`.
+- **Linha do tempo** (`GET /jobs/{jobId}/attempts`, para quem segue os eventos, `job_event:list`):
+  as tentativas do job pela hora de início, com imagem, estágio, kind, classe, prioridade efetiva,
+  resultado e duração, paginadas como as imagens.
+- **Correlação:** `WorkUnitStateChanged` ao entrar e ao sair de `running` leva `attemptId` e o
+  número da tentativa (`state-machine.json` 1.13.0). Assim os eventos e a linha do tempo se juntam
+  por `unitId` e `attemptId`.
+- **Superfícies:** `AdminSurface` (application/jobs/admin.py) reúne governor, cotas e métricas, as
+  ações da instância. `JobSurface` fica com as ações de um job e não passa do limite de métodos.
+  CLI: `dsgeorref jobs attempts <job>` e `dsgeorref admin metrics` (`cli.json` 1.6.0).
+- **Contratos:** OpenAPI 2.14.0 (68 operações), `access.json` 1.6.0, `rest-sse.json` 1.9.0,
+  `state-machine.json` 1.13.0.
+- **Evidência canônica:** `test_scheduler_low_cardinality_metrics_correlated_event_ledger_and_timeline`.
+  Cinco projetos e cinco kinds distintos produzem só os rótulos `geo.match` e `other`, e nenhum
+  UUID aparece nas métricas. Uma tentativa perdida e a retentativa aparecem na linha do tempo na
+  ordem de início. Cada tentativa tem exatamente dois eventos com o seu `attemptId`, e a que está
+  rodando tem só o de início.

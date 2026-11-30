@@ -9,11 +9,13 @@ from dsgeorref.contexts.identity_access.application.local_identity.transactions 
     IdentityTransactions,
 )
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
+from dsgeorref.contexts.job_orchestration.adapters.jobs.observing import build_metrics
 from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_governor_state,
     build_jobs,
     build_quotas,
 )
+from dsgeorref.contexts.job_orchestration.application.jobs.admin import AdminSurface
 from dsgeorref.contexts.job_orchestration.application.jobs.service import (
     PlanAuthority,
     unavailable_plans,
@@ -30,7 +32,7 @@ CONTRACTS = (
     / "rest-sse-e-polling-de-reconciliacao-com-contratos-vers"
 )
 ACCESS, SURFACE = CONTRACTS / "access.json", CONTRACTS / "rest-sse.json"
-ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.5.0", "1.8.0"
+ACCESS_SUPPORTED, SURFACE_SUPPORTED = "1.6.0", "1.9.0"
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ class JobsRuntime:
     surface: JobSurface
     contract: dict[str, Any]
     profile: StreamProfile
+    admin: AdminSurface
 
 
 def build_job_surface(
@@ -64,7 +67,10 @@ def build_job_surface(
             JobsAccess(tx.access, access), tx.passwords, tx.web, tx.eligibility, tx._replay_key
         )
         authorizer, state = JobsAuthorizer(governed), build_governor_state(dsn)
-        surface = JobSurface(build_jobs(dsn, plans), authorizer, state, build_quotas(dsn))
-        return JobsRuntime(governed, surface, contract, StreamProfile.load(contract["sse"]))
+        surface = JobSurface(build_jobs(dsn, plans), authorizer)
+        metrics = build_metrics(dsn).read
+        admin = AdminSurface(authorizer, state, build_quotas(dsn), metrics)
+        stream = StreamProfile.load(contract["sse"])
+        return JobsRuntime(governed, surface, contract, stream, admin)
     except (OSError, ValueError, TypeError, KeyError, JobError) as error:
         raise Denied("internal_error") from error

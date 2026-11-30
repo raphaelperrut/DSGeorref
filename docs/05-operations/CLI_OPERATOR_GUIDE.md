@@ -44,6 +44,7 @@ dsgeorref jobs items <jobId>                                  # veredito e resul
 - `jobs events <jobId> --follow` mostra os eventos conforme acontecem, até o job terminar.
 - `jobs pause`, `jobs resume`, `jobs cancel` e `jobs cancel-item <jobId> <itemId>` controlam o lote.
 - `jobs priority <jobId> <low|normal|high>` muda a prioridade de um job (só administradores): ordena a fila e acelera o aging dos estágios dele, sem relaxar nenhum limite. Um resume do trabalho falho volta a `normal`.
+- `jobs attempts <jobId> [--limit] [--cursor]` mostra a linha do tempo do job: as tentativas pela hora de início, com estado, prioridade efetiva e duração. Quem lê os eventos do job pode usar.
 - `jobs pause-item <jobId> <itemId>` pausa uma imagem: o estágio em execução termina e nada novo começa nela, enquanto o resto do lote continua. `jobs resume-item <jobId> <itemId>` a retoma. Quem pode pausar ou retomar o job pode fazer o mesmo com uma imagem dele.
 - `projects update <projectId> --revision <n> --name ...` exige a revisão que você leu em
   `projects show`; se alguém mudou o projeto no meio-tempo, é recusado.
@@ -97,6 +98,8 @@ saem com 1 e não mostram a configuração.
 `dsgeorref admin resources` e `dsgeorref admin governor` são só para administradores. O governor
 mostra a capacidade, as reservas, quem espera e por quê, e os circuit breakers abertos. Por imagem, o
 motivo de espera aparece em `jobs items` (coluna `waitReason`).
+
+`dsgeorref admin metrics` mostra as métricas agregadas do scheduler: o que roda e espera agora, há quanto tempo e como terminaram as tentativas da última hora. Só tem contagens por classe, kind, estado e motivo, nunca ids.
 
 `dsgeorref admin quota <projectId>` mostra a cota de um projeto e as últimas mudanças.
 `dsgeorref admin set-quota <projectId> [--share 0.3] [--max-stages 2]` define a cota (só

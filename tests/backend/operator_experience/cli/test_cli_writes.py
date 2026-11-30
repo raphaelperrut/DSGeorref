@@ -412,3 +412,27 @@ def test_epic_068_seguranca_only_an_administrator_sets_a_quota(api, cli, owner):
     assert result.code == 4 and "proibido" in result.err
     shown = cli("admin", "quota", owner["project"], "--json", token=owner["token"]).json()
     assert shown["data"]["revision"] == 0
+
+
+def test_epic_069_dominio_a_viewer_reads_the_timeline_not_the_metrics(api, cli, owner):
+    job_id = job(api, owner["project"], units=2)
+    finish(api, [True, True])
+    viewer = token(api, "leitor", VIEWER)
+    shown = cli("jobs", "attempts", job_id, "--json", token=viewer)
+    assert shown.code == 0, shown.err
+    validate("GetJobsJobidAttemptsResponse", shown.json())
+    assert [a["state"] for a in shown.json()["items"]] == ["succeeded", "succeeded"]
+    text = cli("jobs", "attempts", job_id, token=viewer).out.splitlines()
+    assert text[0].split("\t") == [
+        "number",
+        "itemKey",
+        "stage",
+        "state",
+        "priority",
+        "durationSeconds",
+    ]
+    refused = cli("admin", "metrics", token=viewer)
+    assert refused.code == 4 and "proibido" in refused.err
+    metrics = cli("admin", "metrics", "--json", token=owner["token"])
+    assert metrics.code == 0, metrics.err
+    validate("GetAdminSchedulerMetricsResponse", metrics.json())

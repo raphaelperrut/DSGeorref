@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.13.0
+  version: 2.14.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -4041,6 +4041,167 @@ paths:
           default: 100
         description: Tamanho de página, até 200 imagens.
       x-bounded-context: BC-010
+  /jobs/{jobId}/attempts:
+    get:
+      tags:
+      - API-005
+      summary: Jobs {Jobid} Attempts
+      operationId: get_jobs_jobid_attempts
+      x-contract-status: FROZEN
+      x-required-permission: job_event:list
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetJobsJobidAttemptsResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: get_jobs_jobid_attempts
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: jobId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Identificador de jobId.
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^(0|[1-9][0-9]{0,9})$
+        description: page.nextCursor da página anterior; ausente começa na primeira tentativa.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 100
+        description: Tamanho de página, até 200 tentativas.
+      x-bounded-context: BC-010
   /jobs/{jobId}/items/{itemId}/cancel:
     post:
       tags:
@@ -7482,6 +7643,143 @@ paths:
                 data:
                   contract: example
                   operationId: get_admin_governor
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      x-bounded-context: BC-010
+  /admin/scheduler/metrics:
+    get:
+      tags:
+      - API-010
+      summary: Admin Scheduler Metrics
+      operationId: get_admin_scheduler_metrics
+      x-contract-status: FROZEN
+      x-required-permission: admin_governor:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAdminSchedulerMetricsResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: get_admin_scheduler_metrics
         '422':
           description: Falha conforme Problem Details.
           content:
@@ -11472,6 +11770,271 @@ components:
       - revision
       - updatedAt
       - changes
+    GetJobsJobidAttemptsResponse:
+      type: object
+      title: GetJobsJobidAttemptsResponse
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobAttempt'
+        page:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - page
+    JobAttempt:
+      type: object
+      title: JobAttempt
+      additionalProperties: false
+      description: Uma tentativa de um estágio, na linha do tempo do job (EPIC-069). attemptId
+        e unitId correlacionam a tentativa com os eventos WorkUnitStateChanged do job.
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        unitId:
+          type: string
+          format: uuid
+        itemKey:
+          type:
+          - string
+          - 'null'
+        stage:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        kind:
+          type: string
+        resourceClass:
+          type: string
+          enum:
+          - interactive
+          - standard
+          - batch
+          - gpu
+        number:
+          type: integer
+          minimum: 1
+        state:
+          type: string
+          enum:
+          - running
+          - succeeded
+          - failed
+          - cancelled
+          - expired
+          - quarantined
+        priority:
+          type:
+          - string
+          - 'null'
+          enum:
+          - low
+          - normal
+          - high
+          - null
+        failureCode:
+          type:
+          - string
+          - 'null'
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        durationSeconds:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+        gpuDevice:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        fallback:
+          type:
+          - string
+          - 'null'
+      required:
+      - attemptId
+      - unitId
+      - itemKey
+      - stage
+      - kind
+      - resourceClass
+      - number
+      - state
+      - priority
+      - failureCode
+      - startedAt
+      - finishedAt
+      - durationSeconds
+      - gpuDevice
+      - fallback
+    GetAdminSchedulerMetricsResponse:
+      type: object
+      title: GetAdminSchedulerMetricsResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/SchedulerMetrics'
+      required:
+      - data
+    SchedulerMetrics:
+      type: object
+      title: SchedulerMetrics
+      additionalProperties: false
+      description: Métricas agregadas do scheduler (EPIC-069), calculadas do PostgreSQL na leitura.
+        Só têm rótulos de conjuntos fechados (classe, kind declarado, estado, motivo, pausa);
+        nunca ids de job, projeto, unidade ou tentativa. Um kind não declarado no resource profile
+        conta como other.
+      properties:
+        observedAt:
+          type: string
+          format: date-time
+        windowSeconds:
+          type: integer
+          minimum: 60
+        jobs:
+          type: array
+          maxItems: 8
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              state:
+                type: string
+                enum:
+                - queued
+                - running
+              paused:
+                type: boolean
+              count:
+                type: integer
+                minimum: 1
+            required:
+            - state
+            - paused
+            - count
+        stages:
+          type: array
+          maxItems: 16
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              resourceClass:
+                type: string
+              state:
+                type: string
+                enum:
+                - pending
+                - running
+              count:
+                type: integer
+                minimum: 1
+            required:
+            - resourceClass
+            - state
+            - count
+        waiting:
+          type: array
+          maxItems: 64
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              resourceClass:
+                type: string
+              reason:
+                type: string
+                description: Motivo de espera. A lista é extensível desde a 2.13.0 (EPIC-069), e
+                  o cliente aceita um motivo que não conhece.
+                x-extensible-enum:
+                - capacity_unknown
+                - capacity_stale
+                - circuit_open
+                - project_quota
+                - project_share
+                - job_share
+                - memory
+                - cpu
+                - temp_disk
+                - vram
+                - interactive_reserve
+                - aging
+              stages:
+                type: integer
+                minimum: 1
+              p50Seconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+              p95Seconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+              maxSeconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+            required:
+            - resourceClass
+            - reason
+            - stages
+            - p50Seconds
+            - p95Seconds
+            - maxSeconds
+        attempts:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              kind:
+                type: string
+                description: Kind declarado no resource profile, ou other.
+              resourceClass:
+                type: string
+              state:
+                type: string
+              count:
+                type: integer
+                minimum: 1
+              p50Seconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+              p95Seconds:
+                type:
+                - number
+                - 'null'
+                minimum: 0
+            required:
+            - kind
+            - resourceClass
+            - state
+            - count
+            - p50Seconds
+            - p95Seconds
+      required:
+      - observedAt
+      - windowSeconds
+      - jobs
+      - stages
+      - waiting
+      - attempts
     GetAdminGovernorResponse:
       type: object
       title: GetAdminGovernorResponse

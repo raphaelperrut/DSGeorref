@@ -287,7 +287,7 @@ class Engine:
                 "priority": job.get("priority", "normal"),  # effective priority (EPIC-068)
             },
         )
-        tx.unit_moved(store, job["id"], unit, "running", now)
+        tx.unit_moved(store, job["id"], unit, "running", now, (attempt_id, number))
         tx.start_item(store, job, unit, now)
         if job["state"] == "queued":
             tx.move(store, job, "running", now)
@@ -384,7 +384,8 @@ class Engine:
             {"state": attempt_state, "failure_code": code, "finished_at": now},
         )
         store.update("work_units", {"id": unit["id"], "revision": unit["revision"]}, changes)
-        tx.unit_moved(store, job["id"], unit, target, now)
+        number = int(unit["attempts"])
+        tx.unit_moved(store, job["id"], unit, target, now, (lease.attempt_id, number))
         if target == "succeeded":
             self._release_next(store, job, unit, now)
         if self.governor is not None:  # the reservation is back: wake who waited for it

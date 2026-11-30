@@ -29,6 +29,7 @@ from dsgeorref.contexts.identity_access.domain.local_identity.models import Deni
 from dsgeorref.contexts.job_orchestration.application.jobs.stream import stream
 from dsgeorref.contexts.job_orchestration.application.jobs.views import (
     accepted,
+    attempt_view,
     event_view,
     item_view,
     job_view,
@@ -149,6 +150,21 @@ class Routes:
 
         return self.respond(200, run)
 
+    def attempts(
+        self, request: Request, jobId: UUID, cursor: str | None = None, limit: ItemLimit = 100
+    ) -> Any:
+        """EPIC-069: the job's attempts by start time, its timeline."""
+
+        def run() -> Any:
+            if cursor is not None and SEQUENCE.fullmatch(cursor) is None:
+                raise Denied("validation_failed")
+            start = int(cursor) if cursor is not None else 0
+            rows, following = self.surface.attempts(Caller(request, False), jobId, start, limit)
+            page = {"limit": limit, "nextCursor": None if following is None else str(following)}
+            return {"items": [attempt_view(row) for row in rows], "page": page}
+
+        return self.respond(200, run)
+
     def cancel_item(self, request: Request, jobId: UUID, itemId: UUID) -> Any:
         def run() -> Any:
             row = self.surface.cancel_item(Caller(request, True), jobId, itemId, _key(request))
@@ -224,21 +240,29 @@ def _last_event_id(request: Request, after: int) -> int:
 
 
 class AdminRoutes(Routes):
-    """The instance administration of BC-010: the Resource Governor and project quotas."""
+    """The instance administration of BC-010: the Resource Governor, project quotas and the
+    scheduler metrics (AdminSurface)."""
+
+    def __init__(self, runtime: Any, web: WebResponses) -> None:
+        super().__init__(runtime, web)
+        self.admin = runtime.admin
 
     def governor(self, request: Request) -> Any:
-        return self.respond(200, lambda: {"data": self.surface.governor(Caller(request, False))})
+        return self.respond(200, lambda: {"data": self.admin.governor(Caller(request, False))})
+
+    def metrics(self, request: Request) -> Any:
+        return self.respond(200, lambda: {"data": self.admin.metrics(Caller(request, False))})
 
     def quota(self, request: Request, projectId: UUID) -> Any:
         def run() -> Any:
-            return {"data": quota_view(self.surface.quota(Caller(request, False), projectId))}
+            return {"data": quota_view(self.admin.quota(Caller(request, False), projectId))}
 
         return self.respond(200, run)
 
     def set_quota(self, request: Request, projectId: UUID, body: QuotaBody) -> Any:
         def run() -> Any:
             caller, key = Caller(request, True), _key(request)
-            row = self.surface.set_quota(caller, projectId, body.share, body.maxStages, key)
+            row = self.admin.set_quota(caller, projectId, body.share, body.maxStages, key)
             return {"data": quota_view(row)}
 
         return self.respond(200, run)
@@ -281,6 +305,8 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
             "post_jobs_jobid_items_itemid_resume",
         ),
         ("/admin/governor", "GET", routes.governor, 200, "get_admin_governor"),
+        ("/admin/scheduler/metrics", "GET", routes.metrics, 200, "get_admin_scheduler_metrics"),
+        ("/jobs/{jobId}/attempts", "GET", routes.attempts, 200, "get_jobs_jobid_attempts"),
         (
             "/admin/projects/{projectId}/quota",
             "GET",

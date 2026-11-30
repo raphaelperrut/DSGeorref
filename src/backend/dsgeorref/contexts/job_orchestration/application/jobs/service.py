@@ -42,6 +42,7 @@ class JobStore(Protocol):
     def next_sequence(self, job_id: UUID) -> int: ...
     def events(self, job_id: UUID, after: int, limit: int) -> list[Record]: ...
     def item_page(self, job_id: UUID, start: int, limit: int) -> list[Record]: ...
+    def attempt_page(self, job_id: UUID, start: int, limit: int) -> list[Record]: ...
 
 
 UnitOfWork = Callable[[], AbstractContextManager[JobStore]]
@@ -185,6 +186,17 @@ class Jobs:
             rows = store.item_page(job_id, start, limit + 1)
         following = rows[limit]["position"] if len(rows) > limit else None
         return rows[:limit], following
+
+    def attempts(self, job_id: UUID, start: int, limit: int) -> tuple[list[Record], int | None]:
+        """EPIC-069: the job's attempts by start time from `start`, and the next start."""
+        if type(start) is not int or start < 0 or type(limit) is not int:
+            raise JobError("invalid_input")
+        if not 1 <= limit <= MAX_PAGE:
+            raise JobError("invalid_input")
+        with self.uow() as store:
+            self._job(store, job_id)
+            rows = store.attempt_page(job_id, start, limit + 1)
+        return rows[:limit], (start + limit if len(rows) > limit else None)
 
     def item(self, job_id: UUID, item_id: UUID) -> Record:
         with self.uow() as store:

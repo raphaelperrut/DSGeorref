@@ -99,9 +99,9 @@ def jobs_priority(session: Session, args: Any) -> Document:
 
 def admin_set_quota(session: Session, args: Any) -> Document:
     """EPIC-068: an administrator sets a project's quota; no limit given is the global one."""
-    surface = session.context(JOBS).surface
+    admin = session.context(JOBS).admin
     key = idempotency_key(args)
-    row = surface.set_quota(session.credential, args.project_id, args.share, args.max_stages, key)
+    row = admin.set_quota(session.credential, args.project_id, args.share, args.max_stages, key)
     return {"data": quota_view(row)}
 
 

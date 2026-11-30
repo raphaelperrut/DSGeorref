@@ -1,0 +1,81 @@
+"""EPIC-069 Lote 2: REST of the job timeline and the scheduler metrics (OpenAPI 2.14.0).
+
+Whoever follows a job's events reads its timeline (job_event:list); only an administrator
+reads the scheduler metrics (admin_governor:read).
+"""
+
+import uuid
+
+import pytest
+import yaml
+from conftest import ROOT
+from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import build_engine
+from jsonschema import Draft202012Validator
+
+OPENAPI = yaml.safe_load((ROOT / "contracts/http/openapi.yaml").read_text(encoding="utf-8"))
+
+
+def validate(name, document):
+    schema = {**OPENAPI["components"]["schemas"][name], "components": OPENAPI["components"]}
+    Draft202012Validator(schema).validate(document)
+
+
+def problem(response, status, code):
+    assert response.status_code == status, response.body
+    assert response.json()["code"] == code
+
+
+def ran(api, project, units=2):
+    response = api.create("admin", project, units=units)
+    assert response.status_code == 201, response.body
+    job_id = response.json()["data"]["jobId"]
+    engine = build_engine(api.env.dsn, "observe-http")
+    for _ in range(units):
+        lease = engine.acquire()
+        engine.succeed(lease, f"artifacts://{lease.unit_id}")
+    return job_id
+
+
+def timeline(api, who, job_id, query=""):
+    return api.http.get(f"/api/v1/jobs/{job_id}/attempts{query}", headers=api.headers(who))
+
+
+@pytest.mark.parametrize("who", ["admin", "editor", "leitor"])
+def test_epic_069_dominio_whoever_follows_a_job_reads_its_timeline(api, who):
+    project = api.project(editor="editor", leitor="viewer")
+    job_id = ran(api, project)
+    response = timeline(api, who, job_id)
+    assert response.status_code == 200, response.body
+    validate("GetJobsJobidAttemptsResponse", response.json())
+    items = response.json()["items"]
+    assert [a["state"] for a in items] == ["succeeded", "succeeded"]
+    assert all(a["durationSeconds"] >= 0 and a["priority"] == "normal" for a in items)
+    first = timeline(api, who, job_id, "?limit=1").json()
+    assert len(first["items"]) == 1 and first["page"]["nextCursor"] == "1"
+    second = timeline(api, who, job_id, "?limit=1&cursor=1").json()
+    assert second["items"][0]["attemptId"] == items[1]["attemptId"]
+
+
+def test_epic_069_seguranca_the_timeline_follows_the_project(api):
+    project = api.project(editor="editor")
+    job_id = ran(api, project, units=1)
+    problem(timeline(api, "estranho", job_id), 403, "forbidden")
+    problem(timeline(api, "admin", str(uuid.uuid4())), 404, "not_found")
+    problem(timeline(api, "admin", job_id, "?cursor=-1"), 422, "validation_failed")
+    problem(timeline(api, "admin", job_id, "?limit=201"), 422, "validation_failed")
+
+
+def test_epic_069_dominio_an_administrator_reads_the_metrics(api):
+    ran(api, api.project(), units=1)
+    response = api.http.get("/api/v1/admin/scheduler/metrics", headers=api.headers("admin"))
+    assert response.status_code == 200, response.body
+    validate("GetAdminSchedulerMetricsResponse", response.json())
+    data = response.json()["data"]
+    assert any(r["state"] == "succeeded" and r["kind"] == "other" for r in data["attempts"])
+
+
+@pytest.mark.parametrize("who", ["editor", "leitor", "estranho"])
+def test_epic_069_seguranca_only_administrators_read_the_metrics(api, who):
+    api.project(editor="editor", leitor="viewer")
+    response = api.http.get("/api/v1/admin/scheduler/metrics", headers=api.headers(who))
+    problem(response, 403, "forbidden")

@@ -16,6 +16,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from .governed import GovernorQueries
+from .observed import ObservedQueries
 
 Record = dict[str, Any]
 COLUMNS = {
@@ -149,7 +150,7 @@ class RecoveryQueries:
         return self.connection.execute(LATEST_CHECKPOINT, (unit_id, spec, compat)).fetchone()
 
 
-class PostgresJobStore(RecoveryQueries, GovernorQueries):
+class PostgresJobStore(RecoveryQueries, GovernorQueries, ObservedQueries):
     def __init__(self, connection: psycopg.Connection[Record]) -> None:
         self.connection = connection
 
