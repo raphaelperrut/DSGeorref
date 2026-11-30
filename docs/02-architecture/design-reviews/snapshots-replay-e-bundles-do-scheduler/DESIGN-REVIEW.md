@@ -61,3 +61,28 @@ assinado, ADR-061 e fechamento do épico.
 - **Contratos:** `state-machine.json` 1.17.0, `scheduler-snapshot.schema.json` 1.0.0.
 - **Requisito:** REQ-SRP-001 `ACCEPTED`; o teste canônico
   `test_scheduler_execution_snapshot_selective_immutable_redacted_and_versioned` existe.
+
+## Lote 2 — simulação offline (REQ-SRP-002)
+
+- **Simulação:** `domain/jobs/replay.simulate(snapshot, library)` lê um
+  `scheduler-snapshot/1`, reconstrói as entradas e recalcula a decisão: admissão e espera
+  por `scheduling.admission` (arbitragem, breaker, cota, shares, reserva interativa, aging,
+  dimensões de capacidade, GPU e fallback); lease e retry pela política de retry. Devolve o
+  desfecho gravado, o recalculado e se concordam.
+- **Retry:** o jitter do backoff é sorteado, então a decisão concorda quando o alvo é o
+  mesmo e o atraso gravado está na faixa que a política permite (`delayRange`).
+- **Profiles:** a `Library` acha cada profile pelo SHA-256 que o snapshot nomeia. Um
+  snapshot cujo profile não está na biblioteca fica `unresolved` (`agrees` nulo); o Lote 3
+  classifica isso. `replay_library()` traz o profile de recursos e a política de retry do
+  repositório.
+- **Sem banco nem imagens:** o módulo só importa domínio. Um teste importa o módulo num
+  processo novo e exige que nenhum driver de banco, broker, adaptador ou serviço de
+  aplicação tenha sido carregado.
+- **Evidência ampla:** uma fixture da pasta `tests/backend/job_orchestration/jobs` reexecuta
+  offline, no fim de cada teste, todos os snapshots que o teste gravou com os profiles do
+  repositório, e exige que concordem. Assim toda a suíte do governor (capacidade, fairness,
+  cotas, prioridade, aging, GPU, fallback, retries) prova a reprodução. Mutações no
+  decodificador (lista de espera, cota, faixa do atraso) derrubam testes por essa fixture.
+- **Requisito:** REQ-SRP-002 `ACCEPTED`; o teste canônico
+  `test_offline_scheduler_decision_replay_without_scientific_workload_or_providers` existe.
+- Sem mudança de contrato, migração ou API.

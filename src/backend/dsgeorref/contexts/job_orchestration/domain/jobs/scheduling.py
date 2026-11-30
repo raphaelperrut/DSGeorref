@@ -94,13 +94,18 @@ def admission_snapshot(given: AdmissionInput, outcome: Admission, context: Recor
             "capacity": _capacity(given.capacity),
             "devices": {str(index): used for index, used in sorted(given.devices.items())},
         },
-        "outcome": {
-            "reason": outcome.reason,
-            "need": _demand(outcome.need),
-            "device": outcome.device,
-            "fallback": outcome.fallback,
-            "firstReason": outcome.first_reason,
-        },
+        "outcome": admission_outcome(outcome),
+    }
+
+
+def admission_outcome(outcome: Admission) -> Record:
+    """The outcome of an admission as a snapshot records it (and a replay compares it)."""
+    return {
+        "reason": outcome.reason,
+        "need": _demand(outcome.need),
+        "device": outcome.device,
+        "fallback": outcome.fallback,
+        "firstReason": outcome.first_reason,
     }
 
 

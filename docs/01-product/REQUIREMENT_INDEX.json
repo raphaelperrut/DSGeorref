@@ -10680,7 +10680,7 @@
         "EPIC-104"
       ],
       "evidence_or_test": "test_offline_scheduler_decision_replay_without_scientific_workload_or_providers",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Jobs/Quality",
       "file": "REQ-SRP-002-decisoes-de-admissao-fairness-leases-backpressure-e-breakers-devem-poder.md",
       "owning_context": "BC-001",
