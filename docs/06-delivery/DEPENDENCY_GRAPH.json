@@ -388,7 +388,7 @@
     {
       "id": "EPIC-065",
       "title": "taxonomia de retry técnico, orçamento, backoff, idempotência e PlanVariants algorítmicos",
-      "sprint": "SPRINT-004",
+      "sprint": "SPRINT-005",
       "domain": "JOB"
     },
     {

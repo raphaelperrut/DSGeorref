@@ -2,8 +2,8 @@
 
 - **Estado:** `Planned`
 - **Cadência:** incremento limitado por evidência; WIP controlado pelo Tech Lead
-- **Épicos:** 15
-- **Dependências externas:** EPIC-004, EPIC-005, EPIC-006, EPIC-012, EPIC-019
+- **Épicos:** 16
+- **Dependências externas:** EPIC-004, EPIC-005, EPIC-006, EPIC-012, EPIC-014, EPIC-015, EPIC-019
 
 ## Objetivo da sprint
 
@@ -21,6 +21,7 @@ Primeira fatia geoespacial classic-first.
 - `EPIC-028` / `ISSUE-0028` — benchmarks por período, sensor e perfil de qualidade
 - `EPIC-029` / `ISSUE-0029` — etapas/capacidades canônicas e ProcessingPlan reproduzível
 - `EPIC-030` / `ISSUE-0030` — taxonomia versionada de falhas, evidências, remediações seguras e contratos de resultado por imagem
+- `EPIC-065` / `ISSUE-0065` — taxonomia de retry técnico, orçamento, backoff, idempotência e PlanVariants algorítmicos
 - `EPIC-044` / `ISSUE-0044` — OutputProfile, COG canônico, preservação de resolução e validação da grade
 - `EPIC-045` / `ISSUE-0045` — máscara analítica adaptativa, preview/correção, área útil separada da saída e preservação de metadados marginais
 - `EPIC-046` / `ISSUE-0046` — ArtifactSet imutável, staging e publicação atômica

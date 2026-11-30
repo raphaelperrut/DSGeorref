@@ -1,8 +1,8 @@
 # SPRINT-005 — Backlog implementável
 
 - **Sprint:** `SPRINT-005`
-- **Histórias:** `120`
-- **Épicos:** `15`
+- **Histórias:** `127`
+- **Épicos:** `16`
 
 ## Antes das histórias: spike classic-first
 
@@ -144,6 +144,20 @@ O sprint começa pelo spike [#1127](https://github.com/raphaelperrut/DSGeorref/i
 | `STORY-0182` | `ISSUE-0292` | `TASK-0182` | Geoprocessamento | STORY-0178 |
 | `STORY-0183` | `ISSUE-0293` | `TASK-0183` | QA | STORY-0179, STORY-0180, STORY-0181, STORY-0182 |
 | `STORY-0184` | `ISSUE-0294` | `TASK-0184` | Reviewer | STORY-0183 |
+
+### EPIC-065 — taxonomia de retry técnico, orçamento, backoff, idempotência e PlanVariants algorítmicos
+
+Movido da SPRINT-004 em 29/11: o retry por tipo de erro usa a taxonomia de falhas do EPIC-030, e os PlanVariants precisam do ProcessingPlan (EPIC-029) e das rejeições do SGV (EPIC-024).
+
+| História | Issue | Task | Papel | Dependências |
+|---|---|---|---|---|
+| `STORY-0404` | `ISSUE-0514` | `TASK-0404` | Arquiteto | STORY-0074, STORY-0081 |
+| `STORY-0405` | `ISSUE-0515` | `TASK-0405` | Backend | STORY-0404 |
+| `STORY-0406` | `ISSUE-0516` | `TASK-0406` | Backend | STORY-0404 |
+| `STORY-0407` | `ISSUE-0517` | `TASK-0407` | Backend | STORY-0404 |
+| `STORY-0408` | `ISSUE-0518` | `TASK-0408` | DevOps | STORY-0404 |
+| `STORY-0409` | `ISSUE-0519` | `TASK-0409` | QA | STORY-0405, STORY-0406, STORY-0407, STORY-0408 |
+| `STORY-0410` | `ISSUE-0520` | `TASK-0410` | Reviewer | STORY-0409 |
 
 ### EPIC-044 — OutputProfile, COG canônico, preservação de resolução e validação da grade
 

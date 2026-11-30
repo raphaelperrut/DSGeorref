@@ -2,8 +2,8 @@
 
 - **Estado:** `Planned`
 - **Cadência:** incremento limitado por evidência; WIP controlado pelo Tech Lead
-- **Épicos:** 6
-- **Dependências externas:** EPIC-014, EPIC-015, EPIC-016, EPIC-018, EPIC-019, EPIC-030, EPIC-034, EPIC-039, EPIC-040, EPIC-049, EPIC-075, EPIC-082
+- **Épicos:** 5
+- **Dependências externas:** EPIC-016, EPIC-018, EPIC-019, EPIC-034, EPIC-039, EPIC-040, EPIC-049, EPIC-075, EPIC-082
 
 ## Objetivo da sprint
 
@@ -11,7 +11,6 @@ Resiliência, scheduler, replay e escala operacional.
 
 ## Épicos incluídos
 
-- `EPIC-065` / `ISSUE-0065` — taxonomia de retry técnico, orçamento, backoff, idempotência e PlanVariants algorítmicos
 - `EPIC-066` / `ISSUE-0066` — checkpoints canônicos, manifests de compatibilidade, retomada e lifecycle de intermediários
 - `EPIC-067` / `ISSUE-0067` — cancelamento cooperativo, supervisão de subprocessos, contenção e reconciliação
 - `EPIC-068` / `ISSUE-0068` — Concorrência, escalonamento e isolamento
