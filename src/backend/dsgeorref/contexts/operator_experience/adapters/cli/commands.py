@@ -14,6 +14,7 @@ from dsgeorref.contexts.job_orchestration.application.jobs.views import (
     event_view,
     item_view,
     job_view,
+    quota_view,
 )
 from dsgeorref.contexts.project_workspace.application.catalog.assets import asset_view
 from dsgeorref.contexts.project_workspace.application.catalog.projects import view
@@ -93,6 +94,12 @@ def admin_governor(session: Session, _args: Any) -> Document:
     return {"data": session.context(JOBS).surface.governor(session.credential)}
 
 
+def admin_quota(session: Session, args: Any) -> Document:
+    """EPIC-068: a project's quota and its latest changes (administrators only)."""
+    surface = session.context(JOBS).surface
+    return {"data": quota_view(surface.quota(session.credential, args.project_id))}
+
+
 HANDLERS: dict[str, Handler] = {
     "projects list": projects_list,
     "projects show": projects_show,
@@ -104,6 +111,7 @@ HANDLERS: dict[str, Handler] = {
     "jobs events": jobs_events,
     "admin resources": admin_resources,
     "admin governor": admin_governor,
+    "admin quota": admin_quota,
 }
 # Columns of the text table of each list; resources print as fields.
 TEXT: dict[str, tuple[str, ...]] = {

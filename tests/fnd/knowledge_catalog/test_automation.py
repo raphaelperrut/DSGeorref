@@ -61,8 +61,7 @@ def _catalog_sources() -> list[Path]:
     paths: list[Path] = []
     for capability in catalog["capabilities"]:
         paths.extend(
-            Path(value)
-            for value in [capability["contract"], *capability["knowledge_sources"]]
+            Path(value) for value in [capability["contract"], *capability["knowledge_sources"]]
         )
     return paths
 

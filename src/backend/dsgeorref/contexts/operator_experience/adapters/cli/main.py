@@ -29,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.4.0"
+SUPPORTED = "1.5.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -47,6 +47,8 @@ OPTIONS: dict[str, dict[str, Any]] = {
     "--idempotency-key": {"help": "arg.idempotency_key"},
     "--follow": {"flag": True, "help": "arg.follow"},
     "--timeout": {"range": (1, None), "help": "arg.timeout"},
+    "--share": {"type": float, "help": "arg.share"},
+    "--max-stages": {"range": (1, 1024), "help": "arg.max_stages"},
 }
 OVERRIDES: dict[tuple[str, str], dict[str, Any]] = {
     ("jobs items", "--cursor"): {"range": (0, None), "default": 0},

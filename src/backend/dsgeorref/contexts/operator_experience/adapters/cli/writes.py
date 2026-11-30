@@ -8,7 +8,11 @@ The body printed by `--json` is the REST success body of the operation.
 import uuid
 from typing import Any
 
-from dsgeorref.contexts.job_orchestration.application.jobs.views import accepted, job_view
+from dsgeorref.contexts.job_orchestration.application.jobs.views import (
+    accepted,
+    job_view,
+    quota_view,
+)
 from dsgeorref.contexts.project_workspace.application.catalog.assets import asset_view
 from dsgeorref.contexts.project_workspace.application.catalog.projects import view
 
@@ -93,6 +97,14 @@ def jobs_priority(session: Session, args: Any) -> Document:
     return {"data": accepted(row, "priority")}
 
 
+def admin_set_quota(session: Session, args: Any) -> Document:
+    """EPIC-068: an administrator sets a project's quota; no limit given is the global one."""
+    surface = session.context(JOBS).surface
+    key = idempotency_key(args)
+    row = surface.set_quota(session.credential, args.project_id, args.share, args.max_stages, key)
+    return {"data": quota_view(row)}
+
+
 WRITES = {
     "projects create": projects_create,
     "projects update": projects_update,
@@ -105,4 +117,5 @@ WRITES = {
     "jobs cancel-item": _item_command("cancel"),
     "jobs pause-item": _item_command("pause"),
     "jobs resume-item": _item_command("resume"),
+    "admin set-quota": admin_set_quota,
 }

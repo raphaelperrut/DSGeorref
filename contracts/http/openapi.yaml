@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.11.0
+  version: 2.12.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -7590,6 +7590,305 @@ paths:
       - sessionCookie: []
       - personalAccessToken: []
       x-bounded-context: BC-010
+  /admin/projects/{projectId}/quota:
+    get:
+      tags:
+      - API-010
+      summary: Admin Projects {Projectid} Quota
+      operationId: get_admin_projects_projectid_quota
+      x-contract-status: FROZEN
+      x-required-permission: admin_governor:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAdminProjectsProjectidQuotaResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: get_admin_projects_projectid_quota
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Identificador de projectId.
+      x-bounded-context: BC-010
+    put:
+      tags:
+      - API-010
+      summary: Admin Projects {Projectid} Quota
+      operationId: put_admin_projects_projectid_quota
+      x-contract-status: FROZEN
+      x-required-permission: project_quota:update
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - precondition_failed
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PutAdminProjectsProjectidQuotaResponse'
+              example:
+                data:
+                  contract: example
+                  operationId: put_admin_projects_projectid_quota
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '412':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                precondition_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/precondition_failed
+                    title: precondition failed
+                    status: 412
+                    code: precondition_failed
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+        description: Identificador de projectId.
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutAdminProjectsProjectidQuotaRequest'
+            example:
+              share: 0.3
+              maxStages: 2
+      x-bounded-context: BC-010
   /admin/drain:
     post:
       tags:
@@ -11041,6 +11340,122 @@ components:
       - waiting
       - openCircuits
       - queue
+    GetAdminProjectsProjectidQuotaResponse:
+      type: object
+      title: GetAdminProjectsProjectidQuotaResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/ProjectQuota'
+      required:
+      - data
+    PutAdminProjectsProjectidQuotaResponse:
+      type: object
+      title: PutAdminProjectsProjectidQuotaResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/ProjectQuota'
+      required:
+      - data
+    PutAdminProjectsProjectidQuotaRequest:
+      type: object
+      title: PutAdminProjectsProjectidQuotaRequest
+      additionalProperties: false
+      properties:
+        share:
+          type:
+          - number
+          - 'null'
+          exclusiveMinimum: 0
+          maximum: 1
+          description: Teto do share do projeto; nunca acima do share global (globalShare).
+            Ausente ou nulo é a política global.
+        maxStages:
+          type:
+          - integer
+          - 'null'
+          minimum: 1
+          maximum: 1024
+          description: Máximo de estágios não interativos simultâneos do projeto. Ausente
+            ou nulo é a política global.
+      description: Request específico de put_admin_projects_projectid_quota (EPIC-068).
+    ProjectQuota:
+      type: object
+      title: ProjectQuota
+      additionalProperties: false
+      description: Cota de um projeto definida pelo administrador (EPIC-068) e suas mudanças
+        mais recentes, da mais nova para a mais antiga.
+      properties:
+        projectId:
+          type: string
+          format: uuid
+        share:
+          type:
+          - number
+          - 'null'
+        maxStages:
+          type:
+          - integer
+          - 'null'
+        globalShare:
+          type: number
+        revision:
+          type: integer
+          minimum: 0
+        updatedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        changes:
+          type: array
+          maxItems: 20
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              revision:
+                type: integer
+                minimum: 1
+              shareFrom:
+                type:
+                - number
+                - 'null'
+              shareTo:
+                type:
+                - number
+                - 'null'
+              maxStagesFrom:
+                type:
+                - integer
+                - 'null'
+              maxStagesTo:
+                type:
+                - integer
+                - 'null'
+              actor:
+                type: string
+                format: uuid
+              changedAt:
+                type: string
+                format: date-time
+            required:
+            - revision
+            - shareFrom
+            - shareTo
+            - maxStagesFrom
+            - maxStagesTo
+            - actor
+            - changedAt
+      required:
+      - projectId
+      - share
+      - maxStages
+      - globalShare
+      - revision
+      - updatedAt
+      - changes
     GetAdminGovernorResponse:
       type: object
       title: GetAdminGovernorResponse

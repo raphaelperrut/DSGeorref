@@ -98,6 +98,13 @@ saem com 1 e não mostram a configuração.
 mostra a capacidade, as reservas, quem espera e por quê, e os circuit breakers abertos. Por imagem, o
 motivo de espera aparece em `jobs items` (coluna `waitReason`).
 
+`dsgeorref admin quota <projectId>` mostra a cota de um projeto e as últimas mudanças.
+`dsgeorref admin set-quota <projectId> [--share 0.3] [--max-stages 2]` define a cota (só
+administradores). O share nunca passa do global. Com `--max-stages`, o projeto não roda mais do
+que esse número de estágios ao mesmo tempo, e o resto espera com `waitReason` `project_share`.
+Um limite não informado segue a política global; sem nenhum dos dois, a cota é removida. Toda
+mudança fica registrada.
+
 ## Ainda não disponível
 
 - Resultados e exportações: chegam com o BC-012 (EPIC-030, EPIC-037). Até lá, use `jobs items`.

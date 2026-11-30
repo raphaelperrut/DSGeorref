@@ -21,10 +21,7 @@ PROFILE_REL = Path(
     "walking-skeleton-frontendapipostgresqlrabbitmq-celeryw/"
     "examples/walking-skeleton.json"
 )
-WORKFLOW_REL = Path(
-    ".github/workflows/"
-    "walking-skeleton-frontendapipostgresqlrabbitmq-celeryw.yaml"
-)
+WORKFLOW_REL = Path(".github/workflows/walking-skeleton-frontendapipostgresqlrabbitmq-celeryw.yaml")
 BASE_COPY_PATHS = (
     Path(
         "contracts/contexts/engineering_governance/fnd/"
@@ -38,10 +35,7 @@ BASE_COPY_PATHS = (
     ),
     PROFILE_REL,
     Path(".codex/tasks/TASK-0536.json"),
-    Path(
-        "tests/fnd/walking_skeleton/"
-        "test_automation.py"
-    ),
+    Path("tests/fnd/walking_skeleton/test_automation.py"),
     WORKFLOW_REL,
 )
 
@@ -117,8 +111,7 @@ def test_epic_086_automacao() -> None:
         "REQ-SPRINT-001-004": "test_sprint_zero_baseline_decision_04",
     }
     assert report["acceptance_evidence"] == {
-        f"AC-ISSUE-0646-{index:02d}": "test_epic_086_automacao"
-        for index in range(1, 5)
+        f"AC-ISSUE-0646-{index:02d}": "test_epic_086_automacao" for index in range(1, 5)
     }
     assert len(report["input_sha256"]) == 6
     assert report["findings"] == []
@@ -152,9 +145,7 @@ def test_gate_rejects_missing_or_unauthorized_upload_artifact_action(
     report = gate.build_report(repository, dry_run=True)
 
     assert report["status"] == "FAIL"
-    assert "WORKFLOW_CONTROL_MISSING" in {
-        finding["code"] for finding in report["findings"]
-    }
+    assert "WORKFLOW_CONTROL_MISSING" in {finding["code"] for finding in report["findings"]}
 
 
 def test_gate_rejects_silent_fallback_without_substitution(tmp_path: Path) -> None:
@@ -167,9 +158,7 @@ def test_gate_rejects_silent_fallback_without_substitution(tmp_path: Path) -> No
     report = gate.build_report(repository, dry_run=True)
 
     assert report["status"] == "FAIL"
-    assert {finding["code"] for finding in report["findings"]} == {
-        "PROFILE_SCHEMA_INVALID"
-    }
+    assert {finding["code"] for finding in report["findings"]} == {"PROFILE_SCHEMA_INVALID"}
     assert "approved, versioned contract revision" in report["findings"][0]["remediation"]
 
 
@@ -178,9 +167,7 @@ def test_gate_rejects_silent_fallback_without_substitution(tmp_path: Path) -> No
     (BASE_COPY_PATHS[0], BASE_COPY_PATHS[1], PROFILE_REL),
     ids=("manifest", "schema", "profile"),
 )
-def test_gate_rejects_non_mapping_contract_input(
-    tmp_path: Path, relative: Path
-) -> None:
+def test_gate_rejects_non_mapping_contract_input(tmp_path: Path, relative: Path) -> None:
     repository = _isolated_repository(tmp_path)
     (repository / relative).write_text("[]", encoding="utf-8")
 
@@ -188,7 +175,8 @@ def test_gate_rejects_non_mapping_contract_input(
 
     assert report["status"] == "FAIL"
     finding = next(
-        item for item in report["findings"]
+        item
+        for item in report["findings"]
         if item["code"] == "INPUT_STRUCTURE_INVALID" and item["path"] == relative.as_posix()
     )
     assert "object/mapping" in finding["message"]
@@ -204,9 +192,7 @@ def test_gate_rejects_missing_contract_source_with_actionable_diagnostic(
 
     report = gate.build_report(repository, dry_run=True)
 
-    finding = next(
-        item for item in report["findings"] if item["code"] == "CONTRACT_SOURCE_MISSING"
-    )
+    finding = next(item for item in report["findings"] if item["code"] == "CONTRACT_SOURCE_MISSING")
     assert report["status"] == "FAIL"
     assert finding["path"] == "contracts/domain/failure-diagnostic.schema.json"
     assert "never substitutes a fallback" in finding["remediation"]

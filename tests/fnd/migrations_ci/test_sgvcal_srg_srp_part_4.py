@@ -125,8 +125,7 @@ def _cutover_evidence() -> Any:
     dimensions = ("INVARIANTS", "HISTORICAL_READERS", "HEALTH", "CANARY")
     return CONTROLS.CutoverEvidence(
         gate_results=tuple(
-            (dimension, True, DIGESTS[index])
-            for index, dimension in enumerate(dimensions)
+            (dimension, True, DIGESTS[index]) for index, dimension in enumerate(dimensions)
         ),
         atomic_writer_cutover=True,
         promotion_requested=True,
@@ -323,9 +322,7 @@ def test_frontend_strict_and_browser(tmp_path: Path) -> None:
     }
     assert frontend["scripts"] == {
         "typecheck": "tsc --noEmit",
-        "test:unit": (
-            "vitest run tests/tooling/testing-library.unit.test.ts --environment jsdom"
-        ),
+        "test:unit": ("vitest run tests/tooling/testing-library.unit.test.ts --environment jsdom"),
         "test:browser": (
             "playwright test tests/tooling/playwright.browser.spec.ts --browser=chromium"
         ),

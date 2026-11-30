@@ -17,7 +17,9 @@ from dsgeorref.contexts.job_orchestration.adapters.jobs.runtime import (
     build_governor,
     resource_document,
     resource_profile,
+    snapshot_source,
 )
+from dsgeorref.contexts.job_orchestration.application.jobs.governor import Governor
 from dsgeorref.contexts.job_orchestration.domain.jobs.fairness import (
     Candidate,
     Contention,
@@ -215,3 +217,20 @@ def test_the_governor_shows_the_queue_by_effective_aging(service):
     assert [stage["jobId"] for stage in queue] == [str(high["id"]), str(normal["id"])]
     assert queue[0]["priority"] == "high" and queue[1]["priority"] == "normal"
     assert queue[0]["effectiveAging"] == pytest.approx(4 * queue[1]["effectiveAging"], rel=0.05)
+
+
+def test_a_returned_reservation_wakes_the_higher_priority_first(service):
+    jobs, _plans, dsn = service
+    seed_capacity(dsn, cores=2)  # one standard stage at a time
+    document = resource_document()
+    document["admission"]["wake_on_release"] = 1  # one stage woken: the order decides which
+    governor = Governor(ResourceProfile.load(document), snapshot_source(dsn), cache_seconds=0)
+    engine = build_engine(dsn, "priority-wake", governor=governor)
+    busy = create(service, ["busy"])
+    create(service, ["older"])
+    newer = create(service, ["newer"])
+    first = engine.acquire()
+    assert first.job_id == busy["id"] and engine.acquire() is None  # the others wait
+    jobs.set_priority(ADMIN, newer["id"], "high", key())
+    engine.succeed(first, "artifacts://busy")
+    assert engine.acquire().job_id == newer["id"]  # woken first, though it came last

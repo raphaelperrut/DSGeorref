@@ -1,5 +1,5 @@
 {
-  "version": "1.10.0",
+  "version": "1.11.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -75,7 +75,8 @@
       "succeeded": []
     },
     "resume": "partial or failed back to queued, by explicit command only; failed work units return to pending and their items run again",
-    "priority": "jobs.priority (jobs_v10): low, normal (default) or high; set by an administrator on an open job, not on one whose cancellation was requested (JobPriorityChanged {from, to, actor}); a resume of failed work starts again at normal; its effect is the Resource Governor's (resource-profile priority_rule)"
+    "priority": "jobs.priority (jobs_v10): low, normal (default) or high; set by an administrator on an open job, not on one whose cancellation was requested (JobPriorityChanged {from, to, actor}); a resume of failed work starts again at normal; its effect is the Resource Governor's (resource-profile priority_rule); each attempt records the priority its job had when the lease was taken (attempts.priority, jobs_v11), the effective priority of that run",
+    "project_quota": "jobs.project_quotas (jobs_v11): an administrator's share cap and maximum of concurrent stages for a project, null meaning the global policy; every change is appended to jobs.project_quota_changes (revision, from, to, actor), which is append-only; its effect is the Resource Governor's (resource-profile quota_rule)"
   },
   "work_unit": {
     "states": [
@@ -308,7 +309,8 @@
     "1.7.0": "fair admission: waiting_since and the fairness wait reasons (EPIC-019 Lote 2, jobs_v7)",
     "1.8.0": "GPU device and CPU fallback on attempts (EPIC-019 Lote 3, jobs_v8)",
     "1.9.0": "pause and resume per item, ItemPaused and ItemResumed (EPIC-067 Lote 3, jobs_v9)",
-    "1.10.0": "job priority and JobPriorityChanged (EPIC-068 Lote 2, jobs_v10)"
+    "1.10.0": "job priority and JobPriorityChanged (EPIC-068 Lote 2, jobs_v10)",
+    "1.11.0": "project quotas and their append-only audit, the effective priority on the attempt (EPIC-068 Lote 3, jobs_v11)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {

@@ -134,9 +134,7 @@ def _openapi_major(openapi: dict[str, Any]) -> int:
 
 def test_runtime_decision_8() -> None:
     control = _profile()["controls"]["surface_semantics"]
-    foundation = _load_json(FOUNDATION_PROFILE_PATH)["controls"][
-        "application_boundaries"
-    ]
+    foundation = _load_json(FOUNDATION_PROFILE_PATH)["controls"]["application_boundaries"]
     assert control["application_services"] == foundation["application_services"]
     assert control["cli"] == foundation["surfaces"]["cli"]
     assert control["api"] == foundation["surfaces"]["api"]
@@ -147,7 +145,9 @@ def test_runtime_decision_8() -> None:
     _assert_control_rejected("surface_semantics", "semantic_equivalence", "BEST_EFFORT")
 
 
-def test_versioned_schema_registry_reader_writer_compatibility_window_and_unknown_major_rejection() -> None:
+def test_versioned_schema_registry_reader_writer_compatibility_window_and_unknown_major_rejection() -> (
+    None
+):
     control = _profile()["controls"]["schema_compatibility"]
     assert control["categories"] == [
         "DATABASE",
@@ -200,9 +200,7 @@ def test_versioned_schema_registry_reader_writer_compatibility_window_and_unknow
         assert entry["writer"]["policy"] == "CURRENT_REGISTERED_MAJOR_ONLY"
         assert supported_majors == sorted(set(supported_majors))
         assert writer_major == contract_major
-        compatibility_checkpoints = entry["reader"].get(
-            "compatibility_checkpoints", {}
-        )
+        compatibility_checkpoints = entry["reader"].get("compatibility_checkpoints", {})
         assert set(supported_majors) == {
             writer_major,
             *(int(major) for major in compatibility_checkpoints),
@@ -217,9 +215,7 @@ def test_versioned_schema_registry_reader_writer_compatibility_window_and_unknow
                 checkpoint_major = _openapi_major(checkpoint_contract)
             else:
                 checkpoint_contract = _load_json(checkpoint_path)
-                checkpoint_major = int(
-                    _semver_from_schema_id(checkpoint_contract).split(".")[0]
-                )
+                checkpoint_major = int(_semver_from_schema_id(checkpoint_contract).split(".")[0])
             assert checkpoint_major == int(major)
         _require_registered_major(entry["contract"], writer_major)
         with pytest.raises(ValueError, match="UNKNOWN_SCHEMA_MAJOR"):
@@ -311,12 +307,8 @@ def test_contract_package_is_registered() -> None:
     assert manifest["contract_version"] == _profile()["profile_version"] == "1.0.0"
     assert {item["id"] for item in manifest["requirements"]} == set(REQUIREMENT_TESTS)
     assert manifest["proof"]["required_tests"] == list(REQUIREMENT_TESTS.values())
-    assert manifest["contract"]["registry_checkpoint"] == REGISTRY_PATH.relative_to(
-        ROOT
-    ).as_posix()
-    assert manifest["compatibility"]["checkpoint_version"] == _registry()[
-        "checkpoint_version"
-    ]
+    assert manifest["contract"]["registry_checkpoint"] == REGISTRY_PATH.relative_to(ROOT).as_posix()
+    assert manifest["compatibility"]["checkpoint_version"] == _registry()["checkpoint_version"]
 
     published = {
         MANIFEST_PATH.relative_to(ROOT).as_posix(),
@@ -353,7 +345,5 @@ def test_profile_rejects_missing_unknown_or_permissive_control() -> None:
     _assert_rejected(unknown)
 
     permissive = copy.deepcopy(_profile())
-    permissive["controls"]["processing_plan_composition"]["gate_bypass"][
-        "scientific_gate"
-    ] = True
+    permissive["controls"]["processing_plan_composition"]["gate_bypass"]["scientific_gate"] = True
     _assert_rejected(permissive)

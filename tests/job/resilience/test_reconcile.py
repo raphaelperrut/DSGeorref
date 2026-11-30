@@ -48,7 +48,7 @@ def history(service, engine):
 
 def test_contract_lists_every_check():
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert document["version"] == "1.10.0"
+    assert document["version"] == "1.11.0"
     assert set(document["reconcile"]["checks"]) == set(CHECKS)
 
 

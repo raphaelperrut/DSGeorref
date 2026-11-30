@@ -13,6 +13,7 @@ from dsgeorref.contexts.job_orchestration.application.jobs.governor import (
     CapacitySource,
     Governor,
 )
+from dsgeorref.contexts.job_orchestration.application.jobs.quotas import Quotas
 from dsgeorref.contexts.job_orchestration.application.jobs.runner import Handler, Runner
 from dsgeorref.contexts.job_orchestration.application.jobs.service import (
     Jobs,
@@ -43,7 +44,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.10.0"
+SUPPORTED = "1.11.0"
 BATCH_PROFILE = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"
@@ -55,7 +56,7 @@ RESOURCES = (
     / "contracts/contexts/job_orchestration/job"
     / "resource-governor-admission-control-e-orcamento-adaptat/resource-profile.json"
 )
-RESOURCES_SUPPORTED = "1.3.0"
+RESOURCES_SUPPORTED = "1.4.0"
 SNAPSHOTS = "dsgeorref.contexts.operations_audit.adapters.hardware.postgres"
 SUPERVISION = (
     Path(__file__).resolve().parents[7]
@@ -109,6 +110,10 @@ def build_governor_state(dsn: str) -> Any:
             return governor.state(store)
 
     return state
+
+
+def build_quotas(dsn: str, profile: ResourceProfile | None = None) -> Quotas:
+    return Quotas(PostgresJobsUnitOfWork(dsn), profile or resource_profile())
 
 
 def build_jobs(

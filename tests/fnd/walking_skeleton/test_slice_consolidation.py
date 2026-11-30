@@ -127,9 +127,7 @@ def test_story_0535_slice_consolidation() -> None:
         for output in ("policy", "evidence", "validator", "test"):
             path = record[f"{output}_path"]
             blobs[output] = _git_blob(baseline, path)
-            assert hashlib.sha256(blobs[output]).hexdigest() == record[
-                f"{output}_sha256"
-            ]
+            assert hashlib.sha256(blobs[output]).hexdigest() == record[f"{output}_sha256"]
             assert _is_unchanged_from(baseline, path)
 
         policy = json.loads(blobs["policy"])
@@ -153,13 +151,11 @@ def test_story_0535_slice_consolidation() -> None:
         assert all_requirements.isdisjoint(requirements)
         all_requirements.update(requirements)
 
-        checkpoints = {
-            item["checkpoint"] for item in policy["requirement_evidence"].values()
-        }
+        checkpoints = {item["checkpoint"] for item in policy["requirement_evidence"].values()}
         assert len(checkpoints) == len(requirements)
         assert all_checkpoints.isdisjoint(checkpoints)
         for item in policy["requirement_evidence"].values():
-            assert item["checkpoint"] == f'{item["test_path"]}::{item["test_id"]}'
+            assert item["checkpoint"] == f"{item['test_path']}::{item['test_id']}"
             assert item["test_id"] in _test_functions(ROOT / item["test_path"])
         all_checkpoints.update(checkpoints)
 
@@ -180,8 +176,7 @@ def test_story_0535_slice_consolidation() -> None:
         assert json.loads(completed.stdout)["status"] == "PASS"
 
         outputs = {
-            record[f"{output}_path"]
-            for output in ("policy", "evidence", "validator", "test")
+            record[f"{output}_path"] for output in ("policy", "evidence", "validator", "test")
         }
         assert all_outputs.isdisjoint(outputs)
         all_outputs.update(outputs)
@@ -261,9 +256,7 @@ def test_story_0535_slice_consolidation() -> None:
     }
     assert implementation_evidence["integration"] == {
         "validation_composition": "ISOLATED_PROCESS_PER_SLICE",
-        "residual_risks": [
-            "TOP_LEVEL_VALIDATOR_MODULE_NAMES_REQUIRE_PROCESS_ISOLATION"
-        ],
+        "residual_risks": ["TOP_LEVEL_VALIDATOR_MODULE_NAMES_REQUIRE_PROCESS_ISOLATION"],
     }
     assert implementation_evidence["validation"] == {
         "result": "PASS",
@@ -286,8 +279,6 @@ def test_story_0535_slice_consolidation() -> None:
         "eligible_dependents": ["STORY-0537"],
         "released_dependents": [],
     }
-    assert implementation_evidence["rollback"] == (
-        "REVERT_CANDIDATE_COMMIT_NO_DATA_ACTION"
-    )
+    assert implementation_evidence["rollback"] == ("REVERT_CANDIDATE_COMMIT_NO_DATA_ACTION")
     for artifact in implementation_evidence["implementation_artifacts"]:
         assert (ROOT / artifact).is_file()

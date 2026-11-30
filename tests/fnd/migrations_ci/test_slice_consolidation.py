@@ -128,15 +128,17 @@ def test_story_0021_slice_consolidation() -> None:
     }
     assert manifest["status"] == "FROZEN"
     assert manifest["contract_version"] == profile["contract_version"] == "1.0.0"
-    assert manifest["proof"]["required_tests"] == [
-        "test_story_0021_slice_consolidation"
-    ]
+    assert manifest["proof"]["required_tests"] == ["test_story_0021_slice_consolidation"]
 
     slice_story_ids = {item["story_id"] for item in profile["slices"]}
-    assert slice_story_ids == _graph_edges(target="STORY-0021") == {
-        "STORY-0706",
-        "STORY-0707",
-    }
+    assert (
+        slice_story_ids
+        == _graph_edges(target="STORY-0021")
+        == {
+            "STORY-0706",
+            "STORY-0707",
+        }
+    )
     assert {item["task_id"] for item in profile["slices"]} == {
         "TASK-0706",
         "TASK-0707",
@@ -149,9 +151,7 @@ def test_story_0021_slice_consolidation() -> None:
         assert not declared.intersection(requirements)
         assert requirements == _reviewed_requirements(slice_record["issue_id"])
         child_manifest, _child_example = _child_contract(slice_record)
-        assert requirements <= {
-            entry["id"] for entry in child_manifest["requirements"]
-        }
+        assert requirements <= {entry["id"] for entry in child_manifest["requirements"]}
         declared.update(requirements)
     assert declared == set(profile["coverage"]["requirement_ids"])
     assert profile["coverage"]["duplicates"] == []
@@ -166,9 +166,7 @@ def test_story_0021_slice_consolidation() -> None:
     assert set(profile["integration"]["control_namespaces"]) == profile_ids
     assert profile["integration"]["contract_collisions"] == []
     assert profile["integration"]["redundant_implementations"] == []
-    assert profile["integration"]["runtime_materialization"] == (
-        "DOWNSTREAM_STORIES_ONLY"
-    )
+    assert profile["integration"]["runtime_materialization"] == ("DOWNSTREAM_STORIES_ONLY")
 
     gate = profile["review_gate"]
     assert set(gate["eligible_dependents"]) == _graph_edges(source="STORY-0021")

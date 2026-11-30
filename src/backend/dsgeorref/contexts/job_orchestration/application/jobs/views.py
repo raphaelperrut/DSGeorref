@@ -66,3 +66,31 @@ def accepted(row: Record, command: str) -> dict[str, Any]:
     else:
         state, submitted = "accepted", row["updated_at"]
     return {"operationId": str(row["id"]), "state": state, "submittedAt": submitted.isoformat()}
+
+
+def _instant(value: Any) -> str | None:
+    return None if value is None else value.isoformat()
+
+
+def quota_view(row: Record) -> Record:
+    """OpenAPI 2.12.0 `ProjectQuota` (EPIC-068): the limits and their latest changes."""
+    return {
+        "projectId": str(row["project_id"]),
+        "share": row["share"],
+        "maxStages": row["max_stages"],
+        "globalShare": row["global_share"],
+        "revision": row["revision"],
+        "updatedAt": _instant(row["updated_at"]),
+        "changes": [
+            {
+                "revision": change["revision"],
+                "shareFrom": None if change["share_from"] is None else float(change["share_from"]),
+                "shareTo": None if change["share_to"] is None else float(change["share_to"]),
+                "maxStagesFrom": change["max_stages_from"],
+                "maxStagesTo": change["max_stages_to"],
+                "actor": str(change["actor"]),
+                "changedAt": change["changed_at"].isoformat(),
+            }
+            for change in row["changes"]
+        ],
+    }

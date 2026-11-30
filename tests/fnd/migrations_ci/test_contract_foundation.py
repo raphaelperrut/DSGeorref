@@ -40,8 +40,7 @@ REQUIREMENT_TESTS = {
     "REQ-FS1-001": "test_first_functional_slice_decision_01",
     "REQ-FS1-004": "test_first_functional_slice_decision_04",
     "REQ-INS-003": (
-        "test_installation_evidence_set_synthetic_canary_offline_readiness_"
-        "and_failure_codes"
+        "test_installation_evidence_set_synthetic_canary_offline_readiness_and_failure_codes"
     ),
     "REQ-ISS-007": "test_acceptance_evidence_derivation_and_contract_change_review",
     "REQ-OBS-002": "test_opentelemetry_context_propagation_exporter_outage",
@@ -97,9 +96,7 @@ def _manifest_entry(requirement: str) -> dict[str, Any]:
 def test_ai_escalation_decision_01() -> None:
     control = _profile()["controls"]["ai_escalation"]
     diagnostic = _load_json(FAILURE_DIAGNOSTIC_PATH)
-    assert {"code", "stage", "evidence", "remediations"} <= set(
-        diagnostic["required"]
-    )
+    assert {"code", "stage", "evidence", "remediations"} <= set(diagnostic["required"])
     assert control["failure_classification"] == "TYPED_VERSIONED"
     assert control["neural_eligibility"] == "VERSIONED_EXPLICIT_DECISION"
     assert control["classic_evidence"] == "REQUIRED"

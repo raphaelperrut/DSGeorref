@@ -38,13 +38,21 @@ COLUMNS = {
     "attempts": (
         "id work_unit_id job_id number owner fencing_token state failure_code "
         "started_at finished_at spec_digest reserved_memory_bytes reserved_cpu_millicores "
-        "reserved_temp_disk_bytes reserved_vram_bytes gpu_device fallback"
+        "reserved_temp_disk_bytes reserved_vram_bytes gpu_device fallback priority"
+    ),
+    "project_quotas": "project_id share max_stages revision updated_by updated_at",
+    "project_quota_changes": (
+        "id project_id revision share_from share_to max_stages_from max_stages_to actor changed_at"
     ),
     "checkpoints": "id work_unit_id attempt_id spec_digest compat_digest ref created_at",
     "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
 }
 
 
+# The latest changes of a project's quota (EPIC-068), newest first.
+QUOTA_CHANGES = """SELECT revision, share_from, share_to, max_stages_from, max_stages_to, actor,
+   changed_at FROM jobs.project_quota_changes WHERE project_id = %s
+ ORDER BY revision DESC LIMIT %s"""
 UNITS = "SELECT * FROM jobs.work_units WHERE job_id = %s ORDER BY position"
 UNITS_FOR_UPDATE = UNITS + " FOR UPDATE"
 ITEMS = "SELECT * FROM jobs.items WHERE job_id = %s ORDER BY position"
@@ -189,6 +197,9 @@ class PostgresJobStore(RecoveryQueries, GovernorQueries):
         cursor = self.connection.execute(query, [*map(_bind, changes.values()), *key.values()])
         if cursor.rowcount != 1:
             raise JobError("stale_revision")
+
+    def quota_changes(self, project_id: UUID, limit: int) -> list[Record]:
+        return list(self.connection.execute(QUOTA_CHANGES, (project_id, limit)).fetchall())
 
     def units(self, job_id: UUID, *, lock: bool = False) -> list[Record]:
         query = UNITS_FOR_UPDATE if lock else UNITS

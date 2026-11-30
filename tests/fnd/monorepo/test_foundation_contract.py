@@ -67,22 +67,21 @@ def test_cli_api_semantic_contract() -> None:
 
     surfaces = contract["architecture"]["interface_flow"]
     assert [surface["surface"] for surface in surfaces] == ["CLI", "HTTP_API", "WEB"]
-    assert {surface["semantic_authority"] for surface in surfaces} == {
-        "APPLICATION_SERVICES"
-    }
+    assert {surface["semantic_authority"] for surface in surfaces} == {"APPLICATION_SERVICES"}
     assert all(surface["direct_authoritative_store"] is False for surface in surfaces)
-    assert surfaces[0]["invocation"] == surfaces[1]["invocation"] == (
-        "APPLICATION_SERVICE_PORT"
-    )
+    assert surfaces[0]["invocation"] == surfaces[1]["invocation"] == ("APPLICATION_SERVICE_PORT")
     assert surfaces[2]["invocation"] == "HTTP_API_OPENAPI_CLIENT"
 
     http_source = contract["contract_sources"]["http"]
     assert openapi["openapi"] == "3.1.0"
-    assert openapi["info"]["version"] == http_source["version"] == "2.11.0"
-    assert operation_catalog["schema_version"] == (
-        contract["contract_sources"]["operation_catalog"]["schema_version"]
+    assert openapi["info"]["version"] == http_source["version"] == "2.12.0"
+    assert (
+        operation_catalog["schema_version"]
+        == (contract["contract_sources"]["operation_catalog"]["schema_version"])
     )
-    assert all(operation["contract_status"] == "FROZEN" for operation in operation_catalog["operations"])
+    assert all(
+        operation["contract_status"] == "FROZEN" for operation in operation_catalog["operations"]
+    )
 
 
 def test_epic_003_contrato() -> None:
@@ -101,9 +100,7 @@ def test_epic_003_contrato() -> None:
     assert manifest["proof"]["required_tests"] == task["tests"]
     assert manifest["review"]["self_approval"] == "PROHIBITED"
     assert _graph_edges(target="STORY-0011") == {"STORY-0005"}
-    assert _graph_edges(source="STORY-0011") == set(
-        contract["review_gate"]["eligible_dependents"]
-    )
+    assert _graph_edges(source="STORY-0011") == set(contract["review_gate"]["eligible_dependents"])
     assert contract["review_gate"]["released_dependents"] == []
 
     required_allow_paths = {
@@ -116,8 +113,7 @@ def test_epic_003_contrato() -> None:
     assert task["allow_paths"] == task["phase_f_review"]["files"]["allow_paths"]
 
     expected_contracts = {
-        path.relative_to(ROOT).as_posix()
-        for path in (MANIFEST_PATH, SCHEMA_PATH, EXAMPLE_PATH)
+        path.relative_to(ROOT).as_posix() for path in (MANIFEST_PATH, SCHEMA_PATH, EXAMPLE_PATH)
     }
     with OWNERSHIP_PATH.open(encoding="utf-8", newline="") as ownership_file:
         registered = {

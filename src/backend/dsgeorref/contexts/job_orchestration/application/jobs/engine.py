@@ -284,6 +284,7 @@ class Engine:
                 "fencing_token": token,
                 "state": "running",
                 "started_at": now,
+                "priority": job.get("priority", "normal"),  # effective priority (EPIC-068)
             },
         )
         tx.unit_moved(store, job["id"], unit, "running", now)

@@ -21,9 +21,7 @@ TASK_PATH = ROOT / ".codex/tasks/TASK-0705.json"
 
 @cache
 def _validator_module() -> ModuleType:
-    spec = importlib.util.spec_from_file_location(
-        "runtime_tool_upgrade_foundation", VALIDATOR_PATH
-    )
+    spec = importlib.util.spec_from_file_location("runtime_tool_upgrade_foundation", VALIDATOR_PATH)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -108,8 +106,7 @@ def test_model_boundary_architecture() -> None:
     assert any(error.startswith("controls fields:") for error in errors)
 
 
-def test_phased_rollout_limited_mixed_version_window_drain_and_long_job_pinning(
-) -> None:
+def test_phased_rollout_limited_mixed_version_window_drain_and_long_job_pinning() -> None:
     _assert_valid()
     control = _checkpoint()["controls"]["upgrade_rollout"]
     assert control["mixed_version_window"] == "ONE_UPGRADE_OPERATION"

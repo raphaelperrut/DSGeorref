@@ -155,9 +155,7 @@ def test_req_sgvcal_007() -> None:
     assert control["missing_or_invalid"] == "REJECT"
     assert control["silent_fallback"] == "PROHIBITED"
     assert "hard_gates" in verdict["required"]
-    assert "SILENT_CONTEXT_FALLBACK" in _manifest_entry("REQ-SGVCAL-007")[
-        "failure_modes"
-    ]
+    assert "SILENT_CONTEXT_FALLBACK" in _manifest_entry("REQ-SGVCAL-007")["failure_modes"]
     _assert_control_rejected("contextual_validity", "required_checks", ["crs"])
     _assert_control_rejected("contextual_validity", "silent_fallback", "ALLOW")
 

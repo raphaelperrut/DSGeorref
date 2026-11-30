@@ -13,6 +13,7 @@ from uuid import UUID
 
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 
+from .quotas import Quotas
 from .service import MAX_PAGE, Jobs
 from .stream import Source
 
@@ -31,9 +32,35 @@ class Authorizer(Protocol):
 
 class JobSurface:
     def __init__(
-        self, jobs: Jobs, access: Authorizer, governor: Callable[[], Record] | None = None
+        self,
+        jobs: Jobs,
+        access: Authorizer,
+        governor: Callable[[], Record] | None = None,
+        quotas: Quotas | None = None,
     ) -> None:
-        self.jobs, self.access, self.governor_state = jobs, access, governor
+        self.jobs, self.access, self.governor_state, self.quotas = jobs, access, governor, quotas
+
+    def quota(self, credential: Any, project: UUID) -> Record:
+        """EPIC-068: a project's quota and its latest changes, for administrators only."""
+        self.access.authorize_instance(credential, "admin_governor:read")
+        return self._quotas().get(project)
+
+    def set_quota(
+        self,
+        credential: Any,
+        project: UUID,
+        share: float | None,
+        max_stages: int | None,
+        key: str,
+    ) -> Record:
+        """EPIC-068: only an administrator sets a project's quota (decision 4 of #232)."""
+        actor = self.access.authorize_instance(credential, "project_quota:update", mutation=True)
+        return self._quotas().set(actor, project, share, max_stages, key)
+
+    def _quotas(self) -> Quotas:
+        if self.quotas is None:
+            raise JobError("authority_unavailable")
+        return self.quotas
 
     def governor(self, credential: Any) -> Record:
         """EPIC-019: the Resource Governor of the machine, for administrators only."""

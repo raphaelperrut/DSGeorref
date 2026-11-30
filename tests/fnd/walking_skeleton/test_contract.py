@@ -28,8 +28,7 @@ DESIGN_REVIEW_PATH = (
 )
 
 PUBLISHED_PATHS = {
-    path.relative_to(ROOT).as_posix()
-    for path in (MANIFEST_PATH, SCHEMA_PATH, EXAMPLE_PATH)
+    path.relative_to(ROOT).as_posix() for path in (MANIFEST_PATH, SCHEMA_PATH, EXAMPLE_PATH)
 }
 EXPECTED_OPERATIONS = {
     "post_projects_projectid_jobs",
@@ -90,9 +89,7 @@ def _assert_contract_sources(profile: dict[str, Any]) -> None:
     assert set(sources["operations"]) == EXPECTED_OPERATIONS
     assert _openapi_operation_ids() >= EXPECTED_OPERATIONS
     file_references = {
-        value
-        for key, value in sources.items()
-        if key != "operations" and isinstance(value, str)
+        value for key, value in sources.items() if key != "operations" and isinstance(value, str)
     }
     assert all((ROOT / reference).is_file() for reference in file_references)
 
@@ -109,9 +106,7 @@ def test_executable_foundation_gate_clean_room_end_to_end() -> None:
     assert [item["stage"] for item in profile["flow"]] == EXPECTED_STAGES
     assert profile["data_authority"]["state"] == "POSTGRESQL_POSTGIS"
     assert profile["data_authority"]["broker"] == "TRANSPORT_ONLY"
-    assert profile["data_authority"]["outbox"] == (
-        "TRANSACTIONAL_WITH_AUTHORITATIVE_STATE"
-    )
+    assert profile["data_authority"]["outbox"] == ("TRANSACTIONAL_WITH_AUTHORITATIVE_STATE")
     assert profile["state_model"]["walking_skeleton_job_states"] == [
         "queued",
         "running",
@@ -119,13 +114,9 @@ def test_executable_foundation_gate_clean_room_end_to_end() -> None:
         "failed",
     ]
     assert profile["state_model"]["transition_authority"] == "POSTGRESQL_POSTGIS"
-    assert profile["state_model"]["other_states"] == (
-        "NOT_EXERCISED_AND_NOT_IMPLICITLY_MAPPED"
-    )
+    assert profile["state_model"]["other_states"] == ("NOT_EXERCISED_AND_NOT_IMPLICITLY_MAPPED")
     assert profile["public_observation"]["telemetry_is_authority"] is False
-    assert profile["delivery_gate"]["runtime_implementation"] == (
-        "DOWNSTREAM_STORIES_ONLY"
-    )
+    assert profile["delivery_gate"]["runtime_implementation"] == ("DOWNSTREAM_STORIES_ONLY")
     _assert_contract_sources(profile)
 
     job_schema = _load_json(ROOT / profile["contract_sources"]["job"])
@@ -137,9 +128,7 @@ def test_executable_foundation_gate_clean_room_end_to_end() -> None:
     assert openapi["info"]["version"] == profile["state_model"]["http_contract_version"]
 
     diagnostic_schema = _load_json(ROOT / profile["contract_sources"]["diagnostic"])
-    assert {"code", "stage", "evidence", "remediations"} <= set(
-        diagnostic_schema["required"]
-    )
+    assert {"code", "stage", "evidence", "remediations"} <= set(diagnostic_schema["required"])
 
 
 def test_walking_skeleton_fail_closed_paths() -> None:

@@ -13,9 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 SLUG = "monorepo-greenfield-com-cli-api-web-minimos-e-checks-r"
-VALIDATOR_REL = Path(
-    f"tools/quality/contexts/engineering_governance/{SLUG}/validator.py"
-)
+VALIDATOR_REL = Path(f"tools/quality/contexts/engineering_governance/{SLUG}/validator.py")
 QUALITY_DIR_REL = VALIDATOR_REL.parent
 FOUNDATION_TOOL_DIR_REL = Path(f"tools/governance/{SLUG}")
 FOUNDATION_REL = Path(

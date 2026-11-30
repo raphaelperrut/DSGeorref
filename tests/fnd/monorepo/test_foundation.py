@@ -9,9 +9,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
-MODULE_ROOT = ROOT / (
-    "tools/governance/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r"
-)
+MODULE_ROOT = ROOT / ("tools/governance/monorepo-greenfield-com-cli-api-web-minimos-e-checks-r")
 FOUNDATION_PATH = ROOT / (
     "docs/03-engineering/contexts/engineering_governance/"
     "monorepo-greenfield-com-cli-api-web-minimos-e-checks-r/foundation-plan.json"
@@ -101,9 +99,7 @@ def test_foundation_rejects_contract_drift_and_silent_fallback() -> None:
     contract["contract_version"] = "2.0.0"
     drifted_plan = copy.deepcopy(_load(FOUNDATION_PATH))
     drifted_plan["contract_version"] = "2.0.0"
-    assert {"CONTRACT_DRIFT", "FOUNDATION_IDENTITY_INVALID"} <= _codes(
-        drifted_plan, contract
-    )
+    assert {"CONTRACT_DRIFT", "FOUNDATION_IDENTITY_INVALID"} <= _codes(drifted_plan, contract)
 
 
 def test_validator_cli_is_deterministic_and_fails_closed() -> None:

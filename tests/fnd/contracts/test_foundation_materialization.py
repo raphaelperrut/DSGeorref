@@ -79,9 +79,7 @@ def test_req_dbschema_004() -> None:
         "concurrency_policy": "EXPLICIT",
         "implicit_last_write_wins": "REJECT",
     }
-    _assert_control_rejected(
-        "time_and_concurrency", "implicit_last_write_wins", "ACCEPT"
-    )
+    _assert_control_rejected("time_and_concurrency", "implicit_last_write_wins", "ACCEPT")
 
 
 def test_first_functional_slice_decision_02() -> None:
@@ -175,9 +173,7 @@ def test_checkpoint_rejects_missing_or_unknown_control() -> None:
 
 def test_checkpoint_requirements_and_task_envelope_are_contained() -> None:
     expected = _validator_module().REQUIREMENT_TESTS
-    requirement_map = {
-        item["id"]: item["test"] for item in _checkpoint()["requirements"]
-    }
+    requirement_map = {item["id"]: item["test"] for item in _checkpoint()["requirements"]}
     assert requirement_map == expected
 
     task = json.loads(TASK_PATH.read_text(encoding="utf-8"))
@@ -187,8 +183,7 @@ def test_checkpoint_requirements_and_task_envelope_are_contained() -> None:
     assert str(Path(__file__).relative_to(ROOT)).replace("\\", "/") in allow_paths
     assert (
         "evidence/implementation/openapi-cliente-typescript-e-contratos-cli-jobs-ev/"
-        "artlayout-dbschema-fs1-parte-1/IMPLEMENTATION_EVIDENCE.yaml"
-        in allow_paths
+        "artlayout-dbschema-fs1-parte-1/IMPLEMENTATION_EVIDENCE.yaml" in allow_paths
     )
     assert task["allow_paths"] == task["phase_f_review"]["files"]["allow_paths"]
 

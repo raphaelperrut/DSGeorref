@@ -39,6 +39,8 @@ NAMES = {
     "--plan": ("body", "planId"),
     "--mode": ("body", "executionMode"),
     "priority": ("body", "priority"),
+    "--share": ("body", "share"),
+    "--max-stages": ("body", "maxStages"),
 }
 # CLI-only behaviour, not part of any request.
 LOCAL = {"--follow", "--timeout"}

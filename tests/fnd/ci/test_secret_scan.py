@@ -118,7 +118,8 @@ class SecretScanTests(unittest.TestCase):
 
     def test_cache_exception_does_not_hide_another_secret_on_same_line(self) -> None:
         code, findings = self.scan(
-            json.dumps({"api_key": DIGEST, "token": VALUE}), CACHE_INVENTORY,
+            json.dumps({"api_key": DIGEST, "token": VALUE}),
+            CACHE_INVENTORY,
         )
         self.assertEqual(code, 1)
         self.assertIn("generic-api-key", {item["RuleID"] for item in findings})
@@ -127,12 +128,14 @@ class SecretScanTests(unittest.TestCase):
         for name in ("fixture.json", CACHE_INVENTORY + ".bak", "other/" + CACHE_INVENTORY):
             with self.subTest(name=name):
                 code, findings = self.scan(
-                    json.dumps({"api_key": DIGEST, "confluent_secret": DIGEST}), name,
+                    json.dumps({"api_key": DIGEST, "confluent_secret": DIGEST}),
+                    name,
                 )
                 self.assertEqual(code, 1)
                 self.assertIn("confluent-secret-key", {item["RuleID"] for item in findings})
                 code, findings = self.scan(
-                    json.dumps({"archive-v0/fixture/token.py": DIGEST}, indent=2), name,
+                    json.dumps({"archive-v0/fixture/token.py": DIGEST}, indent=2),
+                    name,
                 )
                 self.assertEqual(code, 1)
                 self.assertIn("generic-api-key", {item["RuleID"] for item in findings})
