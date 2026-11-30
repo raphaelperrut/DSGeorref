@@ -14,7 +14,11 @@ from dsgeorref.contexts.job_orchestration.application.jobs.governor import (
     Governor,
 )
 from dsgeorref.contexts.job_orchestration.application.jobs.quotas import Quotas
-from dsgeorref.contexts.job_orchestration.application.jobs.runner import Handler, Runner
+from dsgeorref.contexts.job_orchestration.application.jobs.runner import (
+    Handler,
+    Runner,
+    Verifier,
+)
 from dsgeorref.contexts.job_orchestration.application.jobs.service import (
     Jobs,
     PlanAuthority,
@@ -44,7 +48,7 @@ CONTRACT = (
     / "contracts/contexts/job_orchestration/job"
     / "modelo-de-job-e-maquina-de-estados-no-postgresql/state-machine.json"
 )
-SUPPORTED = "1.13.0"
+SUPPORTED = "1.14.0"
 BATCH_PROFILE = (
     Path(__file__).resolve().parents[7]
     / "contracts/contexts/job_orchestration/job"
@@ -185,13 +189,15 @@ def build_worker(
     drain: DrainAuthority,
     lease_seconds: int = 60,
     supervision: SupervisionProfile | None = None,
+    verifier: Verifier | None = None,
 ) -> Worker:
     """The single execution core used by the direct loop and the Celery task; supervised
-    kinds run in a child process of their own (EPIC-067)."""
+    kinds run in a child process of their own (EPIC-067). `verifier` reads a checkpoint's
+    content digest (EPIC-066); without one no checkpoint is reused."""
     engine = build_engine(dsn, owner, lease_seconds)
     supervisor = build_supervisor(lease_seconds, supervision)
     supervisor.reap(engine)  # decision 8: what a dead worker left on this host
-    return Worker(Runner(engine, handlers, supervisor), drain)
+    return Worker(Runner(engine, handlers, supervisor, verifier), drain)
 
 
 def build_reconciler(dsn: str, drain: DrainAuthority) -> DrainReconciler:

@@ -7,7 +7,8 @@ a worker that lost its lease cannot commit a late effect.
 REQ-WORKER-006: failures follow the retry taxonomy; poison work is quarantined.
 REQ-WORKER-009: cancellation is observed at safe points through the heartbeat.
 REQ-EPIC-016: retries repeat the unit spec with jittered backoff and a budget per run;
-checkpoints are reused only when spec and compat digests match.
+checkpoints are reused only when spec and compat digests match; EPIC-066 derives the
+compat digest from a declared manifest (domain/jobs/checkpoints.py).
 REQ-EPIC-018: a unit that ignores cancellation past the containment timeout is fenced
 off and cancelled; results become visible only with the success commit.
 REQ-RES-001 (EPIC-019): a stage starts only if the Resource Governor admits it; its demand
@@ -28,7 +29,6 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
     UNIT_TRANSITIONS,
     JobError,
     RetryPolicy,
-    check_digest,
     check_ref,
     task_envelope,
     transition,
@@ -36,6 +36,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
 
 from . import control
 from . import transitions as tx
+from .checkpointing import Checkpointing
 from .governor import GovernedStore, Governor, placement
 
 Record = dict[str, Any]
@@ -67,7 +68,7 @@ class Lease:
     placement: dict[str, Any] = field(default_factory=dict)  # GPU device, CPU fallback
 
 
-class Engine:
+class Engine(Checkpointing):
     def __init__(
         self,
         uow: UnitOfWork,
@@ -169,34 +170,6 @@ class Engine:
             if not tx.stop_requested(store, job, unit):
                 raise JobError("transition_not_allowed")
             return self._close(store, job, unit, lease, now, "cancelled", "cancelled", None, 0)
-
-    # Checkpoints --------------------------------------------------------------------------
-
-    def save_checkpoint(self, lease: Lease, compat_digest: str, ref: str) -> None:
-        """Record a resumable point of the running attempt (fenced, append-only)."""
-        compat, ref = check_digest(compat_digest), check_ref(ref)
-        with self.uow() as store:
-            _job, unit, now = self._fenced(store, lease)
-            store.insert(
-                "checkpoints",
-                {
-                    "id": store.new_id(),
-                    "work_unit_id": unit["id"],
-                    "attempt_id": lease.attempt_id,
-                    "spec_digest": unit["spec_digest"],
-                    "compat_digest": compat,
-                    "ref": ref,
-                    "created_at": now,
-                },
-            )
-
-    def checkpoint(self, lease: Lease, compat_digest: str) -> str | None:
-        """The latest checkpoint this attempt may reuse, or None to start from scratch."""
-        compat = check_digest(compat_digest)
-        with self.uow() as store:
-            _job, unit, _now = self._fenced(store, lease)
-            row = store.latest_checkpoint(unit["id"], unit["spec_digest"], compat)
-        return None if row is None else row["ref"]
 
     # Recovery -----------------------------------------------------------------------------
 

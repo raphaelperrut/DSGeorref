@@ -98,4 +98,34 @@ def test_downgrade_refuses_to_lose_results_or_checkpoints(service, engine):
     with pytest.raises(Exception, match="checkpoints or results exist"):
         alembic(dsn, "downgrade", "jobs_v2")
     # The refused downgrade rolls back whole: the schema stays at head.
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v12",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v13",)]
+
+
+MANIFEST = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
+COLUMNS = (
+    "SELECT column_name FROM information_schema.columns WHERE table_schema = 'jobs' "
+    "AND table_name = 'checkpoints' AND column_name IN ('manifest', 'content_digest') "
+    "ORDER BY column_name"
+)
+
+
+def test_v13_downgrade_refuses_to_lose_declared_manifests(service, engine):
+    jobs, plans, dsn = service
+    jobs.create(ACTOR, PROJECT, key("manifest"), plans.add(PROJECT, units=1), "direct")
+    engine.save_checkpoint(engine.acquire(), MANIFEST, "checkpoints://kept", "c" * 64)
+    with pytest.raises(Exception, match="checkpoints with a manifest exist"):
+        alembic(dsn, "downgrade", "jobs_v12")
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v13",)]
+    assert sql(dsn, COLUMNS) == [("content_digest",), ("manifest",)]
+
+
+def test_v13_round_trip_without_manifests(service):
+    _jobs, _plans, dsn = service
+    with psycopg.connect(dsn) as connection:
+        connection.execute(f"TRUNCATE {V3_ONLY}")
+    alembic(dsn, "downgrade", "jobs_v12")
+    try:
+        assert sql(dsn, COLUMNS) == []
+    finally:
+        alembic(dsn, "upgrade", "head")
+    assert sql(dsn, COLUMNS) == [("content_digest",), ("manifest",)]
