@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.17.0
+  version: 2.18.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -12289,6 +12289,12 @@ components:
           type:
           - string
           - 'null'
+        checkpoint:
+          description: A última decisão de checkpoint da tentativa (EPIC-066, desde a 2.18.0);
+            null quando a tentativa nunca pediu um checkpoint.
+          oneOf:
+          - $ref: '#/components/schemas/CheckpointDecision'
+          - type: 'null'
       required:
       - attemptId
       - unitId
@@ -12305,6 +12311,49 @@ components:
       - durationSeconds
       - gpuDevice
       - fallback
+      - checkpoint
+    CheckpointDecision:
+      type: object
+      title: CheckpointDecision
+      additionalProperties: false
+      description: O que aconteceu quando a tentativa pediu um checkpoint para retomar (EPIC-066,
+        ADR-038). O checkpoint é reaproveitado só quando declara o mesmo manifest (formato, versão
+        do código, entradas e schemas) e o conteúdo ainda tem o digest gravado.
+      properties:
+        outcome:
+          type: string
+          description: reused (reaproveitado), none (nenhum checkpoint com manifest para o estágio),
+            incompatible (o mais recente declara outra coisa; ver mismatch), digest_mismatch (o
+            conteúdo mudou ou não pôde ser lido) ou unverified (não há verificador do conteúdo,
+            e nada é reaproveitado). A lista é extensível, e o cliente aceita um resultado que não
+            conhece.
+          x-extensible-enum:
+          - reused
+          - none
+          - incompatible
+          - digest_mismatch
+          - unverified
+        checkpointId:
+          description: O checkpoint avaliado; null quando outcome é none.
+          type:
+          - string
+          - 'null'
+          format: uuid
+        mismatch:
+          description: O que diverge do checkpoint mais recente quando outcome é incompatible
+            (format, codeVersion, inputs.<nome> ou schemas.<nome>); vazio nos outros casos. Os
+            digests e as versões não são expostos.
+          type: array
+          items:
+            type: string
+        decidedAt:
+          type: string
+          format: date-time
+      required:
+      - outcome
+      - checkpointId
+      - mismatch
+      - decidedAt
     GetAdminSchedulerMetricsResponse:
       type: object
       title: GetAdminSchedulerMetricsResponse

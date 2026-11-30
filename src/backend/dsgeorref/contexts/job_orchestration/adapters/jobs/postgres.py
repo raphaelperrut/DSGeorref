@@ -49,6 +49,9 @@ COLUMNS = {
         "id work_unit_id attempt_id spec_digest compat_digest ref created_at "
         "manifest content_digest"
     ),
+    "checkpoint_decisions": (
+        "id attempt_id work_unit_id checkpoint_id compat_digest outcome mismatch decided_at"
+    ),
     "requests": "operation principal_id key_hash payload_hash outcome_id created_at",
 }
 
@@ -99,6 +102,11 @@ CONTAINABLE = """SELECT u.* FROM jobs.work_units u JOIN jobs.jobs j ON j.id = u.
 # A row without a manifest predates jobs_v13 and is never reused (EPIC-066).
 LATEST_CHECKPOINT = """SELECT * FROM jobs.checkpoints
  WHERE work_unit_id = %s AND spec_digest = %s AND compat_digest = %s AND manifest IS NOT NULL
+ ORDER BY created_at DESC, id DESC LIMIT 1"""
+# The latest checkpoint of the unit and spec that declares any manifest (EPIC-066 Lote 2):
+# what an incompatible restore is compared against.
+LATEST_DECLARED = """SELECT * FROM jobs.checkpoints
+ WHERE work_unit_id = %s AND spec_digest = %s AND manifest IS NOT NULL
  ORDER BY created_at DESC, id DESC LIMIT 1"""
 # Read without a row lock: the transport is called outside any transaction (policy).
 NEXT_OUTBOX = """SELECT * FROM jobs.outbox WHERE published_at IS NULL AND available_at <= %s
@@ -152,6 +160,9 @@ class RecoveryQueries:
 
     def latest_checkpoint(self, unit_id: UUID, spec: str, compat: str) -> Record | None:
         return self.connection.execute(LATEST_CHECKPOINT, (unit_id, spec, compat)).fetchone()
+
+    def latest_declared(self, unit_id: UUID, spec: str) -> Record | None:
+        return self.connection.execute(LATEST_DECLARED, (unit_id, spec)).fetchone()
 
 
 class PostgresJobStore(RecoveryQueries, GovernorQueries, ObservedQueries):

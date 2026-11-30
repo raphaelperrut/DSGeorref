@@ -10,7 +10,8 @@ A handler receives the TaskEnvelope and a `Context` bound to its attempt (EPIC-0
 - `context.restore(manifest)` returns the ref of the latest checkpoint this attempt may
   reuse, or None to start from scratch. Spec and manifest must both match, and the content
   must still have the digest it was saved with: the Runner's verifier reads it (ref ->
-  SHA-256). Without a verifier nothing is reused (fail-closed, ADR-038);
+  SHA-256). Without a verifier nothing is reused (fail-closed, ADR-038). Every restore
+  leaves its outcome in jobs.checkpoint_decisions (EPIC-066 Lote 2);
 - the handler returns the result reference, or None. It becomes visible only with the
   success commit (REQ-EPIC-018); a failed or cancelled attempt publishes nothing.
 """
@@ -65,13 +66,21 @@ class Context:
     def restore(self, manifest: Any) -> str | None:
         (manifest,) = _handler_value(manifest)
         found = self.engine.checkpoint(self.lease, manifest)
-        if found is None or self.verifier is None:
-            return None
+        if found is None:
+            return None  # the engine recorded why (none or incompatible)
+        outcome = self._verified(found)
+        self.engine.checkpoint_decided(self.lease, found, outcome)
+        return found["ref"] if outcome == "reused" else None
+
+    def _verified(self, found: dict[str, Any]) -> str:
+        """Read the candidate's content outside any transaction (EPIC-066 Lote 2)."""
+        if self.verifier is None:
+            return "unverified"
         try:
             intact = self.verifier(found["ref"]) == found["content_digest"]
         except Exception:  # an unreadable checkpoint is as good as a changed one
             intact = False
-        return found["ref"] if intact else None
+        return "reused" if intact else "digest_mismatch"
 
 
 def _handler_value(manifest: Any, *refs: Any) -> tuple[Any, ...]:

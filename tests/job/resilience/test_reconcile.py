@@ -36,6 +36,7 @@ def history(service, engine):
     done = jobs.create(ACTOR, PROJECT, key("done"), plans.add(PROJECT, units=2), "direct")
     lease = engine.acquire()
     engine.save_checkpoint(lease, V1, "checkpoints://a/1", CONTENT)
+    assert engine.checkpoint(lease, {**V1, "codeVersion": "2.0.0"}) is None  # incompatible
     engine.succeed(lease, "artifacts://a")
     engine.fail(engine.acquire(), "transient", "io_timeout")
     ready_now(dsn)
@@ -43,13 +44,14 @@ def history(service, engine):
     cancelled = jobs.create(ACTOR, PROJECT, key("cancel"), plans.add(PROJECT, units=1), "direct")
     jobs.request_cancel(ACTOR, cancelled["id"], key("cancel"))
     jobs.create(ACTOR, PROJECT, key("busy"), plans.add(PROJECT, units=1), "direct")
-    engine.acquire()  # left running under its lease
+    busy = engine.acquire()  # left running under its lease
+    assert engine.checkpoint(busy, V1) is None  # nothing to reuse: none
     return jobs, plans, done, dsn
 
 
 def test_contract_lists_every_check():
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
-    assert document["version"] == "1.14.0"
+    assert document["version"] == "1.15.0"
     assert set(document["reconcile"]["checks"]) == set(CHECKS)
 
 
@@ -75,6 +77,9 @@ CORRUPTIONS = {
     "attempt_count": f"UPDATE jobs.work_units SET attempts = attempts + 1 WHERE id = {RUNNING}",
     "spec_drift": f"UPDATE jobs.attempts SET spec_digest = '{'0' * 64}' WHERE state = 'running'",
     "checkpoint_binding": f"UPDATE jobs.checkpoints SET spec_digest = '{'a' * 64}'",
+    # A decision without a checkpoint moved to another unit: only its attempt gives it away.
+    "checkpoint_decision_binding": "UPDATE jobs.checkpoint_decisions SET work_unit_id = "
+    "(SELECT id FROM jobs.work_units WHERE state = 'succeeded' LIMIT 1) WHERE outcome = 'none'",
     "retry_budget": "UPDATE jobs.work_units SET attempts = 9 WHERE state = 'failed'",
     "item_state": "UPDATE jobs.items SET state = 'succeeded' WHERE state = 'running'",
     "item_chain": f"UPDATE jobs.work_units SET stage = 1 WHERE id = {RUNNING}",
@@ -129,3 +134,24 @@ def test_unreachable_database_fails_closed(capsys):
     code, report = reconcile(dsn, capsys)
     assert code == 1
     assert report == {"error": "authority_unavailable", "ok": False}
+
+
+@pytest.mark.parametrize(
+    "corruption",
+    (
+        CORRUPTIONS["checkpoint_decision_binding"],
+        # The incompatible decision now names a checkpoint of another unit.
+        "INSERT INTO jobs.checkpoints SELECT gen_random_uuid(), u.id, a.id, u.spec_digest, "
+        "c.compat_digest, 'checkpoints://other', now(), c.manifest, c.content_digest "
+        "FROM jobs.checkpoints c, jobs.work_units u JOIN jobs.attempts a ON a.work_unit_id = u.id "
+        "WHERE u.state = 'running'; UPDATE jobs.checkpoint_decisions SET checkpoint_id = "
+        "(SELECT id FROM jobs.checkpoints WHERE ref = 'checkpoints://other') "
+        "WHERE outcome = 'incompatible'",
+    ),
+)
+def test_a_decision_is_bound_by_its_attempt_and_by_its_checkpoint(history, capsys, corruption):
+    _jobs, _plans, _done, dsn = history
+    unguarded(dsn, corruption)
+    code, report = reconcile(dsn, capsys)
+    assert code == 1
+    assert report["checks"]["checkpoint_decision_binding"]["violations"] == 1

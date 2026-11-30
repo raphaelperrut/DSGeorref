@@ -11,6 +11,11 @@ depends on, and the server derives the digest from that declaration:
 The canonical text is the manifest as JSON with sorted keys, no spaces and ASCII only; the
 compatibility digest is the SHA-256 of that text. Two manifests are compatible exactly when
 their canonical texts are equal, so the same declaration always gives the same digest.
+
+Every restore leaves one decision (Lote 2, jobs_v14): `reused`, `none` (no checkpoint with
+a manifest for this unit and spec), `incompatible` (the latest one declares something else;
+`mismatch` names what), `digest_mismatch` (the content changed or cannot be read) or
+`unverified` (no verifier can confirm the content, so nothing is reused).
 """
 
 import hashlib
@@ -20,6 +25,8 @@ from typing import Any
 
 from .model import JobError, check_digest
 
+# Every restore outcome, as the database stores it (jobs_v14) and the API shows it.
+DECISIONS = ("reused", "none", "incompatible", "digest_mismatch", "unverified")
 FIELDS = frozenset({"format", "codeVersion", "inputs", "schemas"})
 MAX_ENTRIES = 64
 _NAME = re.compile(r"[a-z0-9][a-z0-9._/-]{0,127}")
@@ -53,6 +60,20 @@ def canonical(manifest: dict[str, Any]) -> str:
 def compat_digest(text: str) -> str:
     """The compatibility digest of a canonical text (jobs.checkpoints CHECK, jobs_v13)."""
     return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+def mismatch(declared: dict[str, Any], stored: dict[str, Any]) -> list[str]:
+    """What two checked manifests declare differently: `format`, `codeVersion`,
+    `inputs.<name>` and `schemas.<name>` (a name on one side only counts), sorted."""
+    fields = [field for field in ("format", "codeVersion") if declared[field] != stored[field]]
+    for group in ("inputs", "schemas"):
+        names = set(declared[group]) | set(stored[group])
+        fields += [
+            f"{group}.{name}"
+            for name in names
+            if declared[group].get(name) != stored[group].get(name)
+        ]
+    return sorted(fields)
 
 
 def _entries(value: Any) -> dict[str, Any]:

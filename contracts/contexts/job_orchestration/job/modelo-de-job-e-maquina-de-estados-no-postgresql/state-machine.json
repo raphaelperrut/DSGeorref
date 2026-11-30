@@ -1,5 +1,5 @@
 {
-  "version": "1.14.0",
+  "version": "1.15.0",
   "story": "STORY-0068",
   "owner": "BC-010",
   "requirements": [
@@ -277,7 +277,8 @@
     "compat_digest": "SHA-256 of the canonical manifest, derived by the server; PostgreSQL checks the pair (jobs_v13), so a row cannot claim a compatibility it does not declare",
     "content_digest": "SHA-256 of the checkpoint content, given by the handler when it saves",
     "reuse": "an attempt may reuse the most recent checkpoint of its unit only when spec_digest and the manifest both match and the runner's verifier reads the same content_digest from the ref; without a verifier, or when the content changed or cannot be read, it starts from scratch (ADR-038, fail-closed)",
-    "legacy": "rows written before jobs_v13 have no manifest and are never reused"
+    "legacy": "rows written before jobs_v13 have no manifest and are never reused",
+    "decisions": "jobs.checkpoint_decisions, append-only: every restore of a running attempt records one outcome, reused, none (no checkpoint with a manifest for the unit and spec), incompatible (the latest declares something else; mismatch names format, codeVersion, inputs.<name> or schemas.<name>), digest_mismatch (content changed or unreadable) or unverified (no verifier); none and incompatible are recorded in the transaction that looked, the others by the runner after it read the content outside any transaction; GET /jobs/{jobId}/attempts shows the latest of each attempt (OpenAPI 2.18.0)"
   },
   "reconcile": {
     "command": "python -m dsgeorref.contexts.job_orchestration.adapters.messaging.commands reconcile",
@@ -301,7 +302,8 @@
       "item_window": "no batch has more open admitted items than its window; an open, unpaused, uncancelled batch with waiting items keeps its window full",
       "item_cancel": "a cancelled item has no pending or blocked stage",
       "job_pause": "only an open, uncancelled job is paused",
-      "item_pause": "a paused item started no stage after its pause"
+      "item_pause": "a paused item started no stage after its pause",
+      "checkpoint_decision_binding": "a restore decision was recorded by an attempt of its own unit and names a checkpoint of the same unit"
     }
   },
   "changes": {
@@ -317,7 +319,8 @@
     "1.11.0": "project quotas and their append-only audit, the effective priority on the attempt (EPIC-068 Lote 3, jobs_v11)",
     "1.12.0": "wait_reason project_quota (EPIC-069 Lote 1, jobs_v12)",
     "1.13.0": "attemptId and attempt number on WorkUnitStateChanged into and out of running (EPIC-069 Lote 2)",
-    "1.14.0": "checkpoint compatibility manifests, server-derived compat_digest and verified content_digest (EPIC-066 Lote 1, jobs_v13)"
+    "1.14.0": "checkpoint compatibility manifests, server-derived compat_digest and verified content_digest (EPIC-066 Lote 1, jobs_v13)",
+    "1.15.0": "checkpoint restore decisions and the checkpoint_decision_binding check (EPIC-066 Lote 2, jobs_v14)"
   },
   "progress": "share of work units done (ADR-040): a unit is done once it is no longer pending, running or blocked; the blocked stages of an item that ended count as done",
   "pause": {

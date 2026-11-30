@@ -45,6 +45,12 @@ CHECKS: dict[str, str] = {
     "checkpoint_binding": """SELECT c.id FROM jobs.checkpoints c
  JOIN jobs.attempts a ON a.id = c.attempt_id JOIN jobs.work_units u ON u.id = c.work_unit_id
  WHERE a.work_unit_id <> c.work_unit_id OR c.spec_digest <> u.spec_digest""",
+    # A restore decision belongs to an attempt of its unit and names a checkpoint of the same
+    # unit (EPIC-066 Lote 2).
+    "checkpoint_decision_binding": """SELECT d.id FROM jobs.checkpoint_decisions d
+ JOIN jobs.attempts a ON a.id = d.attempt_id
+ LEFT JOIN jobs.checkpoints c ON c.id = d.checkpoint_id
+ WHERE a.work_unit_id <> d.work_unit_id OR c.work_unit_id <> d.work_unit_id""",
     # The current run never used more attempts than the retry budget.
     "retry_budget": """SELECT u.id FROM jobs.work_units u
  WHERE u.attempts - u.retry_base > %(max_attempts)s""",

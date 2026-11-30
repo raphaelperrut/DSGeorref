@@ -97,7 +97,8 @@ def quota_view(row: Record) -> Record:
 
 
 def attempt_view(row: Record) -> Record:
-    """OpenAPI 2.14.0 `JobAttempt` (EPIC-069): one acquisition of a stage, on the timeline."""
+    """OpenAPI 2.18.0 `JobAttempt` (EPIC-069, EPIC-066): one acquisition of a stage, on the
+    timeline, with its latest checkpoint decision."""
     finished = row["finished_at"]
     duration = None if finished is None else (finished - row["started_at"]).total_seconds()
     return {
@@ -116,4 +117,19 @@ def attempt_view(row: Record) -> Record:
         "durationSeconds": None if duration is None else round(duration, 3),
         "gpuDevice": row.get("gpu_device"),
         "fallback": row.get("fallback"),
+        "checkpoint": _checkpoint_decision(row),
+    }
+
+
+def _checkpoint_decision(row: Record) -> Record | None:
+    """OpenAPI 2.18.0 `CheckpointDecision` (EPIC-066): the attempt's latest restore, or None
+    when it never asked for a checkpoint."""
+    if row.get("checkpoint_outcome") is None:
+        return None
+    checkpoint = row["checkpoint_id"]
+    return {
+        "outcome": row["checkpoint_outcome"],
+        "checkpointId": None if checkpoint is None else str(checkpoint),
+        "mismatch": list(row["checkpoint_mismatch"]),
+        "decidedAt": row["checkpoint_decided_at"].isoformat(),
     }

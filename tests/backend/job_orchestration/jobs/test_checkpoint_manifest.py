@@ -9,6 +9,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.checkpoints import (
     canonical,
     check_manifest,
     compat_digest,
+    mismatch,
 )
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError
 from jsonschema import Draft202012Validator
@@ -84,3 +85,26 @@ def test_the_checked_manifest_is_a_copy():
     checked = check_manifest(manifest)
     manifest["inputs"]["mask"] = DIGEST
     assert checked["inputs"] == {"image": DIGEST}
+
+
+@pytest.mark.parametrize(
+    ("changes", "fields"),
+    (
+        ({}, []),
+        ({"format": "mosaic-state/3"}, ["format"]),
+        ({"codeVersion": "1.5.0"}, ["codeVersion"]),
+        ({"inputs": {"image": "cd" * 32}}, ["inputs.image"]),
+        ({"inputs": {}}, ["inputs.image"]),  # a name on one side only counts
+        ({"inputs": {"image": DIGEST, "mask": DIGEST}}, ["inputs.mask"]),
+        ({"schemas": {"plan": "3"}}, ["schemas.anchors/set"]),
+        (
+            {"format": "x", "codeVersion": "2", "inputs": {"mask": DIGEST}, "schemas": {}},
+            ["codeVersion", "format", "inputs.image", "inputs.mask", "schemas.anchors/set",
+             "schemas.plan"],
+        ),
+    ),
+)  # fmt: skip
+def test_mismatch_names_every_declared_difference_sorted(changes, fields):
+    declared = check_manifest({**VALID, **changes})
+    assert mismatch(declared, check_manifest(VALID)) == fields
+    assert mismatch(check_manifest(VALID), declared) == fields  # symmetric
