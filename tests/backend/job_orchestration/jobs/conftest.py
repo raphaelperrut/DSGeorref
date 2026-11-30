@@ -74,6 +74,30 @@ def jobs_db(database):
     return database
 
 
+@pytest.fixture(autouse=True)
+def every_snapshot_replays_offline(request):
+    """EPIC-104 Lote 2 (REQ-SRP-002): after each test that used the jobs database, every
+    scheduler snapshot it recorded with the repository's profiles is computed again
+    offline, from the snapshot alone, and must agree with what was recorded."""
+    if "jobs_db" not in request.fixturenames:
+        yield
+        return
+    dsn = request.getfixturevalue("jobs_db")
+    yield
+    import psycopg
+    from dsgeorref.contexts.job_orchestration.adapters.jobs.replaying import replay_library
+    from dsgeorref.contexts.job_orchestration.domain.jobs.replay import simulate
+
+    with psycopg.connect(dsn) as connection:
+        rows = connection.execute(
+            "SELECT id, snapshot FROM jobs.scheduler_decisions ORDER BY decided_at, id"
+        ).fetchall()
+    library = replay_library()
+    for decision, snapshot in rows:
+        result = simulate(snapshot, library)
+        assert result.agrees is not False, (decision, result)
+
+
 class Plans:
     """Stand-in for the EPIC-029 ProcessingPlan authority."""
 

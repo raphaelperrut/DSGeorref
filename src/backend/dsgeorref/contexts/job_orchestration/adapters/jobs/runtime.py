@@ -136,7 +136,8 @@ def build_jobs(
     return Jobs(PostgresJobsUnitOfWork(dsn), plans, batch or batch_profile())
 
 
-def _contract() -> dict[str, Any]:
+def contract_document() -> dict[str, Any]:
+    """The state-machine contract, checked against the version this code supports."""
     document: dict[str, Any] = json.loads(CONTRACT.read_text(encoding="utf-8"))
     if document["version"] != SUPPORTED:
         raise JobError("invalid_input")
@@ -148,7 +149,7 @@ def build_engine(
 ) -> Engine:
     """Engine with the retry policy and containment timeout of the state-machine contract,
     admitting every stage through the Resource Governor (EPIC-019)."""
-    document = _contract()
+    document = contract_document()
     retry = {"version": document["version"], "retry": document["retry"]}
     return Engine(
         PostgresJobsUnitOfWork(dsn),
@@ -217,4 +218,6 @@ def build_reconciler(dsn: str, drain: DrainAuthority) -> DrainReconciler:
 
 def build_invariants(dsn: str) -> Invariants:
     """Read-only invariant checks, with the retry budget of the state-machine contract."""
-    return Invariants(PostgresJobsUnitOfWork(dsn), int(_contract()["retry"]["max_attempts"]))
+    return Invariants(
+        PostgresJobsUnitOfWork(dsn), int(contract_document()["retry"]["max_attempts"])
+    )

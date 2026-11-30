@@ -341,7 +341,7 @@ REQ-SRG-002,NAO_FUNCIONAL,P1,ADR-053,EPIC-005/EPIC-028,STORY-0737,test_change_im
 REQ-SRG-003,NAO_FUNCIONAL,P0,ADR-053,EPIC-028/EPIC-043,STORY-0737/STORY-0256,test_multidimensional_promotion_gate_stratified_budgets_uncertainty_and_no_hard_gate_compensation,PENDING
 REQ-SRG-004,NAO_FUNCIONAL,P1,ADR-053,EPIC-028/EPIC-043/EPIC-049,STORY-0737/STORY-0257/STORY-0297,test_versioned_scientific_pipeline_bundle_dual_run_pinning_atomic_promotion_and_rollback,PENDING
 REQ-SRP-001,NAO_FUNCIONAL,P1,ADR-053,EPIC-040/EPIC-104,STORY-0242/STORY-0652,test_scheduler_execution_snapshot_selective_immutable_redacted_and_versioned,ACCEPTED
-REQ-SRP-002,FUNCIONAL,P1,ADR-037,EPIC-005/EPIC-104,STORY-0711/STORY-0649,test_offline_scheduler_decision_replay_without_scientific_workload_or_providers,PENDING
+REQ-SRP-002,FUNCIONAL,P1,ADR-037,EPIC-005/EPIC-104,STORY-0711/STORY-0649,test_offline_scheduler_decision_replay_without_scientific_workload_or_providers,ACCEPTED
 REQ-SRP-003,FUNCIONAL,P1,ADR-053,EPIC-037/EPIC-104,STORY-0744/STORY-0648,test_invariant_equivalence_divergence_classification_and_first_causal_event,PENDING
 REQ-SRP-004,NAO_FUNCIONAL,P1,ADR-053,EPIC-073/EPIC-076/EPIC-104,STORY-0460/STORY-0476/STORY-0648,test_signed_redacted_retained_scheduler_reproduction_bundle_limits,PENDING
 REQ-SUP-001,NAO_FUNCIONAL,P0,ADR-024,EPIC-005/EPIC-080,STORY-0711/STORY-0500,test_release_sbom_signature_provenance_immutable_pins,PENDING
