@@ -1,5 +1,5 @@
 {
-  "version": "1.9.0",
+  "version": "1.10.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -22,6 +22,7 @@
     "get_admin_scheduler_metrics": "admin_governor:read",
     "get_jobs_jobid_progress": "job:read",
     "get_admin_scheduler_slos": "admin_governor:read",
+    "get_admin_jobs_jobid_scheduler_bundle": "admin_governor:read",
     "get_jobs_jobid_diagnosis": "job:read"
   },
   "project_role_grants": {
@@ -66,7 +67,7 @@
     ],
     "source": "administrator_account",
     "project_scope": false,
-    "rule": "EPIC-019 (#178): the Resource Governor is the machine's, not a project's; only administrator accounts read it, a PAT still needs the explicit scope; EPIC-068 (#232): only administrator accounts set a job's priority (job_priority:update), audited as JobPriorityChanged; EPIC-068 Lote 3: only administrator accounts read (admin_governor:read) and set (project_quota:update) a project's quota, audited in jobs.project_quota_changes; EPIC-069: only administrator accounts read the scheduler metrics (admin_governor:read); EPIC-069 Lote 4: only administrator accounts read the scheduler SLOs (admin_governor:read)"
+    "rule": "EPIC-019 (#178): the Resource Governor is the machine's, not a project's; only administrator accounts read it, a PAT still needs the explicit scope; EPIC-068 (#232): only administrator accounts set a job's priority (job_priority:update), audited as JobPriorityChanged; EPIC-068 Lote 3: only administrator accounts read (admin_governor:read) and set (project_quota:update) a project's quota, audited in jobs.project_quota_changes; EPIC-069: only administrator accounts read the scheduler metrics (admin_governor:read); EPIC-069 Lote 4: only administrator accounts read the scheduler SLOs (admin_governor:read); EPIC-104 Lote 4: only administrator accounts read a job's scheduler bundle (admin_governor:read), which shows other projects' waiting stages under pseudonyms"
   },
   "diagnosis": "EPIC-069 Lote 5 (#233): whoever reads a job reads its diagnosis. The safe actions it lists are decided by BC-002 like any request, for the caller's role on the job's project (instance actions for administrators); a check there is not a request and is not audited, while running an action is authorized and audited as usual"
 }

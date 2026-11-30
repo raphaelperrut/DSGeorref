@@ -1134,6 +1134,59 @@ export type JobProgress = {
 };
 
 /**
+ * GetAdminJobsJobidSchedulerBundleResponse
+ */
+export type GetAdminJobsJobidSchedulerBundleResponse = {
+    data: SchedulerBundle;
+};
+
+/**
+ * SchedulerBundle
+ *
+ * scheduler-bundle/1 (EPIC-104, REQ-SRP-004, ADR-061). As decisões do scheduler de um job, redigidas e assinadas, para refazer offline com `dsgeorref ops replay`. Gerado sob demanda, nunca armazenado. Ids de outros jobs, estágios e projetos viram pseudônimos; não há refs de payload ou resultado, atores, secrets nem payloads raster. `integrity` é o SHA-256 do JSON canônico sem `integrity` e `signature`; `signature` é Ed25519 sobre o JSON canônico sem `signature`.
+ */
+export type SchedulerBundle = {
+    schema: 'scheduler-bundle/1';
+    generatedAt: string;
+    job: {
+        jobId: string;
+        projectId: string;
+        state: string;
+        planVersion: string | null;
+        executionMode: string | null;
+        createdAt: string;
+    };
+    redaction: {
+        [key: string]: unknown;
+    };
+    limits: {
+        maxSnapshots: number;
+        truncated: boolean;
+    };
+    /**
+     * scheduler-snapshot/1 (contracts/contexts/job_orchestration/job/snapshots-replay-e-bundles-do-scheduler/scheduler-snapshot.schema.json), em ordem de decisão.
+     */
+    snapshots: Array<{
+        [key: string]: unknown;
+    }>;
+    profiles: Array<{
+        kind: string;
+        document: {
+            [key: string]: unknown;
+        };
+    }>;
+    integrity: {
+        algorithm: string;
+        digest: string;
+    };
+    signature: {
+        algorithm: string;
+        keyId: string;
+        value: string;
+    };
+};
+
+/**
  * GetAdminSchedulerSlosResponse
  */
 export type GetAdminSchedulerSlosResponse = {
@@ -4962,6 +5015,64 @@ export type GetAdminSchedulerSlosResponses = {
 };
 
 export type GetAdminSchedulerSlosResponse2 = GetAdminSchedulerSlosResponses[keyof GetAdminSchedulerSlosResponses];
+
+export type GetAdminJobsJobidSchedulerBundleData = {
+    body?: never;
+    path: {
+        /**
+         * Identificador de jobId.
+         */
+        jobId: string;
+    };
+    query?: never;
+    url: '/admin/jobs/{jobId}/scheduler-bundle';
+};
+
+export type GetAdminJobsJobidSchedulerBundleErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    412: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAdminJobsJobidSchedulerBundleError = GetAdminJobsJobidSchedulerBundleErrors[keyof GetAdminJobsJobidSchedulerBundleErrors];
+
+export type GetAdminJobsJobidSchedulerBundleResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAdminJobsJobidSchedulerBundleResponse;
+};
+
+export type GetAdminJobsJobidSchedulerBundleResponse2 = GetAdminJobsJobidSchedulerBundleResponses[keyof GetAdminJobsJobidSchedulerBundleResponses];
 
 export type GetAdminProjectsProjectidQuotaData = {
     body?: never;

@@ -61,6 +61,8 @@ class JobError(Exception):
         "duplicate": "conflict",
         "plan_authority_unavailable": "internal_error",
         "authority_unavailable": "internal_error",
+        # ADR-061: the installation has no key to sign a scheduler bundle.
+        "signing_unavailable": "precondition_failed",
     }
 
     def __init__(self, code: str) -> None:

@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from dsgeorref.contexts.job_orchestration.domain.jobs.bundle import digest
 from dsgeorref.contexts.job_orchestration.domain.jobs.divergence import report
 from dsgeorref.contexts.job_orchestration.domain.jobs.governor import ResourceProfile
 from dsgeorref.contexts.job_orchestration.domain.jobs.model import JobError, RetryPolicy
@@ -18,6 +19,7 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.replay import Library
 from dsgeorref.contexts.job_orchestration.domain.jobs.scheduling import profile_ref
 
 from .runtime import contract_document, resource_document
+from .signing import load_public, verify
 
 
 def replay_library() -> Library:
@@ -32,11 +34,22 @@ def replay_library() -> Library:
     )
 
 
-def replay_file(bundle: Path, profile: Path | None = None) -> tuple[dict[str, Any], int]:
+class UnverifiedBundle(ValueError):
+    """The bundle's SHA-256 or Ed25519 signature does not hold (ADR-061)."""
+
+
+def replay_file(
+    bundle: Path, profile: Path | None = None, public_key: Path | None = None
+) -> tuple[dict[str, Any], int]:
     """The report and the exit code: 0 when every decision is equivalent, 3 otherwise.
-    ValueError for a file that cannot be read as snapshots and profiles."""
+    ValueError for a file that cannot be read as snapshots and profiles; UnverifiedBundle
+    when its SHA-256 does not match, or `public_key` does not verify its signature. The
+    `--json` output of `admin bundle` ({"data": bundle}) is read as the bundle itself."""
     try:
         document = json.loads(bundle.read_text(encoding="utf-8"))
+        if isinstance(document, dict) and set(document) == {"data"}:
+            document = document["data"]
+        _verified(document, public_key)
         snapshots = document["snapshots"]
         if not isinstance(snapshots, list):
             raise ValueError("snapshots")
@@ -61,3 +74,13 @@ def _add(library: Library, entry: Any) -> None:
         library.add(profile_ref(document), RetryPolicy.load(document["retry"]))
     else:
         raise KeyError(kind)
+
+
+def _verified(document: Any, public_key: Path | None) -> None:
+    integrity = document.get("integrity") if isinstance(document, dict) else None
+    if integrity is not None and (
+        not isinstance(integrity, dict) or integrity.get("digest") != digest(document)
+    ):
+        raise UnverifiedBundle("integrity")
+    if public_key is not None and not verify(document, load_public(public_key.read_bytes())):
+        raise UnverifiedBundle("signature")

@@ -1836,6 +1836,38 @@
       "api_name": "Administração e operação",
       "domain": "OPS",
       "method": "GET",
+      "path": "/admin/jobs/{jobId}/scheduler-bundle",
+      "authorization": "Política central server-side",
+      "idempotency": "Não aplicável",
+      "response": "JSON tipado ou `application/problem+json`",
+      "operation_id": "get_admin_jobs_jobid_scheduler_bundle",
+      "mutating": false,
+      "success_status": 200,
+      "request_schema": null,
+      "response_schema": "GetAdminJobsJobidSchedulerBundleResponse",
+      "resource_schema": "SchedulerBundle",
+      "permission": "admin_governor:read",
+      "error_codes": [
+        "validation_failed",
+        "unauthorized",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "precondition_failed",
+        "rate_limited",
+        "internal_error"
+      ],
+      "contract_status": "FROZEN",
+      "specific_contract": true,
+      "contract_file": "contracts/http/operations/get_admin_jobs_jobid_scheduler_bundle.md",
+      "bounded_context": "BC-010",
+      "bounded_context_name": "Orquestração de Jobs e Recursos"
+    },
+    {
+      "api_id": "API-010",
+      "api_name": "Administração e operação",
+      "domain": "OPS",
+      "method": "GET",
       "path": "/admin/projects/{projectId}/quota",
       "authorization": "Política central server-side",
       "idempotency": "Não aplicável",
@@ -2248,5 +2280,5 @@
       "bounded_context_name": "Operações, Auditoria e Suporte"
     }
   ],
-  "baseline_version": "2.19.0"
+  "baseline_version": "2.20.0"
 }

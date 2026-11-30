@@ -91,7 +91,8 @@ Os processos ficam no mesmo executável e não precisam de token:
 | `dsgeorref ops ready` | diz se o worker pode rodar (drenagem) |
 | `dsgeorref ops reconcile` | confere os invariantes dos jobs (0 quando valem) |
 | `dsgeorref ops preflight` | preflight de hardware (0 cabe, 3 não cabe, 1 não rodou) |
-| `dsgeorref ops replay ARQ [--profile ARQ]` | refaz offline as decisões gravadas do scheduler e imprime o relatório `scheduler-replay/1` (0 todas equivalentes, 3 alguma diverge ou não pôde ser refeita, 1 arquivo inutilizável); não usa configuração, banco nem token |
+| `dsgeorref ops replay ARQ [--profile ARQ] [--public-key ARQ]` | confere o SHA-256 do bundle e, com `--public-key`, a assinatura (1 se falhar), e refaz offline as decisões gravadas do scheduler e imprime o relatório `scheduler-replay/1` (0 todas equivalentes, 3 alguma diverge ou não pôde ser refeita, 1 arquivo inutilizável); não usa configuração, banco nem token |
+| `dsgeorref admin bundle JOB --json > bundle.json` | exporta as decisões do scheduler do job, redigidas e assinadas (só administradores; a instalação precisa de `DSGEOREF_BUNDLE_SIGNING_KEY`, ADR-061); `ops replay bundle.json --public-key chave.pub` confere a assinatura e refaz as decisões |
 
 Eles leem `DSGEOREF_JOBS_DSN`, `DSGEOREF_BROKER_URL` e as demais variáveis da instância. Sem uma delas,
 saem com 1 e não mostram a configuração.

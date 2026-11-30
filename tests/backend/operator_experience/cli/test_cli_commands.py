@@ -13,6 +13,9 @@ import uuid
 import pytest
 import yaml
 from conftest import ROOT, token
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from dsgeorref.contexts.job_orchestration.adapters.jobs.signing import verify
 from jsonschema import Draft202012Validator
 
 OPENAPI = yaml.safe_load((ROOT / "contracts/http/openapi.yaml").read_text(encoding="utf-8"))
@@ -95,6 +98,10 @@ def calls(scene):
         "admin governor": (["admin", "governor"], "/admin/governor"),
         "admin metrics": (["admin", "metrics"], "/admin/scheduler/metrics"),
         "admin slos": (["admin", "slos"], "/admin/scheduler/slos"),
+        "admin bundle": (
+            ["admin", "bundle", scene["job"]],
+            f"/admin/jobs/{scene['job']}/scheduler-bundle",
+        ),
         "admin quota": (
             ["admin", "quota", scene["project"]],
             f"/admin/projects/{scene['project']}/quota",
@@ -102,7 +109,33 @@ def calls(scene):
     }
 
 
-def test_epic_020_dominio_every_command_answers_the_rest_body(api, cli, scene):
+@pytest.fixture
+def signing_key(tmp_path, monkeypatch):
+    """A throwaway installation key (ADR-061): the scheduler bundle is never unsigned."""
+    key = Ed25519PrivateKey.generate()
+    path = tmp_path / "bundle-signing.pem"
+    pem = key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+    path.write_bytes(pem)
+    monkeypatch.setenv("DSGEOREF_BUNDLE_SIGNING_KEY", str(path))
+    return key.public_key()
+
+
+def same_bundle(body, expected, public):
+    """Two bundles of one job differ only in when they were made, the salt of their
+    pseudonyms and so their digest and signature: each must verify on its own."""
+    first, second = body["data"], expected["data"]
+    assert verify(first, public) and verify(second, public)
+    for key in ("schema", "job", "profiles", "limits", "redaction"):
+        assert first[key] == second[key], key
+    outcomes = [(s["kind"], s["outcome"]) for s in first["snapshots"]]
+    assert outcomes == [(s["kind"], s["outcome"]) for s in second["snapshots"]]
+
+
+def test_epic_020_dominio_every_command_answers_the_rest_body(api, cli, scene, signing_key):
     table = calls(scene)
     reads = {n for n, c in CLI["commands"].items() if not c.get("mutation") and n != "jobs wait"}
     assert set(table) == reads
@@ -116,6 +149,9 @@ def test_epic_020_dominio_every_command_answers_the_rest_body(api, cli, scene):
         expected = rest.json()
         if name in ("admin governor", "admin metrics", "admin slos"):  # observed when read
             body["data"].pop("observedAt"), expected["data"].pop("observedAt")
+        if name == "admin bundle":
+            same_bundle(body, expected, signing_key)
+            continue
         assert body == expected, name
 
 

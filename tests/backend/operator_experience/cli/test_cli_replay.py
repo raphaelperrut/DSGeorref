@@ -132,3 +132,44 @@ def test_a_missing_file_exits_one(tmp_path):
     env = {"XDG_CONFIG_HOME": str(tmp_path)}
     argv = ["ops", "replay", str(tmp_path / "absent.json")]
     assert main.main(argv, env, out, err, session=refuse) == 1
+
+
+def signed_bundle(private):
+    """A scheduler bundle of the recorded decisions, signed as an installation signs it."""
+    from dsgeorref.contexts.job_orchestration.adapters.jobs.bundling import profile_documents
+    from dsgeorref.contexts.job_orchestration.adapters.jobs.signing import sign
+    from dsgeorref.contexts.job_orchestration.domain.jobs.bundle import assemble, pseudonym
+
+    job = {"id": uuid.uuid4(), "project_id": uuid.uuid4(), "state": "succeeded",
+           "created_at": NOW}  # fmt: skip
+    document = assemble(job, recorded(), profile_documents(), pseudonym(b"salt"), NOW)
+    return sign(document, private)
+
+
+def test_a_signed_bundle_is_verified_before_it_is_replayed(tmp_path):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    private = Ed25519PrivateKey.generate()
+    public = tmp_path / "key.pub"
+    public.write_bytes(
+        private.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        )
+    )
+    document = signed_bundle(private)
+    code, out, err = replay(tmp_path, {"data": document}, "--public-key", str(public))
+    assert (code, err) == (0, "") and json.loads(out)["counts"]["equivalent"] == 2
+    tampered = copy.deepcopy(document)
+    tampered["snapshots"][1]["outcome"]["delaySeconds"] = 1  # digest no longer holds
+    code, out, err = replay(tmp_path, tampered)
+    assert (code, out) == (1, "")
+    assert err.strip() == "o digest ou a assinatura do bundle não confere; nada foi refeito"
+    other = Ed25519PrivateKey.generate().public_key()
+    public.write_bytes(
+        other.public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+        )
+    )
+    code, _out, _err = replay(tmp_path, document, "--public-key", str(public))
+    assert code == 1  # another key does not verify it

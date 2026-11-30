@@ -184,6 +184,10 @@
       "en": "the file is not a set of scheduler snapshots and profiles",
       "pt-BR": "o arquivo não é um conjunto de snapshots e profiles do scheduler"
     },
+    "error.replay_signature": {
+      "en": "the bundle's digest or signature does not hold; nothing was replayed",
+      "pt-BR": "o digest ou a assinatura do bundle não confere; nada foi refeito"
+    },
     "error.language": {
       "en": "unknown language {value!r} (source: {source}); use en or pt-BR",
       "pt-BR": "idioma desconhecido {value!r} (origem: {source}); use en ou pt-BR"
@@ -396,6 +400,10 @@
       "en": "show the scheduler's SLOs per class and what violates them now (administrators only)",
       "pt-BR": "mostra os SLOs do scheduler por classe e o que os viola agora (só administradores)"
     },
+    "cmd.admin.bundle": {
+      "en": "export a job's scheduler decisions, redacted and signed, for `ops replay` (use --json; administrators only)",
+      "pt-BR": "exporta as decisões do scheduler de um job, redigidas e assinadas, para o `ops replay` (use --json; só administradores)"
+    },
     "cmd.jobs.diagnose": {
       "en": "explain why a job does not progress and list the safe actions you may run on it",
       "pt-BR": "explica por que um job não avança e lista as ações seguras que você pode executar nele"
@@ -407,6 +415,10 @@
     "arg.replay_profile": {
       "en": "another resource profile, to see what it would have decided",
       "pt-BR": "outro profile de recursos, para ver o que ele teria decidido"
+    },
+    "arg.replay_public_key": {
+      "en": "public key (PEM or ssh-ed25519) to verify the bundle's signature first",
+      "pt-BR": "chave pública (PEM ou ssh-ed25519) para conferir antes a assinatura do bundle"
     }
   },
   "argparse": {

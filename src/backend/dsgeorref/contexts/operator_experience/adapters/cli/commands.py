@@ -26,6 +26,7 @@ from dsgeorref.contexts.project_workspace.application.catalog.views import (
     root_view,
 )
 
+from .exports import admin_bundle
 from .session import JOBS, WORKSPACE, Session
 
 Document = dict[str, Any]
@@ -146,6 +147,7 @@ HANDLERS: dict[str, Handler] = {
     "admin quota": admin_quota,
     "admin metrics": admin_metrics,
     "admin slos": admin_slos,
+    "admin bundle": admin_bundle,  # EPIC-104 (exports.py)
 }
 # Columns of the text table of each list; resources print as fields.
 TEXT: dict[str, tuple[str, ...]] = {

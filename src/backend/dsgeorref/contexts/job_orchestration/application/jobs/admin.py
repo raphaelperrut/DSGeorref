@@ -1,6 +1,7 @@
 """Authorized instance administration of BC-010 (EPIC-019, EPIC-068, EPIC-069).
 
-The Resource Governor, the project quotas and the scheduler metrics belong to the machine,
+The Resource Governor, the project quotas, the scheduler metrics and the scheduler bundles
+(EPIC-104) belong to the machine,
 not to a project: only administrator accounts read or change them, through instance
 actions decided by BC-002 (`admin_governor:read`, `project_quota:update`).
 """
@@ -25,9 +26,10 @@ class AdminSurface:
         quotas: Quotas | None = None,
         metrics: Callable[[], Record] | None = None,
         slos: Callable[[], Record] | None = None,
+        bundle: Callable[[UUID], Record] | None = None,
     ) -> None:
         self.access, self.governor_state, self.quotas = access, governor, quotas
-        self.metrics_source, self.slos_source = metrics, slos
+        self.metrics_source, self.slos_source, self.bundle_source = metrics, slos, bundle
 
     def governor(self, credential: Any) -> Record:
         """EPIC-019: the Resource Governor of the machine."""
@@ -43,6 +45,12 @@ class AdminSurface:
         """EPIC-069: the scheduler's SLOs per class and what violates them now."""
         self.access.authorize_instance(credential, "admin_governor:read")
         return _available(self.slos_source)()
+
+    def scheduler_bundle(self, credential: Any, job_id: UUID) -> Record:
+        """EPIC-104: a job's scheduler decisions, redacted and signed (ADR-061). It shows
+        other projects' waiting stages under pseudonyms: administrators only."""
+        self.access.authorize_instance(credential, "admin_governor:read")
+        return _available(self.bundle_source)(job_id)
 
     def quota(self, credential: Any, project: UUID) -> Record:
         """EPIC-068: a project's quota and its latest changes."""
