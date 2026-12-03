@@ -1,0 +1,377 @@
+name: Publish BP-003 PostgreSQL/PostGIS
+
+# STORY-0769 / ISSUE-0876 / TASK-0772 (PR #1076, Owner decisions on #104).
+# Builds PostgreSQL 18.7 + PostGIS 3.7.0 on the official Alpine 3.24 image, pinned by
+# digest; sqlite-libs comes from Alpine edge (3.54.1, fixes CVE-2026-119373/119374/119379)
+# because v3.24 still ships 3.53.4. Pull requests that touch this file only validate:
+# build, smoke test, SBOM and the Grype gate, read-only and without secrets. Publishing
+# needs a manual dispatch on protected main and the Owner's approval of the environment.
+
+on:
+  pull_request:
+    paths:
+      - .github/workflows/publish-bp003-postgis.yaml
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the validated image (requires approval of bp003-postgis-release)
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A validation run may be replaced; a publication is never interrupted.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BASE_IMAGE: docker.io/library/postgres:18.7-alpine3.24@sha256:68e33adb18d9962952f00d5e3b8644305e10e375f98dd652bf6ee6a1836314ba
+  POSTGIS_SOURCE: https://github.com/postgis/postgis/archive/3.7.0.tar.gz
+  POSTGIS_SHA256: 306d68a115b88c59d9ffbd134b28fd1b0eccb7b0dabcbb5df2dc0b009d9de848
+  SQLITE_LIBS: sqlite-libs-3.54.1-r0
+  CANDIDATE: bp003-postgis:candidate
+  PACKAGE: ghcr.io/raphaelperrut/dsgeorref-bp003-postgis
+  CERTIFICATE_IDENTITY: https://github.com/raphaelperrut/DSGeorref/.github/workflows/publish-bp003-postgis.yaml@refs/heads/main
+  OIDC_ISSUER: https://token.actions.githubusercontent.com
+
+jobs:
+  validate:
+    if: >-
+      github.repository == 'raphaelperrut/DSGeorref' && (
+        (github.event_name == 'pull_request' &&
+         github.event.pull_request.head.repo.full_name == github.repository) ||
+        (github.event_name == 'workflow_dispatch' &&
+         github.ref == 'refs/heads/main' && github.ref_protected)
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - &install_oras
+        name: Install checksum-pinned ORAS
+        run: |
+          tools="$RUNNER_TEMP/bp003-tools"
+          mkdir -p "$tools"
+          curl --fail --silent --show-error --location \
+            https://github.com/oras-project/oras/releases/download/v1.3.4/oras_1.3.4_linux_amd64.tar.gz \
+            --output "$tools/oras.tar.gz"
+          echo "f27adb935022d94df8dc77719c322dda592c78a0d57a6f7dcdd8d900b248c454  $tools/oras.tar.gz" | sha256sum --check
+          tar -xzf "$tools/oras.tar.gz" -C "$tools" oras
+          echo "$tools" >> "$GITHUB_PATH"
+
+      - name: Install checksum-pinned Syft and Grype
+        run: |
+          tools="$RUNNER_TEMP/bp003-tools"
+          curl --fail --silent --show-error --location \
+            https://github.com/anchore/syft/releases/download/v1.52.0/syft_1.52.0_linux_amd64.tar.gz \
+            --output "$tools/syft.tar.gz"
+          echo "caeedb81fb0491615f1ebd1761e4145d41ee86dd2cc7bf80669f9f5ad9d6133d  $tools/syft.tar.gz" | sha256sum --check
+          tar -xzf "$tools/syft.tar.gz" -C "$tools" syft
+          curl --fail --silent --show-error --location \
+            https://github.com/anchore/grype/releases/download/v0.122.1/grype_0.122.1_linux_amd64.tar.gz \
+            --output "$tools/grype.tar.gz"
+          echo "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538  $tools/grype.tar.gz" | sha256sum --check
+          tar -xzf "$tools/grype.tar.gz" -C "$tools" grype
+
+      - name: Build the candidate from the inline recipe
+        run: |
+          mkdir -p evidence "$RUNNER_TEMP/context"
+          docker build --platform linux/amd64 --pull --no-cache \
+            --build-arg BASE_IMAGE --build-arg POSTGIS_SOURCE --build-arg POSTGIS_SHA256 \
+            --build-arg SQLITE_LIBS --tag "$CANDIDATE" --file - "$RUNNER_TEMP/context" <<'DOCKERFILE'
+          ARG BASE_IMAGE
+          FROM ${BASE_IMAGE} AS build
+          ARG POSTGIS_SOURCE
+          ARG POSTGIS_SHA256
+          # PostGIS core only: the BP-003 venue uses no raster, topology, GDAL or SFCGAL.
+          RUN set -eux; \
+              apk add --no-cache --virtual .build-deps $DOCKER_PG_LLVM_DEPS \
+                  autoconf automake file g++ gcc gettext-dev geos-dev git gmp-dev json-c-dev libtool \
+                  libxml2-dev make pcre2-dev perl proj-dev protobuf-c-dev; \
+              wget -O /tmp/postgis.tar.gz "$POSTGIS_SOURCE"; \
+              echo "$POSTGIS_SHA256 */tmp/postgis.tar.gz" | sha256sum -c -; \
+              mkdir -p /usr/src/postgis; \
+              tar -xzf /tmp/postgis.tar.gz -C /usr/src/postgis --strip-components 1; \
+              cd /usr/src/postgis; \
+              gettextize; \
+              ./autogen.sh; \
+              ./configure --enable-lto --without-raster --without-topology; \
+              make -j"$(nproc)"; \
+              make install DESTDIR=/stage
+
+          FROM ${BASE_IMAGE}
+          ARG BASE_IMAGE
+          ARG POSTGIS_SOURCE
+          ARG POSTGIS_SHA256
+          ARG SQLITE_LIBS
+          LABEL org.opencontainers.image.base.name="${BASE_IMAGE}" \
+                org.opencontainers.image.version="18.7-postgis3.7.0" \
+                org.opencontainers.image.licenses="PostgreSQL AND GPL-2.0-or-later" \
+                io.dsgeorref.postgis.source="${POSTGIS_SOURCE}" \
+                io.dsgeorref.postgis.sha256="${POSTGIS_SHA256}"
+          # sqlite-libs is the only package taken from edge; the tag pins it there.
+          RUN set -eux; \
+              echo '@edge https://dl-cdn.alpinelinux.org/alpine/edge/main' >> /etc/apk/repositories; \
+              apk upgrade --no-cache; \
+              apk add --no-cache 'sqlite-libs@edge' geos gmp proj json-c libstdc++ libxml2 \
+                  pcre2 protobuf-c su-exec; \
+              apk list --installed sqlite-libs | grep -q "^${SQLITE_LIBS} "; \
+              entrypoint=/usr/local/bin/docker-entrypoint.sh; \
+              grep -F 'exec gosu postgres' "$entrypoint"; \
+              sed -i 's/exec gosu postgres/exec su-exec postgres/' "$entrypoint"; \
+              rm /usr/local/bin/gosu
+          COPY --from=build /stage/usr/local/ /usr/local/
+          DOCKERFILE
+
+      - name: Smoke test PostgreSQL, PostGIS and the pinned libraries
+        run: |
+          docker run --rm --entrypoint sh "$CANDIDATE" -c '
+            set -eu
+            ! test -e /usr/local/bin/gosu
+            # The only Grype exception (CVE-2026-119586) holds while no sqlite3 CLI ships.
+            ! command -v sqlite3
+            apk list --installed sqlite-libs proj geos libcrypto3 libssl3
+          ' | tee evidence/packages.txt
+          docker run --detach --name bp003-smoke -e POSTGRES_PASSWORD=bp003-validation-only "$CANDIDATE"
+          for _ in $(seq 1 90); do
+            # The init phase runs a temporary server first; the second message is the real one.
+            if [ "$(docker logs bp003-smoke 2>&1 | grep -c 'ready to accept connections')" -ge 2 ]; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec -i bp003-smoke psql -U postgres -v ON_ERROR_STOP=1 -At > evidence/smoke.txt <<'SQL'
+          CREATE EXTENSION postgis;
+          SHOW server_version;
+          SELECT postgis_lib_version();
+          SELECT postgis_full_version();
+          SELECT ST_AsText(ST_SnapToGrid(ST_Transform(ST_SetSRID(ST_MakePoint(-47.88, -15.79), 4326), 31983), 1));
+          SELECT ST_Intersects(ST_Buffer(ST_MakePoint(0, 0), 1), ST_MakePoint(0.5, 0.5));
+          SELECT ST_AsGeoJSON(ST_MakePoint(1, 2));
+          SELECT length(ST_AsMVT(tile)) > 0 FROM (
+            SELECT ST_AsMVTGeom(ST_MakePoint(10, 10), ST_MakeEnvelope(0, 0, 4096, 4096)) AS geom
+          ) AS tile;
+          SQL
+          docker rm --force bp003-smoke
+          cat evidence/smoke.txt
+          grep -qx '18.7' evidence/smoke.txt
+          grep -qx '3.7.0' evidence/smoke.txt
+          grep -qx 'POINT(191433 8252182)' evidence/smoke.txt
+          grep -q "^${SQLITE_LIBS} " evidence/packages.txt
+
+      - name: Export the exact candidate bytes as an OCI layout
+        run: |
+          layout="$RUNNER_TEMP/layout"
+          mkdir -p "$layout"
+          docker save "$CANDIDATE" | tar -x -C "$layout"
+          jq -e '.manifests | length == 1' "$layout/index.json" > /dev/null
+          descriptor="$(jq -c '.manifests[0]' "$layout/index.json")"
+          jq -e '.mediaType == "application/vnd.oci.image.manifest.v1+json"' <<< "$descriptor" > /dev/null
+          digest="$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$"))' <<< "$descriptor")"
+          manifest="$layout/blobs/sha256/${digest#sha256:}"
+          test "sha256:$(sha256sum "$manifest" | cut -d' ' -f1)" = "$digest"
+          config="$(jq -er '.config.digest' "$manifest")"
+          jq -e '.os == "linux" and .architecture == "amd64"' "$layout/blobs/sha256/${config#sha256:}" > /dev/null
+          jq -n --arg digest "$digest" --arg config "$config" --arg base "$BASE_IMAGE" \
+            --arg postgis "$POSTGIS_SOURCE" --arg postgis_sha256 "$POSTGIS_SHA256" --arg sqlite "$SQLITE_LIBS" \
+            '{manifestDigest: $digest, configDigest: $config, platform: "linux/amd64", base: $base,
+              postgis: {source: $postgis, sha256: $postgis_sha256}, sqliteLibs: $sqlite}' \
+            > evidence/candidate.json
+          cp "$manifest" evidence/candidate-manifest.json
+          tar -C "$layout" -cf "$RUNNER_TEMP/candidate-layout.tar" .
+          cat evidence/candidate.json
+
+      - name: Generate the SBOM from the exported bytes
+        env:
+          SYFT_CHECK_FOR_APP_UPDATE: 'false'
+        run: |
+          syft scan "oci-dir:$RUNNER_TEMP/layout" \
+            -o "syft-json=$RUNNER_TEMP/candidate.syft.json" -o "spdx-json=evidence/sbom.spdx.json"
+          jq -e '.spdxVersion == "SPDX-2.3" and (.packages | length > 0)' evidence/sbom.spdx.json > /dev/null
+
+      - name: Gate on high or critical vulnerabilities
+        env:
+          GRYPE_CHECK_FOR_APP_UPDATE: 'false'
+        run: |
+          # One exception, decided by the Owner on #1076: CVE-2026-119586 is in the sqlite3
+          # CLI `.recover` command ("not a bug in the core SQLite library", sqlite.org/cves.html)
+          # and has no fixed version; the image ships only sqlite-libs, checked in the smoke test.
+          cat > "$RUNNER_TEMP/grype.yaml" <<'YAML'
+          ignore:
+            - vulnerability: CVE-2026-119586
+              package:
+                name: sqlite-libs
+                type: apk
+          YAML
+          jq -n '{exceptions: [{vulnerability: "CVE-2026-119586", package: "sqlite-libs",
+            justification: "vulnerable_code_not_present", detail: "sqlite3 CLI .recover only; CLI not in the image",
+            reference: "https://www.sqlite.org/cves.html", decision: "https://github.com/raphaelperrut/DSGeorref/pull/1076"}]}' \
+            > evidence/exceptions.json
+          status=0
+          grype "sbom:$RUNNER_TEMP/candidate.syft.json" --config "$RUNNER_TEMP/grype.yaml" --fail-on high \
+            --output json --file evidence/vulnerabilities.json || status=$?
+          jq -r '.ignoredMatches[]? | "Ignored \(.vulnerability.id) \(.artifact.name) \(.artifact.version)"' \
+            evidence/vulnerabilities.json | sort -u
+          jq -r '.matches[] | select(.vulnerability.severity == "High" or .vulnerability.severity == "Critical")
+            | "\(.vulnerability.severity) \(.vulnerability.id) \(.artifact.name) \(.artifact.version)"' \
+            evidence/vulnerabilities.json | sort -u | tee evidence/blocking-findings.txt
+          exit "$status"
+
+      - name: Upload validation evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: bp003-postgis-validation-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+
+      - name: Upload the validated image layout
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: bp003-postgis-image-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate-layout.tar
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.publish &&
+      github.repository == 'raphaelperrut/DSGeorref' &&
+      github.ref == 'refs/heads/main' && github.ref_protected
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Owner decision on #1076: the Owner approves deployments to this environment (main only).
+    environment: bp003-postgis-release
+    permissions:
+      packages: write
+      id-token: write
+    steps:
+      - name: Require this workflow on main
+        run: test "$GITHUB_WORKFLOW_REF" = "${CERTIFICATE_IDENTITY#https://github.com/}"
+
+      - *install_oras
+
+      - name: Install checksum-pinned Cosign
+        run: |
+          tools="$RUNNER_TEMP/bp003-tools"
+          curl --fail --silent --show-error --location \
+            https://github.com/sigstore/cosign/releases/download/v3.1.3/cosign-linux-amd64 \
+            --output "$tools/cosign"
+          echo "4629c757b7618056f8ddd7e2625ae9fdd94c0372a65049520bc7d9df9efc7f71  $tools/cosign" | sha256sum --check
+          chmod 0755 "$tools/cosign"
+
+      - name: Retrieve evidence from the same workflow attempt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: bp003-postgis-validation-${{ github.run_attempt }}
+          path: evidence/
+
+      - name: Retrieve the validated image from the same workflow attempt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: bp003-postgis-image-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/image
+
+      - name: Verify the image and evidence before authenticating
+        run: |
+          layout="$RUNNER_TEMP/layout"
+          mkdir -p "$layout"
+          tar -xf "$RUNNER_TEMP/image/candidate-layout.tar" -C "$layout"
+          digest="$(jq -er '.manifestDigest' evidence/candidate.json)"
+          test "$(jq -er '.manifests[0].digest' "$layout/index.json")" = "$digest"
+          test "sha256:$(sha256sum "$layout/blobs/sha256/${digest#sha256:}" | cut -d' ' -f1)" = "$digest"
+          cmp evidence/candidate-manifest.json "$layout/blobs/sha256/${digest#sha256:}"
+          test -s evidence/sbom.spdx.json
+          jq -e '[.matches[] | select(.vulnerability.severity == "High" or .vulnerability.severity == "Critical")]
+            | length == 0' evidence/vulnerabilities.json > /dev/null
+          echo "DIGEST=$digest" >> "$GITHUB_ENV"
+
+      - name: Authenticate to GHCR with the workflow token
+        uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Push the validated bytes and verify them by digest
+        id: copy
+        run: |
+          image="$PACKAGE@$DIGEST"
+          oras cp --from-oci-layout "$RUNNER_TEMP/layout@$DIGEST" "$image"
+          oras manifest fetch --output evidence/published-manifest.json "$image"
+          cmp evidence/candidate-manifest.json evidence/published-manifest.json
+          echo "IMAGE_REF=$image" >> "$GITHUB_ENV"
+
+      - name: Record build provenance
+        run: |
+          workflow="https://github.com/${GITHUB_WORKFLOW_REF%@*}@${GITHUB_SHA}"
+          invocation="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT"
+          jq -n --arg package "$PACKAGE" --arg digest "${DIGEST#sha256:}" \
+            --arg base "${BASE_IMAGE%@*}" --arg base_digest "${BASE_IMAGE##*@sha256:}" \
+            --arg postgis "$POSTGIS_SOURCE" --arg postgis_sha256 "$POSTGIS_SHA256" \
+            --arg sqlite "$SQLITE_LIBS" --arg workflow "$workflow" --arg commit "$GITHUB_SHA" \
+            --arg invocation "$invocation" '{
+            _type: "https://in-toto.io/Statement/v1",
+            subject: [{name: $package, digest: {sha256: $digest}}],
+            predicateType: "https://slsa.dev/provenance/v1",
+            predicate: {
+              buildDefinition: {
+                buildType: "https://github.com/raphaelperrut/DSGeorref/.github/workflows/publish-bp003-postgis.yaml#inline-build",
+                externalParameters: {platform: "linux/amd64", sqliteLibs: $sqlite, sqliteRepository: "alpine/edge/main"},
+                internalParameters: {environment: "bp003-postgis-release"},
+                resolvedDependencies: [
+                  {uri: ("docker://" + $base), digest: {sha256: $base_digest}},
+                  {uri: $postgis, digest: {sha256: $postgis_sha256}},
+                  {uri: $workflow, digest: {gitCommit: $commit}}
+                ]
+              },
+              runDetails: {builder: {id: $workflow}, metadata: {invocationId: $invocation}}
+            }
+          }' > evidence/provenance.intoto.json
+
+      - name: Attach, sign and verify OCI evidence and image
+        working-directory: evidence
+        run: |
+          sign_and_verify() {
+            local reference="$1" label="$2"
+            cosign sign --yes --bundle "$label.bundle.json" "$reference"
+            cosign verify --certificate-identity "$CERTIFICATE_IDENTITY" --certificate-oidc-issuer "$OIDC_ISSUER" \
+              --certificate-github-workflow-repository "$GITHUB_REPOSITORY" \
+              --certificate-github-workflow-ref "$GITHUB_REF" --certificate-github-workflow-sha "$GITHUB_SHA" \
+              --certificate-github-workflow-trigger workflow_dispatch --output json "$reference" \
+              > "$label.verification.json"
+            jq -e '.verificationMaterial.tlogEntries | any(.inclusionProof.checkpoint.envelope | type == "string" and length > 0)' \
+              "$label.bundle.json" > /dev/null
+          }
+
+          attach_and_verify() {
+            local file="$1" media_type="$2" label="$3" digest manifest blob
+            oras attach --artifact-type "$media_type" --format json "$IMAGE_REF" "$file:$media_type" \
+              > "$label.attach.json"
+            digest="$(jq -er '(.digest // .manifest.digest // .descriptor.digest) | select(test("^sha256:[0-9a-f]{64}$"))' "$label.attach.json")"
+            manifest="$(oras manifest fetch "$PACKAGE@$digest")"
+            blob="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            jq -e --arg subject "${IMAGE_REF##*@}" --arg type "$media_type" --arg blob "$blob" '
+              .subject.digest == $subject and .artifactType == $type
+              and (.layers | length == 1 and .[0].digest == $blob and .[0].mediaType == $type)
+            ' <<< "$manifest" > /dev/null
+            sign_and_verify "$PACKAGE@$digest" "$label"
+          }
+
+          attach_and_verify sbom.spdx.json application/spdx+json sbom
+          attach_and_verify provenance.intoto.json application/vnd.in-toto+json provenance
+          sign_and_verify "$IMAGE_REF" image
+          printf 'Verified OCI image: %s\n' "$IMAGE_REF" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Retain verification evidence
+        if: ${{ !cancelled() && steps.copy.outcome != '' && steps.copy.outcome != 'skipped' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: bp003-postgis-publication-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
