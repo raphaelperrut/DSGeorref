@@ -100,7 +100,7 @@ jobs:
               gettextize; \
               ./autogen.sh; \
               ./configure --enable-lto --without-raster --without-topology; \
-              make -j"$(nproc)"; \
+              make; \
               make install DESTDIR=/stage
 
           FROM ${BASE_IMAGE}
