@@ -56,3 +56,32 @@ demais, é `null`. A leitura recusa um veredito que discorde dos próprios gates
 As métricas que dependem do raster de saída (`nodata_introduced_ratio`,
 `output_resampling`) ficam declaradas em `not_applicable` até existir o warp, sem contar
 como ausentes.
+
+## Como cada coisa é medida (Lote 2)
+
+O código fica em `domain/sgv/`: `evidence.py` (o que o SGV lê), `geometry.py`,
+`fit_metrics.py`, `shape_metrics.py`, `measures.py` (as 16 métricas) e `checks.py` (os 7
+gates duros). O SGV lê só o que o candidato publica (homografia, inliers e contagens),
+mais o GSD aproximado do alvo, o CRS da referência e a área de contexto.
+
+- **Erro de transferência simétrico:** para cada inlier, o erro de ida em metros e o de
+  volta em pixels do alvo. Cada um é feito simétrico pela média com o outro sentido,
+  convertido pela escala local (raiz de |det J|) naquele ponto. Distribuição robusta:
+  mediana e percentil 95.
+- **Cobertura:** casco convexo dos inliers sobre a área útil (a imagem menos a borda) e
+  fração das células de uma grade 4 × 4 com algum inlier. **Alavancagem:** maior diagonal
+  da matriz chapéu do ajuste afim.
+- **Condicionamento:** número de condição da homografia entre quadros normalizados
+  (imagem em [-1, 1], mapa centrado e escalado na pegada).
+- **Leave-one-out:** reajuste por mínimos quadrados sem cada inlier, e o maior
+  deslocamento de um canto da pegada, em metros.
+- **Image Deformation Profile:** da pegada projetada, razão de área contra a esperada
+  (tamanho × GSD), ângulos, lados opostos e aspecto. Do Jacobiano numa grade 9 × 9 sobre a
+  área útil: escala local, anisotropia e resíduo não afim (a maior distância, na grade,
+  entre a homografia e a melhor afim).
+- **Reflexão e foldover:** pixels crescem para baixo e nortes para cima, então uma foto
+  fiel tem determinante do Jacobiano **negativo** em toda a área útil. Positivo é espelho;
+  troca de sinal é foldover.
+- Métrica que não se calcula (sem homografia, menos de 5 inliers, falha numérica, grade
+  além do horizonte) fica **ausente**, e `metrics_present` rejeita. Nada é estimado no
+  lugar.
