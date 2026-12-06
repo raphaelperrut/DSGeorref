@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .catalog import HARD_GATES, NOT_APPLICABLE, REVIEW_GATES, VERDICTS
-from .profile import SgvError
+from .errors import SgvError
 from .verdict import (
     VERDICT_SCHEMA_VERSION,
     HardGate,

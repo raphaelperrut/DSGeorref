@@ -1,6 +1,6 @@
 {
  "schema": "linha de base do EPIC-024 (Lote 5): ops georef-verify sobre os candidatos do pipeline clássico na partição development, com as janelas do manifesto e as da busca provável; erro contra o gabarito do próprio alvo",
- "run_on": "2026-12-06, computador do Owner (VM Linux, 4 núcleos, 4 GB), pacote geo do Lote 5",
+ "run_on": "2026-12-06, computador do Owner (VM Linux, 4 núcleos, 4 GB), pacote geo do Lote 5; verificação refeita em 2026-12-06 com o perfil no schema 2.0.0 (EPIC-025 Lote 1, mesmos limiares): vereditos e métricas idênticos",
  "libraries": {
   "opencv": "5.1.0",
   "numpy": "2.5.5",
@@ -19,7 +19,7 @@
  "sgv_profile": {
   "profile_id": "sgv-aerofoto-historica",
   "profile_version": "0.1.0",
-  "sha256": "ca6c93cd813fb6e08b99d008eb1b4fccf4d89aac967cbe0fd6695ae72524b48d"
+  "sha256": "ed7d5c12a634a20977d4e663d2061e32acef5540bf7f5339e59ffea64066554e"
  },
  "verifier_version": "1.0.0",
  "window_sources": {

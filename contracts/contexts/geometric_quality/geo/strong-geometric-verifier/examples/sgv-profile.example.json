@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "profile_id": "sgv-aerofoto-historica",
   "profile_version": "0.1.0",
   "provisional": true,
@@ -93,5 +93,13 @@
     "jacobian_grid": 9,
     "coverage_grid": 4,
     "useful_area_border_ratio": 0.06
-  }
+  },
+  "lineage": {
+    "origin": "official",
+    "parent": null,
+    "author": "raphaelperrut",
+    "created": "2026-12-06",
+    "justification": "primeira versão: limiares do Lote 1 do EPIC-024 (spike #1127); a calibração no AST-10 (EPIC-024 Lote 5) não encontrou candidatos dentro da tolerância, então os valores seguem provisórios"
+  },
+  "calibration": null
 }

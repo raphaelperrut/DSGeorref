@@ -1,13 +1,15 @@
-# Strong Geometric Verifier (BC-007, EPIC-024)
+# Strong Geometric Verifier (BC-007, EPIC-024, EPIC-025)
 
 Contratos do SGV, o gate independente e fail-closed entre o candidato de homografia
 (BC-006) e qualquer artefato definitivo (ADR-046).
 
-- `sgv-profile.schema.json` 1.0.0: o SGVProfile, imutável e com hash (REQ-QUAL-004,
-  REQ-SGVCAL-001). Traz o estrato a que se aplica, o mínimo de inliers, os dois limiares
-  de cada gate revisável e a medição (grade do Jacobiano, grade de cobertura, borda
-  excluída da área útil). O exemplo é **provisório**: os limites de deformação vêm do
-  protótipo do spike #1127, e os demais são propostos até a calibração do BP-002.
+- `sgv-profile.schema.json` **2.0.0**: o SGVProfile, que é o QualityProfile do SGV,
+  imutável e com hash (REQ-QUAL-004, REQ-SGVCAL-001). Traz o estrato a que se aplica, o
+  mínimo de inliers, os dois limiares de cada gate revisável e a medição (grade do
+  Jacobiano, grade de cobertura, borda excluída da área útil). Desde a 2.0.0 (EPIC-025)
+  traz também a própria linhagem e a calibração (seção "QualityProfile" abaixo). O exemplo
+  é **provisório**: os limites de deformação vêm do protótipo do spike #1127, e os demais
+  são propostos até a calibração do BP-002.
 - `../../../../domain/sgv-verdict.schema.json` **2.0.0**: o veredito. Substitui a 1.0.0,
   que não tinha consumidor: o id do candidato deixa de ser UUID, os gates dizem a
   severidade e as métricas declaram espaço, unidade, direção e normalização.
@@ -154,3 +156,30 @@ pares, com as janelas do manifesto e as da busca). A linha de base completa est�
 - **Próximo passo da calibração:** um casador que produza candidatos dentro da tolerância
   (LightGlue, EPIC-050, ou composição por vizinhas). Aí o lado do aceite se ajusta em
   `development` e se confere em `validation_protected`.
+
+## QualityProfile: linhagem, calibração e clones (EPIC-025 Lote 1)
+
+O perfil 2.0.0 carrega, dentro do documento que vai para o hash:
+
+- `lineage`:
+  - `origin`: `official` (versão do registro oficial) ou `custom` (clone auditado);
+  - `parent`: o perfil de que deriva, por id, versão e SHA-256. É `null` só na primeira
+    versão oficial;
+  - `author`, `created` e `justification`: quem fez, quando e por que esta versão existe
+    em relação ao pai.
+- `calibration`: a evidência em que os limiares se apoiam (BP-002): corpus, digest,
+  partição `development` e SHA-256 do relatório de calibração. É `null` enquanto o perfil
+  é provisório, e obrigatória quando não é.
+
+Um clone só aperta (`sgv.clone_violations(clone, pai)` lista cada desvio):
+
+- aponta para este pai exato e tem outro `profile_id`;
+- mantém a calibração, a marca provisória, a classe de entrada, o estrato e a medição do
+  pai (mudar como uma métrica é medida muda o que ela significa);
+- tem mínimo de inliers igual ou maior;
+- move cada limiar revisável só para o lado mais rigoroso.
+
+Afrouxar qualquer coisa exige uma nova versão oficial, calibrada. Os gates duros são a
+lista constante do catálogo em todo perfil, então nenhum clone desliga um gate. O estado
+do perfil no ciclo de vida (candidato, oficial, aposentado) fica no registro (Lote 2),
+fora do documento imutável.

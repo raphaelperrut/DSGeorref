@@ -1,4 +1,5 @@
-"""Strong Geometric Verifier (EPIC-024, ADR-046, BC-007): catalog, profile and verdict."""
+"""Strong Geometric Verifier (EPIC-024, EPIC-025, ADR-046, BC-007): catalog, QualityProfile
+(lineage, calibration, clones) and verdict."""
 
 from .catalog import (
     FAILURE_CLASSES,
@@ -9,9 +10,12 @@ from .catalog import (
     VERIFIER_VERSION,
     Metric,
 )
+from .cloning import clone_violations
 from .decide import verify
+from .errors import SgvError
 from .intake import evidence_of
-from .profile import PROFILE_SCHEMA_VERSION, SgvError, SgvProfile, digest, parse_sgv_profile
+from .lineage import Calibration, Lineage
+from .profile import PROFILE_SCHEMA_VERSION, SgvProfile, digest, parse_sgv_profile
 from .reading import parse_verdict
 from .verdict import (
     VERDICT_SCHEMA_VERSION,
@@ -33,12 +37,15 @@ __all__ = [
     "VERDICTS",
     "VERDICT_SCHEMA_VERSION",
     "VERIFIER_VERSION",
+    "Calibration",
     "HardGate",
+    "Lineage",
     "Metric",
     "ReviewGate",
     "SgvError",
     "SgvProfile",
     "Verdict",
+    "clone_violations",
     "digest",
     "evidence_of",
     "failure_class_of",

@@ -13,8 +13,8 @@ from typing import Any
 
 import numpy as np
 
+from .errors import SgvError
 from .evidence import Box, Evidence
-from .profile import SgvError
 
 CANDIDATE_VERSION = "1.1.0"
 

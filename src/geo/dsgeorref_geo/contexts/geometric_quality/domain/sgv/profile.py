@@ -1,4 +1,5 @@
-"""SGVProfile (EPIC-024 Lote 1, ADR-046, REQ-QUAL-004): immutable, versioned, hashed.
+"""SGVProfile, the QualityProfile of the SGV (EPIC-024 Lote 1, EPIC-025 Lote 1, ADR-046,
+REQ-QUAL-004): immutable, versioned, hashed, with its lineage and calibration inside.
 
 Hard gates are the catalog's constant list; a profile can only state the minimum of
 inliers. Every review gate of the catalog needs its two thresholds, and `accept` must be
@@ -15,15 +16,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from ..corpus.records import CorpusError
 from .catalog import HARD_GATES, REVIEW_GATES
+from .errors import SgvError
+from .lineage import VERSION, Calibration, Lineage, parse_calibration, parse_lineage
 
-PROFILE_SCHEMA_VERSION = "1.0.0"
+PROFILE_SCHEMA_VERSION = "2.0.0"
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,79}$")
-
-
-class SgvError(CorpusError):
-    """Malformed SGV input or a broken SGV invariant (fail closed)."""
 
 
 @dataclass(frozen=True)
@@ -31,12 +29,15 @@ class SgvProfile:
     profile_id: str
     profile_version: str
     provisional: bool
+    input_class: str
     stratum: Mapping[str, Any]
     min_inliers: int
     review: Mapping[str, tuple[float, float]]  # gate -> (accept, reject)
     jacobian_grid: int
     coverage_grid: int
     useful_area_border_ratio: float
+    lineage: Lineage
+    calibration: Calibration | None
     sha256: str
 
 
@@ -64,6 +65,8 @@ TOP = (
     "hard_limits",
     "review",
     "measurement",
+    "lineage",
+    "calibration",
 )
 SECTIONS = {
     "applies_to": ("input_class", "stratum"),
@@ -104,6 +107,13 @@ def _review(record: Any) -> dict[str, tuple[float, float]]:
     return out
 
 
+def _version(document: Mapping[str, Any], where: str) -> str:
+    version: str = _get(document, "profile_version", str, where)
+    if not VERSION.match(version):
+        raise SgvError(f"{where}: profile_version deve ser MAJOR.MINOR.PATCH")
+    return version
+
+
 def parse_sgv_profile(document: Any) -> SgvProfile:
     w = "perfil SGV"
     if _get(document, "schema_version", str, w) != PROFILE_SCHEMA_VERSION:
@@ -130,16 +140,19 @@ def parse_sgv_profile(document: Any) -> SgvProfile:
         or not 0 <= border <= 0.4
     ):
         raise SgvError(f"{w}: id, mínimo de inliers ou medição fora do permitido")
-    _get(applies, "input_class", str, w)
+    provisional = _get(document, "provisional", bool, w)
     return SgvProfile(
         profile_id=profile_id,
-        profile_version=_get(document, "profile_version", str, w),
-        provisional=_get(document, "provisional", bool, w),
+        profile_version=_version(document, w),
+        provisional=provisional,
+        input_class=_get(applies, "input_class", str, w),
         stratum=dict(_get(applies, "stratum", Mapping, w)),
         min_inliers=min_inliers,
         review=_review(_get(document, "review", Mapping, w)),
         jacobian_grid=grids[0],
         coverage_grid=grids[1],
         useful_area_border_ratio=border,
+        lineage=parse_lineage(document["lineage"], profile_id),
+        calibration=parse_calibration(document["calibration"], provisional),
         sha256=digest(document),
     )

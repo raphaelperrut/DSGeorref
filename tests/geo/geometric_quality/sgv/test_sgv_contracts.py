@@ -115,7 +115,7 @@ BAD_PROFILES = {
     "gray_zone_inverted_higher": _set("review.coverage_hull", {"accept": 0.1, "reject": 0.4}),
     "min_inliers_below_4": _set("hard_limits.min_inliers", 3),
     "margin": _set("hard_limits.context_margin", "none"),
-    "version": _set("schema_version", "2.0.0"),
+    "version": _set("schema_version", "1.0.0"),
     "unknown_top_key": _set("min_inliers", 100000),  # misplaced: must not be ignored
     "unknown_limit_key": _set("hard_limits.max_inliers", 5),
     "unknown_measurement_key": _set("measurement.extra", 1),
