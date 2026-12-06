@@ -47,3 +47,10 @@ def region(prior: Prior, reference: Reference, sheets: SheetIndex) -> Region:
         label = f"{prior.point[0]:.5f}, {prior.point[1]:.5f} em {prior.crs}"
         return Region(center=(float(x), float(y)), radius_m=prior.uncertainty_m, label=label)
     raise SearchError(f"informação prévia sem área: {prior.kind}")
+
+
+def reproject(point: tuple[float, float], source: str, target: str) -> tuple[float, float]:
+    if source == target:
+        return point
+    x, y = _transformer(source, target).transform(*point)
+    return float(x), float(y)

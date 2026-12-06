@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/search-profile/1.0.0",
+  "$id": "https://dsgeorref.local/reference-discovery/search-profile/1.1.0",
   "title": "DSGeorref — perfil da busca provável",
-  "description": "EPIC-022 Lote 1. Todos os parâmetros da busca, versionados e com hash; nenhum valor fica no código. A localização grossa usa um perfil de matching do BC-006 (matching-profile 1.0.0) embutido, aplicado no GSD grosso. A janela cobre a pegada estimada do alvo vezes um fator, mais a incerteza. Orçamento esgotado marca o resultado como truncado, nunca corta em silêncio.",
+  "description": "EPIC-022 Lote 1. Todos os parâmetros da busca, versionados e com hash; nenhum valor fica no código. A localização grossa usa um perfil de matching do BC-006 (matching-profile 1.0.0) embutido, aplicado no GSD grosso. 1.1.0 acrescenta max_scale_ratio (Lote 2). A janela cobre a pegada estimada do alvo vezes um fator, mais a incerteza. Orçamento esgotado marca o resultado como truncado, nunca corta em silêncio.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -17,7 +17,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "profile_id": {
       "type": "string",
@@ -35,7 +35,8 @@
       "additionalProperties": false,
       "required": [
         "matching_profile",
-        "min_inliers"
+        "min_inliers",
+        "max_scale_ratio"
       ],
       "properties": {
         "matching_profile": {
@@ -45,6 +46,11 @@
         "min_inliers": {
           "type": "integer",
           "minimum": 4
+        },
+        "max_scale_ratio": {
+          "type": "number",
+          "minimum": 1,
+          "description": "a escala linear da pegada projetada pelo casamento grosso, em relação à pegada estimada (tamanho × GSD), precisa ficar entre 1/r e r; fora disso a localização é descartada"
         }
       }
     },

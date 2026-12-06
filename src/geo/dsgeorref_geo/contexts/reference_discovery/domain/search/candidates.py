@@ -11,7 +11,7 @@ from typing import Any
 from .errors import SearchError
 from .fields import EPSG, HEX64, ID, bounds, field, integer, number, text
 
-CANDIDATE_SET_SCHEMA_VERSION = "1.0.0"
+CANDIDATE_SET_SCHEMA_VERSION = "1.1.0"
 STATUSES = ("ranked", "no_candidates", "refused")
 SOURCES = ("coarse_match", "prior_grid")
 REFUSALS = ("unknown_prior_unsupported", "sheet_not_found", "invalid_prior", "no_reference_overlap")
@@ -46,6 +46,7 @@ class TargetResult:
     budget: tuple[int, int, float, float]  # max windows, windows, max seconds, seconds
     localization: Localization | None
     candidates: tuple[Candidate, ...]
+    localization_note: str | None = None  # why the coarse localization was used or not
 
 
 @dataclass(frozen=True)
@@ -117,6 +118,7 @@ def _target(record: Any) -> TargetResult:
         budget=spent,
         localization=_localization(field(record, "localization", (dict, type(None)), w)),
         candidates=found,
+        localization_note=field(record, "localization_note", (str, type(None)), w),
     )
 
 
@@ -160,6 +162,7 @@ def candidate_set_document(found: CandidateSet) -> dict[str, Any]:
                 "uncertainty_m": loc.uncertainty_m,
                 "inliers": loc.inliers,
             },
+            "localization_note": t.localization_note,
             "candidates": [
                 {
                     "rank": c.rank,
