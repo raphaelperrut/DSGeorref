@@ -66,6 +66,11 @@ def inom_bounds(code: str) -> Bounds:
     return lon0, lat0, lon1, lat1
 
 
+def mi_key(code: str) -> str:
+    """'0337' -> '337', '2815a' -> '2815A': leading zeros and case never matter."""
+    return code.strip().upper().lstrip("0") or "0"
+
+
 @dataclass(frozen=True)
 class SheetIndex:
     """MI number -> INOM code, from a versioned table (never computed)."""
@@ -76,7 +81,7 @@ class SheetIndex:
     def bounds(self, system: str, code: str) -> Bounds:
         if system == "INOM":
             return inom_bounds(code)
-        key = code.strip().lstrip("0") or "0"
+        key = mi_key(code)
         inom = self.mi_to_inom.get(key)
         if inom is None:
             raise SearchError(f"MI {code} não está na tabela ({self.source})")
