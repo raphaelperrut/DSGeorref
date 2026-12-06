@@ -436,6 +436,18 @@
       "en": "corpus root folder (default: the variable the manifest names)",
       "pt-BR": "pasta raiz do corpus (padrão: a variável indicada no manifesto)"
     },
+    "cmd.ops.corpus-gate": {
+      "en": "run the promotion gate on a benchmark result under a promotion profile",
+      "pt-BR": "roda o gate de promoção sobre um resultado de benchmark e um perfil de promoção"
+    },
+    "arg.corpus_result": {
+      "en": "the candidate's benchmark result (JSON)",
+      "pt-BR": "resultado de benchmark do candidato (JSON)"
+    },
+    "arg.corpus_profile": {
+      "en": "promotion profile with the limits of each dimension (JSON)",
+      "pt-BR": "perfil de promoção com os limites de cada dimensão (JSON)"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

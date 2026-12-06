@@ -1,4 +1,4 @@
-"""EPIC-021 Lote 2: `dsgeorref ops corpus-verify` and `ops corpus-report`.
+"""EPIC-021 Lotes 2 and 4: `dsgeorref ops corpus-verify`, `corpus-report` and `corpus-gate`.
 
 Both read a corpus manifest; neither opens a session, a database or the broker.
 """
@@ -55,6 +55,40 @@ def test_missing_geo_package_is_reported_not_raised(monkeypatch):
     assert code == 1 and "corpus" in err
 
 
-@pytest.mark.parametrize("action", ["corpus-verify", "corpus-report"])
+@pytest.mark.parametrize("action", ["corpus-verify", "corpus-report", "corpus-gate"])
 def test_commands_are_registered(action):
     assert action in ops.COMMANDS
+
+
+def _gate(*extra):
+    result = str(EXAMPLE.parent / "benchmark-result.example.json")
+    profile = str(EXAMPLE.parent / "promotion-profile.example.json")
+    return run(
+        ["ops", "corpus-gate", str(EXAMPLE), "--result", result, "--profile", profile, *extra]
+    )
+
+
+def test_gate_promotes_the_example_and_prints_every_dimension():
+    code, out, _ = _gate()
+    decision = json.loads(out)
+    assert code == 0 and decision["decision"] == "PROMOTE"
+    assert len(decision["dimensions"]) == 5 and decision["failed"] == []
+
+
+def test_gate_exits_3_on_reject_and_1_on_unusable_input(tmp_path):
+    contract = EXAMPLE.parent
+    profile = json.loads((contract / "promotion-profile.example.json").read_text(encoding="utf-8"))
+    profile["allow_contamination"] = False
+    strict = tmp_path / "perfil.json"
+    strict.write_text(json.dumps(profile), encoding="utf-8")
+    result = str(contract / "benchmark-result.example.json")
+    code, out, _ = run(
+        ["ops", "corpus-gate", str(EXAMPLE), "--result", result, "--profile", str(strict)]
+    )
+    assert code == 3 and json.loads(out)["failed"] == ["contaminacao"]
+    broken = tmp_path / "x.json"
+    broken.write_text("[", encoding="utf-8")
+    code, out, _ = run(
+        ["ops", "corpus-gate", str(EXAMPLE), "--result", str(broken), "--profile", str(strict)]
+    )
+    assert code == 1 and json.loads(out)["decision"] == "REJECT"
