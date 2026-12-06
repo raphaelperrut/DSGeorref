@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_set": {
+    "id": "realce-mlp-teste",
+    "project": "ast10",
+    "retention": "project",
+    "items": [
+      {
+        "name": "realce/Voo-usaf-03702.tif",
+        "media_type": "image/tiff",
+        "sha256": "9999999999999999999999999999999999999999999999999999999999999999"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "role": "target",
+      "name": "Voo-usaf-03702 (2).tif",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": {
+        "kind": "asset",
+        "id": "ast10-03702"
+      }
+    }
+  ],
+  "activity": {
+    "operation": "enhance",
+    "started_at": "2026-12-06T18:00:00Z",
+    "ended_at": "2026-12-06T18:00:15Z",
+    "runner": {
+      "runner_id": "realce-onnx",
+      "runner_version": "0.1.0",
+      "kind": "model",
+      "model": {
+        "name": "realce-aerofoto",
+        "version": "0.1.0",
+        "sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+        "license": "Apache-2.0"
+      },
+      "device": {
+        "kind": "cuda",
+        "name": "NVIDIA RTX 3060"
+      },
+      "precision": "fp16",
+      "preprocessing": [
+        {
+          "step": "normalize",
+          "params": {
+            "mean": 0.5,
+            "std": 0.25
+          }
+        },
+        {
+          "step": "tile",
+          "params": {
+            "size": 512,
+            "overlap": 64
+          }
+        }
+      ],
+      "seed": null,
+      "libraries": {
+        "onnxruntime": "1.20.0",
+        "numpy": "2.5.5"
+      }
+    },
+    "job": {
+      "job_id": "0193f6a2-0000-7000-8000-000000000001",
+      "attempt_id": "0193f6a2-0000-7000-8000-000000000002"
+    }
+  },
+  "policies": [],
+  "outcome": {
+    "status": "succeeded",
+    "verdict": null
+  }
+}

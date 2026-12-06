@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "artifact_set": {
+    "id": "georef-ast10-03702-positivo",
+    "project": "ast10",
+    "retention": "project",
+    "items": [
+      {
+        "name": "candidato/ast10-03702-positivo.json",
+        "media_type": "application/json",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+      },
+      {
+        "name": "veredito/ast10-03702-positivo.json",
+        "media_type": "application/json",
+        "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "role": "target",
+      "name": "Voo-usaf-03702 (2).tif",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "origin": {
+        "kind": "asset",
+        "id": "ast10-03702"
+      }
+    },
+    {
+      "role": "reference",
+      "name": "cbers4a_wpm_pan_20250712_mi1991_buffer.tif",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "origin": {
+        "kind": "external",
+        "id": "cbers4a-wpm-20250712-mi1991"
+      }
+    }
+  ],
+  "activity": {
+    "operation": "georeference",
+    "started_at": "2026-12-06T18:00:00Z",
+    "ended_at": "2026-12-06T18:00:15Z",
+    "runner": {
+      "runner_id": "classico-opencv",
+      "runner_version": "1.0.0",
+      "kind": "classic",
+      "model": null,
+      "device": {
+        "kind": "cpu",
+        "name": null
+      },
+      "precision": "fp32",
+      "preprocessing": [
+        {
+          "step": "grayscale",
+          "params": {}
+        },
+        {
+          "step": "resample",
+          "params": {
+            "gsd_m": 8.0
+          }
+        },
+        {
+          "step": "clahe",
+          "params": {
+            "clip_limit": 2.0,
+            "tile": 8
+          }
+        }
+      ],
+      "seed": 7,
+      "libraries": {
+        "opencv": "5.1.0",
+        "numpy": "2.5.5",
+        "rasterio": "1.5.2"
+      }
+    },
+    "job": null
+  },
+  "policies": [
+    {
+      "kind": "matching_profile",
+      "id": "classico-spike-1127",
+      "version": "0.1.0",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    {
+      "kind": "sgv_profile",
+      "id": "sgv-aerofoto-historica",
+      "version": "0.1.0",
+      "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+    }
+  ],
+  "outcome": {
+    "status": "succeeded",
+    "verdict": {
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry",
+      "evidence_sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+    }
+  }
+}
