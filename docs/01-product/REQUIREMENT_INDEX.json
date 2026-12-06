@@ -7818,7 +7818,7 @@
         "EPIC-025"
       ],
       "evidence_or_test": "test_quality_profile_immutable_version_hash_calibration_clone",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-QUAL-004-qualityprofiles-oficiais-sao-imutaveis-versionados-calibrados-e-vinculad.md",
       "owning_context": "BC-007",

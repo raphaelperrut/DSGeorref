@@ -19,8 +19,9 @@ Um registro é uma pasta:
 O estado de um perfil nunca fica no documento: é sempre o resultado de reproduzir o log.
 
 O registro oficial do projeto está em `infra/quality-profiles/official/`. Comandos:
-`dsgeorref ops quality-profile-init | register | retire | list | show` (contrato da CLI
-1.19.0). A promoção chega com as ferramentas de calibração (Lote 4).
+`dsgeorref ops quality-profile-init | register | retire | list | show | clone | promote`
+(contrato da CLI 1.21.0). A promoção e as evidências que ela exige estão no README do
+verificador, seção "Calibração e promoção".
 
 ## Clones auditados (Lote 3)
 

@@ -596,6 +596,42 @@
       "en": "minimum of inliers, at least the parent's",
       "pt-BR": "mínimo de inliers, no mínimo o do pai"
     },
+    "cmd.ops.sgv-calibrate": {
+      "en": "write the calibration report of an SGV profile from development runs",
+      "pt-BR": "grava o relatório de calibração de um perfil do SGV a partir de rodadas de development"
+    },
+    "cmd.ops.quality-profile-promote": {
+      "en": "make a calibrated candidate official, with its calibration report and a PROMOTE of the corpus gate",
+      "pt-BR": "torna oficial um candidato calibrado, com seu relatório de calibração e um PROMOTE do gate do corpus"
+    },
+    "arg.cal_candidates": {
+      "en": "candidates folder of ops georef-run (repeat, each with its --verdicts)",
+      "pt-BR": "pasta de candidatos do ops georef-run (repita, cada uma com seu --verdicts)"
+    },
+    "arg.cal_verdicts": {
+      "en": "verdicts folder of ops georef-verify for the matching --candidates",
+      "pt-BR": "pasta de vereditos do ops georef-verify do --candidates correspondente"
+    },
+    "arg.cal_tolerance": {
+      "en": "RMSE tolerance in metres: a positive within it is a good candidate",
+      "pt-BR": "tolerância de RMSE em metros: um positivo dentro dela é candidato bom"
+    },
+    "arg.cal_budget": {
+      "en": "false accept budget (default 0)",
+      "pt-BR": "orçamento de falso aceite (padrão 0)"
+    },
+    "arg.cal_out": {
+      "en": "calibration report file to write",
+      "pt-BR": "arquivo do relatório de calibração a gravar"
+    },
+    "arg.qp_report": {
+      "en": "calibration report the profile names (ops sgv-calibrate)",
+      "pt-BR": "relatório de calibração que o perfil cita (ops sgv-calibrate)"
+    },
+    "arg.qp_decision": {
+      "en": "decision of ops corpus-gate saved to a file",
+      "pt-BR": "decisão do ops corpus-gate salva num arquivo"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

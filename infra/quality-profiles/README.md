@@ -14,6 +14,8 @@ O estado vem sempre do log, nunca desta tabela. Para conferir:
 dsgeorref ops quality-profile-list infra/quality-profiles/official
 ```
 
-Nada se edita à mão aqui: registrar, aposentar e (Lote 4) promover passam pelos comandos
+Nada se edita à mão aqui: registrar, aposentar e promover passam pelos comandos
 `ops quality-profile-*`, que só acrescentam eventos e conferem o registro inteiro antes
-de gravar.
+de gravar. Promover exige o relatório de calibração (`ops sgv-calibrate`) e a decisão
+PROMOTE do `ops corpus-gate`; o caminho completo está no README do verificador. A
+calibração real deste perfil é item do EPIC-050 (#412).

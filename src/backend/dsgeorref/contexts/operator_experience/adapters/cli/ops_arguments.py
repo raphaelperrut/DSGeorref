@@ -1,0 +1,95 @@
+"""Arguments of the local `dsgeorref ops` commands, by family: corpus and georeferencing
+(EPIC-021 to EPIC-024), QualityProfile registry (EPIC-025) and calibration (EPIC-025)."""
+
+import argparse
+
+from .language import Messages
+
+
+def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
+    """Arguments of the local ops commands, by family."""
+    if action.startswith("quality-profile-"):  # EPIC-025 Lotes 2 to 4
+        profile_arguments(leaf, action, m)
+    elif action == "sgv-calibrate":  # EPIC-025 Lote 4
+        calibration_arguments(leaf, m)
+    else:
+        corpus_arguments(leaf, action, m)
+
+
+def calibration_arguments(leaf: argparse.ArgumentParser, m: Messages) -> None:
+    leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+    leaf.add_argument("--candidates", action="append", required=True, help=m("arg.cal_candidates"))
+    leaf.add_argument("--verdicts", action="append", required=True, help=m("arg.cal_verdicts"))
+    leaf.add_argument("--sgv-profile", required=True, help=m("arg.sgv_profile"))
+    leaf.add_argument("--tolerance", type=float, required=True, help=m("arg.cal_tolerance"))
+    leaf.add_argument("--budget", type=int, default=0, help=m("arg.cal_budget"))
+    leaf.add_argument("--out", required=True, help=m("arg.cal_out"))
+    leaf.add_argument("--root", help=m("arg.corpus_root"))
+
+
+def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
+    """Arguments of the corpus and georeferencing commands (EPIC-021 to EPIC-024)."""
+    if action.startswith(("corpus-", "georef-")):  # EPIC-021, EPIC-023
+        leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+    if action in (
+        "corpus-verify",
+        "georef-run",
+        "georef-evaluate",
+        "georef-search",
+        "georef-search-evaluate",
+        "georef-verify",
+    ):
+        leaf.add_argument("--root", help=m("arg.corpus_root"))
+    if action == "georef-search-evaluate":  # EPIC-022 Lote 4
+        leaf.add_argument("--search", required=True, help=m("arg.search_folder"))
+    if action == "georef-search":  # EPIC-022 Lote 3
+        leaf.add_argument("--profile", required=True, help=m("arg.search_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.search_out"))
+        leaf.add_argument("--sheet", required=True, help=m("arg.search_sheet"))
+        leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
+    if action in ("georef-evaluate", "georef-verify"):  # EPIC-023 Lote 5, EPIC-024 Lote 4
+        leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+    if action == "georef-evaluate":  # EPIC-024 Lote 4
+        leaf.add_argument("--verdicts", help=m("arg.sgv_verdicts"))
+        leaf.add_argument("--result", help=m("arg.sgv_result"))
+        leaf.add_argument("--split", help=m("arg.sgv_split"))
+    if action == "georef-verify":  # EPIC-024 Lote 4
+        leaf.add_argument("--sgv-profile", required=True, help=m("arg.sgv_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.sgv_out"))
+    if action == "georef-run":  # EPIC-023 Lote 4
+        leaf.add_argument("--profile", required=True, help=m("arg.georef_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.georef_out"))
+        leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
+        leaf.add_argument("--search", help=m("arg.georef_search"))
+    if action == "corpus-gate":  # EPIC-021 Lote 4
+        leaf.add_argument("--result", required=True, help=m("arg.corpus_result"))
+        leaf.add_argument("--profile", required=True, help=m("arg.corpus_profile"))
+
+
+def profile_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
+    """Arguments of the QualityProfile registry commands (EPIC-025)."""
+    leaf.add_argument("registry", help=m("arg.qp_registry"))
+    if action == "quality-profile-init":
+        leaf.add_argument(
+            "--kind", required=True, choices=("official", "custom"), help=m("arg.qp_kind")
+        )
+    if action in ("quality-profile-init", "quality-profile-clone"):
+        leaf.add_argument("--id", required=True, help=m("arg.qp_id"))
+    if action == "quality-profile-register":
+        leaf.add_argument("profile", help=m("arg.qp_profile"))
+    if action in ("quality-profile-retire", "quality-profile-show", "quality-profile-promote"):
+        leaf.add_argument("ref", help=m("arg.qp_ref"))
+    if action not in ("quality-profile-init", "quality-profile-list", "quality-profile-show"):
+        leaf.add_argument("--by", required=True, help=m("arg.qp_by"))
+        leaf.add_argument("--reason", required=True, help=m("arg.qp_reason"))
+    if action not in ("quality-profile-init", "quality-profile-promote"):
+        required = action == "quality-profile-clone"
+        leaf.add_argument("--official", required=required, help=m("arg.qp_official"))
+    if action == "quality-profile-clone":  # EPIC-025 Lote 3
+        leaf.add_argument("--from", dest="source", required=True, help=m("arg.qp_from"))
+        leaf.add_argument("--version", help=m("arg.qp_version"))
+        leaf.add_argument("--set", action="append", help=m("arg.qp_set"))
+        leaf.add_argument("--min-inliers", type=int, help=m("arg.qp_min_inliers"))
+    if action == "quality-profile-promote":  # EPIC-025 Lote 4
+        leaf.add_argument("--report", required=True, help=m("arg.qp_report"))
+        leaf.add_argument("--decision", required=True, help=m("arg.qp_decision"))
