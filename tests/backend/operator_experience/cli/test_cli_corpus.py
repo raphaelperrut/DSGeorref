@@ -55,7 +55,7 @@ def test_missing_geo_package_is_reported_not_raised(monkeypatch):
     assert code == 1 and "corpus" in err
 
 
-@pytest.mark.parametrize("action", ["corpus-verify", "corpus-report", "corpus-gate"])
+@pytest.mark.parametrize("action", ["corpus-verify", "corpus-report", "corpus-gate", "georef-run"])
 def test_commands_are_registered(action):
     assert action in ops.COMMANDS
 

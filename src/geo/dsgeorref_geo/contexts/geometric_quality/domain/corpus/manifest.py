@@ -46,7 +46,7 @@ def _field(record: Document, key: str, kind: type | tuple[type, ...], where: str
     return value
 
 
-def _optional(record: Document, key: str, kind: type, where: str) -> Any:
+def _optional(record: Document, key: str, kind: type | tuple[type, ...], where: str) -> Any:
     return _field(record, key, kind, where) if key in record else None
 
 
@@ -73,7 +73,15 @@ def _asset(record: Document) -> Asset:
         bytes=_field(record, "bytes", int, where),
         decade=_field(record, "decade", int, where),
         leakage_group=_optional(record, "leakage_group", str, where),
+        gsd_m=_gsd(record, where),
     )
+
+
+def _gsd(record: Document, where: str) -> float | None:
+    value = _optional(record, "gsd_m", (int, float), where)
+    if value is not None and not value > 0:
+        raise CorpusError(f"{where}: gsd_m deve ser positivo")
+    return None if value is None else float(value)
 
 
 def _gcp_set(record: Document) -> GcpSet:

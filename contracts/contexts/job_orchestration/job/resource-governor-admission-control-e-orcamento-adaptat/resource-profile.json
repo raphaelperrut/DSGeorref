@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "story": "EPIC-019",
   "owner": "BC-010",
   "requirements": [
@@ -14,7 +14,7 @@
     "ADR-039"
   ],
   "provisional": true,
-  "calibration": "initial conservative values (Owner decision 3 of #178); EPIC-040 (#710) replaces them with peaks measured per stage kind on the versioned corpus",
+  "calibration": "initial conservative values (Owner decision 3 of #178); EPIC-040 (#710) replaces them with peaks measured per stage kind on the versioned corpus; georef.homography: 1.44 GB peak measured on one AST-10 pair (EPIC-023 Lote 4), rounded up to 2 GiB",
   "rule": "a stage starts only if the demands reserved by the running stages plus its own fit the budget; the reservation is taken with the lease and returned when the attempt leaves running",
   "classes": {
     "interactive": {
@@ -42,7 +42,14 @@
       "vram_bytes": 2147483648
     }
   },
-  "kinds": {},
+  "kinds": {
+    "georef.homography": {
+      "memory_bytes": 2147483648,
+      "cpu_millicores": 1000,
+      "temp_disk_bytes": 0,
+      "vram_bytes": 0
+    }
+  },
   "kinds_rule": "a kind declared here overrides the demand of its resource class; every unit has a resource class, so no stage runs without a declared demand",
   "capacity": {
     "source": "the latest hardware snapshot of BC-014 (operations.hardware_snapshots, ResourceSnapshot of OpenAPI API-010); supervise records a new one every snapshot_refresh_seconds",
@@ -69,7 +76,8 @@
     "1.2.0": "VRAM per GPU device, the recorded CPU fallback and waking deferred stages when a reservation is returned (EPIC-019 Lote 3)",
     "1.3.0": "priority factors on the aging and the queue order by priority (EPIC-068 Lote 2)",
     "1.4.0": "project quotas: share cap and maximum of concurrent stages, both waited for as project_share (EPIC-068 Lote 3)",
-    "1.5.0": "wait_reason project_quota for the project's quota of concurrent stages, and the wait reasons published as an extensible list (EPIC-069 Lote 1)"
+    "1.5.0": "wait_reason project_quota for the project's quota of concurrent stages, and the wait reasons published as an extensible list (EPIC-069 Lote 1)",
+    "1.6.0": "first stage kind with its own demand: georef.homography (EPIC-023 Lote 4)"
   },
   "fairness": {
     "order": "capacity freshness, circuit breaker of the kind, the project's quota of concurrent stages, project and job shares, fit against the budget, interactive reserve, aging; the first rule that holds the stage back is its wait_reason",

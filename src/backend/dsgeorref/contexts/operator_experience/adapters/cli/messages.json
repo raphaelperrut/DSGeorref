@@ -448,6 +448,22 @@
       "en": "promotion profile with the limits of each dimension (JSON)",
       "pt-BR": "perfil de promoção com os limites de cada dimensão (JSON)"
     },
+    "cmd.ops.georef-run": {
+      "en": "run the classical georeferencing pipeline over the pairs of a corpus",
+      "pt-BR": "roda o pipeline clássico de georreferenciamento nos pares de um corpus"
+    },
+    "arg.georef_profile": {
+      "en": "matching profile (JSON)",
+      "pt-BR": "perfil de matching (JSON)"
+    },
+    "arg.georef_out": {
+      "en": "folder for the homography candidates and run.json",
+      "pt-BR": "pasta para os candidatos de homografia e o run.json"
+    },
+    "arg.georef_pair": {
+      "en": "only this pair (repeatable; default: every pair)",
+      "pt-BR": "só este par (pode repetir; padrão: todos os pares)"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

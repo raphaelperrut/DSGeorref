@@ -17,6 +17,10 @@ check a scientific corpus against its files and print its stratification report;
 ok, 3 problems, 1 unusable input. `ops corpus-gate MANIFEST --result FILE --profile FILE`
 (Lote 4) runs the promotion gate: exit 0 PROMOTE, 3 REJECT, 1 unusable input. They run the
 BC-007 corpus tools of the geo package.
+
+`ops georef-run MANIFEST --profile FILE --out DIR [--root DIR] [--pair ID ...]` (EPIC-023
+Lote 4) runs the BC-006 classical pipeline over the corpus pairs and writes one homography
+candidate per pair; exit 0 every pair ran, 3 some pair could not, 1 unusable input.
 """
 
 import json
@@ -33,7 +37,7 @@ REPLAY = "dsgeorref.contexts.job_orchestration.adapters.jobs.replaying"
 CORPUS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
-    *("corpus-verify", "corpus-report", "corpus-gate"),
+    *("corpus-verify", "corpus-report", "corpus-gate", "georef-run"),
 )
 
 
@@ -47,7 +51,7 @@ def run(
 ) -> int:
     if action == "replay":
         return replay(args, out, err, m)
-    if action.startswith("corpus-"):
+    if action.startswith("corpus-") or action == "georef-run":
         return corpus(action, args, env, out, err, m)
     try:
         if action == "preflight":
@@ -88,6 +92,10 @@ def corpus(
         report, code = module.report_file(manifest)
     elif action == "corpus-gate":
         report, code = module.gate_file(manifest, Path(args.result), Path(args.profile))
+    elif action == "georef-run":
+        root = None if args.root is None else Path(args.root)
+        paths = Path(args.profile), Path(args.out), root
+        report, code = module.georef_file(manifest, *paths, env, args.pair or ())
     else:
         root = None if args.root is None else Path(args.root)
         report, code = module.verify_file(manifest, root, env)
