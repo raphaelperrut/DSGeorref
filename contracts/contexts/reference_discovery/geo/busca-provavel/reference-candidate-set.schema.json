@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-candidate-set/1.0.0",
+  "title": "DSGeorref — conjunto de janelas candidatas por alvo (ReferenceCandidateSet)",
+  "description": "EPIC-022 Lote 1 (BC-005). Para cada alvo, janelas de referência ranqueadas, com score em [0, 1], origem (casamento grosso ou grade sobre a área prévia) e explicação. Só ranqueia: não gera GCP, não estima a homografia final e não aceita nada (a posição vem do BC-006 e do SGV). Orçamento esgotado vira truncated: true.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "profile",
+    "targets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+        },
+        "profile_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_id",
+          "status",
+          "refusal",
+          "truncated",
+          "budget",
+          "localization",
+          "candidates"
+        ],
+        "properties": {
+          "target_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "status": {
+            "enum": [
+              "ranked",
+              "no_candidates",
+              "refused"
+            ]
+          },
+          "refusal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "code",
+                  "detail"
+                ],
+                "properties": {
+                  "code": {
+                    "enum": [
+                      "unknown_prior_unsupported",
+                      "sheet_not_found",
+                      "invalid_prior",
+                      "no_reference_overlap"
+                    ]
+                  },
+                  "detail": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "budget": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "max_windows",
+              "windows",
+              "max_seconds",
+              "seconds"
+            ],
+            "properties": {
+              "max_windows": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "windows": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "max_seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "seconds": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "localization": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reference_asset_id",
+                  "crs",
+                  "center",
+                  "uncertainty_m",
+                  "inliers"
+                ],
+                "properties": {
+                  "reference_asset_id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+                  },
+                  "crs": {
+                    "type": "string",
+                    "pattern": "^EPSG:[0-9]{4,6}$"
+                  },
+                  "center": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "uncertainty_m": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "inliers": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rank",
+                "reference_asset_id",
+                "crs",
+                "bounds",
+                "score",
+                "source",
+                "explanation"
+              ],
+              "properties": {
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "reference_asset_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+                },
+                "crs": {
+                  "type": "string",
+                  "pattern": "^EPSG:[0-9]{4,6}$"
+                },
+                "bounds": {
+                  "type": "array",
+                  "minItems": 4,
+                  "maxItems": 4,
+                  "items": {
+                    "type": "number"
+                  },
+                  "description": "xmin, ymin, xmax, ymax no CRS declarado"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "source": {
+                  "enum": [
+                    "coarse_match",
+                    "prior_grid"
+                  ]
+                },
+                "explanation": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

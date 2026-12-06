@@ -1,0 +1,647 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "exemplo-mi-1991",
+  "profile": {
+    "profile_id": "busca-provavel-ast10",
+    "profile_version": "0.1.0",
+    "sha256": "492c95f287fc3d3fe428a99b35add693827605f054ff831a3b261b75f15be9e4"
+  },
+  "targets": [
+    {
+      "target_id": "ast10-03706",
+      "status": "ranked",
+      "refusal": null,
+      "truncated": false,
+      "budget": {
+        "max_windows": 25,
+        "windows": 20,
+        "max_seconds": 120.0,
+        "seconds": 0.0
+      },
+      "localization": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8522585.5,
+            207448.8,
+            8544531.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 1 de 20, a 5.5 km do centro da área"
+        },
+        {
+          "rank": 2,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8522585.5,
+            218410.7,
+            8544531.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 2 de 20, a 5.5 km do centro da área"
+        },
+        {
+          "rank": 3,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8531086.3,
+            207448.8,
+            8553031.9
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 3 de 20, a 10.1 km do centro da área"
+        },
+        {
+          "rank": 4,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8531086.3,
+            218410.7,
+            8553031.9
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 4 de 20, a 10.1 km do centro da área"
+        },
+        {
+          "rank": 5,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8514084.6,
+            207448.8,
+            8536030.2
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 5 de 20, a 10.1 km do centro da área"
+        },
+        {
+          "rank": 6,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8514084.6,
+            218410.7,
+            8536030.2
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 6 de 20, a 10.1 km do centro da área"
+        },
+        {
+          "rank": 7,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8522585.5,
+            196486.9,
+            8544531.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 7 de 20, a 16.4 km do centro da área"
+        },
+        {
+          "rank": 8,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8522585.5,
+            229372.5,
+            8544531.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 8 de 20, a 16.4 km do centro da área"
+        },
+        {
+          "rank": 9,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8539587.2,
+            207448.8,
+            8561532.8
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 9 de 20, a 17.9 km do centro da área"
+        },
+        {
+          "rank": 10,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8539587.2,
+            218410.7,
+            8561532.8
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 10 de 20, a 17.9 km do centro da área"
+        },
+        {
+          "rank": 11,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8505583.8,
+            207448.8,
+            8527529.4
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 11 de 20, a 17.9 km do centro da área"
+        },
+        {
+          "rank": 12,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8505583.8,
+            218410.7,
+            8527529.4
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 12 de 20, a 17.9 km do centro da área"
+        },
+        {
+          "rank": 13,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8531086.3,
+            196486.9,
+            8553031.9
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 13 de 20, a 18.5 km do centro da área"
+        },
+        {
+          "rank": 14,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8531086.3,
+            229372.5,
+            8553031.9
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 14 de 20, a 18.5 km do centro da área"
+        },
+        {
+          "rank": 15,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8514084.6,
+            196486.9,
+            8536030.2
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 15 de 20, a 18.5 km do centro da área"
+        },
+        {
+          "rank": 16,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8514084.6,
+            229372.5,
+            8536030.2
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 16 de 20, a 18.5 km do centro da área"
+        },
+        {
+          "rank": 17,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8539587.2,
+            196486.9,
+            8561532.8
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 17 de 20, a 23.7 km do centro da área"
+        },
+        {
+          "rank": 18,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8539587.2,
+            229372.5,
+            8561532.8
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 18 de 20, a 23.7 km do centro da área"
+        },
+        {
+          "rank": 19,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8505583.8,
+            196486.9,
+            8527529.4
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 19 de 20, a 23.7 km do centro da área"
+        },
+        {
+          "rank": 20,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8505583.8,
+            229372.5,
+            8527529.4
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha MI 1991: janela 20 de 20, a 23.7 km do centro da área"
+        }
+      ]
+    },
+    {
+      "target_id": "ast10-8142",
+      "status": "ranked",
+      "refusal": null,
+      "truncated": false,
+      "budget": {
+        "max_windows": 25,
+        "windows": 20,
+        "max_seconds": 120.0,
+        "seconds": 0.0
+      },
+      "localization": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8522585.5,
+            207448.8,
+            8544531.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 1 de 20, a 5.5 km do centro da área"
+        },
+        {
+          "rank": 2,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8522585.5,
+            218410.7,
+            8544531.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 2 de 20, a 5.5 km do centro da área"
+        },
+        {
+          "rank": 3,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8531086.3,
+            207448.8,
+            8553031.9
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 3 de 20, a 10.1 km do centro da área"
+        },
+        {
+          "rank": 4,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8531086.3,
+            218410.7,
+            8553031.9
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 4 de 20, a 10.1 km do centro da área"
+        },
+        {
+          "rank": 5,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8514084.6,
+            207448.8,
+            8536030.2
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 5 de 20, a 10.1 km do centro da área"
+        },
+        {
+          "rank": 6,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8514084.6,
+            218410.7,
+            8536030.2
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 6 de 20, a 10.1 km do centro da área"
+        },
+        {
+          "rank": 7,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8522585.5,
+            196486.9,
+            8544531.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 7 de 20, a 16.4 km do centro da área"
+        },
+        {
+          "rank": 8,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8522585.5,
+            229372.5,
+            8544531.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 8 de 20, a 16.4 km do centro da área"
+        },
+        {
+          "rank": 9,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8539587.2,
+            207448.8,
+            8561532.8
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 9 de 20, a 17.9 km do centro da área"
+        },
+        {
+          "rank": 10,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8539587.2,
+            218410.7,
+            8561532.8
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 10 de 20, a 17.9 km do centro da área"
+        },
+        {
+          "rank": 11,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            185503.2,
+            8505583.8,
+            207448.8,
+            8527529.4
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 11 de 20, a 17.9 km do centro da área"
+        },
+        {
+          "rank": 12,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            196465.1,
+            8505583.8,
+            218410.7,
+            8527529.4
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 12 de 20, a 17.9 km do centro da área"
+        },
+        {
+          "rank": 13,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8531086.3,
+            196486.9,
+            8553031.9
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 13 de 20, a 18.5 km do centro da área"
+        },
+        {
+          "rank": 14,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8531086.3,
+            229372.5,
+            8553031.9
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 14 de 20, a 18.5 km do centro da área"
+        },
+        {
+          "rank": 15,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8514084.6,
+            196486.9,
+            8536030.2
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 15 de 20, a 18.5 km do centro da área"
+        },
+        {
+          "rank": 16,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8514084.6,
+            229372.5,
+            8536030.2
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 16 de 20, a 18.5 km do centro da área"
+        },
+        {
+          "rank": 17,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8539587.2,
+            196486.9,
+            8561532.8
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 17 de 20, a 23.7 km do centro da área"
+        },
+        {
+          "rank": 18,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8539587.2,
+            229372.5,
+            8561532.8
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 18 de 20, a 23.7 km do centro da área"
+        },
+        {
+          "rank": 19,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            174541.3,
+            8505583.8,
+            196486.9,
+            8527529.4
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 19 de 20, a 23.7 km do centro da área"
+        },
+        {
+          "rank": 20,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            207426.9,
+            8505583.8,
+            229372.5,
+            8527529.4
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "grade sobre folha INOM SD-23-V-C-I: janela 20 de 20, a 23.7 km do centro da área"
+        }
+      ]
+    },
+    {
+      "target_id": "ast10-11792",
+      "status": "ranked",
+      "refusal": null,
+      "truncated": false,
+      "budget": {
+        "max_windows": 25,
+        "windows": 1,
+        "max_seconds": 120.0,
+        "seconds": 0.0
+      },
+      "localization": null,
+      "candidates": [
+        {
+          "rank": 1,
+          "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+          "crs": "EPSG:32723",
+          "bounds": [
+            184564.3,
+            8550803.5,
+            216509.9,
+            8582749.1
+          ],
+          "score": 0.0,
+          "source": "prior_grid",
+          "explanation": "janela em volta do ponto prévio (-47.76000, -12.95000 em EPSG:4674), raio de incerteza 5000 m"
+        }
+      ]
+    },
+    {
+      "target_id": "foto-sem-local",
+      "status": "refused",
+      "refusal": {
+        "code": "unknown_prior_unsupported",
+        "detail": "triagem nacional ainda indisponível (depende do mosaico relativo, BC-008)"
+      },
+      "truncated": false,
+      "budget": {
+        "max_windows": 25,
+        "windows": 0,
+        "max_seconds": 120.0,
+        "seconds": 0.0
+      },
+      "localization": null,
+      "candidates": []
+    }
+  ]
+}

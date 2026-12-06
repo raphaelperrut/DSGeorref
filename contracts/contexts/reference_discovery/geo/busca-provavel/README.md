@@ -1,0 +1,39 @@
+# Busca provável de referências (BC-005, EPIC-022)
+
+Contratos da primeira versão da busca: para cada foto, a partir de uma informação prévia
+de localização, janelas de referência ranqueadas num catálogo **local** (ADR-047). Fontes
+remotas, aquisição e expansão entre provedores são dos EPIC-027, 058, 059 e 060.
+
+- `search-request.schema.json` 1.0.0: alvos (SHA-256, tamanho, GSD aproximado) com a
+  informação prévia de cada um, e as referências locais (CRS, extensão, GSD, usos:
+  `localization` para o casamento grosso, `matching` para receber janelas).
+- `search-profile.schema.json` 1.0.0: todos os parâmetros, com hash. A localização grossa
+  embute um `matching-profile` do BC-006 no GSD grosso. Janela, grade e orçamento ficam
+  aqui, nunca no código. O exemplo é provisório.
+- `reference-candidate-set.schema.json` 1.0.0: por alvo, janelas ranqueadas com score em
+  [0, 1], origem e explicação; recusa com código; orçamento gasto e `truncated`.
+
+## Informação prévia
+
+| Forma | Como vira área |
+|---|---|
+| `sheet` INOM (ex.: `SD-23-V-C-I`) | cálculo exato da nomenclatura, até 1:25.000, em SIRGAS 2000 |
+| `sheet` MI (ex.: `1991`) | tabela MI → INOM versionada (CSV `mi,inom`), depois o cálculo |
+| `bbox` | o retângulo, convertido para o CRS de cada referência com bordas densificadas |
+| `point` | centro e raio de incerteza em metros |
+| `unknown` | aceito no contrato e **recusado** com `unknown_prior_unsupported` até existir a triagem nacional (mosaico relativo, BC-008; ver #278) |
+
+## Regras
+
+- **Só ranqueia.** Nenhum candidato traz GCP, homografia final ou aceite: a posição vem do
+  BC-006 e do SGV (REQ-AI-010 vale igual para a IA de retrieval).
+- **Janela:** quadrada, com lado igual à pegada estimada do alvo (tamanho × GSD) vezes
+  `footprint_factor`, nunca menor que `min_size_m`. Em volta de um ponto, cresce duas vezes
+  a incerteza. Sobre uma área, uma grade cobre tudo com `overlap_ratio`, da janela mais
+  central para fora; a explicação diz a posição de cada uma.
+- **Orçamento explícito:** acima de `max_windows_per_target`, o resultado sai com
+  `truncated: true`, nunca cortado em silêncio.
+- **Recusas com código:** `unknown_prior_unsupported`, `sheet_not_found`,
+  `invalid_prior` e `no_reference_overlap`.
+
+O código fica em `src/geo/dsgeorref_geo/contexts/reference_discovery/`.

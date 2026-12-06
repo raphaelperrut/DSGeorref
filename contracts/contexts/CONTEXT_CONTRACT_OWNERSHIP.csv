@@ -207,3 +207,10 @@ contracts/contexts/georeferencing/geo/correspondencias-e-homografia/homography-c
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/homography-candidate.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/homography-candidate-failed.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/busca-provavel/README.md,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/busca-provavel/search-request.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/busca-provavel/search-profile.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/busca-provavel/reference-candidate-set.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/busca-provavel/examples/search-request.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/busca-provavel/examples/search-profile.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/busca-provavel/examples/reference-candidate-set.example.json,BC-005,contexts,VERSIONED,NO
