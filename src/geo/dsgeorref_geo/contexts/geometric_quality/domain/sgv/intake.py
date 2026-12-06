@@ -1,0 +1,73 @@
+"""A homography-candidate 1.1.0 document -> SGV Evidence (EPIC-024 Lote 3).
+
+The SGV reads the candidate through its published contract only (no BC-006 types, ADR-046
+independence): status, homography, inliers, counts, sizes, CRS and window. The verifier
+adds what the candidate cannot know: the target's approximate GSD, the reference CRS and
+the context area (the declared prior, when there is one). A document that is not a
+1.1.0 candidate, or whose inliers disagree with its own counts, is refused.
+"""
+
+from collections.abc import Mapping
+from typing import Any
+
+import numpy as np
+
+from .evidence import Box, Evidence
+from .profile import SgvError
+
+CANDIDATE_VERSION = "1.1.0"
+
+
+def _array(raw: Any, columns: int, where: str) -> np.ndarray:
+    try:
+        array = np.asarray(raw, dtype=float)
+    except (TypeError, ValueError) as error:
+        raise SgvError(f"candidato: {where} não numérico") from error
+    if array.ndim != 2 or array.shape[1] != columns or not np.isfinite(array).all():
+        raise SgvError(f"candidato: {where} com forma ou valores inválidos")
+    return array
+
+
+def evidence_of(
+    candidate: Mapping[str, Any], gsd_m: float, reference_crs: str, context: Box | None
+) -> Evidence:
+    if candidate.get("schema_version") != CANDIDATE_VERSION:
+        raise SgvError(f"candidato: o SGV lê homography-candidate {CANDIDATE_VERSION}")
+    if not gsd_m > 0:
+        raise SgvError("candidato: GSD aproximado do alvo deve ser positivo")
+    try:
+        estimated = candidate["status"] == "estimated"
+        counts, target, reference = (
+            candidate["correspondences"],
+            candidate["target"],
+            candidate["reference"],
+        )
+        if estimated:
+            h = _array(candidate["homography"], 3, "homografia")
+            pairs = candidate["inliers"]
+            inliers = np.c_[
+                _array(pairs["target_px"], 2, "inliers"),
+                _array(pairs["reference_xy"], 2, "inliers"),
+            ]
+        else:
+            h, inliers = None, np.zeros((0, 4))
+        if len(inliers) != int(counts["inliers"]):
+            raise SgvError("candidato: inliers não batem com a contagem declarada")
+        window = tuple(float(v) for v in reference["window"])
+        return Evidence(
+            candidate_id=str(candidate["candidate_id"]),
+            estimated=estimated and h is not None,
+            homography=None if h is None or h.shape != (3, 3) else h,
+            inliers=inliers,
+            candidates=int(counts["candidates"]),
+            size=(int(target["width"]), int(target["height"])),
+            gsd_m=float(gsd_m),
+            candidate_crs=str(reference["crs"]),
+            reference_crs=reference_crs,
+            window=(window[0], window[1], window[2], window[3]),
+            context=context,
+        )
+    except (KeyError, TypeError, IndexError, ValueError) as error:
+        if isinstance(error, SgvError):
+            raise
+        raise SgvError(f"candidato malformado: {error}") from error

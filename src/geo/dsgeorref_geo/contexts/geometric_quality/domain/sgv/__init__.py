@@ -8,6 +8,8 @@ from .catalog import (
     VERIFIER_VERSION,
     Metric,
 )
+from .decide import verify
+from .intake import evidence_of
 from .profile import PROFILE_SCHEMA_VERSION, SgvError, SgvProfile, parse_sgv_profile
 from .reading import parse_verdict
 from .verdict import (
@@ -35,10 +37,12 @@ __all__ = [
     "SgvError",
     "SgvProfile",
     "Verdict",
+    "evidence_of",
     "failure_class_of",
     "outcome",
     "parse_sgv_profile",
     "parse_verdict",
     "verdict_document",
     "verdict_of",
+    "verify",
 ]

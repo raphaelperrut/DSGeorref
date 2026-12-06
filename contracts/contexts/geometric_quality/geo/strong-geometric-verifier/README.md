@@ -85,3 +85,22 @@ mais o GSD aproximado do alvo, o CRS da referência e a área de contexto.
 - Métrica que não se calcula (sem homografia, menos de 5 inliers, falha numérica, grade
   além do horizonte) fica **ausente**, e `metrics_present` rejeita. Nada é estimado no
   lugar.
+
+## A decisão (Lote 3)
+
+`sgv.verify(candidato, perfil, gsd_m, crs_da_referência, contexto=None)` recebe um
+documento `homography-candidate` **1.1.0** (`domain/sgv/intake.py` só o lê pelo contrato
+publicado e recusa outra versão ou inliers que não batam com a contagem) e devolve o
+veredito (`domain/sgv/decide.py`):
+
+1. mede as 16 métricas e arredonda cada uma a 6 casas, antes de qualquer comparação, para
+   que o veredito gravado seja relido exatamente;
+2. roda os 7 gates duros;
+3. coloca cada métrica existente contra seus dois limiares (`accept`, `review` ou
+   `reject`);
+4. deriva o veredito e a classe de falha pelas regras de `verdict.py`. Nada é decidido à
+   mão, e nada passa por cima de um gate duro.
+
+`evidence_digest` é o SHA-256 de tudo o que decidiu: o SHA-256 do candidato, o do perfil, a
+versão do verificador, o contexto, os gates duros e as métricas. Mesma entrada dá o mesmo
+digest; qualquer mudança dá outro.
