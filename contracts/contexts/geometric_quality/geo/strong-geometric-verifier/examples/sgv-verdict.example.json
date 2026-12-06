@@ -5,7 +5,7 @@
   "profile": {
     "profile_id": "sgv-aerofoto-historica",
     "profile_version": "0.1.0",
-    "sha256": "ca6c93cd813fb6e08b99d008eb1b4fccf4d89aac967cbe0fd6695ae72524b48d"
+    "sha256": "ed7d5c12a634a20977d4e663d2061e32acef5540bf7f5339e59ffea64066554e"
   },
   "verifier_version": "1.0.0",
   "verdict": "reviewable",

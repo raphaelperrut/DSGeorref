@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/geometric-quality/sgv-profile/1.0.0",
-  "title": "DSGeorref — SGVProfile do Strong Geometric Verifier",
-  "description": "EPIC-024 Lote 1 (ADR-046, REQ-QUAL-002, REQ-QUAL-004, REQ-SGVCAL-001/009). Imutável e versionado, com hash. Os gates duros são uma lista constante: nenhum perfil os desliga nem os afrouxa além do mínimo de inliers declarado. Cada gate revisável tem dois limiares (accept, reject), e entre eles fica a zona cinzenta, que dá reviewable, nunca accepted. Todos os gates revisáveis do catálogo são obrigatórios. provisional: true marca valores ainda não calibrados (BP-002).",
+  "$id": "https://dsgeorref.local/geometric-quality/sgv-profile/2.0.0",
+  "title": "DSGeorref — QualityProfile (SGVProfile) do Strong Geometric Verifier",
+  "description": "EPIC-024 Lote 1 (ADR-046, REQ-QUAL-002, REQ-QUAL-004, REQ-SGVCAL-001/009). Imutável e versionado, com hash. Os gates duros são uma lista constante: nenhum perfil os desliga nem os afrouxa além do mínimo de inliers declarado. Cada gate revisável tem dois limiares (accept, reject), e entre eles fica a zona cinzenta, que dá reviewable, nunca accepted. Todos os gates revisáveis do catálogo são obrigatórios. provisional: true marca valores ainda não calibrados (BP-002). EPIC-025 Lote 1 (REQ-QUAL-004, 2.0.0): o perfil carrega a própria linhagem (oficial ou clone, perfil pai, autor, data e justificativa) e a calibração que o sustenta (corpus, digest, partição e SHA-256 do relatório). Um perfil não provisório exige calibração; um clone exige perfil pai, herda dele a calibração e o caráter provisório, e só aperta limiares (conferido contra o documento do pai). O estado no ciclo de vida (candidato, oficial, aposentado) fica no registro, fora do documento imutável.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,11 +14,13 @@
     "hard_gates",
     "hard_limits",
     "review",
-    "measurement"
+    "measurement",
+    "lineage",
+    "calibration"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "2.0.0"
     },
     "profile_id": {
       "type": "string",
@@ -397,6 +399,150 @@
           "maximum": 0.4
         }
       }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "parent",
+        "author",
+        "created",
+        "justification"
+      ],
+      "properties": {
+        "origin": {
+          "enum": [
+            "official",
+            "custom"
+          ],
+          "description": "official: versão do registro oficial; custom: clone auditado de outro perfil"
+        },
+        "parent": {
+          "description": "perfil de que este deriva (versão oficial anterior, ou o perfil clonado); null só para a primeira versão oficial",
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "profile_id",
+                "profile_version",
+                "sha256"
+              ],
+              "properties": {
+                "profile_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+                },
+                "profile_version": {
+                  "type": "string",
+                  "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          ]
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "created": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "justification": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "por que esta versão existe, em relação ao pai"
+        }
+      }
+    },
+    "calibration": {
+      "description": "evidência de calibração (BP-002); null enquanto o perfil for provisório",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "corpus_id",
+            "corpus_digest",
+            "split",
+            "report_sha256"
+          ],
+          "properties": {
+            "corpus_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "corpus_digest": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "split": {
+              "const": "development",
+              "description": "os limiares se ajustam em development; a promoção se confere em outra partição"
+            },
+            "report_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "provisional": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "calibration": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lineage": {
+            "properties": {
+              "origin": {
+                "const": "custom"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lineage": {
+            "properties": {
+              "parent": {
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
