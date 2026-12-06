@@ -1,6 +1,13 @@
 """Strong Geometric Verifier (EPIC-024, EPIC-025, ADR-046, BC-007): catalog, QualityProfile
 (lineage, calibration, clones) and verdict."""
 
+from .calibration import (
+    REPORT_SCHEMA_VERSION,
+    Sample,
+    calibration_report,
+    check_report,
+    thresholds,
+)
 from .catalog import (
     FAILURE_CLASSES,
     HARD_GATES,
@@ -33,6 +40,7 @@ __all__ = [
     "HARD_GATES",
     "NOT_APPLICABLE",
     "PROFILE_SCHEMA_VERSION",
+    "REPORT_SCHEMA_VERSION",
     "REVIEW_GATES",
     "VERDICTS",
     "VERDICT_SCHEMA_VERSION",
@@ -42,9 +50,12 @@ __all__ = [
     "Lineage",
     "Metric",
     "ReviewGate",
+    "Sample",
     "SgvError",
     "SgvProfile",
     "Verdict",
+    "calibration_report",
+    "check_report",
     "clone_violations",
     "digest",
     "evidence_of",
@@ -52,6 +63,7 @@ __all__ = [
     "outcome",
     "parse_sgv_profile",
     "parse_verdict",
+    "thresholds",
     "verdict_document",
     "verdict_of",
     "verify",

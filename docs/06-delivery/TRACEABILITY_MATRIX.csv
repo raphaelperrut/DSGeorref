@@ -247,7 +247,7 @@ REQ-PUB-004,FUNCIONAL,P1,ADR-037,EPIC-042/EPIC-089/EPIC-109,STORY-0251/STORY-055
 REQ-QUAL-001,FUNCIONAL,P0,ADR-046,EPIC-024,STORY-0138,test_fail_closed_missing_metric_and_critical_gate_rejection,PENDING
 REQ-QUAL-002,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-037,STORY-0138/STORY-0223,test_quality_profile_metric_threshold_gate_lineage,PENDING
 REQ-QUAL-003,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-034/EPIC-037,STORY-0730/STORY-0203/STORY-0223,test_input_output_deformation_profile_and_heatmap,PENDING
-REQ-QUAL-004,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-025,STORY-0136/STORY-0143,test_quality_profile_immutable_version_hash_calibration_clone,PENDING
+REQ-QUAL-004,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-025,STORY-0136/STORY-0143,test_quality_profile_immutable_version_hash_calibration_clone,ACCEPTED
 REQ-QUAL-005,FUNCIONAL,P0,ADR-046,EPIC-034/EPIC-038,STORY-0742/STORY-0227,test_deformation_summary_heatmap_dense_consistency,PENDING
 REQ-RAS-001,CONTRATO,P0,ADR-042,EPIC-044/EPIC-045/EPIC-093,STORY-0262/STORY-0269/STORY-0571,test_nodata_alpha_coverage_analysis_mask_separation,PENDING
 REQ-RAS-002,CONTRATO,P1,ADR-049,EPIC-044/EPIC-097,STORY-0262/STORY-0599,test_output_grid_extent_alignment_pixel_anchor_and_no_half_pixel_shift,PENDING

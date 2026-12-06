@@ -57,7 +57,7 @@ def _row(entry: reg.Entry, parents: Parents = None) -> dict[str, Any]:
     }
 
 
-def _commit(folder: Path, opened: Opened, event: Mapping[str, Any]) -> dict[str, Any]:
+def commit_event(folder: Path, opened: Opened, event: Mapping[str, Any]) -> dict[str, Any]:
     """Appends the event only if the whole registry replays clean with it."""
     if opened.problems:
         raise SgvError(f"registro com problemas: {opened.problems[0]}")
@@ -90,7 +90,7 @@ def init_file(folder: Path, kind: str, registry_id: str) -> tuple[dict[str, Any]
     return guarded(work)
 
 
-def _event(
+def event_record(
     kind: str, profile: Any, path: str | None, by: str, reason: str, at: str | None
 ) -> dict[str, Any]:
     return {
@@ -124,7 +124,7 @@ def register_document(
         raise SgvError(f"já existe {relative}")
     write_json(target, profile_doc)
     try:
-        _commit(folder, opened, _event("registered", profile, relative, by, reason, at))
+        commit_event(folder, opened, event_record("registered", profile, relative, by, reason, at))
     except SgvError:
         target.unlink()  # the copy goes with the refused event
         raise
@@ -163,7 +163,7 @@ def retire_file(
     def work() -> Report:
         opened = open_registry(folder, official)
         entry = find_entry(opened.entries, ref)
-        _commit(folder, opened, _event("retired", entry.profile, None, by, reason, at))
+        commit_event(folder, opened, event_record("retired", entry.profile, None, by, reason, at))
         return {"ok": True, "retired": ref}, OK
 
     return guarded(work)

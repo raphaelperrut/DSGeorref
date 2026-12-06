@@ -183,3 +183,43 @@ Afrouxar qualquer coisa exige uma nova versão oficial, calibrada. Os gates duro
 lista constante do catálogo em todo perfil, então nenhum clone desliga um gate. O estado
 do perfil no ciclo de vida (candidato, oficial, aposentado) fica no registro (Lote 2),
 fora do documento imutável.
+
+## Calibração e promoção (EPIC-025 Lote 4, BP-002)
+
+O caminho de um perfil provisório até oficial:
+
+```bash
+# 1. rodadas de development julgadas pelo perfil a calibrar (uma ou mais origens de janela)
+dsgeorref ops georef-verify MANIFESTO --candidates CAND --sgv-profile PERFIL --out VERD
+# 2. o relatório de calibração
+dsgeorref ops sgv-calibrate MANIFESTO --candidates CAND --verdicts VERD \
+  [--candidates CAND2 --verdicts VERD2] --sgv-profile PERFIL --tolerance METROS --out RELATORIO
+# 3. uma pessoa lê o relatório e escreve a nova versão do perfil: provisional false e
+#    calibration com o SHA-256 do relatório; os limiares são os que o relatório mediu
+dsgeorref ops quality-profile-register infra/quality-profiles/official NOVA_VERSAO --by --reason
+# 4. o gate de promoção, fora de development, com os vereditos da nova versão
+dsgeorref ops georef-evaluate ... --verdicts VERD_NOVA --result RESULTADO --split validation_protected
+dsgeorref ops corpus-gate MANIFESTO --result RESULTADO --profile PROMOCAO > DECISAO
+# 5. a promoção, com as duas evidências
+dsgeorref ops quality-profile-promote infra/quality-profiles/official ID@VERSAO \
+  --report RELATORIO --decision DECISAO --by --reason
+```
+
+- **O relatório** (`sgv-calibrate`) usa só a partição `development`. Um positivo dentro da
+  tolerância é um candidato bom; todo o resto é ruim. O relatório traz:
+  - quantos bons e ruins foram aceitos, revisáveis e rejeitados;
+  - os falsos aceites contra o orçamento (padrão 0);
+  - para cada gate revisável, os limiares, a distribuição da métrica entre bons e ruins e
+    quantos ruins o gate rejeita sozinho;
+  - a sensibilidade: falsos aceites e aceites bons quando cada gate, e depois todos,
+    anda 10% e 20% para o lado brando e para o rigoroso.
+
+  O relatório não propõe limiares: uma pessoa os escolhe e escreve a nova versão. Também não
+  guarda pontos nem imagens.
+- **A promoção** (`quality-profile-promote`) exige o relatório que a calibração do perfil cita
+  (SHA-256), do mesmo corpus, medido com exatamente os limites, limiares e medição do perfil,
+  pela mesma versão do verificador e dentro do orçamento. Exige também a decisão PROMOTE do
+  `corpus-gate`, fora de `development`, do mesmo corpus e sobre este candidato exato. O SHA-256
+  do candidato no gate amarra o perfil de matching do relatório, o SHA-256 deste perfil e a
+  versão do verificador, então uma decisão sobre outros limiares é recusada. O evento
+  `promoted` grava o SHA-256 dos dois documentos.

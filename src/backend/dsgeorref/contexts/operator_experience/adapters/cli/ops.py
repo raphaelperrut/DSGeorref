@@ -37,6 +37,10 @@ writes the benchmark-result ops corpus-gate reads.
 a QualityProfile registry: a hash-chained log and one immutable document per version;
 `ops quality-profile-clone CUSTOM --official OFFICIAL --from ID@VERSION --id NEW_ID ...`
 (Lote 3) registers an audited clone that only tightens its parent;
+`ops sgv-calibrate MANIFEST --candidates DIR --verdicts DIR ... --sgv-profile FILE
+--tolerance M --out FILE` (Lote 4) writes the calibration report of the development split,
+and `ops quality-profile-promote OFFICIAL ID@VERSION --report FILE --decision FILE` makes a
+calibrated candidate official with that report and a PROMOTE of the corpus gate;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -54,6 +58,8 @@ REPLAY = "dsgeorref.contexts.job_orchestration.adapters.jobs.replaying"
 CORPUS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands"
 PROFILES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.commands"
 CLONES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.cloning"
+PROMOTION = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.promoting"
+CALIBRATION = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.calibrating"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
     *(
@@ -73,6 +79,8 @@ COMMANDS: tuple[str, ...] = (
         "quality-profile-list",
         "quality-profile-show",
         "quality-profile-clone",
+        "quality-profile-promote",
+        "sgv-calibrate",
     ),
 )
 
@@ -87,8 +95,8 @@ def run(
 ) -> int:
     if action == "replay":
         return replay(args, out, err, m)
-    if action.startswith("quality-profile-"):
-        return profiles(action, args, out, err, m)
+    if action.startswith("quality-profile-") or action == "sgv-calibrate":
+        return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):
         return corpus(action, args, env, out, err, m)
     try:
@@ -177,7 +185,33 @@ _PROFILE_CALLS: dict[str, Any] = {
     "quality-profile-clone": lambda mod, a: mod.clone_file(
         Path(a.registry), Path(a.official), a.source, a.id, _clone_options(a)
     ),
+    "quality-profile-promote": lambda mod, a: mod.promote_file(
+        Path(a.registry), a.ref, (Path(a.report), Path(a.decision)), a.by, a.reason
+    ),
+    "sgv-calibrate": lambda mod, a: mod.calibrate_file(
+        Path(a.manifest), _runs(a), Path(a.sgv_profile), _calibration_options(a), a.env
+    ),
 }
+_MODULES = {
+    "quality-profile-clone": CLONES,
+    "quality-profile-promote": PROMOTION,
+    "sgv-calibrate": CALIBRATION,
+}
+
+
+def _runs(args: Any) -> list[tuple[Path, Path]]:
+    if len(args.candidates) != len(args.verdicts):
+        return []  # refused by the command: each --candidates needs its --verdicts
+    return [(Path(c), Path(v)) for c, v in zip(args.candidates, args.verdicts, strict=True)]
+
+
+def _calibration_options(args: Any) -> dict[str, Any]:
+    return {
+        "tolerance_m": args.tolerance,
+        "budget": args.budget,
+        "out": args.out,
+        "root": _path(args.root),
+    }
 
 
 def _clone_options(args: Any) -> dict[str, Any]:
@@ -190,12 +224,20 @@ def _clone_options(args: Any) -> dict[str, Any]:
     }
 
 
-def profiles(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
+def profiles(
+    action: str,
+    args: Any,
+    out: IO[str] | None,
+    err: IO[str],
+    m: Messages,
+    env: Mapping[str, str] | None = None,
+) -> int:
     try:
-        module = import_module(CLONES if action == "quality-profile-clone" else PROFILES)
+        module = import_module(_MODULES.get(action, PROFILES))
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
+    args.env = dict(env or {})
     report, code = _PROFILE_CALLS[action](module, args)
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return int(code)
