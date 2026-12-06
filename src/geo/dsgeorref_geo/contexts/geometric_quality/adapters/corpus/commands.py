@@ -15,6 +15,7 @@ from typing import Any
 
 from ...application.corpus_verification import UNUSABLE, verify
 from ...domain import corpus
+from .evaluating import evaluate_file
 from .filesystem import LocalCorpusFiles, OutsideRoot
 from .running import run_file
 
@@ -74,3 +75,9 @@ def georef_file(
     pairs: Iterable[str] = (),
 ) -> tuple[dict[str, Any], int]:
     return run_file(manifest, profile, out, root, env, pairs)
+
+
+def georef_evaluate_file(
+    manifest: Path, candidates: Path, root: Path | None, env: Mapping[str, str]
+) -> tuple[dict[str, Any], int]:
+    return evaluate_file(manifest, candidates, root, env)

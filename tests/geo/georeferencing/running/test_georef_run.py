@@ -8,6 +8,7 @@ import shutil
 from pathlib import Path
 
 import jsonschema
+import numpy as np
 import pytest
 from dsgeorref.contexts.operator_experience.adapters.cli import main
 
@@ -22,12 +23,46 @@ def refuse(_env):
     raise AssertionError("ops georef-run opens no session")
 
 
-def run(*argv: str) -> tuple[int, dict]:
+def run(*argv: str, command: str = "georef-run") -> tuple[int, dict]:
     out, err = io.StringIO(), io.StringIO()
     code = main.main(
-        ["ops", "georef-run", *argv], {"DSGEOREF_LANGUAGE": "pt-BR"}, out, err, session=refuse
+        ["ops", command, *argv], {"DSGEOREF_LANGUAGE": "pt-BR"}, out, err, session=refuse
     )
     return code, json.loads(out.getvalue()) if out.getvalue() else {}
+
+
+GRID = np.array([(x, y) for x in (150, 450, 750, 1050) for y in (140, 410, 690, 960)], float)
+
+
+def _ground_truth(entry: dict, sha: dict, pair) -> bytes:
+    """A gcp-set from the known geometry: the Owner's points, without marking error."""
+    truth = pair.truth(GRID)
+    document = {
+        "schema_version": "1.0.0",
+        "gcp_set_id": entry["gcp_set_id"],
+        "target": {
+            "asset_id": entry["target_asset_id"],
+            "sha256": sha[entry["target_asset_id"]],
+            "width": 1200,
+            "height": 1100,
+            "pixel_space": "column_row_from_top_left_corner",
+        },
+        "reference": {
+            "asset_id": entry["reference_asset_id"],
+            "sha256": sha[entry["reference_asset_id"]],
+            "crs": "EPSG:32723",
+            "axis_order": "easting_northing",
+            "unit": "metre",
+        },
+        "method": "manual_homologous",
+        "author_role": "owner",
+        "created": "2026-12-06",
+        "points": [
+            {"point_id": i + 1, "target_px": list(GRID[i]), "reference_xy": list(truth[i])}
+            for i in range(GRID.shape[0])
+        ],
+    }
+    return json.dumps(document).encode()
 
 
 @pytest.fixture
@@ -49,6 +84,13 @@ def corpus(tmp_path: Path, pair) -> tuple[Path, Path]:
             asset["gsd_m"] = 2.5
     for item in document["pairs"]:
         item["reference_window"] = {"crs": "EPSG:32723", "bounds": list(pair.bounds)}
+    sha = {a["asset_id"]: a["sha256"] for a in document["assets"]}
+    for entry in document["gcp_sets"]:
+        data = _ground_truth(entry, sha, pair)
+        path = root / entry["path"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        entry.update(sha256=hashlib.sha256(data).hexdigest(), points=GRID.shape[0])
     manifest = tmp_path / "manifesto.json"
     manifest.write_text(json.dumps(document), encoding="utf-8")
     return manifest, root
@@ -142,3 +184,60 @@ def test_unusable_inputs_exit_1(tmp_path: Path, corpus, case: str) -> None:
     args += ["--pair", "par-que-nao-existe" if case == "pair" else POSITIVE]
     code, summary = run(*args)
     assert code == 1 and summary["ok"] is False
+
+
+def test_evaluation_measures_candidates_on_the_ground_truth(tmp_path: Path, corpus) -> None:
+    manifest, root = corpus
+    out = tmp_path / "saida"
+    profile = str(_profile(tmp_path))
+    run(
+        str(manifest),
+        "--profile",
+        profile,
+        "--out",
+        str(out),
+        "--root",
+        str(root),
+        "--pair",
+        POSITIVE,
+        "--pair",
+        NEGATIVE,
+    )
+    code, report = run(
+        str(manifest), "--candidates", str(out), "--root", str(root), command="georef-evaluate"
+    )
+    assert code == 0 and report["ok"] and report["problems"] == []
+    positive = next(r for r in report["pairs"] if r["pair_id"] == POSITIVE)
+    assert positive["status"] == "estimated" and positive["points"] == 16
+    assert positive["rmse_m"] < 6.0 and positive["floor_rmse_m"] < 0.1  # exact truth
+    negative = next(r for r in report["pairs"] if r["pair_id"] == NEGATIVE)
+    assert negative["negative_class"] == "easy" and "rmse_m" not in negative
+    summary = report["splits"]["development"]["summary"]
+    assert summary["positives"] == 1 and summary["positives_estimated"] == 1
+    assert report["splits"]["validation_protected"]["summary"]["negatives_estimated"] == 1
+    assert "terrain=ondulado" in report["splits"]["development"]["strata"]
+
+
+def test_evaluation_refuses_a_candidate_of_other_files(tmp_path: Path, corpus) -> None:
+    manifest, root = corpus
+    out = tmp_path / "saida"
+    run(
+        str(manifest),
+        "--profile",
+        str(_profile(tmp_path)),
+        "--out",
+        str(out),
+        "--root",
+        str(root),
+        "--pair",
+        POSITIVE,
+    )
+    path = out / f"{POSITIVE}.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    document["target"]["sha256"] = "f" * 64
+    path.write_text(json.dumps(document), encoding="utf-8")
+    code, report = run(
+        str(manifest), "--candidates", str(out), "--root", str(root), command="georef-evaluate"
+    )
+    assert code == 3 and "outros arquivos" in report["problems"][0]
+    assert report["pairs"][0]["status"] == "missing"

@@ -68,3 +68,41 @@ divergente em arquivos diferentes a cada vez (8449/8450 e depois a referência),
 `sha256sum` dava sempre o hash declarado. A terceira execução passou limpa. Foi leitura
 instável da montagem, não alteração dos arquivos; vale repetir a verificação antes de
 concluir que um arquivo mudou.
+
+## Benchmark do EPIC-023 (pipeline clássico, partição de desenvolvimento)
+
+`benchmark-epic-023-dev-classico.json` é a linha de base do pipeline clássico (RootSIFT,
+FLANN, USAC_MAGSAC) com o perfil de exemplo `classico-spike-1127` 0.1.0 (valores do spike,
+provisórios), rodado em 2026-12-06 sobre os 22 pares de `development`:
+
+| | Valor |
+|---|---|
+| Positivos com homografia estimada | 11 de 15 |
+| RMSE mediano contra o gabarito (estimados com erro medível) | 421 m |
+| Piso mediano do gabarito (melhor homografia possível pelos pontos) | 39,5 m |
+| Negativos que ainda assim produziram homografia | 5 de 7 |
+
+Leitura:
+- **O clássico sozinho, a 4 m, não georreferencia o AST-10.** Só o par 03702 (150 m) e o
+  03708 (120 m) chegam a algumas vezes o piso. A maioria fica com 5 ou 6 inliers, que
+  não sustentam uma homografia. É o mesmo comportamento do RootSIFT no spike #1127. Os 30
+  de 33 do spike vieram das etapas seguintes: LightGlue (EPIC-050) e composição por fotos
+  vizinhas (mosaico).
+- **Negativos com 4 a 5 inliers ainda viram candidatos.** O estimador não julga; rejeitá-los
+  é trabalho do SGV (EPIC-024). Esta linha de base é a entrada que ele terá de filtrar.
+- Para comparar uma mudança no pipeline ou no perfil, rode o mesmo comando e compare os
+  dois relatórios. O teste `test_corpus_ast10.py` falha quando o manifesto ou o perfil de
+  exemplo mudam, porque aí a linha de base fica velha.
+
+Como rodar (`DSGEOREF_CORPUS_ROOT` apontando para a raiz do corpus):
+
+```bash
+dsgeorref ops georef-run infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json \
+  --profile contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile.example.json \
+  --out SAIDA --pair ast10-03702-positivo --pair ...
+dsgeorref ops georef-evaluate infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json --candidates SAIDA
+```
+
+Cada par leva cerca de 20 s e 1,4 GB de memória. No computador do Owner, a VM só permite
+chamadas de 3 minutos, então os pares rodaram em blocos e os resumos foram unidos num único
+`run.json` antes da avaliação.

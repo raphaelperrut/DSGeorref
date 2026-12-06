@@ -5,6 +5,8 @@ from pathlib import Path
 
 import jsonschema
 from dsgeorref_geo.contexts.geometric_quality.domain import corpus
+from dsgeorref_geo.contexts.geometric_quality.domain.corpus.report import target_splits
+from dsgeorref_geo.contexts.georeferencing.domain.homography import profile_digest
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CORPUS = ROOT / "infra/benchmarks/corpora/ast10-mi1991"
@@ -36,3 +38,24 @@ def test_shape_of_corpus_v1() -> None:
     assert sum(g.points for g in manifest.gcp_sets) == 759
     assert all(p.window is not None for p in manifest.pairs)
     assert document["storage"] == {"root_env": "DSGEOREF_CORPUS_ROOT", "in_repository": False}
+
+
+def test_epic_023_development_baseline_matches_corpus_and_profile() -> None:
+    """The recorded baseline is about this corpus and this profile; if either changes,
+    the baseline is stale and must be run again (README: Benchmark do EPIC-023)."""
+    baseline = _load("benchmark-epic-023-dev-classico.json")
+    manifest = corpus.parse(_load("corpus-manifest.json"))
+    profile = json.loads(
+        (
+            ROOT / "contracts/contexts/georeferencing/geo/correspondencias-e-homografia/"
+            "examples/matching-profile.example.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert baseline["corpus_digest"] == manifest.digest
+    assert baseline["profile"]["sha256"] == profile_digest(profile)
+    split_of = target_splits(manifest)
+    development = {
+        p.pair_id for p in manifest.pairs if split_of[p.target_asset_id] == "development"
+    }
+    assert {row["pair_id"] for row in baseline["pairs"]} == development
+    assert set(baseline["splits"]) == {"development"}

@@ -1,0 +1,475 @@
+{
+ "schema": "benchmark de desenvolvimento do EPIC-023 (Lote 5); relatório de ops georef-evaluate com o resumo de ops georef-run",
+ "run_on": "2026-12-06, computador do Owner (VM Linux, 4 núcleos, 4 GB), pacote geo do commit do Lote 5",
+ "libraries": {
+  "opencv": "5.1.0",
+  "numpy": "2.5.5",
+  "rasterio": "1.5.2",
+  "gdal": "3.12.2",
+  "pyproj": "3.8.0",
+  "proj": "9.8.1"
+ },
+ "profile": {
+  "profile_id": "classico-spike-1127",
+  "profile_version": "0.1.0",
+  "sha256": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003"
+ },
+ "split": "development",
+ "corpus_id": "ast10-mi1991",
+ "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+ "splits": {
+  "development": {
+   "summary": {
+    "positives": 15,
+    "positives_estimated": 11,
+    "median_rmse_m": 421.4,
+    "median_floor_rmse_m": 39.5,
+    "negatives": 7,
+    "negatives_estimated": 5,
+    "missing": 0
+   },
+   "strata": {
+    "decade=1960": {
+     "positives": 15,
+     "positives_estimated": 11,
+     "median_rmse_m": 421.4,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 5,
+     "missing": 0
+    },
+    "reference_coverage=completa": {
+     "positives": 12,
+     "positives_estimated": 9,
+     "median_rmse_m": 421.4,
+     "median_floor_rmse_m": 38.4,
+     "negatives": 7,
+     "negatives_estimated": 5,
+     "missing": 0
+    },
+    "reference_coverage=parcial": {
+     "positives": 3,
+     "positives_estimated": 2,
+     "median_rmse_m": null,
+     "median_floor_rmse_m": 53.3,
+     "negatives": 0,
+     "negatives_estimated": 0,
+     "missing": 0
+    }
+   }
+  }
+ },
+ "pairs": [
+  {
+   "pair_id": "ast10-03702-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 30,
+   "floor_rmse_m": 42.3,
+   "points": 19,
+   "rmse_m": 150.3,
+   "median_m": 112.9,
+   "max_m": 243.7,
+   "beyond_horizon": false,
+   "candidates": 88,
+   "residuals": {
+    "inlier_rmse_target_px": 3.24,
+    "inlier_rmse_reference_m": 8.048
+   }
+  },
+  {
+   "pair_id": "ast10-03703-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 6,
+   "floor_rmse_m": 31.9,
+   "points": 19,
+   "rmse_m": null,
+   "median_m": null,
+   "max_m": null,
+   "beyond_horizon": true,
+   "candidates": 46,
+   "residuals": {
+    "inlier_rmse_target_px": 0.511,
+    "inlier_rmse_reference_m": 2.859
+   }
+  },
+  {
+   "pair_id": "ast10-03704-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 5,
+   "floor_rmse_m": 39.5,
+   "points": 21,
+   "rmse_m": null,
+   "median_m": null,
+   "max_m": null,
+   "beyond_horizon": true,
+   "candidates": 47,
+   "residuals": {
+    "inlier_rmse_target_px": 0.0,
+    "inlier_rmse_reference_m": 0.001
+   }
+  },
+  {
+   "pair_id": "ast10-03705-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "failed",
+   "failure": "degenerate_configuration",
+   "inliers": 5,
+   "floor_rmse_m": 47.3,
+   "candidates": 51,
+   "residuals": null
+  },
+  {
+   "pair_id": "ast10-03706-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 13,
+   "floor_rmse_m": 57.1,
+   "points": 23,
+   "rmse_m": 694.0,
+   "median_m": 151.1,
+   "max_m": 1949.4,
+   "beyond_horizon": false,
+   "candidates": 72,
+   "residuals": {
+    "inlier_rmse_target_px": 2.714,
+    "inlier_rmse_reference_m": 6.586
+   }
+  },
+  {
+   "pair_id": "ast10-03707-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 8,
+   "floor_rmse_m": 38.7,
+   "points": 21,
+   "rmse_m": 628.4,
+   "median_m": 436.9,
+   "max_m": 1476.6,
+   "beyond_horizon": false,
+   "candidates": 61,
+   "residuals": {
+    "inlier_rmse_target_px": 1.406,
+    "inlier_rmse_reference_m": 3.556
+   }
+  },
+  {
+   "pair_id": "ast10-03708-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 10,
+   "floor_rmse_m": 46.7,
+   "points": 24,
+   "rmse_m": 120.0,
+   "median_m": 55.8,
+   "max_m": 241.5,
+   "beyond_horizon": false,
+   "candidates": 56,
+   "residuals": {
+    "inlier_rmse_target_px": 3.286,
+    "inlier_rmse_reference_m": 8.167
+   }
+  },
+  {
+   "pair_id": "ast10-03709-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "failed",
+   "failure": "degenerate_configuration",
+   "inliers": 5,
+   "floor_rmse_m": 34.9,
+   "candidates": 42,
+   "residuals": null
+  },
+  {
+   "pair_id": "ast10-03710-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 6,
+   "floor_rmse_m": 38.1,
+   "points": 26,
+   "rmse_m": 8460.7,
+   "median_m": 4426.3,
+   "max_m": 20224.2,
+   "beyond_horizon": false,
+   "candidates": 58,
+   "residuals": {
+    "inlier_rmse_target_px": 0.0,
+    "inlier_rmse_reference_m": 0.0
+   }
+  },
+  {
+   "pair_id": "ast10-03711-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "parcial"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 5,
+   "floor_rmse_m": 50.1,
+   "points": 25,
+   "rmse_m": null,
+   "median_m": null,
+   "max_m": null,
+   "beyond_horizon": true,
+   "candidates": 48,
+   "residuals": {
+    "inlier_rmse_target_px": 224.801,
+    "inlier_rmse_reference_m": 7.981
+   }
+  },
+  {
+   "pair_id": "ast10-03712-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "parcial"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 5,
+   "floor_rmse_m": 53.3,
+   "points": 24,
+   "rmse_m": null,
+   "median_m": null,
+   "max_m": null,
+   "beyond_horizon": true,
+   "candidates": 36,
+   "residuals": {
+    "inlier_rmse_target_px": 0.001,
+    "inlier_rmse_reference_m": 0.002
+   }
+  },
+  {
+   "pair_id": "ast10-03713-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "parcial"
+   },
+   "status": "failed",
+   "failure": "degenerate_configuration",
+   "inliers": 5,
+   "floor_rmse_m": 55.7,
+   "candidates": 39,
+   "residuals": null
+  },
+  {
+   "pair_id": "ast10-8448-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "failed",
+   "failure": "degenerate_configuration",
+   "inliers": 5,
+   "floor_rmse_m": 17.9,
+   "candidates": 63,
+   "residuals": null
+  },
+  {
+   "pair_id": "ast10-8449-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 6,
+   "floor_rmse_m": 37.5,
+   "points": 21,
+   "rmse_m": 225.9,
+   "median_m": 189.7,
+   "max_m": 373.7,
+   "beyond_horizon": false,
+   "candidates": 53,
+   "residuals": {
+    "inlier_rmse_target_px": 1.449,
+    "inlier_rmse_reference_m": 3.39
+   }
+  },
+  {
+   "pair_id": "ast10-8450-positivo",
+   "kind": "positive",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "status": "estimated",
+   "failure": null,
+   "inliers": 6,
+   "floor_rmse_m": 25.7,
+   "points": 16,
+   "rmse_m": 421.4,
+   "median_m": 90.8,
+   "max_m": 933.4,
+   "beyond_horizon": false,
+   "candidates": 49,
+   "residuals": {
+    "inlier_rmse_target_px": 3.046,
+    "inlier_rmse_reference_m": 7.067
+   }
+  },
+  {
+   "pair_id": "ast10-03702-negativo-facil-11795",
+   "kind": "negative",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "negative_class": "easy",
+   "status": "failed",
+   "failure": "degenerate_configuration",
+   "inliers": 6,
+   "candidates": 64,
+   "residuals": null
+  },
+  {
+   "pair_id": "ast10-03710-negativo-facil-8448",
+   "kind": "negative",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "negative_class": "easy",
+   "status": "estimated",
+   "failure": null,
+   "inliers": 5,
+   "candidates": 42,
+   "residuals": {
+    "inlier_rmse_target_px": 0.0,
+    "inlier_rmse_reference_m": 0.002
+   }
+  },
+  {
+   "pair_id": "ast10-8449-negativo-facil-03710",
+   "kind": "negative",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "negative_class": "easy",
+   "status": "estimated",
+   "failure": null,
+   "inliers": 5,
+   "candidates": 50,
+   "residuals": {
+    "inlier_rmse_target_px": 189.288,
+    "inlier_rmse_reference_m": 7.246
+   }
+  },
+  {
+   "pair_id": "ast10-03705-negativo-facil-8143",
+   "kind": "negative",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "negative_class": "easy",
+   "status": "estimated",
+   "failure": null,
+   "inliers": 5,
+   "candidates": 49,
+   "residuals": {
+    "inlier_rmse_target_px": 0.0,
+    "inlier_rmse_reference_m": 0.0
+   }
+  },
+  {
+   "pair_id": "ast10-03704-negativo-dificil",
+   "kind": "negative",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "negative_class": "hard",
+   "status": "failed",
+   "failure": "degenerate_configuration",
+   "inliers": 7,
+   "candidates": 65,
+   "residuals": null
+  },
+  {
+   "pair_id": "ast10-03709-negativo-dificil",
+   "kind": "negative",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "negative_class": "hard",
+   "status": "estimated",
+   "failure": null,
+   "inliers": 5,
+   "candidates": 53,
+   "residuals": {
+    "inlier_rmse_target_px": 0.0,
+    "inlier_rmse_reference_m": 0.001
+   }
+  },
+  {
+   "pair_id": "ast10-8450-negativo-dificil",
+   "kind": "negative",
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   },
+   "negative_class": "hard",
+   "status": "estimated",
+   "failure": null,
+   "inliers": 4,
+   "candidates": 35,
+   "residuals": {
+    "inlier_rmse_target_px": 0.0,
+    "inlier_rmse_reference_m": 0.0
+   }
+  }
+ ]
+}
