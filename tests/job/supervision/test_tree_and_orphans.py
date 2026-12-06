@@ -23,6 +23,7 @@ from conftest import (
     running,
     sql,
     stage_events,
+    wait_entries,
     wait_pids,
 )
 from dsgeorref.contexts.job_orchestration.adapters.jobs import processes
@@ -167,7 +168,7 @@ def test_a_live_stage_is_registered_with_its_worker(service, engine, registry, p
     job = one_job(service)
     thread = in_background(engine, handlers.cooperative, registry)
     (pid,) = wait_pids(pidfile)
-    (entry,) = list(registry.directory.glob("*.json"))
+    (entry,) = wait_entries(registry)
     assert entry.name.startswith(f"{pid}-") and entry.stat().st_mode & 0o777 == 0o600
     assert list(registry.orphans()) == []  # its worker (this process) is alive
     cancel(service, job)
