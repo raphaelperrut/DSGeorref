@@ -205,14 +205,14 @@ def test_a_tampered_folder_is_reported(official: Path, case: str) -> None:
 def test_a_custom_registry_holds_active_clones_only(tmp_path: Path) -> None:
     folder = tmp_path / "custom"
     c.init_file(folder, "custom", "instancia")
-    assert (
-        c.register_file(
-            folder, _save(folder, "clone.json", clone_of(BASE)), "operador", "projeto X", DAY
-        )[1]
-        == 0
-    )
-    assert states(folder) == {"sgv-aerofoto-historica-rigido@0.1.0": "active"}
-    assert c.register_file(folder, EXAMPLE_PATH, "operador", "oficial aqui não", DAY)[1] == 3
+    clone = _save(folder, "clone.json", clone_of(BASE))
+    assert c.register_file(folder, clone, "operador", "projeto X", DAY)[1] == 1  # needs --official
+    assert c.register_file(folder, clone, "operador", "projeto X", DAY, OFFICIAL_DIR)[1] == 0
+    report, _ = c.list_file(folder, OFFICIAL_DIR)
+    rows = [(r["state"], r["parent_state"]) for r in report["profiles"]]
+    assert rows == [("active", "candidate")]
+    official_here = c.register_file(folder, EXAMPLE_PATH, "operador", "não", DAY, OFFICIAL_DIR)
+    assert official_here[1] == 3
     document = _log(folder)
     with pytest.raises(sgv.SgvError):  # only the official registry promotes
         reg.append(

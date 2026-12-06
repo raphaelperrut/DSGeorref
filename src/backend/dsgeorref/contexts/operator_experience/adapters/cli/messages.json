@@ -572,6 +572,30 @@
       "en": "why the event happens",
       "pt-BR": "por que o evento acontece"
     },
+    "cmd.ops.quality-profile-clone": {
+      "en": "register an audited custom clone that only tightens an official profile",
+      "pt-BR": "registra um clone customizado auditado que só aperta um perfil oficial"
+    },
+    "arg.qp_official": {
+      "en": "official registry folder; required for a custom registry, whose clones are checked against it",
+      "pt-BR": "pasta do registro oficial; obrigatória para um registro custom, cujos clones são conferidos contra ele"
+    },
+    "arg.qp_from": {
+      "en": "parent profile in the official registry, as ID@VERSION",
+      "pt-BR": "perfil pai no registro oficial, como ID@VERSÃO"
+    },
+    "arg.qp_version": {
+      "en": "clone version (default 1.0.0)",
+      "pt-BR": "versão do clone (padrão 1.0.0)"
+    },
+    "arg.qp_set": {
+      "en": "stricter thresholds of a review gate, as GATE=ACCEPT,REJECT (repeatable)",
+      "pt-BR": "limiares mais rigorosos de um gate revisável, como GATE=ACEITE,REJEIÇÃO (repetível)"
+    },
+    "arg.qp_min_inliers": {
+      "en": "minimum of inliers, at least the parent's",
+      "pt-BR": "mínimo de inliers, no mínimo o do pai"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"
