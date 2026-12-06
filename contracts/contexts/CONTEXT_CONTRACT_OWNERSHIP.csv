@@ -195,3 +195,5 @@ contracts/contexts/job_orchestration/job/runner-direto-e-celery-rabbitmq-sobre-o
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/corpus-manifest.schema.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/corpus-manifest.example.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/README.md,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/gcp-set.schema.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/gcp-set.example.json,BC-007,contexts,VERSIONED,NO

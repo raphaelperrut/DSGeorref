@@ -1,0 +1,89 @@
+{
+  "schema_version": "1.0.0",
+  "gcp_set_id": "faixa-a-gabarito-1",
+  "target": {
+    "asset_id": "faixa-a-alvo-1",
+    "sha256": "150cf72b06ede7e309a405e545470215f7442be54bba499d2b842c903d3d0c25",
+    "width": 5400,
+    "height": 5280,
+    "pixel_space": "column_row_from_top_left_corner"
+  },
+  "reference": {
+    "asset_id": "faixa-a-ref-1",
+    "sha256": "7b9523f93b83332f1ea3b334c227426880c5081c959e80362e079c749eca3311",
+    "crs": "EPSG:32723",
+    "axis_order": "easting_northing",
+    "unit": "metre"
+  },
+  "method": "manual_homologous",
+  "author_role": "owner",
+  "created": "2026-12-05",
+  "points": [
+    {
+      "point_id": 1,
+      "target_px": [
+        512.4,
+        640.2
+      ],
+      "reference_xy": [
+        201234.6,
+        8573110.2
+      ]
+    },
+    {
+      "point_id": 2,
+      "target_px": [
+        4810.0,
+        702.5
+      ],
+      "reference_xy": [
+        213012.0,
+        8572890.4
+      ]
+    },
+    {
+      "point_id": 3,
+      "target_px": [
+        2650.7,
+        2610.3
+      ],
+      "reference_xy": [
+        207401.8,
+        8567402.9
+      ]
+    },
+    {
+      "point_id": 4,
+      "target_px": [
+        700.1,
+        4720.9
+      ],
+      "reference_xy": [
+        202010.5,
+        8562001.7
+      ]
+    },
+    {
+      "point_id": 5,
+      "target_px": [
+        4900.4,
+        4655.0
+      ],
+      "reference_xy": [
+        213555.3,
+        8561870.0
+      ]
+    },
+    {
+      "point_id": 6,
+      "target_px": [
+        2400.0,
+        1200.0
+      ],
+      "reference_xy": [
+        206800.1,
+        8570702.3
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/geometric-quality/gcp-set/1.0.0",
+  "title": "DSGeorref — gabarito de pontos homólogos de um par do corpus",
+  "description": "EPIC-021 Lote 2. Um arquivo por par positivo, fora do repositório, conferido pelo SHA-256 declarado no manifesto do corpus. As coordenadas do alvo ficam em pixels da imagem original; as da referência ficam no CRS de mapa declarado, e não no recorte usado para marcar. Assim o gabarito vale para qualquer recorte da mesma referência (ADR-041: espaço, CRS, ordem de eixos e unidade explícitos).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "gcp_set_id", "target", "reference", "method", "author_role", "points"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "gcp_set_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"},
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "sha256", "width", "height", "pixel_space"],
+      "properties": {
+        "asset_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "pixel_space": {"const": "column_row_from_top_left_corner", "description": "x = coluna, y = linha, contínuos; (0, 0) é o canto superior esquerdo do primeiro pixel."}
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "sha256", "crs", "axis_order", "unit"],
+      "properties": {
+        "asset_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "crs": {"type": "string", "pattern": "^EPSG:[0-9]{4,6}$"},
+        "axis_order": {"const": "easting_northing"},
+        "unit": {"const": "metre"}
+      }
+    },
+    "method": {"enum": ["manual_homologous"]},
+    "author_role": {"enum": ["owner", "operator"]},
+    "created": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "points": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["point_id", "target_px", "reference_xy"],
+        "properties": {
+          "point_id": {"type": "integer", "minimum": 1},
+          "target_px": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "items": false, "minItems": 2},
+          "reference_xy": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}], "items": false, "minItems": 2}
+        }
+      }
+    }
+  }
+}
