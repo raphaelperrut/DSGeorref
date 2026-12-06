@@ -1,28 +1,62 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/sgv-verdict/1.0.0",
+  "$id": "https://dsgeorref.local/contracts/sgv-verdict/2.0.0",
   "title": "SGVVerdict",
+  "description": "EPIC-024 Lote 1 (ADR-046, REQ-QUAL-001/002, REQ-FS1-007, REQ-SGVCAL-002/009, REQ-AIE-001). Veredito tri-state do Strong Geometric Verifier sobre um homography-candidate. rejected quando algum gate duro falha ou algum revisável passa do limite de rejeição; reviewable quando nenhum rejeita e algum cai na zona cinzenta; accepted só com tudo dentro. Métrica obrigatória ausente reprova metrics_present (fail-closed). failure_class é a taxonomia tipada das falhas clássicas. 2.0.0 substitui a 1.0.0: candidate_id passa a ser o id do candidato (não UUID), os gates dizem a severidade e as métricas declaram espaço, unidade, direção e normalização.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "candidate_id",
-    "profile_id",
+    "candidate_sha256",
+    "profile",
+    "verifier_version",
     "verdict",
+    "failure_class",
     "hard_gates",
+    "review_gates",
     "metrics",
+    "not_applicable",
     "evidence_digest"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "2.0.0"
     },
     "candidate_id": {
       "type": "string",
-      "format": "uuid"
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
     },
-    "profile_id": {
-      "type": "string"
+    "candidate_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+        },
+        "profile_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "verifier_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
     "verdict": {
       "type": "string",
@@ -32,28 +66,176 @@
         "rejected"
       ]
     },
+    "failure_class": {
+      "enum": [
+        "no_candidate",
+        "insufficient_evidence",
+        "implausible_geometry",
+        "inaccurate_fit",
+        "out_of_context",
+        "incomplete_metrics",
+        null
+      ]
+    },
     "hard_gates": {
       "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "name",
-          "passed"
+          "passed",
+          "value",
+          "limit",
+          "detail"
         ],
         "properties": {
           "name": {
-            "type": "string"
+            "enum": [
+              "metrics_present",
+              "model_valid",
+              "no_reflection",
+              "no_foldover",
+              "crs_coherent",
+              "min_inliers",
+              "within_context"
+            ]
           },
           "passed": {
             "type": "boolean"
           },
           "value": {},
-          "threshold": {}
+          "limit": {},
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review_gates": {
+      "type": "array",
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "outcome",
+          "value",
+          "accept",
+          "reject"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "inlier_ratio",
+              "transfer_error_p50_m",
+              "transfer_error_p95_m",
+              "transfer_error_p95_px",
+              "coverage_hull",
+              "coverage_cells",
+              "max_leverage",
+              "condition_log10",
+              "loo_max_shift_m",
+              "area_log_ratio",
+              "angle_deviation_deg",
+              "side_ratio",
+              "aspect_deviation",
+              "local_scale_ratio",
+              "anisotropy_p95",
+              "nonaffine_residual_m"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "accept",
+              "review",
+              "reject"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "accept": {
+            "type": "number"
+          },
+          "reject": {
+            "type": "number"
+          }
         }
       }
     },
     "metrics": {
-      "type": "object"
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "inlier_ratio",
+          "transfer_error_p50_m",
+          "transfer_error_p95_m",
+          "transfer_error_p95_px",
+          "coverage_hull",
+          "coverage_cells",
+          "max_leverage",
+          "condition_log10",
+          "loo_max_shift_m",
+          "area_log_ratio",
+          "angle_deviation_deg",
+          "side_ratio",
+          "aspect_deviation",
+          "local_scale_ratio",
+          "anisotropy_p95",
+          "nonaffine_residual_m"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "space",
+          "unit",
+          "direction",
+          "normalization"
+        ],
+        "properties": {
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "space": {
+            "enum": [
+              "target_pixel",
+              "reference_map",
+              "target_footprint",
+              "dimensionless"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "direction": {
+            "enum": [
+              "lower_is_better",
+              "higher_is_better"
+            ]
+          },
+          "normalization": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "not_applicable": {
+      "const": [
+        "nodata_introduced_ratio",
+        "output_resampling"
+      ]
     },
     "evidence_digest": {
       "type": "string",

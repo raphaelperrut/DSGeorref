@@ -62,6 +62,16 @@ def test_schemas_and_examples_agree_with_the_domain() -> None:
     assert h.parse_candidate(FAILED).status == "failed"
 
 
+def test_inliers_count_and_window_origin_travel_with_the_candidate() -> None:
+    candidate = h.parse_candidate(ESTIMATED)
+    assert candidate.inliers is not None and len(candidate.inliers) == candidate.counts[3]
+    assert candidate.window_origin == h.WindowOrigin("search", 1, "coarse_match", 0.6522)
+    off = copy.deepcopy(ESTIMATED)
+    off["correspondences"]["inliers"] = 9
+    with pytest.raises(h.GeoreferencingError, match="contagem"):
+        h.parse_candidate(off)
+
+
 def test_example_seed_is_derived_from_its_inputs_req_sdr_001() -> None:
     profile = h.parse_profile(PROFILE)
     candidate = h.parse_candidate(ESTIMATED)
@@ -119,6 +129,14 @@ CANDIDATE_CASES: dict[str, tuple[Doc, Callable[[Doc], None]]] = {
     "bad_sha": (ESTIMATED, _set("target.sha256", "ABC")),
     "no_libraries": (ESTIMATED, _set("determinism.libraries", {})),
     "homography_2x3": (ESTIMATED, _set("homography", [[1, 0, 0], [0, 1, 0]])),
+    "estimated_without_inliers": (ESTIMATED, _set("inliers", None)),
+    "failed_with_inliers": (FAILED, _set("inliers", ESTIMATED["inliers"])),
+    "inliers_uneven": (
+        ESTIMATED,
+        _set("inliers.reference_xy", ESTIMATED["inliers"]["reference_xy"][:5]),
+    ),
+    "origin_unknown": (ESTIMATED, _set("window_origin.source", "palpite")),
+    "origin_manifest_with_rank": (FAILED, _set("window_origin.rank", 1)),
 }
 
 
@@ -129,7 +147,8 @@ def test_candidate_fails_closed(case: str) -> None:
     change(document)
     with pytest.raises(h.GeoreferencingError):
         h.parse_candidate(document)
-    if case != "window_inverted":  # the schema cannot compare xmin with xmax
+    if case not in ("window_inverted", "inliers_uneven", "origin_manifest_with_rank"):
+        # the schema cannot compare values or list lengths
         with pytest.raises(jsonschema.ValidationError):
             jsonschema.validate(document, CANDIDATE_SCHEMA)
 

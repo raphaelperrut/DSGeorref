@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "candidate_id": "exemplo-estimado",
   "status": "estimated",
   "target": {
@@ -47,11 +47,81 @@
     "target_features": 38114,
     "reference_features": 51207,
     "candidates": 412,
-    "inliers": 187
+    "inliers": 8
   },
   "residuals": {
     "inlier_rmse_target_px": 1.9,
     "inlier_rmse_reference_m": 7.6
+  },
+  "inliers": {
+    "target_px": [
+      [
+        600.0,
+        700.0
+      ],
+      [
+        2700.0,
+        600.0
+      ],
+      [
+        4800.0,
+        800.0
+      ],
+      [
+        700.0,
+        2600.0
+      ],
+      [
+        2600.0,
+        2700.0
+      ],
+      [
+        4700.0,
+        2500.0
+      ],
+      [
+        800.0,
+        4600.0
+      ],
+      [
+        4600.0,
+        4500.0
+      ]
+    ],
+    "reference_xy": [
+      [
+        195022.56,
+        8540907.3
+      ],
+      [
+        200273.27,
+        8538907.76
+      ],
+      [
+        205567.15,
+        8537021.49
+      ],
+      [
+        195559.55,
+        8541527.25
+      ],
+      [
+        200342.2,
+        8539788.22
+      ],
+      [
+        205578.29,
+        8537750.7
+      ],
+      [
+        196112.31,
+        8542185.61
+      ],
+      [
+        205635.68,
+        8538593.19
+      ]
+    ]
   },
   "determinism": {
     "seed": 981541590,
@@ -63,5 +133,11 @@
       "pyproj": "3.8.0",
       "proj": "9.8.1"
     }
+  },
+  "window_origin": {
+    "source": "search",
+    "rank": 1,
+    "origin": "coarse_match",
+    "score": 0.6522
   }
 }

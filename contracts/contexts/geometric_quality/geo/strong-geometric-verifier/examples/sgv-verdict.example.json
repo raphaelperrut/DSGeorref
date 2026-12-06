@@ -1,0 +1,297 @@
+{
+  "schema_version": "2.0.0",
+  "candidate_id": "exemplo-estimado",
+  "candidate_sha256": "34e44603ab2adbb2c1e9a6e245f009a38e289c034ddf36bbd2ccb7340d58eb68",
+  "profile": {
+    "profile_id": "sgv-aerofoto-historica",
+    "profile_version": "0.1.0",
+    "sha256": "ca6c93cd813fb6e08b99d008eb1b4fccf4d89aac967cbe0fd6695ae72524b48d"
+  },
+  "verifier_version": "1.0.0",
+  "verdict": "reviewable",
+  "failure_class": null,
+  "hard_gates": [
+    {
+      "name": "metrics_present",
+      "passed": true,
+      "value": 16,
+      "limit": 16,
+      "detail": "todas as métricas obrigatórias presentes e finitas"
+    },
+    {
+      "name": "model_valid",
+      "passed": true,
+      "value": 4.2,
+      "limit": "inversível e não degenerada",
+      "detail": "homografia inversível"
+    },
+    {
+      "name": "no_reflection",
+      "passed": true,
+      "value": 1,
+      "limit": 1,
+      "detail": "orientação preservada"
+    },
+    {
+      "name": "no_foldover",
+      "passed": true,
+      "value": 0,
+      "limit": 0,
+      "detail": "sinal do Jacobiano constante na área útil"
+    },
+    {
+      "name": "crs_coherent",
+      "passed": true,
+      "value": "EPSG:32723",
+      "limit": "EPSG:32723",
+      "detail": "CRS do candidato igual ao da referência"
+    },
+    {
+      "name": "min_inliers",
+      "passed": true,
+      "value": 40,
+      "limit": 15,
+      "detail": "inliers acima do mínimo"
+    },
+    {
+      "name": "within_context",
+      "passed": true,
+      "value": 0.0,
+      "limit": "half_window",
+      "detail": "centro da pegada dentro da área de contexto"
+    }
+  ],
+  "review_gates": [
+    {
+      "name": "inlier_ratio",
+      "outcome": "accept",
+      "value": 0.45,
+      "accept": 0.3,
+      "reject": 0.1
+    },
+    {
+      "name": "transfer_error_p50_m",
+      "outcome": "accept",
+      "value": 21.0,
+      "accept": 40.0,
+      "reject": 150.0
+    },
+    {
+      "name": "transfer_error_p95_m",
+      "outcome": "accept",
+      "value": 88.0,
+      "accept": 120.0,
+      "reject": 400.0
+    },
+    {
+      "name": "transfer_error_p95_px",
+      "outcome": "accept",
+      "value": 31.0,
+      "accept": 50.0,
+      "reject": 160.0
+    },
+    {
+      "name": "coverage_hull",
+      "outcome": "accept",
+      "value": 0.52,
+      "accept": 0.4,
+      "reject": 0.1
+    },
+    {
+      "name": "coverage_cells",
+      "outcome": "accept",
+      "value": 0.69,
+      "accept": 0.5,
+      "reject": 0.2
+    },
+    {
+      "name": "max_leverage",
+      "outcome": "accept",
+      "value": 0.31,
+      "accept": 0.5,
+      "reject": 0.9
+    },
+    {
+      "name": "condition_log10",
+      "outcome": "accept",
+      "value": 4.2,
+      "accept": 6.0,
+      "reject": 10.0
+    },
+    {
+      "name": "loo_max_shift_m",
+      "outcome": "review",
+      "value": 72.0,
+      "accept": 50.0,
+      "reject": 200.0
+    },
+    {
+      "name": "area_log_ratio",
+      "outcome": "accept",
+      "value": 0.06,
+      "accept": 0.2,
+      "reject": 0.36
+    },
+    {
+      "name": "angle_deviation_deg",
+      "outcome": "accept",
+      "value": 1.8,
+      "accept": 5.0,
+      "reject": 10.0
+    },
+    {
+      "name": "side_ratio",
+      "outcome": "accept",
+      "value": 1.03,
+      "accept": 1.08,
+      "reject": 1.15
+    },
+    {
+      "name": "aspect_deviation",
+      "outcome": "accept",
+      "value": 0.02,
+      "accept": 0.08,
+      "reject": 0.15
+    },
+    {
+      "name": "local_scale_ratio",
+      "outcome": "accept",
+      "value": 1.09,
+      "accept": 1.25,
+      "reject": 1.5
+    },
+    {
+      "name": "anisotropy_p95",
+      "outcome": "accept",
+      "value": 1.05,
+      "accept": 1.15,
+      "reject": 1.35
+    },
+    {
+      "name": "nonaffine_residual_m",
+      "outcome": "accept",
+      "value": 11.0,
+      "accept": 30.0,
+      "reject": 100.0
+    }
+  ],
+  "metrics": {
+    "inlier_ratio": {
+      "value": 0.45,
+      "space": "dimensionless",
+      "unit": "1",
+      "direction": "higher_is_better",
+      "normalization": "inliers / candidates"
+    },
+    "transfer_error_p50_m": {
+      "value": 21.0,
+      "space": "reference_map",
+      "unit": "m",
+      "direction": "lower_is_better",
+      "normalization": "symmetric, median"
+    },
+    "transfer_error_p95_m": {
+      "value": 88.0,
+      "space": "reference_map",
+      "unit": "m",
+      "direction": "lower_is_better",
+      "normalization": "symmetric, 95th percentile"
+    },
+    "transfer_error_p95_px": {
+      "value": 31.0,
+      "space": "target_pixel",
+      "unit": "px",
+      "direction": "lower_is_better",
+      "normalization": "symmetric, 95th percentile"
+    },
+    "coverage_hull": {
+      "value": 0.52,
+      "space": "target_footprint",
+      "unit": "1",
+      "direction": "higher_is_better",
+      "normalization": "inlier convex hull / useful area"
+    },
+    "coverage_cells": {
+      "value": 0.69,
+      "space": "target_footprint",
+      "unit": "1",
+      "direction": "higher_is_better",
+      "normalization": "occupied grid cells / cells"
+    },
+    "max_leverage": {
+      "value": 0.31,
+      "space": "dimensionless",
+      "unit": "1",
+      "direction": "lower_is_better",
+      "normalization": "largest hat-matrix diagonal"
+    },
+    "condition_log10": {
+      "value": 4.2,
+      "space": "dimensionless",
+      "unit": "log10",
+      "direction": "lower_is_better",
+      "normalization": "normalised homography"
+    },
+    "loo_max_shift_m": {
+      "value": 72.0,
+      "space": "reference_map",
+      "unit": "m",
+      "direction": "lower_is_better",
+      "normalization": "largest footprint-corner shift, leave one out"
+    },
+    "area_log_ratio": {
+      "value": 0.06,
+      "space": "dimensionless",
+      "unit": "ln",
+      "direction": "lower_is_better",
+      "normalization": "|ln(projected area / expected area)|"
+    },
+    "angle_deviation_deg": {
+      "value": 1.8,
+      "space": "reference_map",
+      "unit": "deg",
+      "direction": "lower_is_better",
+      "normalization": "largest corner angle away from 90"
+    },
+    "side_ratio": {
+      "value": 1.03,
+      "space": "reference_map",
+      "unit": "1",
+      "direction": "lower_is_better",
+      "normalization": "largest opposite-sides ratio"
+    },
+    "aspect_deviation": {
+      "value": 0.02,
+      "space": "dimensionless",
+      "unit": "1",
+      "direction": "lower_is_better",
+      "normalization": "|projected aspect / image aspect - 1|"
+    },
+    "local_scale_ratio": {
+      "value": 1.09,
+      "space": "target_footprint",
+      "unit": "1",
+      "direction": "lower_is_better",
+      "normalization": "max / min Jacobian determinant on the grid"
+    },
+    "anisotropy_p95": {
+      "value": 1.05,
+      "space": "target_footprint",
+      "unit": "1",
+      "direction": "lower_is_better",
+      "normalization": "95th percentile of singular-value ratio"
+    },
+    "nonaffine_residual_m": {
+      "value": 11.0,
+      "space": "reference_map",
+      "unit": "m",
+      "direction": "lower_is_better",
+      "normalization": "largest grid gap to the best affine"
+    }
+  },
+  "not_applicable": [
+    "nodata_introduced_ratio",
+    "output_resampling"
+  ],
+  "evidence_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+}

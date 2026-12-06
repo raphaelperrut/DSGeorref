@@ -17,6 +17,8 @@ Strong Geometric Verifier
   └─ rejected ───────► diagnóstico; sem raster operacional
 ```
 
+No contrato (`contracts/domain/sgv-verdict.schema.json`, ADR-046), o estado `needs_review` deste diagrama se chama **`reviewable`**: é o mesmo estado, e o contrato é a referência (decisão do Owner no EPIC-024).
+
 Erros de infraestrutura ou execução são registrados separadamente de rejeições geométricas. Uma imagem pode ter sido processada corretamente e ainda assim ser rejeitada pelo gate de qualidade.
 
 ## Famílias de métricas esperadas

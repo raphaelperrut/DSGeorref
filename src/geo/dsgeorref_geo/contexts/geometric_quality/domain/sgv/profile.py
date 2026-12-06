@@ -1,0 +1,114 @@
+"""SGVProfile (EPIC-024 Lote 1, ADR-046, REQ-QUAL-004): immutable, versioned, hashed.
+
+Hard gates are the catalog's constant list; a profile can only state the minimum of
+inliers. Every review gate of the catalog needs its two thresholds, and `accept` must be
+on the good side of `reject` (direction from the catalog), so the gray zone is never
+inverted. Anything else fails closed.
+"""
+
+import hashlib
+import json
+import math
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from ..corpus.records import CorpusError
+from .catalog import HARD_GATES, REVIEW_GATES
+
+PROFILE_SCHEMA_VERSION = "1.0.0"
+ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,79}$")
+
+
+class SgvError(CorpusError):
+    """Malformed SGV input or a broken SGV invariant (fail closed)."""
+
+
+@dataclass(frozen=True)
+class SgvProfile:
+    profile_id: str
+    profile_version: str
+    provisional: bool
+    stratum: Mapping[str, Any]
+    min_inliers: int
+    review: Mapping[str, tuple[float, float]]  # gate -> (accept, reject)
+    jacobian_grid: int
+    coverage_grid: int
+    useful_area_border_ratio: float
+    sha256: str
+
+
+def digest(document: Mapping[str, Any]) -> str:
+    canonical = json.dumps(document, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _get(record: Any, key: str, kind: type | tuple[type, ...], where: str) -> Any:
+    if not isinstance(record, Mapping) or key not in record:
+        raise SgvError(f"{where}: campo obrigatório ausente: {key}")
+    value = record[key]
+    if isinstance(value, bool) != (kind is bool) or not isinstance(value, kind):
+        raise SgvError(f"{where}: campo {key} com tipo inválido")
+    return value
+
+
+def _number(record: Any, key: str, where: str) -> float:
+    value = float(_get(record, key, (int, float), where))
+    if not math.isfinite(value):
+        raise SgvError(f"{where}: {key} não finito")
+    return value
+
+
+def _review(record: Any) -> dict[str, tuple[float, float]]:
+    w = "perfil SGV.review"
+    if not isinstance(record, Mapping) or set(record) != set(REVIEW_GATES):
+        raise SgvError(f"{w}: precisa ter exatamente os gates revisáveis do catálogo")
+    out = {}
+    for name, (metric, _) in REVIEW_GATES.items():
+        accept, reject = _number(record[name], "accept", w), _number(record[name], "reject", w)
+        good = accept <= reject if metric.direction == "lower_is_better" else accept >= reject
+        if not good:
+            raise SgvError(f"{w}.{name}: accept precisa ficar do lado bom de reject")
+        out[name] = (accept, reject)
+    return out
+
+
+def parse_sgv_profile(document: Any) -> SgvProfile:
+    w = "perfil SGV"
+    if _get(document, "schema_version", str, w) != PROFILE_SCHEMA_VERSION:
+        raise SgvError(f"{w}: schema_version deve ser {PROFILE_SCHEMA_VERSION}")
+    if _get(document, "hard_gates", list, w) != list(HARD_GATES):
+        raise SgvError(f"{w}: os gates duros são fixos e não se removem nem se reordenam")
+    limits, applies = (
+        _get(document, "hard_limits", Mapping, w),
+        _get(document, "applies_to", Mapping, w),
+    )
+    if _get(limits, "context_margin", str, w) != "half_window":
+        raise SgvError(f"{w}: context_margin deve ser half_window")
+    measure = _get(document, "measurement", Mapping, w)
+    profile_id = _get(document, "profile_id", str, w)
+    min_inliers = _get(limits, "min_inliers", int, w)
+    grids = _get(measure, "jacobian_grid", int, w), _get(measure, "coverage_grid", int, w)
+    border = _number(measure, "useful_area_border_ratio", w)
+    if (
+        not ID.match(profile_id)
+        or min_inliers < 4
+        or grids[0] < 3
+        or grids[1] < 2
+        or not 0 <= border <= 0.4
+    ):
+        raise SgvError(f"{w}: id, mínimo de inliers ou medição fora do permitido")
+    _get(applies, "input_class", str, w)
+    return SgvProfile(
+        profile_id=profile_id,
+        profile_version=_get(document, "profile_version", str, w),
+        provisional=_get(document, "provisional", bool, w),
+        stratum=dict(_get(applies, "stratum", Mapping, w)),
+        min_inliers=min_inliers,
+        review=_review(_get(document, "review", Mapping, w)),
+        jacobian_grid=grids[0],
+        coverage_grid=grids[1],
+        useful_area_border_ratio=border,
+        sha256=digest(document),
+    )
