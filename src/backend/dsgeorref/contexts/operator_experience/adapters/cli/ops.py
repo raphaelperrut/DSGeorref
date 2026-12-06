@@ -26,6 +26,8 @@ candidates on the corpus ground truth; exit 0 complete, 3 some pair unusable, 1 
 `ops georef-search MANIFEST --profile FILE --out DIR --sheet SYSTEM:CODE [--root DIR]
 [--pair ID ...]` (EPIC-022 Lote 3) ranks reference windows per target; `georef-run
 --search DIR` then uses them; exit 0 every target got a result, 3 some file, 1 unusable.
+`ops georef-search-evaluate MANIFEST --search DIR [--root DIR]` (Lote 4) measures the
+search on the corpus ground truth; exit 0 complete, 3 some target unusable, 1 unusable.
 """
 
 import json
@@ -49,6 +51,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-run",
         "georef-evaluate",
         "georef-search",
+        "georef-search-evaluate",
     ),
 )
 
@@ -108,6 +111,9 @@ _CORPUS_CALLS: dict[str, Any] = {
     ),
     "georef-evaluate": lambda mod, a, man, env: mod.georef_evaluate_file(
         man, Path(a.candidates), _path(a.root), env
+    ),
+    "georef-search-evaluate": lambda mod, a, man, env: mod.georef_search_evaluate_file(
+        man, Path(a.search), _path(a.root), env
     ),
 }
 

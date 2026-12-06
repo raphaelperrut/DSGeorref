@@ -5,8 +5,9 @@ from pathlib import Path
 
 import numpy as np
 from dsgeorref_geo.contexts.geometric_quality.domain import corpus
-from dsgeorref_geo.contexts.geometric_quality.domain.corpus.evaluation import evaluate, floor_rmse
+from dsgeorref_geo.contexts.geometric_quality.domain.corpus.evaluation import evaluate
 from dsgeorref_geo.contexts.geometric_quality.domain.corpus.gcp import GcpFile
+from dsgeorref_geo.contexts.geometric_quality.domain.corpus.truth import floor_rmse
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 EXAMPLE = ROOT / "contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado"

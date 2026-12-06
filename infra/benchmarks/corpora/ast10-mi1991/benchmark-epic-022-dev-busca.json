@@ -1,0 +1,246 @@
+{
+ "schema": "benchmark de desenvolvimento do EPIC-022 (Lote 4); relatório de ops georef-search-evaluate",
+ "run_on": "2026-12-06, computador do Owner (VM Linux, 4 núcleos, 4 GB), pacote geo do commit do Lote 4",
+ "prior": {
+  "kind": "sheet",
+  "system": "MI",
+  "code": "1991"
+ },
+ "profile": {
+  "profile_id": "busca-provavel-ast10",
+  "profile_version": "0.1.0",
+  "sha256": "68ee5f4795c8345fa64fce7c42b59cfa08a12f624007824626613a35180d38d1"
+ },
+ "split": "development",
+ "corpus_id": "ast10-mi1991",
+ "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+ "splits": {
+  "development": {
+   "targets": 15,
+   "hit_within_1": 5,
+   "hit_within_3": 5,
+   "hit_any": 14,
+   "coarse_kept": 4,
+   "median_localization_error_m": 14,
+   "median_hit_coverage": 0.718
+  }
+ },
+ "comparison_coarse_gsd": {
+  "32m": {
+   "targets": 15,
+   "hit_within_1": 3,
+   "hit_within_3": 3,
+   "hit_any": 14,
+   "coarse_kept": 2,
+   "median_localization_error_m": 56,
+   "median_hit_coverage": 0.656
+  },
+  "16m": {
+   "targets": 15,
+   "hit_within_1": 5,
+   "hit_within_3": 5,
+   "hit_any": 14,
+   "coarse_kept": 4,
+   "median_localization_error_m": 14,
+   "median_hit_coverage": 0.718
+  },
+  "8m": "testado em 2 fotos (03704, 03705): pico de 2,8 GB, 12 a 35 s por foto e nenhuma localização aceita; descartado"
+ },
+ "targets": [
+  {
+   "target_id": "ast10-03702",
+   "status": "ranked",
+   "windows": 43,
+   "first_source": "coarse_match",
+   "hit_rank": 1,
+   "hit_source": "coarse_match",
+   "hit_coverage": 1.0,
+   "first_coverage": 1.0,
+   "localization_inliers": 33,
+   "localization_error_m": 12,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: ok"
+  },
+  {
+   "target_id": "ast10-03703",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 11,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.621,
+   "first_coverage": 0.0,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 6 inliers)"
+  },
+  {
+   "target_id": "ast10-03704",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 7,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.427,
+   "first_coverage": 0.0,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (degenerate_configuration, 4 inliers)"
+  },
+  {
+   "target_id": "ast10-03705",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 7,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.77,
+   "first_coverage": 0.002,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (degenerate_configuration, 4 inliers)"
+  },
+  {
+   "target_id": "ast10-03706",
+   "status": "ranked",
+   "windows": 43,
+   "first_source": "coarse_match",
+   "hit_rank": 1,
+   "hit_source": "coarse_match",
+   "hit_coverage": 1.0,
+   "first_coverage": 1.0,
+   "localization_inliers": 16,
+   "localization_error_m": 16,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: ok"
+  },
+  {
+   "target_id": "ast10-03707",
+   "status": "ranked",
+   "windows": 43,
+   "first_source": "coarse_match",
+   "hit_rank": 1,
+   "hit_source": "coarse_match",
+   "hit_coverage": 1.0,
+   "first_coverage": 1.0,
+   "localization_inliers": 11,
+   "localization_error_m": 12,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: ok"
+  },
+  {
+   "target_id": "ast10-03708",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 9,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.746,
+   "first_coverage": 0.0,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 7 inliers)"
+  },
+  {
+   "target_id": "ast10-03709",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 9,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.48,
+   "first_coverage": 0.0,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 4 inliers)"
+  },
+  {
+   "target_id": "ast10-03710",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 17,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.691,
+   "first_coverage": 0.0,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 4 inliers)"
+  },
+  {
+   "target_id": "ast10-03711",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 17,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.379,
+   "first_coverage": 0.0,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 4 inliers)"
+  },
+  {
+   "target_id": "ast10-03712",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 31,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.593,
+   "first_coverage": 0.0,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 6 inliers)"
+  },
+  {
+   "target_id": "ast10-03713",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": null,
+   "hit_source": null,
+   "hit_coverage": null,
+   "first_coverage": 0.0,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 4 inliers)"
+  },
+  {
+   "target_id": "ast10-8448",
+   "status": "ranked",
+   "windows": 43,
+   "first_source": "coarse_match",
+   "hit_rank": 1,
+   "hit_source": "coarse_match",
+   "hit_coverage": 1.0,
+   "first_coverage": 1.0,
+   "localization_inliers": 10,
+   "localization_error_m": 73,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: ok"
+  },
+  {
+   "target_id": "ast10-8449",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 5,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.841,
+   "first_coverage": 0.092,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 4 inliers)"
+  },
+  {
+   "target_id": "ast10-8450",
+   "status": "ranked",
+   "windows": 42,
+   "first_source": "prior_grid",
+   "hit_rank": 1,
+   "hit_source": "prior_grid",
+   "hit_coverage": 0.561,
+   "first_coverage": 0.561,
+   "localization_inliers": null,
+   "localization_error_m": null,
+   "localization_note": "cbers4a-wpm-20250712-mi1991: casamento grosso sem evidência suficiente (poucos inliers, 5 inliers)"
+  }
+ ]
+}

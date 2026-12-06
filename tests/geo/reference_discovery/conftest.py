@@ -51,6 +51,15 @@ class Sheet:
     bounds: tuple[float, float, float, float]
     truth_center: tuple[float, float]
 
+    def truth(self, corner_px: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Original target pixels (corner convention) -> map coordinates."""
+        centre = corner_px - 0.5
+        ref = (
+            cv2.perspectiveTransform(centre.reshape(-1, 1, 2), photo_to_reference()).reshape(-1, 2)
+            + 0.5
+        )
+        return np.column_stack((ORIGIN[0] + ref[:, 0] * GSD, ORIGIN[1] - ref[:, 1] * GSD))
+
 
 def _photo(path: Path, world: NDArray[np.uint8]) -> None:
     photo = cv2.warpPerspective(

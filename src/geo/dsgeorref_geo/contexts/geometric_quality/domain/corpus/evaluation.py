@@ -15,13 +15,10 @@ from collections.abc import Mapping
 from statistics import median
 from typing import Any
 
-import numpy as np
-
 from .gcp import GcpFile
 from .records import Manifest, Pair
 from .report import target_splits
-
-Points = list[tuple[float, float, float, float]]  # target x, y -> easting, northing
+from .truth import Points, floor_rmse
 
 
 def _project(rows: list[list[float]], x: float, y: float) -> tuple[float, float] | None:
@@ -32,31 +29,6 @@ def _project(rows: list[list[float]], x: float, y: float) -> tuple[float, float]
         (rows[0][0] * x + rows[0][1] * y + rows[0][2]) / w,
         (rows[1][0] * x + rows[1][1] * y + rows[1][2]) / w,
     )
-
-
-def floor_rmse(points: Points) -> float:
-    """RMSE of the least-squares homography through the points (normalised DLT)."""
-    src = np.array([(x, y) for x, y, _, _ in points], float)
-    dst = np.array([(e, n) for _, _, e, n in points], float)
-
-    def normaliser(p: np.ndarray) -> np.ndarray:
-        c, s = (
-            p.mean(axis=0),
-            np.sqrt(2) / max(np.linalg.norm(p - p.mean(axis=0), axis=1).mean(), 1e-12),
-        )
-        return np.array([[s, 0, -s * c[0]], [0, s, -s * c[1]], [0, 0, 1]])
-
-    ts, td = normaliser(src), normaliser(dst)
-    a = (np.c_[src, np.ones(len(src))] @ ts.T)[:, :2]
-    b = (np.c_[dst, np.ones(len(dst))] @ td.T)[:, :2]
-    rows = []
-    for (x, y), (u, v) in zip(a, b, strict=True):
-        rows += [[-x, -y, -1, 0, 0, 0, u * x, u * y, u], [0, 0, 0, -x, -y, -1, v * x, v * y, v]]
-    h = np.linalg.svd(np.array(rows))[2][-1].reshape(3, 3)
-    h = np.linalg.inv(td) @ h @ ts
-    fitted = np.c_[src, np.ones(len(src))] @ h.T
-    error = fitted[:, :2] / fitted[:, 2:] - dst
-    return round(float(np.sqrt(np.mean(np.sum(error**2, axis=1)))), 1)
 
 
 def _errors(rows: list[list[float]], points: Points) -> dict[str, Any]:

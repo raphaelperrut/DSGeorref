@@ -61,3 +61,8 @@ def capped(windows: list[Window], reference: Box, limit: int) -> tuple[list[Wind
     """Windows that touch the reference, at most `limit`; True when some were cut."""
     usable = [w for w in windows if touches(w.bounds, reference)]
     return usable[:limit], len(usable) > limit
+
+
+def grown(box: Box, margin: float) -> Box:
+    """`box` with `margin` added on every side."""
+    return box[0] - margin, box[1] - margin, box[2] + margin, box[3] + margin

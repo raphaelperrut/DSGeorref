@@ -7,6 +7,7 @@ import shutil
 from pathlib import Path
 
 import jsonschema
+import numpy as np
 import pyproj
 import pytest
 from dsgeorref.contexts.operator_experience.adapters.cli import main
@@ -45,6 +46,39 @@ def _sheet_of(easting: float, northing: float) -> str:
     raise AssertionError("the synthetic sheet should fall in SD-23")
 
 
+GRID = [(x, y) for x in (60.0, 220.0, 380.0, 540.0) for y in (50.0, 200.0, 360.0, 510.0)]
+
+
+def _ground_truth(entry: dict, sha: dict, sheet) -> bytes:
+    truth = sheet.truth(np.array(GRID))
+    document = {
+        "schema_version": "1.0.0",
+        "gcp_set_id": entry["gcp_set_id"],
+        "target": {
+            "asset_id": entry["target_asset_id"],
+            "sha256": sha[entry["target_asset_id"]],
+            "width": 600,
+            "height": 560,
+            "pixel_space": "column_row_from_top_left_corner",
+        },
+        "reference": {
+            "asset_id": entry["reference_asset_id"],
+            "sha256": sha[entry["reference_asset_id"]],
+            "crs": "EPSG:32723",
+            "axis_order": "easting_northing",
+            "unit": "metre",
+        },
+        "method": "manual_homologous",
+        "author_role": "owner",
+        "created": "2026-12-06",
+        "points": [
+            {"point_id": i + 1, "target_px": list(GRID[i]), "reference_xy": list(truth[i])}
+            for i in range(len(GRID))
+        ],
+    }
+    return json.dumps(document).encode()
+
+
 @pytest.fixture
 def corpus(tmp_path: Path, sheet) -> tuple[Path, Path, str]:
     root = tmp_path / "corpus"
@@ -59,6 +93,13 @@ def corpus(tmp_path: Path, sheet) -> tuple[Path, Path, str]:
         asset.update(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
         if asset["role"] == "target":
             asset["gsd_m"] = 2.5
+    sha = {a["asset_id"]: a["sha256"] for a in document["assets"]}
+    for entry in document["gcp_sets"]:
+        data = _ground_truth(entry, sha, sheet)
+        path = root / entry["path"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        entry.update(sha256=hashlib.sha256(data).hexdigest(), points=len(GRID))
     manifest = tmp_path / "manifesto.json"
     manifest.write_text(json.dumps(document), encoding="utf-8")
     x0, y0, x1, y1 = sheet.bounds
@@ -245,3 +286,60 @@ def test_a_changed_file_is_a_problem(tmp_path: Path, corpus) -> None:
         PAIR,
     )
     assert status == 3 and "SHA-256" in summary["problems"][0]
+
+
+def test_the_search_is_measured_on_the_ground_truth(tmp_path: Path, corpus, sheet) -> None:
+    manifest, root, code = corpus
+    search_profile, _ = _profiles(tmp_path)
+    found = tmp_path / "busca"
+    run(
+        "georef-search",
+        str(manifest),
+        "--profile",
+        str(search_profile),
+        "--out",
+        str(found),
+        "--sheet",
+        f"INOM:{code}",
+        "--root",
+        str(root),
+        "--pair",
+        PAIR,
+    )
+    status, report = run(
+        "georef-search-evaluate", str(manifest), "--search", str(found), "--root", str(root)
+    )
+    assert status == 0 and report["ok"], report["problems"]
+    target = report["targets"][0]
+    assert target["hit_rank"] == 1 and target["hit_source"] == "coarse_match"
+    assert target["hit_coverage"] == 1.0 and target["first_coverage"] == 1.0
+    assert target["localization_error_m"] < 50  # coarse GSD 6 m, threshold 5 px
+    summary = report["splits"]["development"]
+    assert summary["targets"] == 1 and summary["hit_within_1"] == 1 and summary["coarse_kept"] == 1
+
+
+def test_evaluating_a_search_of_another_corpus_is_refused(tmp_path: Path, corpus) -> None:
+    manifest, root, code = corpus
+    search_profile, _ = _profiles(tmp_path)
+    found = tmp_path / "busca"
+    run(
+        "georef-search",
+        str(manifest),
+        "--profile",
+        str(search_profile),
+        "--out",
+        str(found),
+        "--sheet",
+        f"INOM:{code}",
+        "--root",
+        str(root),
+        "--pair",
+        PAIR,
+    )
+    summary = json.loads((found / "search.json").read_text(encoding="utf-8"))
+    summary["corpus_digest"] = "0" * 64
+    (found / "search.json").write_text(json.dumps(summary), encoding="utf-8")
+    status, report = run(
+        "georef-search-evaluate", str(manifest), "--search", str(found), "--root", str(root)
+    )
+    assert status == 1 and "outro corpus" in report["problems"][0]

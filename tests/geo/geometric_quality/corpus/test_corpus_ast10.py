@@ -7,6 +7,7 @@ import jsonschema
 from dsgeorref_geo.contexts.geometric_quality.domain import corpus
 from dsgeorref_geo.contexts.geometric_quality.domain.corpus.report import target_splits
 from dsgeorref_geo.contexts.georeferencing.domain.homography import profile_digest
+from dsgeorref_geo.contexts.reference_discovery.domain.search import parse_search_profile
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CORPUS = ROOT / "infra/benchmarks/corpora/ast10-mi1991"
@@ -59,3 +60,22 @@ def test_epic_023_development_baseline_matches_corpus_and_profile() -> None:
     }
     assert {row["pair_id"] for row in baseline["pairs"]} == development
     assert set(baseline["splits"]) == {"development"}
+
+
+def test_epic_022_search_baseline_matches_corpus_and_profile() -> None:
+    """The recorded search baseline is about this corpus and this search profile; if either
+    changes, it is stale and must be run again (README: Benchmark do EPIC-022)."""
+    baseline = _load("benchmark-epic-022-dev-busca.json")
+    manifest = corpus.parse(_load("corpus-manifest.json"))
+    profile = json.loads(
+        (
+            ROOT / "contracts/contexts/reference_discovery/geo/busca-provavel/"
+            "examples/search-profile.example.json"
+        ).read_text(encoding="utf-8")
+    )
+    assert baseline["corpus_digest"] == manifest.digest
+    assert baseline["profile"]["sha256"] == parse_search_profile(profile).sha256
+    split_of = target_splits(manifest)
+    development = {a.asset_id for a in manifest.assets if split_of.get(a.asset_id) == "development"}
+    assert {row["target_id"] for row in baseline["targets"]} == development
+    assert baseline["prior"] == {"kind": "sheet", "system": "MI", "code": "1991"}

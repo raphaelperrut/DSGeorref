@@ -106,3 +106,46 @@ dsgeorref ops georef-evaluate infra/benchmarks/corpora/ast10-mi1991/corpus-manif
 Cada par leva cerca de 20 s e 1,4 GB de memória. No computador do Owner, a VM só permite
 chamadas de 3 minutos, então os pares rodaram em blocos e os resumos foram unidos num único
 `run.json` antes da avaliação.
+
+## Benchmark do EPIC-022 (busca provável, partição de desenvolvimento)
+
+`benchmark-epic-022-dev-busca.json` mede a busca nas 15 fotos de `development`, todas com a
+folha `MI:1991` como informação prévia, contra a pegada verdadeira de cada foto (o
+contorno projetado pela homografia ajustada aos pontos do gabarito). Perfil de exemplo
+`busca-provavel-ast10` 0.1.0, com a localização grossa a 16 m:
+
+| | 32 m | **16 m (escolhido)** |
+|---|---|---|
+| Janela certa em 1º lugar | 3 de 15 | **5 de 15** |
+| Janela certa entre as 3 primeiras | 3 | 5 |
+| Janela certa em alguma posição | 14 | 14 |
+| Localizações grossas aceitas | 2 | 4 |
+| Erro mediano do centro grosso | 56 m | 14 m |
+
+A 8 m, o pico de memória chegou a 2,8 GB (a VM tem 4 GB), cada foto levou de 12 a 35 s e
+nenhuma das duas fotos testadas ganhou localização. Por isso foi descartado.
+
+Leitura:
+- **Quando a localização grossa é aceita, ela acerta.** Nas 4 fotos aceitas, a janela 1
+  contém a pegada inteira, e o centro erra de 12 a 73 m. Nenhuma localização aceita
+  estava errada.
+- **Nas outras 11, a busca depende da grade:** a janela certa aparece da 5ª à 31ª
+  posição, com 40% a 85% da pegada dentro. O casamento grosso clássico tem o mesmo
+  limite do casamento fino no AST-10 (EPIC-023). O próximo ganho vem da IA de retrieval
+  (REQ-AI-010) e da relação entre fotos vizinhas da faixa (EPIC-053/055), não de mais
+  resolução.
+- **A 03713 fica sem janela certa, e isso está correto:** o centro dela cai 12,5 km ao
+  norte da folha, e a foto mal toca a MI 1991. A grade cobre a folha mais meia janela,
+  margem que inclui a 03711 (1,7 km fora) e a 03712 (7,2 km fora). Essa margem entrou
+  neste lote, porque sem ela as três ficavam sem janela.
+
+Como rodar (`DSGEOREF_CORPUS_ROOT` apontando para a raiz do corpus):
+
+```bash
+dsgeorref ops georef-search infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json \
+  --profile contracts/contexts/reference_discovery/geo/busca-provavel/examples/search-profile.example.json \
+  --out BUSCA --sheet MI:1991 --pair ast10-03702-positivo --pair ...
+dsgeorref ops georef-search-evaluate infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json --search BUSCA
+```
+
+As 15 fotos rodam em cerca de 80 s, num processo só, porque a folha reduzida fica em cache.
