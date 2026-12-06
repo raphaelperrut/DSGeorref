@@ -1,0 +1,439 @@
+{
+  "schema_version": "1.0.0",
+  "corpus_id": "corpus-exemplo",
+  "corpus_version": "1.0.0",
+  "description": "Manifesto sintético de exemplo: duas décadas de alvos, referência atual, negativos fácil e difícil e partição por grupo de vazamento. Os hashes não correspondem a arquivos reais.",
+  "storage": {
+    "root_env": "DSGEOREF_CORPUS_ROOT",
+    "in_repository": false
+  },
+  "strata": {
+    "decade": [
+      1960,
+      1980,
+      2020
+    ],
+    "terrain": [
+      "ondulado",
+      "plano"
+    ],
+    "condition": [
+      "limpa",
+      "anotacao"
+    ]
+  },
+  "sources": [
+    {
+      "source_id": "aerofoto-exemplo",
+      "kind": "historical_aerial",
+      "provider": "Levantamento aerofotogramétrico de exemplo",
+      "custodian": "Órgão público fictício (custódia)",
+      "rights": {
+        "license": "NOASSERTION",
+        "owner": "UNDECLARED",
+        "access_basis": "Exemplo sintético: acervo público obtido por pedido de acesso à informação",
+        "known_restrictions": "NONE_KNOWN",
+        "attribution": "Acervo de exemplo, sob custódia de órgão público fictício"
+      }
+    },
+    {
+      "source_id": "satelite-atual-exemplo",
+      "kind": "reference_satellite",
+      "provider": "Satélite de referência de exemplo",
+      "custodian": "Agência espacial fictícia",
+      "rights": {
+        "license": "CC-BY-4.0",
+        "owner": "Agência espacial fictícia",
+        "access_basis": "Catálogo aberto",
+        "known_restrictions": "NONE_KNOWN",
+        "attribution": "© Agência espacial fictícia"
+      }
+    },
+    {
+      "source_id": "satelite-antigo-exemplo",
+      "kind": "alternative_historical_satellite",
+      "provider": "Satélite histórico de exemplo",
+      "custodian": "Agência espacial fictícia",
+      "rights": {
+        "license": "etalab-2.0",
+        "owner": "Agência espacial fictícia",
+        "access_basis": "Programa de arquivo aberto",
+        "known_restrictions": "NONE_KNOWN",
+        "attribution": "© Agência espacial fictícia"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "faixa-a-alvo-1",
+      "role": "target",
+      "source_id": "aerofoto-exemplo",
+      "path": "alvos/faixa-a-alvo-1.tif",
+      "sha256": "150cf72b06ede7e309a405e545470215f7442be54bba499d2b842c903d3d0c25",
+      "bytes": 85536140,
+      "decade": 1960,
+      "acquired": "1964",
+      "gsd_m": 2.5,
+      "leakage_group": "faixa-a",
+      "conditions": []
+    },
+    {
+      "asset_id": "faixa-a-ref-1",
+      "role": "reference",
+      "source_id": "satelite-atual-exemplo",
+      "path": "referencias/faixa-a-ref-1.tif",
+      "sha256": "7b9523f93b83332f1ea3b334c227426880c5081c959e80362e079c749eca3311",
+      "bytes": 120000000,
+      "decade": 2020,
+      "acquired": "2025-07-12",
+      "gsd_m": 2.0,
+      "crs": "EPSG:32723"
+    },
+    {
+      "asset_id": "faixa-a-alvo-2",
+      "role": "target",
+      "source_id": "aerofoto-exemplo",
+      "path": "alvos/faixa-a-alvo-2.tif",
+      "sha256": "4eccbb1619929ca3879a26c7bc42eff0c29c7e47030e06b1e66821aa7dde97be",
+      "bytes": 85536140,
+      "decade": 1960,
+      "acquired": "1964",
+      "gsd_m": 2.5,
+      "leakage_group": "faixa-a",
+      "conditions": [
+        "anotacao"
+      ]
+    },
+    {
+      "asset_id": "faixa-a-ref-2",
+      "role": "reference",
+      "source_id": "satelite-atual-exemplo",
+      "path": "referencias/faixa-a-ref-2.tif",
+      "sha256": "69dbf1943141a48c6c2162221455e1040a285fb594faa0e5be50d87a903175fb",
+      "bytes": 120000000,
+      "decade": 2020,
+      "acquired": "2025-07-12",
+      "gsd_m": 2.0,
+      "crs": "EPSG:32723"
+    },
+    {
+      "asset_id": "faixa-b-alvo-1",
+      "role": "target",
+      "source_id": "aerofoto-exemplo",
+      "path": "alvos/faixa-b-alvo-1.tif",
+      "sha256": "4192f968ac60972bf6038e2c162c178f394a48ae3603fa94203481531d0e7366",
+      "bytes": 85536140,
+      "decade": 1960,
+      "acquired": "1964",
+      "gsd_m": 2.5,
+      "leakage_group": "faixa-b",
+      "conditions": []
+    },
+    {
+      "asset_id": "faixa-b-ref-1",
+      "role": "reference",
+      "source_id": "satelite-atual-exemplo",
+      "path": "referencias/faixa-b-ref-1.tif",
+      "sha256": "70e4444172088399f9070f37d7e7c9cbc6ac474309ce9ab842829e679b7215db",
+      "bytes": 120000000,
+      "decade": 2020,
+      "acquired": "2025-07-12",
+      "gsd_m": 2.0,
+      "crs": "EPSG:32723"
+    },
+    {
+      "asset_id": "faixa-b-alvo-2",
+      "role": "target",
+      "source_id": "aerofoto-exemplo",
+      "path": "alvos/faixa-b-alvo-2.tif",
+      "sha256": "7c6a8fd4b3dffc1c40374a441f646d66dd0c820b81b8444dedfead50b7aa4dc9",
+      "bytes": 85536140,
+      "decade": 1960,
+      "acquired": "1964",
+      "gsd_m": 2.5,
+      "leakage_group": "faixa-b",
+      "conditions": [
+        "anotacao"
+      ]
+    },
+    {
+      "asset_id": "faixa-b-ref-2",
+      "role": "reference",
+      "source_id": "satelite-atual-exemplo",
+      "path": "referencias/faixa-b-ref-2.tif",
+      "sha256": "a513d7b3f184ba3c3b7558ab359f5a7bcdeb909cf7bfd9775e8886303e79cd3b",
+      "bytes": 120000000,
+      "decade": 2020,
+      "acquired": "2025-07-12",
+      "gsd_m": 2.0,
+      "crs": "EPSG:32723"
+    },
+    {
+      "asset_id": "cena-c-alvo-1",
+      "role": "target",
+      "source_id": "satelite-antigo-exemplo",
+      "path": "alvos/cena-c-alvo-1.tif",
+      "sha256": "dc4ed0ce9c61631f4b8eaca7ebd59705ce62e1b95eaa63006c85400ef99463f2",
+      "bytes": 85536140,
+      "decade": 1980,
+      "acquired": "1984",
+      "gsd_m": 10.0,
+      "leakage_group": "cena-c",
+      "conditions": []
+    },
+    {
+      "asset_id": "cena-c-ref-1",
+      "role": "reference",
+      "source_id": "satelite-atual-exemplo",
+      "path": "referencias/cena-c-ref-1.tif",
+      "sha256": "86728cbc7b83d8ffec873ef33405a70100ce581ccd5d0553b85400eabb06357f",
+      "bytes": 120000000,
+      "decade": 2020,
+      "acquired": "2025-07-12",
+      "gsd_m": 2.0,
+      "crs": "EPSG:32723"
+    },
+    {
+      "asset_id": "cena-c-alvo-2",
+      "role": "target",
+      "source_id": "satelite-antigo-exemplo",
+      "path": "alvos/cena-c-alvo-2.tif",
+      "sha256": "f1484f28cd4bef496ba436b690513235d0cdac572ea6551542ab7ddcbff60385",
+      "bytes": 85536140,
+      "decade": 1980,
+      "acquired": "1984",
+      "gsd_m": 10.0,
+      "leakage_group": "cena-c",
+      "conditions": [
+        "anotacao"
+      ]
+    },
+    {
+      "asset_id": "cena-c-ref-2",
+      "role": "reference",
+      "source_id": "satelite-atual-exemplo",
+      "path": "referencias/cena-c-ref-2.tif",
+      "sha256": "d54791ecb9572c8fa803b267168e613d0519f9cc3227a7edfc6c654aadc7889d",
+      "bytes": 120000000,
+      "decade": 2020,
+      "acquired": "2025-07-12",
+      "gsd_m": 2.0,
+      "crs": "EPSG:32723"
+    }
+  ],
+  "gcp_sets": [
+    {
+      "gcp_set_id": "faixa-a-gabarito-1",
+      "target_asset_id": "faixa-a-alvo-1",
+      "reference_asset_id": "faixa-a-ref-1",
+      "path": "gabaritos/faixa-a-gabarito-1.json",
+      "sha256": "0a0b6709bb2c18903c5c4635e632876bfffbbf9d8074d3e84b7876723ff6380d",
+      "points": 20,
+      "method": "manual_homologous",
+      "author_role": "owner"
+    },
+    {
+      "gcp_set_id": "faixa-a-gabarito-2",
+      "target_asset_id": "faixa-a-alvo-2",
+      "reference_asset_id": "faixa-a-ref-2",
+      "path": "gabaritos/faixa-a-gabarito-2.json",
+      "sha256": "0761c4b82a1b0528cbff622f1dc78f8a44d47c20ac366ea2d175d04e594cb393",
+      "points": 20,
+      "method": "manual_homologous",
+      "author_role": "owner"
+    },
+    {
+      "gcp_set_id": "faixa-b-gabarito-1",
+      "target_asset_id": "faixa-b-alvo-1",
+      "reference_asset_id": "faixa-b-ref-1",
+      "path": "gabaritos/faixa-b-gabarito-1.json",
+      "sha256": "c0e9c31efc8dea100cd79ad35b94c85dcee36ca737fab94e5e97bf5be1be0d43",
+      "points": 20,
+      "method": "manual_homologous",
+      "author_role": "owner"
+    },
+    {
+      "gcp_set_id": "faixa-b-gabarito-2",
+      "target_asset_id": "faixa-b-alvo-2",
+      "reference_asset_id": "faixa-b-ref-2",
+      "path": "gabaritos/faixa-b-gabarito-2.json",
+      "sha256": "b169fd6c566c0103ad390473a01e2edc274d4ff6916bf5e1204da1ffbd00152b",
+      "points": 20,
+      "method": "manual_homologous",
+      "author_role": "owner"
+    },
+    {
+      "gcp_set_id": "cena-c-gabarito-1",
+      "target_asset_id": "cena-c-alvo-1",
+      "reference_asset_id": "cena-c-ref-1",
+      "path": "gabaritos/cena-c-gabarito-1.json",
+      "sha256": "672dd17dcb148ef94c04b4823b7937b3f8e2bb1e43b40035d7e236e4c74f85b1",
+      "points": 20,
+      "method": "manual_homologous",
+      "author_role": "owner"
+    },
+    {
+      "gcp_set_id": "cena-c-gabarito-2",
+      "target_asset_id": "cena-c-alvo-2",
+      "reference_asset_id": "cena-c-ref-2",
+      "path": "gabaritos/cena-c-gabarito-2.json",
+      "sha256": "54d512f36b43f43f1660053036b42e1d470715548f0118e6c558b230330701b3",
+      "points": 20,
+      "method": "manual_homologous",
+      "author_role": "owner"
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "faixa-a-par-1",
+      "kind": "positive",
+      "target_asset_id": "faixa-a-alvo-1",
+      "reference_asset_id": "faixa-a-ref-1",
+      "gcp_set_id": "faixa-a-gabarito-1",
+      "approximate_location": {
+        "method": "photo_index",
+        "lon": -47.89,
+        "lat": -13.2,
+        "crs": "EPSG:4674"
+      },
+      "strata": {
+        "decade": 1960,
+        "terrain": "ondulado",
+        "condition": "limpa"
+      }
+    },
+    {
+      "pair_id": "faixa-a-par-2",
+      "kind": "positive",
+      "target_asset_id": "faixa-a-alvo-2",
+      "reference_asset_id": "faixa-a-ref-2",
+      "gcp_set_id": "faixa-a-gabarito-2",
+      "approximate_location": {
+        "method": "photo_index",
+        "lon": -47.879999999999995,
+        "lat": -13.2,
+        "crs": "EPSG:4674"
+      },
+      "strata": {
+        "decade": 1960,
+        "terrain": "plano",
+        "condition": "anotacao"
+      }
+    },
+    {
+      "pair_id": "faixa-b-par-1",
+      "kind": "positive",
+      "target_asset_id": "faixa-b-alvo-1",
+      "reference_asset_id": "faixa-b-ref-1",
+      "gcp_set_id": "faixa-b-gabarito-1",
+      "approximate_location": {
+        "method": "photo_index",
+        "lon": -47.89,
+        "lat": -13.2,
+        "crs": "EPSG:4674"
+      },
+      "strata": {
+        "decade": 1960,
+        "terrain": "ondulado",
+        "condition": "limpa"
+      }
+    },
+    {
+      "pair_id": "faixa-b-par-2",
+      "kind": "positive",
+      "target_asset_id": "faixa-b-alvo-2",
+      "reference_asset_id": "faixa-b-ref-2",
+      "gcp_set_id": "faixa-b-gabarito-2",
+      "approximate_location": {
+        "method": "photo_index",
+        "lon": -47.879999999999995,
+        "lat": -13.2,
+        "crs": "EPSG:4674"
+      },
+      "strata": {
+        "decade": 1960,
+        "terrain": "plano",
+        "condition": "anotacao"
+      }
+    },
+    {
+      "pair_id": "cena-c-par-1",
+      "kind": "positive",
+      "target_asset_id": "cena-c-alvo-1",
+      "reference_asset_id": "cena-c-ref-1",
+      "gcp_set_id": "cena-c-gabarito-1",
+      "approximate_location": {
+        "method": "photo_index",
+        "lon": -47.89,
+        "lat": -13.2,
+        "crs": "EPSG:4674"
+      },
+      "strata": {
+        "decade": 1980,
+        "terrain": "ondulado",
+        "condition": "limpa"
+      }
+    },
+    {
+      "pair_id": "cena-c-par-2",
+      "kind": "positive",
+      "target_asset_id": "cena-c-alvo-2",
+      "reference_asset_id": "cena-c-ref-2",
+      "gcp_set_id": "cena-c-gabarito-2",
+      "approximate_location": {
+        "method": "photo_index",
+        "lon": -47.879999999999995,
+        "lat": -13.2,
+        "crs": "EPSG:4674"
+      },
+      "strata": {
+        "decade": 1980,
+        "terrain": "plano",
+        "condition": "anotacao"
+      }
+    },
+    {
+      "pair_id": "faixa-b-negativo-facil",
+      "kind": "negative",
+      "negative_class": "easy",
+      "target_asset_id": "faixa-b-alvo-1",
+      "reference_asset_id": "faixa-a-ref-1",
+      "strata": {
+        "decade": 1960,
+        "terrain": "ondulado",
+        "condition": "limpa"
+      }
+    },
+    {
+      "pair_id": "cena-c-negativo-dificil",
+      "kind": "negative",
+      "negative_class": "hard",
+      "target_asset_id": "cena-c-alvo-1",
+      "reference_asset_id": "cena-c-ref-2",
+      "strata": {
+        "decade": 1980,
+        "terrain": "ondulado",
+        "condition": "limpa"
+      }
+    }
+  ],
+  "splits": {
+    "leakage_key": "leakage_group",
+    "development": {
+      "leakage_groups": [
+        "faixa-a"
+      ]
+    },
+    "validation_protected": {
+      "leakage_groups": [
+        "faixa-b"
+      ]
+    },
+    "holdout_blind": {
+      "leakage_groups": [
+        "cena-c"
+      ],
+      "contamination": "Exemplo: partição já vista num spike anterior"
+    }
+  }
+}
