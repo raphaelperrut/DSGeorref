@@ -14,7 +14,9 @@ It needs neither configuration nor database.
 
 `ops corpus-verify MANIFEST [--root DIR]` and `ops corpus-report MANIFEST` (EPIC-021 Lote 2)
 check a scientific corpus against its files and print its stratification report; exit 0
-ok, 3 problems, 1 unusable input. They run the BC-007 corpus tools of the geo package.
+ok, 3 problems, 1 unusable input. `ops corpus-gate MANIFEST --result FILE --profile FILE`
+(Lote 4) runs the promotion gate: exit 0 PROMOTE, 3 REJECT, 1 unusable input. They run the
+BC-007 corpus tools of the geo package.
 """
 
 import json
@@ -31,7 +33,7 @@ REPLAY = "dsgeorref.contexts.job_orchestration.adapters.jobs.replaying"
 CORPUS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
-    *("corpus-verify", "corpus-report"),
+    *("corpus-verify", "corpus-report", "corpus-gate"),
 )
 
 
@@ -84,6 +86,8 @@ def corpus(
     manifest = Path(args.manifest)
     if action == "corpus-report":
         report, code = module.report_file(manifest)
+    elif action == "corpus-gate":
+        report, code = module.gate_file(manifest, Path(args.result), Path(args.profile))
     else:
         root = None if args.root is None else Path(args.root)
         report, code = module.verify_file(manifest, root, env)

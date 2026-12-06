@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/geometric-quality/benchmark-result/1.0.0",
+  "title": "DSGeorref — resultado de um candidato sobre uma partição do corpus",
+  "description": "EPIC-021 Lote 4 (REQ-FS1-010). O veredito de um candidato (pipeline, perfil ou ModelPack) para cada par de uma partição, ligado ao digest do corpus. rmse_m é o erro, em metros, nos pontos do gabarito, e é obrigatório em todo positivo aceito (o domínio confere). Lido por `dsgeorref ops corpus-gate`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "corpus_id",
+    "corpus_digest",
+    "candidate",
+    "split",
+    "outcomes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "corpus_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "corpus_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "split": {
+      "enum": [
+        "development",
+        "validation_protected",
+        "holdout_blind"
+      ]
+    },
+    "outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair_id",
+          "verdict"
+        ],
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "verdict": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "abstained"
+            ]
+          },
+          "rmse_m": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

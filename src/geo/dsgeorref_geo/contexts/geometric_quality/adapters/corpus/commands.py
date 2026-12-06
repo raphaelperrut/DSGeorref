@@ -1,9 +1,11 @@
-"""Entry points of `dsgeorref ops corpus-verify` and `ops corpus-report` (EPIC-021 Lote 2).
+"""Entry points of `dsgeorref ops corpus-verify`, `corpus-report` (EPIC-021 Lote 2) and
+`corpus-gate` (Lote 4).
 
 `verify_file` reads the manifest, finds the corpus root (`--root`, or the environment
 variable the manifest names) and runs the verification; `report_file` prints the
-stratification report of a valid manifest. Both return (report, exit code): 0 ok,
-3 problems, 1 unusable input.
+stratification report of a valid manifest; `gate_file` runs the promotion gate on a
+benchmark result under a promotion profile. All return (report, exit code): 0 ok or
+promoted, 3 problems or rejected, 1 unusable input.
 """
 
 import json
@@ -49,3 +51,14 @@ def report_file(manifest: Path) -> tuple[dict[str, Any], int]:
     except corpus.CorpusError as error:
         return {"ok": False, "problems": [str(error)]}, UNUSABLE
     return corpus.report(parsed), 0
+
+
+def gate_file(manifest: Path, result: Path, profile: Path) -> tuple[dict[str, Any], int]:
+    try:
+        parsed = corpus.validate(corpus.parse(_load(manifest)))
+        outcome = corpus.parse_result(_load(result))
+        limits = corpus.parse_profile(_load(profile))
+    except corpus.CorpusError as error:
+        return {"decision": corpus.REJECT, "problems": [str(error)]}, UNUSABLE
+    decision = corpus.decide(parsed, outcome, limits)
+    return decision, 0 if decision["decision"] == corpus.PROMOTE else 3

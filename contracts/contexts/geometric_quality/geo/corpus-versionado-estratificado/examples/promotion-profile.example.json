@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "perfil-exemplo",
+  "profile_version": "1.0.0",
+  "deciding_split": "holdout_blind",
+  "allow_contamination": true,
+  "limits": {
+    "false_accepts_max": 0,
+    "out_of_tolerance_accepts_max": 0,
+    "rmse_tolerance_m": 40.0,
+    "positive_accept_rate_min": 0.5,
+    "negative_classes_required": [
+      "hard"
+    ]
+  }
+}

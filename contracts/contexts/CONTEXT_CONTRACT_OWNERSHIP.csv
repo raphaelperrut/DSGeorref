@@ -197,3 +197,7 @@ contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/example
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/README.md,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/gcp-set.schema.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/gcp-set.example.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/benchmark-result.schema.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/benchmark-result.example.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/promotion-profile.schema.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/promotion-profile.example.json,BC-007,contexts,VERSIONED,NO

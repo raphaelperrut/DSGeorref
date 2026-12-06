@@ -29,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.12.0"
+SUPPORTED = "1.13.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -174,6 +174,9 @@ def build_parser(contract: dict[str, Any], m: Messages) -> argparse.ArgumentPars
             leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
         if action == "corpus-verify":
             leaf.add_argument("--root", help=m("arg.corpus_root"))
+        if action == "corpus-gate":  # EPIC-021 Lote 4
+            leaf.add_argument("--result", required=True, help=m("arg.corpus_result"))
+            leaf.add_argument("--profile", required=True, help=m("arg.corpus_profile"))
     return parser
 
 

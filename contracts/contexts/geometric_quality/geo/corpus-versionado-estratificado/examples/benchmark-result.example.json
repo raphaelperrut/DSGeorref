@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "corpus_id": "corpus-exemplo",
+  "corpus_digest": "d4243f6647ca6c3537e64017b252faf32197b254e8086cdca64254530cd6b7d2",
+  "candidate": {
+    "name": "pipeline-classico",
+    "version": "0.1.0",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "split": "holdout_blind",
+  "outcomes": [
+    {
+      "pair_id": "cena-c-par-1",
+      "verdict": "accepted",
+      "rmse_m": 12.5
+    },
+    {
+      "pair_id": "cena-c-par-2",
+      "verdict": "accepted",
+      "rmse_m": 20.0
+    },
+    {
+      "pair_id": "cena-c-negativo-dificil",
+      "verdict": "rejected"
+    }
+  ]
+}

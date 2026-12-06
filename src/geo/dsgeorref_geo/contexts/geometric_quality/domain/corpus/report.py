@@ -12,7 +12,7 @@ from typing import Any
 from .records import Manifest
 
 
-def _split_of(manifest: Manifest) -> dict[str, str]:
+def target_splits(manifest: Manifest) -> dict[str, str]:
     where = {g: s.name for s in manifest.splits for g in s.leakage_groups}
     return {
         a.asset_id: where[a.leakage_group]
@@ -22,7 +22,7 @@ def _split_of(manifest: Manifest) -> dict[str, str]:
 
 
 def report(manifest: Manifest) -> dict[str, Any]:
-    split_of = _split_of(manifest)
+    split_of = target_splits(manifest)
     splits: dict[str, Any] = {}
     covered: set[tuple[str, str | int]] = set()
     for split in manifest.splits:
