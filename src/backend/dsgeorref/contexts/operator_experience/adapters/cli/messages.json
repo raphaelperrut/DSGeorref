@@ -500,6 +500,30 @@
       "en": "folder written by ops georef-search",
       "pt-BR": "pasta gravada pelo ops georef-search"
     },
+    "cmd.ops.georef-verify": {
+      "en": "run the Strong Geometric Verifier over the candidates of a georef-run",
+      "pt-BR": "roda o Strong Geometric Verifier sobre os candidatos de um georef-run"
+    },
+    "arg.sgv_profile": {
+      "en": "SGV profile with the thresholds (JSON)",
+      "pt-BR": "perfil do SGV com os limiares (JSON)"
+    },
+    "arg.sgv_out": {
+      "en": "folder for the sgv-verdicts and verify.json (not the candidates folder)",
+      "pt-BR": "pasta para os vereditos e o verify.json (não a pasta dos candidatos)"
+    },
+    "arg.sgv_verdicts": {
+      "en": "folder written by ops georef-verify for this run",
+      "pt-BR": "pasta gravada pelo ops georef-verify para esta rodada"
+    },
+    "arg.sgv_result": {
+      "en": "write the benchmark-result of --split here (needs --verdicts)",
+      "pt-BR": "grava aqui o benchmark-result da --split (exige --verdicts)"
+    },
+    "arg.sgv_split": {
+      "en": "split of the benchmark-result: development, validation_protected or holdout_blind",
+      "pt-BR": "partição do benchmark-result: development, validation_protected ou holdout_blind"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

@@ -65,6 +65,7 @@ def test_missing_geo_package_is_reported_not_raised(monkeypatch):
         "georef-evaluate",
         "georef-search",
         "georef-search-evaluate",
+        "georef-verify",
     ],
 )
 def test_commands_are_registered(action):

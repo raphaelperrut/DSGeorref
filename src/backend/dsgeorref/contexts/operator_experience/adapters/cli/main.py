@@ -29,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.17.0"
+SUPPORTED = "1.18.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -175,7 +175,7 @@ def build_parser(contract: dict[str, Any], m: Messages) -> argparse.ArgumentPars
 
 
 def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
-    """Arguments of the corpus and georeferencing commands (EPIC-021, EPIC-022, EPIC-023)."""
+    """Arguments of the corpus and georeferencing commands (EPIC-021 to EPIC-024)."""
     if action.startswith(("corpus-", "georef-")):  # EPIC-021, EPIC-023
         leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
     if action in (
@@ -184,6 +184,7 @@ def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         "georef-evaluate",
         "georef-search",
         "georef-search-evaluate",
+        "georef-verify",
     ):
         leaf.add_argument("--root", help=m("arg.corpus_root"))
     if action == "georef-search-evaluate":  # EPIC-022 Lote 4
@@ -193,8 +194,15 @@ def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         leaf.add_argument("--out", required=True, help=m("arg.search_out"))
         leaf.add_argument("--sheet", required=True, help=m("arg.search_sheet"))
         leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
-    if action == "georef-evaluate":  # EPIC-023 Lote 5
+    if action in ("georef-evaluate", "georef-verify"):  # EPIC-023 Lote 5, EPIC-024 Lote 4
         leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+    if action == "georef-evaluate":  # EPIC-024 Lote 4
+        leaf.add_argument("--verdicts", help=m("arg.sgv_verdicts"))
+        leaf.add_argument("--result", help=m("arg.sgv_result"))
+        leaf.add_argument("--split", help=m("arg.sgv_split"))
+    if action == "georef-verify":  # EPIC-024 Lote 4
+        leaf.add_argument("--sgv-profile", required=True, help=m("arg.sgv_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.sgv_out"))
     if action == "georef-run":  # EPIC-023 Lote 4
         leaf.add_argument("--profile", required=True, help=m("arg.georef_profile"))
         leaf.add_argument("--out", required=True, help=m("arg.georef_out"))

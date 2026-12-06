@@ -1,4 +1,5 @@
-"""`dsgeorref ops georef-evaluate MANIFEST --candidates DIR [--root DIR]` (EPIC-023 Lote 5).
+"""`dsgeorref ops georef-evaluate MANIFEST --candidates DIR [--root DIR] [--verdicts DIR
+[--result FILE --split NAME]]` (EPIC-023 Lote 5, EPIC-024 Lote 4).
 
 Reads the folder `ops georef-run` wrote (its run.json says which pairs ran), checks each
 candidate against its contract and against the manifest (same pair, same target and
@@ -6,6 +7,11 @@ reference SHA-256), reads the ground truth of the positive pairs with its SHA-25
 checked, and prints the evaluation report (domain/corpus/evaluation.py).
 Exit 0: report complete; 3: some pair has no usable candidate or ground truth; 1:
 unusable manifest, candidate folder or root.
+
+With `--verdicts DIR` (the folder `ops georef-verify` wrote for this very run), every row
+carries the SGV verdict, each verdict checked against the SHA-256 of its candidate; with
+`--result FILE --split NAME` too, the benchmark-result of that split is written for
+`ops corpus-gate` (domain/corpus/benchmark.py), only when the report is complete.
 """
 
 import json
@@ -13,26 +19,16 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from dsgeorref_geo.contexts.georeferencing.domain import homography
-
 from ...domain import corpus
-from ...domain.corpus.evaluation import evaluate
+from ...domain.corpus.benchmark import benchmark_result, candidate_identity
+from ...domain.corpus.evaluation import Decision, evaluate
 from ...domain.corpus.gcp import GcpFile, gcp_violations, parse_gcp_set
 from ...domain.corpus.records import Manifest
+from .checking import candidate_document, corpus_root
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .verifying import read_verdicts
 
 OK, PROBLEMS, UNUSABLE = 0, 3, 1
-
-
-def _candidate(folder: Path, pair_id: str, expected: tuple[str, str]) -> dict[str, Any]:
-    document: dict[str, Any] = json.loads((folder / f"{pair_id}.json").read_text(encoding="utf-8"))
-    parsed = homography.parse_candidate(document)
-    if (
-        parsed.candidate_id != pair_id
-        or (parsed.target_sha256, parsed.reference_sha256) != expected
-    ):
-        raise corpus.CorpusError("candidato de outro par ou de outros arquivos")
-    return document
 
 
 def _gcp(files: LocalCorpusFiles, manifest: Manifest, gcp_set_id: str) -> GcpFile:
@@ -53,7 +49,7 @@ def _inputs(
     for pair in (p for p in manifest.pairs if p.pair_id in ran):
         try:
             expected = (sha[pair.target_asset_id], sha[pair.reference_asset_id])
-            candidates[pair.pair_id] = _candidate(folder, pair.pair_id, expected)
+            candidates[pair.pair_id] = candidate_document(folder, pair.pair_id, expected)
             if pair.gcp_set_id:
                 gcps[pair.gcp_set_id] = _gcp(files, manifest, pair.gcp_set_id)
         except (OSError, ValueError) as error:  # CorpusError and GeoreferencingError too
@@ -61,29 +57,86 @@ def _inputs(
     return candidates, gcps, problems
 
 
+def _decisions(
+    verdicts: Path | None, run: Mapping[str, Any], candidates: Mapping[str, Mapping[str, Any]]
+) -> tuple[dict[str, Decision] | None, dict[str, Any] | None, list[str]]:
+    if verdicts is None:
+        return None, None, []
+    return read_verdicts(verdicts, run, candidates)
+
+
+def _result(
+    manifest: Manifest,
+    report: dict[str, Any],
+    summary: Mapping[str, Any],
+    run: Mapping[str, Any],
+    target: tuple[Path, str],
+) -> str | None:
+    """Writes the benchmark-result; the problem when it cannot."""
+    try:
+        identity = candidate_identity(
+            run["profile"], summary["sgv_profile"], summary["verifier_version"]
+        )
+        document = benchmark_result(manifest, report["pairs"], target[1], identity)
+        target[0].write_text(
+            json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return str(error)
+    return None
+
+
+def _open(
+    manifest_path: Path, folder: Path, result_without_verdicts: bool
+) -> tuple[Manifest, dict[str, Any], list[str]]:
+    manifest = corpus.validate(corpus.parse(json.loads(manifest_path.read_text(encoding="utf-8"))))
+    run = json.loads((folder / "run.json").read_text(encoding="utf-8"))
+    if run.get("corpus_digest") != manifest.digest:
+        raise corpus.CorpusError("os candidatos são de outro corpus (corpus_digest)")
+    if result_without_verdicts:
+        raise corpus.CorpusError("--result exige --verdicts")
+    return manifest, run, [str(r["pair_id"]) for r in run["pairs"]]
+
+
+def _written(
+    manifest: Manifest,
+    report: dict[str, Any],
+    summary: Mapping[str, Any],
+    run: Mapping[str, Any],
+    result: tuple[Path, str],
+    problems: list[str],
+) -> list[str]:
+    """The benchmark-result goes out only from a complete report."""
+    why = "relatório incompleto" if problems else _result(manifest, report, summary, run, result)
+    return [f"benchmark-result não gravado: {why}"] if why else []
+
+
 def evaluate_file(
-    manifest_path: Path, folder: Path, root: Path | None, env: Mapping[str, str]
+    manifest_path: Path,
+    folder: Path,
+    root: Path | None,
+    env: Mapping[str, str],
+    verdicts: Path | None = None,
+    result: tuple[Path, str] | None = None,
 ) -> tuple[dict[str, Any], int]:
     try:
-        manifest = corpus.validate(
-            corpus.parse(json.loads(manifest_path.read_text(encoding="utf-8")))
-        )
-        run = json.loads((folder / "run.json").read_text(encoding="utf-8"))
-        if run.get("corpus_digest") != manifest.digest:
-            raise corpus.CorpusError("os candidatos são de outro corpus (corpus_digest)")
-        ran = [str(r["pair_id"]) for r in run["pairs"]]
+        manifest, run, ran = _open(manifest_path, folder, result is not None and verdicts is None)
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
-    base = root or (Path(env[manifest.root_env]) if env.get(manifest.root_env) else None)
-    if base is None or not base.is_dir():
-        return {
-            "ok": False,
-            "problems": [f"raiz do corpus indisponível: use --root ou {manifest.root_env}"],
-        }, UNUSABLE
+    base = corpus_root(manifest, root, env)
+    if base is None:
+        problem = f"raiz do corpus indisponível: use --root ou {manifest.root_env}"
+        return {"ok": False, "problems": [problem]}, UNUSABLE
     try:
         candidates, gcps, problems = _inputs(manifest, folder, LocalCorpusFiles(base), ran)
+        decisions, summary, unread = _decisions(verdicts, run, candidates)
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
-    report = evaluate(manifest, candidates, gcps, ran)
+    except (ValueError, TypeError) as error:
+        return {"ok": False, "problems": [f"vereditos inutilizáveis: {error}"]}, UNUSABLE
+    problems += unread
+    report = evaluate(manifest, candidates, gcps, ran, decisions)
+    if result is not None and summary is not None:
+        problems += _written(manifest, report, summary, run, result, problems)
     report = {"ok": not problems, "profile": run.get("profile"), **report, "problems": problems}
     return report, OK if not problems else PROBLEMS

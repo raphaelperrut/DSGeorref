@@ -28,6 +28,11 @@ candidates on the corpus ground truth; exit 0 complete, 3 some pair unusable, 1 
 --search DIR` then uses them; exit 0 every target got a result, 3 some file, 1 unusable.
 `ops georef-search-evaluate MANIFEST --search DIR [--root DIR]` (Lote 4) measures the
 search on the corpus ground truth; exit 0 complete, 3 some target unusable, 1 unusable.
+`ops georef-verify MANIFEST --candidates DIR --sgv-profile FILE --out DIR [--root DIR]`
+(EPIC-024 Lote 4) runs the Strong Geometric Verifier over a georef-run folder; exit 0
+every pair has a verdict, 3 some pair could not be verified, 1 unusable input.
+`georef-evaluate --verdicts DIR [--result FILE --split NAME]` adds the verdicts and
+writes the benchmark-result ops corpus-gate reads.
 """
 
 import json
@@ -52,6 +57,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-evaluate",
         "georef-search",
         "georef-search-evaluate",
+        "georef-verify",
     ),
 )
 
@@ -98,6 +104,10 @@ def _path(value: str | None) -> Path | None:
     return None if value is None else Path(value)
 
 
+def _result(args: Any) -> tuple[Path, str] | None:
+    return None if args.result is None else (Path(args.result), str(args.split))
+
+
 # Each corpus command: (geo module, parsed args, manifest, environment) -> (report, exit code).
 _CORPUS_CALLS: dict[str, Any] = {
     "corpus-verify": lambda mod, a, man, env: mod.verify_file(man, _path(a.root), env),
@@ -110,7 +120,10 @@ _CORPUS_CALLS: dict[str, Any] = {
         man, Path(a.profile), Path(a.out), a.sheet, _path(a.root), env, a.pair or ()
     ),
     "georef-evaluate": lambda mod, a, man, env: mod.georef_evaluate_file(
-        man, Path(a.candidates), _path(a.root), env
+        man, Path(a.candidates), _path(a.root), env, _path(a.verdicts), _result(a)
+    ),
+    "georef-verify": lambda mod, a, man, env: mod.georef_verify_file(
+        man, Path(a.candidates), Path(a.sgv_profile), Path(a.out), _path(a.root), env
     ),
     "georef-search-evaluate": lambda mod, a, man, env: mod.georef_search_evaluate_file(
         man, Path(a.search), _path(a.root), env

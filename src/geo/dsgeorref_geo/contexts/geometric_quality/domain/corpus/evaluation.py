@@ -7,7 +7,9 @@ RMSE, median and maximum error in metres, and the floor, the RMSE of the best
 homography through the points themselves (relief and marking make it non-zero; the spike
 found 38 m on AST-10). For every negative it records what the estimator produced, which
 the SGV will have to reject. Candidates are read through their published contract
-(homography-candidate 1.0.0), never through BC-006 types.
+(homography-candidate), never through BC-006 types. With the SGV verdicts (EPIC-024
+Lote 4), each row also carries the verdict and failure class, and each summary counts
+what the SGV accepted and sent to review among positives and negatives.
 """
 
 import math
@@ -48,10 +50,20 @@ def _errors(rows: list[list[float]], points: Points) -> dict[str, Any]:
     }
 
 
-def _pair(pair: Pair, candidate: Mapping[str, Any] | None, gcp: GcpFile | None) -> dict[str, Any]:
+Decision = tuple[str, str | None]  # SGV verdict, failure class
+
+
+def _pair(
+    pair: Pair,
+    candidate: Mapping[str, Any] | None,
+    gcp: GcpFile | None,
+    decision: Decision | None = None,
+) -> dict[str, Any]:
     row: dict[str, Any] = {"pair_id": pair.pair_id, "kind": pair.kind, "strata": dict(pair.strata)}
     if pair.negative_class:
         row["negative_class"] = pair.negative_class
+    if decision is not None:
+        row |= {"verdict": decision[0], "failure_class": decision[1]}
     if candidate is None:
         return {**row, "status": "missing"}
     failure = candidate.get("failure")
@@ -68,10 +80,24 @@ def _pair(pair: Pair, candidate: Mapping[str, Any] | None, gcp: GcpFile | None) 
     return row
 
 
+def _decided(
+    rows: list[dict[str, Any]], positives: list[dict[str, Any]], negatives: list[dict[str, Any]]
+) -> dict[str, int]:
+    """What the SGV accepted or sent to review, when the rows carry verdicts."""
+    if not any("verdict" in r for r in rows):
+        return {}
+    return {
+        f"{name}_{verdict}": sum(r.get("verdict") == verdict for r in group)
+        for name, group in (("positives", positives), ("negatives", negatives))
+        for verdict in ("accepted", "reviewable")
+    }
+
+
 def _summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
     positives = [r for r in rows if r["kind"] == "positive"]
     measured = [r["rmse_m"] for r in positives if r.get("rmse_m") is not None]
     negatives = [r for r in rows if r["kind"] == "negative"]
+    decided = _decided(rows, positives, negatives)
     return {
         "positives": len(positives),
         "positives_estimated": sum(r["status"] == "estimated" for r in positives),
@@ -84,6 +110,7 @@ def _summary(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "negatives": len(negatives),
         "negatives_estimated": sum(r["status"] == "estimated" for r in negatives),
         "missing": sum(r["status"] == "missing" for r in rows),
+        **decided,
     }
 
 
@@ -92,11 +119,16 @@ def evaluate(
     candidates: Mapping[str, Mapping[str, Any]],
     gcps: Mapping[str, GcpFile],
     pair_ids: list[str] | None = None,
+    decisions: Mapping[str, Decision] | None = None,
 ) -> dict[str, Any]:
     """Per pair and per split, for the pairs in `pair_ids` (default: every pair)."""
     split_of = target_splits(manifest)
     chosen = [p for p in manifest.pairs if pair_ids is None or p.pair_id in pair_ids]
-    rows = [_pair(p, candidates.get(p.pair_id), gcps.get(p.gcp_set_id or "")) for p in chosen]
+    decided = decisions or {}
+    rows = [
+        _pair(p, candidates.get(p.pair_id), gcps.get(p.gcp_set_id or ""), decided.get(p.pair_id))
+        for p in chosen
+    ]
     splits = {}
     for split in manifest.splits:
         mine = [

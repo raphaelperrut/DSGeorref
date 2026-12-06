@@ -5,12 +5,13 @@ from .catalog import (
     HARD_GATES,
     NOT_APPLICABLE,
     REVIEW_GATES,
+    VERDICTS,
     VERIFIER_VERSION,
     Metric,
 )
 from .decide import verify
 from .intake import evidence_of
-from .profile import PROFILE_SCHEMA_VERSION, SgvError, SgvProfile, parse_sgv_profile
+from .profile import PROFILE_SCHEMA_VERSION, SgvError, SgvProfile, digest, parse_sgv_profile
 from .reading import parse_verdict
 from .verdict import (
     VERDICT_SCHEMA_VERSION,
@@ -29,6 +30,7 @@ __all__ = [
     "NOT_APPLICABLE",
     "PROFILE_SCHEMA_VERSION",
     "REVIEW_GATES",
+    "VERDICTS",
     "VERDICT_SCHEMA_VERSION",
     "VERIFIER_VERSION",
     "HardGate",
@@ -37,6 +39,7 @@ __all__ = [
     "SgvError",
     "SgvProfile",
     "Verdict",
+    "digest",
     "evidence_of",
     "failure_class_of",
     "outcome",
