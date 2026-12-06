@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/geometric-quality/corpus-manifest/1.0.0",
+  "title": "DSGeorref — manifesto de corpus científico versionado e estratificado",
+  "description": "EPIC-021 / REQ-EPIC-021, REQ-FS1-010, REQ-SCP-001, ADR-053. O manifesto vive no repositório; imagens e pontos ficam fora dele, sob a raiz apontada por storage.root_env, e são conferidos por SHA-256. As invariantes que o schema não expressa (referências cruzadas, partição sem vazamento, gabarito dos positivos) são aplicadas por dsgeorref_geo.contexts.geometric_quality.domain.corpus.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "corpus_id", "corpus_version", "description", "storage", "strata", "sources", "assets", "gcp_sets", "pairs", "splits"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "corpus_id": {"$ref": "#/$defs/slug"},
+    "corpus_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "description": {"type": "string", "minLength": 1},
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root_env", "in_repository"],
+      "properties": {
+        "root_env": {"type": "string", "pattern": "^[A-Z][A-Z0-9_]+$"},
+        "in_repository": {"const": false, "description": "Dados nunca entram no repositório; só o manifesto."}
+      }
+    },
+    "strata": {
+      "type": "object",
+      "description": "Dimensões de estratificação declaradas e seus valores admitidos. 'decade' é obrigatória: década é dado, nunca constante no código (REQ-SCP-001).",
+      "required": ["decade"],
+      "propertyNames": {"$ref": "#/$defs/slug_underscore"},
+      "additionalProperties": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/stratum_value"}}
+    },
+    "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source"}},
+    "assets": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/asset"}},
+    "gcp_sets": {"type": "array", "items": {"$ref": "#/$defs/gcp_set"}},
+    "pairs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/pair"}},
+    "splits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leakage_key", "development", "validation_protected", "holdout_blind"],
+      "properties": {
+        "leakage_key": {"enum": ["leakage_group"], "description": "Alvos do mesmo grupo (faixa de voo, área) ficam sempre na mesma partição."},
+        "development": {"$ref": "#/$defs/split"},
+        "validation_protected": {"$ref": "#/$defs/split"},
+        "holdout_blind": {"$ref": "#/$defs/split"}
+      }
+    }
+  },
+  "$defs": {
+    "slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"},
+    "slug_underscore": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,39}$"},
+    "stratum_value": {"type": ["string", "integer"]},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "relative_path": {"type": "string", "minLength": 1, "maxLength": 400, "pattern": "^(?![/\\\\])(?![A-Za-z]:)(?!.*(^|[/\\\\])\\.\\.([/\\\\]|$)).+$"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_id", "kind", "provider", "custodian", "rights"],
+      "properties": {
+        "source_id": {"$ref": "#/$defs/slug"},
+        "kind": {"enum": ["historical_aerial", "historical_index", "reference_satellite", "alternative_historical_satellite"]},
+        "provider": {"type": "string", "minLength": 1},
+        "custodian": {"type": "string", "minLength": 1, "description": "Quem guarda e fornece o acervo (posse), não necessariamente o titular."},
+        "rights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["license", "owner", "access_basis", "known_restrictions", "attribution"],
+          "properties": {
+            "license": {"type": "string", "minLength": 1, "description": "Identificador SPDX ou NOASSERTION quando não há licença formal declarada."},
+            "owner": {"type": "string", "minLength": 1, "description": "Titular conhecido ou UNDECLARED."},
+            "access_basis": {"type": "string", "minLength": 1},
+            "known_restrictions": {"type": "string", "minLength": 1},
+            "attribution": {"type": "string", "minLength": 1}
+          }
+        },
+        "notes": {"type": "string"}
+      }
+    },
+    "asset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["asset_id", "role", "source_id", "path", "sha256", "bytes", "decade"],
+      "properties": {
+        "asset_id": {"$ref": "#/$defs/slug"},
+        "role": {"enum": ["target", "reference"]},
+        "source_id": {"$ref": "#/$defs/slug"},
+        "path": {"$ref": "#/$defs/relative_path"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 1},
+        "decade": {"type": "integer", "minimum": 1900, "maximum": 2990, "multipleOf": 10},
+        "acquired": {"type": "string", "pattern": "^[0-9]{4}(-[0-9]{2}(-[0-9]{2})?)?$"},
+        "gsd_m": {"type": "number", "exclusiveMinimum": 0},
+        "crs": {"type": "string", "pattern": "^EPSG:[0-9]{4,6}$"},
+        "leakage_group": {"$ref": "#/$defs/slug"},
+        "conditions": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/slug_underscore"}}
+      }
+    },
+    "gcp_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gcp_set_id", "target_asset_id", "reference_asset_id", "path", "sha256", "points", "method", "author_role"],
+      "properties": {
+        "gcp_set_id": {"$ref": "#/$defs/slug"},
+        "target_asset_id": {"$ref": "#/$defs/slug"},
+        "reference_asset_id": {"$ref": "#/$defs/slug"},
+        "path": {"$ref": "#/$defs/relative_path"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "points": {"type": "integer", "minimum": 4},
+        "method": {"enum": ["manual_homologous"]},
+        "author_role": {"enum": ["owner", "operator"]}
+      }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pair_id", "kind", "target_asset_id", "reference_asset_id", "strata"],
+      "properties": {
+        "pair_id": {"$ref": "#/$defs/slug"},
+        "kind": {"enum": ["positive", "negative"]},
+        "negative_class": {"enum": ["easy", "hard"]},
+        "target_asset_id": {"$ref": "#/$defs/slug"},
+        "reference_asset_id": {"$ref": "#/$defs/slug"},
+        "gcp_set_id": {"$ref": "#/$defs/slug"},
+        "approximate_location": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["method", "lon", "lat", "crs"],
+          "properties": {
+            "method": {"enum": ["photo_index", "extrapolated_flight_line", "operator_hint"]},
+            "lon": {"type": "number", "minimum": -180, "maximum": 180},
+            "lat": {"type": "number", "minimum": -90, "maximum": 90},
+            "crs": {"type": "string", "pattern": "^EPSG:[0-9]{4,6}$"}
+          }
+        },
+        "strata": {
+          "type": "object",
+          "required": ["decade"],
+          "propertyNames": {"$ref": "#/$defs/slug_underscore"},
+          "additionalProperties": {"$ref": "#/$defs/stratum_value"}
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "positive"}}}, "then": {"required": ["gcp_set_id"], "not": {"required": ["negative_class"]}}},
+        {"if": {"properties": {"kind": {"const": "negative"}}}, "then": {"required": ["negative_class"], "not": {"required": ["gcp_set_id"]}}}
+      ]
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["leakage_groups"],
+      "properties": {
+        "leakage_groups": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/slug"}},
+        "contamination": {"type": "string", "minLength": 1, "description": "Motivo pelo qual a partição já foi vista (ex.: usada num spike). Ausente = não contaminada."}
+      }
+    }
+  }
+}

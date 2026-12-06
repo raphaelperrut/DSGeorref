@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITES = (
     "src/backend",
     "tests/backend",
+    "tests/geo",
     "tests/job",
     "tests/security/contexts",
     "contracts/contexts/artifact_provenance",
