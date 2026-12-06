@@ -104,6 +104,9 @@ STRUCTURAL = {
     "missing_field": _pop("assets.0.sha256"),
     "bool_is_not_int": _set("assets.0.bytes", True),
     "split_missing": _pop("splits.holdout_blind"),
+    "window_three_bounds": _set(
+        "pairs.0.reference_window", {"crs": "EPSG:32723", "bounds": [0, 0, 1]}
+    ),
 }
 
 
@@ -113,6 +116,35 @@ def test_parse_fails_closed(case: str) -> None:
     STRUCTURAL[case](document)
     with pytest.raises(corpus.CorpusError):
         corpus.parse(document)
+
+
+def _window(x0: float, y0: float, x1: float, y1: float, crs: str = "EPSG:32723") -> Doc:
+    return {"crs": crs, "bounds": [x0, y0, x1, y1]}
+
+
+def _same_reference_windows(positive: Doc, negative: Doc) -> Callable[[Doc], None]:
+    """The negative of faixa-b-alvo-1 looks at the positive's own reference (a hard negative)."""
+
+    def change(document: Doc) -> None:
+        _pair(document, "faixa-b-par-1")["reference_window"] = positive
+        neg = _pair(document, "faixa-b-negativo-facil")
+        neg.update(reference_asset_id="faixa-b-ref-1", reference_window=negative)
+
+    return change
+
+
+def test_disjoint_windows_on_the_positive_reference_are_valid() -> None:
+    document = _doc()
+    _same_reference_windows(_window(0, 0, 10, 10), _window(10, 0, 20, 10))(document)
+    jsonschema.validate(document, SCHEMA)
+    manifest = corpus.validate(corpus.parse(document))
+    assert next(p for p in manifest.pairs if p.pair_id == "faixa-b-par-1").window == (
+        "EPSG:32723",
+        0.0,
+        0.0,
+        10.0,
+        10.0,
+    )
 
 
 def _no_negatives(document: Doc) -> None:
@@ -155,6 +187,16 @@ INVARIANTS: dict[str, tuple[Callable[[Doc], None], str]] = {
         "não tem alvo",
     ),
     "split_without_positive": (_development_without_positive, "sem par positivo"),
+    "window_inverted": (_set("pairs.0.reference_window", _window(9, 0, 1, 9)), "inválida"),
+    "window_bad_crs": (_set("pairs.0.reference_window", _window(0, 0, 9, 9, "UTM")), "inválida"),
+    "negative_on_positive_reference_without_windows": (
+        _set("pairs.6.reference_asset_id", "faixa-b-ref-1"),
+        "exige janelas nos dois",
+    ),
+    "negative_window_touches_positive": (
+        _same_reference_windows(_window(0, 0, 10, 10), _window(5, 5, 15, 15)),
+        "toca a do positivo",
+    ),
 }
 
 

@@ -1,0 +1,61 @@
+{
+ "corpus_id": "ast10-mi1991",
+ "corpus_version": "1.0.0",
+ "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+ "splits": {
+  "development": {
+   "pairs": {
+    "negative_easy": 4,
+    "negative_hard": 3,
+    "positive": 15
+   },
+   "strata": {
+    "decade": {
+     "1960": 22
+    },
+    "reference_coverage": {
+     "completa": 19,
+     "parcial": 3
+    }
+   },
+   "contamination": null
+  },
+  "validation_protected": {
+   "pairs": {
+    "negative_easy": 2,
+    "negative_hard": 2,
+    "positive": 8
+   },
+   "strata": {
+    "decade": {
+     "1960": 12
+    },
+    "reference_coverage": {
+     "completa": 11,
+     "parcial": 1
+    }
+   },
+   "contamination": "Todas as fotos deste corpus foram usadas no spike #1127 (casamento, ajustes e inspeção visual); não há holdout cego nesta versão."
+  },
+  "holdout_blind": {
+   "pairs": {
+    "negative_easy": 2,
+    "negative_hard": 2,
+    "positive": 10
+   },
+   "strata": {
+    "decade": {
+     "1960": 14
+    },
+    "reference_coverage": {
+     "completa": 13,
+     "parcial": 1
+    }
+   },
+   "contamination": "Todas as fotos deste corpus foram usadas no spike #1127 (casamento, ajustes e inspeção visual); não há holdout cego nesta versão."
+  }
+ },
+ "gaps": [
+  "decade=2020"
+ ]
+}

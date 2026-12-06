@@ -1,0 +1,1975 @@
+{
+ "schema_version": "1.1.0",
+ "corpus_id": "ast10-mi1991",
+ "corpus_version": "1.0.0",
+ "description": "Corpus v1: 33 fotografias aéreas AST-10 (USAF, década de 1960, ~1:60.000, escaneadas a 600 dpi) da folha MI 1991 (SD-23-V-C-I), com referência CBERS-4A WPM pancromática de 2 m (2025-07-12) e 759 pontos homólogos marcados pelo Owner no spike #1127. Negativos: 8 fáceis (janela de outra área, 24–52 km) e 7 difíceis (janela vizinha deslocada 24 km, mesma paisagem).",
+ "storage": {
+  "root_env": "DSGEOREF_CORPUS_ROOT",
+  "in_repository": false
+ },
+ "strata": {
+  "decade": [
+   1960,
+   2020
+  ],
+  "reference_coverage": [
+   "completa",
+   "parcial"
+  ]
+ },
+ "sources": [
+  {
+   "source_id": "ast10-usaf",
+   "kind": "historical_aerial",
+   "provider": "Levantamento aerofotogramétrico USAF, projeto AST-10 (década de 1960)",
+   "custodian": "Órgãos públicos brasileiros (ex.: Exército/DSG, CPRM), que guardam o acervo e o fornecem à população",
+   "rights": {
+    "license": "NOASSERTION",
+    "owner": "UNDECLARED",
+    "access_basis": "Acervo público de acesso à população (ex.: pedido pela Lei de Acesso à Informação)",
+    "known_restrictions": "NONE_KNOWN",
+    "attribution": "Fotografias aéreas USAF/AST-10, sob custódia de órgãos públicos brasileiros"
+   },
+   "notes": "Não há licença formal conhecida nem restrição declarada; a titularidade não é afirmada. Ajustar se algum custodiante publicar termo de uso."
+  },
+  {
+   "source_id": "cbers4a-wpm-inpe",
+   "kind": "reference_satellite",
+   "provider": "INPE — CBERS-4A WPM, nível L4, banda pancromática (BAND0)",
+   "custodian": "INPE (Brazil Data Cube, catálogo STAC)",
+   "rights": {
+    "license": "NOASSERTION",
+    "owner": "INPE",
+    "access_basis": "Distribuição gratuita do INPE pelo catálogo STAC do Brazil Data Cube",
+    "known_restrictions": "NONE_KNOWN",
+    "attribution": "CBERS-4A/WPM, INPE"
+   },
+   "notes": "Mosaico das cenas CBERS_4A_WPM_20250712_207_129_L4 e _130_L4, recortado na folha com buffer de 0,125°, EPSG:32723, 2 m."
+  }
+ ],
+ "assets": [
+  {
+   "asset_id": "ast10-03702",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03702 (2).tif",
+   "sha256": "63b84bebda0aa9b26b84e5f7a3daf644457d3f615301b5f559c3e520956d058a",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03703",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03703 (2).tif",
+   "sha256": "312fbb553f72d122aa5863a8e33e842d25056ae732739fc314858dabdb0de032",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03704",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03704 (2).tif",
+   "sha256": "a1149a4652ab050e7313578521efcfc5395d70f46472e639e5403fd7a1004dc1",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03705",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03705 (2).tif",
+   "sha256": "6ad525108c4f2f71ff76c66839a8e5f92dbcf21da54e080cba75c4c65f67a9bc",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03706",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03706.tif",
+   "sha256": "21d068913586e7e8236577e33513c6e8dd394c5a713461f22ceab5dfb30c07b6",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03707",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03707 (2).tif",
+   "sha256": "5eaeb207d1d1305b944b32f9f8332ac369de35a5800918324d92ab039644713d",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03708",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03708.tif",
+   "sha256": "71e39345888a6d57b29bccc75aedf436e701758c4d0d13fb344b39ce5868c82d",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03709",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03709 (2).tif",
+   "sha256": "137b62c88a03ebc17595d567f12132a18354320a3b7afc91cae5e679cf14f432",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03710",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03710 (2).tif",
+   "sha256": "7914c7d80825fbc9e2764417ae762adfe0fe0708c82bf1587551b57399aea3ea",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03711",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03711 (3).tif",
+   "sha256": "753c2590c560ed15659025cbe8b68e2653ca7140c53f1dccb6fcebb37d6f5670",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-03712",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03712.tif",
+   "sha256": "1852c6bfc1cacb9809b01e85cc9536b213a605290225fbe70a51dc75a827b35e",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": [
+    "nuvem"
+   ]
+  },
+  {
+   "asset_id": "ast10-03713",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-03713.tif",
+   "sha256": "31fe54e16f97dd443da0b2b2088465e0b50a374db79f024bb0606d98645e4a98",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4805a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-11789",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-11789 (3).tif",
+   "sha256": "c5ac39dd68dc2651e4f894089c75cfb4fc9097152c062fcc17ae3435f3c07878",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4750b",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-11790",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-11790 (2).tif",
+   "sha256": "d5bca2e4e42889eb87e4ae7ad32044a6d3e49d200a85bfce68f5a601655f004d",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4750b",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-11791",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-11791 (2).tif",
+   "sha256": "4cbc9a1a206c51c27280166b7148fb7fc94753daf603e68aa2e43c6733b2beb0",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4750b",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-11792",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-11792 (2).tif",
+   "sha256": "1e793afd809c4fd916d52006519472204105d39004a5a5c224397d386e9b7cee",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4750b",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-11793",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-11793 (3).tif",
+   "sha256": "e25cc6dbc307da10e68cbefc33dbec5f9ee5a4bea6ee04416768acbad5ac0fc0",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4750b",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-11794",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-11794 (3).tif",
+   "sha256": "3b097b7bade82c0e4421ee3cd56d075a715c010d38b5b7471849a871a4939822",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4750b",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-11795",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-11795 (3).tif",
+   "sha256": "1ec4a3ec153d54c6c34925833d91cbc57100351a40ebc847616768a11b29b258",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4750b",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-11797",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-11797.tif",
+   "sha256": "2625ab49a69467a1540772433829a18b838ed7914a61c2649e5ce0a5f8e083f7",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4750b",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8137",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8137.tif",
+   "sha256": "00bd47531c1fe159e1414e7a5cfd8446474295ab05b9cf6a32711c382ac1d87c",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8138",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8138.tif",
+   "sha256": "04aa591553a1b13567c7c46cb8848d28ae1ceaf8f07832ca69fd8c66869f2e72",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8139",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8139.tif",
+   "sha256": "bbf49e10a252a8abbbe5a0891222f6af1cbf121ef6b98da093462f4f704a8c06",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8140",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8140.tif",
+   "sha256": "993b7e7faa826aaeee47216b5a3e2658c3d5fb1f7d307f82eae332326344a40f",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8141",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8141.tif",
+   "sha256": "a65924c9e6d59777dce672d022279b2a44e143536c2e93bf389f7c0171df8e26",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8142",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8142.tif",
+   "sha256": "cd3734a8ba1611d89af58293f923bc4f30046d82eafe65657b8228cc53f8fa61",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8143",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8143.tif",
+   "sha256": "ea99ba55337665125039f8a4b66f95d7eb931a4cd21df465d28737f531dbb08c",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8144",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8144.tif",
+   "sha256": "548883693a9abecc232aa2b53a39fe470238e5c5491e197298e6602d6da9d0c2",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8145",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8145.tif",
+   "sha256": "92aa31c36a8f35cb818377fe9a49c5c2fc004d026c5fa0f9dc7fbf36214998ff",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8147",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8147.tif",
+   "sha256": "a66bdaf5e4b03fec9816732e52701eab35d13e9f2b94b6cbf8f698e1f038af74",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4800c",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8448",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8448 (2).tif",
+   "sha256": "7f9e4174ff6b1ec467b8ec371d9292fef02815a5a34055f72d00e96e707e1768",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4755a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8449",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8449 (2).tif",
+   "sha256": "8e54babd38cec005c8c0c02a851b4902fe2abef6f667347fe25e336fabb6d0df",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4755a",
+   "conditions": []
+  },
+  {
+   "asset_id": "ast10-8450",
+   "role": "target",
+   "source_id": "ast10-usaf",
+   "path": "mi_1991/selecionadas/Voo-usaf-8450 (2).tif",
+   "sha256": "bd146d0c6c5df931b1aacc8fe677b064ccd869730bfb162d1af16f296c35e9aa",
+   "bytes": 85536140,
+   "decade": 1960,
+   "gsd_m": 2.54,
+   "leakage_group": "faixa-4755a",
+   "conditions": []
+  },
+  {
+   "asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "outputs/spike_1127/referencia/cbers4a_wpm_pan_20250712_mi1991_buffer.tif",
+   "sha256": "bef30978690475ff1cbb1f28a037958c4b5c71c263cfd01f178b89803ebebc26",
+   "bytes": 1643720015,
+   "role": "reference",
+   "source_id": "cbers4a-wpm-inpe",
+   "decade": 2020,
+   "acquired": "2025-07-12",
+   "gsd_m": 2.0,
+   "crs": "EPSG:32723"
+  }
+ ],
+ "gcp_sets": [
+  {
+   "gcp_set_id": "ast10-03702-gabarito",
+   "target_asset_id": "ast10-03702",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03702-gabarito.json",
+   "sha256": "065714ac9477527751487b53917c87d7558c63a2888915ab4b31d254a40ea91e",
+   "points": 19,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03703-gabarito",
+   "target_asset_id": "ast10-03703",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03703-gabarito.json",
+   "sha256": "36daa1cde87eccd33df1e28c86d66dbe6b4ffe64bf1a37e4ab86ab3aebd2fd90",
+   "points": 19,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03704-gabarito",
+   "target_asset_id": "ast10-03704",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03704-gabarito.json",
+   "sha256": "331bf424a7e8741297a79e9664bf497c39d149a091a68aacb92e5576331df963",
+   "points": 21,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03705-gabarito",
+   "target_asset_id": "ast10-03705",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03705-gabarito.json",
+   "sha256": "257a73eeae3298d7ea2f0291187102f17b4b8c12a5305c697f6c0d8147af6b1b",
+   "points": 15,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03706-gabarito",
+   "target_asset_id": "ast10-03706",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03706-gabarito.json",
+   "sha256": "842e4679f074f71060f2ddb66b5b3e2ecea59efe8f0b2636390ca34f6a287496",
+   "points": 23,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03707-gabarito",
+   "target_asset_id": "ast10-03707",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03707-gabarito.json",
+   "sha256": "821edc79b2e7a0d3d706c2abd5b489dff32b5cc7df675d077c01753a8edb053a",
+   "points": 21,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03708-gabarito",
+   "target_asset_id": "ast10-03708",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03708-gabarito.json",
+   "sha256": "34147b4a67a0ebc47bb21b8d3efbbdb6c410cfdd095257e0c6f193f7db3b662d",
+   "points": 24,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03709-gabarito",
+   "target_asset_id": "ast10-03709",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03709-gabarito.json",
+   "sha256": "2e4300d1142e8e76a46a89fa1af70858a3f10d4084abb4f6604a5fafbafd49a7",
+   "points": 18,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03710-gabarito",
+   "target_asset_id": "ast10-03710",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03710-gabarito.json",
+   "sha256": "ed3e26673ddd167a689646fab4f15412a2083e661116e4f33dad3ca5c8a7e8bb",
+   "points": 26,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03711-gabarito",
+   "target_asset_id": "ast10-03711",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03711-gabarito.json",
+   "sha256": "4315ea928c5d259cdec20ddcf3576b783828bf17549b698711d50745ddbe4f77",
+   "points": 25,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03712-gabarito",
+   "target_asset_id": "ast10-03712",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03712-gabarito.json",
+   "sha256": "fe68b098b558f5dffa485adb43458d92b28fbcc6b12b96c8fb356b55ed756919",
+   "points": 24,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-03713-gabarito",
+   "target_asset_id": "ast10-03713",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-03713-gabarito.json",
+   "sha256": "18fb9542fe805ada96506700994789ebffefc36326fcfa6c74696a4b7849655c",
+   "points": 17,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-11789-gabarito",
+   "target_asset_id": "ast10-11789",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-11789-gabarito.json",
+   "sha256": "d924822e9164f37d3a0926819e22dff6be2b9a95e03dd09340a324f19cddc05a",
+   "points": 21,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-11790-gabarito",
+   "target_asset_id": "ast10-11790",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-11790-gabarito.json",
+   "sha256": "cee11318127b12e2ab638a025fc23d7489af35614e4ee4a3dc3f13bdf4c11618",
+   "points": 22,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-11791-gabarito",
+   "target_asset_id": "ast10-11791",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-11791-gabarito.json",
+   "sha256": "5a189a303e73070d5672bc732de1758e93057b38f0ddb8497386605162abb6c0",
+   "points": 23,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-11792-gabarito",
+   "target_asset_id": "ast10-11792",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-11792-gabarito.json",
+   "sha256": "c78ab9a3c9dd999497c063af6b5df98d7d94b61790c53ecd6ff305a268fd2e46",
+   "points": 30,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-11793-gabarito",
+   "target_asset_id": "ast10-11793",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-11793-gabarito.json",
+   "sha256": "ba36c938dde0ec21cf1c420cc47ecbbddfe7b73c7a2ce0e2d9d67b26d17210e4",
+   "points": 38,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-11794-gabarito",
+   "target_asset_id": "ast10-11794",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-11794-gabarito.json",
+   "sha256": "f76decec3c05367e5f3a9d010e5bc24e8055cc8a297aec98852a02e9978819b3",
+   "points": 30,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-11795-gabarito",
+   "target_asset_id": "ast10-11795",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-11795-gabarito.json",
+   "sha256": "eea68578f29f02bcc2fc1abea359d6dd25a0ec6fc3b9403b8b66812a2b31f18f",
+   "points": 32,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-11797-gabarito",
+   "target_asset_id": "ast10-11797",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-11797-gabarito.json",
+   "sha256": "b41e160c41e92f4e151f0fca68de8bed7fd936694c2f5eb5343434884b7508a3",
+   "points": 18,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8137-gabarito",
+   "target_asset_id": "ast10-8137",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8137-gabarito.json",
+   "sha256": "e1eca2e7a38447332981b4109748fff864a383285584f409875304e8ecace271",
+   "points": 34,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8138-gabarito",
+   "target_asset_id": "ast10-8138",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8138-gabarito.json",
+   "sha256": "9253c7c86a6001c2f71a991e558b2ef0df083bd9813cb7d35e642bd8e7bb2325",
+   "points": 24,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8139-gabarito",
+   "target_asset_id": "ast10-8139",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8139-gabarito.json",
+   "sha256": "ad195907e5dc5a8d36b474d932c42c197079be8fdc435f2da404d250d5431e0c",
+   "points": 24,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8140-gabarito",
+   "target_asset_id": "ast10-8140",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8140-gabarito.json",
+   "sha256": "194ae5713752b509a2e3d523e64b4551f1771af1598033f0d0bda46aa90504c6",
+   "points": 20,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8141-gabarito",
+   "target_asset_id": "ast10-8141",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8141-gabarito.json",
+   "sha256": "1024e26051154db61785ca79e3594576229d1610da323126a0d281824ac3c8ba",
+   "points": 25,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8142-gabarito",
+   "target_asset_id": "ast10-8142",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8142-gabarito.json",
+   "sha256": "3eea5488be76e61ed2b1ca9fac0a511ddf549a5373e022749c5d3bcd6a1712a3",
+   "points": 23,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8143-gabarito",
+   "target_asset_id": "ast10-8143",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8143-gabarito.json",
+   "sha256": "5ace95783ad30af2298043c264000b51cb36326d89e62d86332699e21f2addba",
+   "points": 24,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8144-gabarito",
+   "target_asset_id": "ast10-8144",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8144-gabarito.json",
+   "sha256": "2d1e53744a2c17c4d6f28614850677a0eccd6692c35e3e3afad9dbc3d9bbf366",
+   "points": 22,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8145-gabarito",
+   "target_asset_id": "ast10-8145",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8145-gabarito.json",
+   "sha256": "3555f20d1a953931beaeb6ee4ce128e38060616ae662f1973b8dde5d011ec353",
+   "points": 20,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8147-gabarito",
+   "target_asset_id": "ast10-8147",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8147-gabarito.json",
+   "sha256": "331683ffccb56aebc3c53699eafec67a8cc5c8ba131beb481e51ed7ac4a52a94",
+   "points": 19,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8448-gabarito",
+   "target_asset_id": "ast10-8448",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8448-gabarito.json",
+   "sha256": "754c9badf1db71d47cb5b04aae3b117ac227b58b55574dc2e92822501d00e508",
+   "points": 21,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8449-gabarito",
+   "target_asset_id": "ast10-8449",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8449-gabarito.json",
+   "sha256": "2f86ca71ea36947bd3af7bc3bbb5d520ed7cb2bfd756c572f92280620d44c8e7",
+   "points": 21,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  },
+  {
+   "gcp_set_id": "ast10-8450-gabarito",
+   "target_asset_id": "ast10-8450",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "path": "corpus/ast10-mi1991/gabaritos/ast10-8450-gabarito.json",
+   "sha256": "da982633ba5278b8c33258b3a129ae340559b51e23a2a9878a3996700e9942fa",
+   "points": 16,
+   "method": "manual_homologous",
+   "author_role": "owner"
+  }
+ ],
+ "pairs": [
+  {
+   "pair_id": "ast10-03702-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03702",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03702-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     168638.0,
+     8499024.0,
+     190638.0,
+     8521024.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.95861,
+    "lat": -13.4604,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03703-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03703",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03703-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     168844.0,
+     8504904.0,
+     190844.0,
+     8526904.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.95605,
+    "lat": -13.40732,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03704-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03704",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03704-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     169064.0,
+     8510862.0,
+     191064.0,
+     8532862.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.95337,
+    "lat": -13.35355,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03705-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03705",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03705-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     169150.0,
+     8516842.0,
+     191150.0,
+     8538842.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.95192,
+    "lat": -13.29955,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03706-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03706",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03706-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     169330.0,
+     8522810.0,
+     191330.0,
+     8544810.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.9496,
+    "lat": -13.24568,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03707-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03707",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03707-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     169330.0,
+     8529412.0,
+     191330.0,
+     8551412.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.94889,
+    "lat": -13.18606,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03708-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03708",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03708-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     168982.0,
+     8537862.0,
+     190982.0,
+     8559862.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.95118,
+    "lat": -13.10971,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03709-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03709",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03709-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     168356.0,
+     8544620.0,
+     190356.0,
+     8566620.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.95622,
+    "lat": -13.04862,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03710-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03710",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03710-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     167940.0,
+     8550424.0,
+     189940.0,
+     8572424.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.95943,
+    "lat": -12.99616,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03711-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03711",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03711-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     167494.0,
+     8556178.0,
+     189494.0,
+     8575498.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.96293,
+    "lat": -12.94415,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "parcial"
+   }
+  },
+  {
+   "pair_id": "ast10-03712-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03712",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03712-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     167050.0,
+     8561936.0,
+     189050.0,
+     8575498.0
+    ]
+   },
+   "approximate_location": {
+    "method": "extrapolated_flight_line",
+    "lon": -47.9664,
+    "lat": -12.8921,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "parcial"
+   }
+  },
+  {
+   "pair_id": "ast10-03713-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-03713",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-03713-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     166604.0,
+     8567690.0,
+     188604.0,
+     8575498.0
+    ]
+   },
+   "approximate_location": {
+    "method": "extrapolated_flight_line",
+    "lon": -47.9699,
+    "lat": -12.8401,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "parcial"
+   }
+  },
+  {
+   "pair_id": "ast10-11789-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-11789",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-11789-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     193410.0,
+     8510060.0,
+     215410.0,
+     8532060.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.72889,
+    "lat": -13.3633,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11790-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-11790",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-11790-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     192226.0,
+     8516822.0,
+     214226.0,
+     8538822.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.73913,
+    "lat": -13.30211,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11791-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-11791",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-11791-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     192392.0,
+     8519678.0,
+     214392.0,
+     8541678.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.73731,
+    "lat": -13.27634,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11792-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-11792",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-11792-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     191788.0,
+     8525318.0,
+     213788.0,
+     8547318.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.7423,
+    "lat": -13.22533,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11793-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-11793",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-11793-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     191156.0,
+     8531250.0,
+     213156.0,
+     8553250.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.74753,
+    "lat": -13.1717,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11794-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-11794",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-11794-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     190552.0,
+     8537150.0,
+     212552.0,
+     8559150.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.7525,
+    "lat": -13.11834,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11795-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-11795",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-11795-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     190392.0,
+     8544414.0,
+     212392.0,
+     8566414.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.75326,
+    "lat": -13.05272,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11797-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-11797",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-11797-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     190074.0,
+     8556336.0,
+     212074.0,
+     8575498.0
+    ]
+   },
+   "approximate_location": {
+    "method": "extrapolated_flight_line",
+    "lon": -47.755,
+    "lat": -12.945,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "parcial"
+   }
+  },
+  {
+   "pair_id": "ast10-8137-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8137",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8137-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     177808.0,
+     8499276.0,
+     199808.0,
+     8521276.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.87397,
+    "lat": -13.45911,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8138-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8138",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8138-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     177682.0,
+     8506506.0,
+     199682.0,
+     8528506.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.87436,
+    "lat": -13.39379,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8139-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8139",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8139-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     177656.0,
+     8513028.0,
+     199656.0,
+     8535028.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.87389,
+    "lat": -13.3349,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8140-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8140",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8140-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     177396.0,
+     8518502.0,
+     199396.0,
+     8540502.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.87571,
+    "lat": -13.28543,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8141-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8141",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8141-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     176982.0,
+     8525398.0,
+     198982.0,
+     8547398.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.8788,
+    "lat": -13.22311,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8142-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8142",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8142-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     176846.0,
+     8532912.0,
+     198846.0,
+     8554912.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.87925,
+    "lat": -13.15524,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8143-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8143",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8143-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     176334.0,
+     8539678.0,
+     198334.0,
+     8561678.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.88326,
+    "lat": -13.09408,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8144-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8144",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8144-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     175554.0,
+     8546054.0,
+     197554.0,
+     8568054.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.88977,
+    "lat": -13.03642,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8145-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8145",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8145-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     175370.0,
+     8551888.0,
+     197370.0,
+     8573888.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.89085,
+    "lat": -12.9837,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8147-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8147",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8147-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     175000.0,
+     8563988.0,
+     197000.0,
+     8575498.0
+    ]
+   },
+   "approximate_location": {
+    "method": "extrapolated_flight_line",
+    "lon": -47.893,
+    "lat": -12.8744,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "parcial"
+   }
+  },
+  {
+   "pair_id": "ast10-8448-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8448",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8448-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     184350.0,
+     8501144.0,
+     206350.0,
+     8523144.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.81341,
+    "lat": -13.44292,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8449-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8449",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8449-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     184480.0,
+     8507358.0,
+     206480.0,
+     8529358.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.81155,
+    "lat": -13.3868,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8450-positivo",
+   "kind": "positive",
+   "target_asset_id": "ast10-8450",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "gcp_set_id": "ast10-8450-gabarito",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     184782.0,
+     8513282.0,
+     206782.0,
+     8535282.0
+    ]
+   },
+   "approximate_location": {
+    "method": "photo_index",
+    "lon": -47.80815,
+    "lat": -13.33333,
+    "crs": "EPSG:4674"
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03702-negativo-facil-11795",
+   "kind": "negative",
+   "negative_class": "easy",
+   "target_asset_id": "ast10-03702",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     190392.0,
+     8544414.0,
+     212392.0,
+     8566414.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03710-negativo-facil-8448",
+   "kind": "negative",
+   "negative_class": "easy",
+   "target_asset_id": "ast10-03710",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     184350.0,
+     8501144.0,
+     206350.0,
+     8523144.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11789-negativo-facil-03708",
+   "kind": "negative",
+   "negative_class": "easy",
+   "target_asset_id": "ast10-11789",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     168982.0,
+     8537862.0,
+     190982.0,
+     8559862.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11794-negativo-facil-8137",
+   "kind": "negative",
+   "negative_class": "easy",
+   "target_asset_id": "ast10-11794",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     177808.0,
+     8499276.0,
+     199808.0,
+     8521276.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8139-negativo-facil-03711",
+   "kind": "negative",
+   "negative_class": "easy",
+   "target_asset_id": "ast10-8139",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     167494.0,
+     8556178.0,
+     189494.0,
+     8575498.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8144-negativo-facil-03703",
+   "kind": "negative",
+   "negative_class": "easy",
+   "target_asset_id": "ast10-8144",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     168844.0,
+     8504904.0,
+     190844.0,
+     8526904.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8449-negativo-facil-03710",
+   "kind": "negative",
+   "negative_class": "easy",
+   "target_asset_id": "ast10-8449",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     167940.0,
+     8550424.0,
+     189940.0,
+     8572424.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03705-negativo-facil-8143",
+   "kind": "negative",
+   "negative_class": "easy",
+   "target_asset_id": "ast10-03705",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     176334.0,
+     8539678.0,
+     198334.0,
+     8561678.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03704-negativo-dificil",
+   "kind": "negative",
+   "negative_class": "hard",
+   "target_asset_id": "ast10-03704",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     193064.0,
+     8510862.0,
+     215064.0,
+     8532862.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-03709-negativo-dificil",
+   "kind": "negative",
+   "negative_class": "hard",
+   "target_asset_id": "ast10-03709",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     192356.0,
+     8544620.0,
+     214356.0,
+     8566620.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11790-negativo-dificil",
+   "kind": "negative",
+   "negative_class": "hard",
+   "target_asset_id": "ast10-11790",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     216226.0,
+     8516822.0,
+     238226.0,
+     8538822.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-11793-negativo-dificil",
+   "kind": "negative",
+   "negative_class": "hard",
+   "target_asset_id": "ast10-11793",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     215156.0,
+     8531250.0,
+     237156.0,
+     8553250.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8141-negativo-dificil",
+   "kind": "negative",
+   "negative_class": "hard",
+   "target_asset_id": "ast10-8141",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     200982.0,
+     8525398.0,
+     222982.0,
+     8547398.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8145-negativo-dificil",
+   "kind": "negative",
+   "negative_class": "hard",
+   "target_asset_id": "ast10-8145",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     199370.0,
+     8551888.0,
+     221370.0,
+     8573888.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  },
+  {
+   "pair_id": "ast10-8450-negativo-dificil",
+   "kind": "negative",
+   "negative_class": "hard",
+   "target_asset_id": "ast10-8450",
+   "reference_asset_id": "cbers4a-wpm-20250712-mi1991",
+   "reference_window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+     208782.0,
+     8513282.0,
+     230782.0,
+     8535282.0
+    ]
+   },
+   "strata": {
+    "decade": 1960,
+    "reference_coverage": "completa"
+   }
+  }
+ ],
+ "splits": {
+  "leakage_key": "leakage_group",
+  "development": {
+   "leakage_groups": [
+    "faixa-4805a",
+    "faixa-4755a"
+   ]
+  },
+  "validation_protected": {
+   "leakage_groups": [
+    "faixa-4750b"
+   ],
+   "contamination": "Todas as fotos deste corpus foram usadas no spike #1127 (casamento, ajustes e inspeção visual); não há holdout cego nesta versão."
+  },
+  "holdout_blind": {
+   "leakage_groups": [
+    "faixa-4800c"
+   ],
+   "contamination": "Todas as fotos deste corpus foram usadas no spike #1127 (casamento, ajustes e inspeção visual); não há holdout cego nesta versão."
+  }
+ }
+}

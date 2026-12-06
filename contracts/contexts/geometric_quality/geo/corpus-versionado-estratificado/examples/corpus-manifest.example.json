@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "corpus_id": "corpus-exemplo",
   "corpus_version": "1.0.0",
   "description": "Manifesto sintético de exemplo: duas décadas de alvos, referência atual, negativos fácil e difícil e partição por grupo de vazamento. Os hashes não correspondem a arquivos reais.",

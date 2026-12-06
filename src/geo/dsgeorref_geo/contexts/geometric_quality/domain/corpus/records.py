@@ -3,7 +3,8 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"  # corpus manifest (1.1.0: pair.reference_window)
+GCP_SCHEMA_VERSION = "1.0.0"  # ground-truth file
 SPLITS = ("development", "validation_protected", "holdout_blind")
 
 
@@ -51,6 +52,7 @@ class Pair:
     reference_asset_id: str
     gcp_set_id: str | None
     strata: Mapping[str, str | int]
+    window: tuple[str, float, float, float, float] | None = None  # crs, xmin, ymin, xmax, ymax
 
 
 @dataclass(frozen=True)

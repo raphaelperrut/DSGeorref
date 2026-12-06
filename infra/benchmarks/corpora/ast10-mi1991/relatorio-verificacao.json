@@ -1,0 +1,11 @@
+{
+ "ok": true,
+ "corpus_id": "ast10-mi1991",
+ "corpus_version": "1.0.0",
+ "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+ "checked": {
+  "assets": 34,
+  "gcp_sets": 33
+ },
+ "problems": []
+}

@@ -14,7 +14,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from .records import SCHEMA_VERSION, CorpusError
+from .records import GCP_SCHEMA_VERSION, CorpusError
 
 MIN_POINTS = 4
 EPSG = re.compile(r"^EPSG:[0-9]{4,6}$")
@@ -52,8 +52,8 @@ def _point(record: Mapping[str, Any]) -> tuple[int, float, float, float, float]:
 
 
 def parse_gcp_set(document: Mapping[str, Any]) -> GcpFile:
-    if document.get("schema_version") != SCHEMA_VERSION:
-        raise CorpusError(f"gabarito: schema_version deve ser {SCHEMA_VERSION}")
+    if document.get("schema_version") != GCP_SCHEMA_VERSION:
+        raise CorpusError(f"gabarito: schema_version deve ser {GCP_SCHEMA_VERSION}")
     try:
         target, reference = document["target"], document["reference"]
         if reference.get("axis_order") != "easting_northing" or reference.get("unit") != "metre":

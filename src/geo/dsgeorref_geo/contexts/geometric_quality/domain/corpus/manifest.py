@@ -88,6 +88,18 @@ def _gcp_set(record: Document) -> GcpSet:
     )
 
 
+def _window(record: Document | None, where: str) -> tuple[str, float, float, float, float] | None:
+    if record is None:
+        return None
+    bounds = _field(record, "bounds", list, where)
+    if len(bounds) != 4 or any(
+        isinstance(v, bool) or not isinstance(v, (int, float)) for v in bounds
+    ):
+        raise CorpusError(f"{where}: reference_window.bounds são 4 números")
+    xmin, ymin, xmax, ymax = (float(v) for v in bounds)
+    return (_field(record, "crs", str, where), xmin, ymin, xmax, ymax)
+
+
 def _pair(record: Document) -> Pair:
     where = f"pair {record.get('pair_id')}"
     strata = _field(record, "strata", Mapping, where)
@@ -99,6 +111,7 @@ def _pair(record: Document) -> Pair:
         reference_asset_id=_field(record, "reference_asset_id", str, where),
         gcp_set_id=_optional(record, "gcp_set_id", str, where),
         strata=dict(strata),
+        window=_window(_optional(record, "reference_window", Mapping, where), where),
     )
 
 

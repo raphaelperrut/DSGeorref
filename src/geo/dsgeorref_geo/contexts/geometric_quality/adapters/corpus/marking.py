@@ -11,7 +11,7 @@ from typing import Any
 
 from ...domain.corpus import CorpusError
 from ...domain.corpus.gcp import gcp_violations, parse_gcp_set
-from ...domain.corpus.records import SCHEMA_VERSION
+from ...domain.corpus.records import GCP_SCHEMA_VERSION
 
 
 def gcp_document(
@@ -24,7 +24,7 @@ def gcp_document(
     reference_sha256 and crs of the corpus entry this pair becomes."""
     width, height = pair["foto_px"]
     document = {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": GCP_SCHEMA_VERSION,
         "gcp_set_id": ids["gcp_set_id"],
         "target": {
             "asset_id": ids["target_asset_id"],
