@@ -29,16 +29,17 @@ PYTHON_SUPPLEMENT = f"{PYTHON_GRAPH}/supplement-http-runtime-v1/supplement.json"
 APPROVED_PYTHON_DIGESTS = {
     f"{PYTHON_GRAPH}/approved-dependency-graph.yaml":
         "3a935da374f08cd79c4707577d699120c1fcf5fa31614ff978226e20661d756f",
-    PYTHON_SUPPLEMENT: "7d2df8f22b4c50ac2296919c3ec358936c2039df216a255349c4c14c75fd5c9e",
+    PYTHON_SUPPLEMENT: "a811552075413c44c168433a7448ea324898a3f2672c3803fa0789bb302c43b9",
     f"{PYTHON_INPUTS}/resolution-inputs.json":
         "9d2718f7d3d3838a2d0297003ca84289e4d1ac8a957c9cb2c3a12b30b4fc3326",
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/resolution-delta.json":
         "047e3902754971aa4ea2fa5a45a1c480c6b8f5ee3567ad9b0b06c1bda08b396e",
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/supplement-pyproject-proposed.toml":
         "f6671e82a5eb44bcc00107ffb2122944a6d6390dbcfd48d2f6fa801430fc8e67",
-    # 2026-11-28 (Lote A): only [tool.mypy] overrides changed; dependencies untouched.
-    "pyproject.toml": "9893102a199cef0ac1cd20e51fa50cb6d14906b323144228bde52d88d7af039e",
-    "uv.lock": "afcce198eb976c4355cfeed00f040389c487524a4564b2915efa685bf4402efb",
+    # 2026-12-06 (EPIC-023 Lote 1): geo stack added (supplement geo_runtime_v1); the lock
+    # only gained packages, reproduced from the same PyPI files (supplement-geo-runtime-v1).
+    "pyproject.toml": "a92fc51be26123d83397764fe41a69bb598b46a5713bb8bd77f065ba454ab76f",
+    "uv.lock": "608fae22ded9e0b62c2ec16be306672ae01d1a4122eaf9b06affa65778e39bee",
 }
 
 EXPECTED_REQUIREMENTS = [
