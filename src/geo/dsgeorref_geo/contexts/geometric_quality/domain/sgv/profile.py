@@ -3,7 +3,8 @@
 Hard gates are the catalog's constant list; a profile can only state the minimum of
 inliers. Every review gate of the catalog needs its two thresholds, and `accept` must be
 on the good side of `reject` (direction from the catalog), so the gray zone is never
-inverted. Anything else fails closed.
+inverted. Keys are exactly the contract's: an unknown or misplaced key fails closed,
+like anything else.
 """
 
 import hashlib
@@ -53,6 +54,33 @@ def _get(record: Any, key: str, kind: type | tuple[type, ...], where: str) -> An
     return value
 
 
+TOP = (
+    "schema_version",
+    "profile_id",
+    "profile_version",
+    "provisional",
+    "applies_to",
+    "hard_gates",
+    "hard_limits",
+    "review",
+    "measurement",
+)
+SECTIONS = {
+    "applies_to": ("input_class", "stratum"),
+    "hard_limits": ("min_inliers", "context_margin"),
+    "measurement": ("jacobian_grid", "coverage_grid", "useful_area_border_ratio"),
+}
+
+
+def _exact_keys(document: Any, where: str) -> None:
+    """An unknown key is refused, never ignored: a misplaced threshold must not pass."""
+    if not isinstance(document, Mapping) or set(document) != set(TOP):
+        raise SgvError(f"{where}: chaves de topo devem ser exatamente {', '.join(TOP)}")
+    for section, keys in SECTIONS.items():
+        if not isinstance(document[section], Mapping) or set(document[section]) != set(keys):
+            raise SgvError(f"{where}.{section}: chaves devem ser exatamente {', '.join(keys)}")
+
+
 def _number(record: Any, key: str, where: str) -> float:
     value = float(_get(record, key, (int, float), where))
     if not math.isfinite(value):
@@ -66,6 +94,8 @@ def _review(record: Any) -> dict[str, tuple[float, float]]:
         raise SgvError(f"{w}: precisa ter exatamente os gates revisáveis do catálogo")
     out = {}
     for name, (metric, _) in REVIEW_GATES.items():
+        if not isinstance(record[name], Mapping) or set(record[name]) != {"accept", "reject"}:
+            raise SgvError(f"{w}.{name}: chaves devem ser exatamente accept e reject")
         accept, reject = _number(record[name], "accept", w), _number(record[name], "reject", w)
         good = accept <= reject if metric.direction == "lower_is_better" else accept >= reject
         if not good:
@@ -78,6 +108,7 @@ def parse_sgv_profile(document: Any) -> SgvProfile:
     w = "perfil SGV"
     if _get(document, "schema_version", str, w) != PROFILE_SCHEMA_VERSION:
         raise SgvError(f"{w}: schema_version deve ser {PROFILE_SCHEMA_VERSION}")
+    _exact_keys(document, w)
     if _get(document, "hard_gates", list, w) != list(HARD_GATES):
         raise SgvError(f"{w}: os gates duros são fixos e não se removem nem se reordenam")
     limits, applies = (

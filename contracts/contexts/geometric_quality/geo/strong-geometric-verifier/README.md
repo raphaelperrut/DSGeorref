@@ -126,3 +126,31 @@ dsgeorref ops corpus-gate     MANIFESTO --result RESULTADO --profile PROMOCAO
   `reviewable` vira `abstained`: revisão nunca é aceite. O candidato em promoção é o
   pipeline com o verificador: nome e versão do perfil de matching, e um SHA-256 que amarra
   o perfil de matching, o perfil do SGV e a versão do verificador.
+
+## Calibração no AST-10 (Lote 5)
+
+Rodada sobre 44 candidatos do pipeline clássico na partição `development` do AST-10 (22
+pares, com as janelas do manifesto e as da busca). A linha de base completa está em
+`infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-024-dev-sgv.json`.
+
+- **Critério do lote cumprido:** zero aceites. Nenhum negativo e nenhum positivo fora da
+  tolerância foi aceito.
+- **Os limiares não mudam.** Nenhum dos 44 candidatos está dentro da tolerância (o melhor
+  erra 120 m contra o gabarito; o piso dos pontos é de cerca de 40 m). Sem candidatos bons,
+  o lado do aceite não pode ser ajustado: apertar seria um palpite que nenhum dado testa,
+  e afrouxar não tem base. O perfil de exemplo continua `provisional: true`, com os
+  valores do Lote 1.
+- **O que os dados sustentam:**
+  - `min_inliers` 15 é a primeira linha. Todo candidato abaixo dela erra de 120 m a
+    44 km, projeta além do horizonte ou nem tem homografia.
+  - `nonaffine_residual_m` é o gate revisável que discrimina. Nos 16 candidatos com erro
+    medível, ele acompanha o RMSE contra o gabarito (de 0,75 a 3,5 vezes; de 1,2 a 1,5 vezes
+    nos que têm 20 ou mais inliers). Foi ele que rejeitou os quatro candidatos que passaram
+    todos os gates duros (188 a 314 m).
+  - Sem o resíduo não afim, cobertura e leave-one-out ainda deixariam esses candidatos
+    revisáveis, nunca aceitos: há duas camadas.
+  - O erro de transferência nos próprios inliers não discrimina, como o Lote 2 já tinha
+    mostrado.
+- **Próximo passo da calibração:** um casador que produza candidatos dentro da tolerância
+  (LightGlue, EPIC-050, ou composição por vizinhas). Aí o lado do aceite se ajusta em
+  `development` e se confere em `validation_protected`.

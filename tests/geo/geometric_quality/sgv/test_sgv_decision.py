@@ -109,6 +109,15 @@ def test_no_homography_is_rejected_as_no_candidate() -> None:
     )
 
 
+def test_a_failed_candidate_with_counted_inliers_is_no_candidate() -> None:
+    document = candidate(None)
+    document["correspondences"]["inliers"] = 5  # degenerate set: counted, never listed
+    document["failure"] = {"code": "degenerate_configuration", "detail": "além do horizonte"}
+    jsonschema.validate(document, CANDIDATE_SCHEMA)
+    verdict = _checked(sgv.verify(document, PROFILE, GSD, UTM), estimated=False)
+    assert verdict["verdict"] == "rejected" and verdict["failure_class"] == "no_candidate"
+
+
 def test_the_gray_zone_gives_reviewable_never_accepted() -> None:
     tight = copy.deepcopy(PROFILE_DOC)
     tight["review"]["loo_max_shift_m"] = {"accept": 0.01, "reject": 1000.0}

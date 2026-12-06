@@ -4,7 +4,8 @@ The SGV reads the candidate through its published contract only (no BC-006 types
 independence): status, homography, inliers, counts, sizes, CRS and window. The verifier
 adds what the candidate cannot know: the target's approximate GSD, the reference CRS and
 the context area (the declared prior, when there is one). A document that is not a
-1.1.0 candidate, or whose inliers disagree with its own counts, is refused.
+1.1.0 candidate, or an estimated one whose inliers disagree with its own counts, is
+refused; a failed candidate may count inliers it does not list (e.g. a degenerate set).
 """
 
 from collections.abc import Mapping
@@ -49,9 +50,9 @@ def evidence_of(
                 _array(pairs["target_px"], 2, "inliers"),
                 _array(pairs["reference_xy"], 2, "inliers"),
             ]
-        else:
+        else:  # a failed candidate keeps its counts but carries no inlier list
             h, inliers = None, np.zeros((0, 4))
-        if len(inliers) != int(counts["inliers"]):
+        if estimated and len(inliers) != int(counts["inliers"]):
             raise SgvError("candidato: inliers não batem com a contagem declarada")
         window = tuple(float(v) for v in reference["window"])
         return Evidence(

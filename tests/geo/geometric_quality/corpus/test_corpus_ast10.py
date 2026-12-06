@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import jsonschema
-from dsgeorref_geo.contexts.geometric_quality.domain import corpus
+from dsgeorref_geo.contexts.geometric_quality.domain import corpus, sgv
 from dsgeorref_geo.contexts.geometric_quality.domain.corpus.report import target_splits
 from dsgeorref_geo.contexts.georeferencing.domain.homography import profile_digest
 from dsgeorref_geo.contexts.reference_discovery.domain.search import parse_search_profile
@@ -79,3 +79,33 @@ def test_epic_022_search_baseline_matches_corpus_and_profile() -> None:
     development = {a.asset_id for a in manifest.assets if split_of.get(a.asset_id) == "development"}
     assert {row["target_id"] for row in baseline["targets"]} == development
     assert baseline["prior"] == {"kind": "sheet", "system": "MI", "code": "1991"}
+
+
+def test_epic_024_sgv_baseline_matches_corpus_and_profiles() -> None:
+    """The recorded SGV baseline is about this corpus, the matching profile and the SGV
+    profile of the examples; if any changes, it is stale (README: Benchmark do EPIC-024).
+    It also holds the lot's acceptance: no false accept, with either window source."""
+    baseline = _load("benchmark-epic-024-dev-sgv.json")
+    matching = _load("benchmark-epic-023-dev-classico.json")["profile"]
+    manifest = corpus.parse(_load("corpus-manifest.json"))
+    sgv_profile = sgv.parse_sgv_profile(
+        json.loads(
+            (
+                ROOT / "contracts/contexts/geometric_quality/geo/strong-geometric-verifier/"
+                "examples/sgv-profile.example.json"
+            ).read_text(encoding="utf-8")
+        )
+    )
+    assert baseline["corpus_digest"] == manifest.digest
+    assert baseline["matching_profile"] == matching
+    assert baseline["sgv_profile"]["sha256"] == sgv_profile.sha256
+    assert baseline["verifier_version"] == sgv.VERIFIER_VERSION
+    split_of = target_splits(manifest)
+    development = {
+        p.pair_id for p in manifest.pairs if split_of[p.target_asset_id] == "development"
+    }
+    for mode in ("manifesto", "busca"):
+        rows = [r for r in baseline["pairs"] if r["mode"] == mode]
+        assert {r["pair_id"] for r in rows} == development
+    assert not [r for r in baseline["pairs"] if r["verdict"] == "accepted"]
+    assert baseline["outcome"]["false_accepts"] == 0

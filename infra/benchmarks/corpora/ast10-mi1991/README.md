@@ -149,3 +149,48 @@ dsgeorref ops georef-search-evaluate infra/benchmarks/corpora/ast10-mi1991/corpu
 ```
 
 As 15 fotos rodam em cerca de 80 s, num processo só, porque a folha reduzida fica em cache.
+
+## Benchmark do EPIC-024 (SGV, partição de desenvolvimento)
+
+`benchmark-epic-024-dev-sgv.json` é a linha de base do Strong Geometric Verifier, com o
+perfil de exemplo `sgv-aerofoto-historica` 0.1.0 (provisório). Ele roda sobre os candidatos
+do pipeline clássico (`classico-spike-1127` 0.1.0) nos 22 pares de `development`, com duas
+origens de janela: a `reference_window` do manifesto e a primeira janela da busca
+provável (benchmark do EPIC-022). Cada candidato é medido nos pontos do gabarito do
+próprio alvo. Com a busca, os negativos olham para a janela do próprio alvo e deixam de
+ser negativos; por isso a leitura segue o erro contra a verdade, não o rótulo do par.
+
+| | Janelas do manifesto | Janelas da busca |
+|---|---|---|
+| Candidatos (homografia estimada) | 22 (16) | 22 (16) |
+| Aceitos / revisáveis / rejeitados | 0 / 0 / 22 | 0 / 0 / 22 |
+| Passaram todos os gates duros | 1 | 3 |
+| Menor RMSE contra o gabarito | 120 m | 157 m |
+| RMSE mediano (com erro medível) | 661 m | 2.620 m |
+
+Leitura:
+- **Falso aceite zero.** Nenhum negativo e nenhum candidato fora da tolerância foi aceito.
+- **Nenhum candidato está dentro da tolerância.** O melhor erra 120 m, contra um piso de
+  cerca de 40 m. Por isso o lado do aceite não tem como ser calibrado com este pipeline,
+  e o perfil segue provisório, com os valores do exemplo (detalhes no README do
+  verificador).
+- **Os quatro candidatos que passaram todos os gates duros** são o 03702 (nas duas
+  origens; com a busca, o negativo fácil dele vira o mesmo candidato) e o 03706 da busca.
+  Todos foram rejeitados pelo resíduo não afim (188 a 314 m). Sem esse gate, cobertura e
+  leave-one-out ainda os deixariam na zona cinzenta, nunca aceitos.
+- **Instabilidade de leitura:** a montagem acusou de novo um SHA-256 divergente
+  (03709-negativo-difícil), e a repetição passou limpa, como na verificação do corpus.
+
+Como rodar (`DSGEOREF_CORPUS_ROOT` apontando para a raiz do corpus):
+
+```bash
+dsgeorref ops georef-verify infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json \
+  --candidates SAIDA \
+  --sgv-profile contracts/contexts/geometric_quality/geo/strong-geometric-verifier/examples/sgv-profile.example.json \
+  --out VEREDITOS
+dsgeorref ops georef-evaluate infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json \
+  --candidates SAIDA --verdicts VEREDITOS
+```
+
+Os candidatos com janelas da busca vêm do `georef-run --search BUSCA`. A verificação dos
+22 pares leva poucos segundos.
