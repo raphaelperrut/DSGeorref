@@ -419,6 +419,26 @@
     "arg.replay_public_key": {
       "en": "public key (PEM or ssh-ed25519) to verify the bundle's signature first",
       "pt-BR": "chave pública (PEM ou ssh-ed25519) para conferir antes a assinatura do bundle"
+    },
+    "cmd.ops.corpus-verify": {
+      "en": "check a corpus manifest against its files (sizes, SHA-256, ground truth)",
+      "pt-BR": "confere um manifesto de corpus contra os arquivos (tamanhos, SHA-256, gabaritos)"
+    },
+    "cmd.ops.corpus-report": {
+      "en": "print the stratification report of a corpus manifest",
+      "pt-BR": "mostra o relatório de estratificação de um manifesto de corpus"
+    },
+    "arg.corpus_manifest": {
+      "en": "corpus manifest (JSON)",
+      "pt-BR": "manifesto do corpus (JSON)"
+    },
+    "arg.corpus_root": {
+      "en": "corpus root folder (default: the variable the manifest names)",
+      "pt-BR": "pasta raiz do corpus (padrão: a variável indicada no manifesto)"
+    },
+    "error.corpus_unavailable": {
+      "en": "the corpus tools are not installed in this instance",
+      "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"
     }
   },
   "argparse": {

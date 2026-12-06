@@ -11,6 +11,10 @@ recorded scheduler decisions offline and prints the scheduler-replay/1 report: e
 when every decision is equivalent, 3 when any diverges or cannot be computed again, 1
 when the file is unusable or does not verify.
 It needs neither configuration nor database.
+
+`ops corpus-verify MANIFEST [--root DIR]` and `ops corpus-report MANIFEST` (EPIC-021 Lote 2)
+check a scientific corpus against its files and print its stratification report; exit 0
+ok, 3 problems, 1 unusable input. They run the BC-007 corpus tools of the geo package.
 """
 
 import json
@@ -24,7 +28,11 @@ from .language import Messages
 JOBS = "dsgeorref.contexts.job_orchestration.adapters.messaging.commands"
 HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware.cli"
 REPLAY = "dsgeorref.contexts.job_orchestration.adapters.jobs.replaying"
-COMMANDS = ("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay")
+CORPUS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands"
+COMMANDS: tuple[str, ...] = (
+    *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
+    *("corpus-verify", "corpus-report"),
+)
 
 
 def run(
@@ -37,6 +45,8 @@ def run(
 ) -> int:
     if action == "replay":
         return replay(args, out, err, m)
+    if action.startswith("corpus-"):
+        return corpus(action, args, env, out, err, m)
     try:
         if action == "preflight":
             return int(import_module(HARDWARE).main(env))
@@ -59,5 +69,23 @@ def replay(args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
     except ValueError:
         print(m("error.replay_input"), file=err)
         return 1
+    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
+    return int(code)
+
+
+def corpus(
+    action: str, args: Any, env: Mapping[str, str], out: IO[str] | None, err: IO[str], m: Messages
+) -> int:
+    try:
+        module = import_module(CORPUS)
+    except ImportError:  # the geo package is not on this instance's path
+        print(m("error.corpus_unavailable"), file=err)
+        return 1
+    manifest = Path(args.manifest)
+    if action == "corpus-report":
+        report, code = module.report_file(manifest)
+    else:
+        root = None if args.root is None else Path(args.root)
+        report, code = module.verify_file(manifest, root, env)
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return int(code)
