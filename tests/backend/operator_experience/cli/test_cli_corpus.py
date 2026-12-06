@@ -56,7 +56,15 @@ def test_missing_geo_package_is_reported_not_raised(monkeypatch):
 
 
 @pytest.mark.parametrize(
-    "action", ["corpus-verify", "corpus-report", "corpus-gate", "georef-run", "georef-evaluate"]
+    "action",
+    [
+        "corpus-verify",
+        "corpus-report",
+        "corpus-gate",
+        "georef-run",
+        "georef-evaluate",
+        "georef-search",
+    ],
 )
 def test_commands_are_registered(action):
     assert action in ops.COMMANDS
