@@ -1,4 +1,4 @@
-"""`dsgeorref ops quality-profile-*` (EPIC-025 Lote 2): a QualityProfile registry on disk.
+"""`dsgeorref ops quality-profile-*` (EPIC-025 Lotes 2 and 3): a QualityProfile registry.
 
 A registry is a folder: `registry.json` (the hash-chained log) and `profiles/`, one
 immutable document per `<id>@<version>.json`. Every path is confined to the folder.
@@ -10,79 +10,40 @@ immutable document per `<id>@<version>.json`. Every path is confined to the fold
   the whole log and every document; also refuses files in `profiles/` the log never
   registered.
 - `quality-profile-show DIR ID@VERSION`: the document, its state and its history.
+A custom registry is always opened with `--official OFFICIAL_DIR`: every clone in it is
+checked against its parent there (cloning.py builds new clones).
 Exit 0 ok; 3 refused transition or a registry with problems (nothing is written); 1
 unusable input. Promotion (`promoted`) comes with the calibration tools (Lote 4).
 """
 
-import json
-import os
-from collections.abc import Callable, Mapping
-from datetime import UTC, datetime
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from ...domain import registry as reg
-from ...domain.registry.lifecycle import Loader
-from ...domain.registry.log import Ref
 from ...domain.sgv import SgvError, parse_sgv_profile
-
-OK, PROBLEMS, UNUSABLE = 0, 3, 1
-LOG = "registry.json"
-
-
-class Unusable(ValueError):
-    """The registry folder or an input file cannot be used at all."""
-
-
-def _read(path: Path, what: str) -> Any:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        raise Unusable(f"{what} ilegível: {path.name}") from error
-
-
-def _write(path: Path, document: Mapping[str, Any]) -> None:
-    """Written whole or not at all: a temporary file replaces the old one."""
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(
-        json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-    os.replace(temporary, path)
+from .store import (
+    LOG,
+    OK,
+    PROBLEMS,
+    Opened,
+    Parents,
+    Report,
+    Unusable,
+    find_entry,
+    guarded,
+    loader,
+    open_registry,
+    read_json,
+    today,
+    write_json,
+)
 
 
-def _loader(folder: Path) -> Loader:
-    root = folder.resolve()
-
-    def load(relative: str) -> Any:
-        path = (root / relative).resolve()
-        if root not in path.parents:
-            raise SgvError(f"caminho fora do registro: {relative}")
-        return _read(path, "perfil")
-
-    return load
-
-
-def _open(
-    folder: Path,
-) -> tuple[dict[str, Any], reg.Registry, dict[Ref, reg.Entry], list[str]]:
-    document = _read(folder / LOG, "registro")
-    try:
-        registry = reg.parse_registry(document)
-    except SgvError as error:
-        raise Unusable(str(error)) from error
-    entries, problems = reg.replay(registry, _loader(folder))
-    known = {e.path for e in entries.values()}
-    stray = sorted(
-        f"profiles/{p.name}"
-        for p in (folder / "profiles").glob("*.json")
-        if f"profiles/{p.name}" not in known
-    )
-    problems += [f"arquivo fora do registro: {s}" for s in stray]
-    return document, registry, entries, problems
-
-
-def _row(entry: reg.Entry) -> dict[str, Any]:
+def _row(entry: reg.Entry, parents: Parents = None) -> dict[str, Any]:
+    """A clone also shows its parent's state: a retired parent is worth seeing."""
     p = entry.profile
+    parent = (parents or {}).get(p.lineage.parent or ("", "", ""))
     return {
         "profile_id": p.profile_id,
         "profile_version": p.profile_version,
@@ -92,40 +53,20 @@ def _row(entry: reg.Entry) -> dict[str, Any]:
         "provisional": p.provisional,
         "calibrated": p.calibration is not None,
         "parent": None if p.lineage.parent is None else "@".join(p.lineage.parent[:2]),
+        **({"parent_state": parent.state} if parent else {}),
     }
 
 
-def _ref(entries: Mapping[Ref, reg.Entry], text: str) -> reg.Entry:
-    found = [e for r, e in entries.items() if f"{r[0]}@{r[1]}" == text]
-    if not found:
-        raise SgvError(f"perfil não registrado: {text}")
-    return found[0]
-
-
-def _today() -> str:
-    return datetime.now(UTC).date().isoformat()
-
-
-def _commit(folder: Path, document: Mapping[str, Any], event: Mapping[str, Any]) -> dict[str, Any]:
+def _commit(folder: Path, opened: Opened, event: Mapping[str, Any]) -> dict[str, Any]:
     """Appends the event only if the whole registry replays clean with it."""
-    updated = reg.append(document, event)
-    _, problems = reg.replay(reg.parse_registry(updated), _loader(folder))
+    if opened.problems:
+        raise SgvError(f"registro com problemas: {opened.problems[0]}")
+    updated = reg.append(opened.document, event)
+    _, problems = reg.replay(reg.parse_registry(updated), loader(folder), opened.parents)
     if problems:
         raise SgvError(problems[-1])
-    _write(folder / LOG, updated)
+    write_json(folder / LOG, updated)
     return updated
-
-
-Report = tuple[dict[str, Any], int]
-
-
-def _run(work: Callable[[], Report]) -> Report:
-    try:
-        return work()
-    except Unusable as error:
-        return {"ok": False, "problems": [str(error)]}, UNUSABLE
-    except (SgvError, OSError) as error:
-        return {"ok": False, "problems": [str(error)]}, PROBLEMS
 
 
 def init_file(folder: Path, kind: str, registry_id: str) -> tuple[dict[str, Any], int]:
@@ -143,114 +84,122 @@ def init_file(folder: Path, kind: str, registry_id: str) -> tuple[dict[str, Any]
         except SgvError as error:
             raise Unusable(str(error)) from error
         (folder / "profiles").mkdir(parents=True, exist_ok=True)
-        _write(folder / LOG, document)
+        write_json(folder / LOG, document)
         return {"ok": True, "registry_id": registry_id, "kind": kind}, OK
 
-    return _run(work)
+    return guarded(work)
 
 
-def register_file(
-    folder: Path, profile_path: Path, by: str, reason: str, at: str | None = None
-) -> tuple[dict[str, Any], int]:
-    def work() -> tuple[dict[str, Any], int]:
-        document, _, _, problems = _open(folder)
-        if problems:
-            raise SgvError(f"registro com problemas: {problems[0]}")
-        profile_doc = _read(profile_path, "perfil")
-        profile = parse_sgv_profile(profile_doc)
-        relative = f"profiles/{profile.profile_id}@{profile.profile_version}.json"
-        target = folder / relative
-        if target.exists():
-            raise SgvError(f"já existe {relative}")
-        _write(target, profile_doc)
-        ref = {
+def _event(
+    kind: str, profile: Any, path: str | None, by: str, reason: str, at: str | None
+) -> dict[str, Any]:
+    return {
+        "at": at or today(),
+        "event": kind,
+        "profile": {
             "profile_id": profile.profile_id,
             "profile_version": profile.profile_version,
             "sha256": profile.sha256,
-        }
-        event = {
-            "at": at or _today(),
-            "event": "registered",
-            "profile": ref,
-            "path": relative,
-            "by": by,
-            "reason": reason,
-            "evidence": None,
-        }
-        try:
-            _commit(folder, document, event)
-        except SgvError:
-            target.unlink()  # the copy goes with the refused event
-            raise
-        return {
-            "ok": True,
-            "registered": f"{profile.profile_id}@{profile.profile_version}",
-            "sha256": profile.sha256,
-        }, OK
+        },
+        "path": path,
+        "by": by,
+        "reason": reason,
+        "evidence": None,
+    }
 
-    return _run(work)
+
+def register_document(
+    folder: Path,
+    opened: Opened,
+    profile_doc: Mapping[str, Any],
+    by: str,
+    reason: str,
+    at: str | None,
+) -> dict[str, Any]:
+    """Copies the document in and appends `registered`; a refusal leaves nothing behind."""
+    profile = parse_sgv_profile(profile_doc)
+    relative = f"profiles/{profile.profile_id}@{profile.profile_version}.json"
+    target = folder / relative
+    if target.exists():
+        raise SgvError(f"já existe {relative}")
+    write_json(target, profile_doc)
+    try:
+        _commit(folder, opened, _event("registered", profile, relative, by, reason, at))
+    except SgvError:
+        target.unlink()  # the copy goes with the refused event
+        raise
+    return {
+        "ok": True,
+        "registered": f"{profile.profile_id}@{profile.profile_version}",
+        "sha256": profile.sha256,
+    }
+
+
+def register_file(
+    folder: Path,
+    profile_path: Path,
+    by: str,
+    reason: str,
+    at: str | None = None,
+    official: Path | None = None,
+) -> Report:
+    def work() -> Report:
+        opened = open_registry(folder, official)
+        return register_document(
+            folder, opened, read_json(profile_path, "perfil"), by, reason, at
+        ), OK
+
+    return guarded(work)
 
 
 def retire_file(
-    folder: Path, ref: str, by: str, reason: str, at: str | None = None
-) -> tuple[dict[str, Any], int]:
-    def work() -> tuple[dict[str, Any], int]:
-        document, _, entries, problems = _open(folder)
-        if problems:
-            raise SgvError(f"registro com problemas: {problems[0]}")
-        entry = _ref(entries, ref)
-        p = entry.profile
-        target = {
-            "profile_id": p.profile_id,
-            "profile_version": p.profile_version,
-            "sha256": p.sha256,
-        }
-        event = {
-            "at": at or _today(),
-            "event": "retired",
-            "profile": target,
-            "path": None,
-            "by": by,
-            "reason": reason,
-            "evidence": None,
-        }
-        _commit(folder, document, event)
+    folder: Path,
+    ref: str,
+    by: str,
+    reason: str,
+    at: str | None = None,
+    official: Path | None = None,
+) -> Report:
+    def work() -> Report:
+        opened = open_registry(folder, official)
+        entry = find_entry(opened.entries, ref)
+        _commit(folder, opened, _event("retired", entry.profile, None, by, reason, at))
         return {"ok": True, "retired": ref}, OK
 
-    return _run(work)
+    return guarded(work)
 
 
-def list_file(folder: Path) -> tuple[dict[str, Any], int]:
-    def work() -> tuple[dict[str, Any], int]:
-        _, registry, entries, problems = _open(folder)
+def list_file(folder: Path, official: Path | None = None) -> Report:
+    def work() -> Report:
+        opened = open_registry(folder, official)
         report = {
-            "ok": not problems,
-            "registry_id": registry.registry_id,
-            "kind": registry.kind,
-            "events": len(registry.events),
-            "profiles": [_row(e) for e in entries.values()],
-            "problems": problems,
+            "ok": not opened.problems,
+            "registry_id": opened.registry.registry_id,
+            "kind": opened.registry.kind,
+            "events": len(opened.registry.events),
+            "profiles": [_row(e, opened.parents) for e in opened.entries.values()],
+            "problems": opened.problems,
         }
-        return report, OK if not problems else PROBLEMS
+        return report, OK if not opened.problems else PROBLEMS
 
-    return _run(work)
+    return guarded(work)
 
 
-def show_file(folder: Path, ref: str) -> tuple[dict[str, Any], int]:
-    def work() -> tuple[dict[str, Any], int]:
-        _, _, entries, problems = _open(folder)
-        entry = _ref(entries, ref)
+def show_file(folder: Path, ref: str, official: Path | None = None) -> Report:
+    def work() -> Report:
+        opened = open_registry(folder, official)
+        entry = find_entry(opened.entries, ref)
         history = [
             {"seq": e.seq, "at": e.at, "event": e.event, "by": e.by, "reason": e.reason}
             for e in entry.history
         ]
         report = {
-            "ok": not problems,
-            **_row(entry),
+            "ok": not opened.problems,
+            **_row(entry, opened.parents),
             "history": history,
-            "document": _loader(folder)(entry.path),
-            "problems": problems,
+            "document": loader(folder)(entry.path),
+            "problems": opened.problems,
         }
-        return report, OK if not problems else PROBLEMS
+        return report, OK if not opened.problems else PROBLEMS
 
-    return _run(work)
+    return guarded(work)

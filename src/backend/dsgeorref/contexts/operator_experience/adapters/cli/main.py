@@ -29,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.19.0"
+SUPPORTED = "1.20.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -324,11 +324,20 @@ def profile_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -
         leaf.add_argument(
             "--kind", required=True, choices=("official", "custom"), help=m("arg.qp_kind")
         )
+    if action in ("quality-profile-init", "quality-profile-clone"):
         leaf.add_argument("--id", required=True, help=m("arg.qp_id"))
     if action == "quality-profile-register":
         leaf.add_argument("profile", help=m("arg.qp_profile"))
     if action in ("quality-profile-retire", "quality-profile-show"):
         leaf.add_argument("ref", help=m("arg.qp_ref"))
-    if action in ("quality-profile-register", "quality-profile-retire"):
+    if action in ("quality-profile-register", "quality-profile-retire", "quality-profile-clone"):
         leaf.add_argument("--by", required=True, help=m("arg.qp_by"))
         leaf.add_argument("--reason", required=True, help=m("arg.qp_reason"))
+    if action != "quality-profile-init":
+        required = action == "quality-profile-clone"
+        leaf.add_argument("--official", required=required, help=m("arg.qp_official"))
+    if action == "quality-profile-clone":  # EPIC-025 Lote 3
+        leaf.add_argument("--from", dest="source", required=True, help=m("arg.qp_from"))
+        leaf.add_argument("--version", help=m("arg.qp_version"))
+        leaf.add_argument("--set", action="append", help=m("arg.qp_set"))
+        leaf.add_argument("--min-inliers", type=int, help=m("arg.qp_min_inliers"))

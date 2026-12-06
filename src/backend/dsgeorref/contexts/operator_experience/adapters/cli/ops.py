@@ -35,6 +35,8 @@ every pair has a verdict, 3 some pair could not be verified, 1 unusable input.
 writes the benchmark-result ops corpus-gate reads.
 `ops quality-profile-init|register|retire|list|show REGISTRY ...` (EPIC-025 Lote 2) keeps
 a QualityProfile registry: a hash-chained log and one immutable document per version;
+`ops quality-profile-clone CUSTOM --official OFFICIAL --from ID@VERSION --id NEW_ID ...`
+(Lote 3) registers an audited clone that only tightens its parent;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -51,6 +53,7 @@ HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware.cli"
 REPLAY = "dsgeorref.contexts.job_orchestration.adapters.jobs.replaying"
 CORPUS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands"
 PROFILES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.commands"
+CLONES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.cloning"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
     *(
@@ -69,6 +72,7 @@ COMMANDS: tuple[str, ...] = (
         "quality-profile-retire",
         "quality-profile-list",
         "quality-profile-show",
+        "quality-profile-clone",
     ),
 )
 
@@ -161,19 +165,34 @@ def corpus(
 _PROFILE_CALLS: dict[str, Any] = {
     "quality-profile-init": lambda mod, a: mod.init_file(Path(a.registry), a.kind, a.id),
     "quality-profile-register": lambda mod, a: mod.register_file(
-        Path(a.registry), Path(a.profile), a.by, a.reason
+        Path(a.registry), Path(a.profile), a.by, a.reason, None, _path(a.official)
     ),
     "quality-profile-retire": lambda mod, a: mod.retire_file(
-        Path(a.registry), a.ref, a.by, a.reason
+        Path(a.registry), a.ref, a.by, a.reason, None, _path(a.official)
     ),
-    "quality-profile-list": lambda mod, a: mod.list_file(Path(a.registry)),
-    "quality-profile-show": lambda mod, a: mod.show_file(Path(a.registry), a.ref),
+    "quality-profile-list": lambda mod, a: mod.list_file(Path(a.registry), _path(a.official)),
+    "quality-profile-show": lambda mod, a: mod.show_file(
+        Path(a.registry), a.ref, _path(a.official)
+    ),
+    "quality-profile-clone": lambda mod, a: mod.clone_file(
+        Path(a.registry), Path(a.official), a.source, a.id, _clone_options(a)
+    ),
 }
+
+
+def _clone_options(args: Any) -> dict[str, Any]:
+    return {
+        "version": args.version,
+        "sets": args.set or [],
+        "min_inliers": args.min_inliers,
+        "by": args.by,
+        "reason": args.reason,
+    }
 
 
 def profiles(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
     try:
-        module = import_module(PROFILES)
+        module = import_module(CLONES if action == "quality-profile-clone" else PROFILES)
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
