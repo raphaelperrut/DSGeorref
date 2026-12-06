@@ -23,6 +23,9 @@ Lote 4) runs the BC-006 classical pipeline over the corpus pairs and writes one 
 candidate per pair; exit 0 every pair ran, 3 some pair could not, 1 unusable input.
 `ops georef-evaluate MANIFEST --candidates DIR [--root DIR]` (Lote 5) measures those
 candidates on the corpus ground truth; exit 0 complete, 3 some pair unusable, 1 unusable.
+`ops georef-search MANIFEST --profile FILE --out DIR --sheet SYSTEM:CODE [--root DIR]
+[--pair ID ...]` (EPIC-022 Lote 3) ranks reference windows per target; `georef-run
+--search DIR` then uses them; exit 0 every target got a result, 3 some file, 1 unusable.
 """
 
 import json
@@ -39,7 +42,14 @@ REPLAY = "dsgeorref.contexts.job_orchestration.adapters.jobs.replaying"
 CORPUS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
-    *("corpus-verify", "corpus-report", "corpus-gate", "georef-run", "georef-evaluate"),
+    *(
+        "corpus-verify",
+        "corpus-report",
+        "corpus-gate",
+        "georef-run",
+        "georef-evaluate",
+        "georef-search",
+    ),
 )
 
 
@@ -81,6 +91,27 @@ def replay(args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
     return int(code)
 
 
+def _path(value: str | None) -> Path | None:
+    return None if value is None else Path(value)
+
+
+# Each corpus command: (geo module, parsed args, manifest, environment) -> (report, exit code).
+_CORPUS_CALLS: dict[str, Any] = {
+    "corpus-verify": lambda mod, a, man, env: mod.verify_file(man, _path(a.root), env),
+    "corpus-report": lambda mod, a, man, env: mod.report_file(man),
+    "corpus-gate": lambda mod, a, man, env: mod.gate_file(man, Path(a.result), Path(a.profile)),
+    "georef-run": lambda mod, a, man, env: mod.georef_file(
+        man, Path(a.profile), Path(a.out), _path(a.root), env, a.pair or (), _path(a.search)
+    ),
+    "georef-search": lambda mod, a, man, env: mod.georef_search_file(
+        man, Path(a.profile), Path(a.out), a.sheet, _path(a.root), env, a.pair or ()
+    ),
+    "georef-evaluate": lambda mod, a, man, env: mod.georef_evaluate_file(
+        man, Path(a.candidates), _path(a.root), env
+    ),
+}
+
+
 def corpus(
     action: str, args: Any, env: Mapping[str, str], out: IO[str] | None, err: IO[str], m: Messages
 ) -> int:
@@ -89,20 +120,6 @@ def corpus(
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
-    manifest = Path(args.manifest)
-    if action == "corpus-report":
-        report, code = module.report_file(manifest)
-    elif action == "corpus-gate":
-        report, code = module.gate_file(manifest, Path(args.result), Path(args.profile))
-    elif action == "georef-run":
-        root = None if args.root is None else Path(args.root)
-        paths = Path(args.profile), Path(args.out), root
-        report, code = module.georef_file(manifest, *paths, env, args.pair or ())
-    elif action == "georef-evaluate":
-        root = None if args.root is None else Path(args.root)
-        report, code = module.georef_evaluate_file(manifest, Path(args.candidates), root, env)
-    else:
-        root = None if args.root is None else Path(args.root)
-        report, code = module.verify_file(manifest, root, env)
+    report, code = _CORPUS_CALLS[action](module, args, Path(args.manifest), env)
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return int(code)

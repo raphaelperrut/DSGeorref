@@ -18,6 +18,7 @@ from ...domain import corpus
 from .evaluating import evaluate_file
 from .filesystem import LocalCorpusFiles, OutsideRoot
 from .running import run_file
+from .searching import search_file
 
 
 def _load(path: Path) -> Any:
@@ -73,11 +74,24 @@ def georef_file(
     root: Path | None,
     env: Mapping[str, str],
     pairs: Iterable[str] = (),
+    search: Path | None = None,
 ) -> tuple[dict[str, Any], int]:
-    return run_file(manifest, profile, out, root, env, pairs)
+    return run_file(manifest, profile, out, root, env, pairs, search)
 
 
 def georef_evaluate_file(
     manifest: Path, candidates: Path, root: Path | None, env: Mapping[str, str]
 ) -> tuple[dict[str, Any], int]:
     return evaluate_file(manifest, candidates, root, env)
+
+
+def georef_search_file(
+    manifest: Path,
+    profile: Path,
+    out: Path,
+    sheet: str,
+    root: Path | None,
+    env: Mapping[str, str],
+    pairs: Iterable[str] = (),
+) -> tuple[dict[str, Any], int]:
+    return search_file(manifest, profile, out, sheet, root, env, pairs)

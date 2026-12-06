@@ -472,6 +472,26 @@
       "en": "folder written by ops georef-run (candidates and run.json)",
       "pt-BR": "pasta gravada pelo ops georef-run (candidatos e run.json)"
     },
+    "cmd.ops.georef-search": {
+      "en": "rank probable reference windows for the targets of a corpus",
+      "pt-BR": "ranqueia as janelas prováveis de referência dos alvos de um corpus"
+    },
+    "arg.search_profile": {
+      "en": "search profile (JSON)",
+      "pt-BR": "perfil de busca (JSON)"
+    },
+    "arg.search_out": {
+      "en": "folder for request.json, candidates.json and search.json",
+      "pt-BR": "pasta para request.json, candidates.json e search.json"
+    },
+    "arg.search_sheet": {
+      "en": "the sheet prior of every target: MI:<number> or INOM:<code>",
+      "pt-BR": "a folha prévia de todos os alvos: MI:<número> ou INOM:<código>"
+    },
+    "arg.georef_search": {
+      "en": "folder written by ops georef-search: use its first window per pair",
+      "pt-BR": "pasta gravada pelo ops georef-search: usa a primeira janela de cada par"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

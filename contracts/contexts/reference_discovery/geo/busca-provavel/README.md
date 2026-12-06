@@ -57,3 +57,25 @@ vai à frente da grade, com score inliers / (inliers + mínimo), e `localization
 por que a localização foi usada ou descartada. Ela só ranqueia: a posição final vem do
 casamento fino e do SGV. A folha reduzida fica em cache no processo, porque serve ao lote
 inteiro.
+
+## Rodar sobre um corpus (Lote 3)
+
+```bash
+dsgeorref ops georef-search MANIFESTO --profile PERFIL_DE_BUSCA --out BUSCA \
+  --sheet MI:1991 [--root RAIZ] [--pair ID ...]
+dsgeorref ops georef-run MANIFESTO --profile PERFIL_DE_MATCHING --out SAIDA \
+  --search BUSCA [--root RAIZ] [--pair ID ...]
+```
+
+- O `georef-search` monta o `search-request` a partir dos pares escolhidos. Os alvos levam
+  o tamanho lido do cabeçalho do arquivo e o GSD do manifesto. As referências levam o CRS e
+  a extensão lidos do arquivo, com os dois usos. Todos os alvos recebem a mesma folha
+  (`MI:<número>` pela tabela nacional, ou `INOM:<código>`).
+- O comando confere o SHA-256 de cada arquivo e grava `request.json`, `candidates.json` e
+  `search.json`, o resumo amarrado ao digest do corpus.
+- Saída 0: todo alvo teve resultado (recusa codificada é resultado). Saída 3: arquivo
+  ausente ou alterado. Saída 1: entrada inutilizável.
+- Com `--search`, o `georef-run` usa, para cada par, a primeira janela que a busca
+  ranqueou para aquele alvo naquela referência, no lugar da `reference_window` do
+  manifesto. Cada linha do `run.json` diz de onde veio a janela (origem, posição, score).
+  Alvo sem janela é problema, nunca volta em silêncio para a janela do manifesto.
