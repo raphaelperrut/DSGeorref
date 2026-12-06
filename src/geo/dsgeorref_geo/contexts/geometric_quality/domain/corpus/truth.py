@@ -28,7 +28,10 @@ def fit_homography(points: Points) -> Matrix:
     for (x, y), (u, v) in zip(a, b, strict=True):
         rows += [[-x, -y, -1, 0, 0, 0, u * x, u * y, u], [0, 0, 0, -x, -y, -1, v * x, v * y, v]]
     h = np.linalg.svd(np.array(rows))[2][-1].reshape(3, 3)
-    return np.asarray(np.linalg.inv(td) @ h @ ts, np.float64)
+    h = np.linalg.inv(td) @ h @ ts
+    # The SVD fixes h only up to scale, sign included: normalise h33 = 1, as the candidate
+    # contract does, so that w > 0 keeps meaning "before the horizon".
+    return np.asarray(h / h[2, 2], np.float64)
 
 
 def project(h: Matrix, points: NDArray[np.float64]) -> NDArray[np.float64]:
