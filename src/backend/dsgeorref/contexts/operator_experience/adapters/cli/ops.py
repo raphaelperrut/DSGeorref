@@ -33,6 +33,9 @@ search on the corpus ground truth; exit 0 complete, 3 some target unusable, 1 un
 every pair has a verdict, 3 some pair could not be verified, 1 unusable input.
 `georef-evaluate --verdicts DIR [--result FILE --split NAME]` adds the verdicts and
 writes the benchmark-result ops corpus-gate reads.
+`ops quality-profile-init|register|retire|list|show REGISTRY ...` (EPIC-025 Lote 2) keeps
+a QualityProfile registry: a hash-chained log and one immutable document per version;
+exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
 import json
@@ -47,6 +50,7 @@ JOBS = "dsgeorref.contexts.job_orchestration.adapters.messaging.commands"
 HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware.cli"
 REPLAY = "dsgeorref.contexts.job_orchestration.adapters.jobs.replaying"
 CORPUS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands"
+PROFILES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
     *(
@@ -58,6 +62,13 @@ COMMANDS: tuple[str, ...] = (
         "georef-search",
         "georef-search-evaluate",
         "georef-verify",
+    ),
+    *(
+        "quality-profile-init",
+        "quality-profile-register",
+        "quality-profile-retire",
+        "quality-profile-list",
+        "quality-profile-show",
     ),
 )
 
@@ -72,6 +83,8 @@ def run(
 ) -> int:
     if action == "replay":
         return replay(args, out, err, m)
+    if action.startswith("quality-profile-"):
+        return profiles(action, args, out, err, m)
     if action.startswith(("corpus-", "georef-")):
         return corpus(action, args, env, out, err, m)
     try:
@@ -140,5 +153,30 @@ def corpus(
         print(m("error.corpus_unavailable"), file=err)
         return 1
     report, code = _CORPUS_CALLS[action](module, args, Path(args.manifest), env)
+    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
+    return int(code)
+
+
+# Each QualityProfile registry command: (geo module, parsed args) -> (report, exit code).
+_PROFILE_CALLS: dict[str, Any] = {
+    "quality-profile-init": lambda mod, a: mod.init_file(Path(a.registry), a.kind, a.id),
+    "quality-profile-register": lambda mod, a: mod.register_file(
+        Path(a.registry), Path(a.profile), a.by, a.reason
+    ),
+    "quality-profile-retire": lambda mod, a: mod.retire_file(
+        Path(a.registry), a.ref, a.by, a.reason
+    ),
+    "quality-profile-list": lambda mod, a: mod.list_file(Path(a.registry)),
+    "quality-profile-show": lambda mod, a: mod.show_file(Path(a.registry), a.ref),
+}
+
+
+def profiles(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
+    try:
+        module = import_module(PROFILES)
+    except ImportError:  # the geo package is not on this instance's path
+        print(m("error.corpus_unavailable"), file=err)
+        return 1
+    report, code = _PROFILE_CALLS[action](module, args)
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return int(code)
