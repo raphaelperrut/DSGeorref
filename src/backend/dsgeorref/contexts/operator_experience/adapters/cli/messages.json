@@ -524,6 +524,54 @@
       "en": "split of the benchmark-result: development, validation_protected or holdout_blind",
       "pt-BR": "partição do benchmark-result: development, validation_protected ou holdout_blind"
     },
+    "cmd.ops.quality-profile-init": {
+      "en": "create an empty QualityProfile registry (official or custom)",
+      "pt-BR": "cria um registro de QualityProfiles vazio (oficial ou customizado)"
+    },
+    "cmd.ops.quality-profile-register": {
+      "en": "register a QualityProfile document in a registry",
+      "pt-BR": "registra um documento de QualityProfile num registro"
+    },
+    "cmd.ops.quality-profile-retire": {
+      "en": "retire a registered QualityProfile",
+      "pt-BR": "aposenta um QualityProfile registrado"
+    },
+    "cmd.ops.quality-profile-list": {
+      "en": "list the profiles of a registry with their states, checking the whole log",
+      "pt-BR": "lista os perfis de um registro com seus estados, conferindo o log inteiro"
+    },
+    "cmd.ops.quality-profile-show": {
+      "en": "show one profile, its state and its history",
+      "pt-BR": "mostra um perfil, seu estado e seu histórico"
+    },
+    "arg.qp_registry": {
+      "en": "registry folder (registry.json and profiles/)",
+      "pt-BR": "pasta do registro (registry.json e profiles/)"
+    },
+    "arg.qp_kind": {
+      "en": "official: profiles the project ships; custom: audited clones",
+      "pt-BR": "official: perfis que o projeto distribui; custom: clones auditados"
+    },
+    "arg.qp_id": {
+      "en": "registry identifier",
+      "pt-BR": "identificador do registro"
+    },
+    "arg.qp_profile": {
+      "en": "QualityProfile document (sgv-profile 2.0.0)",
+      "pt-BR": "documento do QualityProfile (sgv-profile 2.0.0)"
+    },
+    "arg.qp_ref": {
+      "en": "profile as ID@VERSION",
+      "pt-BR": "perfil como ID@VERSÃO"
+    },
+    "arg.qp_by": {
+      "en": "who records the event",
+      "pt-BR": "quem registra o evento"
+    },
+    "arg.qp_reason": {
+      "en": "why the event happens",
+      "pt-BR": "por que o evento acontece"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

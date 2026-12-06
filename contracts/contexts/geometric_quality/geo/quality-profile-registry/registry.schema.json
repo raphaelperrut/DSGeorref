@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/geometric-quality/quality-profile-registry/1.0.0",
+  "title": "DSGeorref — registro de QualityProfiles",
+  "description": "EPIC-025 Lote 2 (REQ-QUAL-004, ADR-046). O log só de acréscimo, encadeado por hash, do ciclo de vida dos QualityProfiles de um registro (registry.json); os documentos imutáveis ficam ao lado, em profiles/<id>@<versão>.json. Registro official: registered gera um candidato, promoted o torna oficial (só perfil calibrado, com a evidência) e aposenta a versão oficial anterior do mesmo id, retired encerra. Registro custom: registered gera um clone ativo, retired encerra. Nada volta de retired.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_id",
+    "kind",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "kind": {
+      "enum": [
+        "official",
+        "custom"
+      ]
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "at",
+          "event",
+          "profile",
+          "path",
+          "by",
+          "reason",
+          "evidence",
+          "chain"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "posição no log, a partir de 1, sem lacunas"
+          },
+          "at": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "event": {
+            "enum": [
+              "registered",
+              "promoted",
+              "retired"
+            ]
+          },
+          "profile": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "profile_id",
+              "profile_version",
+              "sha256"
+            ],
+            "properties": {
+              "profile_id": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+              },
+              "profile_version": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          },
+          "path": {
+            "description": "só em registered: o documento imutável dentro do registro",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^profiles/[a-z0-9][a-z0-9-]{1,79}@[0-9]+\\.[0-9]+\\.[0-9]+\\.json$"
+              }
+            ]
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "description": "só em promoted (registro oficial): o relatório de calibração que o perfil cita e a decisão do gate de promoção",
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "calibration_report_sha256",
+                  "gate_decision_sha256"
+                ],
+                "properties": {
+                  "calibration_report_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "gate_decision_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              }
+            ]
+          },
+          "chain": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA-256 da cadeia do evento anterior (vazia no primeiro) seguida do JSON canônico deste evento sem chain"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "const": "registered"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "path": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "event": {
+                  "const": "promoted"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "type": "object"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "evidence": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

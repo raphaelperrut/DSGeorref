@@ -29,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.18.0"
+SUPPORTED = "1.19.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -208,6 +208,8 @@ def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         leaf.add_argument("--out", required=True, help=m("arg.georef_out"))
         leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
         leaf.add_argument("--search", help=m("arg.georef_search"))
+    if action.startswith("quality-profile-"):  # EPIC-025 Lote 2
+        profile_arguments(leaf, action, m)
     if action == "corpus-gate":  # EPIC-021 Lote 4
         leaf.add_argument("--result", required=True, help=m("arg.corpus_result"))
         leaf.add_argument("--profile", required=True, help=m("arg.corpus_profile"))
@@ -313,3 +315,20 @@ def run(args: Any, session: Session, out: IO[str], err: IO[str], m: Messages, cl
     else:
         render(args.command, document, out, err, m)
     return 0
+
+
+def profile_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
+    """Arguments of the QualityProfile registry commands (EPIC-025)."""
+    leaf.add_argument("registry", help=m("arg.qp_registry"))
+    if action == "quality-profile-init":
+        leaf.add_argument(
+            "--kind", required=True, choices=("official", "custom"), help=m("arg.qp_kind")
+        )
+        leaf.add_argument("--id", required=True, help=m("arg.qp_id"))
+    if action == "quality-profile-register":
+        leaf.add_argument("profile", help=m("arg.qp_profile"))
+    if action in ("quality-profile-retire", "quality-profile-show"):
+        leaf.add_argument("ref", help=m("arg.qp_ref"))
+    if action in ("quality-profile-register", "quality-profile-retire"):
+        leaf.add_argument("--by", required=True, help=m("arg.qp_by"))
+        leaf.add_argument("--reason", required=True, help=m("arg.qp_reason"))

@@ -1,0 +1,22 @@
+{
+ "schema_version": "1.0.0",
+ "registry_id": "dsgeorref-oficial",
+ "kind": "official",
+ "events": [
+  {
+   "at": "2026-12-06",
+   "event": "registered",
+   "profile": {
+    "profile_id": "sgv-aerofoto-historica",
+    "profile_version": "0.1.0",
+    "sha256": "ed7d5c12a634a20977d4e663d2061e32acef5540bf7f5339e59ffea64066554e"
+   },
+   "path": "profiles/sgv-aerofoto-historica@0.1.0.json",
+   "by": "raphaelperrut",
+   "reason": "candidato provisório para fotos aéreas históricas (AST-10); a calibração do EPIC-024 Lote 5 não encontrou candidatos dentro da tolerância, então segue provisório até o casador do EPIC-050",
+   "evidence": null,
+   "seq": 1,
+   "chain": "ecab2f842f0a5763970d2084cb18215fff02293dae5b7b2363d0ec15944fc793"
+  }
+ ]
+}

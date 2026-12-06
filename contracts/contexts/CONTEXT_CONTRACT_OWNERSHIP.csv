@@ -214,6 +214,8 @@ contracts/contexts/reference_discovery/geo/busca-provavel/reference-candidate-se
 contracts/contexts/reference_discovery/geo/busca-provavel/examples/search-request.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/examples/search-profile.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/examples/reference-candidate-set.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/quality-profile-registry/README.md,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/quality-profile-registry/registry.schema.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/README.md,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/sgv-profile.schema.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/examples/sgv-profile.example.json,BC-007,contexts,VERSIONED,NO
