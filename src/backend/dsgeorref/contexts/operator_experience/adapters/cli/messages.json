@@ -632,6 +632,18 @@
       "en": "decision of ops corpus-gate saved to a file",
       "pt-BR": "decisão do ops corpus-gate salva num arquivo"
     },
+    "cmd.ops.provenance-check": {
+      "en": "check the lineage across the provenance documents of a folder",
+      "pt-BR": "confere a lineage entre os documentos de proveniência de uma pasta"
+    },
+    "arg.prov_folder": {
+      "en": "folder with one provenance document (*.json) per artifact set",
+      "pt-BR": "pasta com um documento de proveniência (*.json) por conjunto de artefatos"
+    },
+    "arg.prov_assets": {
+      "en": "the project's known assets (assets.schema.json); required when an input names an asset",
+      "pt-BR": "os assets conhecidos do projeto (assets.schema.json); obrigatório quando uma entrada cita um asset"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

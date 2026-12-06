@@ -1153,7 +1153,7 @@
         "EPIC-026"
       ],
       "evidence_or_test": "artifact_lineage_consistency",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data",
       "file": "REQ-ART-001-artefatos-possuem-hash-origem-projeto-retencao-e-lineage.md",
       "owning_context": "BC-003",

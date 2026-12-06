@@ -36,8 +36,28 @@ também o que o schema não alcança:
 - uma política de cada tipo;
 - a semente é inteira, não booleana.
 
-As regras entre documentos (cada entrada existe, mesmo projeto, sem ciclo, cada artefato
-produzido uma vez só) chegam no Lote 2, com o `ops provenance-check`.
+## Lineage entre documentos (Lote 2)
+
+```bash
+dsgeorref ops provenance-check PASTA --assets ASSETS.json
+```
+
+Lê cada `*.json` da pasta como um documento de proveniência e os assets conhecidos do
+projeto (`assets.schema.json` 1.0.0: id, projeto e SHA-256). Recusa:
+- um conjunto descrito mais de uma vez;
+- uma entrada `asset` desconhecida, de outro projeto ou com outro SHA-256. Sem
+  `--assets`, toda entrada de asset vira problema: nada é aceito na confiança;
+- uma entrada `artifact_set` que não está descrita na pasta, que é de outro projeto, que
+  falhou ou que não produziu um item com aquele SHA-256;
+- um ciclo, nomeado pelo caminho que o fecha (a lineage é um DAG, SPEC-005 §32);
+- um conjunto `pinned` derivado de outro que não é `pinned`, porque a retenção apagaria
+  um pai que o filho precisa continuar explicando.
+
+Entradas `external` ficam registradas pelo SHA-256 e não são seguidas. A saída traz, por
+conjunto, os conjuntos pais, os assets e as fontes externas. Saída 0 quando a lineage é
+consistente, 3 quando algum documento é ilegível ou a lineage está quebrada, 1 quando a
+pasta ou o arquivo de assets são inutilizáveis. É código puro do BC-013: não precisa do
+stack geo, de configuração, de banco nem de token.
 
 Exemplos:
 - `examples/provenance.example.json`: georreferenciamento clássico de uma foto do AST-10,
