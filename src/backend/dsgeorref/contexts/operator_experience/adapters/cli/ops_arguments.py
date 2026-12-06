@@ -12,6 +12,9 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         profile_arguments(leaf, action, m)
     elif action == "sgv-calibrate":  # EPIC-025 Lote 4
         calibration_arguments(leaf, m)
+    elif action == "provenance-check":  # EPIC-026 Lote 2
+        leaf.add_argument("folder", help=m("arg.prov_folder"))
+        leaf.add_argument("--assets", help=m("arg.prov_assets"))
     else:
         corpus_arguments(leaf, action, m)
 

@@ -41,6 +41,8 @@ a QualityProfile registry: a hash-chained log and one immutable document per ver
 --tolerance M --out FILE` (Lote 4) writes the calibration report of the development split,
 and `ops quality-profile-promote OFFICIAL ID@VERSION --report FILE --decision FILE` makes a
 calibrated candidate official with that report and a PROMOTE of the corpus gate;
+`ops provenance-check DIR [--assets FILE]` (EPIC-026 Lote 2) checks the lineage across the
+provenance documents of a folder; exit 0 consistent, 3 broken, 1 unusable;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -81,6 +83,7 @@ COMMANDS: tuple[str, ...] = (
         "quality-profile-clone",
         "quality-profile-promote",
         "sgv-calibrate",
+        "provenance-check",
     ),
 )
 
@@ -95,6 +98,8 @@ def run(
 ) -> int:
     if action == "replay":
         return replay(args, out, err, m)
+    if action == "provenance-check":
+        return provenance(args, out)
     if action.startswith("quality-profile-") or action == "sgv-calibrate":
         return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):
@@ -241,3 +246,13 @@ def profiles(
     report, code = _PROFILE_CALLS[action](module, args)
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return int(code)
+
+
+def provenance(args: Any, out: IO[str] | None) -> int:
+    """`ops provenance-check DIR [--assets FILE]` (EPIC-026 Lote 2): pure BC-013 code, it
+    runs on any instance, with or without the geo stack."""
+    from dsgeorref.contexts.artifact_provenance.adapters.provenance.checking import check_folder
+
+    report, code = check_folder(Path(args.folder), _path(args.assets))
+    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
+    return code

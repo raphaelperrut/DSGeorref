@@ -1,5 +1,5 @@
 {
-  "version": "1.21.0",
+  "version": "1.22.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -366,7 +366,8 @@
     "ops quality-profile-show": "prints one profile of a registry (ID@VERSION): its document, state and history of events; exit 0, 3 when the registry has problems, 1 unusable; a custom registry needs --official OFFICIAL_DIR (a clean official registry), against which every clone is checked on every read (unusable, exit 1, without it)",
     "ops quality-profile-clone": "builds and registers an audited custom clone (EPIC-025 Lote 3): CUSTOM_DIR --official OFFICIAL_DIR --from ID@VERSION (a candidate or official profile, never retired) --id NEW_ID [--version X.Y.Z, default 1.0.0] [--set GATE=ACCEPT,REJECT ...] [--min-inliers N] --by NAME --reason TEXT; the clone is the parent's document with the new id and version, lineage custom pointing at that exact parent (id, version, SHA-256), author, date and justification, and only the requested changes; refused before anything is written (exit 3, every reason listed) when it would loosen any threshold or the minimum of inliers, or change calibration, provisional mark, input class, stratum or measurement; exit 1 unknown gate or malformed value",
     "ops quality-profile-promote": "makes a candidate of the official registry official (EPIC-025 Lote 4): OFFICIAL_DIR ID@VERSION --report FILE --decision FILE --by NAME --reason TEXT; the profile must be calibrated and not provisional; the report (ops sgv-calibrate) must be the one its calibration names by SHA-256, of the same corpus, measured with exactly its limits, thresholds and measurement, by this verifier version and within its false accept budget; the decision (ops corpus-gate saved to a file) must be PROMOTE, on a split other than development, of the same corpus, about this very candidate (the matching profile of the report, this profile and the verifier version); promoting retires the official version of the same id it supersedes; the promoted event records the SHA-256 of both documents; exit 0 promoted, 3 refused (nothing written), 1 unusable",
-    "ops_configuration": "ops commands read the instance configuration of the processes they start (DSGEOREF_JOBS_DSN, DSGEOREF_BROKER_URL, DSGEOREF_IDENTITY_DSN...) and need no token; they keep the exit codes of the commands they start"
+    "ops_configuration": "ops commands read the instance configuration of the processes they start (DSGEOREF_JOBS_DSN, DSGEOREF_BROKER_URL, DSGEOREF_IDENTITY_DSN...) and need no token; they keep the exit codes of the commands they start",
+    "ops provenance-check": "checks the lineage across the provenance documents of a folder (EPIC-026 Lote 2, REQ-ART-001): DIR (every *.json is a provenance document 1.0.0) [--assets FILE] (the project's known assets, assets.schema.json 1.0.0); refuses a set described twice, an asset input that is unknown, of another project or with another SHA-256 (and any asset input without --assets), an artifact set input that is not described, of another project, failed or did not produce that SHA-256, a cycle, and a pinned set derived from one that is not pinned; prints, per set, its parent sets, assets and external sources; exit 0 consistent, 3 some document unreadable or the lineage broken, 1 unusable folder or assets file; pure BC-013 code, needs no geo stack, configuration, database or token"
   },
   "not_yet": {
     "results": "BC-012 (EPIC-030, EPIC-037); until then per-image verdicts and resultRef come from `jobs items`",
@@ -394,7 +395,8 @@
     "1.18.0": "ops georef-verify MANIFEST --candidates DIR --sgv-profile FILE --out DIR [--root DIR], and ops georef-evaluate --verdicts DIR [--result FILE --split NAME]: the SGV over a corpus and its benchmark-result (EPIC-024 Lote 4)",
     "1.19.0": "ops quality-profile-init|register|retire|list|show: the QualityProfile registry and lifecycle (EPIC-025 Lote 2)",
     "1.20.0": "ops quality-profile-clone, and --official on the registry commands for custom registries: audited clones that only tighten an official profile (EPIC-025 Lote 3)",
-    "1.21.0": "ops sgv-calibrate and ops quality-profile-promote: calibration report of an SGV profile and its promotion with evidence (EPIC-025 Lote 4)"
+    "1.21.0": "ops sgv-calibrate and ops quality-profile-promote: calibration report of an SGV profile and its promotion with evidence (EPIC-025 Lote 4)",
+    "1.22.0": "ops provenance-check: lineage across provenance documents (EPIC-026 Lote 2)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"
