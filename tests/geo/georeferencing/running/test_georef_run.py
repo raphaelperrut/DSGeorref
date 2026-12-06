@@ -1,109 +1,14 @@
 """EPIC-023 Lote 4: `dsgeorref ops georef-run` over a corpus built from the synthetic pair."""
 
 import copy
-import hashlib
-import io
 import json
-import shutil
 from pathlib import Path
 
 import jsonschema
-import numpy as np
 import pytest
-from dsgeorref.contexts.operator_experience.adapters.cli import main
+from conftest import GEOREF, NEGATIVE, POSITIVE, matching_profile, run
 
-ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-CORPUS = ROOT / "contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado"
-GEOREF = ROOT / "contracts/contexts/georeferencing/geo/correspondencias-e-homografia"
 CANDIDATE = json.loads((GEOREF / "homography-candidate.schema.json").read_text(encoding="utf-8"))
-POSITIVE, NEGATIVE = "faixa-a-par-1", "faixa-b-negativo-facil"
-
-
-def refuse(_env):
-    raise AssertionError("ops georef-run opens no session")
-
-
-def run(*argv: str, command: str = "georef-run") -> tuple[int, dict]:
-    out, err = io.StringIO(), io.StringIO()
-    code = main.main(
-        ["ops", command, *argv], {"DSGEOREF_LANGUAGE": "pt-BR"}, out, err, session=refuse
-    )
-    return code, json.loads(out.getvalue()) if out.getvalue() else {}
-
-
-GRID = np.array([(x, y) for x in (150, 450, 750, 1050) for y in (140, 410, 690, 960)], float)
-
-
-def _ground_truth(entry: dict, sha: dict, pair) -> bytes:
-    """A gcp-set from the known geometry: the Owner's points, without marking error."""
-    truth = pair.truth(GRID)
-    document = {
-        "schema_version": "1.0.0",
-        "gcp_set_id": entry["gcp_set_id"],
-        "target": {
-            "asset_id": entry["target_asset_id"],
-            "sha256": sha[entry["target_asset_id"]],
-            "width": 1200,
-            "height": 1100,
-            "pixel_space": "column_row_from_top_left_corner",
-        },
-        "reference": {
-            "asset_id": entry["reference_asset_id"],
-            "sha256": sha[entry["reference_asset_id"]],
-            "crs": "EPSG:32723",
-            "axis_order": "easting_northing",
-            "unit": "metre",
-        },
-        "method": "manual_homologous",
-        "author_role": "owner",
-        "created": "2026-12-06",
-        "points": [
-            {"point_id": i + 1, "target_px": list(GRID[i]), "reference_xy": list(truth[i])}
-            for i in range(GRID.shape[0])
-        ],
-    }
-    return json.dumps(document).encode()
-
-
-@pytest.fixture
-def corpus(tmp_path: Path, pair) -> tuple[Path, Path]:
-    """The example manifest with every target a copy of the synthetic photo and every
-    reference a copy of the synthetic GeoTIFF; each pair looks at the whole reference."""
-    root = tmp_path / "corpus"
-    document = json.loads(
-        (CORPUS / "examples/corpus-manifest.example.json").read_text(encoding="utf-8")
-    )
-    for asset in document["assets"]:
-        source = pair.target if asset["role"] == "target" else pair.reference
-        path = root / asset["path"]
-        path.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, path)
-        data = path.read_bytes()
-        asset.update(sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
-        if asset["role"] == "target":
-            asset["gsd_m"] = 2.5
-    for item in document["pairs"]:
-        item["reference_window"] = {"crs": "EPSG:32723", "bounds": list(pair.bounds)}
-    sha = {a["asset_id"]: a["sha256"] for a in document["assets"]}
-    for entry in document["gcp_sets"]:
-        data = _ground_truth(entry, sha, pair)
-        path = root / entry["path"]
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(data)
-        entry.update(sha256=hashlib.sha256(data).hexdigest(), points=GRID.shape[0])
-    manifest = tmp_path / "manifesto.json"
-    manifest.write_text(json.dumps(document), encoding="utf-8")
-    return manifest, root
-
-
-def _profile(tmp_path: Path, **detection) -> Path:
-    document = json.loads(
-        (GEOREF / "examples/matching-profile.example.json").read_text(encoding="utf-8")
-    )
-    document["detection"].update(tile_px=512, tile_overlap_px=32, **detection)
-    path = tmp_path / "perfil.json"
-    path.write_text(json.dumps(document), encoding="utf-8")
-    return path
 
 
 def test_runs_the_chosen_pairs_and_writes_valid_candidates(tmp_path: Path, corpus) -> None:
@@ -112,7 +17,7 @@ def test_runs_the_chosen_pairs_and_writes_valid_candidates(tmp_path: Path, corpu
     code, summary = run(
         str(manifest),
         "--profile",
-        str(_profile(tmp_path)),
+        str(matching_profile(tmp_path)),
         "--out",
         str(out),
         "--root",
@@ -139,7 +44,7 @@ def test_a_changed_file_is_a_problem_not_a_candidate(tmp_path: Path, corpus) -> 
     code, summary = run(
         str(manifest),
         "--profile",
-        str(_profile(tmp_path)),
+        str(matching_profile(tmp_path)),
         "--out",
         str(out),
         "--root",
@@ -162,7 +67,7 @@ def test_a_pair_without_window_or_gsd_is_a_problem(tmp_path: Path, corpus) -> No
     code, summary = run(
         str(manifest),
         "--profile",
-        str(_profile(tmp_path)),
+        str(matching_profile(tmp_path)),
         "--out",
         str(tmp_path / "o"),
         "--root",
@@ -176,7 +81,7 @@ def test_a_pair_without_window_or_gsd_is_a_problem(tmp_path: Path, corpus) -> No
 @pytest.mark.parametrize("case", ["profile", "pair", "root"])
 def test_unusable_inputs_exit_1(tmp_path: Path, corpus, case: str) -> None:
     manifest, root = corpus
-    profile = _profile(tmp_path)
+    profile = matching_profile(tmp_path)
     if case == "profile":
         profile.write_text('{"schema_version": "9.9.9"}', encoding="utf-8")
     args = [str(manifest), "--profile", str(profile), "--out", str(tmp_path / "o")]
@@ -189,7 +94,7 @@ def test_unusable_inputs_exit_1(tmp_path: Path, corpus, case: str) -> None:
 def test_evaluation_measures_candidates_on_the_ground_truth(tmp_path: Path, corpus) -> None:
     manifest, root = corpus
     out = tmp_path / "saida"
-    profile = str(_profile(tmp_path))
+    profile = str(matching_profile(tmp_path))
     run(
         str(manifest),
         "--profile",
@@ -224,7 +129,7 @@ def test_evaluation_refuses_a_candidate_of_other_files(tmp_path: Path, corpus) -
     run(
         str(manifest),
         "--profile",
-        str(_profile(tmp_path)),
+        str(matching_profile(tmp_path)),
         "--out",
         str(out),
         "--root",

@@ -27,6 +27,10 @@ class LocalCorpusFiles:
             raise OutsideRoot(relative)
         return path
 
+    def locate(self, relative: str) -> Path:
+        """The absolute path of a manifest path, refused outside the root."""
+        return self._path(relative)
+
     def size(self, relative: str) -> int | None:
         path = self._path(relative)
         return path.stat().st_size if path.is_file() else None

@@ -104,3 +104,25 @@ veredito (`domain/sgv/decide.py`):
 `evidence_digest` é o SHA-256 de tudo o que decidiu: o SHA-256 do candidato, o do perfil, a
 versão do verificador, o contexto, os gates duros e as métricas. Mesma entrada dá o mesmo
 digest; qualquer mudança dá outro.
+
+## No corpus (Lote 4)
+
+```
+dsgeorref ops georef-run      MANIFESTO --profile MATCHING --out CANDIDATOS [--search BUSCA]
+dsgeorref ops georef-verify   MANIFESTO --candidates CANDIDATOS --sgv-profile SGV --out VEREDITOS
+dsgeorref ops georef-evaluate MANIFESTO --candidates CANDIDATOS --verdicts VEREDITOS \
+                              [--result RESULTADO --split PARTICAO]
+dsgeorref ops corpus-gate     MANIFESTO --result RESULTADO --profile PROMOCAO
+```
+
+- `georef-verify` confere cada candidato contra o contrato e o manifesto (mesmo par, mesmos
+  SHA-256), lê o GSD aproximado do alvo no manifesto e o CRS no cabeçalho da referência, e
+  grava um `sgv-verdict` por par e o `verify.json`. O contexto é a própria janela do
+  candidato acrescida de meia janela (do manifesto ou da busca); a prévia declarada não é
+  lida aqui.
+- `georef-evaluate --verdicts` só aceita os vereditos da mesma rodada (mesmo corpus, mesmo
+  perfil de matching) e cada veredito do candidato exato (SHA-256 do documento).
+- `--result` grava o `benchmark-result` da partição só quando o relatório está completo.
+  `reviewable` vira `abstained`: revisão nunca é aceite. O candidato em promoção é o
+  pipeline com o verificador: nome e versão do perfil de matching, e um SHA-256 que amarra
+  o perfil de matching, o perfil do SGV e a versão do verificador.

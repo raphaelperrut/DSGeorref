@@ -1,5 +1,6 @@
 """Entry points of `dsgeorref ops corpus-verify`, `corpus-report` (EPIC-021 Lote 2) and
-`corpus-gate` (Lote 4); `georef_file` is `ops georef-run` (EPIC-023 Lote 4, see running.py).
+`corpus-gate` (Lote 4); `georef_file` is `ops georef-run` (EPIC-023 Lote 4, see running.py);
+`georef_verify_file` is `ops georef-verify` (EPIC-024 Lote 4, see verifying.py).
 
 `verify_file` reads the manifest, finds the corpus root (`--root`, or the environment
 variable the manifest names) and runs the verification; `report_file` prints the
@@ -20,6 +21,7 @@ from .evaluating_search import search_evaluate_file
 from .filesystem import LocalCorpusFiles, OutsideRoot
 from .running import run_file
 from .searching import search_file
+from .verifying import verify_file as sgv_verify_file
 
 
 def _load(path: Path) -> Any:
@@ -81,9 +83,25 @@ def georef_file(
 
 
 def georef_evaluate_file(
-    manifest: Path, candidates: Path, root: Path | None, env: Mapping[str, str]
+    manifest: Path,
+    candidates: Path,
+    root: Path | None,
+    env: Mapping[str, str],
+    verdicts: Path | None = None,
+    result: tuple[Path, str] | None = None,
 ) -> tuple[dict[str, Any], int]:
-    return evaluate_file(manifest, candidates, root, env)
+    return evaluate_file(manifest, candidates, root, env, verdicts, result)
+
+
+def georef_verify_file(
+    manifest: Path,
+    candidates: Path,
+    sgv_profile: Path,
+    out: Path,
+    root: Path | None,
+    env: Mapping[str, str],
+) -> tuple[dict[str, Any], int]:
+    return sgv_verify_file(manifest, candidates, sgv_profile, out, root, env)
 
 
 def georef_search_file(

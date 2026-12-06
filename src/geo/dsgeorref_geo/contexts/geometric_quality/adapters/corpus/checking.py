@@ -1,10 +1,13 @@
 """Shared by the corpus commands that read images (EPIC-023/EPIC-022): load a JSON input
-and check each corpus file's size and SHA-256 once (the reference can be gigabytes)."""
+and check each corpus file's size and SHA-256 once (the reference can be gigabytes);
+read a georef-run candidate checked against its contract and the manifest."""
 
 import json
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
+
+from dsgeorref_geo.contexts.georeferencing.domain import homography
 
 from ...domain import corpus
 from ...domain.corpus.records import Asset, Manifest
@@ -34,3 +37,14 @@ def corpus_root(manifest: Manifest, root: Path | None, env: Mapping[str, str]) -
     """--root, or the variable the manifest names; None when neither is a folder."""
     base = root or (Path(env[manifest.root_env]) if env.get(manifest.root_env) else None)
     return base if base is not None and base.is_dir() else None
+
+
+def candidate_document(folder: Path, pair_id: str, expected: tuple[str, str]) -> dict[str, Any]:
+    document: dict[str, Any] = json.loads((folder / f"{pair_id}.json").read_text(encoding="utf-8"))
+    parsed = homography.parse_candidate(document)
+    if (
+        parsed.candidate_id != pair_id
+        or (parsed.target_sha256, parsed.reference_sha256) != expected
+    ):
+        raise corpus.CorpusError("candidato de outro par ou de outros arquivos")
+    return document

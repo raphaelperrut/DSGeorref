@@ -12,7 +12,7 @@ Points = list[tuple[float, float, float, float]]  # target x, y -> easting, nort
 Matrix = NDArray[np.float64]
 
 
-def _normaliser(p: NDArray[np.float64]) -> Matrix:
+def normaliser(p: NDArray[np.float64]) -> Matrix:
     c = p.mean(axis=0)
     s = np.sqrt(2) / max(float(np.linalg.norm(p - c, axis=1).mean()), 1e-12)
     return np.array([[s, 0, -s * c[0]], [0, s, -s * c[1]], [0, 0, 1]])
@@ -21,7 +21,7 @@ def _normaliser(p: NDArray[np.float64]) -> Matrix:
 def fit_homography(points: Points) -> Matrix:
     src = np.array([(x, y) for x, y, _, _ in points], float)
     dst = np.array([(e, n) for _, _, e, n in points], float)
-    ts, td = _normaliser(src), _normaliser(dst)
+    ts, td = normaliser(src), normaliser(dst)
     a = (np.c_[src, np.ones(len(src))] @ ts.T)[:, :2]
     b = (np.c_[dst, np.ones(len(dst))] @ td.T)[:, :2]
     rows = []
