@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/search-request/1.0.0",
+  "title": "DSGeorref — pedido de busca provável de referências",
+  "description": "EPIC-022 Lote 1 (ADR-047, BC-005). Para cada alvo, a informação prévia de localização (folha INOM ou MI, retângulo, ponto com incerteza, ou 'não sei') e as referências locais disponíveis. 'unknown' é aceito no contrato e recusado com código explícito até existir a triagem nacional (mosaico relativo, BC-008). Nada remoto: provedores e aquisição são de EPIC-027/058/059/060.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "targets",
+    "references"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "request_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "target_id",
+          "sha256",
+          "width",
+          "height",
+          "gsd_m",
+          "prior"
+        ],
+        "properties": {
+          "target_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "gsd_m": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "GSD aproximado (escala e resolução de digitalização), metros"
+          },
+          "prior": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "system",
+                  "code"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "sheet"
+                  },
+                  "system": {
+                    "enum": [
+                      "INOM",
+                      "MI"
+                    ]
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "crs",
+                  "bounds"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "bbox"
+                  },
+                  "crs": {
+                    "type": "string",
+                    "pattern": "^EPSG:[0-9]{4,6}$"
+                  },
+                  "bounds": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": {
+                      "type": "number"
+                    },
+                    "description": "xmin, ymin, xmax, ymax no CRS declarado"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "crs",
+                  "x",
+                  "y",
+                  "uncertainty_m"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "point"
+                  },
+                  "crs": {
+                    "type": "string",
+                    "pattern": "^EPSG:[0-9]{4,6}$"
+                  },
+                  "x": {
+                    "type": "number"
+                  },
+                  "y": {
+                    "type": "number"
+                  },
+                  "uncertainty_m": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "sha256",
+          "crs",
+          "bounds",
+          "gsd_m",
+          "uses"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "crs": {
+            "type": "string",
+            "pattern": "^EPSG:[0-9]{4,6}$"
+          },
+          "bounds": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            },
+            "description": "xmin, ymin, xmax, ymax no CRS declarado"
+          },
+          "gsd_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "uses": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "localization",
+                "matching"
+              ]
+            },
+            "description": "localization: casamento grosso para estimar o centro; matching: recebe as janelas candidatas"
+          }
+        }
+      }
+    }
+  }
+}

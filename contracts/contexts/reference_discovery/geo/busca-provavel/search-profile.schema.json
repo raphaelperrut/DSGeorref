@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/search-profile/1.0.0",
+  "title": "DSGeorref — perfil da busca provável",
+  "description": "EPIC-022 Lote 1. Todos os parâmetros da busca, versionados e com hash; nenhum valor fica no código. A localização grossa usa um perfil de matching do BC-006 (matching-profile 1.0.0) embutido, aplicado no GSD grosso. A janela cobre a pegada estimada do alvo vezes um fator, mais a incerteza. Orçamento esgotado marca o resultado como truncado, nunca corta em silêncio.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_version",
+    "provisional",
+    "localization",
+    "window",
+    "grid",
+    "budget"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "localization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matching_profile",
+        "min_inliers"
+      ],
+      "properties": {
+        "matching_profile": {
+          "type": "object",
+          "description": "documento matching-profile 1.0.0 (BC-006), com o GSD de trabalho da busca grossa"
+        },
+        "min_inliers": {
+          "type": "integer",
+          "minimum": 4
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "footprint_factor",
+        "min_size_m"
+      ],
+      "properties": {
+        "footprint_factor": {
+          "type": "number",
+          "minimum": 1
+        },
+        "min_size_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "overlap_ratio"
+      ],
+      "properties": {
+        "overlap_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 0.9
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_windows_per_target",
+        "max_seconds_per_target"
+      ],
+      "properties": {
+        "max_windows_per_target": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_seconds_per_target": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    }
+  }
+}

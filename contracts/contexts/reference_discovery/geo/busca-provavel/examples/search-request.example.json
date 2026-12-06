@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "exemplo-mi-1991",
+  "targets": [
+    {
+      "target_id": "ast10-03706",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "width": 5400,
+      "height": 5280,
+      "gsd_m": 2.54,
+      "prior": {
+        "kind": "sheet",
+        "system": "MI",
+        "code": "1991"
+      }
+    },
+    {
+      "target_id": "ast10-8142",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "width": 5400,
+      "height": 5280,
+      "gsd_m": 2.54,
+      "prior": {
+        "kind": "sheet",
+        "system": "INOM",
+        "code": "SD-23-V-C-I"
+      }
+    },
+    {
+      "target_id": "ast10-11792",
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "width": 5400,
+      "height": 5280,
+      "gsd_m": 2.54,
+      "prior": {
+        "kind": "point",
+        "crs": "EPSG:4674",
+        "x": -47.76,
+        "y": -12.95,
+        "uncertainty_m": 5000.0
+      }
+    },
+    {
+      "target_id": "foto-sem-local",
+      "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "width": 5400,
+      "height": 5280,
+      "gsd_m": 2.54,
+      "prior": {
+        "kind": "unknown"
+      }
+    }
+  ],
+  "references": [
+    {
+      "asset_id": "cbers4a-wpm-20250712-mi1991",
+      "sha256": "bef30978690475ff1cbb1f28a037958c4b5c71c263cfd01f178b89803ebebc26",
+      "crs": "EPSG:32723",
+      "bounds": [
+        160798.0,
+        8491572.0,
+        243046.0,
+        8575498.0
+      ],
+      "gsd_m": 2.0,
+      "uses": [
+        "localization",
+        "matching"
+      ]
+    }
+  ]
+}
