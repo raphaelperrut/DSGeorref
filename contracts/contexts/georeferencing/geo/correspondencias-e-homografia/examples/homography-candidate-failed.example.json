@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "candidate_id": "exemplo-falhou",
+  "status": "failed",
+  "target": {
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "width": 5400,
+    "height": 5280,
+    "pixel_space": "target_pixel_corner_origin"
+  },
+  "reference": {
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "crs": "EPSG:32723",
+    "axis_order": "easting_northing",
+    "unit": "metre",
+    "window": [
+      190000.0,
+      8520000.0,
+      212000.0,
+      8542000.0
+    ]
+  },
+  "profile": {
+    "profile_id": "classico-spike-1127",
+    "profile_version": "0.1.0",
+    "sha256": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003"
+  },
+  "homography": null,
+  "failure": {
+    "code": "too_few_correspondences",
+    "detail": "6 correspondências após recíproco e ratio; o perfil exige 8"
+  },
+  "correspondences": {
+    "target_features": 35021,
+    "reference_features": 49880,
+    "candidates": 6,
+    "inliers": 0
+  },
+  "residuals": null,
+  "determinism": {
+    "seed": 981541590,
+    "libraries": {
+      "opencv": "5.1.0",
+      "numpy": "2.5.5",
+      "rasterio": "1.5.2",
+      "gdal": "3.12.2",
+      "pyproj": "3.8.0",
+      "proj": "9.8.1"
+    }
+  }
+}

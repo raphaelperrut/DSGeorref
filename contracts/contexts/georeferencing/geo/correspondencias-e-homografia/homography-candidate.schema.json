@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/homography-candidate/1.0.0",
+  "title": "DSGeorref — candidato de homografia de um par alvo × referência",
+  "description": "EPIC-023 Lote 1 (ADR-045, ADR-041, REQ-HOM-001, REQ-SDR-001). A homografia leva pixels da imagem original do alvo (coluna, linha; origem no canto superior esquerdo do primeiro pixel) a coordenadas de mapa da referência (leste, norte, metros, no CRS declarado). É um candidato: aceitar ou rejeitar é do SGV (BC-007, EPIC-024). Quando a estimação falha, o status é `failed`, a homografia é null e o motivo fica em `failure`; não há fallback.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "candidate_id",
+    "status",
+    "target",
+    "reference",
+    "profile",
+    "homography",
+    "failure",
+    "correspondences",
+    "residuals",
+    "determinism"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "status": {
+      "enum": [
+        "estimated",
+        "failed"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "width",
+        "height",
+        "pixel_space"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pixel_space": {
+          "const": "target_pixel_corner_origin"
+        }
+      }
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "crs",
+        "axis_order",
+        "unit",
+        "window"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "crs": {
+          "type": "string",
+          "pattern": "^EPSG:[0-9]{4,6}$"
+        },
+        "axis_order": {
+          "const": "easting_northing"
+        },
+        "unit": {
+          "const": "metre"
+        },
+        "window": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          },
+          "description": "xmin, ymin, xmax, ymax no CRS da referência"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+        },
+        "profile_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "homography": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "failure": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "detail"
+          ],
+          "properties": {
+            "code": {
+              "enum": [
+                "no_overlap",
+                "too_few_features",
+                "too_few_correspondences",
+                "degenerate_configuration",
+                "estimation_failed",
+                "non_invertible"
+              ]
+            },
+            "detail": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "correspondences": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_features",
+        "reference_features",
+        "candidates",
+        "inliers"
+      ],
+      "properties": {
+        "target_features": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reference_features": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inliers": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "residuals": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "inlier_rmse_target_px",
+            "inlier_rmse_reference_m"
+          ],
+          "properties": {
+            "inlier_rmse_target_px": {
+              "type": "number",
+              "minimum": 0
+            },
+            "inlier_rmse_reference_m": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "determinism": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seed",
+        "libraries"
+      ],
+      "properties": {
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "libraries": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "estimated"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "homography": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "number"
+              }
+            }
+          },
+          "failure": {
+            "type": "null"
+          },
+          "residuals": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "homography": {
+            "type": "null"
+          },
+          "failure": {
+            "type": "object"
+          },
+          "residuals": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

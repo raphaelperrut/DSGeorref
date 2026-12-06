@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "candidate_id": "exemplo-estimado",
+  "status": "estimated",
+  "target": {
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "width": 5400,
+    "height": 5280,
+    "pixel_space": "target_pixel_corner_origin"
+  },
+  "reference": {
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "crs": "EPSG:32723",
+    "axis_order": "easting_northing",
+    "unit": "metre",
+    "window": [
+      190000.0,
+      8520000.0,
+      212000.0,
+      8542000.0
+    ]
+  },
+  "profile": {
+    "profile_id": "classico-spike-1127",
+    "profile_version": "0.1.0",
+    "sha256": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003"
+  },
+  "homography": [
+    [
+      2.5312,
+      0.0841,
+      193412.6
+    ],
+    [
+      0.0905,
+      -2.5287,
+      8541205.3
+    ],
+    [
+      1.2e-07,
+      -3.4e-07,
+      1.0
+    ]
+  ],
+  "failure": null,
+  "correspondences": {
+    "target_features": 38114,
+    "reference_features": 51207,
+    "candidates": 412,
+    "inliers": 187
+  },
+  "residuals": {
+    "inlier_rmse_target_px": 1.9,
+    "inlier_rmse_reference_m": 7.6
+  },
+  "determinism": {
+    "seed": 981541590,
+    "libraries": {
+      "opencv": "5.1.0",
+      "numpy": "2.5.5",
+      "rasterio": "1.5.2",
+      "gdal": "3.12.2",
+      "pyproj": "3.8.0",
+      "proj": "9.8.1"
+    }
+  }
+}

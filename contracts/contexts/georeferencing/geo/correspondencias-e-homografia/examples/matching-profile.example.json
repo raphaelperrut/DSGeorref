@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "classico-spike-1127",
+  "profile_version": "0.1.0",
+  "provisional": true,
+  "preparation": {
+    "working_gsd_m": 4.0,
+    "grayscale": "visible_bands_without_nir",
+    "clahe": {
+      "clip_limit": 2.0,
+      "tile_grid": 8
+    },
+    "target_border_ratio": 0.06,
+    "reference_nodata_erode_px": 15
+  },
+  "detection": {
+    "descriptor": "rootsift",
+    "tile_px": 1800,
+    "tile_overlap_px": 64,
+    "max_features_per_tile": 2500
+  },
+  "matching": {
+    "index": "flann_kdtree",
+    "trees": 8,
+    "checks": 128,
+    "ratio": 0.8,
+    "reciprocal": true,
+    "unique": true,
+    "spatial_quota": null
+  },
+  "estimation": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 5.0,
+    "max_iterations": 10000,
+    "confidence": 0.999,
+    "min_correspondences": 8
+  },
+  "seed": {
+    "base": 1127
+  }
+}

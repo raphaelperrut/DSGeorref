@@ -69,9 +69,13 @@
       "celery==5.7.0",
       "cryptography==50.0.2",
       "fastapi==0.165.0",
+      "numpy==2.5.5",
+      "opencv-python-headless==5.1.0.95",
       "psycopg[binary]==3.3.9",
       "pydantic==2.14.4",
       "pyjwt==2.15.1",
+      "pyproj==3.8.0",
+      "rasterio==1.5.2",
       "sqlalchemy==2.1.9",
       "uvicorn==0.54.0"
     ],
@@ -109,5 +113,34 @@
     "DevOps",
     "QA",
     "Reviewer"
-  ]
+  ],
+  "geo_runtime_v1": {
+    "epic": "EPIC-023",
+    "issue": "https://github.com/raphaelperrut/DSGeorref/issues/279",
+    "owner_authorization": "Owner aprovou os lotes e a decisão 1 (dependências geo como principais) do EPIC-023 em 2026-12-06",
+    "adrs": [
+      "ADR-043",
+      "ADR-044",
+      "ADR-045",
+      "ADR-041"
+    ],
+    "direct_roots_additional": [
+      "numpy==2.5.5",
+      "opencv-python-headless==5.1.0.95",
+      "pyproj==3.8.0",
+      "rasterio==1.5.2"
+    ],
+    "transitive_additions": {
+      "affine": "3.0.1",
+      "certifi": "2026.11.20",
+      "pyparsing": "3.3.3"
+    },
+    "constraints_delta": [
+      "affine==3.0.1",
+      "certifi==2026.11.20",
+      "pyparsing==3.3.3"
+    ],
+    "composition": "only additions: the lock is reproduced byte for byte from the same local index of PyPI files plus the new wheels (linux x86_64, cp312/abi3/py3), with the static dependency metadata in evidence/architecture/python-workspace-dependency-graph/supplement-geo-runtime-v1/uv.toml",
+    "bundled_native_libraries": "opencv-python-headless bundles FFmpeg (LGPL-2.1+) and OpenBLAS; rasterio bundles GDAL, PROJ and GEOS; pyproj bundles PROJ. Their notices travel in each wheel (LICENSE-3RD-PARTY / sboms) and enter the release SBOM (EPIC-080)."
+  }
 }
