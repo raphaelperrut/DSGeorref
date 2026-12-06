@@ -12,6 +12,15 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         profile_arguments(leaf, action, m)
     elif action == "sgv-calibrate":  # EPIC-025 Lote 4
         calibration_arguments(leaf, m)
+    elif action == "georef-provenance":  # EPIC-026 Lote 3
+        leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+        leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+        leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
+        leaf.add_argument("--out", required=True, help=m("arg.prov_out"))
+        leaf.add_argument("--project", help=m("arg.prov_project"))
+        leaf.add_argument(
+            "--retention", choices=("project", "pinned"), help=m("arg.prov_retention")
+        )
     elif action == "provenance-check":  # EPIC-026 Lote 2
         leaf.add_argument("folder", help=m("arg.prov_folder"))
         leaf.add_argument("--assets", help=m("arg.prov_assets"))

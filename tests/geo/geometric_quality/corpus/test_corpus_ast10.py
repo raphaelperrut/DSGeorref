@@ -109,3 +109,19 @@ def test_epic_024_sgv_baseline_matches_corpus_and_profiles() -> None:
         assert {r["pair_id"] for r in rows} == development
     assert not [r for r in baseline["pairs"] if r["verdict"] == "accepted"]
     assert baseline["outcome"]["false_accepts"] == 0
+
+
+def test_epic_026_provenance_demo_matches_corpus_and_profiles() -> None:
+    """The recorded provenance demo is about this corpus, the matching profile and the
+    SGV profile of the examples, covers every development pair and had a clean lineage."""
+    demo = _load("benchmark-epic-026-proveniencia.json")
+    manifest = corpus.parse(_load("corpus-manifest.json"))
+    matching = _load("benchmark-epic-023-dev-classico.json")["profile"]
+    baseline = _load("benchmark-epic-024-dev-sgv.json")
+    assert demo["corpus_digest"] == manifest.digest and demo["lineage_problems"] == 0
+    policies = {p["kind"]: p for p in demo["policies"]}
+    assert policies["matching_profile"]["sha256"] == matching["sha256"]
+    assert policies["sgv_profile"]["sha256"] == baseline["sgv_profile"]["sha256"]
+    development = {r["pair_id"] for r in baseline["pairs"] if r["mode"] == "manifesto"}
+    assert {s["artifact_set"].removeprefix("georef-manifest-") for s in demo["sets"]} == development
+    assert demo["documents"] == len(demo["sets"]) == 22

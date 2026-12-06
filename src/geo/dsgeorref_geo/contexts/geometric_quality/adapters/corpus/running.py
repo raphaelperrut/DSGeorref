@@ -17,8 +17,10 @@ each row says where its window came from. A target the search refused, or left w
 window on that reference, is a problem, never a silent fallback to the manifest window.
 """
 
+import hashlib
 import json
 from collections.abc import Iterable, Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -92,7 +94,7 @@ def _run_pair(
     windows: Windows | None = None,
 ) -> dict[str, Any]:
     assets = {a.asset_id: a for a in manifest.assets}
-    row: dict[str, Any] = {"pair_id": pair.pair_id, "kind": pair.kind}
+    row: dict[str, Any] = {"pair_id": pair.pair_id, "kind": pair.kind, "started_at": _now()}
     try:
         window, row["window"] = _window(pair, windows)
         if not (
@@ -111,11 +113,20 @@ def _run_pair(
     failure = document["failure"]
     return {
         **row,
+        "ended_at": _now(),
         "status": document["status"],
         "failure": None if failure is None else failure["code"],
         "correspondences": document["correspondences"],
         "residuals": document["residuals"],
     }
+
+
+def _file_sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 def _selected(manifest: Manifest, wanted: Iterable[str]) -> list[Pair]:
@@ -176,6 +187,8 @@ def run_file(
             "sha256": profile.sha256,
         },
         "window_source": "manifest" if windows is None else "search",
+        "search_sha256": None if search is None else _file_sha(search / "candidates.json"),
+        "runner": homography.classic_runner(profile, None, pipeline.libraries()),
         "pairs": rows,
         "estimated": sum(r.get("status") == "estimated" for r in rows),
         "failed": sum(r.get("status") == "failed" for r in rows),

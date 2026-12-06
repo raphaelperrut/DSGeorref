@@ -1,0 +1,217 @@
+{
+ "schema": "demonstração do EPIC-026 (Lote 3): ops georef-run (janelas do manifesto), ops georef-verify, ops georef-provenance e ops provenance-check na partição development do AST-10",
+ "run_on": "2026-12-06, computador do Owner (VM Linux, 4 núcleos, 4 GB), pacote geo e BC-013 do Lote 3",
+ "corpus_id": "ast10-mi1991",
+ "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+ "project": "ast10",
+ "documents": 22,
+ "lineage_problems": 0,
+ "status": {
+  "failed": 6,
+  "succeeded": 16
+ },
+ "verdicts": {
+  "rejected": 22
+ },
+ "runner": {
+  "runner_id": "dsgeorref-classico",
+  "runner_version": "1.0.0",
+  "kind": "classic",
+  "model": null,
+  "device": {
+   "kind": "cpu",
+   "name": null
+  },
+  "precision": "fp32",
+  "preprocessing": [
+   {
+    "step": "grayscale",
+    "params": {
+     "bands": "visible_without_nir"
+    }
+   },
+   {
+    "step": "resample",
+    "params": {
+     "working_gsd_m": 4.0
+    }
+   },
+   {
+    "step": "clahe",
+    "params": {
+     "clip_limit": 2.0,
+     "tile_grid": 8
+    }
+   },
+   {
+    "step": "target_border",
+    "params": {
+     "ratio": 0.06
+    }
+   },
+   {
+    "step": "reference_nodata_erode",
+    "params": {
+     "px": 15
+    }
+   }
+  ],
+  "libraries": {
+   "opencv": "5.1.0",
+   "numpy": "2.5.5",
+   "rasterio": "1.5.2",
+   "gdal": "3.12.2",
+   "pyproj": "3.8.0",
+   "proj": "9.8.1"
+  }
+ },
+ "policies": [
+  {
+   "kind": "matching_profile",
+   "id": "classico-spike-1127",
+   "version": "0.1.0",
+   "sha256": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003"
+  },
+  {
+   "kind": "sgv_profile",
+   "id": "sgv-aerofoto-historica",
+   "version": "0.1.0",
+   "sha256": "ed7d5c12a634a20977d4e663d2061e32acef5540bf7f5339e59ffea64066554e"
+  }
+ ],
+ "note": "os 22 vereditos são os mesmos da linha de base do EPIC-024 (benchmark-epic-024-dev-sgv.json, janelas do manifesto): a rodada nova só acrescenta horários e o manifesto do executor; cada documento fica no computador do Owner, aqui só o SHA-256 canônico",
+ "sets": [
+  {
+   "artifact_set": "georef-manifest-ast10-03702-negativo-facil-11795",
+   "sha256": "94bd4cc77eb06ffc6fac0117db402b5c0d52e25ec8f569925ffe26076446b1a4",
+   "status": "failed",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03702-positivo",
+   "sha256": "7b3b3564c14084da0d443c667ea3fe83d4951287511705747abc63b9d9fbb11d",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03703-positivo",
+   "sha256": "4d1835da92ab6b297085d497af7741333cd41f65f1099a0aef681ad79dd5e7d3",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03704-negativo-dificil",
+   "sha256": "61255df99130af7e7462e84d2ba9a20567fcd42253d0867e5e24e759ad911967",
+   "status": "failed",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03704-positivo",
+   "sha256": "731bca8f47359046cded032dce0dc507293e615250bc6be46b5eeeddc363c0a4",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03705-negativo-facil-8143",
+   "sha256": "7634c7acfb4f97bcc5297862e3f803f795d16ba755e97ed7377b19af6a2a8a28",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03705-positivo",
+   "sha256": "eef96b05e4f98f065f45f29368c420a71ab138409e9999882bd5a23e1b260c44",
+   "status": "failed",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03706-positivo",
+   "sha256": "95dfb59a15acb0703172de63e5c544e5ecc6513bd2bb83683b9b018ec30c48a0",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03707-positivo",
+   "sha256": "030f40b1b8b189265c9ec41dd2e979081a0dc030cc3d1dac10c82b33dadc3abb",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03708-positivo",
+   "sha256": "135f3065bf6695b1dec1b7259e8bbdd6a124a0a56ff410f635998a1ca7551720",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03709-negativo-dificil",
+   "sha256": "cdc51c06a1d4e67ebf869fb8b121b17b08862c8104606e581528f47358e5b263",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03709-positivo",
+   "sha256": "ee338f038bf35b9cf84ed3fcd5649851aa857ec025960792633bdc77c9963a4d",
+   "status": "failed",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03710-negativo-facil-8448",
+   "sha256": "dc02104c3a018f9609fd1116f61dd4c915349af581be93678ec25386aea3a2d4",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03710-positivo",
+   "sha256": "12bf90bd56f384fac272be432668297bcc576cd0a504fde6a3165f449dc5e91d",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03711-positivo",
+   "sha256": "fec68db3febc222c9d1f9c52b8c61dbb998104f5bbabf1dd5b052f98e49bf21e",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03712-positivo",
+   "sha256": "af224a6b22e7bffec0b614d8118c58166eefdadc5f3907c0eb193b55d854b962",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-03713-positivo",
+   "sha256": "2069da9383f6d73d7bb61fda29375493bf5c2b620baddf65a02b6b3f2c334a7c",
+   "status": "failed",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-8448-positivo",
+   "sha256": "6ea79ce89dc030b6687452c15fd8fa8b81033862915394e0876d6b5c95638faa",
+   "status": "failed",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-8449-negativo-facil-03710",
+   "sha256": "20dd2e9a5caaadd221afb91abf548137327e083604f013d275a1584c42c0bc29",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-8449-positivo",
+   "sha256": "dcd043327e0cc02b6065583ed2dac12c2e6c3cdf69e3a35e4644588a37d0fced",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-8450-negativo-dificil",
+   "sha256": "40c2ce07be27ca454f6777304e955bb2cc587e995332b996a67c72e5531125b5",
+   "status": "succeeded",
+   "verdict": "rejected"
+  },
+  {
+   "artifact_set": "georef-manifest-ast10-8450-positivo",
+   "sha256": "1f912fb2a82651d87118682ba05eaaf3906881059108def059e4150b8e1f25e5",
+   "status": "succeeded",
+   "verdict": "rejected"
+  }
+ ]
+}
