@@ -77,6 +77,19 @@ def wait_pids(path, count=1, timeout=30):
     raise AssertionError("the supervised handler never started")
 
 
+def wait_entries(registry, count=1, timeout=30):
+    """The supervisor registers a stage just after starting it, so the handler may write
+    its pid before the entry exists: wait for the entry the same way as for the pid."""
+    import time
+
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        if len(entries := list(registry.directory.glob("*.json"))) >= count:
+            return entries
+        time.sleep(0.05)
+    raise AssertionError("the supervised stage was never registered")
+
+
 def running(pid):
     """A zombie is dead: in a container nobody may reap a reparented grandchild."""
     try:
