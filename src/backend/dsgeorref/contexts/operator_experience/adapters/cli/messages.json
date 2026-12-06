@@ -492,6 +492,14 @@
       "en": "folder written by ops georef-search: use its first window per pair",
       "pt-BR": "pasta gravada pelo ops georef-search: usa a primeira janela de cada par"
     },
+    "cmd.ops.georef-search-evaluate": {
+      "en": "measure a probable search on the corpus ground truth",
+      "pt-BR": "mede uma busca provável contra o gabarito do corpus"
+    },
+    "arg.search_folder": {
+      "en": "folder written by ops georef-search",
+      "pt-BR": "pasta gravada pelo ops georef-search"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

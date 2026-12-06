@@ -134,7 +134,7 @@ def test_each_prior_becomes_explained_windows_or_a_coded_refusal() -> None:
     by = {t.target_id: t for t in found.targets}
     mi, inom = by["ast10-03706"], by["ast10-8142"]
     assert [c.bounds for c in mi.candidates] == [c.bounds for c in inom.candidates]  # MI 1991
-    assert mi.status == "ranked" and not mi.truncated and len(mi.candidates) == 20
+    assert mi.status == "ranked" and not mi.truncated and len(mi.candidates) == 42
     assert all(c.source == "prior_grid" and c.score == 0.0 for c in mi.candidates)
     assert "folha MI 1991" in mi.candidates[0].explanation
     distances = [float(c.explanation.split(" a ")[1].split(" km")[0]) for c in mi.candidates]

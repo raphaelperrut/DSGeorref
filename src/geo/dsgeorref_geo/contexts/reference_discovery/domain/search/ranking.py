@@ -5,7 +5,9 @@ sheets, boxes and points with pyproj), and so does the coarse centre. A coarse w
 centred on the estimated centre and grows twice its uncertainty; its score is
 inliers / (inliers + minimum inliers), in (0, 1), and its explanation names the evidence.
 Prior windows carry score 0: no image evidence backs them, and the explanation says
-where in the prior they sit. All windows share one budget.
+where in the prior they sit. The grid covers the prior area grown by half a window, the
+same margin the coarse localization reads: a photo on a sheet edge has its centre outside
+the sheet (on AST-10, 3 of 15 development photos). All windows share one budget.
 """
 
 import dataclasses
@@ -15,7 +17,7 @@ from dataclasses import dataclass
 from .candidates import Candidate, Localization, TargetResult
 from .profile import SearchProfile
 from .request import Reference, Target
-from .windows import Box, Window, around, capped, grid, side, touches
+from .windows import Box, Window, around, capped, grid, grown, side, touches
 
 
 @dataclass(frozen=True)
@@ -83,7 +85,7 @@ def from_prior(
         if region.center is not None:
             windows = [around(region.center, size, region.radius_m)]
         elif region.box is not None:
-            windows = grid(region.box, size, profile.overlap_ratio)
+            windows = grid(grown(region.box, size / 2), size, profile.overlap_ratio)
         else:
             windows = []
         kept, truncated = capped(windows, ref.bounds, profile.max_windows)

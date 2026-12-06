@@ -29,7 +29,7 @@ remotas, aquisição e expansão entre provedores são dos EPIC-027, 058, 059 e 
   BC-006 e do SGV (REQ-AI-010 vale igual para a IA de retrieval).
 - **Janela:** quadrada, com lado igual à pegada estimada do alvo (tamanho × GSD) vezes
   `footprint_factor`, nunca menor que `min_size_m`. Em volta de um ponto, cresce duas vezes
-  a incerteza. Sobre uma área, uma grade cobre tudo com `overlap_ratio`, da janela mais
+  a incerteza. Sobre uma área, uma grade cobre a área acrescida de meia janela de cada lado (a foto de borda tem o centro fora da folha) com `overlap_ratio`, da janela mais
   central para fora; a explicação diz a posição de cada uma.
 - **Orçamento explícito:** acima de `max_windows_per_target`, o resultado sai com
   `truncated: true`, nunca cortado em silêncio.
