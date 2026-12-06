@@ -61,6 +61,7 @@ def _pair_input(
     assets: Mapping[str, Asset],
     root: Path,
     window: tuple[str, float, float, float, float],
+    origin: Mapping[str, Any],
 ) -> pipeline.PairInput:
     target, reference = assets[pair.target_asset_id], assets[pair.reference_asset_id]
     if target.gsd_m is None:
@@ -75,6 +76,9 @@ def _pair_input(
         reference_sha256=reference.sha256,
         frame=homography.MapFrame(crs),
         window=(xmin, ymin, xmax, ymax),
+        window_origin=homography.WindowOrigin(
+            origin["source"], origin.get("rank"), origin.get("origin"), origin.get("score")
+        ),
     )
 
 
@@ -95,7 +99,9 @@ def _run_pair(
             checked.ok(assets[pair.target_asset_id]) and checked.ok(assets[pair.reference_asset_id])
         ):
             return {**row, "problem": "arquivo ausente ou com SHA-256 diferente do manifesto"}
-        candidate = pipeline.georeference_pair(_pair_input(pair, assets, root, window), profile)
+        candidate = pipeline.georeference_pair(
+            _pair_input(pair, assets, root, window, row["window"]), profile
+        )
     except (corpus.CorpusError, homography.GeoreferencingError, OSError) as error:
         return {**row, "problem": str(error) or type(error).__name__}
     document = homography.candidate_document(candidate)

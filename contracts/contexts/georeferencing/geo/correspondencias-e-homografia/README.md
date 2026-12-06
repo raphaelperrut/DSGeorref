@@ -14,7 +14,10 @@ REQ-HOM-001, REQ-SDR-001).
   - seed base.
   `provisional: true` marca valores ainda não calibrados. O exemplo
   `examples/matching-profile.example.json` traz os valores do spike #1127.
-- `homography-candidate.schema.json` 1.0.0: o candidato de um par. Exemplos de um
+- `homography-candidate.schema.json` 1.1.0: o candidato de um par. A 1.1.0 (EPIC-024)
+  acrescenta `inliers`, as correspondências em pixel original e coordenadas de mapa, sobre
+  as quais o SGV mede cobertura, resíduos e estabilidade, e `window_origin`, que diz se a
+  janela veio do manifesto, da busca (com posição, origem e score) ou de chamada direta. Exemplos de um
   candidato estimado e de uma falha em `examples/`.
 
 ## Regras

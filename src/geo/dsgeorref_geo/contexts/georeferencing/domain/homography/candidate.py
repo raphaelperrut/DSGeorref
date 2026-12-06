@@ -4,18 +4,25 @@ A candidate is what the estimator produced, never a verdict: the SGV (BC-007) ac
 rejects it. It says which inputs (SHA-256), which profile (hash) and which seed made it,
 and with which libraries. A failed estimation is a candidate with `status` failed, a
 coded reason and no homography; nothing falls back to another model.
+
+1.1.0 (EPIC-024 Lote 1) carries the inlier correspondences in the contract spaces (the SGV
+measures coverage, residuals and stability on them) and where the reference window came
+from (the corpus manifest, the probable search with its rank, or a direct call).
 """
 
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from dataclasses import field as default
 from typing import Any
 
 from .errors import GeoreferencingError
 from .fields import choice, field, integer, number, optional, section
 from .spaces import Homography, MapFrame
 
-CANDIDATE_SCHEMA_VERSION = "1.0.0"
+CANDIDATE_SCHEMA_VERSION = "1.1.0"
+SOURCES = ("manifest", "search", "direct")
+ORIGINS = ("coarse_match", "prior_grid")
 FAILURES = (
     "no_overlap",
     "too_few_features",
@@ -26,6 +33,17 @@ FAILURES = (
 )
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 COUNTS = ("target_features", "reference_features", "candidates", "inliers")
+
+
+Inlier = tuple[float, float, float, float]  # target x, y -> easting, northing
+
+
+@dataclass(frozen=True)
+class WindowOrigin:
+    source: str = "direct"  # manifest | search | direct
+    rank: int | None = None
+    origin: str | None = None  # coarse_match | prior_grid (search only)
+    score: float | None = None
 
 
 @dataclass(frozen=True)
@@ -43,6 +61,8 @@ class HomographyCandidate:
     residuals: tuple[float, float] | None  # inlier RMSE: target px, reference m
     seed: int
     libraries: Mapping[str, str]
+    inliers: tuple[Inlier, ...] | None = None
+    window_origin: WindowOrigin = default(default_factory=WindowOrigin)
 
     @property
     def status(self) -> str:
@@ -82,6 +102,56 @@ def _outcome(document: Mapping[str, Any], frame: MapFrame) -> tuple[Any, Any, An
     return Homography.of(field(document, "homography", list, w), frame), None, errors
 
 
+def _points(raw: Any, where: str) -> list[tuple[float, float]]:
+    if not isinstance(raw, list):
+        raise GeoreferencingError(f"{where}: lista de pontos esperada")
+    out = []
+    for p in raw:
+        if not isinstance(p, list) or len(p) != 2:
+            raise GeoreferencingError(f"{where}: cada ponto tem dois números")
+        out.append(
+            (
+                number({"v": p[0]}, "v", where, -1e12, 1e12),
+                number({"v": p[1]}, "v", where, -1e12, 1e12),
+            )
+        )
+    return out
+
+
+def _inliers(document: Mapping[str, Any], estimated: bool, count: int) -> tuple[Inlier, ...] | None:
+    w = "candidato.inliers"
+    record = optional(document, "inliers", "candidato")
+    if record is None:
+        if estimated:
+            raise GeoreferencingError(f"{w}: candidato estimado exige os inliers")
+        return None
+    if not estimated:
+        raise GeoreferencingError(f"{w}: candidato que falhou não tem inliers")
+    src, dst = _points(record.get("target_px"), w), _points(record.get("reference_xy"), w)
+    if len(src) != len(dst) or len(src) < 4 or len(src) != count:
+        raise GeoreferencingError(
+            f"{w}: listas de tamanhos diferentes ou fora da contagem de inliers"
+        )
+    return tuple((a[0], a[1], b[0], b[1]) for a, b in zip(src, dst, strict=True))
+
+
+def _origin(document: Mapping[str, Any]) -> WindowOrigin:
+    w = "candidato.window_origin"
+    record = section(document, "window_origin", "candidato")
+    source = choice(record, "source", w, SOURCES)
+    rank, origin, score = record.get("rank"), record.get("origin"), record.get("score")
+    if source != "search":
+        if (rank, origin, score) != (None, None, None):
+            raise GeoreferencingError(f"{w}: rank, origin e score só existem para a busca")
+        return WindowOrigin(source)
+    return WindowOrigin(
+        source,
+        integer(record, "rank", w, 1),
+        choice(record, "origin", w, ORIGINS),
+        number(record, "score", w, 0, 1),
+    )
+
+
 def parse_candidate(document: Any) -> HomographyCandidate:
     w = "candidato"
     if field(document, "schema_version", str, w) != CANDIDATE_SCHEMA_VERSION:
@@ -116,6 +186,8 @@ def parse_candidate(document: Any) -> HomographyCandidate:
         residuals=residuals,
         seed=integer(determinism, "seed", w, 0),
         libraries=dict(libraries),
+        inliers=_inliers(document, homography is not None, found[3]),
+        window_origin=_origin(document),
     )
 
 
@@ -150,5 +222,17 @@ def candidate_document(candidate: HomographyCandidate) -> dict[str, Any]:
         "residuals": None
         if residuals is None
         else {"inlier_rmse_target_px": residuals[0], "inlier_rmse_reference_m": residuals[1]},
+        "inliers": None
+        if candidate.inliers is None
+        else {
+            "target_px": [[x, y] for x, y, _, _ in candidate.inliers],
+            "reference_xy": [[e, n] for _, _, e, n in candidate.inliers],
+        },
         "determinism": {"seed": candidate.seed, "libraries": dict(candidate.libraries)},
+        "window_origin": {
+            "source": candidate.window_origin.source,
+            "rank": candidate.window_origin.rank,
+            "origin": candidate.window_origin.origin,
+            "score": candidate.window_origin.score,
+        },
     }

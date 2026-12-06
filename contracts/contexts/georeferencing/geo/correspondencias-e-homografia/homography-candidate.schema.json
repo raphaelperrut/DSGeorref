@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/homography-candidate/1.0.0",
+  "$id": "https://dsgeorref.local/georeferencing/homography-candidate/1.1.0",
   "title": "DSGeorref — candidato de homografia de um par alvo × referência",
-  "description": "EPIC-023 Lote 1 (ADR-045, ADR-041, REQ-HOM-001, REQ-SDR-001). A homografia leva pixels da imagem original do alvo (coluna, linha; origem no canto superior esquerdo do primeiro pixel) a coordenadas de mapa da referência (leste, norte, metros, no CRS declarado). É um candidato: aceitar ou rejeitar é do SGV (BC-007, EPIC-024). Quando a estimação falha, o status é `failed`, a homografia é null e o motivo fica em `failure`; não há fallback.",
+  "description": "EPIC-023 Lote 1 (ADR-045, ADR-041, REQ-HOM-001, REQ-SDR-001). A homografia leva pixels da imagem original do alvo (coluna, linha; origem no canto superior esquerdo do primeiro pixel) a coordenadas de mapa da referência (leste, norte, metros, no CRS declarado). É um candidato: aceitar ou rejeitar é do SGV (BC-007, EPIC-024). Quando a estimação falha, o status é `failed`, a homografia é null e o motivo fica em `failure`; não há fallback. 1.1.0 (EPIC-024 Lote 1) acrescenta `inliers`, as correspondências que sustentam a homografia, em pixel original do alvo e coordenadas de mapa (o SGV mede cobertura, resíduos e estabilidade sobre elas; null quando falhou), e `window_origin`, de onde veio a janela da referência: manifest, search (com posição, origem e score) ou direct.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,11 +16,13 @@
     "failure",
     "correspondences",
     "residuals",
-    "determinism"
+    "inliers",
+    "determinism",
+    "window_origin"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "candidate_id": {
       "type": "string",
@@ -242,6 +244,88 @@
           }
         }
       }
+    },
+    "inliers": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target_px",
+            "reference_xy"
+          ],
+          "properties": {
+            "target_px": {
+              "type": "array",
+              "minItems": 4,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "reference_xy": {
+              "type": "array",
+              "minItems": 4,
+              "items": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "window_origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "rank",
+        "origin",
+        "score"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "manifest",
+            "search",
+            "direct"
+          ]
+        },
+        "rank": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "origin": {
+          "enum": [
+            "coarse_match",
+            "prior_grid",
+            null
+          ]
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
     }
   },
   "allOf": [
@@ -273,6 +357,9 @@
           },
           "residuals": {
             "type": "object"
+          },
+          "inliers": {
+            "type": "object"
           }
         }
       }
@@ -294,6 +381,9 @@
             "type": "object"
           },
           "residuals": {
+            "type": "null"
+          },
+          "inliers": {
             "type": "null"
           }
         }

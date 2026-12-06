@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "candidate_id": "exemplo-falhou",
   "status": "failed",
   "target": {
@@ -37,6 +37,7 @@
     "inliers": 0
   },
   "residuals": null,
+  "inliers": null,
   "determinism": {
     "seed": 981541590,
     "libraries": {
@@ -47,5 +48,11 @@
       "pyproj": "3.8.0",
       "proj": "9.8.1"
     }
+  },
+  "window_origin": {
+    "source": "manifest",
+    "rank": null,
+    "origin": null,
+    "score": null
   }
 }

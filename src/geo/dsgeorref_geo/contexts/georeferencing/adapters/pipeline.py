@@ -11,7 +11,7 @@ original pixels in the target (backward). Every failure becomes a coded candidat
 an exception or a fallback; inputs that are not even readable still raise.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import cv2
@@ -24,8 +24,10 @@ from ..domain.homography import (
     GeoreferencingError,
     Homography,
     HomographyCandidate,
+    Inlier,
     MapFrame,
     MatchingProfile,
+    WindowOrigin,
     derive_seed,
 )
 from .raster.reading import (
@@ -51,6 +53,7 @@ class PairInput:
     reference_sha256: str
     frame: MapFrame
     window: tuple[float, float, float, float]  # xmin, ymin, xmax, ymax in `frame`
+    window_origin: WindowOrigin = field(default_factory=WindowOrigin)
 
 
 def libraries() -> dict[str, str]:
@@ -70,6 +73,7 @@ class Outcome:
     failure: tuple[str, str] | None
     counts: tuple[int, int, int, int]
     residuals: tuple[float, float] | None = None
+    inliers: tuple[Inlier, ...] | None = None
 
 
 def to_contract_spaces(found: Matrix, target: TargetImage, reference: ReferenceWindow) -> Matrix:
@@ -128,7 +132,11 @@ def homography_of(
     if residuals is None:
         detail = "inliers além do horizonte da homografia"
         return Outcome(None, ("degenerate_configuration", detail), counts)
-    return Outcome(h, None, counts, residuals)
+    kept = zip(
+        found.target_pixels[result.inliers], found.reference_map[result.inliers], strict=True
+    )
+    points = tuple((float(t[0]), float(t[1]), float(r[0]), float(r[1])) for t, r in kept)
+    return Outcome(h, None, counts, residuals, points)
 
 
 def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCandidate:
@@ -155,4 +163,6 @@ def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCa
         residuals=outcome.residuals,
         seed=seed,
         libraries=libraries(),
+        inliers=outcome.inliers,
+        window_origin=pair.window_origin,
     )

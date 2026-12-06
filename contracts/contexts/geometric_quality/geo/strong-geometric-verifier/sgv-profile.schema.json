@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/geometric-quality/sgv-profile/1.0.0",
+  "title": "DSGeorref — SGVProfile do Strong Geometric Verifier",
+  "description": "EPIC-024 Lote 1 (ADR-046, REQ-QUAL-002, REQ-QUAL-004, REQ-SGVCAL-001/009). Imutável e versionado, com hash. Os gates duros são uma lista constante: nenhum perfil os desliga nem os afrouxa além do mínimo de inliers declarado. Cada gate revisável tem dois limiares (accept, reject), e entre eles fica a zona cinzenta, que dá reviewable, nunca accepted. Todos os gates revisáveis do catálogo são obrigatórios. provisional: true marca valores ainda não calibrados (BP-002).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_version",
+    "provisional",
+    "applies_to",
+    "hard_gates",
+    "hard_limits",
+    "review",
+    "measurement"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "applies_to": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_class",
+        "stratum"
+      ],
+      "properties": {
+        "input_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stratum": {
+          "type": "object",
+          "description": "estrato a que o perfil se aplica (REQ-SGVCAL-001), ex.: década e fonte de referência"
+        }
+      }
+    },
+    "hard_gates": {
+      "const": [
+        "metrics_present",
+        "model_valid",
+        "no_reflection",
+        "no_foldover",
+        "crs_coherent",
+        "min_inliers",
+        "within_context"
+      ]
+    },
+    "hard_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_inliers",
+        "context_margin"
+      ],
+      "properties": {
+        "min_inliers": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "context_margin": {
+          "const": "half_window",
+          "description": "a área de contexto (informação prévia, ou a janela do casamento quando não há) cresce meia janela de cada lado, a mesma margem da busca"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inlier_ratio",
+        "transfer_error_p50_m",
+        "transfer_error_p95_m",
+        "transfer_error_p95_px",
+        "coverage_hull",
+        "coverage_cells",
+        "max_leverage",
+        "condition_log10",
+        "loo_max_shift_m",
+        "area_log_ratio",
+        "angle_deviation_deg",
+        "side_ratio",
+        "aspect_deviation",
+        "local_scale_ratio",
+        "anisotropy_p95",
+        "nonaffine_residual_m"
+      ],
+      "properties": {
+        "inlier_ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "transfer_error_p50_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "transfer_error_p95_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "transfer_error_p95_px": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "coverage_hull": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "coverage_cells": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "max_leverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "condition_log10": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "loo_max_shift_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "area_log_ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "angle_deviation_deg": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "side_ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "aspect_deviation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "local_scale_ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "anisotropy_p95": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        },
+        "nonaffine_residual_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number"
+            },
+            "reject": {
+              "type": "number"
+            }
+          },
+          "description": "limiar unilateral: igual ou melhor que accept passa; pior que reject rejeita; entre os dois é reviewable. A direção vem do catálogo (lower_is_better ou higher_is_better) e o domínio exige accept do lado bom de reject."
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jacobian_grid",
+        "coverage_grid",
+        "useful_area_border_ratio"
+      ],
+      "properties": {
+        "jacobian_grid": {
+          "type": "integer",
+          "minimum": 3
+        },
+        "coverage_grid": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "useful_area_border_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.4
+        }
+      }
+    }
+  }
+}

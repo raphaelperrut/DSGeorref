@@ -1,0 +1,97 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "sgv-aerofoto-historica",
+  "profile_version": "0.1.0",
+  "provisional": true,
+  "applies_to": {
+    "input_class": "historical_aerial_photo",
+    "stratum": {
+      "decade": 1960,
+      "reference": "cbers4a-wpm-pan"
+    }
+  },
+  "hard_gates": [
+    "metrics_present",
+    "model_valid",
+    "no_reflection",
+    "no_foldover",
+    "crs_coherent",
+    "min_inliers",
+    "within_context"
+  ],
+  "hard_limits": {
+    "min_inliers": 15,
+    "context_margin": "half_window"
+  },
+  "review": {
+    "inlier_ratio": {
+      "accept": 0.3,
+      "reject": 0.1
+    },
+    "transfer_error_p50_m": {
+      "accept": 40,
+      "reject": 150
+    },
+    "transfer_error_p95_m": {
+      "accept": 120,
+      "reject": 400
+    },
+    "transfer_error_p95_px": {
+      "accept": 50,
+      "reject": 160
+    },
+    "coverage_hull": {
+      "accept": 0.4,
+      "reject": 0.1
+    },
+    "coverage_cells": {
+      "accept": 0.5,
+      "reject": 0.2
+    },
+    "max_leverage": {
+      "accept": 0.5,
+      "reject": 0.9
+    },
+    "condition_log10": {
+      "accept": 6,
+      "reject": 10
+    },
+    "loo_max_shift_m": {
+      "accept": 50,
+      "reject": 200
+    },
+    "area_log_ratio": {
+      "accept": 0.2,
+      "reject": 0.36
+    },
+    "angle_deviation_deg": {
+      "accept": 5,
+      "reject": 10
+    },
+    "side_ratio": {
+      "accept": 1.08,
+      "reject": 1.15
+    },
+    "aspect_deviation": {
+      "accept": 0.08,
+      "reject": 0.15
+    },
+    "local_scale_ratio": {
+      "accept": 1.25,
+      "reject": 1.5
+    },
+    "anisotropy_p95": {
+      "accept": 1.15,
+      "reject": 1.35
+    },
+    "nonaffine_residual_m": {
+      "accept": 30,
+      "reject": 100
+    }
+  },
+  "measurement": {
+    "jacobian_grid": 9,
+    "coverage_grid": 4,
+    "useful_area_border_ratio": 0.06
+  }
+}

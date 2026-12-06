@@ -172,6 +172,10 @@ def test_search_then_match_with_the_first_window(tmp_path: Path, corpus, sheet) 
     pair = ran["pairs"][0]
     assert pair["window"]["source"] == "search" and pair["window"]["rank"] == 1
     assert pair["window"]["origin"] == "coarse_match" and pair["status"] == "estimated"
+    candidate = json.loads((out / f"{PAIR}.json").read_text(encoding="utf-8"))
+    origin = candidate["window_origin"]
+    assert origin["source"] == "search" and origin["rank"] == 1
+    assert len(candidate["inliers"]["target_px"]) == candidate["correspondences"]["inliers"]
 
 
 def test_a_search_of_another_corpus_is_refused(tmp_path: Path, corpus) -> None:

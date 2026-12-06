@@ -1,0 +1,58 @@
+# Strong Geometric Verifier (BC-007, EPIC-024)
+
+Contratos do SGV, o gate independente e fail-closed entre o candidato de homografia
+(BC-006) e qualquer artefato definitivo (ADR-046).
+
+- `sgv-profile.schema.json` 1.0.0: o SGVProfile, imutável e com hash (REQ-QUAL-004,
+  REQ-SGVCAL-001). Traz o estrato a que se aplica, o mínimo de inliers, os dois limiares
+  de cada gate revisável e a medição (grade do Jacobiano, grade de cobertura, borda
+  excluída da área útil). O exemplo é **provisório**: os limites de deformação vêm do
+  protótipo do spike #1127, e os demais são propostos até a calibração do BP-002.
+- `../../../../domain/sgv-verdict.schema.json` **2.0.0**: o veredito. Substitui a 1.0.0,
+  que não tinha consumidor: o id do candidato deixa de ser UUID, os gates dizem a
+  severidade e as métricas declaram espaço, unidade, direção e normalização.
+- `examples/`: perfil e veredito (`reviewable`, com a estabilidade leave-one-out na zona
+  cinzenta).
+
+O catálogo de gates e métricas é único e fica em
+`src/geo/dsgeorref_geo/contexts/geometric_quality/domain/sgv/catalog.py`; os schemas
+seguem esse catálogo, e um teste confere.
+
+## Gates duros (sem override)
+
+| Gate | Reprova quando | Classe de falha |
+|---|---|---|
+| `metrics_present` | falta métrica obrigatória, ou alguma não é finita | `incomplete_metrics` |
+| `model_valid` | homografia ausente, degenerada ou não inversível | `implausible_geometry` |
+| `no_reflection` | a imagem sai espelhada | `implausible_geometry` |
+| `no_foldover` | o sinal do Jacobiano muda na área útil | `implausible_geometry` |
+| `crs_coherent` | o CRS do candidato não é o da referência | `out_of_context` |
+| `min_inliers` | inliers abaixo do mínimo do perfil | `insufficient_evidence` |
+| `within_context` | o centro da pegada cai fora da área de contexto (informação prévia, ou a janela do casamento quando não há) acrescida de meia janela | `out_of_context` |
+
+## Gates revisáveis
+
+Inliers sobre candidatos; erro de transferência simétrico (p50 e p95 em metros, p95 em
+pixels); cobertura (casco convexo e células da grade sobre a área útil); alavancagem;
+condicionamento; estabilidade leave-one-out; e o Image Deformation Profile (razão de
+área, ângulos, lados opostos, aspecto, escala local e anisotropia pelo Jacobiano, resíduo
+não afim).
+
+Cada um tem `accept` e `reject`:
+- igual ou melhor que `accept`: passa;
+- pior que `reject`: rejeita;
+- entre os dois: **`reviewable`**, nunca `accepted` (REQ-SGVCAL-009).
+
+## Veredito
+
+- `rejected`: algum gate duro reprova, ou algum revisável passa de `reject`.
+- `reviewable`: nenhum rejeita, e algum fica na zona cinzenta.
+- `accepted`: todos dentro.
+
+`failure_class` é a taxonomia das falhas clássicas (REQ-AIE-001). Nos rejeitados, é a
+classe do primeiro gate que reprovou, ou `no_candidate` quando nem houve homografia; nos
+demais, é `null`. A leitura recusa um veredito que discorde dos próprios gates.
+
+As métricas que dependem do raster de saída (`nodata_introduced_ratio`,
+`output_resampling`) ficam declaradas em `not_applicable` até existir o warp, sem contar
+como ausentes.
