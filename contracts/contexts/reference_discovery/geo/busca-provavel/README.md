@@ -7,10 +7,10 @@ remotas, aquisição e expansão entre provedores são dos EPIC-027, 058, 059 e 
 - `search-request.schema.json` 1.0.0: alvos (SHA-256, tamanho, GSD aproximado) com a
   informação prévia de cada um, e as referências locais (CRS, extensão, GSD, usos:
   `localization` para o casamento grosso, `matching` para receber janelas).
-- `search-profile.schema.json` 1.0.0: todos os parâmetros, com hash. A localização grossa
+- `search-profile.schema.json` 1.1.0 (o Lote 2 acrescentou `max_scale_ratio`): todos os parâmetros, com hash. A localização grossa
   embute um `matching-profile` do BC-006 no GSD grosso. Janela, grade e orçamento ficam
   aqui, nunca no código. O exemplo é provisório.
-- `reference-candidate-set.schema.json` 1.0.0: por alvo, janelas ranqueadas com score em
+- `reference-candidate-set.schema.json` 1.1.0 (o Lote 2 acrescentou `localization_note`): por alvo, janelas ranqueadas com score em
   [0, 1], origem e explicação; recusa com código; orçamento gasto e `truncated`.
 
 ## Informação prévia
@@ -37,3 +37,23 @@ remotas, aquisição e expansão entre provedores são dos EPIC-027, 058, 059 e 
   `invalid_prior` e `no_reference_overlap`.
 
 O código fica em `src/geo/dsgeorref_geo/contexts/reference_discovery/`.
+
+## Localização grossa (Lote 2)
+
+Com os arquivos à mão, cada alvo é casado inteiro, reduzido ao GSD grosso do
+`matching-profile` embutido (32 m no exemplo, provisório), com cada referência de
+`localization` lida sobre a área prévia (mais meia janela de margem, porque a foto pode
+passar da borda da folha). Usa as funções publicadas do BC-006 (MatchSet, USAC_MAGSAC e
+composição), com os mesmos códigos de falha.
+
+A localização só vale quando, ao mesmo tempo:
+- a estimação deu certo com pelo menos `min_inliers` inliers;
+- a escala linear da pegada projetada fica entre 1/`max_scale_ratio` e `max_scale_ratio`
+  da pegada estimada;
+- o centro projetado cai dentro da área lida.
+
+A incerteza é o limiar do estimador em metros (limiar em px × GSD grosso). A janela grossa
+vai à frente da grade, com score inliers / (inliers + mínimo), e `localization_note` diz
+por que a localização foi usada ou descartada. Ela só ranqueia: a posição final vem do
+casamento fino e do SGV. A folha reduzida fica em cache no processo, porque serve ao lote
+inteiro.

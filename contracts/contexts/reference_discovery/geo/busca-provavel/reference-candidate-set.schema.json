@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/reference-candidate-set/1.0.0",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-candidate-set/1.1.0",
   "title": "DSGeorref — conjunto de janelas candidatas por alvo (ReferenceCandidateSet)",
-  "description": "EPIC-022 Lote 1 (BC-005). Para cada alvo, janelas de referência ranqueadas, com score em [0, 1], origem (casamento grosso ou grade sobre a área prévia) e explicação. Só ranqueia: não gera GCP, não estima a homografia final e não aceita nada (a posição vem do BC-006 e do SGV). Orçamento esgotado vira truncated: true.",
+  "description": "EPIC-022 Lote 1 (BC-005). Para cada alvo, janelas de referência ranqueadas, com score em [0, 1], origem (casamento grosso ou grade sobre a área prévia) e explicação. Só ranqueia: não gera GCP, não estima a homografia final e não aceita nada (a posição vem do BC-006 e do SGV). 1.1.0 acrescenta localization_note (Lote 2). Orçamento esgotado vira truncated: true.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "request_id": {
       "type": "string",
@@ -54,6 +54,7 @@
           "truncated",
           "budget",
           "localization",
+          "localization_note",
           "candidates"
         ],
         "properties": {
@@ -170,6 +171,13 @@
                 }
               }
             ]
+          },
+          "localization_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "por que a localização grossa foi usada ou descartada; null quando não houve tentativa (sem arquivos ou sem referência de localização)"
           },
           "candidates": {
             "type": "array",

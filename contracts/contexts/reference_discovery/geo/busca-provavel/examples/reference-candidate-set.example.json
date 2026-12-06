@@ -1,10 +1,10 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "request_id": "exemplo-mi-1991",
   "profile": {
     "profile_id": "busca-provavel-ast10",
     "profile_version": "0.1.0",
-    "sha256": "492c95f287fc3d3fe428a99b35add693827605f054ff831a3b261b75f15be9e4"
+    "sha256": "561ef4cf28cd1bf34aaddb6e153cc2176c9f8500eba7597a4009a1a77adde0d3"
   },
   "targets": [
     {
@@ -19,6 +19,7 @@
         "seconds": 0.0
       },
       "localization": null,
+      "localization_note": null,
       "candidates": [
         {
           "rank": 1,
@@ -314,6 +315,7 @@
         "seconds": 0.0
       },
       "localization": null,
+      "localization_note": null,
       "candidates": [
         {
           "rank": 1,
@@ -609,6 +611,7 @@
         "seconds": 0.0
       },
       "localization": null,
+      "localization_note": null,
       "candidates": [
         {
           "rank": 1,
@@ -641,6 +644,7 @@
         "seconds": 0.0
       },
       "localization": null,
+      "localization_note": null,
       "candidates": []
     }
   ]

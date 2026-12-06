@@ -9,7 +9,10 @@ from typing import Any
 import jsonschema
 import pytest
 from dsgeorref_geo.contexts.reference_discovery.adapters.searching import search
-from dsgeorref_geo.contexts.reference_discovery.adapters.sheet_table import load_sheet_table
+from dsgeorref_geo.contexts.reference_discovery.adapters.sheet_table import (
+    load_sheet_table,
+    national_sheet_table,
+)
 from dsgeorref_geo.contexts.reference_discovery.domain import search as s
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
@@ -189,3 +192,11 @@ def test_malformed_candidate_sets_fail_closed(case: str) -> None:
     BAD_SETS[case](document)
     with pytest.raises(s.SearchError):
         s.parse_candidate_set(document)
+
+
+def test_the_national_table_covers_brazil() -> None:
+    sheets = national_sheet_table()
+    assert len(sheets.mi_to_inom) == 3057
+    assert sheets.bounds("MI", "1991") == s.inom_bounds("SD-23-V-C-I")  # the AST-10 sheet
+    assert sheets.bounds("MI", "0001") == s.inom_bounds("NB-20-Z-B-V")
+    assert sheets.bounds("MI", "2815a") == sheets.bounds("MI", "2815A")

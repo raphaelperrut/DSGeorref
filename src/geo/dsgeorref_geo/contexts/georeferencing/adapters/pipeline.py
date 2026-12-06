@@ -72,7 +72,8 @@ class Outcome:
     residuals: tuple[float, float] | None = None
 
 
-def _compose(found: Matrix, target: TargetImage, reference: ReferenceWindow) -> Matrix:
+def to_contract_spaces(found: Matrix, target: TargetImage, reference: ReferenceWindow) -> Matrix:
+    """Working-pixel homography -> original target pixel to reference map."""
     rows, cols = target.gray.shape
     down = np.diag([cols / target.width, rows / target.height, 1.0])
     half = np.array([[1.0, 0.0, 0.5], [0.0, 1.0, 0.5], [0.0, 0.0, 1.0]])
@@ -102,9 +103,11 @@ def _residuals(
     return (_rms(back - src), _rms(forward - dst)) if ahead else None
 
 
-def _outcome(
+def homography_of(
     target: TargetImage, reference: ReferenceWindow, profile: MatchingProfile, seed: int
 ) -> Outcome:
+    """MatchSet, estimation and composition for images already read (published: BC-005
+    uses it for the coarse localization, at a coarse working GSD)."""
     found = correspondences(target, reference, profile, seed)
     a, b, n = found.target_features, found.reference_features, len(found)
     minimum = profile.estimation.min_correspondences
@@ -116,7 +119,9 @@ def _outcome(
     if result.matrix is None:
         return Outcome(None, result.failure, counts)
     try:
-        h = Homography.of(_compose(result.matrix, target, reference).tolist(), reference.frame)
+        h = Homography.of(
+            to_contract_spaces(result.matrix, target, reference).tolist(), reference.frame
+        )
     except GeoreferencingError as error:
         return Outcome(None, ("non_invertible", str(error)), counts)
     residuals = _residuals(h, found, result.inliers)
@@ -133,7 +138,7 @@ def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCa
     target = read_target(pair.target_path, pair.target_gsd_m, gsd)
     try:
         reference = read_reference(pair.reference_path, pair.frame, pair.window, gsd)
-        outcome = _outcome(target, reference, profile, seed)
+        outcome = homography_of(target, reference, profile, seed)
     except NoValidPixels as error:
         outcome = Outcome(None, ("no_overlap", str(error)), (0, 0, 0, 0))
     return HomographyCandidate(
