@@ -21,6 +21,8 @@ BC-007 corpus tools of the geo package.
 `ops georef-run MANIFEST --profile FILE --out DIR [--root DIR] [--pair ID ...]` (EPIC-023
 Lote 4) runs the BC-006 classical pipeline over the corpus pairs and writes one homography
 candidate per pair; exit 0 every pair ran, 3 some pair could not, 1 unusable input.
+`ops georef-evaluate MANIFEST --candidates DIR [--root DIR]` (Lote 5) measures those
+candidates on the corpus ground truth; exit 0 complete, 3 some pair unusable, 1 unusable.
 """
 
 import json
@@ -37,7 +39,7 @@ REPLAY = "dsgeorref.contexts.job_orchestration.adapters.jobs.replaying"
 CORPUS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
-    *("corpus-verify", "corpus-report", "corpus-gate", "georef-run"),
+    *("corpus-verify", "corpus-report", "corpus-gate", "georef-run", "georef-evaluate"),
 )
 
 
@@ -51,7 +53,7 @@ def run(
 ) -> int:
     if action == "replay":
         return replay(args, out, err, m)
-    if action.startswith("corpus-") or action == "georef-run":
+    if action.startswith(("corpus-", "georef-")):
         return corpus(action, args, env, out, err, m)
     try:
         if action == "preflight":
@@ -96,6 +98,9 @@ def corpus(
         root = None if args.root is None else Path(args.root)
         paths = Path(args.profile), Path(args.out), root
         report, code = module.georef_file(manifest, *paths, env, args.pair or ())
+    elif action == "georef-evaluate":
+        root = None if args.root is None else Path(args.root)
+        report, code = module.georef_evaluate_file(manifest, Path(args.candidates), root, env)
     else:
         root = None if args.root is None else Path(args.root)
         report, code = module.verify_file(manifest, root, env)

@@ -464,6 +464,14 @@
       "en": "only this pair (repeatable; default: every pair)",
       "pt-BR": "só este par (pode repetir; padrão: todos os pares)"
     },
+    "cmd.ops.georef-evaluate": {
+      "en": "measure homography candidates on the corpus ground truth",
+      "pt-BR": "mede os candidatos de homografia contra o gabarito do corpus"
+    },
+    "arg.georef_candidates": {
+      "en": "folder written by ops georef-run (candidates and run.json)",
+      "pt-BR": "pasta gravada pelo ops georef-run (candidatos e run.json)"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"
