@@ -64,3 +64,32 @@ Exemplos:
   com veredito do SGV. Os hashes são ilustrativos.
 - `examples/provenance-model.example.json`: um executor de modelo em CUDA/fp16, com job e
   tentativa.
+
+## Emissão no pipeline geo (Lote 3)
+
+```bash
+dsgeorref ops georef-run      MANIFESTO --profile MATCHING --out CANDIDATOS
+dsgeorref ops georef-verify   MANIFESTO --candidates CANDIDATOS --sgv-profile SGV --out VEREDITOS
+dsgeorref ops georef-provenance MANIFESTO --candidates CANDIDATOS --verdicts VEREDITOS \
+  --out SAIDA [--project ID] [--retention project|pinned]
+```
+
+- **O que o `georef-run` passou a gravar no `run.json`:**
+  - o início e o fim de cada par, em UTC;
+  - o manifesto do executor clássico (`dsgeorref-classico` 1.0.0, CPU, fp32, etapas de
+    preparação com os parâmetros do perfil de matching, bibliotecas);
+  - com janelas da busca, o SHA-256 do arquivo de candidatos da busca.
+- **O que o `georef-provenance` grava:** um documento por par em `SAIDA/provenance/`, e os
+  assets do corpus em `SAIDA/assets.json`. Cada documento traz:
+  - o conjunto `georef-<origem da janela>-<par>`, com o candidato e o veredito pelo
+    SHA-256 dos bytes;
+  - as entradas: alvo e referência como assets do corpus e, com a busca, os candidatos
+    da busca como fonte externa;
+  - a atividade `georeference`, com o manifesto do executor, a semente e as bibliotecas
+    do próprio candidato;
+  - os perfis de matching e do SGV, pelo SHA-256;
+  - o resultado, com o veredito.
+- **Conferência imediata:** a CLI confere a lineage do que gravou na hora, como o
+  `provenance-check`.
+- **O que é recusado:** vereditos de outra rodada ou de outro candidato, e rodadas
+  anteriores ao contrato da CLI 1.23.0, que não têm horários nem manifesto do executor.

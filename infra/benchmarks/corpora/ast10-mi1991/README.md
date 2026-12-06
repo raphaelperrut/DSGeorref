@@ -194,3 +194,16 @@ dsgeorref ops georef-evaluate infra/benchmarks/corpora/ast10-mi1991/corpus-manif
 
 Os candidatos com janelas da busca vêm do `georef-run --search BUSCA`. A verificação dos
 22 pares leva poucos segundos.
+
+## Proveniência do EPIC-026
+
+`benchmark-epic-026-proveniencia.json` resume a demonstração do Lote 3 do EPIC-026 nos 22
+pares de `development`, com as janelas do manifesto:
+- `georef-run`, `georef-verify` com o perfil `sgv-aerofoto-historica` 0.1.0 e
+  `georef-provenance`, que gerou 22 documentos de proveniência;
+- `provenance-check` com os assets do corpus: **lineage sem problemas**.
+
+Os vereditos são os mesmos da linha de base do EPIC-024 (22 rejeitados, 6 deles sem
+homografia). A rodada nova só acrescenta os horários e o manifesto do executor, que o
+resumo registra junto com os dois perfis. Os documentos ficam no computador do Owner;
+aqui fica só o SHA-256 canônico de cada um.

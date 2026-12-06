@@ -19,6 +19,7 @@ from ...domain import corpus
 from .evaluating import evaluate_file
 from .evaluating_search import search_evaluate_file
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .provenancing import provenance_file
 from .running import run_file
 from .searching import search_file
 from .verifying import verify_file as sgv_verify_file
@@ -102,6 +103,12 @@ def georef_verify_file(
     env: Mapping[str, str],
 ) -> tuple[dict[str, Any], int]:
     return sgv_verify_file(manifest, candidates, sgv_profile, out, root, env)
+
+
+def georef_provenance_file(
+    manifest: Path, folders: tuple[Path, Path], out: Path, context: Mapping[str, Any]
+) -> tuple[dict[str, Any], int]:
+    return provenance_file(manifest, folders, out, context)
 
 
 def georef_search_file(

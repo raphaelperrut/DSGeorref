@@ -644,6 +644,22 @@
       "en": "the project's known assets (assets.schema.json); required when an input names an asset",
       "pt-BR": "os assets conhecidos do projeto (assets.schema.json); obrigatório quando uma entrada cita um asset"
     },
+    "cmd.ops.georef-provenance": {
+      "en": "write one provenance document per pair of a georef-run and check their lineage",
+      "pt-BR": "grava um documento de proveniência por par de um georef-run e confere a lineage"
+    },
+    "arg.prov_out": {
+      "en": "folder for provenance/ and assets.json",
+      "pt-BR": "pasta para provenance/ e assets.json"
+    },
+    "arg.prov_project": {
+      "en": "project of the artifact sets (default: the corpus id)",
+      "pt-BR": "projeto dos conjuntos de artefatos (padrão: o id do corpus)"
+    },
+    "arg.prov_retention": {
+      "en": "retention class: project (default) or pinned",
+      "pt-BR": "classe de retenção: project (padrão) ou pinned"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

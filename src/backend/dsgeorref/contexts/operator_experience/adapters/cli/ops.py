@@ -43,6 +43,8 @@ and `ops quality-profile-promote OFFICIAL ID@VERSION --report FILE --decision FI
 calibrated candidate official with that report and a PROMOTE of the corpus gate;
 `ops provenance-check DIR [--assets FILE]` (EPIC-026 Lote 2) checks the lineage across the
 provenance documents of a folder; exit 0 consistent, 3 broken, 1 unusable;
+`ops georef-provenance MANIFEST --candidates DIR --verdicts DIR --out DIR` (Lote 3) writes
+one provenance document per pair of a run and checks their lineage at once;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -73,6 +75,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-search",
         "georef-search-evaluate",
         "georef-verify",
+        "georef-provenance",
     ),
     *(
         "quality-profile-init",
@@ -155,6 +158,12 @@ _CORPUS_CALLS: dict[str, Any] = {
     "georef-verify": lambda mod, a, man, env: mod.georef_verify_file(
         man, Path(a.candidates), Path(a.sgv_profile), Path(a.out), _path(a.root), env
     ),
+    "georef-provenance": lambda mod, a, man, env: mod.georef_provenance_file(
+        man,
+        (Path(a.candidates), Path(a.verdicts)),
+        Path(a.out),
+        {"project": a.project, "retention": a.retention},
+    ),
     "georef-search-evaluate": lambda mod, a, man, env: mod.georef_search_evaluate_file(
         man, Path(a.search), _path(a.root), env
     ),
@@ -170,8 +179,18 @@ def corpus(
         print(m("error.corpus_unavailable"), file=err)
         return 1
     report, code = _CORPUS_CALLS[action](module, args, Path(args.manifest), env)
+    if action == "georef-provenance" and code == 0:
+        report, code = _with_lineage(report)
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return int(code)
+
+
+def _with_lineage(report: dict[str, Any]) -> tuple[dict[str, Any], int]:
+    """What georef-provenance wrote is checked at once by the BC-013 lineage check."""
+    from dsgeorref.contexts.artifact_provenance.adapters.provenance.checking import check_folder
+
+    lineage, code = check_folder(Path(report["folder"]), Path(report["assets"]))
+    return {**report, "ok": lineage["ok"], "lineage_problems": lineage["problems"]}, code
 
 
 # Each QualityProfile registry command: (geo module, parsed args) -> (report, exit code).
