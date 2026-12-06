@@ -30,6 +30,12 @@ from ...domain.homography import GeoreferencingError, MapFrame
 
 Gray = NDArray[np.uint8]
 Mask = NDArray[np.bool_]
+
+
+class NoValidPixels(GeoreferencingError):
+    """The area read holds no valid pixel (e.g. a window outside the reference)."""
+
+
 LUMA = {ColorInterp.red: 0.299, ColorInterp.green: 0.587, ColorInterp.blue: 0.114}
 
 
@@ -92,7 +98,7 @@ def _gray(src: rasterio.DatasetReader, window: Window, shape: tuple[int, int]) -
     valid = ~np.ma.getmaskarray(data).any(axis=0)
     values = sum(w * data[i].filled(0).astype(np.float64) for i, (_, w) in enumerate(weights))
     if not valid.any():
-        raise GeoreferencingError("nenhum pixel válido na área lida")
+        raise NoValidPixels("nenhum pixel válido na área lida")
     if src.dtypes[0] != "uint8":
         low, high = float(values[valid].min()), float(values[valid].max())
         values = (values - low) * (255.0 / (high - low)) if high > low else values * 0

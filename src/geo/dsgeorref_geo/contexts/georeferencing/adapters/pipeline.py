@@ -1,0 +1,153 @@
+"""One target-reference pair, files in, homography candidate out (EPIC-023 Lote 3).
+
+Reads both images at the working GSD, finds the MatchSet, estimates the homography in
+working pixels and composes it into the contract spaces (ADR-041):
+
+    original target pixel --D--> working corner --(-1/2)--> working centre
+      --H--> reference working centre --(+1/2)--> reference working corner --A--> map
+
+Residuals are reported in both spaces (ADR-045): metres in the reference (forward) and
+original pixels in the target (backward). Every failure becomes a coded candidate, never
+an exception or a fallback; inputs that are not even readable still raise.
+"""
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pyproj
+import rasterio
+from numpy.typing import NDArray
+
+from ..domain.homography import (
+    GeoreferencingError,
+    Homography,
+    HomographyCandidate,
+    MapFrame,
+    MatchingProfile,
+    derive_seed,
+)
+from .raster.reading import (
+    NoValidPixels,
+    ReferenceWindow,
+    TargetImage,
+    read_reference,
+    read_target,
+)
+from .vision.correspondences import MatchSet, correspondences
+from .vision.estimation import estimate
+
+Matrix = NDArray[np.float64]
+
+
+@dataclass(frozen=True)
+class PairInput:
+    candidate_id: str
+    target_path: Path
+    target_sha256: str
+    target_gsd_m: float  # approximate, from scale and scan resolution
+    reference_path: Path
+    reference_sha256: str
+    frame: MapFrame
+    window: tuple[float, float, float, float]  # xmin, ymin, xmax, ymax in `frame`
+
+
+def libraries() -> dict[str, str]:
+    return {
+        "opencv": cv2.__version__,
+        "numpy": np.__version__,
+        "rasterio": rasterio.__version__,
+        "gdal": rasterio.__gdal_version__,
+        "pyproj": pyproj.__version__,
+        "proj": pyproj.proj_version_str,
+    }
+
+
+@dataclass(frozen=True)
+class Outcome:
+    homography: Homography | None
+    failure: tuple[str, str] | None
+    counts: tuple[int, int, int, int]
+    residuals: tuple[float, float] | None = None
+
+
+def _compose(found: Matrix, target: TargetImage, reference: ReferenceWindow) -> Matrix:
+    rows, cols = target.gray.shape
+    down = np.diag([cols / target.width, rows / target.height, 1.0])
+    half = np.array([[1.0, 0.0, 0.5], [0.0, 1.0, 0.5], [0.0, 0.0, 1.0]])
+    a, b, c, d, e, f = reference.transform
+    to_map = np.array([[a, b, c], [d, e, f], [0.0, 0.0, 1.0]])
+    return np.asarray(to_map @ half @ found @ np.linalg.inv(half) @ down, np.float64)
+
+
+def _apply(matrix: Matrix, points: NDArray[np.float64]) -> tuple[NDArray[np.float64], bool]:
+    w = points @ matrix[2, :2] + matrix[2, 2]
+    mapped = cv2.perspectiveTransform(points.reshape(-1, 1, 2), matrix).reshape(-1, 2)
+    return np.asarray(mapped, np.float64), bool((w > 0).all())
+
+
+def _rms(difference: NDArray[np.float64]) -> float:
+    return round(float(np.sqrt(np.mean(np.sum(np.square(difference), axis=1)))), 3)
+
+
+def _residuals(
+    h: Homography, found: MatchSet, inliers: NDArray[np.bool_]
+) -> tuple[float, float] | None:
+    """Inlier RMSE: backward in original target pixels, forward in reference metres."""
+    matrix = np.asarray(h.matrix, np.float64)
+    src, dst = found.target_pixels[inliers], found.reference_map[inliers]
+    forward, ahead = _apply(matrix, src)
+    back, _ = _apply(np.linalg.inv(matrix), dst)
+    return (_rms(back - src), _rms(forward - dst)) if ahead else None
+
+
+def _outcome(
+    target: TargetImage, reference: ReferenceWindow, profile: MatchingProfile, seed: int
+) -> Outcome:
+    found = correspondences(target, reference, profile, seed)
+    a, b, n = found.target_features, found.reference_features, len(found)
+    minimum = profile.estimation.min_correspondences
+    if min(a, b) < minimum:
+        detail = f"{a} features no alvo e {b} na referência; o perfil exige {minimum}"
+        return Outcome(None, ("too_few_features", detail), (a, b, n, 0))
+    result = estimate(found.target_working, found.reference_working, profile.estimation, seed)
+    counts = (a, b, n, int(result.inliers.sum()))
+    if result.matrix is None:
+        return Outcome(None, result.failure, counts)
+    try:
+        h = Homography.of(_compose(result.matrix, target, reference).tolist(), reference.frame)
+    except GeoreferencingError as error:
+        return Outcome(None, ("non_invertible", str(error)), counts)
+    residuals = _residuals(h, found, result.inliers)
+    if residuals is None:
+        detail = "inliers além do horizonte da homografia"
+        return Outcome(None, ("degenerate_configuration", detail), counts)
+    return Outcome(h, None, counts, residuals)
+
+
+def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCandidate:
+    """The candidate of `pair`; unreadable inputs raise, everything else is coded."""
+    seed = derive_seed(profile.seed_base, pair.target_sha256, pair.reference_sha256, profile.sha256)
+    gsd = profile.preparation.working_gsd_m
+    target = read_target(pair.target_path, pair.target_gsd_m, gsd)
+    try:
+        reference = read_reference(pair.reference_path, pair.frame, pair.window, gsd)
+        outcome = _outcome(target, reference, profile, seed)
+    except NoValidPixels as error:
+        outcome = Outcome(None, ("no_overlap", str(error)), (0, 0, 0, 0))
+    return HomographyCandidate(
+        candidate_id=pair.candidate_id,
+        target_sha256=pair.target_sha256,
+        target_size=(target.width, target.height),
+        reference_sha256=pair.reference_sha256,
+        frame=pair.frame,
+        window=pair.window,
+        profile=(profile.profile_id, profile.profile_version, profile.sha256),
+        homography=outcome.homography,
+        failure=outcome.failure,
+        counts=outcome.counts,
+        residuals=outcome.residuals,
+        seed=seed,
+        libraries=libraries(),
+    )
