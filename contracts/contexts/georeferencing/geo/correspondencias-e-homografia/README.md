@@ -36,3 +36,22 @@ REQ-HOM-001, REQ-SDR-001).
 
 O código do domínio fica em
 `src/geo/dsgeorref_geo/contexts/georeferencing/domain/homography/`.
+
+## Rodar sobre um corpus (Lote 4)
+
+`dsgeorref ops georef-run MANIFESTO --profile PERFIL --out PASTA [--root RAIZ] [--pair ID ...]`
+roda o pipeline em cada par de um manifesto de corpus (BC-007), ou só nos pares
+indicados por `--pair`.
+
+- Antes de rodar, confere o SHA-256 de cada arquivo que o par usa, uma vez por arquivo.
+- O alvo precisa declarar `gsd_m` no manifesto, e o par precisa de `reference_window`.
+- Grava um `homography-candidate` por par, mais o `run.json` com o resumo.
+- Saída 0: todos os pares rodaram. Uma falha codificada de estimação é um resultado, não
+  um erro.
+- Saída 3: algum par não rodou (arquivo ausente ou alterado, sem janela, sem GSD).
+- Saída 1: manifesto, perfil, raiz ou pasta de saída inutilizáveis.
+
+O estágio `georef.homography` declara a própria demanda no resource profile 1.6.0: 2 GiB,
+a partir do pico medido de 1,44 GB num par AST-10. O handler do worker fica para o
+EPIC-029: a entrada do estágio é o `GeoreferencingStageSpec` do contexto de plano, e o
+candidato só é guardado como artefato pelos épicos de artefatos.

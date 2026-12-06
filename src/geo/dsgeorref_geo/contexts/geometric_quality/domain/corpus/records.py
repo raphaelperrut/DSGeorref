@@ -31,6 +31,7 @@ class Asset:
     bytes: int
     decade: int
     leakage_group: str | None
+    gsd_m: float | None = None  # approximate ground sample distance, metres
 
 
 @dataclass(frozen=True)

@@ -29,7 +29,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.13.0"
+SUPPORTED = "1.14.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -170,10 +170,14 @@ def build_parser(contract: dict[str, Any], m: Messages) -> argparse.ArgumentPars
             leaf.add_argument("bundle", help=m("arg.replay_bundle"))
             leaf.add_argument("--profile", help=m("arg.replay_profile"))
             leaf.add_argument("--public-key", help=m("arg.replay_public_key"))
-        if action.startswith("corpus-"):  # EPIC-021 Lote 2
+        if action.startswith("corpus-") or action == "georef-run":  # EPIC-021, EPIC-023
             leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
-        if action == "corpus-verify":
+        if action in ("corpus-verify", "georef-run"):
             leaf.add_argument("--root", help=m("arg.corpus_root"))
+        if action == "georef-run":  # EPIC-023 Lote 4
+            leaf.add_argument("--profile", required=True, help=m("arg.georef_profile"))
+            leaf.add_argument("--out", required=True, help=m("arg.georef_out"))
+            leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
         if action == "corpus-gate":  # EPIC-021 Lote 4
             leaf.add_argument("--result", required=True, help=m("arg.corpus_result"))
             leaf.add_argument("--profile", required=True, help=m("arg.corpus_profile"))

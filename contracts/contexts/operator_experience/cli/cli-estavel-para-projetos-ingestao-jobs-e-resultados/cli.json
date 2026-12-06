@@ -1,5 +1,5 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -352,7 +352,8 @@
     "ops replay": "checks the file's SHA-256 when it has one and, with --public-key, its Ed25519 signature (ADR-061; exit 1 when either fails), then replays recorded scheduler decisions offline from a file of snapshots and profiles (a scheduler bundle), optionally under another resource profile (--profile), and prints the scheduler-replay/1 report; exit 0 every decision equivalent, 3 some diverge or cannot be computed again, 1 unusable file; needs no configuration, database or token (EPIC-104 Lote 3)",
     "ops corpus-verify": "checks a corpus manifest (EPIC-021) against its files under the corpus root (--root, or the environment variable the manifest names): every asset and ground-truth file exists with the declared size and SHA-256, and every ground-truth file is valid and agrees with the manifest; prints the report; exit 0 ok, 3 problems, 1 unusable manifest or root; needs no configuration, database or token",
     "ops corpus-report": "prints the stratification report of a valid corpus manifest (pairs per split and stratum, gaps, contamination, corpus digest); exit 0, or 1 when the manifest is invalid; needs no files, configuration, database or token",
-    "ops corpus-gate": "runs the promotion gate (REQ-FS1-010) on a candidate's benchmark result (--result) under a promotion profile (--profile) for a valid corpus manifest: the result must be about this corpus digest and cover every pair of the profile's deciding split; then every dimension must pass (contamination, required negative classes, zero false accepts, accepts beyond the RMSE tolerance, positive accept rate overall and per stratum); prints the decision; exit 0 PROMOTE, 3 REJECT, 1 unusable input; needs no files, configuration, database or token",
+    "ops corpus-gate": "runs the promotion gate (REQ-FS1-010) on a candidate's benchmark result (--result) under a promotion profile (--profile) for a valid corpus manifest: the result must be about this corpus digest and cover every pair of the profile's deciding split; then every dimension must pass (contamination, required negative classes, zero false accepts, accepts beyond the RMSE tolerance, positive accept rate overall and per stratum); prints the decision; exit 0 PROMOTE, 3 REJECT, 1 unusable input; needs no files, configuration, database or token",    "ops georef-run": "runs the BC-006 classical pipeline (EPIC-023) over the pairs of a valid corpus manifest (--pair to choose some) with a matching profile (--profile): checks the SHA-256 of every file a pair needs under the corpus root (--root, or the variable the manifest names), writes one homography-candidate document per pair and run.json to --out, and prints the summary; a coded estimation failure is a result; exit 0 every pair ran, 3 some pair could not run, 1 unusable manifest, profile, root or output folder; needs no configuration, database or token",
+
     "ops_configuration": "ops commands read the instance configuration of the processes they start (DSGEOREF_JOBS_DSN, DSGEOREF_BROKER_URL, DSGEOREF_IDENTITY_DSN...) and need no token; they keep the exit codes of the commands they start"
   },
   "not_yet": {
@@ -373,7 +374,8 @@
     "1.10.0": "ops replay FILE [--profile FILE]: offline replay of scheduler decisions (EPIC-104 Lote 3)",
     "1.11.0": "admin bundle <jobId>: a job's scheduler bundle, redacted and signed, the file ops replay reads (EPIC-104 Lote 4, OpenAPI 2.20.0); ops replay --public-key FILE verifies the bundle first",
     "1.12.0": "ops corpus-verify MANIFEST [--root DIR] and ops corpus-report MANIFEST: the BC-007 corpus tools (EPIC-021 Lote 2)",
-    "1.13.0": "ops corpus-gate MANIFEST --result FILE --profile FILE: the multidimensional promotion gate (EPIC-021 Lote 4)"
+    "1.13.0": "ops corpus-gate MANIFEST --result FILE --profile FILE: the multidimensional promotion gate (EPIC-021 Lote 4)",
+    "1.14.0": "ops georef-run MANIFEST --profile FILE --out DIR [--root DIR] [--pair ID]: the classical pipeline over a corpus (EPIC-023 Lote 4)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

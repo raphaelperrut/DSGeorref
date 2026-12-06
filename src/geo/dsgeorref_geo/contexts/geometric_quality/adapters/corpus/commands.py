@@ -1,5 +1,5 @@
 """Entry points of `dsgeorref ops corpus-verify`, `corpus-report` (EPIC-021 Lote 2) and
-`corpus-gate` (Lote 4).
+`corpus-gate` (Lote 4); `georef_file` is `ops georef-run` (EPIC-023 Lote 4, see running.py).
 
 `verify_file` reads the manifest, finds the corpus root (`--root`, or the environment
 variable the manifest names) and runs the verification; `report_file` prints the
@@ -9,13 +9,14 @@ promoted, 3 problems or rejected, 1 unusable input.
 """
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from ...application.corpus_verification import UNUSABLE, verify
 from ...domain import corpus
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .running import run_file
 
 
 def _load(path: Path) -> Any:
@@ -62,3 +63,14 @@ def gate_file(manifest: Path, result: Path, profile: Path) -> tuple[dict[str, An
         return {"decision": corpus.REJECT, "problems": [str(error)]}, UNUSABLE
     decision = corpus.decide(parsed, outcome, limits)
     return decision, 0 if decision["decision"] == corpus.PROMOTE else 3
+
+
+def georef_file(
+    manifest: Path,
+    profile: Path,
+    out: Path,
+    root: Path | None,
+    env: Mapping[str, str],
+    pairs: Iterable[str] = (),
+) -> tuple[dict[str, Any], int]:
+    return run_file(manifest, profile, out, root, env, pairs)

@@ -61,7 +61,7 @@ RESOURCES = (
     / "contracts/contexts/job_orchestration/job"
     / "resource-governor-admission-control-e-orcamento-adaptat/resource-profile.json"
 )
-RESOURCES_SUPPORTED = "1.5.0"
+RESOURCES_SUPPORTED = "1.6.0"
 SNAPSHOTS = "dsgeorref.contexts.operations_audit.adapters.hardware.postgres"
 SUPERVISION = (
     Path(__file__).resolve().parents[7]
