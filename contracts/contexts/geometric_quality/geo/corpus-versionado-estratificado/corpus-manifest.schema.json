@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/geometric-quality/corpus-manifest/1.0.0",
+  "$id": "https://dsgeorref.local/geometric-quality/corpus-manifest/1.1.0",
   "title": "DSGeorref — manifesto de corpus científico versionado e estratificado",
   "description": "EPIC-021 / REQ-EPIC-021, REQ-FS1-010, REQ-SCP-001, ADR-053. O manifesto vive no repositório; imagens e pontos ficam fora dele, sob a raiz apontada por storage.root_env, e são conferidos por SHA-256. As invariantes que o schema não expressa (referências cruzadas, partição sem vazamento, gabarito dos positivos) são aplicadas por dsgeorref_geo.contexts.geometric_quality.domain.corpus.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "corpus_id", "corpus_version", "description", "storage", "strata", "sources", "assets", "gcp_sets", "pairs", "splits"],
   "properties": {
-    "schema_version": {"const": "1.0.0"},
+    "schema_version": {"const": "1.1.0"},
     "corpus_id": {"$ref": "#/$defs/slug"},
     "corpus_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
     "description": {"type": "string", "minLength": 1},
@@ -118,6 +118,16 @@
         "target_asset_id": {"$ref": "#/$defs/slug"},
         "reference_asset_id": {"$ref": "#/$defs/slug"},
         "gcp_set_id": {"$ref": "#/$defs/slug"},
+        "reference_window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["crs", "bounds"],
+          "description": "1.1.0: janela de busca na referência, o recorte em que o alvo é procurado, como faria a busca provável. Num negativo, fica longe do alvo e não pode tocar a janela de um positivo do mesmo alvo na mesma referência.",
+          "properties": {
+            "crs": {"type": "string", "pattern": "^EPSG:[0-9]{4,6}$"},
+            "bounds": {"type": "array", "prefixItems": [{"type": "number"}, {"type": "number"}, {"type": "number"}, {"type": "number"}], "items": false, "minItems": 4, "description": "xmin, ymin, xmax, ymax no CRS (leste, norte)."}
+          }
+        },
         "approximate_location": {
           "type": "object",
           "additionalProperties": false,

@@ -1,0 +1,38 @@
+"""EPIC-021 Lote 3: the real AST-10 / MI 1991 corpus manifest stays valid and consistent."""
+
+import json
+from pathlib import Path
+
+import jsonschema
+from dsgeorref_geo.contexts.geometric_quality.domain import corpus
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+CORPUS = ROOT / "infra/benchmarks/corpora/ast10-mi1991"
+SCHEMA = ROOT / (
+    "contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/"
+    "corpus-manifest.schema.json"
+)
+
+
+def _load(name: str) -> dict:
+    return json.loads((CORPUS / name).read_text(encoding="utf-8"))
+
+
+def test_manifest_is_valid_and_matches_the_recorded_reports() -> None:
+    document = _load("corpus-manifest.json")
+    jsonschema.validate(document, json.loads(SCHEMA.read_text(encoding="utf-8")))
+    manifest = corpus.validate(corpus.parse(document))
+    verified = _load("relatorio-verificacao.json")
+    assert verified["ok"] and verified["problems"] == []
+    assert verified["corpus_digest"] == manifest.digest
+    assert _load("relatorio-corpus.json") == corpus.report(manifest)
+
+
+def test_shape_of_corpus_v1() -> None:
+    document = _load("corpus-manifest.json")
+    manifest = corpus.parse(document)
+    kinds = [p.kind for p in manifest.pairs]
+    assert kinds.count("positive") == 33 and kinds.count("negative") == 15
+    assert sum(g.points for g in manifest.gcp_sets) == 759
+    assert all(p.window is not None for p in manifest.pairs)
+    assert document["storage"] == {"root_env": "DSGEOREF_CORPUS_ROOT", "in_repository": False}

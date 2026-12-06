@@ -15,6 +15,7 @@ from collections.abc import Iterable
 from .records import CorpusError, Manifest, Pair
 
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
+EPSG = re.compile(r"^EPSG:[0-9]{4,6}$")
 UNSAFE_PATH = re.compile(r"(^[/\\])|(^[A-Za-z]:)|((^|[/\\])\.\.([/\\]|$))")
 KINDS = {"historical_aerial", "historical_index", "reference_satellite"}
 KINDS |= {"alternative_historical_satellite"}
@@ -117,9 +118,49 @@ def _splits(manifest: Manifest) -> list[str]:
     return out + _positives_per_split(manifest, split_of)
 
 
+def _overlap(
+    a: tuple[str, float, float, float, float], b: tuple[str, float, float, float, float]
+) -> bool:
+    return a[0] == b[0] and a[1] < b[3] and b[1] < a[3] and a[2] < b[4] and b[2] < a[4]
+
+
+def _box(window: tuple[str, float, float, float, float]) -> bool:
+    crs, x0, y0, x1, y1 = window
+    return bool(EPSG.match(crs)) and x0 < x1 and y0 < y1
+
+
+def _bad_windows(manifest: Manifest) -> list[str]:
+    """A window must be a real box in a declared EPSG CRS."""
+    return [
+        f"pair {p.pair_id}: reference_window inválida"
+        for p in manifest.pairs
+        if p.window is not None and not _box(p.window)
+    ]
+
+
+def _negative_windows(manifest: Manifest) -> list[str]:
+    """A negative on the same reference as a positive of the same target must look
+    elsewhere: both need windows and the negative's may not touch the positive's."""
+    out = []
+    positives = {
+        (p.target_asset_id, p.reference_asset_id): p for p in manifest.pairs if p.kind == "positive"
+    }
+    for neg in (p for p in manifest.pairs if p.kind == "negative"):
+        pos = positives.get((neg.target_asset_id, neg.reference_asset_id))
+        if pos is None:
+            continue
+        if neg.window is None or pos.window is None:
+            out.append(
+                f"pair {neg.pair_id}: negativo na referência do positivo exige janelas nos dois"
+            )
+        elif _overlap(neg.window, pos.window):
+            out.append(f"pair {neg.pair_id}: janela do negativo toca a do positivo {pos.pair_id}")
+    return out
+
+
 def violations(manifest: Manifest) -> list[str]:
     found = _duplicates("asset", (a.asset_id for a in manifest.assets))
-    for check in (_files, _sources, _pairs, _splits):
+    for check in (_files, _sources, _pairs, _splits, _bad_windows, _negative_windows):
         found += check(manifest)
     return found
 
