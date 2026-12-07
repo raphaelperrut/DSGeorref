@@ -8,7 +8,10 @@ pode ser feita** (REQ-AI-008, REQ-AI-010, ADR-051).
   sua própria versão.
 - Catálogos oficiais: `infra/processing-plan/stage-catalog.json` e
   `infra/processing-plan/capability-catalog.json`.
-- Domínio: `src/backend/dsgeorref/contexts/processing_plan/domain/catalog/`.
+- `planning-context.schema.json` 1.0.0 e `eligibility-report.schema.json` 1.0.0 (Lote 2):
+  a entrada e a saída do planner de elegibilidade. Exemplos em `examples/`.
+- Domínio: `src/backend/dsgeorref/contexts/processing_plan/domain/catalog/` e
+  `domain/planner/`.
 
 ## Etapas (catálogo 1.0.0)
 
@@ -58,5 +61,40 @@ EPIC-050.
   catálogo de capabilities diz para qual versão do catálogo de etapas foi feito.
 
 O schema expressa as regras de tipo; o domínio confere tudo, inclusive contra o catálogo
-de etapas. A elegibilidade de cada capability num plano (pré-condições presentes, perfil
-fixado, orçamento) é do planner (Lote 2).
+de etapas.
+
+## Planner de elegibilidade (Lote 2, REQ-AI-014)
+
+```bash
+dsgeorref ops plan-eligibility CONTEXTO.json --catalog infra/processing-plan
+```
+
+Antes de qualquer execução, o planner decide, para cada capability do catálogo, se ela é
+elegível no plano. Se não for, registra **todos** os motivos, nesta ordem:
+
+| Código | Quando |
+|---|---|
+| `stage_not_in_plan` | o plano não quer a etapa da capability |
+| `classic_baseline_required` | capability de IA sem falha clássica tipada (ADR-051) |
+| `missing_precondition` | a pré-condição não está na evidência disponível nem sai de uma etapa anterior do plano com capability elegível |
+| `profile_not_pinned` | o contexto não fixa o perfil que a capability exige |
+| `network_not_allowed` | a capability usa rede e o plano não permite |
+| `budget_exceeded` | a capability custa mais unidades por imagem do que o plano tem |
+
+- **Contexto:**
+  - as etapas do plano, na ordem do catálogo;
+  - a evidência já disponível;
+  - os perfis, fixados pelo SHA-256;
+  - o orçamento: unidades de trabalho por imagem e rede.
+- **Etapas em cadeia:** são avaliadas em ordem. As saídas de uma etapa só contam para as
+  seguintes se ela tiver ao menos uma capability elegível. Por exemplo, sem perfil de
+  matching, o matching fica bloqueado, e a verificação fica sem homografia.
+- **Determinístico:** o relatório é uma função pura dos dois catálogos e do contexto. Ele
+  traz as versões e os SHA-256 dos catálogos, o SHA-256 do contexto (que não depende da
+  ordem em que evidência e perfis foram escritos) e o seu próprio SHA-256.
+- **`blocked_stages`:** lista as etapas do plano sem nenhuma capability elegível.
+- **Saída do comando:** 0 quando toda etapa do plano tem capability elegível, 3 quando
+  alguma etapa está bloqueada e 1 quando a entrada é inutilizável. O comando não executa
+  nada.
+- **Exemplo:** o contexto de exemplo usa os perfis do AST-10 e não tem posição aproximada.
+  Por isso a `janela-do-manifesto` espera, e a `busca-provavel` cobre a etapa.

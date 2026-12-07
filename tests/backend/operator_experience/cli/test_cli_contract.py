@@ -29,7 +29,7 @@ CATALOG = {
 
 
 def test_epic_020_contrato_every_command_is_a_rest_operation_with_its_permission():
-    assert CONTRACT["version"] == "1.26.0" and CONTRACT["owner"] == "BC-016"
+    assert CONTRACT["version"] == "1.27.0" and CONTRACT["owner"] == "BC-016"
     assert set(CONTRACT["commands"]) == set(HANDLERS) | set(WRITES) | set(main.STREAMS)
     for name, command in CONTRACT["commands"].items():
         operation = CATALOG[command["operation"]]

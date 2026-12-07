@@ -28,6 +28,9 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--quarantine", help=m("arg.src_quarantine"))
         leaf.add_argument("--max-downloads", type=int, help=m("arg.src_max_downloads"))
         leaf.add_argument("--max-bytes", type=int, help=m("arg.src_max_bytes"))
+    elif action == "plan-eligibility":  # EPIC-029 Lote 2
+        leaf.add_argument("context", help=m("arg.plan_context"))
+        leaf.add_argument("--catalog", required=True, help=m("arg.plan_catalog"))
     elif action == "provenance-check":  # EPIC-026 Lote 2
         leaf.add_argument("folder", help=m("arg.prov_folder"))
         leaf.add_argument("--assets", help=m("arg.prov_assets"))

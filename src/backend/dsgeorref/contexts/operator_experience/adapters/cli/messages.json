@@ -727,6 +727,18 @@
     "arg.gate_baseline": {
       "en": "baseline the profile names (benchmark-baseline.schema.json); omit only when the profile says null",
       "pt-BR": "baseline que o perfil nomeia (benchmark-baseline.schema.json); omita só quando o perfil diz null"
+    },
+    "cmd.ops.plan-eligibility": {
+      "en": "decide, before anything runs, which capabilities of the catalog are eligible for a plan, and why the others are not",
+      "pt-BR": "decide, antes de qualquer execução, quais capabilities do catálogo são elegíveis para um plano, e por que as outras não são"
+    },
+    "arg.plan_context": {
+      "en": "planning context (planning-context.schema.json)",
+      "pt-BR": "contexto de planejamento (planning-context.schema.json)"
+    },
+    "arg.plan_catalog": {
+      "en": "folder with stage-catalog.json and capability-catalog.json (official: infra/processing-plan)",
+      "pt-BR": "pasta com stage-catalog.json e capability-catalog.json (oficial: infra/processing-plan)"
     }
   },
   "argparse": {

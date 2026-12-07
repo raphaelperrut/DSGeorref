@@ -312,7 +312,7 @@
         "EPIC-029"
       ],
       "evidence_or_test": "test_stage_precondition_budget_evidence_planner",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AI-014-o-planner-de-ia-avalia-pre-condicoes-de-estagio-budget-evidencia-disponivel-e-capability-pro.md",
       "owning_context": "BC-004",
