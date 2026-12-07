@@ -10590,7 +10590,7 @@
         "EPIC-043"
       ],
       "evidence_or_test": "test_multidimensional_promotion_gate_stratified_budgets_uncertainty_and_no_hard_gate_compensation",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Quality/Release",
       "file": "REQ-SRG-003-promocao-deve-aplicar-gate-multidimensional-sem-compensacao-de-hard-gate.md",
       "owning_context": "BC-007",

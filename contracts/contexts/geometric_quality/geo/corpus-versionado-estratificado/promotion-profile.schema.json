@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/geometric-quality/promotion-profile/1.0.0",
+  "$id": "https://dsgeorref.local/geometric-quality/promotion-profile/2.0.0",
   "title": "DSGeorref — perfil de promoção (Benchmark Profile do gate)",
-  "description": "EPIC-021 Lote 4 (REQ-FS1-010, ADR-053, ADR-046). Os limites de cada dimensão do gate. Os números ficam aqui, nunca no código. A decisão usa uma partição protegida (validação ou holdout), nunca o desenvolvimento. Falso aceite de negativo tem limite fixo em zero. Uma partição contaminada só decide com allow_contamination explícito, e a decisão registra que está contaminada.",
+  "description": "EPIC-021 Lote 4 e EPIC-028 Lote 3 (REQ-FS1-010, REQ-SRG-003, ADR-053, ADR-046). Os limites de cada dimensão do gate 2.0. Os números ficam aqui, nunca no código. A decisão usa uma partição protegida (validação ou holdout), nunca o desenvolvimento. Falso aceite de negativo tem limite fixo em zero. Uma partição contaminada só decide com allow_contamination explícito, e a decisão registra que está contaminada. Desde 2.0.0: amostra mínima de positivos por estrato; limite inferior de Wilson da taxa de aceite no nível de confiança declarado; margem de não regressão contra o baseline nomeado (fixado pelo SHA-256 do arquivo, ou null na primeira promoção); e o conjunto de sentinelas obrigatório (fixado pelo SHA-256 do arquivo). Nenhuma dimensão compensa outra.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,11 +11,13 @@
     "profile_version",
     "deciding_split",
     "allow_contamination",
-    "limits"
+    "limits",
+    "baseline",
+    "sentinels"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "2.0.0"
     },
     "profile_id": {
       "type": "string",
@@ -42,7 +44,10 @@
         "out_of_tolerance_accepts_max",
         "rmse_tolerance_m",
         "positive_accept_rate_min",
-        "negative_classes_required"
+        "negative_classes_required",
+        "min_positives_per_stratum",
+        "confidence",
+        "regression_margin"
       ],
       "properties": {
         "false_accepts_max": {
@@ -71,6 +76,70 @@
               "hard"
             ]
           }
+        },
+        "min_positives_per_stratum": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confidence": {
+          "enum": [
+            0.9,
+            0.95,
+            0.99
+          ]
+        },
+        "regression_margin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "baseline": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "baseline_id",
+            "baseline_version",
+            "sha256"
+          ],
+          "properties": {
+            "baseline_id": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+            },
+            "baseline_version": {
+              "type": "string",
+              "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "sentinels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "set_version",
+        "sha256"
+      ],
+      "properties": {
+        "set_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
         }
       }
     }

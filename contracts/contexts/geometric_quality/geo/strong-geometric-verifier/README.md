@@ -114,7 +114,8 @@ dsgeorref ops georef-run      MANIFESTO --profile MATCHING --out CANDIDATOS [--s
 dsgeorref ops georef-verify   MANIFESTO --candidates CANDIDATOS --sgv-profile SGV --out VEREDITOS
 dsgeorref ops georef-evaluate MANIFESTO --candidates CANDIDATOS --verdicts VEREDITOS \
                               [--result RESULTADO --split PARTICAO]
-dsgeorref ops corpus-gate     MANIFESTO --result RESULTADO --profile PROMOCAO
+dsgeorref ops corpus-gate     MANIFESTO --result RESULTADO [--result OUTRA_PARTICAO] \
+                              --profile PROMOCAO --sentinels SENTINELAS [--baseline BASELINE]
 ```
 
 - `georef-verify` confere cada candidato contra o contrato e o manifesto (mesmo par, mesmos
@@ -199,7 +200,10 @@ dsgeorref ops sgv-calibrate MANIFESTO --candidates CAND --verdicts VERD \
 dsgeorref ops quality-profile-register infra/quality-profiles/official NOVA_VERSAO --by --reason
 # 4. o gate de promoção, fora de development, com os vereditos da nova versão
 dsgeorref ops georef-evaluate ... --verdicts VERD_NOVA --result RESULTADO --split validation_protected
-dsgeorref ops corpus-gate MANIFESTO --result RESULTADO --profile PROMOCAO > DECISAO
+#    (gate 2.0: mais o resultado das partições das sentinelas, as sentinelas e o baseline
+#    que o perfil de promoção fixa)
+dsgeorref ops corpus-gate MANIFESTO --result RESULTADO --result DEV --profile PROMOCAO \
+  --sentinels SENTINELAS --baseline BASELINE > DECISAO
 # 5. a promoção, com as duas evidências
 dsgeorref ops quality-profile-promote infra/quality-profiles/official ID@VERSAO \
   --report RELATORIO --decision DECISAO --by --reason

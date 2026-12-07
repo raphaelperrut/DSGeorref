@@ -3,7 +3,7 @@
 from .baseline import BASELINE_SCHEMA_VERSION, baseline
 from .invariants import validate, violations
 from .manifest import canonical, digest, parse
-from .promotion import PROMOTE, REJECT, decide
+from .promotion import PROMOTE, REJECT, Evidence, decide
 from .promotion_records import BenchmarkResult, PromotionProfile, parse_profile, parse_result
 from .records import CorpusError, Manifest
 from .report import report
@@ -15,6 +15,7 @@ __all__ = [
     "REJECT",
     "BenchmarkResult",
     "CorpusError",
+    "Evidence",
     "Manifest",
     "PromotionProfile",
     "SentinelSet",

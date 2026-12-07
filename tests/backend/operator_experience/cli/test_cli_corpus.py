@@ -1,4 +1,5 @@
-"""EPIC-021 Lotes 2 and 4: `dsgeorref ops corpus-verify`, `corpus-report` and `corpus-gate`.
+"""EPIC-021 Lotes 2 and 4: `dsgeorref ops corpus-verify`, `corpus-report` and `corpus-gate`
+(gate 2.0 since EPIC-028 Lote 3).
 
 Both read a corpus manifest; neither opens a session, a database or the broker.
 """
@@ -72,19 +73,46 @@ def test_commands_are_registered(action):
     assert action in ops.COMMANDS
 
 
-def _gate(*extra):
-    result = str(EXAMPLE.parent / "benchmark-result.example.json")
-    profile = str(EXAMPLE.parent / "promotion-profile.example.json")
-    return run(
-        ["ops", "corpus-gate", str(EXAMPLE), "--result", result, "--profile", profile, *extra]
-    )
+def _splits(folder: Path) -> list[str]:
+    """The example candidate on development and validation, which carry the verdicts of
+    the example sentinels, next to its blind result (gate 2.0, EPIC-028 Lote 3)."""
+    blind = json.loads((EXAMPLE.parent / "benchmark-result.example.json").read_text("utf-8"))
+    others = {
+        "development": [
+            {"pair_id": "faixa-a-par-1", "verdict": "accepted", "rmse_m": 8.0},
+            {"pair_id": "faixa-a-par-2", "verdict": "abstained"},
+        ],
+        "validation_protected": [
+            {"pair_id": "faixa-b-par-1", "verdict": "accepted", "rmse_m": 10.0},
+            {"pair_id": "faixa-b-par-2", "verdict": "rejected"},
+            {"pair_id": "faixa-b-negativo-facil", "verdict": "rejected"},
+        ],
+    }
+    paths = [str(EXAMPLE.parent / "benchmark-result.example.json")]
+    for split, outcomes in others.items():
+        path = folder / f"{split}.json"
+        path.write_text(json.dumps({**blind, "split": split, "outcomes": outcomes}), "utf-8")
+        paths.append(str(path))
+    return [argument for path in paths for argument in ("--result", path)]
 
 
-def test_gate_promotes_the_example_and_prints_every_dimension():
-    code, out, _ = _gate()
+def _gate(folder: Path, profile: str | None = None, results: list[str] | None = None):
+    evidence = [
+        "--sentinels",
+        str(EXAMPLE.parent / "sentinel-set.example.json"),
+        "--baseline",
+        str(EXAMPLE.parent / "benchmark-baseline.example.json"),
+    ]
+    chosen = profile or str(EXAMPLE.parent / "promotion-profile.example.json")
+    argv = ["ops", "corpus-gate", str(EXAMPLE), *(results or _splits(folder))]
+    return run([*argv, "--profile", chosen, *evidence])
+
+
+def test_gate_promotes_the_example_and_prints_every_dimension(tmp_path):
+    code, out, _ = _gate(tmp_path)
     decision = json.loads(out)
     assert code == 0 and decision["decision"] == "PROMOTE"
-    assert len(decision["dimensions"]) == 5 and decision["failed"] == []
+    assert len(decision["dimensions"]) == 8 and decision["failed"] == []
 
 
 def test_gate_exits_3_on_reject_and_1_on_unusable_input(tmp_path):
@@ -93,14 +121,9 @@ def test_gate_exits_3_on_reject_and_1_on_unusable_input(tmp_path):
     profile["allow_contamination"] = False
     strict = tmp_path / "perfil.json"
     strict.write_text(json.dumps(profile), encoding="utf-8")
-    result = str(contract / "benchmark-result.example.json")
-    code, out, _ = run(
-        ["ops", "corpus-gate", str(EXAMPLE), "--result", result, "--profile", str(strict)]
-    )
+    code, out, _ = _gate(tmp_path, str(strict))
     assert code == 3 and json.loads(out)["failed"] == ["contaminacao"]
     broken = tmp_path / "x.json"
     broken.write_text("[", encoding="utf-8")
-    code, out, _ = run(
-        ["ops", "corpus-gate", str(EXAMPLE), "--result", str(broken), "--profile", str(strict)]
-    )
+    code, out, _ = _gate(tmp_path, str(strict), ["--result", str(broken)])
     assert code == 1 and json.loads(out)["decision"] == "REJECT"

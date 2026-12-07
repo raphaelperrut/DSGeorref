@@ -87,9 +87,11 @@ def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         leaf.add_argument("--version", required=True, help=m("arg.bl_version"))
         leaf.add_argument("--created", required=True, help=m("arg.bl_created"))
         leaf.add_argument("--out", required=True, help=m("arg.bl_out"))
-    if action == "corpus-gate":  # EPIC-021 Lote 4
-        leaf.add_argument("--result", required=True, help=m("arg.corpus_result"))
+    if action == "corpus-gate":  # EPIC-021 Lote 4, gate 2.0 in EPIC-028 Lote 3
+        leaf.add_argument("--result", action="append", required=True, help=m("arg.corpus_result"))
         leaf.add_argument("--profile", required=True, help=m("arg.corpus_profile"))
+        leaf.add_argument("--sentinels", required=True, help=m("arg.gate_sentinels"))
+        leaf.add_argument("--baseline", help=m("arg.gate_baseline"))
 
 
 def profile_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:

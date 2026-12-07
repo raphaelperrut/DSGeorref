@@ -9,6 +9,7 @@ from typing import Any
 
 import jsonschema
 import pytest
+from conftest import results
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.commands import corpus_baseline_file
 from dsgeorref_geo.contexts.geometric_quality.domain import corpus
 
@@ -29,30 +30,6 @@ def _json(name: str) -> Doc:
 MANIFEST = corpus.validate(corpus.parse(_json("examples/corpus-manifest.example.json")))
 SENTINELS = _json("examples/sentinel-set.example.json")
 BLIND = _json("examples/benchmark-result.example.json")
-
-
-def _result(split: str, outcomes: list[Doc]) -> Doc:
-    return {**copy.deepcopy(BLIND), "split": split, "outcomes": outcomes}
-
-
-def results() -> list[Doc]:
-    """The example candidate on the three splits: development, validation and blind."""
-    development = _result(
-        "development",
-        [
-            {"pair_id": "faixa-a-par-1", "verdict": "accepted", "rmse_m": 8.0},
-            {"pair_id": "faixa-a-par-2", "verdict": "abstained"},
-        ],
-    )
-    validation = _result(
-        "validation_protected",
-        [
-            {"pair_id": "faixa-b-par-1", "verdict": "accepted", "rmse_m": 10.0},
-            {"pair_id": "faixa-b-par-2", "verdict": "rejected"},
-            {"pair_id": "faixa-b-negativo-facil", "verdict": "rejected"},
-        ],
-    )
-    return [development, validation, copy.deepcopy(BLIND)]
 
 
 def _baseline(sentinels: Doc = SENTINELS, documents: list[Doc] | None = None) -> Doc:
