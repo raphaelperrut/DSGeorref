@@ -767,6 +767,22 @@
     "arg.res_out": {
       "en": "folder for results.json and results.csv",
       "pt-BR": "pasta para results.json e results.csv"
+    },
+    "cmd.ops.output-grid": {
+      "en": "print the output grids of an estimated homography (reference CRS and EPSG:4674) with the photo's native resolution",
+      "pt-BR": "mostra as grades de saída de uma homografia estimada (CRS da referência e EPSG:4674) com a resolução nativa da foto"
+    },
+    "arg.out_candidate": {
+      "en": "homography candidate (homography-candidate.schema.json)",
+      "pt-BR": "candidato de homografia (homography-candidate.schema.json)"
+    },
+    "arg.out_profile": {
+      "en": "output profile (output-profile.schema.json)",
+      "pt-BR": "perfil de saída (output-profile.schema.json)"
+    },
+    "arg.out_capture": {
+      "en": "optional capture metadata of the photo (capture-metadata.schema.json): scale, scan DPI, camera, flying height",
+      "pt-BR": "metadados de captura da foto, opcionais (capture-metadata.schema.json): escala, DPI da digitalização, câmera, altura de voo"
     }
   },
   "argparse": {

@@ -208,7 +208,7 @@ REQ-OBS-001,NAO_FUNCIONAL,P1,ADR-054,EPIC-039,STORY-0234,telemetry_contract,PEND
 REQ-OBS-002,NAO_FUNCIONAL,P1,ADR-054,EPIC-005/EPIC-039,STORY-0706/STORY-0232,test_opentelemetry_context_propagation_exporter_outage,PENDING
 REQ-OFF-001,NAO_FUNCIONAL,P0,ADR-052,EPIC-058/EPIC-083,STORY-0359/STORY-0517,test_offline_zero_egress_restricted_allowlist_connected_audit,PENDING
 REQ-OSS-001,GOVERNANCA,P0,ADR-056,EPIC-007/EPIC-042/EPIC-109,STORY-0032/STORY-0251/STORY-0678,license_and_dependency_inventory,PENDING
-REQ-OUT-001,FUNCIONAL,P0,ADR-042,EPIC-040/EPIC-044,STORY-0238/STORY-0261,test_native_resolution_policy_resampling_ratio,PENDING
+REQ-OUT-001,FUNCIONAL,P0,ADR-042,EPIC-040/EPIC-044,STORY-0238/STORY-0261,test_native_resolution_policy_resampling_ratio,ACCEPTED
 REQ-PLN-001,FUNCIONAL,P1,ADR-016,EPIC-002/EPIC-110,STORY-0755,test_roadmap_horizons_outcomes_gates_and_date_exception,PENDING
 REQ-PLN-002,FUNCIONAL,P1,ADR-037,EPIC-002/EPIC-110,STORY-0755,test_layered_milestones_gate_release_mapping,PENDING
 REQ-PLN-003,FUNCIONAL,P1,ADR-016,EPIC-002/EPIC-110,STORY-0755,test_sequence_gates_dependencies_priority_override_audit,PENDING
@@ -250,7 +250,7 @@ REQ-QUAL-003,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-034/EPIC-037,STORY-0730/STORY-02
 REQ-QUAL-004,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-025,STORY-0136/STORY-0143,test_quality_profile_immutable_version_hash_calibration_clone,ACCEPTED
 REQ-QUAL-005,FUNCIONAL,P0,ADR-046,EPIC-034/EPIC-038,STORY-0742/STORY-0227,test_deformation_summary_heatmap_dense_consistency,PENDING
 REQ-RAS-001,CONTRATO,P0,ADR-042,EPIC-044/EPIC-045/EPIC-093,STORY-0262/STORY-0269/STORY-0571,test_nodata_alpha_coverage_analysis_mask_separation,PENDING
-REQ-RAS-002,CONTRATO,P1,ADR-049,EPIC-044/EPIC-097,STORY-0262/STORY-0599,test_output_grid_extent_alignment_pixel_anchor_and_no_half_pixel_shift,PENDING
+REQ-RAS-002,CONTRATO,P1,ADR-049,EPIC-044/EPIC-097,STORY-0262/STORY-0599,test_output_grid_extent_alignment_pixel_anchor_and_no_half_pixel_shift,ACCEPTED
 REQ-RAS-003,CONTRATO,P1,ADR-042,EPIC-024/EPIC-097,STORY-0730/STORY-0599,test_resolution_native_information_jacobian_limits_and_no_false_superresolution,PENDING
 REQ-RAS-004,CONTRATO,P1,ADR-042,EPIC-095/EPIC-097,STORY-0585/STORY-0599,test_resampling_kernel_by_band_content_scale_and_mask_integrity,PENDING
 REQ-RAS-005,CONTRATO,P1,ADR-040,EPIC-046/EPIC-097,STORY-0276/STORY-0599,test_cog_grid_metadata_overviews_validity_roundtrip_and_atomic_publication,PENDING

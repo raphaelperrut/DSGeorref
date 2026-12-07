@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0.0",
+  "scale_denominator": 60000,
+  "scan_dpi": 600,
+  "focal_length_mm": null,
+  "flying_height_m": null,
+  "camera": null,
+  "notes": "AST-10, USAF, década de 1960: escala aproximada 1:60.000, digitalização a 600 dpi"
+}

@@ -28,6 +28,10 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--provenance", required=True, help=m("arg.res_provenance"))
         leaf.add_argument("--out", required=True, help=m("arg.res_out"))
         leaf.add_argument("--root", help=m("arg.corpus_root"))
+    elif action == "output-grid":  # EPIC-044 Lote 1
+        leaf.add_argument("candidate", help=m("arg.out_candidate"))
+        leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))
+        leaf.add_argument("--capture", help=m("arg.out_capture"))
     elif action == "source-fetch":  # EPIC-027 Lote 3
         leaf.add_argument("catalog", help=m("arg.src_catalog"))
         leaf.add_argument("--policy", required=True, help=m("arg.src_policy"))

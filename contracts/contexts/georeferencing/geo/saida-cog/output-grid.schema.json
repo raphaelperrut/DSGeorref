@@ -1,0 +1,305 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/output-grid/1.0.0",
+  "title": "DSGeorref — grades de saída de uma homografia aceita",
+  "description": "EPIC-044 Lote 1 (REQ-OUT-001, REQ-RAS-002). O que o renderizador segue (Lote 2): a grade técnica canônica no CRS da referência (metros) e a grade de entrega em EPSG:4674 (longitude, latitude em graus), cada uma renderizada direto da foto original numa reamostragem só. As duas: pixel como área, geotransform do GDAL (x0, px, 0, y0, 0, -py) com (x0, y0) no canto superior esquerdo do primeiro pixel, origem em múltiplo do pixel e extensão que contém a pegada inteira da foto. A resolução traz o GSD medido (mínimo, mediana, máximo), o pixel escolhido, as razões máximas de redução e de superamostragem e, com metadados de captura, o GSD esperado, a divergência e os avisos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "candidate",
+    "photo",
+    "technical",
+    "delivery",
+    "resolution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+        },
+        "profile_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "sha256"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "width",
+        "height",
+        "pixel_space"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pixel_space": {
+          "const": "target_pixel_corner_origin"
+        }
+      }
+    },
+    "technical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crs",
+        "axis_order",
+        "unit",
+        "pixel_anchor",
+        "geotransform",
+        "width",
+        "height",
+        "pixel_size"
+      ],
+      "properties": {
+        "crs": {
+          "type": "string",
+          "pattern": "^EPSG:[0-9]{4,6}$"
+        },
+        "axis_order": {
+          "const": "easting_northing"
+        },
+        "unit": {
+          "const": "metre"
+        },
+        "pixel_anchor": {
+          "const": "area"
+        },
+        "geotransform": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "number"
+          },
+          "prefixItems": [
+            {},
+            {
+              "exclusiveMinimum": 0
+            },
+            {
+              "const": 0
+            },
+            {},
+            {
+              "const": 0
+            },
+            {
+              "exclusiveMaximum": 0
+            }
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pixel_size": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crs",
+        "axis_order",
+        "unit",
+        "pixel_anchor",
+        "geotransform",
+        "width",
+        "height",
+        "pixel_size"
+      ],
+      "properties": {
+        "crs": {
+          "const": "EPSG:4674"
+        },
+        "axis_order": {
+          "const": "longitude_latitude"
+        },
+        "unit": {
+          "const": "degree"
+        },
+        "pixel_anchor": {
+          "const": "area"
+        },
+        "geotransform": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "number"
+          },
+          "prefixItems": [
+            {},
+            {
+              "exclusiveMinimum": 0
+            },
+            {
+              "const": 0
+            },
+            {},
+            {
+              "const": 0
+            },
+            {
+              "exclusiveMaximum": 0
+            }
+          ]
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pixel_size": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "measured_gsd_m",
+        "pixel_size_m",
+        "reduction_ratio_max",
+        "upsampling_ratio_max",
+        "expected_gsd_m",
+        "expected_divergence",
+        "warnings"
+      ],
+      "properties": {
+        "policy": {
+          "enum": [
+            "native_median"
+          ]
+        },
+        "measured_gsd_m": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "min",
+            "median",
+            "max"
+          ],
+          "properties": {
+            "min": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "median": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "pixel_size_m": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "reduction_ratio_max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "upsampling_ratio_max": {
+          "type": "number",
+          "minimum": 0
+        },
+        "expected_gsd_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "expected_divergence": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
