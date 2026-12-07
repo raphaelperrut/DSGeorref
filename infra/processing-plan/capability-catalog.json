@@ -1,0 +1,128 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_version": "1.0.0",
+  "stage_catalog_version": "1.0.0",
+  "capabilities": [
+    {
+      "capability_id": "janela-do-manifesto",
+      "capability_version": "1.0.0",
+      "stage": "reference_search",
+      "kind": "bootstrap",
+      "summary": "Recorta a janela da referência em volta da posição aproximada da foto (índice de fotos ou manifesto).",
+      "eligible_when": "A foto tem posição aproximada conhecida (índice de fotos ou janela declarada).",
+      "inputs": [
+        "target_image",
+        "approximate_location",
+        "reference_raster"
+      ],
+      "preconditions": [
+        "approximate_location"
+      ],
+      "outputs": [
+        "reference_candidates"
+      ],
+      "profile_kind": null,
+      "budget": {
+        "work_units_per_item": 1,
+        "network": false
+      }
+    },
+    {
+      "capability_id": "busca-provavel",
+      "capability_version": "1.0.0",
+      "stage": "reference_search",
+      "kind": "retrieval",
+      "summary": "Ranqueia janelas prováveis da referência dentro da folha indicada (EPIC-022); só ranqueia, nunca aceita.",
+      "eligible_when": "A folha da carta (MI ou INOM) da foto é conhecida e há um perfil de busca fixado.",
+      "inputs": [
+        "target_image",
+        "sheet_prior",
+        "reference_raster"
+      ],
+      "preconditions": [
+        "sheet_prior"
+      ],
+      "outputs": [
+        "reference_candidates"
+      ],
+      "profile_kind": "search_profile",
+      "budget": {
+        "work_units_per_item": 2,
+        "network": false
+      }
+    },
+    {
+      "capability_id": "classico",
+      "capability_version": "1.0.0",
+      "stage": "matching",
+      "kind": "classic",
+      "summary": "Casamento clássico de feições e estimativa robusta da homografia projetiva (EPIC-023).",
+      "eligible_when": "Há ao menos um candidato de referência e um perfil de matching fixado.",
+      "inputs": [
+        "target_image",
+        "reference_raster",
+        "reference_candidates"
+      ],
+      "preconditions": [
+        "reference_candidates"
+      ],
+      "outputs": [
+        "gcp",
+        "homography"
+      ],
+      "profile_kind": "matching_profile",
+      "budget": {
+        "work_units_per_item": 4,
+        "network": false
+      }
+    },
+    {
+      "capability_id": "sgv",
+      "capability_version": "1.0.0",
+      "stage": "verification",
+      "kind": "verifier",
+      "summary": "Strong Geometric Verifier: aceita, manda para revisão ou rejeita o candidato, fail-closed (EPIC-024).",
+      "eligible_when": "Há uma homografia candidata e um perfil do SGV fixado.",
+      "inputs": [
+        "target_image",
+        "reference_raster",
+        "homography"
+      ],
+      "preconditions": [
+        "homography"
+      ],
+      "outputs": [
+        "sgv_verdict",
+        "acceptance"
+      ],
+      "profile_kind": "sgv_profile",
+      "budget": {
+        "work_units_per_item": 1,
+        "network": false
+      }
+    },
+    {
+      "capability_id": "proveniencia",
+      "capability_version": "1.0.0",
+      "stage": "provenance",
+      "kind": "record",
+      "summary": "Registra a proveniência e o lineage de cada candidato e veredito (EPIC-026).",
+      "eligible_when": "Há um veredito do SGV para o candidato.",
+      "inputs": [
+        "homography",
+        "sgv_verdict"
+      ],
+      "preconditions": [
+        "sgv_verdict"
+      ],
+      "outputs": [
+        "provenance_manifest"
+      ],
+      "profile_kind": null,
+      "budget": {
+        "work_units_per_item": 1,
+        "network": false
+      }
+    }
+  ]
+}

@@ -238,3 +238,6 @@ contracts/contexts/geometric_quality/geo/strong-geometric-verifier/README.md,BC-
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/sgv-profile.schema.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/examples/sgv-profile.example.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/examples/sgv-verdict.example.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/etapas-e-capabilities/README.md,BC-004,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/etapas-e-capabilities/stage-catalog.schema.json,BC-004,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/etapas-e-capabilities/capability-catalog.schema.json,BC-004,contexts,VERSIONED,NO

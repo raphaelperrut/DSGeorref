@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/processing-plan/stage-catalog/1.0.0",
+  "title": "DSGeorref — catálogo de etapas canônicas do ProcessingPlan",
+  "description": "EPIC-029 Lote 1 (REQ-AI-008, ADR-051). As etapas do pipeline classic-first, em ordem. Cada etapa tem um contexto dono, uma classe de recurso do job (BC-010), as etapas que precisam vir antes dela e as evidências que ela pode produzir. O domínio confere ainda: ids únicos; requires só cita etapas anteriores; cada evidência é produzida por uma única etapa. O catálogo oficial fica em infra/processing-plan/stage-catalog.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "stages"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "catalog_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage_id",
+          "owner",
+          "resource_class",
+          "requires",
+          "allowed_outputs"
+        ],
+        "properties": {
+          "stage_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "^BC-[0-9]{3}$"
+          },
+          "resource_class": {
+            "enum": [
+              "interactive",
+              "standard",
+              "batch",
+              "gpu"
+            ]
+          },
+          "requires": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+            }
+          },
+          "allowed_outputs": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "reference_candidates",
+                "gcp",
+                "homography",
+                "sgv_verdict",
+                "acceptance",
+                "provenance_manifest"
+              ]
+            },
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}
