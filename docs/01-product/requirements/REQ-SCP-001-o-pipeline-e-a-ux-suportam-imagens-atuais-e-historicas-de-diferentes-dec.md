@@ -4,7 +4,7 @@
 - **Categoria:** `SCP`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-053`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Product/Geo`
 
 ## Requisito
