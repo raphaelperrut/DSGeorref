@@ -9456,7 +9456,7 @@
         "EPIC-028"
       ],
       "evidence_or_test": "test_cross_decade_corpus_and_no_temporal_hardcode",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Product/Geo",
       "file": "REQ-SCP-001-o-pipeline-e-a-ux-suportam-imagens-atuais-e-historicas-de-diferentes-dec.md",
       "owning_context": "BC-007",

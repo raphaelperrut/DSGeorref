@@ -71,3 +71,25 @@ Depois, as dimensões. Todas precisam passar; ganho em uma não compensa outra (
 Regras do perfil:
 - A decisão usa `validation_protected` ou `holdout_blind`, nunca `development`.
 - Os números ficam no perfil, não no código. O perfil de exemplo é ilustrativo; os limites reais são decisão do Owner quando houver o primeiro benchmark.
+
+## Eixos canônicos: período, sensor e qualidade (EPIC-028)
+
+O pipeline serve imagens de qualquer década, sensor e qualidade (REQ-SCP-001). Esses três
+são **dados do corpus** (os `strata` do manifesto), nunca constantes do código:
+
+| Eixo | O que é | Exemplos de valores |
+|---|---|---|
+| `decade` | década do alvo (obrigatório) | 1955, 1985, 2015 |
+| `sensor` | o que captou o alvo | `aerofoto_pb`, `aerofoto_cor`, `satelite_pan` |
+| `quality` | classe de qualidade do alvo, atribuída por quem monta o corpus | `boa`, `regular`, `ruim` |
+
+- O relatório (`corpus-report`), a avaliação e o gate de promoção estratificam por
+  **qualquer** eixo declarado e por qualquer valor. Um valor declarado sem pares aparece
+  em `gaps`.
+- `test_cross_decade.py` comprova isso com um corpus de 1955, 1985 e 2015, aerofotos e
+  satélite, de qualidade boa e ruim, sem nenhuma imagem dos anos 1960. O mesmo teste
+  varre o pipeline geo (BC-005, BC-006 e BC-007) atrás de anos e décadas escritos como
+  constantes.
+- O AST-10 ainda declara só `decade` (1960) e `reference_coverage`. Os eixos de sensor e
+  qualidade entram quando houver um segundo acervo, ou uma classificação de qualidade
+  das fotos.
