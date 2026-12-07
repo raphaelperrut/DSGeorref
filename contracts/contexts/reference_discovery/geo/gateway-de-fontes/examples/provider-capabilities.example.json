@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0.0",
+  "provider_id": "catalogo-exemplo",
+  "provider_version": "1.0.0",
+  "name": "Catálogo de exemplo (fictício)",
+  "capabilities": {
+    "search": {
+      "hosts": [
+        "catalogo.exemplo.org"
+      ]
+    },
+    "metadata": {
+      "hosts": [
+        "catalogo.exemplo.org"
+      ]
+    },
+    "download": {
+      "hosts": [
+        "dados.exemplo.org"
+      ]
+    }
+  },
+  "asset_classes": [
+    {
+      "class_id": "ortho-livre",
+      "cost": "free",
+      "authorization": "none",
+      "license": {
+        "id": "CC-BY-4.0",
+        "url": "https://creativecommons.org/licenses/by/4.0/"
+      },
+      "redistribution": "allowed"
+    },
+    {
+      "class_id": "ortho-com-conta",
+      "cost": "free",
+      "authorization": "account",
+      "license": {
+        "id": "termos-do-provider",
+        "url": "https://catalogo.exemplo.org/termos"
+      },
+      "redistribution": "forbidden"
+    },
+    {
+      "class_id": "alta-resolucao-paga",
+      "cost": "paid",
+      "authorization": "agreement",
+      "license": {
+        "id": "comercial",
+        "url": "https://catalogo.exemplo.org/comercial"
+      },
+      "redistribution": "forbidden"
+    },
+    {
+      "class_id": "sem-classificacao",
+      "cost": "unknown",
+      "authorization": "none",
+      "license": null,
+      "redistribution": "unknown"
+    }
+  ],
+  "terms_reviewed_at": "2026-12-06"
+}

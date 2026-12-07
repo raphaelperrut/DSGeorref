@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "restrita-catalogo-exemplo",
+  "mode": "restricted",
+  "allowed_providers": [
+    "catalogo-exemplo"
+  ],
+  "limits": {
+    "connect_timeout_s": 10,
+    "total_timeout_s": 600,
+    "max_bytes": 4294967296,
+    "max_redirects": 3
+  },
+  "allowed_content_types": [
+    "image/tiff",
+    "application/json",
+    "application/geo+json",
+    "application/xml"
+  ],
+  "trusted_networks": []
+}

@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/provider-capabilities/1.0.0",
+  "title": "DSGeorref — capacidades e classes de ativos de um provider de referências",
+  "description": "EPIC-027 Lote 1 (REQ-SRC-002, ADR-047). O que um provider oferece: só busca, metadados e download, cada um com os hosts que usa; não existe capacidade de compra, pedido ou cobrança. Cada classe de ativo declara custo, autorização exigida, licença e redistribuição; só uma classe gratuita, sem autorização e com licença conhecida é baixável. Custo ou licença desconhecidos bloqueiam (fail-closed).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "provider_id",
+    "provider_version",
+    "name",
+    "capabilities",
+    "asset_classes",
+    "terms_reviewed_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "provider_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "provider_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "search",
+        "metadata",
+        "download"
+      ],
+      "description": "exatamente estas três; null quando o provider não oferece",
+      "properties": {
+        "search": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hosts"
+              ],
+              "properties": {
+                "hosts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+                    "description": "nome DNS em minúsculas, sem porta nem esquema"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "metadata": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hosts"
+              ],
+              "properties": {
+                "hosts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+                    "description": "nome DNS em minúsculas, sem porta nem esquema"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "download": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "hosts"
+              ],
+              "properties": {
+                "hosts": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$",
+                    "description": "nome DNS em minúsculas, sem porta nem esquema"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "asset_classes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "class_id",
+          "cost",
+          "authorization",
+          "license",
+          "redistribution"
+        ],
+        "properties": {
+          "class_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "cost": {
+            "enum": [
+              "free",
+              "paid",
+              "unknown"
+            ]
+          },
+          "authorization": {
+            "enum": [
+              "none",
+              "account",
+              "agreement"
+            ]
+          },
+          "license": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "url"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "url": {
+                    "type": "string",
+                    "pattern": "^https://"
+                  }
+                }
+              }
+            ]
+          },
+          "redistribution": {
+            "enum": [
+              "allowed",
+              "forbidden",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "terms_reviewed_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "quando os termos do provider foram conferidos por último"
+    }
+  }
+}

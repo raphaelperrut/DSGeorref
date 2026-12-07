@@ -10427,7 +10427,7 @@
         "EPIC-041"
       ],
       "evidence_or_test": "test_free_download_only_and_purchase_blocked",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Providers/Security",
       "file": "REQ-SRC-002-aquisicao-automatizada-baixa-somente-ativos-gratuitos-e-autorizados-o-si.md",
       "owning_context": "BC-005",
