@@ -1,0 +1,226 @@
+{
+ "schema": "demonstração do EPIC-030 (Lote 3): o resultado de cada foto da partição development do AST-10, sucesso ou falha, montado só com dados já registrados no repositório",
+ "run_on": "2026-12-07, sem rodada nova: derivado dos arquivos registrados (teste tests/backend/result_reporting/results/test_ast10_demo.py)",
+ "corpus_id": "ast10-mi1991",
+ "sources": {
+  "images": "corpus-manifest.json (id, nome, diretório e caminho relativos à raiz do corpus, SHA-256)",
+  "files": "relatorio-verificacao.json (corpus-verify de 2026-12-05: todos os arquivos com o tamanho e o SHA-256 registrados; por isso nenhuma foto aparece com input.unavailable)",
+  "matching": "benchmark-epic-023-dev-classico.json (status e código de falha do candidato)",
+  "verdicts": "benchmark-epic-024-dev-sgv.json, janelas do manifesto (veredito e classe de falha do SGV)",
+  "provenance": "benchmark-epic-026-proveniencia.json (SHA-256 canônico do documento de proveniência de cada par)"
+ },
+ "note": "só os pares positivos: os negativos são controles do benchmark, não imagens do lote. Ficam de fora o SHA-256 do candidato e a evidência completa do diagnóstico, que estão nos arquivos do computador do Owner; o ops georef-results rodado lá grava o resultado completo (ImageResult 1.0.0) e confere de novo cada arquivo de imagem",
+ "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+ "taxonomy_version": "1.0.0",
+ "summary": {
+  "images": 15,
+  "accepted": 0,
+  "reviewable": 0,
+  "rejected": 11,
+  "failed": 4,
+  "cancelled": 0
+ },
+ "codes": {
+  "matching.degenerate_configuration": 4,
+  "verification.implausible_geometry": 1,
+  "verification.incomplete_metrics": 4,
+  "verification.insufficient_evidence": 6
+ },
+ "results": [
+  {
+   "image": {
+    "id": "ast10-03702",
+    "name": "Voo-usaf-03702 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03702 (2).tif",
+    "sha256": "63b84bebda0aa9b26b84e5f7a3daf644457d3f615301b5f559c3e520956d058a"
+   },
+   "attempt": "ast10-03702-positivo",
+   "status": "rejected",
+   "code": "verification.implausible_geometry",
+   "provenance_sha256": "7b3b3564c14084da0d443c667ea3fe83d4951287511705747abc63b9d9fbb11d"
+  },
+  {
+   "image": {
+    "id": "ast10-03703",
+    "name": "Voo-usaf-03703 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03703 (2).tif",
+    "sha256": "312fbb553f72d122aa5863a8e33e842d25056ae732739fc314858dabdb0de032"
+   },
+   "attempt": "ast10-03703-positivo",
+   "status": "rejected",
+   "code": "verification.incomplete_metrics",
+   "provenance_sha256": "4d1835da92ab6b297085d497af7741333cd41f65f1099a0aef681ad79dd5e7d3"
+  },
+  {
+   "image": {
+    "id": "ast10-03704",
+    "name": "Voo-usaf-03704 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03704 (2).tif",
+    "sha256": "a1149a4652ab050e7313578521efcfc5395d70f46472e639e5403fd7a1004dc1"
+   },
+   "attempt": "ast10-03704-positivo",
+   "status": "rejected",
+   "code": "verification.incomplete_metrics",
+   "provenance_sha256": "731bca8f47359046cded032dce0dc507293e615250bc6be46b5eeeddc363c0a4"
+  },
+  {
+   "image": {
+    "id": "ast10-03705",
+    "name": "Voo-usaf-03705 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03705 (2).tif",
+    "sha256": "6ad525108c4f2f71ff76c66839a8e5f92dbcf21da54e080cba75c4c65f67a9bc"
+   },
+   "attempt": "ast10-03705-positivo",
+   "status": "failed",
+   "code": "matching.degenerate_configuration",
+   "provenance_sha256": "eef96b05e4f98f065f45f29368c420a71ab138409e9999882bd5a23e1b260c44"
+  },
+  {
+   "image": {
+    "id": "ast10-03706",
+    "name": "Voo-usaf-03706.tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03706.tif",
+    "sha256": "21d068913586e7e8236577e33513c6e8dd394c5a713461f22ceab5dfb30c07b6"
+   },
+   "attempt": "ast10-03706-positivo",
+   "status": "rejected",
+   "code": "verification.insufficient_evidence",
+   "provenance_sha256": "95dfb59a15acb0703172de63e5c544e5ecc6513bd2bb83683b9b018ec30c48a0"
+  },
+  {
+   "image": {
+    "id": "ast10-03707",
+    "name": "Voo-usaf-03707 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03707 (2).tif",
+    "sha256": "5eaeb207d1d1305b944b32f9f8332ac369de35a5800918324d92ab039644713d"
+   },
+   "attempt": "ast10-03707-positivo",
+   "status": "rejected",
+   "code": "verification.insufficient_evidence",
+   "provenance_sha256": "030f40b1b8b189265c9ec41dd2e979081a0dc030cc3d1dac10c82b33dadc3abb"
+  },
+  {
+   "image": {
+    "id": "ast10-03708",
+    "name": "Voo-usaf-03708.tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03708.tif",
+    "sha256": "71e39345888a6d57b29bccc75aedf436e701758c4d0d13fb344b39ce5868c82d"
+   },
+   "attempt": "ast10-03708-positivo",
+   "status": "rejected",
+   "code": "verification.insufficient_evidence",
+   "provenance_sha256": "135f3065bf6695b1dec1b7259e8bbdd6a124a0a56ff410f635998a1ca7551720"
+  },
+  {
+   "image": {
+    "id": "ast10-03709",
+    "name": "Voo-usaf-03709 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03709 (2).tif",
+    "sha256": "137b62c88a03ebc17595d567f12132a18354320a3b7afc91cae5e679cf14f432"
+   },
+   "attempt": "ast10-03709-positivo",
+   "status": "failed",
+   "code": "matching.degenerate_configuration",
+   "provenance_sha256": "ee338f038bf35b9cf84ed3fcd5649851aa857ec025960792633bdc77c9963a4d"
+  },
+  {
+   "image": {
+    "id": "ast10-03710",
+    "name": "Voo-usaf-03710 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03710 (2).tif",
+    "sha256": "7914c7d80825fbc9e2764417ae762adfe0fe0708c82bf1587551b57399aea3ea"
+   },
+   "attempt": "ast10-03710-positivo",
+   "status": "rejected",
+   "code": "verification.insufficient_evidence",
+   "provenance_sha256": "12bf90bd56f384fac272be432668297bcc576cd0a504fde6a3165f449dc5e91d"
+  },
+  {
+   "image": {
+    "id": "ast10-03711",
+    "name": "Voo-usaf-03711 (3).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03711 (3).tif",
+    "sha256": "753c2590c560ed15659025cbe8b68e2653ca7140c53f1dccb6fcebb37d6f5670"
+   },
+   "attempt": "ast10-03711-positivo",
+   "status": "rejected",
+   "code": "verification.incomplete_metrics",
+   "provenance_sha256": "fec68db3febc222c9d1f9c52b8c61dbb998104f5bbabf1dd5b052f98e49bf21e"
+  },
+  {
+   "image": {
+    "id": "ast10-03712",
+    "name": "Voo-usaf-03712.tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03712.tif",
+    "sha256": "1852c6bfc1cacb9809b01e85cc9536b213a605290225fbe70a51dc75a827b35e"
+   },
+   "attempt": "ast10-03712-positivo",
+   "status": "rejected",
+   "code": "verification.incomplete_metrics",
+   "provenance_sha256": "af224a6b22e7bffec0b614d8118c58166eefdadc5f3907c0eb193b55d854b962"
+  },
+  {
+   "image": {
+    "id": "ast10-03713",
+    "name": "Voo-usaf-03713.tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-03713.tif",
+    "sha256": "31fe54e16f97dd443da0b2b2088465e0b50a374db79f024bb0606d98645e4a98"
+   },
+   "attempt": "ast10-03713-positivo",
+   "status": "failed",
+   "code": "matching.degenerate_configuration",
+   "provenance_sha256": "2069da9383f6d73d7bb61fda29375493bf5c2b620baddf65a02b6b3f2c334a7c"
+  },
+  {
+   "image": {
+    "id": "ast10-8448",
+    "name": "Voo-usaf-8448 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-8448 (2).tif",
+    "sha256": "7f9e4174ff6b1ec467b8ec371d9292fef02815a5a34055f72d00e96e707e1768"
+   },
+   "attempt": "ast10-8448-positivo",
+   "status": "failed",
+   "code": "matching.degenerate_configuration",
+   "provenance_sha256": "6ea79ce89dc030b6687452c15fd8fa8b81033862915394e0876d6b5c95638faa"
+  },
+  {
+   "image": {
+    "id": "ast10-8449",
+    "name": "Voo-usaf-8449 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-8449 (2).tif",
+    "sha256": "8e54babd38cec005c8c0c02a851b4902fe2abef6f667347fe25e336fabb6d0df"
+   },
+   "attempt": "ast10-8449-positivo",
+   "status": "rejected",
+   "code": "verification.insufficient_evidence",
+   "provenance_sha256": "dcd043327e0cc02b6065583ed2dac12c2e6c3cdf69e3a35e4644588a37d0fced"
+  },
+  {
+   "image": {
+    "id": "ast10-8450",
+    "name": "Voo-usaf-8450 (2).tif",
+    "directory": "mi_1991/selecionadas",
+    "relative_path": "mi_1991/selecionadas/Voo-usaf-8450 (2).tif",
+    "sha256": "bd146d0c6c5df931b1aacc8fe677b064ccd869730bfb162d1af16f296c35e9aa"
+   },
+   "attempt": "ast10-8450-positivo",
+   "status": "rejected",
+   "code": "verification.insufficient_evidence",
+   "provenance_sha256": "1f912fb2a82651d87118682ba05eaaf3906881059108def059e4150b8e1f25e5"
+  }
+ ]
+}

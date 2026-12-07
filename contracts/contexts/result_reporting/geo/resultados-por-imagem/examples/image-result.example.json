@@ -1,0 +1,277 @@
+{
+  "schema_version": "1.0.0",
+  "image": {
+    "id": "b1",
+    "name": "b1.tif",
+    "directory": "fotos",
+    "relative_path": "fotos/b1.tif",
+    "sha256": "7f66194d9bbc877493c3c609d006d143bbeb7fa52765540a8a205cdfd6157f96"
+  },
+  "attempt": "b1-positivo",
+  "status": "rejected",
+  "diagnostic": {
+    "schema_version": "2.0.0",
+    "taxonomy_version": "1.0.0",
+    "code": "verification.insufficient_evidence",
+    "stage": "verification",
+    "category": "quality",
+    "source": {
+      "context": "BC-007",
+      "code": "insufficient_evidence"
+    },
+    "summary": "Evidência insuficiente para aceitar: poucos inliers ou baixa razão de inliers.",
+    "evidence": {
+      "hard_gates": [
+        {
+          "name": "metrics_present",
+          "passed": false,
+          "value": 16,
+          "limit": 16,
+          "detail": "todas as métricas obrigatórias presentes e finitas"
+        }
+      ],
+      "review_gates": [
+        {
+          "name": "inlier_ratio",
+          "outcome": "accept",
+          "value": 0.45,
+          "accept": 0.3,
+          "reject": 0.1
+        },
+        {
+          "name": "transfer_error_p50_m",
+          "outcome": "accept",
+          "value": 21.0,
+          "accept": 40.0,
+          "reject": 150.0
+        },
+        {
+          "name": "transfer_error_p95_m",
+          "outcome": "accept",
+          "value": 88.0,
+          "accept": 120.0,
+          "reject": 400.0
+        },
+        {
+          "name": "transfer_error_p95_px",
+          "outcome": "accept",
+          "value": 31.0,
+          "accept": 50.0,
+          "reject": 160.0
+        },
+        {
+          "name": "coverage_hull",
+          "outcome": "accept",
+          "value": 0.52,
+          "accept": 0.4,
+          "reject": 0.1
+        },
+        {
+          "name": "coverage_cells",
+          "outcome": "accept",
+          "value": 0.69,
+          "accept": 0.5,
+          "reject": 0.2
+        },
+        {
+          "name": "max_leverage",
+          "outcome": "accept",
+          "value": 0.31,
+          "accept": 0.5,
+          "reject": 0.9
+        },
+        {
+          "name": "condition_log10",
+          "outcome": "accept",
+          "value": 4.2,
+          "accept": 6.0,
+          "reject": 10.0
+        },
+        {
+          "name": "loo_max_shift_m",
+          "outcome": "review",
+          "value": 72.0,
+          "accept": 50.0,
+          "reject": 200.0
+        },
+        {
+          "name": "area_log_ratio",
+          "outcome": "accept",
+          "value": 0.06,
+          "accept": 0.2,
+          "reject": 0.36
+        },
+        {
+          "name": "angle_deviation_deg",
+          "outcome": "accept",
+          "value": 1.8,
+          "accept": 5.0,
+          "reject": 10.0
+        },
+        {
+          "name": "side_ratio",
+          "outcome": "accept",
+          "value": 1.03,
+          "accept": 1.08,
+          "reject": 1.15
+        },
+        {
+          "name": "aspect_deviation",
+          "outcome": "accept",
+          "value": 0.02,
+          "accept": 0.08,
+          "reject": 0.15
+        },
+        {
+          "name": "local_scale_ratio",
+          "outcome": "accept",
+          "value": 1.09,
+          "accept": 1.25,
+          "reject": 1.5
+        },
+        {
+          "name": "anisotropy_p95",
+          "outcome": "accept",
+          "value": 1.05,
+          "accept": 1.15,
+          "reject": 1.35
+        },
+        {
+          "name": "nonaffine_residual_m",
+          "outcome": "accept",
+          "value": 11.0,
+          "accept": 30.0,
+          "reject": 100.0
+        }
+      ],
+      "metrics": {
+        "inlier_ratio": {
+          "value": 0.45,
+          "space": "dimensionless",
+          "unit": "1",
+          "direction": "higher_is_better",
+          "normalization": "inliers / candidates"
+        },
+        "transfer_error_p50_m": {
+          "value": 21.0,
+          "space": "reference_map",
+          "unit": "m",
+          "direction": "lower_is_better",
+          "normalization": "symmetric, median"
+        },
+        "transfer_error_p95_m": {
+          "value": 88.0,
+          "space": "reference_map",
+          "unit": "m",
+          "direction": "lower_is_better",
+          "normalization": "symmetric, 95th percentile"
+        },
+        "transfer_error_p95_px": {
+          "value": 31.0,
+          "space": "target_pixel",
+          "unit": "px",
+          "direction": "lower_is_better",
+          "normalization": "symmetric, 95th percentile"
+        },
+        "coverage_hull": {
+          "value": 0.52,
+          "space": "target_footprint",
+          "unit": "1",
+          "direction": "higher_is_better",
+          "normalization": "inlier convex hull / useful area"
+        },
+        "coverage_cells": {
+          "value": 0.69,
+          "space": "target_footprint",
+          "unit": "1",
+          "direction": "higher_is_better",
+          "normalization": "occupied grid cells / cells"
+        },
+        "max_leverage": {
+          "value": 0.31,
+          "space": "dimensionless",
+          "unit": "1",
+          "direction": "lower_is_better",
+          "normalization": "largest hat-matrix diagonal"
+        },
+        "condition_log10": {
+          "value": 4.2,
+          "space": "dimensionless",
+          "unit": "log10",
+          "direction": "lower_is_better",
+          "normalization": "normalised homography"
+        },
+        "loo_max_shift_m": {
+          "value": 72.0,
+          "space": "reference_map",
+          "unit": "m",
+          "direction": "lower_is_better",
+          "normalization": "largest footprint-corner shift, leave one out"
+        },
+        "area_log_ratio": {
+          "value": 0.06,
+          "space": "dimensionless",
+          "unit": "ln",
+          "direction": "lower_is_better",
+          "normalization": "|ln(projected area / expected area)|"
+        },
+        "angle_deviation_deg": {
+          "value": 1.8,
+          "space": "reference_map",
+          "unit": "deg",
+          "direction": "lower_is_better",
+          "normalization": "largest corner angle away from 90"
+        },
+        "side_ratio": {
+          "value": 1.03,
+          "space": "reference_map",
+          "unit": "1",
+          "direction": "lower_is_better",
+          "normalization": "largest opposite-sides ratio"
+        },
+        "aspect_deviation": {
+          "value": 0.02,
+          "space": "dimensionless",
+          "unit": "1",
+          "direction": "lower_is_better",
+          "normalization": "|projected aspect / image aspect - 1|"
+        },
+        "local_scale_ratio": {
+          "value": 1.09,
+          "space": "target_footprint",
+          "unit": "1",
+          "direction": "lower_is_better",
+          "normalization": "max / min Jacobian determinant on the grid"
+        },
+        "anisotropy_p95": {
+          "value": 1.05,
+          "space": "target_footprint",
+          "unit": "1",
+          "direction": "lower_is_better",
+          "normalization": "95th percentile of singular-value ratio"
+        },
+        "nonaffine_residual_m": {
+          "value": 11.0,
+          "space": "reference_map",
+          "unit": "m",
+          "direction": "lower_is_better",
+          "normalization": "largest grid gap to the best affine"
+        }
+      }
+    },
+    "probable_causes": [
+      "correspondências fracas",
+      "referência de outra época ou sensor"
+    ],
+    "retryability": "new_attempt",
+    "remediations": [
+      "review_manually",
+      "add_control_points",
+      "choose_other_reference"
+    ]
+  },
+  "lineage": {
+    "candidate_sha256": "0e59b91a37bc7cc5528be6fa0c41e87eee1b7bf7397c31a8386f257563c2f0fd",
+    "provenance_sha256": "b1b08849e28ec4ea4253a804895e556936dd242c34f3c8d5203945acf0b1dd15"
+  }
+}

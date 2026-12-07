@@ -1,0 +1,480 @@
+{
+  "schema_version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "execution": {
+    "corpus_id": "teste",
+    "corpus_digest": "13f6c2dd3192edefd381c3a95dd5efe897dc11477b4a501c36605c465750330c",
+    "window_source": "manifest",
+    "matching_profile": {
+      "profile_id": "classico-teste",
+      "profile_version": "0.1.0",
+      "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+    },
+    "sgv_profile": {
+      "profile_id": "sgv-teste",
+      "profile_version": "0.1.0",
+      "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  },
+  "summary": {
+    "images": 7,
+    "accepted": 1,
+    "reviewable": 1,
+    "rejected": 1,
+    "failed": 3,
+    "cancelled": 0,
+    "unreported": 1
+  },
+  "results": [
+    {
+      "schema_version": "1.0.0",
+      "image": {
+        "id": "c1",
+        "name": "c1.tif",
+        "directory": "",
+        "relative_path": "c1.tif",
+        "sha256": "71dda5f1de5516ed9b20c33d6e858e056ca3cf4137d2f744a3642dba1eac8a6b"
+      },
+      "attempt": "c1-positivo",
+      "status": "failed",
+      "diagnostic": {
+        "schema_version": "2.0.0",
+        "taxonomy_version": "1.0.0",
+        "code": "matching.too_few_correspondences",
+        "stage": "matching",
+        "category": "geometry",
+        "source": {
+          "context": "BC-006",
+          "code": "too_few_correspondences"
+        },
+        "summary": "Poucas correspondências entre imagem e referência.",
+        "evidence": {
+          "counts": {
+            "target_features": 35021,
+            "reference_features": 49880,
+            "candidates": 6,
+            "inliers": 0
+          },
+          "detail": "6 correspondências após recíproco e ratio; o perfil exige 8"
+        },
+        "probable_causes": [
+          "mudança grande da paisagem entre as datas",
+          "sensores muito diferentes",
+          "janela errada"
+        ],
+        "retryability": "new_attempt",
+        "remediations": [
+          "choose_other_reference",
+          "widen_reference_search",
+          "add_control_points"
+        ]
+      },
+      "lineage": {
+        "candidate_sha256": "29c3dbb053cf6fd01456670f6bb76470ff801ef46ac1985afd69b89214967353",
+        "provenance_sha256": "b0465ca09c97274ad73e4fea746cf20496a41553c2086a790265d806de02780c"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "image": {
+        "id": "b1",
+        "name": "b1.tif",
+        "directory": "fotos",
+        "relative_path": "fotos/b1.tif",
+        "sha256": "7f66194d9bbc877493c3c609d006d143bbeb7fa52765540a8a205cdfd6157f96"
+      },
+      "attempt": "b1-positivo",
+      "status": "rejected",
+      "diagnostic": {
+        "schema_version": "2.0.0",
+        "taxonomy_version": "1.0.0",
+        "code": "verification.insufficient_evidence",
+        "stage": "verification",
+        "category": "quality",
+        "source": {
+          "context": "BC-007",
+          "code": "insufficient_evidence"
+        },
+        "summary": "Evidência insuficiente para aceitar: poucos inliers ou baixa razão de inliers.",
+        "evidence": {
+          "hard_gates": [
+            {
+              "name": "metrics_present",
+              "passed": false,
+              "value": 16,
+              "limit": 16,
+              "detail": "todas as métricas obrigatórias presentes e finitas"
+            }
+          ],
+          "review_gates": [
+            {
+              "name": "inlier_ratio",
+              "outcome": "accept",
+              "value": 0.45,
+              "accept": 0.3,
+              "reject": 0.1
+            },
+            {
+              "name": "transfer_error_p50_m",
+              "outcome": "accept",
+              "value": 21.0,
+              "accept": 40.0,
+              "reject": 150.0
+            },
+            {
+              "name": "transfer_error_p95_m",
+              "outcome": "accept",
+              "value": 88.0,
+              "accept": 120.0,
+              "reject": 400.0
+            },
+            {
+              "name": "transfer_error_p95_px",
+              "outcome": "accept",
+              "value": 31.0,
+              "accept": 50.0,
+              "reject": 160.0
+            },
+            {
+              "name": "coverage_hull",
+              "outcome": "accept",
+              "value": 0.52,
+              "accept": 0.4,
+              "reject": 0.1
+            },
+            {
+              "name": "coverage_cells",
+              "outcome": "accept",
+              "value": 0.69,
+              "accept": 0.5,
+              "reject": 0.2
+            },
+            {
+              "name": "max_leverage",
+              "outcome": "accept",
+              "value": 0.31,
+              "accept": 0.5,
+              "reject": 0.9
+            },
+            {
+              "name": "condition_log10",
+              "outcome": "accept",
+              "value": 4.2,
+              "accept": 6.0,
+              "reject": 10.0
+            },
+            {
+              "name": "loo_max_shift_m",
+              "outcome": "review",
+              "value": 72.0,
+              "accept": 50.0,
+              "reject": 200.0
+            },
+            {
+              "name": "area_log_ratio",
+              "outcome": "accept",
+              "value": 0.06,
+              "accept": 0.2,
+              "reject": 0.36
+            },
+            {
+              "name": "angle_deviation_deg",
+              "outcome": "accept",
+              "value": 1.8,
+              "accept": 5.0,
+              "reject": 10.0
+            },
+            {
+              "name": "side_ratio",
+              "outcome": "accept",
+              "value": 1.03,
+              "accept": 1.08,
+              "reject": 1.15
+            },
+            {
+              "name": "aspect_deviation",
+              "outcome": "accept",
+              "value": 0.02,
+              "accept": 0.08,
+              "reject": 0.15
+            },
+            {
+              "name": "local_scale_ratio",
+              "outcome": "accept",
+              "value": 1.09,
+              "accept": 1.25,
+              "reject": 1.5
+            },
+            {
+              "name": "anisotropy_p95",
+              "outcome": "accept",
+              "value": 1.05,
+              "accept": 1.15,
+              "reject": 1.35
+            },
+            {
+              "name": "nonaffine_residual_m",
+              "outcome": "accept",
+              "value": 11.0,
+              "accept": 30.0,
+              "reject": 100.0
+            }
+          ],
+          "metrics": {
+            "inlier_ratio": {
+              "value": 0.45,
+              "space": "dimensionless",
+              "unit": "1",
+              "direction": "higher_is_better",
+              "normalization": "inliers / candidates"
+            },
+            "transfer_error_p50_m": {
+              "value": 21.0,
+              "space": "reference_map",
+              "unit": "m",
+              "direction": "lower_is_better",
+              "normalization": "symmetric, median"
+            },
+            "transfer_error_p95_m": {
+              "value": 88.0,
+              "space": "reference_map",
+              "unit": "m",
+              "direction": "lower_is_better",
+              "normalization": "symmetric, 95th percentile"
+            },
+            "transfer_error_p95_px": {
+              "value": 31.0,
+              "space": "target_pixel",
+              "unit": "px",
+              "direction": "lower_is_better",
+              "normalization": "symmetric, 95th percentile"
+            },
+            "coverage_hull": {
+              "value": 0.52,
+              "space": "target_footprint",
+              "unit": "1",
+              "direction": "higher_is_better",
+              "normalization": "inlier convex hull / useful area"
+            },
+            "coverage_cells": {
+              "value": 0.69,
+              "space": "target_footprint",
+              "unit": "1",
+              "direction": "higher_is_better",
+              "normalization": "occupied grid cells / cells"
+            },
+            "max_leverage": {
+              "value": 0.31,
+              "space": "dimensionless",
+              "unit": "1",
+              "direction": "lower_is_better",
+              "normalization": "largest hat-matrix diagonal"
+            },
+            "condition_log10": {
+              "value": 4.2,
+              "space": "dimensionless",
+              "unit": "log10",
+              "direction": "lower_is_better",
+              "normalization": "normalised homography"
+            },
+            "loo_max_shift_m": {
+              "value": 72.0,
+              "space": "reference_map",
+              "unit": "m",
+              "direction": "lower_is_better",
+              "normalization": "largest footprint-corner shift, leave one out"
+            },
+            "area_log_ratio": {
+              "value": 0.06,
+              "space": "dimensionless",
+              "unit": "ln",
+              "direction": "lower_is_better",
+              "normalization": "|ln(projected area / expected area)|"
+            },
+            "angle_deviation_deg": {
+              "value": 1.8,
+              "space": "reference_map",
+              "unit": "deg",
+              "direction": "lower_is_better",
+              "normalization": "largest corner angle away from 90"
+            },
+            "side_ratio": {
+              "value": 1.03,
+              "space": "reference_map",
+              "unit": "1",
+              "direction": "lower_is_better",
+              "normalization": "largest opposite-sides ratio"
+            },
+            "aspect_deviation": {
+              "value": 0.02,
+              "space": "dimensionless",
+              "unit": "1",
+              "direction": "lower_is_better",
+              "normalization": "|projected aspect / image aspect - 1|"
+            },
+            "local_scale_ratio": {
+              "value": 1.09,
+              "space": "target_footprint",
+              "unit": "1",
+              "direction": "lower_is_better",
+              "normalization": "max / min Jacobian determinant on the grid"
+            },
+            "anisotropy_p95": {
+              "value": 1.05,
+              "space": "target_footprint",
+              "unit": "1",
+              "direction": "lower_is_better",
+              "normalization": "95th percentile of singular-value ratio"
+            },
+            "nonaffine_residual_m": {
+              "value": 11.0,
+              "space": "reference_map",
+              "unit": "m",
+              "direction": "lower_is_better",
+              "normalization": "largest grid gap to the best affine"
+            }
+          }
+        },
+        "probable_causes": [
+          "correspondências fracas",
+          "referência de outra época ou sensor"
+        ],
+        "retryability": "new_attempt",
+        "remediations": [
+          "review_manually",
+          "add_control_points",
+          "choose_other_reference"
+        ]
+      },
+      "lineage": {
+        "candidate_sha256": "0e59b91a37bc7cc5528be6fa0c41e87eee1b7bf7397c31a8386f257563c2f0fd",
+        "provenance_sha256": "b1b08849e28ec4ea4253a804895e556936dd242c34f3c8d5203945acf0b1dd15"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "image": {
+        "id": "a1",
+        "name": "a1.tif",
+        "directory": "fotos/faixa-a",
+        "relative_path": "fotos/faixa-a/a1.tif",
+        "sha256": "8c37ff1a30eaf16d8359fc484275fcba58347f15e0be4f94f6a2a4097ab2f3aa"
+      },
+      "attempt": "a1-positivo",
+      "status": "accepted",
+      "diagnostic": null,
+      "lineage": {
+        "candidate_sha256": "332b2efc955e182fc976fc7dcb0722a4155f96f5743e8f0757a7e514f8633606",
+        "provenance_sha256": "d5ab1a1e8fee2e0fdf28330c137fad4c3c2734d52f2f5da147431d8d8ae55d42"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "image": {
+        "id": "a2",
+        "name": "a2.tif",
+        "directory": "fotos/faixa-a",
+        "relative_path": "fotos/faixa-a/a2.tif",
+        "sha256": "0d1d443f159f1fce16856618160e42be3636fdae3939d21f564b20b8a6d2a617"
+      },
+      "attempt": "a2-positivo",
+      "status": "reviewable",
+      "diagnostic": null,
+      "lineage": {
+        "candidate_sha256": "f57bfe9137769daf2ecc8f4f4bc20d841030456e126625f6227436767dca7a3e",
+        "provenance_sha256": "41c74c284866a75c7b25fe0f1092db8a4b216f06deb445f482e7facbc7940170"
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "image": {
+        "id": "d1",
+        "name": "d1.tif",
+        "directory": "fotos/faixa-d",
+        "relative_path": "fotos/faixa-d/d1.tif",
+        "sha256": "1930448252358b50bfae1043882e72cc1e733d384ff09264e3809c41ddfc84df"
+      },
+      "attempt": "d1-positivo",
+      "status": "failed",
+      "diagnostic": {
+        "schema_version": "2.0.0",
+        "taxonomy_version": "1.0.0",
+        "code": "input.unavailable",
+        "stage": "input",
+        "category": "input",
+        "source": {
+          "context": "BC-003",
+          "code": "unavailable"
+        },
+        "summary": "O arquivo da imagem não está disponível ou mudou desde o registro.",
+        "evidence": {
+          "detail": "arquivo ausente: fotos/faixa-d/d1.tif"
+        },
+        "probable_causes": [
+          "arquivo removido ou movido",
+          "conteúdo alterado (SHA-256 diferente do registrado)"
+        ],
+        "retryability": "never",
+        "remediations": [
+          "check_input_file"
+        ]
+      },
+      "lineage": {
+        "candidate_sha256": null,
+        "provenance_sha256": null
+      }
+    },
+    {
+      "schema_version": "1.0.0",
+      "image": {
+        "id": "e1",
+        "name": "=e1.tif",
+        "directory": "fotos/faixa-e",
+        "relative_path": "fotos/faixa-e/=e1.tif",
+        "sha256": "b32d7aa78036873d16bb53d3e1532626bfcedfa8a37d18e04433e2d1f496513e"
+      },
+      "attempt": "e1-positivo",
+      "status": "failed",
+      "diagnostic": {
+        "schema_version": "2.0.0",
+        "taxonomy_version": "1.0.0",
+        "code": "input.unavailable",
+        "stage": "input",
+        "category": "input",
+        "source": {
+          "context": "BC-003",
+          "code": "unavailable"
+        },
+        "summary": "O arquivo da imagem não está disponível ou mudou desde o registro.",
+        "evidence": {
+          "detail": "SHA-256 diferente do registrado no manifesto: fotos/faixa-e/=e1.tif"
+        },
+        "probable_causes": [
+          "arquivo removido ou movido",
+          "conteúdo alterado (SHA-256 diferente do registrado)"
+        ],
+        "retryability": "never",
+        "remediations": [
+          "check_input_file"
+        ]
+      },
+      "lineage": {
+        "candidate_sha256": null,
+        "provenance_sha256": null
+      }
+    }
+  ],
+  "unreported": [
+    {
+      "image": {
+        "id": "f1",
+        "name": "f1.tif",
+        "directory": "fotos",
+        "relative_path": "fotos/f1.tif",
+        "sha256": "2588dad56b005427305b61cbe835bf6f476fd720866eff93fe4fdeee590accb9"
+      },
+      "attempt": "f1-positivo",
+      "problem": "problema da rodada sem código na taxonomia: sem janela da busca para o alvo"
+    }
+  ]
+}

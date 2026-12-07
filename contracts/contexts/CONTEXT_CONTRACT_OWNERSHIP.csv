@@ -253,3 +253,9 @@ contracts/contexts/processing_plan/geo/api-de-planos/access.json,BC-004,contexts
 contracts/contexts/processing_plan/geo/api-de-planos/planning-profile.schema.json,BC-004,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/taxonomia-de-falhas/README.md,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/taxonomia-de-falhas/failure-taxonomy.schema.json,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/resultados-por-imagem/README.md,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/resultados-por-imagem/image-result.schema.json,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/resultados-por-imagem/image-results.schema.json,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/resultados-por-imagem/examples/image-result.example.json,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/resultados-por-imagem/examples/image-results.example.json,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/resultados-por-imagem/examples/image-results.example.csv,BC-012,contexts,VERSIONED,NO

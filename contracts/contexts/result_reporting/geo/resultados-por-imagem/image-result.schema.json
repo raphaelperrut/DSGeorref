@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/result-reporting/image-result/1.0.0",
+  "title": "DSGeorref — resultado por imagem (ImageResult)",
+  "description": "EPIC-030 Lote 3 (REQ-EPIC-037). Toda imagem do lote tem um resultado, sucesso ou falha: a imagem (id, nome, diretório e caminho relativos à raiz do lote, SHA-256 registrado), a tentativa que o produziu, o status, o diagnóstico da falha nas palavras da taxonomia (FailureDiagnostic 2.0.0, contracts/domain/failure-diagnostic.schema.json) e a lineage (SHA-256 canônico do candidato de homografia e do documento de proveniência). accepted e reviewable: julgados pelo SGV, sem diagnóstico (revisão não é falha); rejected: rejeitado pelo SGV, diagnóstico da verificação; failed: não georreferenciada (entrada, matching, execução), diagnóstico de outra etapa; cancelled: não processada, sem diagnóstico nem lineage. Arquivo ausente ou alterado desde o registro é failed com input.unavailable. O domínio (BC-012) confere ainda que nome e diretório saem do caminho e o diagnóstico contra a versão da taxonomia que ele declara.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "image",
+    "attempt",
+    "status",
+    "diagnostic",
+    "lineage"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "directory",
+        "relative_path",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "directory": {
+          "type": "string"
+        },
+        "relative_path": {
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "pattern": "(^/|\\\\|^[A-Za-z]:|(^|/)\\.{1,2}(/|$)|//)"
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "attempt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "accepted",
+        "reviewable",
+        "rejected",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "diagnostic": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "FailureDiagnostic 2.0.0",
+      "required": [
+        "schema_version",
+        "taxonomy_version",
+        "code",
+        "stage"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "2.0.0"
+        }
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_sha256",
+        "provenance_sha256"
+      ],
+      "properties": {
+        "candidate_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "provenance_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "reviewable"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostic": {
+            "type": "null"
+          },
+          "attempt": {
+            "type": "string"
+          },
+          "lineage": {
+            "properties": {
+              "candidate_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "provenance_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "rejected"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostic": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "const": "verification"
+              }
+            }
+          },
+          "attempt": {
+            "type": "string"
+          },
+          "lineage": {
+            "properties": {
+              "candidate_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "provenance_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "failed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostic": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "not": {
+                  "const": "verification"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "cancelled"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnostic": {
+            "type": "null"
+          },
+          "lineage": {
+            "properties": {
+              "candidate_sha256": {
+                "const": null
+              },
+              "provenance_sha256": {
+                "const": null
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

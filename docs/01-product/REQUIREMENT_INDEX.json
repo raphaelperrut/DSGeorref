@@ -3787,7 +3787,7 @@
         "EPIC-037"
       ],
       "evidence_or_test": "test_success_failure_name_relative_path_exports",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/UX",
       "file": "REQ-EPIC-037-toda-imagem-do-lote-possui-resultado-consultavel-com-nome-diretorio-rela.md",
       "owning_context": "BC-012",
