@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/output-profile/1.0.0",
+  "title": "DSGeorref — OutputProfile",
+  "description": "EPIC-044 Lote 1 (ADR-042, REQ-OUT-001, REQ-RAS-001, REQ-RAS-002). Como uma homografia aceita vira o raster georreferenciado. Resolução: native_median, a mediana da resolução local da própria foto medida pelo Jacobiano da homografia, arredondada ao quantum, com limites de redução e de superamostragem em qualquer ponto da foto e a tolerância contra o GSD previsto pelos metadados de captura. Grade: pixel como área, origem em múltiplo do pixel, extensão igual à pegada inteira da foto (nunca recortada), entrega em EPSG:4674. Reamostragem da imagem pelo perfil, máscaras sempre por vizinho mais próximo. Sem valor de nodata: a validade fica numa máscara interna e num arquivo. COG: bloco potência de 2, DEFLATE (sem perda) ou JPEG com qualidade, overviews até ficar menor que overview_min_px. Nada tem default no código.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_version",
+    "provisional",
+    "resolution",
+    "grid",
+    "resampling",
+    "masks",
+    "cog"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "samples_per_side",
+        "pixel_quantum_m",
+        "max_reduction_ratio",
+        "max_upsampling_ratio",
+        "expected_gsd_tolerance"
+      ],
+      "properties": {
+        "policy": {
+          "enum": [
+            "native_median"
+          ]
+        },
+        "samples_per_side": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 257
+        },
+        "pixel_quantum_m": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10
+        },
+        "max_reduction_ratio": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "max_upsampling_ratio": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "expected_gsd_tolerance": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pixel_anchor",
+        "alignment",
+        "extent",
+        "delivery_crs",
+        "edge_samples"
+      ],
+      "properties": {
+        "pixel_anchor": {
+          "const": "area"
+        },
+        "alignment": {
+          "const": "pixel_multiple"
+        },
+        "extent": {
+          "const": "full_footprint"
+        },
+        "delivery_crs": {
+          "enum": [
+            "EPSG:4674"
+          ]
+        },
+        "edge_samples": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 4096
+        }
+      }
+    },
+    "resampling": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "imagery",
+        "mask"
+      ],
+      "properties": {
+        "imagery": {
+          "enum": [
+            "nearest",
+            "bilinear",
+            "cubic",
+            "lanczos"
+          ]
+        },
+        "mask": {
+          "const": "nearest"
+        }
+      }
+    },
+    "masks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodata",
+        "validity"
+      ],
+      "properties": {
+        "nodata": {
+          "const": "none"
+        },
+        "validity": {
+          "const": "internal_and_file"
+        }
+      }
+    },
+    "cog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "block_px",
+        "compression",
+        "jpeg_quality",
+        "overview_min_px",
+        "overview_resampling",
+        "mask_compression"
+      ],
+      "properties": {
+        "block_px": {
+          "enum": [
+            128,
+            256,
+            512,
+            1024,
+            2048,
+            4096
+          ]
+        },
+        "compression": {
+          "enum": [
+            "DEFLATE",
+            "JPEG"
+          ]
+        },
+        "jpeg_quality": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 100
+        },
+        "overview_min_px": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 4096
+        },
+        "overview_resampling": {
+          "enum": [
+            "average",
+            "nearest",
+            "cubic"
+          ]
+        },
+        "mask_compression": {
+          "const": "DEFLATE"
+        }
+      },
+      "if": {
+        "properties": {
+          "compression": {
+            "const": "JPEG"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "jpeg_quality": {
+            "type": "integer"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "jpeg_quality": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  }
+}

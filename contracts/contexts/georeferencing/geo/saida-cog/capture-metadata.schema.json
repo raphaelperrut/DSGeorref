@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/capture-metadata/1.0.0",
+  "title": "DSGeorref — metadados de captura de uma foto",
+  "description": "EPIC-044 Lote 1. O que o operador sabe do voo e da digitalização; todo campo é opcional (null). Não decide a resolução de saída, que é medida na própria foto: com escala (ou altura de voo e distância focal) e DPI, prevê o GSD da digitalização (escala × 0,0254 / DPI), e a grade de saída avisa quando o medido diverge além da tolerância do perfil.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scale_denominator",
+    "scan_dpi",
+    "focal_length_mm",
+    "flying_height_m",
+    "camera",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "scale_denominator": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "scan_dpi": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "focal_length_mm": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "flying_height_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "camera": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    }
+  }
+}

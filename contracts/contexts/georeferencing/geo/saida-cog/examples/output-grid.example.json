@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "profile": {
+    "profile_id": "saida-cog-historica",
+    "profile_version": "0.1.0",
+    "sha256": "f81b97b9cacc53a9c39eef391f696f296a07c91da47f01d36fbc8e0595bde8e9"
+  },
+  "candidate": {
+    "candidate_id": "exemplo-estimado",
+    "sha256": "34e44603ab2adbb2c1e9a6e245f009a38e289c034ddf36bbd2ccb7340d58eb68"
+  },
+  "photo": {
+    "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "width": 5400,
+    "height": 5280,
+    "pixel_space": "target_pixel_corner_origin"
+  },
+  "technical": {
+    "crs": "EPSG:32723",
+    "axis_order": "easting_northing",
+    "unit": "metre",
+    "pixel_anchor": "area",
+    "geotransform": [
+      193411.92,
+      1.04,
+      0.0,
+      8543191.28,
+      0.0,
+      -1.04
+    ],
+    "width": 13800,
+    "height": 6759,
+    "pixel_size": [
+      1.04,
+      1.04
+    ]
+  },
+  "delivery": {
+    "crs": "EPSG:4674",
+    "axis_order": "longitude_latitude",
+    "unit": "degree",
+    "pixel_anchor": "area",
+    "geotransform": [
+      -47.828238472467,
+      9.58734001e-06,
+      0.0,
+      -13.162385576469,
+      0.0,
+      -9.39386011e-06
+    ],
+    "width": 13766,
+    "height": 6894,
+    "pixel_size": [
+      9.58734001e-06,
+      9.39386011e-06
+    ]
+  },
+  "resolution": {
+    "policy": "native_median",
+    "measured_gsd_m": {
+      "min": 1.038851,
+      "median": 1.040756,
+      "max": 1.042666
+    },
+    "pixel_size_m": 1.04,
+    "reduction_ratio_max": 1.001106,
+    "upsampling_ratio_max": 1.002564,
+    "expected_gsd_m": 2.54,
+    "expected_divergence": 0.590254,
+    "warnings": [
+      "a resolução medida (1.041 m) diverge da esperada pelos metadados de captura (2.540 m) em 59%"
+    ]
+  }
+}

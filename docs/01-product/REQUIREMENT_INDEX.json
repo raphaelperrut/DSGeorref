@@ -6706,7 +6706,7 @@
         "EPIC-044"
       ],
       "evidence_or_test": "test_native_resolution_policy_resampling_ratio",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-OUT-001-o-outputprofile-e-versionado-e-preserva-ao-maximo-a-resolucao-efetiva-da.md",
       "owning_context": "BC-014",
@@ -7894,7 +7894,7 @@
         "EPIC-097"
       ],
       "evidence_or_test": "test_output_grid_extent_alignment_pixel_anchor_and_no_half_pixel_shift",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-RAS-002-a-grade-de-saida-explicita-extensao-alinhamento-pixel-anchor-e-evita-des.md",
       "owning_context": "BC-006",

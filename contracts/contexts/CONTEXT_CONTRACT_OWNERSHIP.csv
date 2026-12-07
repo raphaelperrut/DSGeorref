@@ -217,6 +217,13 @@ contracts/contexts/georeferencing/geo/correspondencias-e-homografia/homography-c
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/homography-candidate.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/homography-candidate-failed.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/README.md,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/output-profile.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/capture-metadata.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/output-grid.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/examples/output-profile.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/examples/capture-metadata.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/examples/output-grid.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/README.md,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/egress-policy.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/provider-capabilities.schema.json,BC-005,contexts,VERSIONED,NO

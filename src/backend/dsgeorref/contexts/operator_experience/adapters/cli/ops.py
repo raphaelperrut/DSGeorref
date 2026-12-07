@@ -61,6 +61,9 @@ gateway; exit 0 ok, 3 refused, 1 unusable;
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
 [--root DIR]` (EPIC-030 Lote 3) exports one result per image of a run (results.json and
 results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
+`ops output-grid CANDIDATE --output-profile FILE [--capture FILE]` (EPIC-044 Lote 1)
+prints the output grids of an estimated homography, in the reference CRS and in EPSG:4674,
+with the native resolution; exit 0 the grid, 3 refused, 1 unusable;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -81,6 +84,7 @@ CLONES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.cloning"
 PROMOTION = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.promoting"
 CALIBRATION = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.calibrating"
 SOURCES = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.commands"
+OUTPUT = "dsgeorref_geo.contexts.georeferencing.adapters.output.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
     *(
@@ -95,6 +99,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-verify",
         "georef-provenance",
         "georef-results",
+        "output-grid",
     ),
     *(
         "quality-profile-init",
@@ -128,6 +133,8 @@ def run(
         return provenance(args, out)
     if action == "georef-results":
         return results(args, env, out)
+    if action == "output-grid":
+        return output_grid(args, out, err, m)
     if action.startswith("plan-"):
         return planning(action, args, out)
     if action.startswith("quality-profile-") or action in ("sgv-calibrate", "source-fetch"):
@@ -340,6 +347,20 @@ def results(args: Any, env: Mapping[str, str], out: IO[str] | None) -> int:
     report, code = results_file(Path(args.manifest), folders, Path(args.out), _path(args.root), env)
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return code
+
+
+def output_grid(args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
+    """`ops output-grid` (EPIC-044 Lote 1): the BC-006 output grids of a candidate."""
+    try:
+        module = import_module(OUTPUT)
+    except ImportError:  # the geo package is not on this instance's path
+        print(m("error.corpus_unavailable"), file=err)
+        return 1
+    report, code = module.output_grid_file(
+        Path(args.candidate), Path(args.output_profile), _path(args.capture)
+    )
+    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
+    return int(code)
 
 
 def planning(action: str, args: Any, out: IO[str] | None) -> int:
