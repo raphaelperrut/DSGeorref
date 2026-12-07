@@ -10535,7 +10535,7 @@
         "EPIC-028"
       ],
       "evidence_or_test": "test_layered_versioned_stratified_scientific_baselines_sentinels_and_blind_promotion_set",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Quality/Geo/AI",
       "file": "REQ-SRG-001-baselines-cientificos-devem-ser-versionados-estratificados-e-separados-e.md",
       "owning_context": "BC-007",

@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_id": "classico-spike-1127-sgv",
+  "baseline_version": "1.0.0",
+  "created": "2026-12-07",
+  "corpus_id": "ast10-mi1991",
+  "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+  "candidate": {
+    "name": "classico-spike-1127",
+    "version": "0.1.0",
+    "sha256": "aa68304b489b98976afb505ad9fc965ccb0b07757dfe31fd579322b6c15b352e"
+  },
+  "layers": {
+    "development": {
+      "result_sha256": "8ce5f8ea7cf3d05880dc2506c90c48c929e8e7cf5406914f7f4dd9bb7025c3a5",
+      "contamination": null,
+      "strata": {
+        "total": {
+          "positives": 15,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 4,
+          "negatives_accepted": 0
+        },
+        "decade=1960": {
+          "positives": 15,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 4,
+          "negatives_accepted": 0
+        },
+        "decade=2020": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "reference_coverage=completa": {
+          "positives": 12,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 4,
+          "negatives_accepted": 0
+        },
+        "reference_coverage=parcial": {
+          "positives": 3,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        }
+      }
+    }
+  },
+  "sentinels": {
+    "set_version": "1.0.0",
+    "set_sha256": "6d57e97f9f951dcaff0c47964487cb3d67435aef70bf49ffcee9cf42130fbb26",
+    "total": 3,
+    "held": 3,
+    "broken": [],
+    "outcomes": [
+      {
+        "pair_id": "ast10-03704-negativo-dificil",
+        "expect": "rejected",
+        "verdict": "rejected",
+        "held": true
+      },
+      {
+        "pair_id": "ast10-03709-negativo-dificil",
+        "expect": "rejected",
+        "verdict": "rejected",
+        "held": true
+      },
+      {
+        "pair_id": "ast10-8450-negativo-dificil",
+        "expect": "rejected",
+        "verdict": "rejected",
+        "held": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "corpus_id": "ast10-mi1991",
+  "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+  "set_version": "1.0.0",
+  "sentinels": [
+    {
+      "pair_id": "ast10-03704-negativo-dificil",
+      "expect": "rejected",
+      "reason": "negativo difícil: a janela do próprio positivo deslocada 24 km, mesma paisagem e relevo; aceitá-lo é falso aceite"
+    },
+    {
+      "pair_id": "ast10-03709-negativo-dificil",
+      "expect": "rejected",
+      "reason": "negativo difícil: a janela do próprio positivo deslocada 24 km, mesma paisagem e relevo; aceitá-lo é falso aceite"
+    },
+    {
+      "pair_id": "ast10-8450-negativo-dificil",
+      "expect": "rejected",
+      "reason": "negativo difícil: a janela do próprio positivo deslocada 24 km, mesma paisagem e relevo; aceitá-lo é falso aceite"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "corpus_id": "corpus-exemplo",
+  "corpus_digest": "d4243f6647ca6c3537e64017b252faf32197b254e8086cdca64254530cd6b7d2",
+  "set_version": "1.0.0",
+  "sentinels": [
+    {
+      "pair_id": "faixa-a-par-1",
+      "expect": "accepted",
+      "reason": "Exemplo: positivo limpo, relevo ondulado; qualquer candidato sério o aceita"
+    },
+    {
+      "pair_id": "faixa-b-negativo-facil",
+      "expect": "rejected",
+      "reason": "Exemplo: referência de outra faixa; aceitá-lo é falso aceite"
+    }
+  ]
+}

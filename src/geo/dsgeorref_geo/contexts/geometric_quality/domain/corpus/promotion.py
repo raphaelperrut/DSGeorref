@@ -25,12 +25,12 @@ from .report import target_splits
 PROMOTE, REJECT = "PROMOTE", "REJECT"
 
 
-def _integrity(manifest: Manifest, result: BenchmarkResult, profile: PromotionProfile) -> list[str]:
+def result_problems(manifest: Manifest, result: BenchmarkResult) -> list[str]:
+    """The result is about this corpus and covers every pair of its split exactly once,
+    with an RMSE for every accepted positive (also what a baseline requires)."""
     out = []
     if (result.corpus_id, result.corpus_digest) != (manifest.corpus_id, manifest.digest):
         out.append("o resultado não é deste corpus (corpus_id ou corpus_digest diferem)")
-    if result.split != profile.deciding_split:
-        out.append(f"o resultado é de {result.split}; o perfil decide por {profile.deciding_split}")
     split_of = target_splits(manifest)
     expected = {
         p.pair_id for p in manifest.pairs if split_of.get(p.target_asset_id) == result.split
@@ -45,6 +45,13 @@ def _integrity(manifest: Manifest, result: BenchmarkResult, profile: PromotionPr
         for o in result.outcomes
         if o.pair_id in positive and o.verdict == "accepted" and o.rmse_m is None
     ]
+    return out
+
+
+def _integrity(manifest: Manifest, result: BenchmarkResult, profile: PromotionProfile) -> list[str]:
+    out = result_problems(manifest, result)
+    if result.split != profile.deciding_split:
+        out.append(f"o resultado é de {result.split}; o perfil decide por {profile.deciding_split}")
     return out
 
 

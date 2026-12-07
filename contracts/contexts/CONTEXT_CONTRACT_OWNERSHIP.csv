@@ -207,6 +207,10 @@ contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/benchma
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/benchmark-result.example.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/promotion-profile.schema.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/promotion-profile.example.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/sentinel-set.schema.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/sentinel-set.example.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/benchmark-baseline.schema.json,BC-007,contexts,VERSIONED,NO
+contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/examples/benchmark-baseline.example.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/README.md,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/matching-profile.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/homography-candidate.schema.json,BC-006,contexts,VERSIONED,NO

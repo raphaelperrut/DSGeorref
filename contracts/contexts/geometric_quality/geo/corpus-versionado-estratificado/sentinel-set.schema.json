@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/geometric-quality/sentinel-set/1.0.0",
+  "title": "DSGeorref — conjunto de sentinelas de um corpus",
+  "description": "EPIC-028 Lote 2 (REQ-SRG-001). Pares cujo veredito é conhecido e não pode mudar: um positivo limpo que precisa continuar aceito, um negativo difícil que precisa continuar rejeitado. Arquivo próprio, versionado e ligado ao digest do corpus. O domínio também confere: cada par existe no corpus; nenhuma sentinela fica em holdout_blind (o cego continua cego); um positivo só espera accepted e um negativo só espera rejected. Lido por `dsgeorref ops corpus-baseline`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "corpus_id",
+    "corpus_digest",
+    "set_version",
+    "sentinels"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "corpus_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "corpus_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "set_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "sentinels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair_id",
+          "expect",
+          "reason"
+        ],
+        "properties": {
+          "pair_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "expect": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  }
+}

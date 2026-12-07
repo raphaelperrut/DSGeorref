@@ -1,0 +1,268 @@
+{
+  "schema_version": "1.0.0",
+  "baseline_id": "pipeline-classico",
+  "baseline_version": "1.0.0",
+  "created": "2026-12-07",
+  "corpus_id": "corpus-exemplo",
+  "corpus_digest": "d4243f6647ca6c3537e64017b252faf32197b254e8086cdca64254530cd6b7d2",
+  "candidate": {
+    "name": "pipeline-classico",
+    "version": "0.1.0",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "layers": {
+    "development": {
+      "result_sha256": "7b440c1555c41a4202f6bc6c94677a30cdd7647d9604230de9705d565f4a3e8e",
+      "contamination": null,
+      "strata": {
+        "total": {
+          "positives": 1,
+          "accepted": 0,
+          "abstained": 1,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "condition=limpa": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "condition=anotacao": {
+          "positives": 1,
+          "accepted": 0,
+          "abstained": 1,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "decade=1960": {
+          "positives": 1,
+          "accepted": 0,
+          "abstained": 1,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "decade=1980": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "decade=2020": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "terrain=ondulado": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "terrain=plano": {
+          "positives": 1,
+          "accepted": 0,
+          "abstained": 1,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        }
+      }
+    },
+    "validation_protected": {
+      "result_sha256": "d798167c5c1237cc18178261b28620dfce41f5eb6c5fc79ad90b85da0e71a417",
+      "contamination": null,
+      "strata": {
+        "total": {
+          "positives": 2,
+          "accepted": 1,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            10.0
+          ],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "condition=limpa": {
+          "positives": 1,
+          "accepted": 1,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            10.0
+          ],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "condition=anotacao": {
+          "positives": 1,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "decade=1960": {
+          "positives": 2,
+          "accepted": 1,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            10.0
+          ],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "decade=1980": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "decade=2020": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "terrain=ondulado": {
+          "positives": 1,
+          "accepted": 1,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            10.0
+          ],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "terrain=plano": {
+          "positives": 1,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        }
+      }
+    },
+    "holdout_blind": {
+      "result_sha256": "f86ba57d01126fdc14ba36707a1b4ee886d0801da74d258e0b3dda7bec08fa18",
+      "contamination": "Exemplo: partição já vista num spike anterior",
+      "strata": {
+        "total": {
+          "positives": 2,
+          "accepted": 2,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            12.5,
+            20.0
+          ],
+          "negatives": 1,
+          "negatives_accepted": 0
+        },
+        "condition=limpa": {
+          "positives": 1,
+          "accepted": 1,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            12.5
+          ],
+          "negatives": 1,
+          "negatives_accepted": 0
+        },
+        "condition=anotacao": {
+          "positives": 1,
+          "accepted": 1,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            20.0
+          ],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "decade=1960": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "decade=1980": {
+          "positives": 2,
+          "accepted": 2,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            12.5,
+            20.0
+          ],
+          "negatives": 1,
+          "negatives_accepted": 0
+        },
+        "decade=2020": {
+          "positives": 0,
+          "accepted": 0,
+          "abstained": 0,
+          "accepted_rmse_m": [],
+          "negatives": 0,
+          "negatives_accepted": 0
+        },
+        "terrain=ondulado": {
+          "positives": 1,
+          "accepted": 1,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            12.5
+          ],
+          "negatives": 1,
+          "negatives_accepted": 0
+        },
+        "terrain=plano": {
+          "positives": 1,
+          "accepted": 1,
+          "abstained": 0,
+          "accepted_rmse_m": [
+            20.0
+          ],
+          "negatives": 0,
+          "negatives_accepted": 0
+        }
+      }
+    }
+  },
+  "sentinels": {
+    "set_version": "1.0.0",
+    "set_sha256": "676f5db526ada733658d0ad3dbc8cce75d5611a7a593a704cf0ac746e46ef550",
+    "total": 2,
+    "held": 2,
+    "broken": [],
+    "outcomes": [
+      {
+        "pair_id": "faixa-a-par-1",
+        "expect": "accepted",
+        "verdict": "accepted",
+        "held": true
+      },
+      {
+        "pair_id": "faixa-b-negativo-facil",
+        "expect": "rejected",
+        "verdict": "rejected",
+        "held": true
+      }
+    ]
+  }
+}

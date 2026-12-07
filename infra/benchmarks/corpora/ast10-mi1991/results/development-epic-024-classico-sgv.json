@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "corpus_id": "ast10-mi1991",
+  "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+  "candidate": {
+    "name": "classico-spike-1127",
+    "version": "0.1.0",
+    "sha256": "aa68304b489b98976afb505ad9fc965ccb0b07757dfe31fd579322b6c15b352e"
+  },
+  "split": "development",
+  "outcomes": [
+    {
+      "pair_id": "ast10-03702-positivo",
+      "verdict": "rejected",
+      "rmse_m": 150.3
+    },
+    {
+      "pair_id": "ast10-03703-positivo",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03704-positivo",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03705-positivo",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03706-positivo",
+      "verdict": "rejected",
+      "rmse_m": 694.0
+    },
+    {
+      "pair_id": "ast10-03707-positivo",
+      "verdict": "rejected",
+      "rmse_m": 628.4
+    },
+    {
+      "pair_id": "ast10-03708-positivo",
+      "verdict": "rejected",
+      "rmse_m": 120.0
+    },
+    {
+      "pair_id": "ast10-03709-positivo",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03710-positivo",
+      "verdict": "rejected",
+      "rmse_m": 8460.7
+    },
+    {
+      "pair_id": "ast10-03711-positivo",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03712-positivo",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03713-positivo",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-8448-positivo",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-8449-positivo",
+      "verdict": "rejected",
+      "rmse_m": 225.9
+    },
+    {
+      "pair_id": "ast10-8450-positivo",
+      "verdict": "rejected",
+      "rmse_m": 421.4
+    },
+    {
+      "pair_id": "ast10-03702-negativo-facil-11795",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03710-negativo-facil-8448",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-8449-negativo-facil-03710",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03705-negativo-facil-8143",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03704-negativo-dificil",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-03709-negativo-dificil",
+      "verdict": "rejected"
+    },
+    {
+      "pair_id": "ast10-8450-negativo-dificil",
+      "verdict": "rejected"
+    }
+  ]
+}

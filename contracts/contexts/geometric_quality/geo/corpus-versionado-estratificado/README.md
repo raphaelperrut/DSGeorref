@@ -8,6 +8,8 @@ Contrato do manifesto de corpus usado para avaliar e promover o georreferenciame
 - `gcp-set.schema.json`: gabarito de um par positivo, versão `1.0.0` (Lote 2). Os pontos do alvo ficam em pixels da imagem original; os da referência ficam em metros no CRS de mapa declarado (leste, norte), e não no recorte usado para marcar. Exemplo em `examples/gcp-set.example.json`.
 - `benchmark-result.schema.json` (Lote 4): o veredito de um candidato para cada par de uma partição, ligado ao digest do corpus. Exemplo em `examples/benchmark-result.example.json`.
 - `promotion-profile.schema.json` (Lote 4): os limites de cada dimensão do gate de promoção (o Benchmark Profile da ADR-053). Exemplo em `examples/promotion-profile.example.json`.
+- `sentinel-set.schema.json` (EPIC-028 Lote 2): as sentinelas de um corpus, versão `1.0.0`. Exemplo em `examples/sentinel-set.example.json`.
+- `benchmark-baseline.schema.json` (EPIC-028 Lote 2): o baseline versionado e em camadas de um candidato, versão `1.0.0`. Exemplo em `examples/benchmark-baseline.example.json`, gerado pelas regras do domínio.
 - As invariantes que o schema não expressa ficam em
   `src/geo/dsgeorref_geo/contexts/geometric_quality/domain/corpus/`:
   - as referências cruzadas resolvem;
@@ -93,3 +95,35 @@ são **dados do corpus** (os `strata` do manifesto), nunca constantes do código
 - O AST-10 ainda declara só `decade` (1960) e `reference_coverage`. Os eixos de sensor e
   qualidade entram quando houver um segundo acervo, ou uma classificação de qualidade
   das fotos.
+
+## Sentinelas e baselines versionados (EPIC-028 Lote 2, REQ-SRG-001)
+
+Um baseline separa três camadas, que nunca se misturam:
+
+| Camada | Para que serve | Regra |
+|---|---|---|
+| `development` | ajustar o candidato | pode ser olhada à vontade |
+| sentinelas | pegar regressão | poucos pares de veredito conhecido, num arquivo próprio |
+| `holdout_blind` | decidir a promoção | ninguém olha; nenhuma sentinela mora aqui |
+
+- **Sentinelas** (`sentinel-set.json` do corpus): um positivo limpo que precisa continuar
+  aceito ou um negativo difícil que precisa continuar rejeitado. O arquivo tem
+  `set_version` e o `corpus_digest`; mudar o corpus ou as sentinelas é sempre uma versão
+  nova. Um positivo só espera `accepted` e um negativo só espera `rejected`.
+- **Baseline** (`baselines/<id>-<versão>.json` do corpus): o que um candidato alcançou.
+  Tem uma camada por partição rodada, com o SHA-256 do benchmark-result de origem e a
+  contaminação declarada. Para o total e para cada valor de estrato, mesmo sem pares,
+  guarda as contagens e os RMSEs ordenados dos positivos aceitos, sem dizer qual par é
+  qual. Uma camada própria guarda o veredito esperado e o observado de cada sentinela.
+  Uma sentinela só é contada na sua camada.
+- **Imutável.** `ops corpus-baseline` grava o arquivo uma única vez e recusa (código 3) uma
+  versão que já existe, mesmo com o mesmo conteúdo. Uma medição nova é uma versão nova. O
+  comando imprime o SHA-256 do arquivo; o gate 2.0 (Lote 3) usa esse SHA-256 para fixar o
+  baseline de não regressão.
+- Uma sentinela quebrada fica registrada em `broken`, não escondida. Quem a barra é o gate.
+
+```bash
+dsgeorref ops corpus-baseline MANIFESTO.json --sentinels SENTINELAS.json \
+  --result DEV.json [--result VALIDACAO.json --result CEGO.json] \
+  --id ID --version 1.0.0 --created AAAA-MM-DD --out PASTA/baselines
+```
