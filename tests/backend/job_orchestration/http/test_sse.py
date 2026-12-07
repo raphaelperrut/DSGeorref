@@ -231,7 +231,8 @@ def test_epic_017_superficie_viewer_follows_and_streams_hold_no_thread(steady):
     assert total == 40 and saturated < 0.5  # ~0 here; a thread held per stream: ~0.7+
     assert probe[0] == 200 and events_only(parse(probe[2]))
     assert all(status == 200 for status, _h, _b in results)
-    assert all(len(events_only(parse(body))) == 1 for _s, _h, body in results)
+    counts = [len(events_only(parse(body))) for _s, _h, body in results]
+    assert counts == [1] * len(results), counts  # each stream got the job's one event
 
 
 def test_epic_017_superficie_polling_stays_json(fast):

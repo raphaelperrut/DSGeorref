@@ -193,13 +193,13 @@ def test_runtime_python_requires_exact_approved_dependencies(
     if mutation == "extra":
         text = text.replace("dependencies = [", 'dependencies = ["unapproved==1.0.0", ', 1)
     elif mutation == "version":
-        text = text.replace("fastapi==0.165.0", "fastapi==0.165.1")
+        text = text.replace("fastapi==0.165.1", "fastapi==0.165.2")
     elif mutation == "missing":
-        text = text.replace('"fastapi==0.165.0", ', "")
+        text = text.replace('"fastapi==0.165.1", ', "")
     elif mutation == "empty":
         text = text.replace(text.split("dependencies = ", 1)[1].splitlines()[0], "[]", 1)
     else:
-        text = text.replace("fastapi==0.165.0", "fastapi @ https://example.test/fastapi.whl")
+        text = text.replace("fastapi==0.165.1", "fastapi @ https://example.test/fastapi.whl")
     path.write_text(text, encoding="utf-8")
     with pytest.raises(TOOL.FoundationValidationError, match="unapproved Python input"):
         TOOL.validate_dependency_inventory(dependency_root)
