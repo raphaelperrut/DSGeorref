@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/result-reporting/failure-taxonomy/1.0.0",
+  "title": "DSGeorref — taxonomia versionada de falhas",
+  "description": "EPIC-030 Lote 1 (REQ-EPIC-038). Cada maneira de uma imagem falhar tem uma entrada: código estável com o prefixo da etapa, o contexto e o código que o emitem, categoria, a evidência que prova a falha, causas prováveis em palavras simples, se e como pode ser refeita, e as ações seguras oferecidas ao operador. O schema impõe: só falha técnica transitória é refeita automaticamente (auto_retry, com retry_later entre as ações); as ações vêm de um vocabulário fechado, sem nenhuma que relaxe o SGV ou um hard gate. O domínio confere ainda: códigos e origens únicos, código começando pela etapa, e as regras de versão (um código nunca some, é marcado deprecated; dentro de uma versão maior não muda etapa, categoria, origem nem retryability; código novo exige versão minor). A taxonomia oficial fica em infra/diagnostics/failure-taxonomy.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "taxonomy_version",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "taxonomy_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "stage",
+        "category",
+        "source",
+        "summary",
+        "evidence",
+        "probable_causes",
+        "retryability",
+        "actions",
+        "deprecated"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z_]+\\.[a-z][a-z0-9_]{1,63}$"
+        },
+        "stage": {
+          "enum": [
+            "input",
+            "acquisition",
+            "reference_search",
+            "matching",
+            "verification",
+            "provenance",
+            "execution"
+          ]
+        },
+        "category": {
+          "enum": [
+            "technical_transient",
+            "technical_permanent",
+            "input",
+            "reference",
+            "policy",
+            "geometry",
+            "quality"
+          ]
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "context",
+            "code"
+          ],
+          "properties": {
+            "context": {
+              "enum": [
+                "BC-003",
+                "BC-005",
+                "BC-006",
+                "BC-007",
+                "BC-010"
+              ]
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
+          }
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "probable_causes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "retryability": {
+          "enum": [
+            "auto_retry",
+            "new_attempt",
+            "never"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "retry_later",
+              "check_input_file",
+              "provide_sheet_prior",
+              "provide_approximate_location",
+              "choose_other_reference",
+              "widen_reference_search",
+              "review_manually",
+              "add_control_points",
+              "adjust_egress_policy",
+              "contact_administrator",
+              "report_defect"
+            ]
+          }
+        },
+        "deprecated": {
+          "type": "boolean"
+        }
+      },
+      "if": {
+        "properties": {
+          "category": {
+            "const": "technical_transient"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "retryability": {
+            "const": "auto_retry"
+          },
+          "actions": {
+            "contains": {
+              "const": "retry_later"
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "retryability": {
+            "enum": [
+              "new_attempt",
+              "never"
+            ]
+          },
+          "actions": {
+            "not": {
+              "contains": {
+                "const": "retry_later"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
