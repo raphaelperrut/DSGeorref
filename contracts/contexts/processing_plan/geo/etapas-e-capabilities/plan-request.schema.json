@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/processing-plan/plan-request/1.0.0",
+  "title": "DSGeorref — pedido de ProcessingPlan",
+  "description": "EPIC-029 Lote 3 (REQ-UX-002). O que se pede para planejar: id do plano, projeto, snapshot de entrada, imagens pelo SHA-256, ids dos perfis de qualidade e de saída (null enquanto não houver etapa de saída), uma escolha opcional de capability por etapa (sem escolha, vale a primeira elegível na ordem do catálogo) e o contexto de planejamento. Lido por `dsgeorref ops plan-create`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "project_id",
+    "input_snapshot_id",
+    "inputs",
+    "quality_profile_id",
+    "output_profile_id",
+    "choices",
+    "context"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "plan_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "project_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "input_snapshot_id": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "sha256"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "quality_profile_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._@:-]{0,127}$"
+    },
+    "output_profile_id": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._@:-]{0,127}$"
+        }
+      ]
+    },
+    "choices": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reference_search": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}@[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "matching": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}@[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "verification": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}@[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "provenance": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}@[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "stages",
+        "evidence",
+        "profiles",
+        "budget"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "reference_search",
+              "matching",
+              "verification",
+              "provenance"
+            ]
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "target_image",
+              "reference_raster",
+              "approximate_location",
+              "sheet_prior",
+              "classic_failure",
+              "reference_candidates",
+              "gcp",
+              "homography",
+              "sgv_verdict",
+              "acceptance",
+              "provenance_manifest"
+            ]
+          }
+        },
+        "profiles": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "search_profile": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "matching_profile": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "sgv_profile": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "work_units_per_item",
+            "network"
+          ],
+          "properties": {
+            "work_units_per_item": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "network": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

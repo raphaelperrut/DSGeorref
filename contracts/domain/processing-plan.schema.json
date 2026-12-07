@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/processing-plan/1.0.0",
+  "$id": "https://dsgeorref.local/contracts/processing-plan/2.0.0",
   "title": "ProcessingPlan",
+  "description": "EPIC-029 Lote 3 (REQ-UX-002, ADR-051), substitui o esboço 1.0.0. Plano imutável: projeto, snapshot de entrada, cada imagem pelo SHA-256, estratégia, os catálogos de etapas e capabilities usados (versão e SHA-256), as capabilities que compõe (exatamente uma por etapa, na ordem das etapas: bootstrap, busca e IA são capabilities, nunca modos próprios), os perfis fixados pelo SHA-256, o orçamento e o SHA-256 do relatório de elegibilidade que o justificou. digest é o SHA-256 do JSON canônico sem id, state, revision e digest: o mesmo pedido sempre planeja o mesmo digest. O domínio (BC-004) confere ainda o digest e o plano contra os catálogos. Escrito por `dsgeorref ops plan-create`, conferido por `ops plan-show`.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -9,47 +10,183 @@
     "id",
     "project_id",
     "input_snapshot_id",
+    "inputs",
     "strategy",
     "quality_profile_id",
     "output_profile_id",
+    "catalogs",
     "capabilities",
+    "profiles",
     "budgets",
+    "eligibility_sha256",
+    "state",
+    "revision",
     "digest"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "2.0.0"
     },
     "id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
     "project_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
     },
     "input_snapshot_id": {
       "type": "string",
-      "format": "uuid"
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "sha256"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
     },
     "strategy": {
-      "type": "string"
+      "enum": [
+        "classic-first"
+      ]
     },
     "quality_profile_id": {
-      "type": "string"
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._@:-]{0,127}$"
     },
     "output_profile_id": {
-      "type": "string"
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._@:-]{0,127}$"
+        }
+      ]
+    },
+    "catalogs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "capability"
+      ],
+      "properties": {
+        "stage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "sha256"
+          ],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "capability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "version",
+            "sha256"
+          ],
+          "properties": {
+            "version": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
     },
     "capabilities": {
       "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
       "items": {
-        "type": "string"
-      },
-      "uniqueItems": true
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]{1,63}@[0-9]+\\.[0-9]+\\.[0-9]+$"
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "search_profile": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "matching_profile": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sgv_profile": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
     },
     "budgets": {
-      "type": "object"
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "work_units_per_item",
+        "network"
+      ],
+      "properties": {
+        "work_units_per_item": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "network": {
+          "type": "boolean"
+        }
+      }
+    },
+    "eligibility_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "validated",
+        "superseded"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
     },
     "digest": {
       "type": "string",

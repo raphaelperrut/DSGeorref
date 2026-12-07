@@ -10,8 +10,10 @@ pode ser feita** (REQ-AI-008, REQ-AI-010, ADR-051).
   `infra/processing-plan/capability-catalog.json`.
 - `planning-context.schema.json` 1.0.0 e `eligibility-report.schema.json` 1.0.0 (Lote 2):
   a entrada e a saída do planner de elegibilidade. Exemplos em `examples/`.
-- Domínio: `src/backend/dsgeorref/contexts/processing_plan/domain/catalog/` e
-  `domain/planner/`.
+- `plan-request.schema.json` 1.0.0 (Lote 3): o pedido de plano. O plano em si é
+  `contracts/domain/processing-plan.schema.json` 2.0.0, que substitui o esboço 1.0.0.
+- Domínio: `src/backend/dsgeorref/contexts/processing_plan/domain/catalog/`,
+  `domain/planner/` e `domain/plan/`.
 
 ## Etapas (catálogo 1.0.0)
 
@@ -98,3 +100,35 @@ elegível no plano. Se não for, registra **todos** os motivos, nesta ordem:
   nada.
 - **Exemplo:** o contexto de exemplo usa os perfis do AST-10 e não tem posição aproximada.
   Por isso a `janela-do-manifesto` espera, e a `busca-provavel` cobre a etapa.
+
+## ProcessingPlan 2.0.0 (Lote 3, REQ-UX-002)
+
+```bash
+dsgeorref ops plan-create PEDIDO.json --catalog infra/processing-plan > PLANO.json
+dsgeorref ops plan-show PLANO.json --catalog infra/processing-plan
+```
+
+- **Pedido** (`plan-request`):
+  - id do plano, projeto e snapshot de entrada;
+  - as imagens, cada uma pelo SHA-256;
+  - os ids dos perfis de qualidade e de saída (`null` enquanto não houver etapa de saída);
+  - uma escolha opcional de capability por etapa;
+  - o contexto de planejamento.
+- **Planejamento:** o planner de elegibilidade roda sobre o contexto. Para cada etapa
+  desejada, entra a capability escolhida ou, sem escolha, a primeira elegível na ordem do
+  catálogo. Uma escolha não elegível, ou uma etapa sem capability elegível, recusa o
+  pedido (código 3) com os motivos.
+- **Plano** (imutável, `validated`, revisão 1): leva projeto, snapshot e imagens; os
+  catálogos usados (versão e SHA-256); exatamente uma capability por etapa, na ordem das
+  etapas; os perfis fixados; o orçamento; e o SHA-256 do relatório de elegibilidade.
+- **Sem modos duplicados:** bootstrap, busca e IA são capabilities de uma etapa. Duas
+  capabilities da mesma etapa são um modo duplicado e o plano é recusado.
+- **Reproduzível:** `digest` é o SHA-256 do conteúdo canônico, sem id, estado e revisão.
+  O mesmo pedido, com qualquer id ou ordem das imagens, planeja o mesmo digest.
+- **Ida e volta sem perda:** o plano lido é exatamente o escrito.
+- **Conferência:** o plano é conferido contra os catálogos: os mesmos catálogos, toda
+  capability conhecida, uma por etapa em ordem, perfis fixados, orçamento e rede.
+- **Snapshot de execução** (`plan-show`): o que o orquestrador de jobs (BC-010) roda. Por
+  imagem, uma unidade por etapa, na ordem: a capability, uma referência ao digest do plano
+  e à etapa, e a classe de recurso. Nunca leva os dados.
+- **Lote 4:** persistência no Postgres, a API-004 e a autoridade de planos dos jobs.

@@ -221,10 +221,15 @@ def test_versioned_schema_registry_reader_writer_compatibility_window_and_unknow
         with pytest.raises(ValueError, match="UNKNOWN_SCHEMA_MAJOR"):
             _require_registered_major(entry["contract"], max(supported_majors) + 1)
 
-    for path in (PROCESSING_PLAN_PATH, QUALITY_REPORT_PATH, FAILURE_DIAGNOSTIC_PATH):
+    # ProcessingPlan moved to 2.0.0 in EPIC-029 Lote 3; no 1.0.0 plan was ever persisted.
+    for path, semver in (
+        (PROCESSING_PLAN_PATH, "2.0.0"),
+        (QUALITY_REPORT_PATH, "1.0.0"),
+        (FAILURE_DIAGNOSTIC_PATH, "1.0.0"),
+    ):
         schema = _load_json(path)
         Draft202012Validator.check_schema(schema)
-        assert _semver_from_schema_id(schema) == "1.0.0"
+        assert _semver_from_schema_id(schema) == semver
 
     _manifest_entry("REQ-SCM-001")
     _assert_control_rejected("schema_compatibility", "unknown_major", "WARN")
@@ -277,24 +282,17 @@ def test_no_duplicate_modes_processing_plan_roundtrip() -> None:
     schema = _load_json(PROCESSING_PLAN_PATH)
     validator = Draft202012Validator(schema)
     assert schema["properties"]["capabilities"]["uniqueItems"] is True
-    plan = {
-        "schema_version": "1.0.0",
-        "id": "00000000-0000-0000-0000-000000000001",
-        "project_id": "00000000-0000-0000-0000-000000000002",
-        "input_snapshot_id": "00000000-0000-0000-0000-000000000003",
-        "strategy": "contract-test",
-        "quality_profile_id": "contract-test",
-        "output_profile_id": "contract-test",
-        "capabilities": [],
-        "budgets": {},
-        "digest": "0" * 64,
-    }
+    # ProcessingPlan 2.0.0 (EPIC-029 Lote 3): the example the BC-004 planner wrote.
+    plan = _load_json(
+        ROOT / "contracts/contexts/processing_plan/geo/etapas-e-capabilities"
+        "/examples/processing-plan.example.json"
+    )
     validator.validate(plan)
     encoded = json.dumps(plan, sort_keys=True, separators=(",", ":"))
     assert json.loads(encoded) == plan
 
     duplicated = copy.deepcopy(plan)
-    duplicated["capabilities"] = ["contract-test", "contract-test"]
+    duplicated["capabilities"] = [plan["capabilities"][0]] * 2
     assert list(validator.iter_errors(duplicated))
 
     _manifest_entry("REQ-UX-002")

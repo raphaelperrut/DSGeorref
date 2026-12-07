@@ -245,3 +245,6 @@ contracts/contexts/processing_plan/geo/etapas-e-capabilities/planning-context.sc
 contracts/contexts/processing_plan/geo/etapas-e-capabilities/eligibility-report.schema.json,BC-004,contexts,VERSIONED,NO
 contracts/contexts/processing_plan/geo/etapas-e-capabilities/examples/planning-context.example.json,BC-004,contexts,VERSIONED,NO
 contracts/contexts/processing_plan/geo/etapas-e-capabilities/examples/eligibility-report.example.json,BC-004,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/etapas-e-capabilities/plan-request.schema.json,BC-004,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/etapas-e-capabilities/examples/plan-request.example.json,BC-004,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/etapas-e-capabilities/examples/processing-plan.example.json,BC-004,contexts,VERSIONED,NO

@@ -732,13 +732,29 @@
       "en": "decide, before anything runs, which capabilities of the catalog are eligible for a plan, and why the others are not",
       "pt-BR": "decide, antes de qualquer execução, quais capabilities do catálogo são elegíveis para um plano, e por que as outras não são"
     },
-    "arg.plan_context": {
-      "en": "planning context (planning-context.schema.json)",
-      "pt-BR": "contexto de planejamento (planning-context.schema.json)"
-    },
     "arg.plan_catalog": {
       "en": "folder with stage-catalog.json and capability-catalog.json (official: infra/processing-plan)",
       "pt-BR": "pasta com stage-catalog.json e capability-catalog.json (oficial: infra/processing-plan)"
+    },
+    "arg.plan_eligibility": {
+      "en": "planning context (planning-context.schema.json)",
+      "pt-BR": "contexto de planejamento (planning-context.schema.json)"
+    },
+    "cmd.ops.plan-create": {
+      "en": "plan a ProcessingPlan 2.0.0 from a plan request: one eligible capability per wanted stage",
+      "pt-BR": "planeja um ProcessingPlan 2.0.0 a partir de um pedido: uma capability elegível por etapa desejada"
+    },
+    "cmd.ops.plan-show": {
+      "en": "check a ProcessingPlan against the catalogs and show what the job orchestrator would run",
+      "pt-BR": "confere um ProcessingPlan contra os catálogos e mostra o que o orquestrador de jobs rodaria"
+    },
+    "arg.plan_create": {
+      "en": "plan request (plan-request.schema.json)",
+      "pt-BR": "pedido de plano (plan-request.schema.json)"
+    },
+    "arg.plan_show": {
+      "en": "ProcessingPlan 2.0.0 (contracts/domain/processing-plan.schema.json)",
+      "pt-BR": "ProcessingPlan 2.0.0 (contracts/domain/processing-plan.schema.json)"
     }
   },
   "argparse": {

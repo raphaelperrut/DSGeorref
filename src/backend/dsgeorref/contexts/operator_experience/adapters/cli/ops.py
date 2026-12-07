@@ -52,6 +52,9 @@ one provenance document per pair of a run and checks their lineage at once;
 `ops plan-eligibility CONTEXT --catalog DIR` (EPIC-029 Lote 2) runs the BC-004
 eligibility planner over the stage and capability catalogs of a folder; exit 0 every plan
 stage has an eligible capability, 3 some stage is blocked, 1 unusable;
+`ops plan-create REQUEST --catalog DIR` (Lote 3) plans a ProcessingPlan 2.0.0, exit 0
+planned, 3 blocked, 1 unusable; `ops plan-show PLAN --catalog DIR` checks a plan and prints
+it with its execution snapshot, exit 0 sound, 1 unusable;
 `ops source-fetch CATALOG --policy POLICY [--asset ID --quarantine DIR]` (EPIC-027 Lote 3)
 lists the availability of a static catalog's offers or downloads one through the source
 gateway; exit 0 ok, 3 refused, 1 unusable;
@@ -101,6 +104,8 @@ COMMANDS: tuple[str, ...] = (
         "provenance-check",
         "source-fetch",
         "plan-eligibility",
+        "plan-create",
+        "plan-show",
     ),
 )
 
@@ -117,8 +122,8 @@ def run(
         return replay(args, out, err, m)
     if action == "provenance-check":
         return provenance(args, out)
-    if action == "plan-eligibility":
-        return planning(args, out)
+    if action.startswith("plan-"):
+        return planning(action, args, out)
     if action.startswith("quality-profile-") or action in ("sgv-calibrate", "source-fetch"):
         return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):
@@ -321,12 +326,22 @@ def provenance(args: Any, out: IO[str] | None) -> int:
     return code
 
 
-def planning(args: Any, out: IO[str] | None) -> int:
-    """`ops plan-eligibility CONTEXT --catalog DIR` (EPIC-029 Lote 2): pure BC-004 code."""
+def planning(action: str, args: Any, out: IO[str] | None) -> int:
+    """`ops plan-eligibility|plan-create|plan-show FILE --catalog DIR` (EPIC-029 Lotes 2
+    and 3): pure BC-004 code."""
+    from dsgeorref.contexts.processing_plan.adapters.plan.commands import (
+        plan_create_file,
+        plan_show_file,
+    )
     from dsgeorref.contexts.processing_plan.adapters.planner.eligibility_file import (
         eligibility_file,
     )
 
-    report, code = eligibility_file(Path(args.context), Path(args.catalog))
+    run_file = {
+        "plan-eligibility": eligibility_file,
+        "plan-create": plan_create_file,
+        "plan-show": plan_show_file,
+    }[action]
+    report, code = run_file(Path(args.document), Path(args.catalog))
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return code

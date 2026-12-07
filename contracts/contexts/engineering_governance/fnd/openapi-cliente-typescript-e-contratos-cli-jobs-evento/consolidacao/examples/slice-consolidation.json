@@ -71,7 +71,7 @@
         },
         {
           "path": "contracts/contexts/engineering_governance/fnd/openapi-cliente-typescript-e-contratos-cli-jobs-evento/runtime-scm-tool-parte-2/schema-compatibility-checkpoint.json",
-          "sha256": "2a544c818c9ba36da38a87707e417ef485834494940676ae1d4602fe9e1395a4"
+          "sha256": "c6b6454150a229fe6461b0b004bb629ea936dedf434a75f79ec32e9fa1c6f30e"
         }
       ]
     }
