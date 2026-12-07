@@ -27,6 +27,9 @@ from dsgeorref.contexts.artifact_provenance.adapters.backup.migration import (  
 from dsgeorref.contexts.job_orchestration.adapters.jobs.migration import (  # noqa: E402
     migrate as migrate_jobs,
 )
+from dsgeorref.contexts.processing_plan.adapters.api.migration import (  # noqa: E402
+    migrate as migrate_planning,
+)
 
 
 @pytest.fixture
@@ -34,6 +37,7 @@ def backup_env(development_env, monkeypatch, tmp_path):
     w = development_env
     migrate(w.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
     migrate_jobs(w.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
+    migrate_planning(w.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
     with psycopg.connect(w.dsn) as connection:
         connection.execute(
             "TRUNCATE provenance.requests, provenance.outbox, provenance.retention_events, "

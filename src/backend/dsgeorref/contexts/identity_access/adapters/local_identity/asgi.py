@@ -36,6 +36,7 @@ _WORKSPACE = "dsgeorref.contexts.project_workspace.adapters.catalog"
 _PROVENANCE = "dsgeorref.contexts.artifact_provenance.adapters.backup"
 _HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware"
 _JOBS = "dsgeorref.contexts.job_orchestration.adapters.http"
+_PLANNING = "dsgeorref.contexts.processing_plan.adapters.api"
 _ADMIN = "dsgeorref.contexts.identity_access.adapters.administration"
 
 
@@ -198,7 +199,8 @@ def _provenance(tx: Any, dsn: str, objects_dir: str) -> Any:
 
 
 def _contexts(tx: Any, dsn: str, job_plans: Any) -> tuple[Any, dict[str, Any]]:
-    """BC-003 projects/workspace/assets, then BC-013 provenance and BC-010 jobs on top of it.
+    """BC-003 projects/workspace/assets, then BC-013 provenance, BC-004 ProcessingPlans and
+    BC-010 jobs on top of it. Unless a plan authority is given, the jobs plan from BC-004.
 
     Each runtime wraps the BC-002 transactions with its grants; returns the outermost
     transactions and the runtimes keyed by their HTTP adapter module, in order."""
@@ -210,6 +212,13 @@ def _contexts(tx: Any, dsn: str, job_plans: Any) -> tuple[Any, dict[str, Any]]:
     provenance = _provenance(tx, dsn, objects_dir)  # None without DSGEOREF_BACKUP_DIR
     if provenance is not None:
         contexts[_PROVENANCE], tx = provenance, provenance.tx
+    planning = import_module(_PLANNING + ".runtime").build_planning_on_workspace(
+        tx, dsn, contexts[_WORKSPACE]
+    )
+    contexts[_PLANNING], tx = planning, planning.tx
+    if job_plans is None:
+        authority = import_module("dsgeorref.contexts.job_orchestration.adapters.jobs.plans")
+        job_plans = authority.snapshot_authority(planning.plans.snapshot)
     contexts[_JOBS] = _jobs(tx, dsn, job_plans)
     return contexts[_JOBS].tx, contexts
 

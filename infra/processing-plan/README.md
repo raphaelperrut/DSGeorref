@@ -7,3 +7,7 @@ Contrato e invariantes: `contracts/contexts/processing_plan/geo/etapas-e-capabil
 Mudar uma etapa ou capability é publicar uma versão nova do catálogo; o teste
 `tests/backend/processing_plan/catalog/` confere os dois arquivos contra o schema e o
 domínio.
+
+- `planning-profile.json`: o perfil de planejamento da instância, usado pela API-004 para
+  criar planos. Define as etapas, a evidência garantida para cada imagem e o orçamento.
+  Contrato: `contracts/contexts/processing_plan/geo/api-de-planos/`.

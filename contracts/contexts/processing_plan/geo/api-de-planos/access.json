@@ -1,0 +1,31 @@
+{
+  "version": "1.0.0",
+  "owner": "BC-004",
+  "decision": "EPIC-029 Lote 4 (#285), dentro da decisão D6 aprovada pelo Owner em 2026-12-07: owner e editor criam e pré-visualizam planos; todos os papéis do projeto os leem; sem bypass de administrador. GET /capabilities segue a política de administração do BC-002 (capability:list, conta administradora).",
+  "evaluation": "server-side by BC-002 Access, per operation, against the project of the plan, without cache",
+  "operations": {
+    "post_projects_projectid_processing_plans": "processing_plan:create",
+    "get_processing_plans_planid": "processing_plan:read",
+    "post_processing_plans_planid_preview": "processing_plan:preview",
+    "get_capabilities": "capability:list"
+  },
+  "project_role_grants": {
+    "owner": [
+      "processing_plan:create",
+      "processing_plan:read",
+      "processing_plan:preview"
+    ],
+    "editor": [
+      "processing_plan:create",
+      "processing_plan:read",
+      "processing_plan:preview"
+    ],
+    "reviewer": [
+      "processing_plan:read"
+    ],
+    "viewer": [
+      "processing_plan:read"
+    ]
+  },
+  "administrator_project_bypass": false
+}

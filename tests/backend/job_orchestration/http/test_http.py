@@ -200,13 +200,18 @@ def test_epic_017_dominio_commands_need_key_and_browser_guard(api):
     )
 
 
-def test_epic_017_dominio_without_plan_authority_creation_fails_closed(api):
-    closed = Api(api.env, None)
+def test_epic_017_dominio_by_default_the_jobs_plan_from_bc004(api):
+    """EPIC-029 Lote 4 (#285): without an authority given, the composition plans jobs from
+    the BC-004 ProcessingPlans; a plan BC-004 does not hold is not found, and no job starts."""
+    from dsgeorref.contexts.processing_plan.adapters.api.migration import migrate
+
+    migrate(api.env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
+    default = Api(api.env, None)
     project = api.project(editor="editor")
-    response = closed.http.post(
+    response = default.http.post(
         f"/api/v1/projects/{project}/jobs",
         json={"planId": str(uuid.uuid4())},
-        headers=closed.headers("editor", key()),
+        headers=default.headers("editor", key()),
     )
-    problem(response, 500, "internal_error")
+    problem(response, 404, "not_found")
     assert api.env.sql("SELECT count(*) FROM jobs.jobs") == [(0,)]

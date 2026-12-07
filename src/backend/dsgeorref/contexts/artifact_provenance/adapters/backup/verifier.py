@@ -36,6 +36,7 @@ def known_heads() -> dict[str, set[str]]:
         "workspace": contexts / "project_workspace/adapters/catalog/migrations",
         "provenance": contexts / "artifact_provenance/adapters/backup/migrations",
         "jobs": contexts / "job_orchestration/adapters/jobs/migrations",
+        "planning": contexts / "processing_plan/adapters/api/migrations",
     }
     heads = {}
     for schema, location in locations.items():
