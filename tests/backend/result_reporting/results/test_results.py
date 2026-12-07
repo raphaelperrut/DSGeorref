@@ -12,7 +12,7 @@ from typing import Any
 
 import jsonschema
 import pytest
-from conftest import CONTRACTS, IMAGES, canonical, write
+from conftest import CONTRACTS, IMAGES, PROBLEM, canonical, write
 from dsgeorref.contexts.operator_experience.adapters.cli import main
 from dsgeorref.contexts.result_reporting.adapters.results.command import results_file
 from dsgeorref.contexts.result_reporting.adapters.taxonomy.loading import official_taxonomy
@@ -43,17 +43,25 @@ def test_success_failure_name_relative_path_exports(tmp_path: Path, ran) -> None
     for schema in (RESULT, EXPORT):
         jsonschema.Draft202012Validator.check_schema(schema)
     report, code = _export(ran, tmp_path / "saida")
-    assert code == 0 and report["ok"] and report["controls_not_reported"] == 1
+    # f1 is told apart (exit 3), and the rest of the lot is exported all the same.
+    assert code == 3 and not report["ok"] and report["controls_not_reported"] == 1
+    assert report["problems"] == [
+        f"f1-positivo: problema da rodada sem código na taxonomia: {PROBLEM}"
+    ]
     document = _valid(json.loads((tmp_path / "saida/results.json").read_text("utf-8")))
     by_id = {r["image"]["id"]: r for r in document["results"]}
-    assert set(by_id) == {p.removesuffix("-positivo") for p in IMAGES}  # every image, once
+    (apart,) = document["unreported"]
+    assert apart["image"]["relative_path"] == "fotos/f1.tif" and PROBLEM in apart["problem"]
+    every = {*by_id, apart["image"]["id"]}
+    assert every == {p.removesuffix("-positivo") for p in IMAGES}  # every image, once
     assert document["summary"] == {
-        "images": 6,
+        "images": 7,
         "accepted": 1,
         "reviewable": 1,
         "rejected": 1,
         "failed": 3,
         "cancelled": 0,
+        "unreported": 1,
     }
     # Name, relative directory and relative path, as registered.
     assert by_id["a1"]["image"] | {"sha256": None} == {
@@ -84,8 +92,12 @@ def test_success_failure_name_relative_path_exports(tmp_path: Path, ran) -> None
     # The CSV: the same images, in the same order, flat.
     rows = list(csv.DictReader(io.StringIO((tmp_path / "saida/results.csv").read_text("utf-8"))))
     assert tuple(rows[0]) == rs.CSV_COLUMNS
-    assert [r["image_id"] for r in rows] == [r["image"]["id"] for r in document["results"]]
-    assert {r["image_id"]: r["status"] for r in rows} == {i: by_id[i]["status"] for i in by_id}
+    paths = [r["relative_path"] for r in rows]
+    assert paths == sorted(paths) and len(rows) == 7
+    statuses = {i: by_id[i]["status"] for i in by_id} | {"f1": "unreported"}
+    assert {r["image_id"]: r["status"] for r in rows} == statuses
+    f1 = next(r for r in rows if r["image_id"] == "f1")
+    assert PROBLEM in f1["problem"] and f1["code"] == "" and f1["attempt"] == "f1-positivo"
     e1 = next(r for r in rows if r["image_id"] == "e1")
     assert e1["name"] == "'=e1.tif" and e1["code"] == "input.unavailable"  # never a formula
 
@@ -106,19 +118,22 @@ def test_the_cli_command_writes_the_export(tmp_path: Path, ran) -> None:
         str(tmp_path / "saida"),
     ]
     env = {"DSGEOREF_LANGUAGE": "pt-BR", "TESTE_ROOT": str(ran["root"])}
-    assert main.main(argv, env, out, err) == 0
-    assert json.loads(out.getvalue())["summary"]["images"] == 6
+    assert main.main(argv, env, out, err) == 3  # written, with f1 apart
+    assert json.loads(out.getvalue())["summary"]["images"] == 7
     assert (tmp_path / "saida/results.csv").is_file()
     assert main.main(argv, {"DSGEOREF_LANGUAGE": "pt-BR"}, io.StringIO(), err) == 1  # no root
 
 
-def test_a_run_problem_without_a_code_is_not_reported(tmp_path: Path, ran) -> None:
+def test_without_problems_the_exit_is_0(tmp_path: Path, ran) -> None:
     summary = json.loads((ran["candidatos"] / "run.json").read_text("utf-8"))
-    summary["pairs"][1]["problem"] = "janela fora da referência"
+    summary["pairs"] = [r for r in summary["pairs"] if r["pair_id"] != "f1-positivo"]
     write(ran["candidatos"] / "run.json", summary)
+    verify = json.loads((ran["vereditos"] / "verify.json").read_text("utf-8"))
+    write(ran["vereditos"] / "verify.json", {**verify, "pairs": summary["pairs"]})
     report, code = _export(ran, tmp_path / "saida")
-    assert code == 3 and "sem código na taxonomia" in report["problems"][0]
-    assert not (tmp_path / "saida").exists()
+    assert code == 0 and report["ok"] and report["problems"] == []
+    document = _valid(json.loads((tmp_path / "saida/results.json").read_text("utf-8")))
+    assert document["unreported"] == [] and document["summary"]["images"] == 6
 
 
 def test_the_run_file_check_becomes_input_unavailable(tmp_path: Path, ran) -> None:
@@ -126,14 +141,14 @@ def test_the_run_file_check_becomes_input_unavailable(tmp_path: Path, ran) -> No
     row = next(r for r in summary["pairs"] if r["pair_id"] == "a2-positivo")
     row["problem"] = "arquivo ausente ou com SHA-256 diferente do manifesto"
     write(ran["candidatos"] / "run.json", summary)
-    assert _export(ran, tmp_path / "saida")[1] == 0
+    assert _export(ran, tmp_path / "saida")[1] == 3  # f1 stays apart
     document = json.loads((tmp_path / "saida/results.json").read_text("utf-8"))
     a2 = next(r for r in document["results"] if r["image"]["id"] == "a2")
     assert a2["status"] == "failed" and a2["diagnostic"]["code"] == "input.unavailable"
 
 
 @pytest.mark.parametrize("tamper", ["candidate", "provenance_item", "provenance_image"])
-def test_broken_lineage_is_refused(tmp_path: Path, ran, tamper: str) -> None:
+def test_broken_lineage_puts_only_that_image_apart(tmp_path: Path, ran, tamper: str) -> None:
     if tamper == "candidate":
         path = ran["candidatos"] / "a1-positivo.json"
         document = json.loads(path.read_text("utf-8"))
@@ -148,8 +163,11 @@ def test_broken_lineage_is_refused(tmp_path: Path, ran, tamper: str) -> None:
             document["inputs"][0]["sha256"] = "0" * 64
         write(path, document)
     report, code = _export(ran, tmp_path / "saida")
-    assert code == 3 and len(report["problems"]) == 1
-    assert not (tmp_path / "saida").exists()
+    assert code == 3 and len(report["problems"]) == 2  # this image and f1
+    document = _valid(json.loads((tmp_path / "saida/results.json").read_text("utf-8")))
+    apart = {u["image"]["id"] for u in document["unreported"]}
+    assert apart == {"f1", "a1" if tamper == "candidate" else "b1"}
+    assert len(document["results"]) == 5  # the rest of the lot goes on
 
 
 def test_unusable_inputs(tmp_path: Path, ran) -> None:
@@ -232,7 +250,7 @@ def test_decide_follows_the_candidate_and_the_verdict() -> None:
 
 def test_the_examples_are_what_the_command_exports(tmp_path: Path, ran) -> None:
     """The published examples are the export of the fixture run, valid and reproducible."""
-    assert _export(ran, tmp_path)[1] == 0
+    assert _export(ran, tmp_path)[1] == 3
     examples = CONTRACT / "examples"
     exported = json.loads((tmp_path / "results.json").read_text("utf-8"))
     published = _valid(json.loads((examples / "image-results.example.json").read_text("utf-8")))

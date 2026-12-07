@@ -22,7 +22,10 @@ IMAGES = {
     "c1-positivo": ("c1.tif", "failed"),
     "d1-positivo": ("fotos/faixa-d/d1.tif", "missing"),
     "e1-positivo": ("fotos/faixa-e/=e1.tif", "changed"),
+    "f1-positivo": ("fotos/f1.tif", "problem"),
 }
+# A run problem the taxonomy has no code for: f1 is told apart, the lot goes on.
+PROBLEM = "sem janela da busca para o alvo"
 NEGATIVE = "a1-negativo"
 
 
@@ -107,7 +110,7 @@ def _assets_and_pairs(root: Path) -> tuple[list[Doc], list[Doc]]:
 
 
 def build_run(base: Path) -> dict[str, Path]:
-    """The corpus root, the manifest and the three folders of a run of the six images."""
+    """The corpus root, the manifest and the three folders of a run of the seven images."""
     root, folders = base / "corpus", {k: base / k for k in ("candidatos", "vereditos", "prov")}
     assets, pairs = _assets_and_pairs(root)
     manifest = {"corpus_id": "teste", "storage": {"root_env": "TESTE_ROOT"}}
@@ -122,6 +125,9 @@ def build_run(base: Path) -> dict[str, Path]:
     )
     rows = [{"pair_id": NEGATIVE, "kind": "negative", "problem": "fora do lote"}]
     for asset, (pair_id, (_, ending)) in zip(assets, IMAGES.items(), strict=True):
+        if ending == "problem":
+            rows.append({"pair_id": pair_id, "kind": "positive", "problem": PROBLEM})
+            continue
         candidate = _candidate(pair_id, ending)
         verdict = _verdict(candidate, ending)
         files = (

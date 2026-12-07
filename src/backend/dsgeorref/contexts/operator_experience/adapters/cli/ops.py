@@ -60,7 +60,7 @@ lists the availability of a static catalog's offers or downloads one through the
 gateway; exit 0 ok, 3 refused, 1 unusable;
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
 [--root DIR]` (EPIC-030 Lote 3) exports one result per image of a run (results.json and
-results.csv); exit 0 written, 3 some image could not be reported, 1 unusable;
+results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 

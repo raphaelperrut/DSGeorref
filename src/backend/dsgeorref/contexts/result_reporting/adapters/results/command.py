@@ -9,8 +9,11 @@ One ImageResult 1.0.0 per image of a georeferencing run, success or failure, exp
   names): missing or changed since registered is `failed` with `input.unavailable`;
 - otherwise the candidate, the verdict and the provenance of its pair, bound together,
   decide the status, the diagnostic and the lineage.
-Exit 0 written; 3 some image could not be reported (nothing written: a run problem the
-taxonomy has no code for, a missing or inconsistent document); 1 unusable input.
+An image whose result cannot be built (a run problem the taxonomy has no code for, a
+missing or inconsistent document of its attempt) is told apart, with its problem, and
+never holds back the rest of the lot: the export is written all the same.
+Exit 0 every image reported; 3 written, but some image is apart (`unreported`);
+1 unusable input (nothing written).
 """
 
 import json
@@ -64,6 +67,23 @@ def _result(
     return rs.result(image, status, pair_id, diagnostic, lineage)
 
 
+def _report(
+    taxonomy: Taxonomy, run: Run, positives: list[Mapping[str, Any]], places: tuple[Path, ...]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Every image of the lot, reported or told apart; one never holds back another."""
+    reported, apart = [], []
+    for row in positives:
+        pair_id = str(row["pair_id"])
+        image = _image_of(run, pair_id)
+        try:
+            reported.append(_result(taxonomy, run, row, places))
+        except Unusable:
+            raise
+        except (ValueError, KeyError, TypeError) as error:  # ResultError, TaxonomyError
+            apart.append(rs.unreported(image.document(), pair_id, str(error) or repr(error)))
+    return reported, apart
+
+
 def _execution(run: Run) -> dict[str, Any]:
     return {
         "corpus_id": run.manifest.get("corpus_id"),
@@ -96,27 +116,20 @@ def results_file(
         places = (corpus_root(run.manifest, root, env), *folders)
         rows = [r for r in run.run.get("pairs", []) if isinstance(r, Mapping)]
         positives = [r for r in rows if r.get("kind") == "positive"]
-        reported, problems = [], []
-        for row in positives:
-            try:
-                reported.append(_result(taxonomy, run, row, places))
-            except Unusable:
-                raise
-            except (ValueError, KeyError, TypeError) as error:  # ResultError, TaxonomyError
-                problems.append(f"{row.get('pair_id')}: {error}")
+        reported, apart = _report(taxonomy, run, positives, places)
+        document = rs.export_document(taxonomy.version, _execution(run), reported, apart)
     except (Unusable, KeyError, TypeError, StopIteration, rs.ResultError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
-    if problems:
-        return {"ok": False, "problems": problems}, PROBLEMS
-    document = rs.export_document(taxonomy.version, _execution(run), reported)
     try:
         _write(out, document)
     except OSError as error:
         return {"ok": False, "problems": [f"pasta de saída inutilizável: {error}"]}, UNUSABLE
+    problems = [f"{u['attempt']}: {u['problem']}" for u in document["unreported"]]
     return {
-        "ok": True,
+        "ok": not problems,
         "summary": document["summary"],
+        "problems": problems,
         "controls_not_reported": len(rows) - len(positives),
         "json": str(out / "results.json"),
         "csv": str(out / "results.csv"),
-    }, OK
+    }, PROBLEMS if problems else OK

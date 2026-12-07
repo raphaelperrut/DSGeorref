@@ -6,8 +6,8 @@ diagnóstico da falha e a lineage.
 
 - `image-result.schema.json` 1.0.0: o resultado de uma imagem (ImageResult).
 - `image-results.schema.json` 1.0.0: o arquivo `results.json` exportado.
-- Exemplos em `examples/`: a exportação de uma rodada de teste com seis imagens, em JSON e
-  CSV, e o resultado rejeitado dela. O teste
+- Exemplos em `examples/`: a exportação de uma rodada de teste com sete imagens (uma
+  delas à parte), em JSON e CSV, e o resultado rejeitado dela. O teste
   `tests/backend/result_reporting/results/` confere que os exemplos são exatamente o que
   o comando exporta.
 - Domínio: `src/backend/dsgeorref/contexts/result_reporting/domain/results/`.
@@ -63,18 +63,29 @@ Lê o que `georef-run`, `georef-verify` e `georef-provenance` deixaram e grava
   perfil de matching; o veredito é deste candidato; a proveniência cita estes arquivos de
   candidato e veredito e esta imagem.
 
-O CSV tem uma linha por imagem, na mesma ordem do JSON (por caminho relativo), com as
+**Imagem à parte (`unreported`).** Às vezes não dá para montar o resultado de uma
+imagem: a rodada registrou um problema que não tem código na taxonomia (por exemplo,
+nenhuma janela da busca para o alvo), ou um documento da tentativa falta ou não bate
+(candidato, veredito ou proveniência de outra coisa). Essa imagem não ganha um status
+inventado: ela vai para a lista `unreported` de `results.json`, com a imagem, a tentativa
+e o problema em palavras, e entra na contagem `summary.unreported`. **O resto do lote é
+exportado normalmente**: uma imagem com problema nunca segura as outras. Cada imagem
+aparece uma vez só, em `results` ou em `unreported`.
+
+O CSV tem uma linha por imagem das duas listas, em ordem de caminho relativo, com as
 colunas `image_id`, `name`, `directory`, `relative_path`, `image_sha256`, `status`,
 `attempt`, `code`, `stage`, `category`, `retryability`, `remediations` (separadas por `;`),
-`summary`, `candidate_sha256` e `provenance_sha256`. Uma célula que uma planilha leria
+`summary`, `candidate_sha256`, `provenance_sha256` e `problem`. Uma imagem à parte tem o
+status `unreported` e o problema na coluna `problem`. Uma célula que uma planilha leria
 como fórmula (começa com `=`, `+`, `-`, `@`, tab ou retorno de carro) é gravada com um `'`
 na frente, então abrir o arquivo nunca executa nada.
 
 **Códigos de saída:**
-- 0: gravado;
-- 3: alguma imagem não pôde ser reportada, e nada é gravado. Por exemplo, um problema da
-  rodada sem código na taxonomia, ou um documento ausente ou incoerente;
-- 1: entrada inutilizável.
+- 0: gravado, todas as imagens reportadas;
+- 3: gravado, mas alguma imagem ficou à parte. O relatório impresso lista cada uma com o
+  problema (`problems`), e `results.json` e `results.csv` trazem todas;
+- 1: entrada inutilizável (manifesto, rodada ou vereditos de outro corpus, raiz do
+  corpus indisponível, caminho fora da raiz). Nada é gravado.
 
 O comando é código puro do BC-012: não precisa da pilha geo, de configuração, de banco
 nem de token.
