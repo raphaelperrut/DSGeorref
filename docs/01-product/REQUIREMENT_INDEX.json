@@ -11332,7 +11332,7 @@
         "EPIC-033"
       ],
       "evidence_or_test": "test_no_duplicate_modes_processing_plan_roundtrip",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "UX/Core",
       "file": "REQ-UX-002-capacidades-como-bootstrap-busca-espacial-e-ia-compoem-planos-versionado.md",
       "owning_context": "BC-001",

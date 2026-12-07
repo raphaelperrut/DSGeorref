@@ -145,9 +145,12 @@ def _validate_contracts(checkpoint: dict[str, Any], root: Path, errors: list[str
         return
 
     plan = load_json(root / contracts["processing_plan"])
+    # ProcessingPlan 2.0.0 (EPIC-029 Lote 3) keeps the 1.0.0 fields and adds the inputs,
+    # catalogs, pinned profiles, eligibility digest, state and revision.
     required_plan = {
         "schema_version", "id", "project_id", "input_snapshot_id", "strategy",
         "quality_profile_id", "output_profile_id", "capabilities", "budgets", "digest",
+        "inputs", "catalogs", "profiles", "eligibility_sha256", "state", "revision",
     }
     if set(plan.get("required", [])) != required_plan:
         errors.append("canonical_contracts.processing_plan: required fields diverged")
