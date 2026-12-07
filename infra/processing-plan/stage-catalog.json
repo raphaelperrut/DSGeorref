@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0.0",
+  "catalog_version": "1.0.0",
+  "stages": [
+    {
+      "stage_id": "reference_search",
+      "owner": "BC-005",
+      "resource_class": "standard",
+      "requires": [],
+      "allowed_outputs": [
+        "reference_candidates"
+      ]
+    },
+    {
+      "stage_id": "matching",
+      "owner": "BC-006",
+      "resource_class": "standard",
+      "requires": [
+        "reference_search"
+      ],
+      "allowed_outputs": [
+        "gcp",
+        "homography"
+      ]
+    },
+    {
+      "stage_id": "verification",
+      "owner": "BC-007",
+      "resource_class": "standard",
+      "requires": [
+        "matching"
+      ],
+      "allowed_outputs": [
+        "sgv_verdict",
+        "acceptance"
+      ]
+    },
+    {
+      "stage_id": "provenance",
+      "owner": "BC-013",
+      "resource_class": "standard",
+      "requires": [
+        "verification"
+      ],
+      "allowed_outputs": [
+        "provenance_manifest"
+      ]
+    }
+  ]
+}

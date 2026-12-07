@@ -4,7 +4,7 @@
 - **Categoria:** `AI`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-009`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Definido pelo épico vinculado`
 
 ## Requisito

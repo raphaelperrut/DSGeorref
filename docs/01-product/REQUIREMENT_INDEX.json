@@ -146,7 +146,7 @@
         "EPIC-050"
       ],
       "evidence_or_test": "test_stage_capability_contract_preconditions_budget_reason",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AI-008-cada-capability-de-ia-possui-contrato-versionado-que-declara-estagio-pre-condicoes-orcamento.md",
       "owning_context": "BC-004",
@@ -207,7 +207,7 @@
         "EPIC-029"
       ],
       "evidence_or_test": "test_retrieval_never_generates_gcp_homography_or_acceptance",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AI-010-a-capability-de-retrieval-pode-recuperar-ou-ranquear-candidatos-de-referencia-mas-nao-pode-g.md",
       "owning_context": "BC-005",
