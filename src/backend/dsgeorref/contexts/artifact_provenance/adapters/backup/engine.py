@@ -26,7 +26,7 @@ from dsgeorref.contexts.artifact_provenance.domain.backup.model import (
 )
 from psycopg.conninfo import conninfo_to_dict
 
-SCHEMAS = ("identity", "workspace", "provenance", "jobs")
+SCHEMAS = ("identity", "workspace", "provenance", "jobs", "planning")
 CHUNK = 1 << 20
 PRIVATE = 0o700
 

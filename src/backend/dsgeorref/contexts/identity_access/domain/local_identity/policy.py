@@ -54,6 +54,10 @@ PUBLIC_ACTIONS = frozenset(
         "job_priority:update",
         # EPIC-068 project quotas: administrators only (BC-010 access.json 1.5.0).
         "project_quota:update",
+        # EPIC-029 ProcessingPlans (BC-004 access.json 1.0.0): project role grants only.
+        "processing_plan:create",
+        "processing_plan:read",
+        "processing_plan:preview",
     }
 )
 # Actions granted only by a role on a project (the project_role_grants of BC-002, BC-003
@@ -76,6 +80,9 @@ PROJECT_ACTIONS = frozenset(
         "job_event:list",
         "job_item:list",
         "job_item:cancel",
+        "processing_plan:create",
+        "processing_plan:read",
+        "processing_plan:preview",
     }
 )
 

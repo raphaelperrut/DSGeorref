@@ -45,6 +45,7 @@ def test_project_actions_are_the_published_project_role_grants():
         "raizes-de-workspace-api-de-navegacao-segura-catalogo-h/access.json",
         "contracts/contexts/job_orchestration/job/"
         "rest-sse-e-polling-de-reconciliacao-com-contratos-vers/access.json",
+        "contracts/contexts/processing_plan/geo/api-de-planos/access.json",
     ]
     published = set()
     for source in sources:

@@ -248,3 +248,6 @@ contracts/contexts/processing_plan/geo/etapas-e-capabilities/examples/eligibilit
 contracts/contexts/processing_plan/geo/etapas-e-capabilities/plan-request.schema.json,BC-004,contexts,VERSIONED,NO
 contracts/contexts/processing_plan/geo/etapas-e-capabilities/examples/plan-request.example.json,BC-004,contexts,VERSIONED,NO
 contracts/contexts/processing_plan/geo/etapas-e-capabilities/examples/processing-plan.example.json,BC-004,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/api-de-planos/README.md,BC-004,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/api-de-planos/access.json,BC-004,contexts,VERSIONED,NO
+contracts/contexts/processing_plan/geo/api-de-planos/planning-profile.schema.json,BC-004,contexts,VERSIONED,NO

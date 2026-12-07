@@ -153,9 +153,12 @@ def test_epic_020_dominio_assets_add_ingests_a_workspace_entry(api, cli, owner):
 
 
 def test_epic_020_dominio_jobs_create_needs_the_plan_authority(api, cli, owner):
+    from dsgeorref.contexts.processing_plan.adapters.api.migration import migrate
+
+    migrate(api.env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade")
     plan = str(api.plans.add(uuid.UUID(owner["project"]), 2))
     refused = cli("jobs", "create", owner["project"], "--plan", plan, token=owner["token"])
-    assert refused.code == 1  # EPIC-029 has not composed the ProcessingPlan authority yet
+    assert refused.code == 5  # by default the plans are BC-004's (#285): this one is not
     created = cli(
         "jobs",
         "create",

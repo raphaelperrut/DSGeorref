@@ -36,7 +36,7 @@ dsgeorref projects create --name "Acervo 1960"               # mostra o projectI
 dsgeorref workspace roots                                     # raízes registradas
 dsgeorref workspace ls <rootId> --parent <entryId>            # navegue até o arquivo
 dsgeorref assets add <projectId> <entryId> --sha256 <hash>    # ingestão, recusa se o hash diferir
-dsgeorref jobs create <projectId> --plan <planId>             # precisa do EPIC-029 (planos)
+dsgeorref jobs create <projectId> --plan <planId>             # planId de POST /processing-plans
 dsgeorref jobs wait <jobId> --timeout 3600                    # progresso no stderr
 dsgeorref jobs items <jobId>                                  # veredito e resultRef por imagem
 ```
@@ -117,5 +117,6 @@ mudança fica registrada.
 ## Ainda não disponível
 
 - Resultados e exportações: chegam com o BC-012 (EPIC-030, EPIC-037). Até lá, use `jobs items`.
-- `jobs create` com planos reais: chega com o EPIC-029. Até lá, é recusado com código 1.
+- Criar um plano pela CLI: ainda não há comando. O plano vem da API-004
+  (`POST /api/v1/projects/{projectId}/processing-plans`); `jobs create` usa o `planId`.
 - Login com senha pela CLI: fora do escopo; use um token.

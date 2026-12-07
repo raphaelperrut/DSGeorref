@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "instancia-classico",
+  "profile_version": "1.0.0",
+  "stages": [
+    "reference_search",
+    "matching",
+    "verification",
+    "provenance"
+  ],
+  "evidence": [
+    "target_image",
+    "reference_raster",
+    "sheet_prior"
+  ],
+  "budget": {
+    "work_units_per_item": 8,
+    "network": false
+  }
+}

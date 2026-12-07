@@ -78,6 +78,11 @@ ROUTES = {
     ("GET", "/api/v1/admin/jobs/{jobId}/scheduler-bundle"),
     # EPIC-069 diagnosis (OpenAPI 2.17.0).
     ("GET", "/api/v1/jobs/{jobId}/diagnosis"),
+    # EPIC-029 ProcessingPlans and capabilities (API-004).
+    ("POST", "/api/v1/projects/{projectId}/processing-plans"),
+    ("GET", "/api/v1/processing-plans/{planId}"),
+    ("POST", "/api/v1/processing-plans/{planId}/preview"),
+    ("GET", "/api/v1/capabilities"),
 }
 # Without OIDC configured the callback reports an unavailable provider.
 UPSTREAM = {("GET", "/api/v1/auth/oidc/callback"): 502}
@@ -136,6 +141,13 @@ def surface(development_env, monkeypatch, tmp_path):
         development_env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade"
     )
     migrate_jobs(
+        development_env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade"
+    )
+    from dsgeorref.contexts.processing_plan.adapters.api.migration import (
+        migrate as migrate_planning,
+    )
+
+    migrate_planning(
         development_env.dsn.replace("postgresql://", "postgresql+psycopg://", 1), "upgrade"
     )
     monkeypatch.setenv("DSGEOREF_BACKUP_DIR", str(tmp_path / "backups"))

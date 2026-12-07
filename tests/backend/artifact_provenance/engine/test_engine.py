@@ -33,7 +33,13 @@ def test_epic_013_armazenamento_roundtrip(backups):
     manifest = json.loads((folder / "manifest.json").read_bytes())
     assert manifest == done["manifest"]
     assert manifest["objects"]["count"] == 3
-    assert set(manifest["schema_heads"]) == {"identity", "workspace", "provenance", "jobs"}
+    assert set(manifest["schema_heads"]) == {
+        "identity",
+        "workspace",
+        "provenance",
+        "jobs",
+        "planning",
+    }
     for digest in b.digests:
         assert (folder / locator(digest)).read_bytes() == (b.objects / locator(digest)).read_bytes()
     assert not list(b.engine.settings.backup_root.glob(".partial-*"))
