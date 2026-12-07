@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/egress-policy/1.0.0",
+  "title": "DSGeorref — política de saída de rede para fontes de referência",
+  "description": "EPIC-027 Lote 1 (REQ-SRC-001, ADR-047). O que o gateway de fontes pode alcançar. offline (padrão): nenhuma conexão; restricted: só os hosts que os providers permitidos declaram para cada capacidade; connected: qualquer host público, ainda só para providers permitidos. Em nenhum modo a rede interna é alcançável, salvo as redes confiáveis listadas aqui (vazio por padrão), para um espelho local. Limites de tempo, bytes e redirects valem para toda requisição.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "mode",
+    "allowed_providers",
+    "limits",
+    "allowed_content_types",
+    "trusted_networks"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "policy_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "mode": {
+      "enum": [
+        "offline",
+        "restricted",
+        "connected"
+      ]
+    },
+    "allowed_providers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+      },
+      "uniqueItems": true
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connect_timeout_s",
+        "total_timeout_s",
+        "max_bytes",
+        "max_redirects"
+      ],
+      "properties": {
+        "connect_timeout_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 60
+        },
+        "total_timeout_s": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 7200
+        },
+        "max_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_redirects": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        }
+      }
+    },
+    "allowed_content_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z]+/[A-Za-z0-9.+-]+$"
+      }
+    },
+    "trusted_networks": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      },
+      "description": "CIDRs de rede local confiável (por exemplo, um espelho); vazio por padrão"
+    }
+  }
+}

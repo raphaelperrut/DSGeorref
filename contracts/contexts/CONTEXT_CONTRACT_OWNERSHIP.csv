@@ -213,6 +213,12 @@ contracts/contexts/georeferencing/geo/correspondencias-e-homografia/homography-c
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/homography-candidate.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/homography-candidate-failed.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/README.md,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/egress-policy.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/provider-capabilities.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/egress-policy.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/egress-policy-restricted.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/provider-capabilities.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/README.md,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/search-request.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/search-profile.schema.json,BC-005,contexts,VERSIONED,NO

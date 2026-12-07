@@ -1,0 +1,128 @@
+"""Availability of an offer: may the gateway download it? (EPIC-027 Lote 1, REQ-SRC-002).
+
+`decide(offer, provider, policy)` answers with one state and the reason, checking in this
+order and stopping at the first that fails (fail closed: only `available` downloads):
+
+| State | When |
+|---|---|
+| `offline_blocked` | the policy is offline |
+| `provider_not_allowed` | the policy does not allow this provider (or the offer is another's) |
+| `unavailable` | the provider has no download capability |
+| `unclassified_blocked` | the offer's asset class is not declared by the provider |
+| `paid_blocked` | the class costs money |
+| `unknown_cost_blocked` | the class's cost is unknown |
+| `requires_authorization` | the class needs an account or an agreement (no credentials, D4) |
+| `unlicensed_blocked` | the class has no known licence |
+| `host_not_allowed` | URL not https, with credentials or a port, or (restricted) a host the |
+| | provider does not declare for download |
+| `content_type_blocked` | the offer's media type is not allowed by the policy |
+| `too_large_blocked` | the offer's declared size exceeds the policy's byte limit |
+| `available` | everything above holds |
+
+A purchase can never be the answer: no state starts one and no capability exists for it.
+Whether the host resolves to a public address is checked at fetch time (Lote 2).
+"""
+
+from dataclasses import dataclass
+from urllib.parse import urlsplit
+
+from .capabilities import ProviderCapabilities
+from .policy import EgressPolicy
+
+STATES = (
+    "available",
+    "offline_blocked",
+    "provider_not_allowed",
+    "unavailable",
+    "unclassified_blocked",
+    "paid_blocked",
+    "unknown_cost_blocked",
+    "requires_authorization",
+    "unlicensed_blocked",
+    "host_not_allowed",
+    "content_type_blocked",
+    "too_large_blocked",
+)
+
+
+@dataclass(frozen=True)
+class Offer:
+    """One downloadable asset a provider offers."""
+
+    provider_id: str
+    class_id: str
+    asset_id: str
+    url: str
+    media_type: str
+    size_bytes: int | None = None
+
+
+@dataclass(frozen=True)
+class Availability:
+    state: str
+    reason: str
+
+    @property
+    def downloadable(self) -> bool:
+        return self.state == "available"
+
+
+def _host_problem(url: str, allowed: frozenset[str], restricted: bool) -> str | None:
+    try:
+        parts = urlsplit(url)
+        port = parts.port
+    except ValueError:
+        return "URL malformada"
+    if parts.scheme != "https":
+        return "só https"
+    if parts.username or parts.password:
+        return "credenciais na URL"
+    if port is not None:
+        return "porta explícita não é permitida"
+    host = (parts.hostname or "").lower()
+    if not host:
+        return "URL sem host"
+    if restricted and host not in allowed:
+        return f"host {host} não é declarado pelo provider para download"
+    return None
+
+
+def _class_problem(provider: ProviderCapabilities, class_id: str) -> Availability | None:
+    asset_class = provider.classes.get(class_id)
+    if asset_class is None:
+        return Availability(
+            "unclassified_blocked", f"classe {class_id} não declarada pelo provider"
+        )
+    if asset_class.cost == "paid":
+        return Availability("paid_blocked", f"classe {class_id} é paga: o sistema nunca compra")
+    if asset_class.cost != "free":
+        return Availability("unknown_cost_blocked", f"custo da classe {class_id} é desconhecido")
+    if asset_class.authorization != "none":
+        return Availability(
+            "requires_authorization", f"classe {class_id} exige {asset_class.authorization}"
+        )
+    if asset_class.license_id is None:
+        return Availability("unlicensed_blocked", f"classe {class_id} sem licença conhecida")
+    return None
+
+
+def decide(offer: Offer, provider: ProviderCapabilities, policy: EgressPolicy) -> Availability:
+    if policy.mode == "offline":
+        return Availability("offline_blocked", "a política de saída é offline")
+    if (
+        offer.provider_id != provider.provider_id
+        or provider.provider_id not in policy.allowed_providers
+    ):
+        return Availability("provider_not_allowed", f"provider {offer.provider_id} não permitido")
+    download = provider.hosts.get("download")
+    if download is None:
+        return Availability("unavailable", "o provider não oferece download")
+    if blocked := _class_problem(provider, offer.class_id):
+        return blocked
+    if problem := _host_problem(offer.url, download, policy.mode == "restricted"):
+        return Availability("host_not_allowed", problem)
+    if offer.media_type not in policy.content_types:
+        return Availability("content_type_blocked", f"tipo {offer.media_type} não permitido")
+    if offer.size_bytes is not None and offer.size_bytes > policy.limits.max_bytes:
+        return Availability("too_large_blocked", "maior que o limite de bytes da política")
+    return Availability("available", "gratuito, autorizado, licenciado e dentro da política")
