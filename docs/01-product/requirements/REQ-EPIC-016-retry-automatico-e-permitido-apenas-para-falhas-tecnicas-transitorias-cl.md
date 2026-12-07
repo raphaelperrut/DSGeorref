@@ -4,7 +4,7 @@
 - **Categoria:** `EPIC`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-038`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Jobs/Quality`
 
 ## Requisito

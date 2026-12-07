@@ -57,7 +57,7 @@ def recorded_history(service, engine):
     assert blind.acquire() is None  # capacity_unknown
     ready_now(dsn)
     first = engine.acquire()
-    engine.fail(first, "transient", "io_timeout")
+    engine.fail(first, "transient", "stage_timeout")
     ready_now(dsn)
     engine.acquire()
     sql(

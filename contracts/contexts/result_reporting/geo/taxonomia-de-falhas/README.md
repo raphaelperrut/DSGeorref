@@ -58,3 +58,36 @@ melhor, outra referência ou uma pessoa, nunca baixando um limiar.
 | `matching` | BC-006 | 6 falhas da estimativa de homografia |
 | `verification` | BC-007 | 6 classes de falha do SGV |
 | `execution` | BC-010 | 9 falhas de execução de tarefa |
+
+## Diagnósticos (Lote 2, REQ-EPIC-038)
+
+`contracts/domain/failure-diagnostic.schema.json` 2.0.0 substitui o esboço 1.0.0 e mantém
+`code`, `stage`, `evidence` e `remediations`. Um diagnóstico traz:
+- a versão da taxonomia;
+- o código, a etapa, a categoria e a origem;
+- o que aconteceu e as causas prováveis;
+- a evidência: exatamente os campos que a taxonomia nomeia;
+- a retryability e as ações seguras (`remediations`).
+
+Ele só é montado a partir de uma entrada da taxonomia: falha desconhecida é recusada. Um
+diagnóstico gravado é conferido contra a versão da taxonomia que declara.
+
+Diagnósticos das falhas de hoje (`domain/diagnostics/sources.py`). Cada um lê o documento
+publicado pelo contexto de origem, nunca o seu código:
+
+| Origem | Documento | Evidência |
+|---|---|---|
+| BC-006 | candidato de homografia com `failure` | contagens de correspondências e detalhe |
+| BC-007 | veredito do SGV com `failure_class` (rejeição; revisão não é falha) | hard gates reprovados, review gates e métricas |
+| BC-005 | alvo recusado de um conjunto de candidatos de referência | detalhe |
+| BC-005 | recusa do gateway de fontes | mensagem e trilha de auditoria |
+| BC-010 | falha de tarefa de job | classe de falha e tentativas |
+
+## Retry dos jobs (Lote 2, REQ-EPIC-016)
+
+O `build_engine` dos jobs consulta a taxonomia (`adapters/jobs/retrying.py`). Quando o
+handler chama uma falha de `transient`, ela só é refeita automaticamente se o código for
+`auto_retry` na taxonomia. Falha científica, falha técnica permanente e código desconhecido
+falham sem retry automático. Só uma tentativa nova e versionada pode mudar o resultado,
+nunca a mesma especificação com o SGV relaxado (PlanVariants: EPIC-065). Uma falha
+`permanent` ou `poison` nunca vira `transient`.

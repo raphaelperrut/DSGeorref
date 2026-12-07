@@ -38,7 +38,7 @@ def history(service, engine):
     engine.save_checkpoint(lease, V1, "checkpoints://a/1", CONTENT)
     assert engine.checkpoint(lease, {**V1, "codeVersion": "2.0.0"}) is None  # incompatible
     engine.succeed(lease, "artifacts://a")
-    engine.fail(engine.acquire(), "transient", "io_timeout")
+    engine.fail(engine.acquire(), "transient", "stage_timeout")
     ready_now(dsn)
     engine.fail(engine.acquire(), "permanent", "bad_input")
     cancelled = jobs.create(ACTOR, PROJECT, key("cancel"), plans.add(PROJECT, units=1), "direct")

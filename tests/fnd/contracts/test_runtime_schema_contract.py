@@ -221,11 +221,12 @@ def test_versioned_schema_registry_reader_writer_compatibility_window_and_unknow
         with pytest.raises(ValueError, match="UNKNOWN_SCHEMA_MAJOR"):
             _require_registered_major(entry["contract"], max(supported_majors) + 1)
 
-    # ProcessingPlan moved to 2.0.0 in EPIC-029 Lote 3; no 1.0.0 plan was ever persisted.
+    # ProcessingPlan (EPIC-029 Lote 3) and FailureDiagnostic (EPIC-030 Lote 2) moved to
+    # 2.0.0; no 1.0.0 plan or diagnostic was ever persisted.
     for path, semver in (
         (PROCESSING_PLAN_PATH, "2.0.0"),
         (QUALITY_REPORT_PATH, "1.0.0"),
-        (FAILURE_DIAGNOSTIC_PATH, "1.0.0"),
+        (FAILURE_DIAGNOSTIC_PATH, "2.0.0"),  # EPIC-030 Lote 2
     ):
         schema = _load_json(path)
         Draft202012Validator.check_schema(schema)
