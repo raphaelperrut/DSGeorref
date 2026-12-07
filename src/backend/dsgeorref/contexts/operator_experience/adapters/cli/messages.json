@@ -755,6 +755,18 @@
     "arg.plan_show": {
       "en": "ProcessingPlan 2.0.0 (contracts/domain/processing-plan.schema.json)",
       "pt-BR": "ProcessingPlan 2.0.0 (contracts/domain/processing-plan.schema.json)"
+    },
+    "cmd.ops.georef-results": {
+      "en": "export one result per image of a georeferencing run, success or failure, to results.json and results.csv",
+      "pt-BR": "exporta um resultado por imagem de uma rodada de georreferenciamento, sucesso ou falha, em results.json e results.csv"
+    },
+    "arg.res_provenance": {
+      "en": "the provenance/ folder written by georef-provenance for this run",
+      "pt-BR": "a pasta provenance/ gravada pelo georef-provenance para esta rodada"
+    },
+    "arg.res_out": {
+      "en": "folder for results.json and results.csv",
+      "pt-BR": "pasta para results.json e results.csv"
     }
   },
   "argparse": {

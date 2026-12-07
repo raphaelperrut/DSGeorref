@@ -21,6 +21,13 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument(
             "--retention", choices=("project", "pinned"), help=m("arg.prov_retention")
         )
+    elif action == "georef-results":  # EPIC-030 Lote 3
+        leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+        leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+        leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
+        leaf.add_argument("--provenance", required=True, help=m("arg.res_provenance"))
+        leaf.add_argument("--out", required=True, help=m("arg.res_out"))
+        leaf.add_argument("--root", help=m("arg.corpus_root"))
     elif action == "source-fetch":  # EPIC-027 Lote 3
         leaf.add_argument("catalog", help=m("arg.src_catalog"))
         leaf.add_argument("--policy", required=True, help=m("arg.src_policy"))

@@ -58,6 +58,9 @@ it with its execution snapshot, exit 0 sound, 1 unusable;
 `ops source-fetch CATALOG --policy POLICY [--asset ID --quarantine DIR]` (EPIC-027 Lote 3)
 lists the availability of a static catalog's offers or downloads one through the source
 gateway; exit 0 ok, 3 refused, 1 unusable;
+`ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
+[--root DIR]` (EPIC-030 Lote 3) exports one result per image of a run (results.json and
+results.csv); exit 0 written, 3 some image could not be reported, 1 unusable;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -91,6 +94,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-search-evaluate",
         "georef-verify",
         "georef-provenance",
+        "georef-results",
     ),
     *(
         "quality-profile-init",
@@ -122,6 +126,8 @@ def run(
         return replay(args, out, err, m)
     if action == "provenance-check":
         return provenance(args, out)
+    if action == "georef-results":
+        return results(args, env, out)
     if action.startswith("plan-"):
         return planning(action, args, out)
     if action.startswith("quality-profile-") or action in ("sgv-calibrate", "source-fetch"):
@@ -322,6 +328,16 @@ def provenance(args: Any, out: IO[str] | None) -> int:
     from dsgeorref.contexts.artifact_provenance.adapters.provenance.checking import check_folder
 
     report, code = check_folder(Path(args.folder), _path(args.assets))
+    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
+    return code
+
+
+def results(args: Any, env: Mapping[str, str], out: IO[str] | None) -> int:
+    """`ops georef-results` (EPIC-030 Lote 3): pure BC-012 code, no geo stack needed."""
+    from dsgeorref.contexts.result_reporting.adapters.results.command import results_file
+
+    folders = (Path(args.candidates), Path(args.verdicts), Path(args.provenance))
+    report, code = results_file(Path(args.manifest), folders, Path(args.out), _path(args.root), env)
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return code
 

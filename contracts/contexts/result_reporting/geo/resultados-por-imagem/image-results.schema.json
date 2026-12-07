@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/result-reporting/image-results/1.0.0",
+  "title": "DSGeorref — exportação dos resultados por imagem",
+  "description": "EPIC-030 Lote 3 (REQ-EPIC-037). O arquivo results.json de ops georef-results: a execução de onde vieram os resultados (corpus, digest, origem das janelas, perfis de matching e do SGV), a versão da taxonomia, a contagem por status e um ImageResult 1.0.0 (image-result.schema.json) por imagem, em ordem de caminho relativo, cada imagem uma vez só. results.csv traz as mesmas linhas achatadas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "taxonomy_version",
+    "execution",
+    "summary",
+    "results"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "taxonomy_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpus_id",
+        "corpus_digest",
+        "window_source",
+        "matching_profile",
+        "sgv_profile"
+      ],
+      "properties": {
+        "corpus_id": {
+          "type": "string"
+        },
+        "corpus_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "window_source": {
+          "enum": [
+            "manifest",
+            "search"
+          ]
+        },
+        "matching_profile": {
+          "type": "object"
+        },
+        "sgv_profile": {
+          "type": "object"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "images",
+        "accepted",
+        "reviewable",
+        "rejected",
+        "failed",
+        "cancelled"
+      ],
+      "properties": {
+        "images": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cancelled": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "description": "ImageResult 1.0.0 (image-result.schema.json)"
+      }
+    }
+  }
+}

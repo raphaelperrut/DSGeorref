@@ -208,6 +208,32 @@ homografia). A rodada nova só acrescenta os horários e o manifesto do executor
 resumo registra junto com os dois perfis. Os documentos ficam no computador do Owner;
 aqui fica só o SHA-256 canônico de cada um.
 
+## Resultados por imagem do EPIC-030
+
+`benchmark-epic-030-resultados.json` mostra o resultado de cada uma das 15 fotos de
+`development`, sucesso ou falha, com nome, diretório e caminho relativos, status, código
+da taxonomia e o SHA-256 da proveniência (REQ-EPIC-037). Ele foi montado só com dados que
+já estão aqui, sem rodada nova: o manifesto, a verificação dos arquivos, o status dos
+candidatos do EPIC-023, os vereditos do EPIC-024 (janelas do manifesto) e a proveniência
+do EPIC-026. O teste `test_ast10_demo.py` refaz a conta a partir desses arquivos.
+
+| Status | Fotos | Códigos |
+|---|---|---|
+| Aceitas / revisáveis | 0 / 0 | |
+| Rejeitadas pelo SGV | 11 | `verification.insufficient_evidence` (6), `verification.incomplete_metrics` (4), `verification.implausible_geometry` (1) |
+| Falharam no matching | 4 | `matching.degenerate_configuration` (03705, 03709, 03713 e 8448) |
+
+Nenhuma foto aparece com `input.unavailable`: a verificação de 2026-12-05 conferiu todos os
+arquivos. O SHA-256 do candidato e a evidência completa de cada diagnóstico ficam nos
+arquivos do computador do Owner. O resultado completo sai do comando, que confere de novo
+cada imagem:
+
+```bash
+dsgeorref ops georef-results infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json \
+  --candidates SAIDA --verdicts VEREDITOS --provenance PROVENIENCIA/provenance \
+  --out RESULTADOS
+```
+
 ## Baselines (EPIC-028 Lote 2)
 
 - **Sentinelas** (`sentinel-set.json`, versão 1.0.0): os 3 negativos difíceis da partição

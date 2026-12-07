@@ -9,6 +9,7 @@ from typing import Any
 
 import jsonschema
 import pytest
+from dsgeorref.contexts.result_reporting.domain import results as rs
 from dsgeorref.contexts.result_reporting.domain import taxonomy as tx
 from dsgeorref_geo.contexts.geometric_quality.domain.sgv.catalog import FAILURE_CLASSES
 from dsgeorref_geo.contexts.georeferencing.domain.homography.candidate import FAILURES
@@ -24,8 +25,6 @@ JOBS = ROOT / "src/backend/dsgeorref/contexts/job_orchestration"
 Doc = dict[str, Any]
 DOCUMENT = json.loads(OFFICIAL.read_text(encoding="utf-8"))
 TAXONOMY = tx.parse_taxonomy(DOCUMENT)
-# Reserved for the per-image results (Lote 3): a missing or changed input file.
-RESERVED = {("BC-003", "unavailable")}
 
 
 def job_failures() -> dict[str, set[str]]:
@@ -51,6 +50,9 @@ def emitted() -> dict[tuple[str, str], str]:
     origins |= {("BC-006", c): "matching" for c in FAILURES}
     origins |= {("BC-007", c): "verification" for c in FAILURE_CLASSES}
     origins |= {("BC-010", c): "execution" for c in job_failures()}
+    # The per-image results (Lote 3): an image file missing or changed since registered.
+    missing = rs.unavailable(TAXONOMY, "arquivo ausente")["source"]
+    origins[(missing["context"], missing["code"])] = "input"
     return origins
 
 
@@ -59,13 +61,13 @@ def test_every_emitted_failure_code_is_in_the_taxonomy_once() -> None:
     jsonschema.Draft202012Validator.check_schema(schema)
     jsonschema.validate(DOCUMENT, schema)
     origins = emitted()
-    assert len(origins) == 46
+    assert len(origins) == 47
     for (context, code), stage in origins.items():
         entry = TAXONOMY.of(context, code)
         assert entry is not None, f"{context}:{code} fora da taxonomia"
         assert entry.stage == stage and entry.code == f"{stage}.{code}"
     mapped = {e.source for e in TAXONOMY.entries}
-    assert mapped - set(origins) == RESERVED  # no entry for a code nobody emits
+    assert mapped == set(origins)  # no entry for a code nobody emits
 
 
 def test_the_job_retry_class_agrees_with_the_taxonomy() -> None:
