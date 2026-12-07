@@ -691,6 +691,34 @@
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"
+    },
+    "cmd.ops.corpus-baseline": {
+      "en": "write a layered, immutable baseline of a candidate: one layer per split, plus the sentinels",
+      "pt-BR": "grava um baseline imutável e em camadas de um candidato: uma camada por partição, mais as sentinelas"
+    },
+    "arg.bl_sentinels": {
+      "en": "sentinel set of the corpus (sentinel-set.schema.json)",
+      "pt-BR": "conjunto de sentinelas do corpus (sentinel-set.schema.json)"
+    },
+    "arg.bl_result": {
+      "en": "benchmark result of one split (repeat once per split)",
+      "pt-BR": "resultado de benchmark de uma partição (repita uma vez por partição)"
+    },
+    "arg.bl_id": {
+      "en": "baseline id (lowercase, digits and hyphens)",
+      "pt-BR": "id do baseline (minúsculas, dígitos e hífen)"
+    },
+    "arg.bl_version": {
+      "en": "baseline version, MAJOR.MINOR.PATCH; an existing version is never overwritten",
+      "pt-BR": "versão do baseline, MAJOR.MINOR.PATCH; uma versão existente nunca é sobrescrita"
+    },
+    "arg.bl_created": {
+      "en": "creation date, YYYY-MM-DD",
+      "pt-BR": "data de criação, AAAA-MM-DD"
+    },
+    "arg.bl_out": {
+      "en": "folder of the corpus baselines",
+      "pt-BR": "pasta dos baselines do corpus"
     }
   },
   "argparse": {

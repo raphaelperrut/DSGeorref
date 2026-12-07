@@ -80,6 +80,13 @@ def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         leaf.add_argument("--out", required=True, help=m("arg.georef_out"))
         leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
         leaf.add_argument("--search", help=m("arg.georef_search"))
+    if action == "corpus-baseline":  # EPIC-028 Lote 2
+        leaf.add_argument("--sentinels", required=True, help=m("arg.bl_sentinels"))
+        leaf.add_argument("--result", action="append", required=True, help=m("arg.bl_result"))
+        leaf.add_argument("--id", required=True, help=m("arg.bl_id"))
+        leaf.add_argument("--version", required=True, help=m("arg.bl_version"))
+        leaf.add_argument("--created", required=True, help=m("arg.bl_created"))
+        leaf.add_argument("--out", required=True, help=m("arg.bl_out"))
     if action == "corpus-gate":  # EPIC-021 Lote 4
         leaf.add_argument("--result", required=True, help=m("arg.corpus_result"))
         leaf.add_argument("--profile", required=True, help=m("arg.corpus_profile"))

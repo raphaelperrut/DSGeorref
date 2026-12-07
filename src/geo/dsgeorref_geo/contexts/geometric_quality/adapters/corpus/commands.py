@@ -1,6 +1,7 @@
 """Entry points of `dsgeorref ops corpus-verify`, `corpus-report` (EPIC-021 Lote 2) and
 `corpus-gate` (Lote 4); `georef_file` is `ops georef-run` (EPIC-023 Lote 4, see running.py);
-`georef_verify_file` is `ops georef-verify` (EPIC-024 Lote 4, see verifying.py).
+`georef_verify_file` is `ops georef-verify` (EPIC-024 Lote 4, see verifying.py);
+`corpus_baseline_file` is `ops corpus-baseline` (EPIC-028 Lote 2, see baselining.py).
 
 `verify_file` reads the manifest, finds the corpus root (`--root`, or the environment
 variable the manifest names) and runs the verification; `report_file` prints the
@@ -16,6 +17,7 @@ from typing import Any
 
 from ...application.corpus_verification import UNUSABLE, verify
 from ...domain import corpus
+from .baselining import baseline_file
 from .evaluating import evaluate_file
 from .evaluating_search import search_evaluate_file
 from .filesystem import LocalCorpusFiles, OutsideRoot
@@ -69,6 +71,10 @@ def gate_file(manifest: Path, result: Path, profile: Path) -> tuple[dict[str, An
         return {"decision": corpus.REJECT, "problems": [str(error)]}, UNUSABLE
     decision = corpus.decide(parsed, outcome, limits)
     return decision, 0 if decision["decision"] == corpus.PROMOTE else 3
+
+
+def corpus_baseline_file(manifest: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
+    return baseline_file(manifest, options)
 
 
 def georef_file(

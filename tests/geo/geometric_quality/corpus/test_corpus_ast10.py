@@ -125,3 +125,46 @@ def test_epic_026_provenance_demo_matches_corpus_and_profiles() -> None:
     development = {r["pair_id"] for r in baseline["pairs"] if r["mode"] == "manifesto"}
     assert {s["artifact_set"].removeprefix("georef-manifest-") for s in demo["sets"]} == development
     assert demo["documents"] == len(demo["sets"]) == 22
+
+
+def test_epic_028_sentinels_and_baseline_come_from_the_epic_024_verdicts() -> None:
+    """The development result is the EPIC-024 verdicts (manifest windows) as the gate reads
+    them; the sentinels are the three hard negatives of development; the baseline 1.0.0 is
+    exactly what `ops corpus-baseline` builds from them (README: Baselines)."""
+    from dsgeorref_geo.contexts.geometric_quality.domain.corpus.benchmark import (
+        benchmark_result,
+        candidate_identity,
+    )
+
+    contract = SCHEMA.parent
+    manifest = corpus.validate(corpus.parse(_load("corpus-manifest.json")))
+    recorded = _load("benchmark-epic-024-dev-sgv.json")
+    rows = [
+        {"pair_id": r["pair_id"], "kind": r["kind"], "verdict": r["verdict"]}
+        | {"rmse_m": r.get("truth_rmse_m")}
+        for r in recorded["pairs"]
+        if r["mode"] == "manifesto"
+    ]
+    identity = candidate_identity(
+        recorded["matching_profile"], recorded["sgv_profile"], recorded["verifier_version"]
+    )
+    result = _load("results/development-epic-024-classico-sgv.json")
+    assert result == benchmark_result(manifest, rows, "development", identity)
+    sentinels = _load("sentinel-set.json")
+    baseline = _load("baselines/classico-spike-1127-sgv-1.0.0.json")
+    for schema, document in (
+        ("sentinel-set.schema.json", sentinels),
+        ("benchmark-baseline.schema.json", baseline),
+    ):
+        jsonschema.validate(document, json.loads((contract / schema).read_text(encoding="utf-8")))
+    parsed = corpus.parse_sentinels(sentinels)
+    assert [s.pair_id for s in parsed.sentinels] == [
+        p.pair_id
+        for p in manifest.pairs
+        if p.negative_class == "hard"
+        and target_splits(manifest)[p.target_asset_id] == "development"
+    ]
+    identity_of = {k: baseline[k] for k in ("baseline_id", "baseline_version", "created")}
+    assert baseline == corpus.baseline(manifest, parsed, [result], identity_of)
+    assert baseline["sentinels"]["broken"] == []
+    assert baseline["layers"]["development"]["strata"]["total"]["negatives_accepted"] == 0

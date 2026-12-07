@@ -207,3 +207,23 @@ Os vereditos são os mesmos da linha de base do EPIC-024 (22 rejeitados, 6 deles
 homografia). A rodada nova só acrescenta os horários e o manifesto do executor, que o
 resumo registra junto com os dois perfis. Os documentos ficam no computador do Owner;
 aqui fica só o SHA-256 canônico de cada um.
+
+## Baselines (EPIC-028 Lote 2)
+
+- **Sentinelas** (`sentinel-set.json`, versão 1.0.0): os 3 negativos difíceis da partição
+  de desenvolvimento (`ast10-03704`, `ast10-03709` e `ast10-8450`), que precisam continuar
+  rejeitados. Ainda não há sentinela positiva: nenhum positivo é aceito hoje. Quando
+  algum for, ele entra numa versão nova do conjunto.
+- **Resultado** (`results/development-epic-024-classico-sgv.json`): os 22 vereditos do
+  EPIC-024 (janelas do manifesto) no formato que o gate lê. O candidato é o pipeline
+  clássico `classico-spike-1127` 0.1.0 com o SGV `sgv-aerofoto-historica` 0.1.0 e o
+  verificador 1.0.0. Não houve rodada nova: os vereditos são os já registrados.
+- **Baseline** `baselines/classico-spike-1127-sgv-1.0.0.json` (SHA-256
+  `8bb55a74114d61bc6dbd774bb0868b5d78f586b3e29aaa3923260b45efd9e670`):
+  - só a camada `development`, com 15 positivos, 0 aceitos e 4 negativos fáceis
+    (os difíceis estão nas sentinelas);
+  - as 3 sentinelas seguram.
+
+  A validação e o holdout ainda não rodaram, e estão contaminados (spike #1127).
+- `test_corpus_ast10.py` confere que o resultado sai dos vereditos registrados e que o
+  baseline é exatamente o que `ops corpus-baseline` gera a partir deles.

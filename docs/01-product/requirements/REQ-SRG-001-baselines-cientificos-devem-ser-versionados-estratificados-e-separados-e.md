@@ -4,7 +4,7 @@
 - **Categoria:** `SRG`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-053`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Quality/Geo/AI`
 
 ## Requisito
