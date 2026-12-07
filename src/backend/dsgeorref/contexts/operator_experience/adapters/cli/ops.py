@@ -45,6 +45,9 @@ calibrated candidate official with that report and a PROMOTE of the corpus gate;
 provenance documents of a folder; exit 0 consistent, 3 broken, 1 unusable;
 `ops georef-provenance MANIFEST --candidates DIR --verdicts DIR --out DIR` (Lote 3) writes
 one provenance document per pair of a run and checks their lineage at once;
+`ops source-fetch CATALOG --policy POLICY [--asset ID --quarantine DIR]` (EPIC-027 Lote 3)
+lists the availability of a static catalog's offers or downloads one through the source
+gateway; exit 0 ok, 3 refused, 1 unusable;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -64,6 +67,7 @@ PROFILES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.commands"
 CLONES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.cloning"
 PROMOTION = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.promoting"
 CALIBRATION = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.calibrating"
+SOURCES = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
     *(
@@ -87,6 +91,7 @@ COMMANDS: tuple[str, ...] = (
         "quality-profile-promote",
         "sgv-calibrate",
         "provenance-check",
+        "source-fetch",
     ),
 )
 
@@ -103,7 +108,7 @@ def run(
         return replay(args, out, err, m)
     if action == "provenance-check":
         return provenance(args, out)
-    if action.startswith("quality-profile-") or action == "sgv-calibrate":
+    if action.startswith("quality-profile-") or action in ("sgv-calibrate", "source-fetch"):
         return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):
         return corpus(action, args, env, out, err, m)
@@ -212,6 +217,16 @@ _PROFILE_CALLS: dict[str, Any] = {
     "quality-profile-promote": lambda mod, a: mod.promote_file(
         Path(a.registry), a.ref, (Path(a.report), Path(a.decision)), a.by, a.reason
     ),
+    "source-fetch": lambda mod, a: mod.source_fetch_file(
+        Path(a.catalog),
+        Path(a.policy),
+        {
+            "asset": a.asset,
+            "quarantine": a.quarantine,
+            "max_downloads": a.max_downloads,
+            "max_bytes": a.max_bytes,
+        },
+    ),
     "sgv-calibrate": lambda mod, a: mod.calibrate_file(
         Path(a.manifest), _runs(a), Path(a.sgv_profile), _calibration_options(a), a.env
     ),
@@ -220,6 +235,7 @@ _MODULES = {
     "quality-profile-clone": CLONES,
     "quality-profile-promote": PROMOTION,
     "sgv-calibrate": CALIBRATION,
+    "source-fetch": SOURCES,
 }
 
 

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/static-catalog/1.0.0",
+  "title": "DSGeorref — catálogo estático de um provider",
+  "description": "EPIC-027 Lote 3 (ADR-047). Um provider descrito por arquivo, para testes e espelho local: as capacidades (provider-capabilities 1.0.0, conferidas pelo mesmo leitor de qualquer provider) e as ofertas, cada uma com classe de ativo, URL, tipo de mídia e, quando conhecidos, tamanho e SHA-256 (conferido depois do download).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capabilities",
+    "offers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "capabilities": {
+      "type": "object",
+      "description": "um documento provider-capabilities 1.0.0"
+    },
+    "offers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "class_id",
+          "url",
+          "media_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "media_type": {
+            "type": "string",
+            "pattern": "^[a-z]+/[A-Za-z0-9.+-]+$"
+          },
+          "size_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "sha256": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

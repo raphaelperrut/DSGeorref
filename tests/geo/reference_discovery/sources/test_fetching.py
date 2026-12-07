@@ -7,12 +7,8 @@ import hashlib
 import json
 import socket
 import ssl
-import threading
-import time
-from collections.abc import Iterator
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any
 
 import pytest
 from dsgeorref_geo.contexts.reference_discovery.adapters.sources import fetching
@@ -24,7 +20,7 @@ CONTRACT = ROOT / "contracts/contexts/reference_discovery/geo/gateway-de-fontes"
 BASE = json.loads(
     (CONTRACT / "examples/egress-policy-restricted.example.json").read_text(encoding="utf-8")
 )
-BODY = bytes(range(256)) * 400  # 102 400 bytes
+BODY = bytes(range(256)) * 400  # 102 400 bytes, as the mirror serves (conftest.py)
 PUBLIC = "93.184.215.14"
 
 
@@ -175,50 +171,6 @@ def test_redacted_urls_hide_credentials_and_queries() -> None:
 
 
 # --- a local mirror (trusted network 127.0.0.0/8) --------------------------------------
-
-
-class Handler(BaseHTTPRequestHandler):
-    routes: ClassVar[dict[str, Any]] = {}
-
-    def log_message(self, *args: Any) -> None:
-        pass
-
-    def do_GET(self) -> None:
-        route = self.routes.get(self.path.split("?")[0], (404, {}, b""))
-        status, headers, body = route
-        if status == "slow":
-            time.sleep(1.5)
-            status = 200
-        self.send_response(status)
-        for key, value in headers.items():
-            self.send_header(key, value)
-        if "Content-Length" not in headers:
-            self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        self.wfile.write(body)
-
-
-@pytest.fixture(scope="module")
-def mirror() -> Iterator[str]:
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    base = f"http://127.0.0.1:{server.server_address[1]}"
-    tiff = {"Content-Type": "image/tiff"}
-    Handler.routes = {
-        "/ok.tif": (200, tiff, BODY),
-        "/pagina": (200, {"Content-Type": "text/html"}, b"<html>"),
-        "/comprimido": (200, {**tiff, "Content-Encoding": "gzip"}, b"x"),
-        "/declara-grande": (200, {**tiff, "Content-Length": "999999999"}, b""),
-        "/grande": (200, tiff, BODY * 3),
-        "/redireciona": (302, {"Location": "/ok.tif"}, b""),
-        "/laco": (302, {"Location": "/laco"}, b""),
-        "/metadados": (302, {"Location": "http://169.254.169.254/latest/meta-data/"}, b""),
-        "/lento": ("slow", tiff, BODY),
-        "/sem-location": (302, {}, b""),
-        "/dois-tamanhos": (200, {**tiff, "Content-Length": "10, 20"}, b""),
-    }
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield base
-    server.shutdown()
 
 
 def test_a_trusted_mirror_downloads_into_quarantine(tmp_path: Path, mirror: str) -> None:

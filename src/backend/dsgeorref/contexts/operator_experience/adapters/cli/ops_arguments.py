@@ -21,6 +21,13 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument(
             "--retention", choices=("project", "pinned"), help=m("arg.prov_retention")
         )
+    elif action == "source-fetch":  # EPIC-027 Lote 3
+        leaf.add_argument("catalog", help=m("arg.src_catalog"))
+        leaf.add_argument("--policy", required=True, help=m("arg.src_policy"))
+        leaf.add_argument("--asset", help=m("arg.src_asset"))
+        leaf.add_argument("--quarantine", help=m("arg.src_quarantine"))
+        leaf.add_argument("--max-downloads", type=int, help=m("arg.src_max_downloads"))
+        leaf.add_argument("--max-bytes", type=int, help=m("arg.src_max_bytes"))
     elif action == "provenance-check":  # EPIC-026 Lote 2
         leaf.add_argument("folder", help=m("arg.prov_folder"))
         leaf.add_argument("--assets", help=m("arg.prov_assets"))

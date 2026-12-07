@@ -14,7 +14,8 @@ order and stopping at the first that fails (fail closed: only `available` downlo
 | `requires_authorization` | the class needs an account or an agreement (no credentials, D4) |
 | `unlicensed_blocked` | the class has no known licence |
 | `host_not_allowed` | URL not https, with credentials or a port, or (restricted) a host the |
-| | provider does not declare for download |
+| | provider does not declare for download; http and a port pass only when the policy |
+| | lists trusted networks, and the fetcher then requires the name to resolve inside them |
 | `content_type_blocked` | the offer's media type is not allowed by the policy |
 | `too_large_blocked` | the offer's declared size exceeds the policy's byte limit |
 | `available` | everything above holds |
@@ -55,6 +56,7 @@ class Offer:
     url: str
     media_type: str
     size_bytes: int | None = None
+    sha256: str | None = None  # checked after download when the provider declares it
 
 
 @dataclass(frozen=True)
@@ -67,22 +69,26 @@ class Availability:
         return self.state == "available"
 
 
-def _host_problem(url: str, allowed: frozenset[str], restricted: bool) -> str | None:
+def _host_problem(url: str, allowed: frozenset[str], policy: EgressPolicy) -> str | None:
+    """http and an explicit port are only for a trusted network (a local mirror): with
+    trusted networks in the policy they pass here, and the fetcher accepts them only if
+    the name resolves inside those networks."""
     try:
         parts = urlsplit(url)
         port = parts.port
     except ValueError:
         return "URL malformada"
-    if parts.scheme != "https":
+    mirror = bool(policy.trusted_networks)
+    if parts.scheme != "https" and not (mirror and parts.scheme == "http"):
         return "só https"
     if parts.username or parts.password:
         return "credenciais na URL"
-    if port is not None:
+    if port is not None and not mirror:
         return "porta explícita não é permitida"
     host = (parts.hostname or "").lower()
     if not host:
         return "URL sem host"
-    if restricted and host not in allowed:
+    if policy.mode == "restricted" and host not in allowed:
         return f"host {host} não é declarado pelo provider para download"
     return None
 
@@ -119,7 +125,7 @@ def decide(offer: Offer, provider: ProviderCapabilities, policy: EgressPolicy) -
         return Availability("unavailable", "o provider não oferece download")
     if blocked := _class_problem(provider, offer.class_id):
         return blocked
-    if problem := _host_problem(offer.url, download, policy.mode == "restricted"):
+    if problem := _host_problem(offer.url, download, policy):
         return Availability("host_not_allowed", problem)
     if offer.media_type not in policy.content_types:
         return Availability("content_type_blocked", f"tipo {offer.media_type} não permitido")

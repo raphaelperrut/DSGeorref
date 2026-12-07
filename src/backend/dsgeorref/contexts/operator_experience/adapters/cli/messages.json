@@ -660,6 +660,34 @@
       "en": "retention class: project (default) or pinned",
       "pt-BR": "classe de retenção: project (padrão) ou pinned"
     },
+    "cmd.ops.source-fetch": {
+      "en": "list a static catalog's offers with their availability, or download one through the source gateway",
+      "pt-BR": "lista as ofertas de um catálogo estático com a disponibilidade, ou baixa uma pelo gateway de fontes"
+    },
+    "arg.src_catalog": {
+      "en": "static catalog (static-catalog.schema.json)",
+      "pt-BR": "catálogo estático (static-catalog.schema.json)"
+    },
+    "arg.src_policy": {
+      "en": "egress policy (egress-policy.schema.json)",
+      "pt-BR": "política de saída (egress-policy.schema.json)"
+    },
+    "arg.src_asset": {
+      "en": "offer to download; without it, only the list (no network)",
+      "pt-BR": "oferta a baixar; sem ela, só a lista (sem rede)"
+    },
+    "arg.src_quarantine": {
+      "en": "quarantine folder for the download",
+      "pt-BR": "pasta de quarentena para o download"
+    },
+    "arg.src_max_downloads": {
+      "en": "download budget of the run (default 1)",
+      "pt-BR": "orçamento de downloads da execução (padrão 1)"
+    },
+    "arg.src_max_bytes": {
+      "en": "byte budget of the run (default: the policy's limit)",
+      "pt-BR": "orçamento de bytes da execução (padrão: o limite da política)"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

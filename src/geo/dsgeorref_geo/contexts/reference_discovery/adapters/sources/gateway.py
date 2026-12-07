@@ -1,0 +1,108 @@
+"""The source gateway by capabilities (EPIC-027 Lote 3, REQ-SRC-001, REQ-SRC-002, ADR-047).
+
+Every provider reaches the network only through here. A provider states its capabilities
+and its offers; it has no way to buy, order or pay (D3). For each download the gateway:
+1. decides the offer's availability under the egress policy (Lote 1) and refuses, with
+   that state, anything but `available`, before any name is resolved;
+2. refuses when the run's budget (downloads and bytes) is spent;
+3. fetches with the safe fetcher (Lote 2), limited to the provider's download hosts, to
+   the smaller of the policy's byte limit and what the budget has left, and to the SHA-256
+   the offer declares;
+4. charges the budget and returns the record, with the audit trail.
+"""
+
+from collections.abc import Iterable
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+from typing import Any, Protocol
+
+from ...domain.sources import (
+    Availability,
+    Budget,
+    EgressPolicy,
+    Offer,
+    ProviderCapabilities,
+    StaticCatalog,
+    decide,
+)
+from .addresses import Refused
+from .fetching import Resolver, fetch, system_resolver
+
+
+class Provider(Protocol):
+    """What a provider gives the gateway. There is no purchase or order method."""
+
+    def capabilities(self) -> ProviderCapabilities: ...
+
+    def offers(self) -> list[Offer]: ...
+
+
+@dataclass(frozen=True)
+class CatalogProvider:
+    """A provider described by a static catalog file (tests, local mirror)."""
+
+    catalog: StaticCatalog
+
+    def capabilities(self) -> ProviderCapabilities:
+        return self.catalog.capabilities
+
+    def offers(self) -> list[Offer]:
+        return list(self.catalog.offers.values())
+
+
+@dataclass
+class Download:
+    offer: Offer
+    sha256: str
+    size: int
+    path: Path
+    audit: list[dict[str, Any]] = field(default_factory=list)
+
+
+class SourceGateway:
+    def __init__(
+        self,
+        policy: EgressPolicy,
+        providers: Iterable[Provider],
+        quarantine: Path,
+        budget: Budget,
+        resolver: Resolver = system_resolver,
+    ) -> None:
+        self.policy, self.quarantine, self.budget, self.resolver = (
+            policy,
+            quarantine,
+            budget,
+            resolver,
+        )
+        self.providers = {p.capabilities().provider_id: p for p in providers}
+
+    def availability(self, offer: Offer) -> Availability:
+        provider = self.providers.get(offer.provider_id)
+        if provider is None:
+            return Availability(
+                "provider_not_allowed", f"provider {offer.provider_id} desconhecido"
+            )
+        return decide(offer, provider.capabilities(), self.policy)
+
+    def offers(self) -> list[tuple[Offer, Availability]]:
+        return [(o, self.availability(o)) for p in self.providers.values() for o in p.offers()]
+
+    def download(self, offer: Offer) -> Download:
+        verdict = self.availability(offer)
+        if not verdict.downloadable:
+            raise Refused(verdict.state, verdict.reason)
+        if self.budget.downloads < 1 or self.budget.bytes < 1:
+            raise Refused("budget_exhausted", "orçamento de downloads ou de bytes esgotado")
+        limit = min(self.policy.limits.max_bytes, self.budget.bytes)
+        policy = replace(self.policy, limits=replace(self.policy.limits, max_bytes=limit))
+        hosts = self.providers[offer.provider_id].capabilities().hosts["download"]
+        result = fetch(
+            offer.url,
+            policy,
+            hosts,
+            self.quarantine,
+            resolver=self.resolver,
+            expected_sha256=offer.sha256,
+        )
+        self.budget.spend(result.size)
+        return Download(offer, result.sha256, result.size, result.path, result.audit)
