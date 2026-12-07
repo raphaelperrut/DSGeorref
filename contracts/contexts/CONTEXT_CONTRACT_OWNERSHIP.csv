@@ -219,6 +219,8 @@ contracts/contexts/reference_discovery/geo/gateway-de-fontes/provider-capabiliti
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/egress-policy.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/egress-policy-restricted.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/provider-capabilities.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/static-catalog.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/static-catalog.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/README.md,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/search-request.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/search-profile.schema.json,BC-005,contexts,VERSIONED,NO

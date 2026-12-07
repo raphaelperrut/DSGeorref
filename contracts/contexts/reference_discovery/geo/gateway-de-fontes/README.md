@@ -39,7 +39,7 @@ recusado. Cada classe de ativo declara:
 | `unknown_cost_blocked` | o custo é desconhecido |
 | `requires_authorization` | exige conta ou acordo (sem credenciais por enquanto) |
 | `unlicensed_blocked` | sem licença conhecida |
-| `host_not_allowed` | a URL não é https, traz credenciais ou porta, ou (no modo restrito) o host não é um dos declarados para download |
+| `host_not_allowed` | a URL não é https, traz credenciais ou porta, ou (no modo restrito) o host não é um dos declarados para download. Com redes confiáveis na política, http e porta passam aqui, e o download só os aceita se o nome resolver dentro delas |
 | `content_type_blocked` | o tipo de mídia não é permitido |
 | `too_large_blocked` | o tamanho declarado passa do limite |
 | `available` | gratuito, sem autorização, licenciado e dentro da política |
@@ -78,3 +78,33 @@ auditoria até ali, e não deixa nada na quarentena. Os códigos são: `offline_
 `host_not_allowed`, `address_blocked`, `redirect_blocked`, `too_many_redirects`,
 `content_type_blocked`, `encoding_blocked`, `too_large`, `timeout`, `http_error`,
 `checksum_mismatch` e `network_error`.
+
+## Gateway por capacidades (Lote 3)
+
+`adapters/sources/gateway.py`, classe `SourceGateway(política, providers, quarentena,
+orçamento)`. Todo provider só alcança a rede por aqui. Um provider expõe as capacidades e
+as ofertas, e não tem método de compra, pedido nem cobrança. Para cada download, o gateway:
+
+1. decide a disponibilidade e recusa, com o estado, tudo o que não é `available`, antes de
+   resolver qualquer nome;
+2. recusa quando o orçamento da execução (downloads e bytes) acabou (`budget_exhausted`);
+3. baixa pelo download seguro, limitado aos hosts de download do provider, ao menor
+   entre o limite de bytes da política e o que resta do orçamento, e ao SHA-256 que a
+   oferta declara;
+4. desconta o orçamento e devolve o registro, com a auditoria.
+
+O **catálogo estático** (`static-catalog.schema.json` 1.0.0) descreve um provider por
+arquivo: as capacidades e as ofertas (classe, URL, tipo e, quando conhecidos, tamanho e
+SHA-256). Serve aos testes e a um espelho local.
+
+```bash
+# lista as ofertas com a disponibilidade, sem rede
+dsgeorref ops source-fetch CATALOGO.json --policy POLITICA.json
+# baixa uma oferta pelo gateway, dentro do orçamento
+dsgeorref ops source-fetch CATALOGO.json --policy POLITICA.json --asset ID \
+  --quarantine QUARENTENA [--max-downloads N] [--max-bytes N]
+```
+
+Saída 0 quando listou ou baixou, 3 quando recusou (sem deixar nada na quarentena), 1 com
+entrada inutilizável. Os providers reais (INPE, USGS e outros) chegam nos épicos de
+providers e passam por este mesmo gateway.
