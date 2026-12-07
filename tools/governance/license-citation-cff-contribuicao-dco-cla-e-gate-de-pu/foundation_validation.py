@@ -29,7 +29,7 @@ PYTHON_SUPPLEMENT = f"{PYTHON_GRAPH}/supplement-http-runtime-v1/supplement.json"
 APPROVED_PYTHON_DIGESTS = {
     f"{PYTHON_GRAPH}/approved-dependency-graph.yaml":
         "3a935da374f08cd79c4707577d699120c1fcf5fa31614ff978226e20661d756f",
-    PYTHON_SUPPLEMENT: "a811552075413c44c168433a7448ea324898a3f2672c3803fa0789bb302c43b9",
+    PYTHON_SUPPLEMENT: "cf7d645f63cd2ef7231a5bb80669707fc5ed9e0b498815d027752c9b1c808cfc",
     f"{PYTHON_INPUTS}/resolution-inputs.json":
         "9d2718f7d3d3838a2d0297003ca84289e4d1ac8a957c9cb2c3a12b30b4fc3326",
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/resolution-delta.json":
@@ -38,8 +38,11 @@ APPROVED_PYTHON_DIGESTS = {
         "f6671e82a5eb44bcc00107ffb2122944a6d6390dbcfd48d2f6fa801430fc8e67",
     # 2026-12-06 (EPIC-023 Lote 1): geo stack added (supplement geo_runtime_v1); the lock
     # only gained packages, reproduced from the same PyPI files (supplement-geo-runtime-v1).
-    "pyproject.toml": "a92fc51be26123d83397764fe41a69bb598b46a5713bb8bd77f065ba454ab76f",
-    "uv.lock": "608fae22ded9e0b62c2ec16be306672ae01d1a4122eaf9b06affa65778e39bee",
+    # 2026-12-07 (Dependabot #1185, #1186): fastapi 0.165.1, uvicorn 0.55.0 and cryptography
+    # 51.0.1, same dependencies on Python 3.12; their lock entries take the PyPI files and
+    # metadata of the new versions, same wheel kinds as before.
+    "pyproject.toml": "b909e94afb5e12a47ad929e6e8a34397c5fe706cb095d1dbd399ab101d9fbb62",
+    "uv.lock": "8a33a2cf357071156d2d5be04fc2a906fae056a3ae84a599bb8911639112fc40",
 }
 
 EXPECTED_REQUIREMENTS = [

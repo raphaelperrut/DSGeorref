@@ -3,7 +3,7 @@ name = "dsgeorref"
 version = "0.0.0"
 description = "DSGeorref greenfield modular monolith"
 requires-python = ">=3.12,<3.13"
-dependencies = ["alembic==1.20.1", "celery==5.7.0", "cryptography==50.0.2", "fastapi==0.165.0", "numpy==2.5.5", "opencv-python-headless==5.1.0.95", "psycopg[binary]==3.3.9", "pydantic==2.14.4", "pyjwt==2.15.1", "pyproj==3.8.0", "rasterio==1.5.2", "sqlalchemy==2.1.9", "uvicorn==0.54.0"]
+dependencies = ["alembic==1.20.1", "celery==5.7.0", "cryptography==51.0.1", "fastapi==0.165.1", "numpy==2.5.5", "opencv-python-headless==5.1.0.95", "psycopg[binary]==3.3.9", "pydantic==2.14.4", "pyjwt==2.15.1", "pyproj==3.8.0", "rasterio==1.5.2", "sqlalchemy==2.1.9", "uvicorn==0.55.0"]
 
 [tool.ruff]
 target-version = "py312"

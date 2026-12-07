@@ -154,14 +154,14 @@ requires-python = ">=3.9"
 
 [[manifest.dependency-metadata]]
 name = "cryptography"
-version = "50.0.2"
-requires-dist = ["cffi>=2.0.0 ; platform_python_implementation != 'PyPy'", "typing-extensions>=4.13.2 ; python_full_version < '3.11'", "bcrypt>=3.1.5 ; extra == 'ssh'"]
+version = "51.0.1"
+requires-dist = ["cffi>=2.0.0 ; platform_python_implementation != 'PyPy'", "cffi>=2.1.1 ; platform_python_implementation != 'PyPy' and python_full_version >= '3.15'", "typing-extensions>=4.13.2 ; python_full_version < '3.11'", "bcrypt>=3.1.5 ; extra == 'ssh'"]
 requires-python = "!=3.9.0, >=3.9, !=3.9.1"
 provides-extras = ["ssh"]
 
 [[manifest.dependency-metadata]]
 name = "fastapi"
-version = "0.165.0"
+version = "0.165.1"
 requires-dist = ["starlette>=1.6.0", "anyio>=4.1.0", "pydantic>=2.9.0", "typing-extensions>=4.8.0", "typing-inspection>=0.4.2", "annotated-doc>=0.0.2", "opentelemetry-api>=1.44.0", "opentelemetry-sdk>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard'", "fastapi-cli[standard]>=0.0.32 ; extra == 'standard'", "fastar>=0.9.0 ; extra == 'standard'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard'", "httpx2>=2.0.0 ; extra == 'standard'", "jinja2>=3.1.5 ; extra == 'standard'", "python-multipart>=0.0.18 ; extra == 'standard'", "email-validator>=2.0.0 ; extra == 'standard'", "uvicorn[standard]>=0.12.0 ; extra == 'standard'", "pydantic-settings>=2.0.0 ; extra == 'standard'", "pydantic-extra-types>=2.0.0 ; extra == 'standard'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "fastapi-cli[standard-no-fastapi-cloud-cli]>=0.0.32 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx2>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "jinja2>=3.1.5 ; extra == 'standard-no-fastapi-cloud-cli'", "python-multipart>=0.0.18 ; extra == 'standard-no-fastapi-cloud-cli'", "email-validator>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "uvicorn[standard]>=0.12.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-settings>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-extra-types>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-sdk>=1.44.0 ; extra == 'all'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'all'", "fastapi-cli[standard]>=0.0.32 ; extra == 'all'", "httpx>=0.23.0,<1.0.0 ; extra == 'all'", "httpx2>=2.0.0 ; extra == 'all'", "jinja2>=3.1.5 ; extra == 'all'", "python-multipart>=0.0.18 ; extra == 'all'", "itsdangerous>=1.1.0 ; extra == 'all'", "pyyaml>=5.3.1 ; extra == 'all'", "email-validator>=2.0.0 ; extra == 'all'", "uvicorn[standard]>=0.12.0 ; extra == 'all'", "pydantic-settings>=2.0.0 ; extra == 'all'", "pydantic-extra-types>=2.0.0 ; extra == 'all'"]
 requires-python = ">=3.11"
 provides-extras = ["opentelemetry", "standard", "standard-no-fastapi-cloud-cli", "all"]
@@ -402,9 +402,9 @@ requires-python = ">=3.10"
 
 [[manifest.dependency-metadata]]
 name = "uvicorn"
-version = "0.54.0"
-requires-dist = ["click>=7.0", "h11>=0.8", "typing-extensions>=4.0 ; python_full_version < '3.11'", "httptools>=0.8.0 ; extra == 'standard'", "python-dotenv>=0.13 ; extra == 'standard'", "pyyaml>=5.1 ; extra == 'standard'", "uvloop>=0.15.1 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32' and extra == 'standard'", "watchfiles>=0.20 ; extra == 'standard'", "websockets>=13.0 ; extra == 'standard'"]
-requires-python = ">=3.10"
+version = "0.55.0"
+requires-dist = ["click>=7.0", "h11>=0.8", "httptools>=0.8.0 ; extra == 'standard'", "python-dotenv>=0.13 ; extra == 'standard'", "pyyaml>=5.1 ; extra == 'standard'", "uvloop>=0.15.1 ; platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32' and extra == 'standard'", "watchfiles>=0.20 ; extra == 'standard'", "websockets>=13.0 ; extra == 'standard'"]
+requires-python = ">=3.11"
 provides-extras = ["standard"]
 
 [[manifest.dependency-metadata]]
@@ -587,16 +587,16 @@ wheels = [
 
 [[package]]
 name = "cryptography"
-version = "50.0.2"
+version = "51.0.1"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "cffi", marker = "platform_python_implementation != 'PyPy'" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/21/69/64cef1f702bf6657e0cc186ed1a2891d50d29fb41586b254e1c07adea261/cryptography-50.0.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:630ebfea3bf689d075f82316324ff7433dc447fe6bc1bfc76524b74b4a9567d2" },
-    { url = "https://files.pythonhosted.org/packages/1a/f1/b474e930c4d910328780e3940da76f5aa5cbc48ce1fc14e44d239d9ea9db/cryptography-50.0.2-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:4061c0079120205fb760c58acab6443e217307dcf05e3702cf970e0689972856" },
-    { url = "https://files.pythonhosted.org/packages/bf/f1/1c1f6874e8550cfddd4b688ceb38cefb6ed15ceed224d56f133f3d88c214/cryptography-50.0.2-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:ee247f5c245c9a2fe7c8e2214e295918838e44e00a45a6718451e4004219e767" },
-    { url = "https://files.pythonhosted.org/packages/4f/87/ef344a9e616871f2519c22d6afcda79ddd5d35e9592d95eb6e677608d055/cryptography-50.0.2-cp39-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:f21e8a22c8605750c7af886bab299a363721264061b4ac0a30efb73cfd58efc5" },
+    { url = "https://files.pythonhosted.org/packages/58/f5/f32332f6ed7c4938c234a69c8a67bb6392fc9923374a7ebc05a405f96d4b/cryptography-51.0.1-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:aed7bd2c5880af4e8dca50e56433c2f796a024fd6320f6eec904e228fccecae9" },
+    { url = "https://files.pythonhosted.org/packages/80/8f/a699c0a3342b6768ea37952b741634fc60bf541ded9da81ab92daba1f41a/cryptography-51.0.1-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4" },
+    { url = "https://files.pythonhosted.org/packages/c3/a6/019a2bc65b9d8cf6aea36a6556a4230ccebca8d0e7203e290779ae63ab0d/cryptography-51.0.1-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b5490f60ed5d4f30ac82248c09ed32fbf9c6db71d1bf71037063e4bbd7fce94f" },
+    { url = "https://files.pythonhosted.org/packages/f8/2e/418665987656f48f2cb2085095a7381f53b278f2f1b93061cfdcc92125bf/cryptography-51.0.1-cp39-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:a9ce87e3b7c2c61e1372b350b2456e8944704f816fb1d9c16e884e783bf013e3" },
 ]
 
 [[package]]
@@ -634,8 +634,8 @@ test = [
 requires-dist = [
     { name = "alembic", specifier = "==1.20.1" },
     { name = "celery", specifier = "==5.7.0" },
-    { name = "cryptography", specifier = "==50.0.2" },
-    { name = "fastapi", specifier = "==0.165.0" },
+    { name = "cryptography", specifier = "==51.0.1" },
+    { name = "fastapi", specifier = "==0.165.1" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "opencv-python-headless", specifier = "==5.1.0.95" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.9" },
@@ -644,7 +644,7 @@ requires-dist = [
     { name = "pyproj", specifier = "==3.8.0" },
     { name = "rasterio", specifier = "==1.5.2" },
     { name = "sqlalchemy", specifier = "==2.1.9" },
-    { name = "uvicorn", specifier = "==0.54.0" },
+    { name = "uvicorn", specifier = "==0.55.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -658,7 +658,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "fastapi"
-version = "0.165.0"
+version = "0.165.1"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -670,7 +670,7 @@ dependencies = [
     { name = "typing-inspection" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c4/c1/3b74c030262a1b38b1fee180f80b4007bbc11c9ac12028cb18c7bcecaec9/fastapi-0.165.0-py3-none-any.whl", hash = "sha256:896f48462042bb4f162147eb8fac7e858753dc1f486765709baf105d70e4fc5b" },
+    { url = "https://files.pythonhosted.org/packages/5f/f7/7b5ee0a6b83e48196f2b7c7f407c917dbaa5996f37e91aa29e4c0f258fe7/fastapi-0.165.1-py3-none-any.whl", hash = "sha256:67064692e45839910709f7d39e1ebaafcc7af022e3b2e1d3a80eea6baceb3c8b" },
 ]
 
 [[package]]
@@ -1081,14 +1081,14 @@ wheels = [
 
 [[package]]
 name = "uvicorn"
-version = "0.54.0"
+version = "0.55.0"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "click" },
     { name = "h11" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/38/0c/b54a4fdd7f90a3af8b02ebc9ce6712c2c208b7926a2f7bad95c33ebbe943/uvicorn-0.54.0-py3-none-any.whl", hash = "sha256:505bdb0f318731d45f1f712071fc781a8981f6847a31c902c9f5e652d4f67faf" },
+    { url = "https://files.pythonhosted.org/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl", hash = "sha256:bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d" },
 ]
 
 [[package]]

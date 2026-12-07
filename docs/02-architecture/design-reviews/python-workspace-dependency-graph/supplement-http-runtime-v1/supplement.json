@@ -12,15 +12,15 @@
   "historical_artifact_count_excluding_digest_manifest": 55,
   "composition": "historical selected minus removals, then explicit replacements and additions from resolution-delta.json; historical package metadata reused by reference for unchanged name/version",
   "direct_roots_additional": [
-    "fastapi==0.165.0",
-    "uvicorn==0.54.0",
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
     "pydantic==2.14.4"
   ],
   "pins_reconciled": {
     "mypy": "2.4.1",
     "pytest": "9.2.0",
     "celery": "5.7.0",
-    "cryptography": "50.0.2",
+    "cryptography": "51.0.1",
     "ruff": "0.17.6",
     "psycopg": "3.3.9",
     "billiard": "4.3.2",
@@ -67,8 +67,8 @@
     "runtime": [
       "alembic==1.20.1",
       "celery==5.7.0",
-      "cryptography==50.0.2",
-      "fastapi==0.165.0",
+      "cryptography==51.0.1",
+      "fastapi==0.165.1",
       "numpy==2.5.5",
       "opencv-python-headless==5.1.0.95",
       "psycopg[binary]==3.3.9",
@@ -77,7 +77,7 @@
       "pyproj==3.8.0",
       "rasterio==1.5.2",
       "sqlalchemy==2.1.9",
-      "uvicorn==0.54.0"
+      "uvicorn==0.55.0"
     ],
     "dev": [
       "jsonschema==4.26.0",
