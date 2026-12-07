@@ -10400,7 +10400,7 @@
         "EPIC-027"
       ],
       "evidence_or_test": "ssrf_provider_gateway",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Security",
       "file": "REQ-SRC-001-fontes-remotas-passam-por-allowlist-timeout-limite-e-protecao-ssrf.md",
       "owning_context": "BC-005",

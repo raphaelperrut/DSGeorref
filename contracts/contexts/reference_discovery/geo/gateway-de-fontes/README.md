@@ -44,7 +44,37 @@ recusado. Cada classe de ativo declara:
 | `too_large_blocked` | o tamanho declarado passa do limite |
 | `available` | gratuito, sem autorização, licenciado e dentro da política |
 
-Se o host resolve para um endereço público é conferido na hora de baixar (Lote 2, anti-SSRF).
+Se o host resolve para um endereço público é conferido na hora de baixar (abaixo).
 
 Exemplos: a política padrão (offline), uma política restrita e um provider fictício
 (`catalogo-exemplo`) com uma classe de cada tipo.
+
+## Download seguro (Lote 2, anti-SSRF)
+
+`adapters/sources/fetching.py`, função `fetch(url, política, hosts, quarentena)`:
+
+1. **Offline:** com a política offline, nada é feito, nem resolução de nome.
+2. **URL:** só https, sem credenciais na URL e, no modo restrito, só um host que o
+   provider declara.
+3. **Nome:** é resolvido **uma vez**, e todo endereço da resposta precisa ser público.
+   Basta um endereço privado, de loopback, link-local (169.254.169.254, metadados de
+   nuvem), compartilhado (100.64/10), multicast, reservado ou não especificado, inclusive
+   o IPv4 embutido num IPv6 (mapeado, 6to4, Teredo ou NAT64), para a resposta inteira
+   ser recusada. A exceção são as redes confiáveis da política, onde http e porta
+   explícita também são aceitos.
+4. **Conexão:** vai para o endereço validado, sem resolver de novo (anti DNS rebinding).
+   O TLS continua verificando o certificado pelo nome do host.
+5. **Requisição:** só GET, sem corpo e sem credenciais. Cada redirect é conferido de novo
+   desde o passo 2, até `max_redirects`, e https nunca cai para http.
+6. **Resposta:** só 200, com tipo de conteúdo permitido, sem compressão (contra
+   decompression bomb) e com `Content-Length` válido. O corpo respeita o limite de bytes
+   (o declarado e o real) e o prazo total, e é gravado em streaming na quarentena.
+7. **Resultado:** o arquivo é nomeado pelo SHA-256 e conferido contra o SHA-256 da
+   oferta, quando ela traz um.
+
+Toda etapa vai para a auditoria, com a URL mascarada (sem credenciais e sem query
+string, onde URLs assinadas vazam). Toda recusa levanta `Refused`, com um código e a
+auditoria até ali, e não deixa nada na quarentena. Os códigos são: `offline_blocked`,
+`host_not_allowed`, `address_blocked`, `redirect_blocked`, `too_many_redirects`,
+`content_type_blocked`, `encoding_blocked`, `too_large`, `timeout`, `http_error`,
+`checksum_mismatch` e `network_error`.
