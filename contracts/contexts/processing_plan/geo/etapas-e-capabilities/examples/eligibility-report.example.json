@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "stage_catalog": {
+    "version": "1.0.0",
+    "sha256": "378b7e04fa4fbdd855aaf08d36a1c1f99c237b8e4eddbbe90dd78b39a38d3239"
+  },
+  "capability_catalog": {
+    "version": "1.0.0",
+    "sha256": "807501591384f3a564831cc400cd95d05bea56c8327ec37c29e5c7308108d655"
+  },
+  "context_sha256": "2a20363df5dc8ac516ae992ace8d8d61c52e6cb2908531f5f035ba04b65097e8",
+  "decisions": [
+    {
+      "capability": "janela-do-manifesto@1.0.0",
+      "stage": "reference_search",
+      "kind": "bootstrap",
+      "eligible": false,
+      "reasons": [
+        {
+          "code": "missing_precondition",
+          "detail": "approximate_location"
+        }
+      ],
+      "eligible_when": "A foto tem posição aproximada conhecida (índice de fotos ou janela declarada)."
+    },
+    {
+      "capability": "busca-provavel@1.0.0",
+      "stage": "reference_search",
+      "kind": "retrieval",
+      "eligible": true,
+      "reasons": [],
+      "eligible_when": "A folha da carta (MI ou INOM) da foto é conhecida e há um perfil de busca fixado."
+    },
+    {
+      "capability": "classico@1.0.0",
+      "stage": "matching",
+      "kind": "classic",
+      "eligible": true,
+      "reasons": [],
+      "eligible_when": "Há ao menos um candidato de referência e um perfil de matching fixado."
+    },
+    {
+      "capability": "sgv@1.0.0",
+      "stage": "verification",
+      "kind": "verifier",
+      "eligible": true,
+      "reasons": [],
+      "eligible_when": "Há uma homografia candidata e um perfil do SGV fixado."
+    },
+    {
+      "capability": "proveniencia@1.0.0",
+      "stage": "provenance",
+      "kind": "record",
+      "eligible": true,
+      "reasons": [],
+      "eligible_when": "Há um veredito do SGV para o candidato."
+    }
+  ],
+  "blocked_stages": [],
+  "sha256": "db179b47082f67c2af897a204511e4d5fa63f0c31e3903a974b110cfc0d772cc"
+}

@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/processing-plan/eligibility-report/1.0.0",
+  "title": "DSGeorref — relatório de elegibilidade do planner",
+  "description": "EPIC-029 Lote 2 (REQ-AI-014, ADR-051). Para cada capability do catálogo, na ordem das etapas: elegível, ou todos os motivos da recusa, numa ordem fixa. Ligado às versões e aos SHA-256 dos dois catálogos e ao SHA-256 do contexto; o próprio relatório tem SHA-256 do JSON canônico sem o campo sha256. Mesmas entradas, mesmo relatório. blocked_stages lista as etapas do plano que ficaram sem capability elegível.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "stage_catalog",
+    "capability_catalog",
+    "context_sha256",
+    "decisions",
+    "blocked_stages",
+    "sha256"
+  ],
+  "$defs": {
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "sha256"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "stage_catalog": {
+      "$ref": "#/$defs/catalog"
+    },
+    "capability_catalog": {
+      "$ref": "#/$defs/catalog"
+    },
+    "context_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "blocked_stages": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "reference_search",
+          "matching",
+          "verification",
+          "provenance"
+        ]
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capability",
+          "stage",
+          "kind",
+          "eligible",
+          "reasons",
+          "eligible_when"
+        ],
+        "properties": {
+          "capability": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]{1,63}@[0-9]+\\.[0-9]+\\.[0-9]+$"
+          },
+          "stage": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "bootstrap",
+              "retrieval",
+              "classic",
+              "ai",
+              "verifier",
+              "record"
+            ]
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "eligible_when": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "detail"
+              ],
+              "properties": {
+                "code": {
+                  "enum": [
+                    "stage_not_in_plan",
+                    "classic_baseline_required",
+                    "missing_precondition",
+                    "profile_not_pinned",
+                    "network_not_allowed",
+                    "budget_exceeded"
+                  ]
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "if": {
+          "properties": {
+            "eligible": {
+              "const": true
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "reasons": {
+              "maxItems": 0
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "reasons": {
+              "minItems": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

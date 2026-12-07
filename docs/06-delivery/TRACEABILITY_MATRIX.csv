@@ -10,7 +10,7 @@ REQ-AI-010,FUNCIONAL,P1,ADR-009,EPIC-022/EPIC-029,STORY-0124/STORY-0173,test_ret
 REQ-AI-011,FUNCIONAL,P1,ADR-051,EPIC-029/EPIC-033,STORY-0172/STORY-0197,test_guided_ai_plan_no_raw_seven_mode_confusion,PENDING
 REQ-AI-012,FUNCIONAL,P1,ADR-052,EPIC-028/EPIC-050,STORY-0750,test_modelpack_stratified_promotion_and_reproducibility_gate,PENDING
 REQ-AI-013,FUNCIONAL,P1,ADR-009,EPIC-050,STORY-0750,test_independent_ai_capability_lifecycle_and_promotion,PENDING
-REQ-AI-014,FUNCIONAL,P1,ADR-009,EPIC-029,STORY-0172,test_stage_precondition_budget_evidence_planner,PENDING
+REQ-AI-014,FUNCIONAL,P1,ADR-009,EPIC-029,STORY-0172,test_stage_precondition_budget_evidence_planner,ACCEPTED
 REQ-AI-015,FUNCIONAL,P1,ADR-033,EPIC-050/EPIC-080,STORY-0750/STORY-0500,test_inference_only_runtime_no_training_or_weight_mutation,PENDING
 REQ-AI-016,FUNCIONAL,P1,ADR-009,EPIC-036/EPIC-084,STORY-0216/STORY-0522,test_guided_explainable_ai_ux_without_seven_modes,PENDING
 REQ-AI-017,FUNCIONAL,P1,ADR-009,EPIC-046/EPIC-050,STORY-0276/STORY-0750,test_experimental_capability_cannot_publish_accepted_artifactset,PENDING

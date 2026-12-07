@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "stages": [
+    "reference_search",
+    "matching",
+    "verification",
+    "provenance"
+  ],
+  "evidence": [
+    "target_image",
+    "reference_raster",
+    "sheet_prior"
+  ],
+  "profiles": {
+    "search_profile": "68ee5f4795c8345fa64fce7c42b59cfa08a12f624007824626613a35180d38d1",
+    "matching_profile": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003",
+    "sgv_profile": "ed7d5c12a634a20977d4e663d2061e32acef5540bf7f5339e59ffea64066554e"
+  },
+  "budget": {
+    "work_units_per_item": 8,
+    "network": false
+  }
+}

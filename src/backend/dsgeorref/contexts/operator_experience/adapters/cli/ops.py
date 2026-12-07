@@ -49,6 +49,9 @@ calibrated candidate official with that report and a PROMOTE of the corpus gate;
 provenance documents of a folder; exit 0 consistent, 3 broken, 1 unusable;
 `ops georef-provenance MANIFEST --candidates DIR --verdicts DIR --out DIR` (Lote 3) writes
 one provenance document per pair of a run and checks their lineage at once;
+`ops plan-eligibility CONTEXT --catalog DIR` (EPIC-029 Lote 2) runs the BC-004
+eligibility planner over the stage and capability catalogs of a folder; exit 0 every plan
+stage has an eligible capability, 3 some stage is blocked, 1 unusable;
 `ops source-fetch CATALOG --policy POLICY [--asset ID --quarantine DIR]` (EPIC-027 Lote 3)
 lists the availability of a static catalog's offers or downloads one through the source
 gateway; exit 0 ok, 3 refused, 1 unusable;
@@ -97,6 +100,7 @@ COMMANDS: tuple[str, ...] = (
         "sgv-calibrate",
         "provenance-check",
         "source-fetch",
+        "plan-eligibility",
     ),
 )
 
@@ -113,6 +117,8 @@ def run(
         return replay(args, out, err, m)
     if action == "provenance-check":
         return provenance(args, out)
+    if action == "plan-eligibility":
+        return planning(args, out)
     if action.startswith("quality-profile-") or action in ("sgv-calibrate", "source-fetch"):
         return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):
@@ -311,5 +317,16 @@ def provenance(args: Any, out: IO[str] | None) -> int:
     from dsgeorref.contexts.artifact_provenance.adapters.provenance.checking import check_folder
 
     report, code = check_folder(Path(args.folder), _path(args.assets))
+    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
+    return code
+
+
+def planning(args: Any, out: IO[str] | None) -> int:
+    """`ops plan-eligibility CONTEXT --catalog DIR` (EPIC-029 Lote 2): pure BC-004 code."""
+    from dsgeorref.contexts.processing_plan.adapters.planner.eligibility_file import (
+        eligibility_file,
+    )
+
+    report, code = eligibility_file(Path(args.context), Path(args.catalog))
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return code
