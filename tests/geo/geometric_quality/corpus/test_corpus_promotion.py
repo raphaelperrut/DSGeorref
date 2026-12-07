@@ -1,6 +1,9 @@
-"""EPIC-021 Lote 4: the promotion gate (REQ-FS1-010) is multidimensional and fail-closed."""
+"""EPIC-021 Lote 4 and EPIC-028 Lote 3: the promotion gate 2.0 (REQ-FS1-010, REQ-SRG-003)
+is multidimensional, stratified, aware of uncertainty and fail-closed; no dimension, and
+no global average, compensates another."""
 
 import copy
+import hashlib
 import json
 from collections.abc import Callable
 from pathlib import Path
@@ -8,192 +11,254 @@ from typing import Any
 
 import jsonschema
 import pytest
+from conftest import ROOT, evidence, example, file_sha, gate, results
 from dsgeorref_geo.contexts.geometric_quality.domain import corpus
 
-ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-CONTRACT = ROOT / "contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado"
-AST10 = ROOT / "infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json"
+AST10 = ROOT / "infra/benchmarks/corpora/ast10-mi1991"
 Doc = dict[str, Any]
+MANIFEST = corpus.validate(corpus.parse(example("examples/corpus-manifest.example.json")))
+PROFILE = example("examples/promotion-profile.example.json")
+DIMENSION_ORDER = [
+    "contaminacao",
+    "negativos",
+    "falso_aceite",
+    "aceite_fora_tolerancia",
+    "amostra",
+    "aceite_positivo",
+    "nao_regressao",
+    "sentinelas",
+]
 
 
-def _json(name: str) -> Doc:
-    return json.loads((CONTRACT / name).read_text(encoding="utf-8"))
-
-
-MANIFEST = corpus.validate(corpus.parse(_json("examples/corpus-manifest.example.json")))
-RESULT = _json("examples/benchmark-result.example.json")
-PROFILE = _json("examples/promotion-profile.example.json")
-
-
-def _decide(result: Doc, profile: Doc, manifest: corpus.Manifest = MANIFEST) -> dict[str, Any]:
-    return corpus.decide(manifest, corpus.parse_result(result), corpus.parse_profile(profile))
+def _decide(documents: list[Doc], profile: Doc, proof: corpus.Evidence | None = None) -> Doc:
+    return gate(MANIFEST, documents, profile, proof)
 
 
 def _outcome(result: Doc, pair_id: str) -> Doc:
     return next(o for o in result["outcomes"] if o["pair_id"] == pair_id)
 
 
-def test_examples_follow_their_schemas_and_promote() -> None:
-    for schema, example in (
-        ("benchmark-result.schema.json", RESULT),
-        ("promotion-profile.schema.json", PROFILE),
-    ):
-        document = _json(schema)
-        jsonschema.Draft202012Validator.check_schema(document)
-        jsonschema.validate(example, document)
-    decision = _decide(RESULT, PROFILE)
-    assert decision["decision"] == corpus.PROMOTE and decision["failed"] == []
+def test_multidimensional_promotion_gate_stratified_budgets_uncertainty_and_no_hard_gate_compensation() -> (  # noqa: E501
+    None
+):
+    """REQ-SRG-003 canonical test."""
+    jsonschema.Draft202012Validator.check_schema(example("promotion-profile.schema.json"))
+    jsonschema.validate(PROFILE, example("promotion-profile.schema.json"))
+    decision = _decide(results(), PROFILE)
+    assert decision["decision"] == corpus.PROMOTE and decision["problems"] == []
+    assert [d["dimension"] for d in decision["dimensions"]] == DIMENSION_ORDER
     assert decision["contaminated"] is True  # the example's holdout was seen before
-    assert [d["dimension"] for d in decision["dimensions"]] == [
-        "contaminacao",
-        "negativos",
-        "falso_aceite",
-        "aceite_fora_tolerancia",
-        "aceite_positivo",
-    ]
-    assert decision["corpus_digest"] == MANIFEST.digest
+    assert decision["baseline"]["sha256"] == file_sha("examples/benchmark-baseline.example.json")
+    # Uncertainty: 2 of 2 is a rate of 1.0 whose Wilson lower bound (95%) is about 0.34.
+    rates = next(d for d in decision["dimensions"] if d["dimension"] == "aceite_positivo")
+    assert rates["observed"]["total"] == {"n": 2, "rate": 1.0, "lower": 0.3424}
+    profile = copy.deepcopy(PROFILE)
+    profile["limits"]["positive_accept_rate_min"] = 0.5
+    assert _decide(results(), profile)["failed"] == ["aceite_positivo"]
+    # Stratified budget: one positive per terrain is too little evidence for a minimum of 2.
+    profile = copy.deepcopy(PROFILE)
+    profile["limits"]["min_positives_per_stratum"] = 2
+    sample = _decide(results(), profile)
+    assert sample["failed"] == ["amostra"]
+    assert sample["dimensions"][4]["observed"]["terrain=plano"] == 1
+    # No compensation: perfect geometry everywhere does not buy back one false accept, one
+    # lost stratum, one regression or one broken sentinel.
+    for breaks, failed in (
+        (_accept_negative, "falso_aceite"),
+        (_break_sentinel, "sentinelas"),
+    ):
+        documents, profile = results(), copy.deepcopy(PROFILE)
+        breaks(documents, profile)
+        for outcome in documents[2]["outcomes"]:
+            if "rmse_m" in outcome:
+                outcome["rmse_m"] = 0.0
+        assert _decide(documents, profile)["failed"] == [failed]
 
 
-def _accept_negative(result: Doc, profile: Doc) -> None:
-    _outcome(result, "cena-c-negativo-dificil").update(verdict="accepted")
+def _accept_negative(documents: list[Doc], profile: Doc) -> None:
+    _outcome(documents[2], "cena-c-negativo-dificil").update(verdict="accepted")
 
 
-def _beyond_tolerance(result: Doc, profile: Doc) -> None:
-    """An accept beyond tolerance also lowers the rate of good accepts; zero that floor to
-    see this dimension alone."""
-    _outcome(result, "cena-c-par-2")["rmse_m"] = 41.0
+def _beyond_tolerance(documents: list[Doc], profile: Doc) -> None:
+    """An accept beyond tolerance also lowers the rates; zero the floor and widen the
+    margin to see this dimension alone."""
+    _outcome(documents[2], "cena-c-par-2")["rmse_m"] = 41.0
     profile["limits"]["positive_accept_rate_min"] = 0.0
+    profile["limits"]["regression_margin"] = 1.0
 
 
-def _lose_one_stratum(result: Doc, profile: Doc) -> None:
-    """Total 0.5 meets the floor, but terrain=plano drops to 0: the stratum decides."""
-    _outcome(result, "cena-c-par-2").update(verdict="abstained")
-    _outcome(result, "cena-c-par-2").pop("rmse_m")
+def _lose_one_stratum(documents: list[Doc], profile: Doc) -> None:
+    """The total lower bound still meets the floor, but terrain=plano drops to 0."""
+    profile["limits"]["positive_accept_rate_min"] = 0.05
+    profile["limits"]["regression_margin"] = 1.0
+    _outcome(documents[2], "cena-c-par-2").update(verdict="abstained")
+    _outcome(documents[2], "cena-c-par-2").pop("rmse_m")
 
 
-def _forbid_contamination(result: Doc, profile: Doc) -> None:
+def _regress(documents: list[Doc], profile: Doc) -> None:
+    """Below the baseline in terrain=plano, though no floor is broken."""
+    profile["limits"]["positive_accept_rate_min"] = 0.0
+    _outcome(documents[2], "cena-c-par-2").update(verdict="rejected")
+    _outcome(documents[2], "cena-c-par-2").pop("rmse_m")
+
+
+def _small_sample(documents: list[Doc], profile: Doc) -> None:
+    profile["limits"]["min_positives_per_stratum"] = 2
+
+
+def _break_sentinel(documents: list[Doc], profile: Doc) -> None:
+    _outcome(documents[0], "faixa-a-par-1").update(verdict="rejected")
+    _outcome(documents[0], "faixa-a-par-1").pop("rmse_m")
+
+
+def _forbid_contamination(documents: list[Doc], profile: Doc) -> None:
     profile["allow_contamination"] = False
 
 
-def _require_easy(result: Doc, profile: Doc) -> None:
+def _require_easy(documents: list[Doc], profile: Doc) -> None:
     profile["limits"]["negative_classes_required"] = ["easy", "hard"]
 
 
-DIMENSIONS: dict[str, Callable[[Doc, Doc], None]] = {
+DIMENSIONS: dict[str, Callable[[list[Doc], Doc], None]] = {
     "falso_aceite": _accept_negative,
     "aceite_fora_tolerancia": _beyond_tolerance,
     "aceite_positivo": _lose_one_stratum,
     "contaminacao": _forbid_contamination,
     "negativos": _require_easy,
+    "amostra": _small_sample,
+    "nao_regressao": _regress,
+    "sentinelas": _break_sentinel,
 }
 
 
 @pytest.mark.parametrize("dimension", sorted(DIMENSIONS))
 def test_each_dimension_alone_rejects(dimension: str) -> None:
-    result, profile = copy.deepcopy(RESULT), copy.deepcopy(PROFILE)
-    DIMENSIONS[dimension](result, profile)
-    decision = _decide(result, profile)
+    documents, profile = results(), copy.deepcopy(PROFILE)
+    DIMENSIONS[dimension](documents, profile)
+    decision = _decide(documents, profile)
     assert decision["decision"] == corpus.REJECT and decision["failed"] == [dimension]
 
 
-def test_a_gain_elsewhere_never_compensates_a_false_accept() -> None:
-    result, profile = copy.deepcopy(RESULT), copy.deepcopy(PROFILE)
-    _accept_negative(result, profile)
-    for outcome in result["outcomes"]:
-        if "rmse_m" in outcome:
-            outcome["rmse_m"] = 0.0
-    profile["limits"]["positive_accept_rate_min"] = 0.0
-    assert _decide(result, profile)["failed"] == ["falso_aceite"]
+def test_a_first_promotion_names_no_baseline() -> None:
+    profile = {**copy.deepcopy(PROFILE), "baseline": None}
+    proof = evidence()
+    first = corpus.Evidence(proof.sentinels, proof.sentinels_sha256)
+    decision = _decide(results(), profile, first)
+    assert decision["decision"] == corpus.PROMOTE and decision["baseline"] is None
+    regression = next(d for d in decision["dimensions"] if d["dimension"] == "nao_regressao")
+    assert regression["observed"] is None
+    assert "não nomeia baseline" in _decide(results(), profile)["problems"][0]
 
 
-def _other_corpus(result: Doc, profile: Doc) -> None:
-    result["corpus_digest"] = "e" * 64
+def _drop(index: int) -> Callable[[list[Doc], Doc], None]:
+    return lambda documents, profile: documents.pop(index) and None
 
 
-def _other_split(result: Doc, profile: Doc) -> None:
-    profile["deciding_split"] = "validation_protected"
+def _corrupt(path: str, value: Any) -> Callable[[list[Doc], Doc], None]:
+    def change(documents: list[Doc], profile: Doc) -> None:
+        *keys, last = path.split(".")
+        node: Any = documents
+        for key in keys:
+            node = node[int(key)] if key.isdigit() else node[key]
+        node[int(last) if last.isdigit() else last] = value
+
+    return change
 
 
-def _missing_pair(result: Doc, profile: Doc) -> None:
-    result["outcomes"].pop()
+def _pin(field: str, key: str) -> Callable[[list[Doc], Doc], None]:
+    return lambda documents, profile: profile[field].update({key: "e" * 64})
 
 
-def _repeated_pair(result: Doc, profile: Doc) -> None:
-    result["outcomes"].append(copy.deepcopy(result["outcomes"][0]))
-
-
-def _foreign_pair(result: Doc, profile: Doc) -> None:
-    result["outcomes"].append({"pair_id": "faixa-a-par-1", "verdict": "rejected"})
-
-
-def _accepted_without_rmse(result: Doc, profile: Doc) -> None:
-    _outcome(result, "cena-c-par-1").pop("rmse_m")
-
-
-INTEGRITY: dict[str, tuple[Callable[[Doc, Doc], None], str]] = {
-    "other_corpus": (_other_corpus, "não é deste corpus"),
-    "other_split": (_other_split, "o perfil decide por"),
-    "missing_pair": (_missing_pair, "par sem resultado"),
-    "repeated_pair": (_repeated_pair, "par repetido"),
-    "foreign_pair": (_foreign_pair, "par fora da partição"),
-    "accepted_without_rmse": (_accepted_without_rmse, "sem rmse_m"),
+INTEGRITY: dict[str, tuple[Callable[[list[Doc], Doc], None], str]] = {
+    "other_corpus": (_corrupt("2.corpus_digest", "e" * 64), "não é deste corpus"),
+    "no_deciding_result": (_drop(2), "exatamente um resultado de holdout_blind"),
+    "missing_pair": (lambda d, p: d[2]["outcomes"].pop() and None, "par sem resultado"),
+    "repeated_split": (lambda d, p: d.append(copy.deepcopy(d[2])), "partição repetida"),
+    "other_candidate": (_corrupt("0.candidate.version", "9"), "candidatos diferentes"),
+    "accepted_without_rmse": (_corrupt("2.outcomes.0.rmse_m", None), "sem rmse_m"),
+    "sentinel_without_verdict": (_drop(1), "sentinela sem resultado: faixa-b-negativo"),
+    "sentinels_not_pinned": (_pin("sentinels", "sha256"), "sentinelas não são as que"),
+    "baseline_not_pinned": (_pin("baseline", "sha256"), "baseline não é o que"),
 }
 
 
 @pytest.mark.parametrize("case", sorted(INTEGRITY))
-def test_an_unsound_result_is_rejected_before_any_dimension(case: str) -> None:
-    result, profile = copy.deepcopy(RESULT), copy.deepcopy(PROFILE)
+def test_unsound_evidence_is_rejected_before_any_dimension(case: str) -> None:
+    documents, profile = results(), copy.deepcopy(PROFILE)
     change, message = INTEGRITY[case]
-    change(result, profile)
-    decision = _decide(result, profile)
+    change(documents, profile)
+    if case == "accepted_without_rmse":
+        documents[2]["outcomes"][0].pop("rmse_m")
+    decision = _decide(documents, profile)
     assert decision["decision"] == corpus.REJECT and decision["dimensions"] == []
     assert any(message in p for p in decision["problems"]), decision["problems"]
 
 
+def test_the_baseline_must_have_the_deciding_layer_and_this_corpus() -> None:
+    baseline = example("examples/benchmark-baseline.example.json")
+    baseline["layers"].pop("holdout_blind")
+    baseline["corpus_digest"] = "e" * 64
+    problems = _decide(results(), PROFILE, evidence(baseline=baseline))["problems"]
+    assert "o baseline é de outro corpus" in problems
+    assert "o baseline não tem a camada holdout_blind" in problems
+
+
 @pytest.mark.parametrize(
-    ("target", "path", "value"),
+    ("path", "value"),
     [
-        ("profile", "limits.false_accepts_max", 1),
-        ("profile", "deciding_split", "development"),
-        ("profile", "limits.positive_accept_rate_min", 1.5),
-        ("profile", "limits.negative_classes_required", []),
-        ("profile", "limits.out_of_tolerance_accepts_max", 0.5),
-        ("profile", "allow_contamination", "sim"),
-        ("profile", "schema_version", "2.0.0"),
-        ("result", "split", "teste"),
-        ("result", "corpus_digest", "ABC"),
-        ("result", "outcomes.0.verdict", "talvez"),
-        ("result", "outcomes.0.rmse_m", -1),
+        ("limits.false_accepts_max", 1),
+        ("deciding_split", "development"),
+        ("limits.positive_accept_rate_min", 1.5),
+        ("limits.negative_classes_required", []),
+        ("limits.out_of_tolerance_accepts_max", 0.5),
+        ("limits.min_positives_per_stratum", 0),
+        ("limits.confidence", 0.8),
+        ("limits.regression_margin", 2),
+        ("allow_contamination", "sim"),
+        ("schema_version", "1.0.0"),
+        ("baseline.sha256", "ABC"),
+        ("sentinels.sha256", "ABC"),
     ],
 )
-def test_malformed_inputs_fail_closed_in_domain_and_schema(
-    target: str, path: str, value: Any
-) -> None:
-    document = copy.deepcopy(PROFILE if target == "profile" else RESULT)
+def test_malformed_profiles_fail_closed_in_domain_and_schema(path: str, value: Any) -> None:
+    document = copy.deepcopy(PROFILE)
+    *keys, last = path.split(".")
+    node: Any = document
+    for key in keys:
+        node = node[key]
+    node[last] = value
+    with pytest.raises(corpus.CorpusError):
+        corpus.parse_profile(document)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate(document, example("promotion-profile.schema.json"))
+
+
+@pytest.mark.parametrize(
+    ("path", "value"),
+    [("split", "teste"), ("corpus_digest", "ABC"), ("outcomes.0.verdict", "talvez")],
+)
+def test_malformed_results_fail_closed_in_domain_and_schema(path: str, value: Any) -> None:
+    document = results()[2]
     *keys, last = path.split(".")
     node: Any = document
     for key in keys:
         node = node[int(key)] if key.isdigit() else node[key]
     node[int(last) if last.isdigit() else last] = value
-    parse = corpus.parse_profile if target == "profile" else corpus.parse_result
     with pytest.raises(corpus.CorpusError):
-        parse(document)
-    schema = _json(
-        f"{'promotion-profile' if target == 'profile' else 'benchmark-result'}.schema.json"
-    )
+        corpus.parse_result(document)
     with pytest.raises(jsonschema.ValidationError):
-        jsonschema.validate(document, schema)
+        jsonschema.validate(document, example("benchmark-result.schema.json"))
 
 
 def test_ast10_holdout_is_contaminated_so_promotion_needs_an_explicit_allowance() -> None:
-    """Corpus v1 (Lote 3): its holdout went through the spike, and the gate says so."""
-    manifest = corpus.validate(corpus.parse(json.loads(AST10.read_text(encoding="utf-8"))))
+    """Corpus v1: its holdout went through the spike #1127, and the gate says so. The
+    sentinels come from the recorded development result (EPIC-028 Lote 2)."""
+    manifest = corpus.validate(corpus.parse(_load(AST10 / "corpus-manifest.json")))
+    development = _load(AST10 / "results/development-epic-024-classico-sgv.json")
     holdout = [p for p in manifest.pairs if p.target_asset_id.startswith("ast10-81")]
     result = {
-        "schema_version": "1.0.0",
-        "corpus_id": manifest.corpus_id,
-        "corpus_digest": manifest.digest,
-        "candidate": {"name": "sintetico", "version": "0", "sha256": "a" * 64},
+        **{k: development[k] for k in ("schema_version", "corpus_id", "corpus_digest")},
+        "candidate": development["candidate"],
         "split": "holdout_blind",
         "outcomes": [
             {"pair_id": p.pair_id, "verdict": "accepted", "rmse_m": 30.0}
@@ -202,10 +267,23 @@ def test_ast10_holdout_is_contaminated_so_promotion_needs_an_explicit_allowance(
             for p in holdout
         ],
     }
+    sentinels = (AST10 / "sentinel-set.json").read_bytes()
     profile = copy.deepcopy(PROFILE)
-    profile["allow_contamination"] = False
+    profile.update(baseline=None, allow_contamination=False)
+    profile["sentinels"] = {
+        "set_version": "1.0.0",
+        "sha256": hashlib.sha256(sentinels).hexdigest(),
+    }
     profile["limits"]["negative_classes_required"] = ["easy", "hard"]
-    assert _decide(result, profile, manifest)["failed"] == ["contaminacao"]
+    proof = corpus.Evidence(
+        corpus.parse_sentinels(json.loads(sentinels)), profile["sentinels"]["sha256"]
+    )
+    decision = gate(manifest, [development, result], profile, proof)
+    assert decision["failed"] == ["contaminacao"]
     profile["allow_contamination"] = True
-    decision = _decide(result, profile, manifest)
+    decision = gate(manifest, [development, result], profile, proof)
     assert decision["decision"] == corpus.PROMOTE and decision["contaminated"] is True
+
+
+def _load(path: Path) -> Doc:
+    return json.loads(path.read_text(encoding="utf-8"))

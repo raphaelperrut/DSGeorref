@@ -5,11 +5,13 @@ validation, the stratified report and the stratified promotion gate untouched.""
 
 import ast
 import copy
+import hashlib
 import json
 import re
 from pathlib import Path
 from typing import Any
 
+from conftest import gate, results
 from dsgeorref_geo.contexts.geometric_quality.domain import corpus
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
@@ -60,13 +62,7 @@ def test_cross_decade_corpus_and_no_temporal_hardcode() -> None:
     assert report["splits"]["holdout_blind"]["strata"]["sensor"] == {"satelite_pan": 3}
     assert report["splits"]["development"]["strata"]["decade"] == {"1955": 2}
     assert report["gaps"] == []  # every declared value has pairs
-    result = _json("examples/benchmark-result.example.json")
-    result["corpus_digest"] = manifest.digest
-    decision = corpus.decide(
-        manifest,
-        corpus.parse_result(result),
-        corpus.parse_profile(_json("examples/promotion-profile.example.json")),
-    )
+    decision = _gate(manifest)
     positives = next(d for d in decision["dimensions"] if d["dimension"] == "aceite_positivo")
     assert set(positives["observed"]) == {
         "decade=2015",
@@ -76,6 +72,25 @@ def test_cross_decade_corpus_and_no_temporal_hardcode() -> None:
         "total",
     }
     assert _year_constants() == []
+
+
+def _gate(manifest: corpus.Manifest) -> dict[str, Any]:
+    """The gate 2.0 on the example candidate's blind result, a first promotion (no
+    baseline), with one development sentinel of this corpus."""
+    sentinels = {
+        "schema_version": "1.0.0",
+        "corpus_id": manifest.corpus_id,
+        "corpus_digest": manifest.digest,
+        "set_version": "1.0.0",
+        "sentinels": [{"pair_id": "faixa-a-par-1", "expect": "accepted", "reason": "limpo"}],
+    }
+    pin = hashlib.sha256(json.dumps(sentinels).encode()).hexdigest()
+    profile = {**_json("examples/promotion-profile.example.json"), "baseline": None}
+    profile["sentinels"] = {"set_version": "1.0.0", "sha256": pin}
+    documents = [{**r, "corpus_digest": manifest.digest} for r in results()]
+    documents = [d for d in documents if d["split"] != "validation_protected"]
+    proof = corpus.Evidence(corpus.parse_sentinels(sentinels), pin)
+    return gate(manifest, documents, profile, proof)
 
 
 def test_a_declared_value_without_pairs_is_a_gap() -> None:

@@ -160,9 +160,9 @@ def test_the_benchmark_result_feeds_the_promotion_gate(tmp_path: Path, ran) -> N
     profile["deciding_split"] = "validation_protected"
     path = tmp_path / "promocao.json"
     path.write_text(json.dumps(profile), encoding="utf-8")
-    code, decision = run(
-        str(manifest), "--result", str(result), "--profile", str(path), command="corpus-gate"
-    )
+    sentinels = CORPUS / "examples/sentinel-set.example.json"
+    gate = ["--result", str(result), "--profile", str(path), "--sentinels", str(sentinels)]
+    code, decision = run(str(manifest), *gate, command="corpus-gate")
     assert code == 3 and decision["decision"] == "REJECT"
     # only the negative of that split ran: the gate refuses an incomplete result
     assert any("par sem resultado" in p for p in decision["problems"])

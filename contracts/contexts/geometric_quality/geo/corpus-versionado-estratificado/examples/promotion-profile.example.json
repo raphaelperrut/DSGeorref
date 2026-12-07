@@ -1,16 +1,28 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "profile_id": "perfil-exemplo",
-  "profile_version": "1.0.0",
+  "profile_version": "2.0.0",
   "deciding_split": "holdout_blind",
   "allow_contamination": true,
   "limits": {
     "false_accepts_max": 0,
     "out_of_tolerance_accepts_max": 0,
     "rmse_tolerance_m": 40.0,
-    "positive_accept_rate_min": 0.5,
+    "positive_accept_rate_min": 0.2,
     "negative_classes_required": [
       "hard"
-    ]
+    ],
+    "min_positives_per_stratum": 1,
+    "confidence": 0.95,
+    "regression_margin": 0.0
+  },
+  "baseline": {
+    "baseline_id": "pipeline-classico",
+    "baseline_version": "1.0.0",
+    "sha256": "f3f8bab004dcf78830aca5c569820e080cfe21f405c63e0a0ea06ac45c1143ee"
+  },
+  "sentinels": {
+    "set_version": "1.0.0",
+    "sha256": "d45eccc5cea5964d4172a58775223a9f3ecd316f28540a836a64f16db335d5c6"
   }
 }

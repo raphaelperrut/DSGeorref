@@ -47,20 +47,31 @@ Contrato do manifesto de corpus usado para avaliar e promover o georreferenciame
 - `adapters/corpus/marking.py` converte a saída da página de marcação do spike #1127
   (`marcacoes.json` + `pares.json`) em arquivos `gcp-set`.
 
-## Gate de promoção (Lote 4, REQ-FS1-010)
+## Gate de promoção 2.0 (EPIC-021 Lote 4, EPIC-028 Lote 3; REQ-FS1-010, REQ-SRG-003)
 
-`dsgeorref ops corpus-gate MANIFESTO --result RESULTADO --profile PERFIL` decide `PROMOTE`
-ou `REJECT` (saída 0, 3, ou 1 para entrada inutilizável).
+```bash
+dsgeorref ops corpus-gate MANIFESTO --profile PERFIL \
+  --result CEGO.json [--result DEV.json --result VALIDACAO.json] \
+  --sentinels SENTINELAS.json [--baseline BASELINE.json]
+```
 
-Primeiro, a integridade. O resultado precisa:
-- ser deste corpus (mesmo `corpus_id` e `corpus_digest`);
-- ser da partição que o perfil usa para decidir;
-- cobrir cada par dessa partição uma única vez;
-- trazer `rmse_m` em todo positivo aceito.
+Decide `PROMOTE` ou `REJECT` (saída 0, 3, ou 1 para entrada inutilizável). O perfil
+(`promotion-profile` 2.0.0) fixa tudo o que o gate lê.
 
-Se falhar, nenhuma dimensão é avaliada e o candidato é rejeitado.
+Primeiro, a integridade das evidências. Se algo falhar, nenhuma dimensão é avaliada e o
+candidato é rejeitado:
+- exatamente um resultado da partição que o perfil usa para decidir, mais os resultados
+  das partições onde moram as sentinelas;
+- todos os resultados deste corpus, de um mesmo candidato, cada um cobrindo sua partição
+  inteira uma única vez, com `rmse_m` em todo positivo aceito;
+- o conjunto de sentinelas que o perfil fixa (versão e SHA-256 do arquivo), válido para
+  este corpus, com veredito para cada sentinela;
+- o baseline que o perfil nomeia (id, versão e SHA-256 do arquivo, o que
+  `ops corpus-baseline` imprime), deste corpus e com a camada da partição que decide. Só
+  na primeira promoção o perfil diz `"baseline": null`, e aí não se passa `--baseline`.
 
-Depois, as dimensões. Todas precisam passar; ganho em uma não compensa outra (ADR-053):
+Depois, as dimensões. Todas precisam passar; nenhuma compensa outra, e nenhuma média
+global compensa um estrato ruim (ADR-053):
 
 | Dimensão | Passa quando |
 |---|---|
@@ -68,11 +79,21 @@ Depois, as dimensões. Todas precisam passar; ganho em uma não compensa outra (
 | `negativos` | a partição tem negativos de cada classe exigida pelo perfil |
 | `falso_aceite` | nenhum negativo aceito; o limite é fixo em zero (ADR-046) |
 | `aceite_fora_tolerancia` | positivos aceitos com `rmse_m` acima de `rmse_tolerance_m` não passam do limite |
-| `aceite_positivo` | a fração de positivos aceitos dentro da tolerância atinge o mínimo no total **e em cada valor de estrato** presente na partição |
+| `amostra` | o total e **cada valor de estrato** presente têm ao menos `min_positives_per_stratum` positivos |
+| `aceite_positivo` | o **limite inferior de Wilson** da fração aceita dentro da tolerância, no nível `confidence` (0,90, 0,95 ou 0,99), atinge `positive_accept_rate_min` no total e em cada valor de estrato |
+| `nao_regressao` | em cada grupo, a taxa não cai mais que `regression_margin` abaixo da do baseline na mesma camada |
+| `sentinelas` | toda sentinela dá o veredito esperado |
+
+- **Incerteza:** 2 aceites em 2 é taxa 1,0, mas o limite inferior de Wilson (95%) é 0,34.
+  Com 50 em 50, sobe para 0,93. Amostra pequena não passa por sorte.
+- **Sentinelas à parte:** um par sentinela só é julgado na dimensão `sentinelas`. As outras
+  usam a partição sem ele, como o baseline conta.
 
 Regras do perfil:
 - A decisão usa `validation_protected` ou `holdout_blind`, nunca `development`.
-- Os números ficam no perfil, não no código. O perfil de exemplo é ilustrativo; os limites reais são decisão do Owner quando houver o primeiro benchmark.
+- Os números ficam no perfil, não no código. O perfil de exemplo é ilustrativo; os limites
+  reais são decisão do Owner quando houver um corpus com holdout cego e candidatos que
+  passem (calibração prevista no EPIC-050).
 
 ## Eixos canônicos: período, sensor e qualidade (EPIC-028)
 

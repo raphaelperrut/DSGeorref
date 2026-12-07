@@ -10,6 +10,7 @@ benchmark result under a promotion profile. All return (report, exit code): 0 ok
 promoted, 3 problems or rejected, 1 unusable input.
 """
 
+import hashlib
 import json
 from collections.abc import Iterable, Mapping
 from pathlib import Path
@@ -62,15 +63,39 @@ def report_file(manifest: Path) -> tuple[dict[str, Any], int]:
     return corpus.report(parsed), 0
 
 
-def gate_file(manifest: Path, result: Path, profile: Path) -> tuple[dict[str, Any], int]:
+def gate_file(
+    manifest: Path,
+    results: list[Path],
+    profile: Path,
+    sentinels: Path,
+    baseline: Path | None = None,
+) -> tuple[dict[str, Any], int]:
+    """Gate 2.0 (EPIC-028 Lote 3): the deciding split's result plus the results carrying
+    sentinel verdicts, the sentinel set and the baseline the profile pins by the SHA-256 of
+    their files."""
     try:
         parsed = corpus.validate(corpus.parse(_load(manifest)))
-        outcome = corpus.parse_result(_load(result))
+        outcomes = [corpus.parse_result(_load(r)) for r in results]
         limits = corpus.parse_profile(_load(profile))
-    except corpus.CorpusError as error:
+        sentinel_bytes = _bytes(sentinels)
+        baseline_bytes = None if baseline is None else _bytes(baseline)
+        evidence = corpus.Evidence(
+            corpus.parse_sentinels(json.loads(sentinel_bytes)),
+            hashlib.sha256(sentinel_bytes).hexdigest(),
+            None if baseline_bytes is None else json.loads(baseline_bytes),
+            None if baseline_bytes is None else hashlib.sha256(baseline_bytes).hexdigest(),
+        )
+        decision = corpus.decide(parsed, outcomes, limits, evidence)
+    except (corpus.CorpusError, ValueError) as error:
         return {"decision": corpus.REJECT, "problems": [str(error)]}, UNUSABLE
-    decision = corpus.decide(parsed, outcome, limits)
     return decision, 0 if decision["decision"] == corpus.PROMOTE else 3
+
+
+def _bytes(path: Path) -> bytes:
+    try:
+        return path.read_bytes()
+    except OSError as error:
+        raise corpus.CorpusError(f"arquivo ilegível: {path.name}") from error
 
 
 def corpus_baseline_file(manifest: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:

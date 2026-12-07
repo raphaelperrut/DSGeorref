@@ -14,8 +14,9 @@ It needs neither configuration nor database.
 
 `ops corpus-verify MANIFEST [--root DIR]` and `ops corpus-report MANIFEST` (EPIC-021 Lote 2)
 check a scientific corpus against its files and print its stratification report; exit 0
-ok, 3 problems, 1 unusable input. `ops corpus-gate MANIFEST --result FILE --profile FILE`
-(Lote 4) runs the promotion gate: exit 0 PROMOTE, 3 REJECT, 1 unusable input.
+ok, 3 problems, 1 unusable input. `ops corpus-gate MANIFEST --result FILE ... --profile FILE
+--sentinels FILE [--baseline FILE]` (Lote 4; gate 2.0 in EPIC-028 Lote 3) runs the
+promotion gate: exit 0 PROMOTE, 3 REJECT, 1 unusable input.
 `ops corpus-baseline MANIFEST --sentinels FILE --result FILE ... --id ID --version X.Y.Z
 --created DATE --out DIR` (EPIC-028 Lote 2) writes a layered, immutable baseline once:
 exit 0 written, 3 the version already exists, 1 unusable input. They run the BC-007
@@ -154,7 +155,13 @@ def _result(args: Any) -> tuple[Path, str] | None:
 _CORPUS_CALLS: dict[str, Any] = {
     "corpus-verify": lambda mod, a, man, env: mod.verify_file(man, _path(a.root), env),
     "corpus-report": lambda mod, a, man, env: mod.report_file(man),
-    "corpus-gate": lambda mod, a, man, env: mod.gate_file(man, Path(a.result), Path(a.profile)),
+    "corpus-gate": lambda mod, a, man, env: mod.gate_file(
+        man,
+        [Path(r) for r in a.result],
+        Path(a.profile),
+        Path(a.sentinels),
+        _path(a.baseline),
+    ),
     "corpus-baseline": lambda mod, a, man, env: mod.corpus_baseline_file(
         man,
         {

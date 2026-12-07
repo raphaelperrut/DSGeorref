@@ -441,8 +441,8 @@
       "pt-BR": "roda o gate de promoção sobre um resultado de benchmark e um perfil de promoção"
     },
     "arg.corpus_result": {
-      "en": "the candidate's benchmark result (JSON)",
-      "pt-BR": "resultado de benchmark do candidato (JSON)"
+      "en": "the candidate's benchmark result (JSON); repeat it: the deciding split plus the splits with sentinels",
+      "pt-BR": "resultado de benchmark do candidato (JSON); repita: a partição que decide mais as partições com sentinelas"
     },
     "arg.corpus_profile": {
       "en": "promotion profile with the limits of each dimension (JSON)",
@@ -719,6 +719,14 @@
     "arg.bl_out": {
       "en": "folder of the corpus baselines",
       "pt-BR": "pasta dos baselines do corpus"
+    },
+    "arg.gate_sentinels": {
+      "en": "sentinel set the profile pins by SHA-256 (sentinel-set.schema.json)",
+      "pt-BR": "conjunto de sentinelas que o perfil fixa pelo SHA-256 (sentinel-set.schema.json)"
+    },
+    "arg.gate_baseline": {
+      "en": "baseline the profile names (benchmark-baseline.schema.json); omit only when the profile says null",
+      "pt-BR": "baseline que o perfil nomeia (benchmark-baseline.schema.json); omita só quando o perfil diz null"
     }
   },
   "argparse": {
