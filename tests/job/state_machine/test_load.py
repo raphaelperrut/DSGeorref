@@ -78,7 +78,7 @@ def test_load_with_transient_failures(service):
         with lock:
             unlucky = rng.random() < 0.3
         if unlucky:
-            engine.fail(lease, "transient", "flaky_io")
+            engine.fail(lease, "transient", "handler_crashed")
         else:
             engine.succeed(lease)
 

@@ -80,7 +80,7 @@ def test_req_worker_005_fencing_blocks_late_effects(service, jobs_db):
     events_before = len(jobs.events(job["id"], 0, 200))
     for call in (a.heartbeat, a.succeed, a.stop):
         lost(call, first)
-    lost(a.fail, first, "transient", "late")
+    lost(a.fail, first, "transient", "stage_timeout")
     assert len(jobs.events(job["id"], 0, 200)) == events_before
     assert b.succeed(second)["state"] == "succeeded"
     attempts = sql(
@@ -95,17 +95,17 @@ def test_req_worker_006_retry_taxonomy_and_quarantine(service, engine):
     delays = []
     for _ in range(2):
         lease = engine.acquire()
-        engine.fail(lease, "transient", "io_timeout")
+        engine.fail(lease, "transient", "stage_timeout")
         (row,) = sql(dsn, "SELECT extract(epoch FROM not_before - updated_at) FROM jobs.work_units")
         delays.append(round(float(row[0])))
         assert engine.acquire() is None  # backoff not reached yet
         ready_now(dsn)
     # 5 s and 10 s with the contract jitter of +-20 % (REQ-EPIC-016).
     assert 4 <= delays[0] <= 6 and 8 <= delays[1] <= 12
-    job = engine.fail(engine.acquire(), "transient", "io_timeout")
+    job = engine.fail(engine.acquire(), "transient", "stage_timeout")
     assert job["state"] == "failed"
     assert sql(dsn, "SELECT state, attempts, failure_code FROM jobs.work_units") == [
-        ("failed", 3, "io_timeout")
+        ("failed", 3, "stage_timeout")
     ]
     poison = jobs.create(ACTOR, PROJECT, key("poison"), plans.add(PROJECT, units=1), "direct")
     assert engine.fail(engine.acquire(), "poison", "undecodable")["state"] == "failed"
@@ -140,7 +140,7 @@ def test_req_worker_007_outbox_dispatch_and_claim(service, engine):
     engine.succeed(lease)
     assert engine.claim(tasks[0]) is None  # late delivery after completion
     # A transient failure re-offers the unit, but not before its backoff.
-    engine.fail(engine.claim(tasks[1]), "transient", "net")
+    engine.fail(engine.claim(tasks[1]), "transient", "stage_timeout")
     published.clear()
     dispatcher.run_once()
     assert [kind for kind, _ in published] == ["JobEvent"] * len(published)
@@ -185,7 +185,7 @@ def test_req_worker_009_cancel_at_safe_point_never_retries(service, engine):
     lease = engine.acquire()
     jobs.request_cancel(ACTOR, job["id"], key("cancel"))
     # A transient failure after the request ends the unit instead of retrying it.
-    assert engine.fail(lease, "transient", "io")["state"] == "cancelled"
+    assert engine.fail(lease, "transient", "stage_timeout")["state"] == "cancelled"
     assert sql(dsn, "SELECT state FROM jobs.work_units") == [("cancelled",)]
 
 

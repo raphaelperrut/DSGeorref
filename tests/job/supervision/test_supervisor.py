@@ -119,7 +119,7 @@ def test_checkpoints_and_failure_classes_cross_the_pipe(service, engine):
     runner = Runner(engine, {KIND: handlers.checkpoints}, supervisor(), handlers.content)
     runner.run_once()
     assert unit(dsn) == ("pending", None, None)  # transient: retried by policy
-    assert attempt_codes(dsn) == ["first_run_fails"]
+    assert attempt_codes(dsn) == ["handler_crashed"]
     ready_now(dsn)
     runner.run_once()
     assert unit(dsn) == ("succeeded", None, "artifacts://unit/resumed")

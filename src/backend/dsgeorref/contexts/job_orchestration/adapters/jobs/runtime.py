@@ -37,11 +37,13 @@ from dsgeorref.contexts.job_orchestration.domain.jobs.model import (
 )
 from dsgeorref.contexts.job_orchestration.domain.jobs.scheduling import profile_ref
 from dsgeorref.contexts.job_orchestration.domain.jobs.supervision import SupervisionProfile
+from dsgeorref.contexts.result_reporting.adapters.taxonomy.loading import official_taxonomy
 from psycopg.conninfo import conninfo_to_dict
 
 from .invariants import Invariants
 from .postgres import PostgresJobsUnitOfWork
 from .registry import Registry
+from .retrying import taxonomy_classifier
 from .supervisor import ProcessSupervisor
 
 CONTRACT = (
@@ -148,7 +150,8 @@ def build_engine(
     dsn: str, owner: str, lease_seconds: int = 60, governor: Governor | None = None
 ) -> Engine:
     """Engine with the retry policy and containment timeout of the state-machine contract,
-    admitting every stage through the Resource Governor (EPIC-019)."""
+    admitting every stage through the Resource Governor (EPIC-019); a transient failure
+    retries by itself only if the BC-012 failure taxonomy allows its code (EPIC-030)."""
     document = contract_document()
     retry = {"version": document["version"], "retry": document["retry"]}
     return Engine(
@@ -160,6 +163,7 @@ def build_engine(
         governor or build_governor(dsn),
         batch_profile().checkpoint_retention_seconds,
         profile_ref(retry),  # the retry section of the state-machine contract
+        taxonomy_classifier(official_taxonomy()),  # what may retry by itself (EPIC-030)
     )
 
 

@@ -128,7 +128,7 @@ def test_failures_and_lost_leases_record_the_retry_decision(service, engine):
     _jobs, _plans, dsn = service
     create(service, uuid.uuid4())
     first = engine.acquire()
-    engine.fail(first, "transient", "io_timeout")
+    engine.fail(first, "transient", "stage_timeout")
     ready_now(dsn)
     second = engine.acquire()
     sql(

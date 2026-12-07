@@ -124,14 +124,15 @@ def test_small_messages_duplicate_redelivery_authoritative_state(service):
 
 
 def test_retry_classification_budget_idempotency_no_quality_relaxation(service, engine):
-    """Only transient failures retry, within the budget, always with the same spec."""
+    """Only technical transient failures retry, within the budget, always with the same
+    spec; what retries by itself is the failure taxonomy's decision (EPIC-030)."""
     jobs, plans, dsn = service
     transient = jobs.create(ACTOR, PROJECT, key("t"), plans.add(PROJECT, units=1), "direct")
     keys = []
     for _ in range(3):
         lease = engine.acquire()
         keys.append(lease.envelope["idempotency_key"])
-        engine.fail(lease, "transient", "io_timeout")
+        engine.fail(lease, "transient", "stage_timeout")
         ready_now(dsn)
     assert engine.acquire() is None  # the budget of 3 attempts is spent
     assert unit_rows(dsn, transient["id"])[0][:2] == ("failed", 3)
@@ -147,6 +148,16 @@ def test_retry_classification_budget_idempotency_no_quality_relaxation(service, 
     permanent = jobs.create(ACTOR, PROJECT, key("p"), plans.add(PROJECT, units=1), "direct")
     engine.fail(engine.acquire(), "permanent", "bad_input")
     assert unit_rows(dsn, permanent["id"])[0][:2] == ("failed", 1)
+
+    # EPIC-030 (REQ-EPIC-016): the failure taxonomy decides what retries by itself. A
+    # scientific failure, or a code the taxonomy does not know, never retries automatically,
+    # even when the handler calls it transient: only a new versioned attempt may change it.
+    for label, code in (("s", "too_few_correspondences"), ("u", "codigo_inventado")):
+        science = jobs.create(ACTOR, PROJECT, key(label), plans.add(PROJECT, units=1), "direct")
+        engine.fail(engine.acquire(), "transient", code)
+        ready_now(dsn)
+        assert engine.acquire() is None
+        assert unit_rows(dsn, science["id"])[0][:2] == ("failed", 1)
 
     poison = jobs.create(ACTOR, PROJECT, key("x"), plans.add(PROJECT, units=1), "direct")
     Runner(engine, {}).run_once()  # unknown kind

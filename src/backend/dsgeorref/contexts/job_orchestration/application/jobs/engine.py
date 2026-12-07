@@ -73,6 +73,10 @@ class Lease:
     placement: dict[str, Any] = field(default_factory=dict)  # GPU device, CPU fallback
 
 
+# (failure class the handler gave, code) -> failure class the retry policy decides on.
+Classify = Callable[[str, str], str]
+
+
 class Engine(Checkpointing, Deciding):
     def __init__(
         self,
@@ -84,6 +88,7 @@ class Engine(Checkpointing, Deciding):
         governor: Governor | None = None,
         checkpoint_retention: int = 604800,
         policy_ref: Record | None = None,
+        classify: Classify | None = None,
     ) -> None:
         timings = (lease_seconds, cancel_timeout, checkpoint_retention)
         if not owner or any(type(v) is not int or v < 1 for v in timings):
@@ -93,6 +98,8 @@ class Engine(Checkpointing, Deciding):
         self.cancel_timeout, self.checkpoint_retention = cancel_timeout, checkpoint_retention
         # The retry policy by version and digest, as snapshots name it (EPIC-104).
         self.policy_ref = policy_ref or {"version": None, "digest": None}
+        # EPIC-030 (REQ-EPIC-016): the failure taxonomy decides what may retry by itself.
+        self.classify = classify
 
     # Acquisition --------------------------------------------------------------------------
 
@@ -165,8 +172,13 @@ class Engine(Checkpointing, Deciding):
             )
 
     def fail(self, lease: Lease, failure_class: str, code: str) -> Record:
+        """A handler's classified failure. With a taxonomy, a failure the handler called
+        transient retries only if the taxonomy says its code may: anything else, unknown
+        codes included, fails without an automatic retry (fail closed)."""
         if not code:
             raise JobError("invalid_input")
+        if self.classify is not None:
+            failure_class = self.classify(failure_class, code)
         with self.uow() as store:
             job, unit, now = self._fenced(store, lease)
             target, delay = self._retry(store, job, unit, lease, failure_class, now)

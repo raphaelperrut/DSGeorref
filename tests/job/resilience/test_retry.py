@@ -51,13 +51,13 @@ def test_req_epic_016_budget_per_run_and_resume(service, engine):
     jobs, plans, dsn = service
     job = jobs.create(ACTOR, PROJECT, key("budget"), plans.add(PROJECT, units=1), "direct")
     for _ in range(2):
-        engine.fail(engine.acquire(), "transient", "io_timeout")
+        engine.fail(engine.acquire(), "transient", "stage_timeout")
         ready_now(dsn)
-    assert engine.fail(engine.acquire(), "transient", "io_timeout")["state"] == "failed"
+    assert engine.fail(engine.acquire(), "transient", "stage_timeout")["state"] == "failed"
     jobs.resume(ACTOR, job["id"], key("resume"))
     assert sql(dsn, "SELECT attempts, retry_base FROM jobs.work_units") == [(3, 3)]
     # The resumed run has its own budget: a transient failure retries again.
-    engine.fail(engine.acquire(), "transient", "io_timeout")
+    engine.fail(engine.acquire(), "transient", "stage_timeout")
     assert sql(dsn, "SELECT state, attempts FROM jobs.work_units") == [("pending", 4)]
     ready_now(dsn)
     assert engine.succeed(engine.acquire())["state"] == "succeeded"
@@ -66,7 +66,7 @@ def test_req_epic_016_budget_per_run_and_resume(service, engine):
 def test_retry_budget_moves_only_on_resume(service, engine):
     jobs, plans, dsn = service
     jobs.create(ACTOR, PROJECT, key("base"), plans.add(PROJECT, units=1), "direct")
-    engine.fail(engine.acquire(), "transient", "io_timeout")
+    engine.fail(engine.acquire(), "transient", "stage_timeout")
     with pytest.raises(psycopg.errors.CheckViolation, match="retry budget"):
         sql(
             dsn,
@@ -81,7 +81,7 @@ def test_attempts_repeat_the_unit_spec(service, engine):
     expire(dsn, first.unit_id)
     engine.recover()  # lease_expired counts as transient
     ready_now(dsn)
-    engine.fail(engine.acquire(), "transient", "io_timeout")
+    engine.fail(engine.acquire(), "transient", "stage_timeout")
     ready_now(dsn)
     engine.succeed(engine.acquire())
     (unit_spec,) = sql(dsn, "SELECT spec_digest FROM jobs.work_units")

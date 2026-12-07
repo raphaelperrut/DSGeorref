@@ -34,7 +34,7 @@ def returns(envelope, context):
 def checkpoints(envelope, context):
     if context.restore(MANIFEST) is None:
         context.save(MANIFEST, "checkpoints://unit/step-1", content("checkpoints://unit/step-1"))
-        raise TaskFailure("transient", "first_run_fails")
+        raise TaskFailure("transient", "handler_crashed")
     return "artifacts://unit/resumed"
 
 

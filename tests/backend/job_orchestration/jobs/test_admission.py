@@ -281,7 +281,7 @@ def test_a_retry_of_a_cancelled_image_ends_cancelled(window, engine):
     a0 = engine.acquire()
     a = sql(dsn, "SELECT id FROM jobs.items WHERE job_id = %s AND key = 'a'", (job["id"],))[0][0]
     jobs.cancel_item(ACTOR, job["id"], a, key("retry"))
-    engine.fail(a0, "transient", "flaky")
+    engine.fail(a0, "transient", "handler_crashed")
     assert items(dsn, job["id"])[0][:2] == ("a", "cancelled")
     clean(dsn)
 

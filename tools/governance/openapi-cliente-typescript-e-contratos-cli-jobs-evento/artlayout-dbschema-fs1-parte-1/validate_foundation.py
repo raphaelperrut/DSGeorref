@@ -163,7 +163,13 @@ def _validate_contracts(checkpoint: dict[str, Any], root: Path, errors: list[str
         errors.append("canonical_contracts.quality_report: SGV verdicts diverged")
 
     diagnostic = load_json(root / contracts["failure_diagnostic"])
-    if set(diagnostic.get("required", [])) != {"code", "stage", "evidence", "remediations"}:
+    # FailureDiagnostic 2.0.0 (EPIC-030 Lote 2) keeps the 1.0.0 fields and adds the
+    # taxonomy's version, category, origin, summary, causes and retryability.
+    required_diagnostic = {
+        "code", "stage", "evidence", "remediations", "schema_version", "taxonomy_version",
+        "category", "source", "summary", "probable_causes", "retryability",
+    }
+    if set(diagnostic.get("required", [])) != required_diagnostic:
         errors.append("canonical_contracts.failure_diagnostic: required fields diverged")
 
     manifest = load_json(root / contracts["artifact_set_manifest"])

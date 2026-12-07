@@ -3604,7 +3604,7 @@
         "EPIC-030"
       ],
       "evidence_or_test": "test_retry_classification_budget_idempotency_no_quality_relaxation",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Jobs/Quality",
       "file": "REQ-EPIC-016-retry-automatico-e-permitido-apenas-para-falhas-tecnicas-transitorias-cl.md",
       "owning_context": "BC-010",
@@ -3814,7 +3814,7 @@
         "EPIC-036"
       ],
       "evidence_or_test": "test_failure_taxonomy_evidence_remediation_versioning",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Quality/UX",
       "file": "REQ-EPIC-038-falhas-usam-taxonomia-versionada-com-estagio-evidencias-causas-provaveis.md",
       "owning_context": "BC-012",
