@@ -783,6 +783,34 @@
     "arg.out_capture": {
       "en": "optional capture metadata of the photo (capture-metadata.schema.json): scale, scan DPI, camera, flying height",
       "pt-BR": "metadados de captura da foto, opcionais (capture-metadata.schema.json): escala, DPI da digitalização, câmera, altura de voo"
+    },
+    "cmd.ops.georef-render": {
+      "en": "render the technical and the EPSG:4674 COGs, with validity masks, of every photo the SGV accepted in a run",
+      "pt-BR": "renderiza os COGs técnico e em EPSG:4674, com as máscaras de validade, de cada foto aceita pelo SGV numa rodada"
+    },
+    "arg.render_out": {
+      "en": "folder for one subfolder per rendered photo (existing ones are never overwritten)",
+      "pt-BR": "pasta com uma subpasta por foto renderizada (as que já existem nunca são sobrescritas)"
+    },
+    "cmd.ops.cog-validate": {
+      "en": "validate a COG independently under an output profile: structure, space and content",
+      "pt-BR": "valida um COG de forma independente sob um perfil de saída: estrutura, espaço e conteúdo"
+    },
+    "arg.cog_file": {
+      "en": "the GeoTIFF to validate",
+      "pt-BR": "o GeoTIFF a validar"
+    },
+    "arg.cog_grid": {
+      "en": "output-grid the file must follow (output-grid.schema.json)",
+      "pt-BR": "output-grid que o arquivo deve seguir (output-grid.schema.json)"
+    },
+    "arg.cog_kind": {
+      "en": "which grid of --grid: technical (default) or delivery",
+      "pt-BR": "qual grade do --grid: technical (padrão) ou delivery"
+    },
+    "arg.cog_validity": {
+      "en": "the validity mask file that must equal the internal mask",
+      "pt-BR": "o arquivo de máscara de validade que deve ser igual à máscara interna"
     }
   },
   "argparse": {

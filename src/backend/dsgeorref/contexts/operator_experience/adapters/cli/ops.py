@@ -64,6 +64,11 @@ results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
 `ops output-grid CANDIDATE --output-profile FILE [--capture FILE]` (EPIC-044 Lote 1)
 prints the output grids of an estimated homography, in the reference CRS and in EPSG:4674,
 with the native resolution; exit 0 the grid, 3 refused, 1 unusable;
+`ops georef-render MANIFEST --candidates DIR --verdicts DIR --output-profile FILE --out DIR
+[--root DIR] [--capture FILE] [--pair ID ...]` (Lote 2) renders the technical and the
+EPSG:4674 COGs of every accepted photo, exit 0 all rendered, 3 some photo apart, 1
+unusable; `ops cog-validate FILE --output-profile FILE [--grid FILE --kind K]
+[--validity FILE]` validates a COG independently, exit 0 valid, 3 invalid, 1 unusable;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -74,6 +79,7 @@ from pathlib import Path
 from typing import IO, Any
 
 from .language import Messages
+from .ops_outputs import output, results
 
 JOBS = "dsgeorref.contexts.job_orchestration.adapters.messaging.commands"
 HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware.cli"
@@ -84,7 +90,6 @@ CLONES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.cloning"
 PROMOTION = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.promoting"
 CALIBRATION = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.calibrating"
 SOURCES = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.commands"
-OUTPUT = "dsgeorref_geo.contexts.georeferencing.adapters.output.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
     *(
@@ -100,6 +105,8 @@ COMMANDS: tuple[str, ...] = (
         "georef-provenance",
         "georef-results",
         "output-grid",
+        "georef-render",
+        "cog-validate",
     ),
     *(
         "quality-profile-init",
@@ -133,8 +140,8 @@ def run(
         return provenance(args, out)
     if action == "georef-results":
         return results(args, env, out)
-    if action == "output-grid":
-        return output_grid(args, out, err, m)
+    if action in ("output-grid", "cog-validate"):
+        return output(action, args, out, err, m)
     if action.startswith("plan-"):
         return planning(action, args, out)
     if action.startswith("quality-profile-") or action in ("sgv-calibrate", "source-fetch"):
@@ -214,6 +221,13 @@ _CORPUS_CALLS: dict[str, Any] = {
         (Path(a.candidates), Path(a.verdicts)),
         Path(a.out),
         {"project": a.project, "retention": a.retention},
+    ),
+    "georef-render": lambda mod, a, man, env: mod.georef_render_file(
+        man,
+        (Path(a.candidates), Path(a.verdicts)),
+        Path(a.output_profile),
+        Path(a.out),
+        {"root": _path(a.root), "env": env, "capture": _path(a.capture), "pairs": a.pair or ()},
     ),
     "georef-search-evaluate": lambda mod, a, man, env: mod.georef_search_evaluate_file(
         man, Path(a.search), _path(a.root), env
@@ -337,30 +351,6 @@ def provenance(args: Any, out: IO[str] | None) -> int:
     report, code = check_folder(Path(args.folder), _path(args.assets))
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return code
-
-
-def results(args: Any, env: Mapping[str, str], out: IO[str] | None) -> int:
-    """`ops georef-results` (EPIC-030 Lote 3): pure BC-012 code, no geo stack needed."""
-    from dsgeorref.contexts.result_reporting.adapters.results.command import results_file
-
-    folders = (Path(args.candidates), Path(args.verdicts), Path(args.provenance))
-    report, code = results_file(Path(args.manifest), folders, Path(args.out), _path(args.root), env)
-    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
-    return code
-
-
-def output_grid(args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
-    """`ops output-grid` (EPIC-044 Lote 1): the BC-006 output grids of a candidate."""
-    try:
-        module = import_module(OUTPUT)
-    except ImportError:  # the geo package is not on this instance's path
-        print(m("error.corpus_unavailable"), file=err)
-        return 1
-    report, code = module.output_grid_file(
-        Path(args.candidate), Path(args.output_profile), _path(args.capture)
-    )
-    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
-    return int(code)
 
 
 def planning(action: str, args: Any, out: IO[str] | None) -> int:

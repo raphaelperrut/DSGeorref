@@ -4,7 +4,7 @@
 - **Categoria:** `ART`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-042`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Data/Geo`
 
 ## Requisito

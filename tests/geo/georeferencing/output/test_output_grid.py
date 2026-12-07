@@ -158,7 +158,7 @@ def test_the_delivery_grid_keeps_the_ground_resolution_in_degrees() -> None:
     assert out.inside(x, y, (1000, 800)).all()
     corner = np.array([0]), np.array([0])
     assert not out.inside(
-        *out.source_positions(full, homography, *corner, CRS.to_technical), (1000, 800)
+        *out.source_positions(full, homography, *corner, CRS.to_technical), (1000, 800), 0.0
     ).any()
 
 

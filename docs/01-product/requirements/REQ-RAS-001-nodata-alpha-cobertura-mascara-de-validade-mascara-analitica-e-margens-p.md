@@ -4,7 +4,7 @@
 - **Categoria:** `RAS`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-042`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Data`
 
 ## Requisito

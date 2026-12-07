@@ -1,7 +1,7 @@
 # Saída georreferenciada: OutputProfile e grades (BC-006, EPIC-044)
 
 Como uma homografia aceita pelo SGV vira o raster georreferenciado (ADR-042). O Lote 1
-define o perfil e as grades; o renderizador e o COG chegam no Lote 2.
+define o perfil e as grades; o Lote 2 renderiza, grava os COGs e os valida.
 
 - `output-profile.schema.json` 1.0.0: o perfil de saída (OutputProfile).
 - `capture-metadata.schema.json` 1.0.0: o que se sabe do voo e da digitalização, tudo
@@ -61,23 +61,74 @@ foto. Na entrega, o centro do pixel em graus vai para UTM e, pela homografia, pa
 
 **Horizonte:** uma homografia cujo horizonte (w ≤ 0) cruza a foto é recusada.
 
-## Máscaras e COG (perfil; aplicados no Lote 2)
+## Máscaras e COG
 
 - **Sem valor de nodata** (`nodata: none`), porque o 0 é um cinza válido numa foto
   antiga. O que fica fora da foto é dito pela máscara de validade, interna ao COG e em
-  arquivo separado (`validity: internal_and_file`). A máscara analítica da borda é do
-  EPIC-045.
+  arquivo separado (`validity: internal_and_file`, 255 válido, 0 fora da foto). Sem
+  banda alpha. A máscara analítica da borda é do EPIC-045 e não entra na saída.
+- **Bordas da foto preservadas:** um pixel de saída é válido quando o centro dele cai na
+  foto ou a até meio pixel da foto da borda dela. Assim o pixel de saída que contém um
+  pixel da borda da foto nunca é descartado, mesmo quando o centro dele fica um pouco
+  para fora; ele é amostrado na própria borda. O teste confere que todo pixel do
+  contorno da foto cai num pixel de saída válido.
 - **Reamostragem:** imagem pelo perfil (`cubic` no exemplo); máscara sempre `nearest`.
 - **COG:** bloco potência de 2 (512); compressão `DEFLATE` (sem perda) ou `JPEG` com
   `jpeg_quality` (bem menor, com perda), escolhida no perfil; máscara sempre DEFLATE;
   overviews até ficar menor que `overview_min_px`.
 
-## Comando
+## Renderização (Lote 2, REQ-ART-002, REQ-RAS-001)
+
+- **Só foto aceita pelo SGV vira COG.** Rejeitada e revisável ficam em `not_rendered`
+  com o veredito.
+- **Direto da foto original, numa reamostragem só, para cada grade.** Para cada pixel de
+  saída, o centro vai à foto pela homografia inversa exata (na entrega, passando pelo
+  UTM), e a foto é amostrada ali (`cv2.remap`, com a reamostragem do perfil). Sem
+  aproximação polinomial e sem raster reprojetado duas vezes. O trabalho anda em faixas
+  de linhas, com memória limitada: uma foto de 9.000 × 9.000 leva cerca de 35 s e
+  0,5 GB, as duas grades juntas.
+- **O original não muda.** A foto é aberta só para leitura, e o SHA-256 é conferido antes
+  (tem de ser o da homografia) e depois.
+- Todas as bandas e a interpretação de cor da foto, no tipo de dado dela (8 ou 16 bits,
+  ou float32). JPEG só para 8 bits com 1 ou 3 bandas.
+- **Publicação de uma vez.** Tudo é gravado numa pasta de staging e validado; só então a
+  pasta é renomeada para o destino. Um destino que já existe nunca é sobrescrito (saída
+  é imutável), e em qualquer falha nada é publicado.
+- **Uma foto com problema fica à parte** (arquivo ausente ou alterado, recusa do perfil,
+  saída inválida, destino existente), com a mensagem, e o resto da rodada segue.
+
+Por foto, em `SAIDA/<par>/`: `output-grid.json`, `technical.tif`,
+`technical.validity.tif`, `delivery.tif`, `delivery.validity.tif` e `render.json` (o
+que foi feito, por SHA-256). Os COGs levam as tags `DSGEOREF_*` com o perfil, o
+candidato, a foto e a grade.
+
+**Sem meio pixel, medido:** renderizada com a homografia verdadeira do par sintético,
+a foto cai sobre a referência com deslocamento de 0,016 px (correlação de fase), no UTM
+e em EPSG:4674.
+
+## Validação independente do COG
+
+O validador não aceita a palavra do GDAL; confere três dimensões sob o perfil:
+- **estrutura:** o layout TIFF lido dos bytes (o cabeçalho estrutural do GDAL com IFDs
+  antes dos dados, cada IFD antes dos seus blocos, tudo em blocos, nunca em faixas); o
+  bloco, a compressão e as overviews do perfil; sem nodata, sem alpha, com máscara
+  interna por dataset;
+- **espaço:** com a grade, o mesmo CRS, geotransform e tamanho;
+- **conteúdo:** todo bloco de toda banda e da máscara é lido; a máscara só tem 0 e 255
+  e, com o arquivo de validade, é igual a ele na mesma grade.
+
+## Comandos
 
 ```bash
 dsgeorref ops output-grid CANDIDATO.json --output-profile PERFIL.json [--capture CAPTURA.json]
+dsgeorref ops georef-render MANIFESTO --candidates CANDIDATOS --verdicts VEREDITOS \
+  --output-profile PERFIL.json --out SAIDA [--root RAIZ] [--capture CAPTURA.json] [--pair ID ...]
+dsgeorref ops cog-validate ARQUIVO.tif --output-profile PERFIL.json \
+  [--grid output-grid.json --kind technical|delivery] [--validity ARQUIVO.validity.tif]
 ```
 
-Imprime o output-grid de um candidato estimado e não grava nada. Saída 0 a grade; 3
-recusado (sem homografia, horizonte na foto, reamostragem além do perfil); 1 entrada
-inutilizável.
+- `output-grid` imprime as grades e não grava nada. Saída 0 a grade; 3 recusado (sem
+  homografia, horizonte na foto, reamostragem além do perfil); 1 entrada inutilizável.
+- `georef-render`: saída 0 toda foto aceita renderizada; 3 alguma foto à parte; 1
+  entrada inutilizável.
+- `cog-validate`: saída 0 válido; 3 inválido, com os problemas; 1 entrada inutilizável.

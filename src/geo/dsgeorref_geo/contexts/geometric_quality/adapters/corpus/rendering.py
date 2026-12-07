@@ -1,0 +1,137 @@
+"""`dsgeorref ops georef-render MANIFEST --candidates DIR --verdicts DIR --output-profile FILE
+--out DIR [--root DIR] [--capture FILE] [--pair ID ...]` (EPIC-044 Lote 2, ADR-042).
+
+Renders the georeferenced outputs of every photo the SGV accepted in a run: for each
+positive pair (or each one named by --pair) whose verdict is `accepted` and judges that
+very candidate, `OUT/<pair>/` gets the output grid, the technical COG (reference CRS), the
+delivery COG (EPSG:4674), their validity masks and `render.json`, each COG validated
+before it is published (producing.py). Only accepted photos become COGs: a rejected or
+reviewable one is listed in `not_rendered` with its verdict, never rendered.
+
+A photo that cannot be rendered (file missing or changed, refused by the output profile,
+invalid output, destination already there) is told apart with its problem and never
+holds back the rest of the run. Exit 0 every accepted photo rendered; 3 some photo apart;
+1 unusable input (nothing rendered).
+"""
+
+import json
+from collections.abc import Iterable, Mapping
+from pathlib import Path
+from typing import Any
+
+from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
+from dsgeorref_geo.contexts.georeferencing.domain import homography
+from dsgeorref_geo.contexts.georeferencing.domain import output as out
+
+from ...domain import corpus, sgv
+from ...domain.corpus.records import Manifest
+from .checking import corpus_root, load
+from .filesystem import LocalCorpusFiles, OutsideRoot
+
+OK, PROBLEMS, UNUSABLE = 0, 3, 1
+
+
+def _inputs(
+    manifest_path: Path, folders: tuple[Path, Path], profile: Path, capture: Path | None
+) -> tuple[Manifest, Mapping[str, Any], out.OutputProfile, out.CaptureMetadata | None]:
+    manifest = corpus.validate(corpus.parse(load(manifest_path, "manifesto")))
+    run = load(folders[0] / "run.json", "run.json")
+    summary = load(folders[1] / "verify.json", "verify.json")
+    if (
+        run.get("corpus_digest") != manifest.digest
+        or summary.get("corpus_digest") != manifest.digest
+    ):
+        raise corpus.CorpusError("candidatos ou vereditos de outro corpus (corpus_digest)")
+    if summary.get("run_profile") != run.get("profile"):
+        raise corpus.CorpusError("os vereditos são de outra rodada (perfil de matching)")
+    parsed = out.parse_output_profile(load(profile, "perfil de saída"))
+    metadata = None if capture is None else out.parse_capture(load(capture, "metadados de captura"))
+    return manifest, run, parsed, metadata
+
+
+def _accepted(folders: tuple[Path, Path], pair_id: str) -> tuple[dict[str, Any], str]:
+    """The candidate and its verdict, bound together."""
+    candidate = load(folders[0] / f"{pair_id}.json", "candidato")
+    estimated = candidate.get("status") == "estimated"
+    verdict = sgv.parse_verdict(load(folders[1] / f"{pair_id}.json", "veredito"), estimated)
+    if verdict.candidate_sha256 != sgv.digest(candidate) or verdict.candidate_id != pair_id:
+        raise corpus.CorpusError("o veredito é de outro candidato")
+    return candidate, verdict.verdict
+
+
+def _render_all(
+    manifest: Manifest,
+    rows: list[Mapping[str, Any]],
+    folders: tuple[Path, Path],
+    settings: tuple[out.OutputProfile, out.CaptureMetadata | None, Path, LocalCorpusFiles],
+) -> tuple[dict[str, Any], dict[str, str], list[str]]:
+    profile, capture, target, files = settings
+    assets = {a.asset_id: a for a in manifest.assets}
+    pairs = {p.pair_id: p for p in manifest.pairs}
+    rendered, skipped, apart = {}, {}, []
+    for row in rows:
+        pair_id = str(row["pair_id"])
+        try:
+            if "problem" in row:
+                raise corpus.CorpusError(f"a rodada não estimou este par: {row['problem']}")
+            candidate, verdict = _accepted(folders, pair_id)
+            if verdict != "accepted":
+                skipped[pair_id] = f"veredito {verdict}: só foto aceita pelo SGV vira COG"
+                continue
+            photo = files.locate(assets[pairs[pair_id].target_asset_id].path)
+            rendered[pair_id] = render_photo(photo, candidate, profile, capture, target / pair_id)
+        except OutsideRoot:
+            raise
+        except (ValueError, OSError, KeyError) as error:  # GeoreferencingError, CorpusError...
+            apart.append(f"{pair_id}: {error}")
+    return rendered, skipped, apart
+
+
+def _chosen(run: Mapping[str, Any], wanted: Iterable[str]) -> list[Mapping[str, Any]]:
+    """The positive pairs of the run, or exactly the ones named by --pair."""
+    rows = [r for r in run.get("pairs", []) if isinstance(r, Mapping)]
+    chosen = set(wanted)
+    if not chosen:
+        return [r for r in rows if r.get("kind") == "positive"]
+    if unknown := sorted(chosen - {str(r.get("pair_id")) for r in rows}):
+        raise corpus.CorpusError(f"par fora da rodada: {', '.join(unknown)}")
+    return [r for r in rows if r.get("pair_id") in chosen]
+
+
+def render_file(
+    manifest_path: Path,
+    folders: tuple[Path, Path],
+    profile_path: Path,
+    target: Path,
+    options: Mapping[str, Any],
+) -> tuple[dict[str, Any], int]:
+    """`options`: root, env, capture (path or None), pairs (ids, empty for all)."""
+    try:
+        manifest, run, profile, capture = _inputs(
+            manifest_path, folders, profile_path, options.get("capture")
+        )
+        base = corpus_root(manifest, options.get("root"), options.get("env", {}))
+        if base is None:
+            raise corpus.CorpusError(
+                f"raiz do corpus indisponível: use --root ou {manifest.root_env}"
+            )
+        rows = _chosen(run, options.get("pairs") or ())
+        target.mkdir(parents=True, exist_ok=True)
+        settings = (profile, capture, target, LocalCorpusFiles(base))
+        rendered, skipped, apart = _render_all(manifest, rows, folders, settings)
+    except OutsideRoot as error:
+        return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
+    except (homography.GeoreferencingError, corpus.CorpusError, OSError) as error:
+        return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
+    report = {
+        "ok": not apart,
+        "profile": profile.reference(),
+        "rendered": {k: [o["file"]["name"] for o in v["outputs"]] for k, v in rendered.items()},
+        "warnings": {k: v["warnings"] for k, v in rendered.items() if v["warnings"]},
+        "not_rendered": skipped,
+        "problems": apart,
+    }
+    (target / "render.json").write_text(
+        json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return report, OK if not apart else PROBLEMS

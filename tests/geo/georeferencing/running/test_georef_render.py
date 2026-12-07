@@ -1,0 +1,263 @@
+"""EPIC-044 Lote 2: the georeferenced COGs of the accepted photos of a real run
+(REQ-ART-002, REQ-RAS-001): georef-run, georef-verify, then georef-render, every output
+validated independently, the original untouched."""
+
+import hashlib
+import importlib.util
+import json
+import shutil
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pytest
+import rasterio
+from conftest import NEGATIVE, POSITIVE, ROOT, build_corpus, matching_profile, run
+from dsgeorref_geo.contexts.georeferencing.adapters.output.commands import cog_validate_file
+from dsgeorref_geo.contexts.georeferencing.adapters.output.layout import layout_problems
+from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
+from dsgeorref_geo.contexts.georeferencing.domain import output as out
+from rasterio.enums import ColorInterp, Resampling
+from rasterio.warp import reproject
+
+# The synthetic pair's known geometry (tests/geo/georeferencing/conftest.py).
+_SPEC = importlib.util.spec_from_file_location(
+    "par_sintetico", Path(__file__).parents[1] / "conftest.py"
+)
+assert _SPEC is not None and _SPEC.loader is not None
+SYNTHETIC = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(SYNTHETIC)
+SGV = ROOT / "contracts/contexts/geometric_quality/geo/strong-geometric-verifier"
+OUTPUT = ROOT / "contracts/contexts/georeferencing/geo/saida-cog/examples"
+KINDS = ("technical", "delivery")
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _profile(folder: Path, **cog: object) -> Path:
+    document = json.loads((OUTPUT / "output-profile.example.json").read_text(encoding="utf-8"))
+    document["cog"].update(block_px=256, overview_min_px=128, **cog)
+    path = folder / f"saida-{len(list(folder.glob('saida-*')))}.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return path
+
+
+@pytest.fixture(scope="module")
+def ran(tmp_path_factory: pytest.TempPathFactory, pair) -> dict[str, Path]:
+    base = tmp_path_factory.mktemp("render")
+    manifest, root = build_corpus(base, pair)
+    candidates, verdicts = base / "candidatos", base / "vereditos"
+    common = [str(manifest), "--root", str(root)]
+    pairs = ["--pair", POSITIVE, "--pair", NEGATIVE]
+    profile = ["--profile", str(matching_profile(base))]
+    code, report = run(*common, *profile, "--out", str(candidates), *pairs)
+    assert code == 0, report
+    sgv = ["--sgv-profile", str(SGV / "examples/sgv-profile.example.json")]
+    verify = ["--candidates", str(candidates), "--out", str(verdicts)]
+    assert run(*common, *sgv, *verify, command="georef-verify")[0] == 0
+    return {"manifest": manifest, "root": root, "candidates": candidates, "verdicts": verdicts}
+
+
+def render(ran: dict[str, Path], out: Path, profile: Path, *extra: str) -> tuple[int, dict]:
+    args = [
+        str(ran["manifest"]),
+        "--candidates",
+        str(ran["candidates"]),
+        "--verdicts",
+        str(ran["verdicts"]),
+        "--output-profile",
+        str(profile),
+        "--out",
+        str(out),
+        "--root",
+        str(ran["root"]),
+        *extra,
+    ]
+    return run(*args, command="georef-render")
+
+
+@pytest.fixture(scope="module")
+def rendered(ran: dict[str, Path], tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
+    base = tmp_path_factory.mktemp("cogs")
+    photo = ran["root"] / "alvos/faixa-a-alvo-1.tif"
+    before = _sha(photo)
+    profile = _profile(base)
+    code, report = render(ran, base / "saida", profile)
+    assert code == 0 and report["ok"], report
+    assert _sha(photo) == before  # the original never changes
+    folder = base / "saida"
+    return {"folder": folder / POSITIVE, "profile": profile, "report": folder, **ran}
+
+
+def test_original_immutable_cog_validation(rendered: dict[str, Path]) -> None:
+    """REQ-ART-002 canonical test: the original stays as it was and every output raster
+    is a COG that passes the independent validation of the versioned profile."""
+    folder, profile = rendered["folder"], rendered["profile"]
+    summary = json.loads((rendered["report"] / "render.json").read_text("utf-8"))
+    assert list(summary["rendered"]) == [POSITIVE]  # only accepted photos become COGs
+    report = json.loads((folder / "render.json").read_text("utf-8"))
+    grid = folder / "output-grid.json"
+    for kind, output in zip(KINDS, report["outputs"], strict=True):
+        raster, validity = folder / f"{kind}.tif", folder / f"{kind}.validity.tif"
+        assert output["file"]["sha256"] == _sha(raster)
+        assert output["validity"]["sha256"] == _sha(validity)
+        checked, code = cog_validate_file(raster, profile, grid, kind, validity)
+        assert code == 0 and checked["ok"], checked
+        assert layout_problems(validity) == []
+        with rasterio.open(raster) as src:
+            assert src.tags(ns="IMAGE_STRUCTURE")["LAYOUT"] == "COG"
+            assert src.tags()["DSGEOREF_PHOTO_SHA256"] == report["photo_sha256"]
+            assert src.overviews(1) and src.block_shapes[0] == (256, 256)
+    with rasterio.open(folder / "technical.tif") as src:
+        assert src.crs.to_string() == "EPSG:32723"
+    with rasterio.open(folder / "delivery.tif") as src:
+        assert src.crs.to_string() == "EPSG:4674"
+    # A COG checked against the other grid, or a stripped GeoTIFF, does not pass.
+    wrong, code = cog_validate_file(folder / "technical.tif", profile, grid, "delivery")
+    assert code == 3 and any("CRS" in p for p in wrong["problems"])
+    plain = rendered["report"] / "plano.tif"
+    with rasterio.open(folder / "technical.tif") as src:
+        profile_doc = src.profile | {"driver": "GTiff", "tiled": False}
+        with rasterio.open(plain, "w", **profile_doc) as dst:
+            dst.write(src.read())
+    assert cog_validate_file(plain, profile)[1] == 3
+
+
+def test_nodata_alpha_coverage_analysis_mask_separation(rendered: dict[str, Path]) -> None:
+    """REQ-RAS-001 canonical test: no nodata value and no alpha band; validity is a mask,
+    inside the COG and in its own file, on the same grid; the coverage is counted; the
+    analysis mask is not part of the output (EPIC-045); the photo's margins are kept."""
+    folder = rendered["folder"]
+    report = json.loads((folder / "render.json").read_text("utf-8"))
+    for kind, output in zip(KINDS, report["outputs"], strict=True):
+        with (
+            rasterio.open(folder / f"{kind}.tif") as src,
+            rasterio.open(folder / f"{kind}.validity.tif") as mask_file,
+        ):
+            assert src.nodata is None and ColorInterp.alpha not in src.colorinterp
+            internal, separate = src.read_masks(1), mask_file.read(1)
+            assert np.array_equal(internal, separate) and set(np.unique(internal)) == {0, 255}
+            assert output["valid_pixels"] == int(np.count_nonzero(internal))
+            assert 0 < output["valid_pixels"] < output["pixels"]  # coverage, outside masked
+            data = src.read(1)
+            assert not data[internal == 0].any()  # outside the photo: 0, said by the mask
+            # 0 is a valid grey: a valid pixel may be dark, it is never confused with outside
+            assert "analysis" not in " ".join(src.tags()).lower()
+    # Margins: every pixel along the photo's edges lands on a valid output pixel.
+    grid = json.loads((folder / "output-grid.json").read_text("utf-8"))
+    width, height = grid["photo"]["width"], grid["photo"]["height"]
+    candidate = json.loads((rendered["candidates"] / f"{POSITIVE}.json").read_text("utf-8"))[
+        "homography"
+    ]
+    edge = np.concatenate(
+        [
+            np.column_stack([np.arange(width) + 0.5, np.full(width, 0.5)]),
+            np.column_stack([np.arange(width) + 0.5, np.full(width, height - 0.5)]),
+            np.column_stack([np.full(height, 0.5), np.arange(height) + 0.5]),
+            np.column_stack([np.full(height, width - 0.5), np.arange(height) + 0.5]),
+        ]
+    )
+    ground = cv2.perspectiveTransform(edge.reshape(-1, 1, 2), np.array(candidate)).reshape(-1, 2)
+    with rasterio.open(folder / "technical.tif") as src:
+        mask = src.read_masks(1)
+        rows, cols = rasterio.transform.rowcol(src.transform, ground[:, 0], ground[:, 1])
+    assert (mask[np.array(rows), np.array(cols)] == 255).all()  # no edge pixel dropped
+    coverage = np.count_nonzero(mask) / (width * height * _area_ratio(grid))
+    assert coverage == pytest.approx(1.0, rel=0.02)
+
+
+def _area_ratio(grid: dict) -> float:
+    """Output pixels per photo pixel: (photo GSD / output pixel)^2, near 1 by policy."""
+    pixel = grid["resolution"]["pixel_size_m"]
+    return (grid["resolution"]["measured_gsd_m"]["median"] / pixel) ** 2
+
+
+def _shift(raster: Path, reference: Path) -> tuple[float, float]:
+    """Phase correlation shift, in output pixels, between a rendered photo and the
+    reference resampled onto the same grid, over the core of the valid area."""
+    with rasterio.open(raster) as src:
+        photo, mask, transform, crs = src.read(1), src.read_masks(1), src.transform, src.crs
+    with rasterio.open(reference) as ref:
+        ground = np.zeros_like(photo)
+        reproject(
+            rasterio.band(ref, 1),
+            ground,
+            dst_transform=transform,
+            dst_crs=crs,
+            resampling=Resampling.cubic,
+        )
+    rows, cols = np.nonzero(mask)
+    height, width = rows.max() - rows.min(), cols.max() - cols.min()
+    core = (
+        slice(rows.min() + height // 3, rows.max() - height // 3),
+        slice(cols.min() + width // 3, cols.max() - width // 3),
+    )
+    (dx, dy), _ = cv2.phaseCorrelate(np.float64(photo[core]), np.float64(ground[core]))
+    return dx, dy
+
+
+def test_rendered_with_the_true_homography_there_is_no_shift(ran, pair, tmp_path: Path) -> None:
+    """No half pixel anywhere: rendered with the homography the synthetic photo was made
+    with, the photo lands on the reference to a small fraction of a pixel."""
+    shift = np.array([[1, 0, 0.5], [0, 1, 0.5], [0, 0, 1]])
+    corner = shift @ SYNTHETIC.target_to_reference_centre() @ np.linalg.inv(shift)
+    gsd, (east, north) = SYNTHETIC.REF_GSD, SYNTHETIC.ORIGIN
+    to_map = np.array([[gsd, 0, east], [0, -gsd, north], [0, 0, 1]])
+    truth = to_map @ corner
+    candidate = json.loads((ran["candidates"] / f"{POSITIVE}.json").read_text("utf-8"))
+    candidate["homography"] = (truth / truth[2, 2]).tolist()
+    profile = out.parse_output_profile(json.loads(_profile(tmp_path).read_text("utf-8")))
+    photo = ran["root"] / "alvos/faixa-a-alvo-1.tif"
+    render_photo(photo, candidate, profile, None, tmp_path / "verdade")
+    for kind in ("technical", "delivery"):  # UTM and EPSG:4674, each straight from the photo
+        dx, dy = _shift(tmp_path / f"verdade/{kind}.tif", pair.reference)
+        assert abs(dx) < 0.1 and abs(dy) < 0.1, (kind, dx, dy)
+
+
+def test_the_estimated_homography_lands_within_a_pixel(rendered: dict[str, Path], pair) -> None:
+    """With the homography the run estimated, the residual is the estimation's own."""
+    dx, dy = _shift(rendered["folder"] / "technical.tif", pair.reference)
+    assert abs(dx) < 1.0 and abs(dy) < 1.0
+
+
+def test_jpeg_is_an_option_and_outputs_are_immutable(ran, rendered, tmp_path: Path) -> None:
+    jpeg = _profile(tmp_path, compression="JPEG", jpeg_quality=85)
+    code, report = render(ran, tmp_path / "jpeg", jpeg, "--pair", POSITIVE)
+    assert code == 0, report
+    folder = tmp_path / "jpeg" / POSITIVE
+    assert cog_validate_file(folder / "technical.tif", jpeg, folder / "output-grid.json")[1] == 0
+    with rasterio.open(folder / "technical.tif") as src:
+        assert src.compression.value.lower() == "jpeg"
+    assert (folder / "technical.tif").stat().st_size < (
+        rendered["folder"] / "technical.tif"
+    ).stat().st_size
+    # Again into the same folder: the photo is told apart, nothing is overwritten.
+    before = _sha(folder / "technical.tif")
+    code, report = render(ran, tmp_path / "jpeg", jpeg, "--pair", POSITIVE)
+    assert code == 3 and "imutáveis" in report["problems"][0]
+    assert _sha(folder / "technical.tif") == before
+    assert not list((tmp_path / "jpeg").glob(".staging-*"))
+
+
+def test_a_changed_photo_is_apart_and_the_run_goes_on(ran, tmp_path: Path) -> None:
+    root = tmp_path / "corpus"
+    shutil.copytree(ran["root"], root)
+    photo = root / "alvos/faixa-a-alvo-1.tif"
+    photo.write_bytes(photo.read_bytes() + b"\0")
+    profile = _profile(tmp_path)
+    code, report = render({**ran, "root": root}, tmp_path / "saida", profile)
+    assert code == 3 and "SHA-256" in report["problems"][0]
+    assert not (tmp_path / "saida" / POSITIVE).exists()
+    assert not list((tmp_path / "saida").glob(".staging-*"))
+
+
+def test_unusable_inputs(ran, tmp_path: Path) -> None:
+    profile = _profile(tmp_path)
+    assert render(ran, tmp_path / "a", profile, "--pair", "nenhum")[0] == 1
+    assert render({**ran, "root": tmp_path / "nada"}, tmp_path / "b", profile)[0] == 1
+    bad = json.loads(profile.read_text("utf-8"))
+    bad["masks"]["nodata"] = "0"
+    profile.write_text(json.dumps(bad), encoding="utf-8")
+    assert render(ran, tmp_path / "c", profile)[0] == 1

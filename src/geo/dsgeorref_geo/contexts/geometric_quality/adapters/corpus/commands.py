@@ -23,6 +23,7 @@ from .evaluating import evaluate_file
 from .evaluating_search import search_evaluate_file
 from .filesystem import LocalCorpusFiles, OutsideRoot
 from .provenancing import provenance_file
+from .rendering import render_file
 from .running import run_file
 from .searching import search_file
 from .verifying import verify_file as sgv_verify_file
@@ -158,3 +159,14 @@ def georef_search_evaluate_file(
     manifest: Path, search: Path, root: Path | None, env: Mapping[str, str]
 ) -> tuple[dict[str, Any], int]:
     return search_evaluate_file(manifest, search, root, env)
+
+
+def georef_render_file(
+    manifest: Path,
+    folders: tuple[Path, Path],
+    profile: Path,
+    out: Path,
+    options: Mapping[str, Any],
+) -> tuple[dict[str, Any], int]:
+    """`ops georef-render` (EPIC-044 Lote 2), see rendering.py."""
+    return render_file(manifest, folders, profile, out, options)
