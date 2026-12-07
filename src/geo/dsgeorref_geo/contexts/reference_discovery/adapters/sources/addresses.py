@@ -13,16 +13,33 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from urllib.parse import urlsplit
 
-from ...domain.sources import EgressPolicy, SourceError
+from ...domain.sources import STATES, EgressPolicy, SourceError
 
 Address = ipaddress.IPv4Address | ipaddress.IPv6Address
 NAT64 = (ipaddress.ip_network("64:ff9b::/96"), ipaddress.ip_network("64:ff9b:1::/48"))
+# Every reason the gateway refuses (closed; the BC-012 failure taxonomy maps each one): the
+# availability states that block a download, then what can go wrong while fetching.
+FETCH_REFUSALS = (
+    "address_blocked",
+    "budget_exhausted",
+    "checksum_mismatch",
+    "encoding_blocked",
+    "http_error",
+    "network_error",
+    "redirect_blocked",
+    "timeout",
+    "too_large",
+    "too_many_redirects",
+)
+REFUSALS = tuple(dict.fromkeys((*(s for s in STATES if s != "available"), *FETCH_REFUSALS)))
 
 
 class Refused(SourceError):
-    """The gateway refused a request; `code` says why, the message says how."""
+    """The gateway refused a request; `code` (one of REFUSALS) says why, the message how."""
 
     def __init__(self, code: str, message: str) -> None:
+        if code not in REFUSALS:
+            raise ValueError(f"código de recusa desconhecido: {code}")
         super().__init__(f"{code}: {message}")
         self.code = code
         self.audit: list[dict[str, object]] = []

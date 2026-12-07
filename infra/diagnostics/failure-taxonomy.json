@@ -1,0 +1,1094 @@
+{
+  "schema_version": "1.0.0",
+  "taxonomy_version": "1.0.0",
+  "entries": [
+    {
+      "code": "input.unavailable",
+      "stage": "input",
+      "category": "input",
+      "source": {
+        "context": "BC-003",
+        "code": "unavailable"
+      },
+      "summary": "O arquivo da imagem não está disponível ou mudou desde o registro.",
+      "evidence": [
+        "detail"
+      ],
+      "probable_causes": [
+        "arquivo removido ou movido",
+        "conteúdo alterado (SHA-256 diferente do registrado)"
+      ],
+      "retryability": "never",
+      "actions": [
+        "check_input_file"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "reference_search.unknown_prior_unsupported",
+      "stage": "reference_search",
+      "category": "reference",
+      "source": {
+        "context": "BC-005",
+        "code": "unknown_prior_unsupported"
+      },
+      "summary": "Nenhuma pista de localização utilizável para buscar a referência.",
+      "evidence": [
+        "detail"
+      ],
+      "probable_causes": [
+        "a imagem não tem folha nem posição aproximada",
+        "o tipo de pista informado não é suportado"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "provide_sheet_prior",
+        "provide_approximate_location"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "reference_search.sheet_not_found",
+      "stage": "reference_search",
+      "category": "reference",
+      "source": {
+        "context": "BC-005",
+        "code": "sheet_not_found"
+      },
+      "summary": "A folha informada não existe na articulação usada.",
+      "evidence": [
+        "detail"
+      ],
+      "probable_causes": [
+        "código de folha (MI/INOM) digitado errado",
+        "folha fora da área coberta pela articulação"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "provide_sheet_prior"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "reference_search.invalid_prior",
+      "stage": "reference_search",
+      "category": "reference",
+      "source": {
+        "context": "BC-005",
+        "code": "invalid_prior"
+      },
+      "summary": "A pista de localização é inválida.",
+      "evidence": [
+        "detail"
+      ],
+      "probable_causes": [
+        "código de folha malformado",
+        "coordenada fora do sistema declarado"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "provide_sheet_prior",
+        "provide_approximate_location"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "reference_search.no_reference_overlap",
+      "stage": "reference_search",
+      "category": "reference",
+      "source": {
+        "context": "BC-005",
+        "code": "no_reference_overlap"
+      },
+      "summary": "A referência não cobre a área da folha.",
+      "evidence": [
+        "detail"
+      ],
+      "probable_causes": [
+        "a referência escolhida cobre outra região",
+        "recorte da referência pequeno demais"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.offline_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "offline_blocked"
+      },
+      "summary": "A política de saída é offline: nada é baixado.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "instância configurada sem acesso à rede"
+      ],
+      "retryability": "never",
+      "actions": [
+        "adjust_egress_policy",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.provider_not_allowed",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "provider_not_allowed"
+      },
+      "summary": "O provider não é permitido pela política de saída.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "provider fora da lista da política"
+      ],
+      "retryability": "never",
+      "actions": [
+        "adjust_egress_policy",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.unavailable",
+      "stage": "acquisition",
+      "category": "reference",
+      "source": {
+        "context": "BC-005",
+        "code": "unavailable"
+      },
+      "summary": "O provider não oferece download.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "provider só de consulta"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.unclassified_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "unclassified_blocked"
+      },
+      "summary": "A classe do ativo não é declarada pelo provider.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "catálogo do provider desatualizado"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.paid_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "paid_blocked"
+      },
+      "summary": "O ativo é pago: o sistema nunca compra.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "classe de ativo comercial"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.unknown_cost_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "unknown_cost_blocked"
+      },
+      "summary": "O custo do ativo é desconhecido.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "provider não declara o custo da classe"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.requires_authorization",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "requires_authorization"
+      },
+      "summary": "O ativo exige conta ou acordo com o provider.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "classe restrita a usuários cadastrados"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.unlicensed_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "unlicensed_blocked"
+      },
+      "summary": "O ativo não tem licença conhecida.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "provider não declara a licença da classe"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.host_not_allowed",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "host_not_allowed"
+      },
+      "summary": "O endereço do download não é permitido.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "host fora da lista do provider",
+        "URL sem https, com porta ou com credenciais"
+      ],
+      "retryability": "never",
+      "actions": [
+        "adjust_egress_policy",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.content_type_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "content_type_blocked"
+      },
+      "summary": "O tipo de conteúdo não é permitido pela política.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "provider entrega outro formato que o declarado"
+      ],
+      "retryability": "never",
+      "actions": [
+        "adjust_egress_policy",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.too_large_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "too_large_blocked"
+      },
+      "summary": "O tamanho declarado passa do limite da política.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "ativo maior que o limite de bytes"
+      ],
+      "retryability": "never",
+      "actions": [
+        "adjust_egress_policy",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.address_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "address_blocked"
+      },
+      "summary": "O nome resolveu para um endereço não público.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "DNS apontando para rede interna",
+        "nome sem resolução"
+      ],
+      "retryability": "never",
+      "actions": [
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.budget_exhausted",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "budget_exhausted"
+      },
+      "summary": "O orçamento de downloads ou de bytes da rodada acabou.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "muitas referências baixadas na mesma rodada"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.checksum_mismatch",
+      "stage": "acquisition",
+      "category": "reference",
+      "source": {
+        "context": "BC-005",
+        "code": "checksum_mismatch"
+      },
+      "summary": "O arquivo baixado não tem o SHA-256 declarado.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "arquivo corrompido na origem",
+        "provider trocou o arquivo"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.encoding_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "encoding_blocked"
+      },
+      "summary": "O conteúdo veio comprimido, o que não é aceito.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "servidor força compressão de transporte"
+      ],
+      "retryability": "never",
+      "actions": [
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.http_error",
+      "stage": "acquisition",
+      "category": "technical_transient",
+      "source": {
+        "context": "BC-005",
+        "code": "http_error"
+      },
+      "summary": "O servidor respondeu com erro.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "instabilidade do provider",
+        "Content-Length inválido"
+      ],
+      "retryability": "auto_retry",
+      "actions": [
+        "retry_later",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.network_error",
+      "stage": "acquisition",
+      "category": "technical_transient",
+      "source": {
+        "context": "BC-005",
+        "code": "network_error"
+      },
+      "summary": "Falha de rede durante o download.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "conexão interrompida",
+        "DNS ou rota indisponível"
+      ],
+      "retryability": "auto_retry",
+      "actions": [
+        "retry_later"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.redirect_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "redirect_blocked"
+      },
+      "summary": "Um redirecionamento foi bloqueado.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "redirecionamento para http ou sem destino"
+      ],
+      "retryability": "never",
+      "actions": [
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.timeout",
+      "stage": "acquisition",
+      "category": "technical_transient",
+      "source": {
+        "context": "BC-005",
+        "code": "timeout"
+      },
+      "summary": "O download excedeu o prazo.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "provider lento",
+        "rede lenta"
+      ],
+      "retryability": "auto_retry",
+      "actions": [
+        "retry_later"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.too_large",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "too_large"
+      },
+      "summary": "O download passou do limite de bytes.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "ativo maior que o declarado"
+      ],
+      "retryability": "never",
+      "actions": [
+        "adjust_egress_policy",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.too_many_redirects",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "too_many_redirects"
+      },
+      "summary": "Redirecionamentos demais.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "laço de redirecionamento no provider"
+      ],
+      "retryability": "never",
+      "actions": [
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "matching.no_overlap",
+      "stage": "matching",
+      "category": "geometry",
+      "source": {
+        "context": "BC-006",
+        "code": "no_overlap"
+      },
+      "summary": "A imagem e a janela da referência não se sobrepõem.",
+      "evidence": [
+        "counts",
+        "detail"
+      ],
+      "probable_causes": [
+        "janela da referência no lugar errado",
+        "pista de localização imprecisa"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "widen_reference_search",
+        "provide_approximate_location",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "matching.too_few_features",
+      "stage": "matching",
+      "category": "geometry",
+      "source": {
+        "context": "BC-006",
+        "code": "too_few_features"
+      },
+      "summary": "Poucas feições detectadas na imagem ou na referência.",
+      "evidence": [
+        "counts",
+        "detail"
+      ],
+      "probable_causes": [
+        "imagem de baixo contraste ou muito homogênea",
+        "resolução de trabalho baixa demais"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "choose_other_reference",
+        "add_control_points"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "matching.too_few_correspondences",
+      "stage": "matching",
+      "category": "geometry",
+      "source": {
+        "context": "BC-006",
+        "code": "too_few_correspondences"
+      },
+      "summary": "Poucas correspondências entre imagem e referência.",
+      "evidence": [
+        "counts",
+        "detail"
+      ],
+      "probable_causes": [
+        "mudança grande da paisagem entre as datas",
+        "sensores muito diferentes",
+        "janela errada"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "choose_other_reference",
+        "widen_reference_search",
+        "add_control_points"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "matching.degenerate_configuration",
+      "stage": "matching",
+      "category": "geometry",
+      "source": {
+        "context": "BC-006",
+        "code": "degenerate_configuration"
+      },
+      "summary": "As correspondências estão alinhadas ou concentradas demais.",
+      "evidence": [
+        "counts",
+        "detail"
+      ],
+      "probable_causes": [
+        "feições só numa faixa da imagem",
+        "área sem textura"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "add_control_points",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "matching.estimation_failed",
+      "stage": "matching",
+      "category": "geometry",
+      "source": {
+        "context": "BC-006",
+        "code": "estimation_failed"
+      },
+      "summary": "A estimativa robusta não chegou a uma homografia.",
+      "evidence": [
+        "counts",
+        "detail"
+      ],
+      "probable_causes": [
+        "correspondências inconsistentes",
+        "excesso de correspondências falsas"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "choose_other_reference",
+        "add_control_points"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "matching.non_invertible",
+      "stage": "matching",
+      "category": "geometry",
+      "source": {
+        "context": "BC-006",
+        "code": "non_invertible"
+      },
+      "summary": "A homografia estimada não é inversível.",
+      "evidence": [
+        "counts",
+        "detail"
+      ],
+      "probable_causes": [
+        "configuração quase degenerada dos pontos"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "add_control_points",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "verification.no_candidate",
+      "stage": "verification",
+      "category": "quality",
+      "source": {
+        "context": "BC-007",
+        "code": "no_candidate"
+      },
+      "summary": "Não há homografia para verificar.",
+      "evidence": [
+        "hard_gates",
+        "review_gates",
+        "metrics"
+      ],
+      "probable_causes": [
+        "o matching falhou antes"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "choose_other_reference",
+        "add_control_points"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "verification.insufficient_evidence",
+      "stage": "verification",
+      "category": "quality",
+      "source": {
+        "context": "BC-007",
+        "code": "insufficient_evidence"
+      },
+      "summary": "Evidência insuficiente para aceitar: poucos inliers ou baixa razão de inliers.",
+      "evidence": [
+        "hard_gates",
+        "review_gates",
+        "metrics"
+      ],
+      "probable_causes": [
+        "correspondências fracas",
+        "referência de outra época ou sensor"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "review_manually",
+        "add_control_points",
+        "choose_other_reference"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "verification.implausible_geometry",
+      "stage": "verification",
+      "category": "quality",
+      "source": {
+        "context": "BC-007",
+        "code": "implausible_geometry"
+      },
+      "summary": "A geometria estimada é implausível (escala, distorção ou área).",
+      "evidence": [
+        "hard_gates",
+        "review_gates",
+        "metrics"
+      ],
+      "probable_causes": [
+        "correspondências falsas formando um modelo errado"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "review_manually",
+        "add_control_points"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "verification.inaccurate_fit",
+      "stage": "verification",
+      "category": "quality",
+      "source": {
+        "context": "BC-007",
+        "code": "inaccurate_fit"
+      },
+      "summary": "O ajuste tem erro acima do limite do perfil.",
+      "evidence": [
+        "hard_gates",
+        "review_gates",
+        "metrics"
+      ],
+      "probable_causes": [
+        "distorção da foto não modelada pela homografia",
+        "pontos mal distribuídos"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "review_manually",
+        "add_control_points"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "verification.out_of_context",
+      "stage": "verification",
+      "category": "quality",
+      "source": {
+        "context": "BC-007",
+        "code": "out_of_context"
+      },
+      "summary": "O resultado cai fora da área esperada.",
+      "evidence": [
+        "hard_gates",
+        "review_gates",
+        "metrics"
+      ],
+      "probable_causes": [
+        "janela ou pista de localização errada"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "provide_approximate_location",
+        "review_manually"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "verification.incomplete_metrics",
+      "stage": "verification",
+      "category": "quality",
+      "source": {
+        "context": "BC-007",
+        "code": "incomplete_metrics"
+      },
+      "summary": "Faltam métricas para decidir.",
+      "evidence": [
+        "hard_gates",
+        "review_gates",
+        "metrics"
+      ],
+      "probable_causes": [
+        "candidato sem as medidas exigidas pelo perfil"
+      ],
+      "retryability": "new_attempt",
+      "actions": [
+        "review_manually",
+        "report_defect"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.handler_crashed",
+      "stage": "execution",
+      "category": "technical_transient",
+      "source": {
+        "context": "BC-010",
+        "code": "handler_crashed"
+      },
+      "summary": "O processo da etapa caiu.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "falta de memória",
+        "erro inesperado no código da etapa"
+      ],
+      "retryability": "auto_retry",
+      "actions": [
+        "retry_later",
+        "report_defect"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.stage_timeout",
+      "stage": "execution",
+      "category": "technical_transient",
+      "source": {
+        "context": "BC-010",
+        "code": "stage_timeout"
+      },
+      "summary": "A etapa passou do prazo.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "imagem grande demais para o prazo",
+        "máquina sobrecarregada"
+      ],
+      "retryability": "auto_retry",
+      "actions": [
+        "retry_later"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.lease_expired",
+      "stage": "execution",
+      "category": "technical_transient",
+      "source": {
+        "context": "BC-010",
+        "code": "lease_expired"
+      },
+      "summary": "O worker parou de responder e a tarefa expirou.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "worker reiniciado ou sem rede"
+      ],
+      "retryability": "auto_retry",
+      "actions": [
+        "retry_later"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.resource_exceeded",
+      "stage": "execution",
+      "category": "technical_permanent",
+      "source": {
+        "context": "BC-010",
+        "code": "resource_exceeded"
+      },
+      "summary": "A etapa passou do limite de recursos.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "imagem maior que o perfil de recursos permite"
+      ],
+      "retryability": "never",
+      "actions": [
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.protocol_violation",
+      "stage": "execution",
+      "category": "technical_permanent",
+      "source": {
+        "context": "BC-010",
+        "code": "protocol_violation"
+      },
+      "summary": "O processo da etapa violou o protocolo com o supervisor.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "defeito no código da etapa"
+      ],
+      "retryability": "never",
+      "actions": [
+        "report_defect"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.handler_not_isolable",
+      "stage": "execution",
+      "category": "technical_permanent",
+      "source": {
+        "context": "BC-010",
+        "code": "handler_not_isolable"
+      },
+      "summary": "A etapa não pode rodar isolada em subprocesso.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "configuração da etapa incompatível com isolamento"
+      ],
+      "retryability": "never",
+      "actions": [
+        "report_defect",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.invalid_result",
+      "stage": "execution",
+      "category": "technical_permanent",
+      "source": {
+        "context": "BC-010",
+        "code": "invalid_result"
+      },
+      "summary": "A etapa devolveu um resultado inválido.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "defeito no código da etapa"
+      ],
+      "retryability": "never",
+      "actions": [
+        "report_defect"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.invalid_checkpoint",
+      "stage": "execution",
+      "category": "technical_permanent",
+      "source": {
+        "context": "BC-010",
+        "code": "invalid_checkpoint"
+      },
+      "summary": "O checkpoint gravado é inválido.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "defeito ao gravar o ponto de retomada"
+      ],
+      "retryability": "never",
+      "actions": [
+        "report_defect"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "execution.unknown_kind",
+      "stage": "execution",
+      "category": "technical_permanent",
+      "source": {
+        "context": "BC-010",
+        "code": "unknown_kind"
+      },
+      "summary": "O tipo de tarefa é desconhecido pelo worker.",
+      "evidence": [
+        "failure_class",
+        "attempts"
+      ],
+      "probable_causes": [
+        "worker de versão diferente do plano"
+      ],
+      "retryability": "never",
+      "actions": [
+        "contact_administrator",
+        "report_defect"
+      ],
+      "deprecated": false
+    }
+  ]
+}

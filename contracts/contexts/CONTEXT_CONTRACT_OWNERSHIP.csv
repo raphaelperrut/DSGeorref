@@ -251,3 +251,5 @@ contracts/contexts/processing_plan/geo/etapas-e-capabilities/examples/processing
 contracts/contexts/processing_plan/geo/api-de-planos/README.md,BC-004,contexts,VERSIONED,NO
 contracts/contexts/processing_plan/geo/api-de-planos/access.json,BC-004,contexts,VERSIONED,NO
 contracts/contexts/processing_plan/geo/api-de-planos/planning-profile.schema.json,BC-004,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/taxonomia-de-falhas/README.md,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/taxonomia-de-falhas/failure-taxonomy.schema.json,BC-012,contexts,VERSIONED,NO
