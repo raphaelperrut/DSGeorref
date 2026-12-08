@@ -4,7 +4,8 @@ Contratos do pipeline clássico que casa um alvo histórico com uma referência 
 homografia projetiva entre eles (ADR-044, ADR-045, ADR-041, REQ-FS1-005, REQ-FS1-006,
 REQ-HOM-001, REQ-SDR-001).
 
-- `matching-profile.schema.json` 1.0.0: o perfil de aplicação. Todo parâmetro fica aqui:
+- `matching-profile.schema.json` 1.1.0: o perfil de aplicação. A 1.1.0 (EPIC-047) só
+  acrescenta a `pyramid` coarse-to-fine; perfis 1.0.0 continuam válidos, com um nível só. Todo parâmetro fica aqui:
   - preparação: GSD de trabalho, cinza só das bandas visíveis, CLAHE, borda excluída do
     alvo, erosão do nodata da referência;
   - detecção: RootSIFT em blocos com sobreposição;
@@ -13,7 +14,8 @@ REQ-HOM-001, REQ-SDR-001).
   - estimação: USAC_MAGSAC, limiar, iterações, confiança e mínimo de correspondências;
   - seed base.
   `provisional: true` marca valores ainda não calibrados. O exemplo
-  `examples/matching-profile.example.json` traz os valores do spike #1127.
+  `examples/matching-profile.example.json` (1.0.0) traz os valores do spike #1127, e
+  `examples/matching-profile-piramide.example.json` (1.1.0) os mesmos com a pirâmide.
 - `homography-candidate.schema.json` 1.1.0: o candidato de um par. A 1.1.0 (EPIC-024)
   acrescenta `inliers`, as correspondências em pixel original e coordenadas de mapa, sobre
   as quais o SGV mede cobertura, resíduos e estabilidade, e `window_origin`, que diz se a
@@ -58,3 +60,26 @@ O estágio `georef.homography` declara a própria demanda no resource profile 1.
 a partir do pico medido de 1,44 GB num par AST-10. O handler do worker fica para o
 EPIC-029: a entrada do estágio é o `GeoreferencingStageSpec` do contexto de plano, e o
 candidato só é guardado como artefato pelos épicos de artefatos.
+
+## Pirâmide coarse-to-fine (EPIC-047, REQ-MAT-001)
+
+`pyramid` (perfil 1.1.0; `null` para um nível só) descreve os níveis do casamento:
+- **Níveis:** o primeiro é o `working_gsd_m` (o grosso). Cada seguinte é `factor` vezes
+  mais fino, até o `finest`.
+- **`finest: native`:** o mais grosso entre o GSD nativo da foto e o da referência (2,54 m
+  no AST-10, contra 2 m do CBERS). Nunca é mais fino que os dados, e acompanha cada
+  reescaneamento.
+- **`max_levels`:** passado o limite, o último passo salta direto para o `finest`.
+- **Coordenadas entre níveis:** a grade de um nível é a imagem reamostrada por área. A
+  escala exata por eixo é a que sobra do arredondamento, e a conversão entre níveis é uma
+  escala pura em convenção de canto, sem meio pixel (ADR-041). A homografia passa de um
+  nível a outro pelas duas mudanças de escala, e ida e volta dá a identidade.
+- **Tiles:** de no máximo `tile_px`, balanceados (sem faixa fina de sobra), com núcleos
+  que particionam o nível. Cada tile é lido com `tile_overlap_px` em volta, e uma feature
+  fica só com o tile cujo núcleo a contém.
+- **Refinamento (EPIC-047 Lote 2):**
+  - casamento guiado num raio de `search_radius_px` em volta da projeção da homografia do
+    nível anterior;
+  - um nível mais fino só substitui o anterior com pelo menos `min_inliers` inliers e
+    resíduo de no máximo `max_rmse_px`, nos pixels dele. O refinamento nunca piora o
+    candidato.
