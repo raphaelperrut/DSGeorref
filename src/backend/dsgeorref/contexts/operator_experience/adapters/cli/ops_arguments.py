@@ -29,6 +29,11 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--out", required=True, help=m("arg.res_out"))
         leaf.add_argument("--root", help=m("arg.corpus_root"))
         leaf.add_argument("--renders", help=m("arg.res_renders"))
+    elif action == "mask-build":  # EPIC-045 Lote 1
+        leaf.add_argument("photo", help=m("arg.mask_photo"))
+        leaf.add_argument("--mask-profile", required=True, help=m("arg.mask_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.mask_out"))
+        leaf.add_argument("--sha256", help=m("arg.mask_sha256"))
     elif action == "output-grid":  # EPIC-044 Lote 1
         leaf.add_argument("candidate", help=m("arg.out_candidate"))
         leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/mask-profile/1.0.0",
+  "title": "DSGeorref — MaskProfile (máscara analítica)",
+  "description": "EPIC-045 Lote 1 (ADR-042, REQ-MSK-001). Como a máscara analítica de uma foto é encontrada. A foto é reduzida até o maior lado ter analysis_px. O centro da foto (core_ratio) diz como é o terreno: os quantis dark_quantile e light_quantile dos tons dele, e os limites dark_ratio × quantil escuro e 255 − light_ratio × (255 − quantil claro). Tom abaixo ou acima dos limites é vazio, mesmo sendo 1, 2 ou 3 em vez de 0, ou 252 em vez de 255. A borda é a região vazia que chega à beira da foto, nunca mais funda que max_border_ratio, depois de um filtro de mediana (smoothing_px, ímpar) e crescida por safety_px. Com menos de min_terrain_ratio de terreno, a máscara é recusada. Nada tem default no código.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_version",
+    "provisional",
+    "analysis_px",
+    "core_ratio",
+    "tones",
+    "border"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "analysis_px": {
+      "type": "integer",
+      "minimum": 256,
+      "maximum": 4096
+    },
+    "core_ratio": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 0.9
+    },
+    "tones": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dark_quantile",
+        "light_quantile",
+        "dark_ratio",
+        "light_ratio"
+      ],
+      "properties": {
+        "dark_quantile": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        },
+        "light_quantile": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 1
+        },
+        "dark_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        },
+        "light_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "border": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_border_ratio",
+        "smoothing_px",
+        "safety_px",
+        "min_terrain_ratio"
+      ],
+      "properties": {
+        "max_border_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 0.45
+        },
+        "smoothing_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 31,
+          "not": {
+            "multipleOf": 2
+          }
+        },
+        "safety_px": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "min_terrain_ratio": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}
