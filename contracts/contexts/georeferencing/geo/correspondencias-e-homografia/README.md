@@ -16,7 +16,8 @@ REQ-HOM-001, REQ-SDR-001).
   `provisional: true` marca valores ainda não calibrados. O exemplo
   `examples/matching-profile.example.json` (1.0.0) traz os valores do spike #1127, e
   `examples/matching-profile-piramide.example.json` (1.1.0) os mesmos com a pirâmide.
-- `homography-candidate.schema.json` 1.1.0: o candidato de um par. A 1.1.0 (EPIC-024)
+- `homography-candidate.schema.json` 1.2.0: o candidato de um par. A 1.2.0 (EPIC-047)
+  acrescenta `levels`, o histórico coarse-to-fine; um candidato sem pirâmide continua 1.1.0. A 1.1.0 (EPIC-024)
   acrescenta `inliers`, as correspondências em pixel original e coordenadas de mapa, sobre
   as quais o SGV mede cobertura, resíduos e estabilidade, e `window_origin`, que diz se a
   janela veio do manifesto, da busca (com posição, origem e score) ou de chamada direta. Exemplos de um
@@ -80,6 +81,10 @@ candidato só é guardado como artefato pelos épicos de artefatos.
 - **Refinamento (EPIC-047 Lote 2):**
   - casamento guiado num raio de `search_radius_px` em volta da projeção da homografia do
     nível anterior;
-  - um nível mais fino só substitui o anterior com pelo menos `min_inliers` inliers e
-    resíduo de no máximo `max_rmse_px`, nos pixels dele. O refinamento nunca piora o
-    candidato.
+  - um nível mais fino só substitui o anterior com pelo menos `min_inliers` inliers, não
+    menos inliers que o nível que substituiria, e resíduo de no máximo `max_rmse_px`, nos
+    pixels dele. O primeiro nível que não melhora encerra o refinamento, com o motivo. O
+    refinamento nunca piora o candidato;
+  - o candidato 1.2.0 traz `levels`, o histórico de cada nível: GSD, contagens, resíduo e
+    status (`accepted`, `rejected` ou `failed`, com o motivo). Perfil sem pirâmide
+    continua gerando 1.1.0, e o SGV lê as duas versões.

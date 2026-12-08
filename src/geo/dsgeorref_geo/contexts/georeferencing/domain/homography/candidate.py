@@ -20,7 +20,9 @@ from .errors import GeoreferencingError
 from .fields import choice, field, integer, number, optional, section
 from .spaces import Homography, MapFrame
 
-CANDIDATE_SCHEMA_VERSION = "1.1.0"
+CANDIDATE_SCHEMA_VERSION = "1.2.0"
+SINGLE_LEVEL_VERSION = "1.1.0"
+LEVEL_STATUSES = ("accepted", "rejected", "failed")
 SOURCES = ("manifest", "search", "direct")
 ORIGINS = ("coarse_match", "prior_grid")
 FAILURES = (
@@ -36,6 +38,17 @@ COUNTS = ("target_features", "reference_features", "candidates", "inliers")
 
 
 Inlier = tuple[float, float, float, float]  # target x, y -> easting, northing
+
+
+@dataclass(frozen=True)
+class Level:
+    """One level of the pyramid in a candidate's history (EPIC-047)."""
+
+    gsd_m: float
+    status: str  # accepted: its homography is the candidate's (so far); rejected; failed
+    counts: tuple[int, int, int, int]  # as COUNTS, at this level
+    rmse_px: float | None  # inlier residual, this level's pixels
+    reason: str | None  # why it did not replace the previous level
 
 
 @dataclass(frozen=True)
@@ -63,6 +76,7 @@ class HomographyCandidate:
     libraries: Mapping[str, str]
     inliers: tuple[Inlier, ...] | None = None
     window_origin: WindowOrigin = default(default_factory=WindowOrigin)
+    levels: tuple[Level, ...] | None = None  # coarse-to-fine history (EPIC-047)
 
     @property
     def status(self) -> str:
@@ -152,10 +166,37 @@ def _origin(document: Mapping[str, Any]) -> WindowOrigin:
     )
 
 
+def _level(record: Any, w: str) -> Level:
+    status = choice(record, "status", w, LEVEL_STATUSES)
+    rmse, reason = record.get("rmse_px"), record.get("reason")
+    if set(record) != {"gsd_m", "status", "correspondences", "rmse_px", "reason"}:
+        raise GeoreferencingError(f"{w}: nível com chaves faltando ou inesperadas")
+    if (status == "accepted") != (reason is None) or (rmse is not None and not rmse >= 0):
+        raise GeoreferencingError(f"{w}: nível aceito sem motivo, ou recusado com motivo")
+    counts = tuple(integer(section(record, "correspondences", w), k, w, 0) for k in COUNTS)
+    return Level(
+        number(record, "gsd_m", w, 0.0, 1e6, open_low=True), status,
+        (counts[0], counts[1], counts[2], counts[3]),
+        None if rmse is None else float(rmse), None if reason is None else str(reason),
+    )  # fmt: skip
+
+
+def _levels(document: Any, version: str, w: str) -> tuple[Level, ...] | None:
+    if version == SINGLE_LEVEL_VERSION:
+        if "levels" in document:
+            raise GeoreferencingError(f"{w}: levels só existe a partir da 1.2.0")
+        return None
+    raw = field(document, "levels", list, w)
+    if not raw:
+        raise GeoreferencingError(f"{w}: levels vazio")
+    return tuple(_level(r, f"{w}.levels") for r in raw)
+
+
 def parse_candidate(document: Any) -> HomographyCandidate:
     w = "candidato"
-    if field(document, "schema_version", str, w) != CANDIDATE_SCHEMA_VERSION:
-        raise GeoreferencingError(f"{w}: schema_version deve ser {CANDIDATE_SCHEMA_VERSION}")
+    version = field(document, "schema_version", str, w)
+    if version not in (SINGLE_LEVEL_VERSION, CANDIDATE_SCHEMA_VERSION):
+        raise GeoreferencingError(f"{w}: schema_version deve ser 1.1.0 ou 1.2.0")
     target, reference = section(document, "target", w), section(document, "reference", w)
     profile, counts = section(document, "profile", w), section(document, "correspondences", w)
     determinism = section(document, "determinism", w)
@@ -188,6 +229,7 @@ def parse_candidate(document: Any) -> HomographyCandidate:
         libraries=dict(libraries),
         inliers=_inliers(document, homography is not None, found[3]),
         window_origin=_origin(document),
+        levels=_levels(document, version, w),
     )
 
 
@@ -196,8 +238,10 @@ def candidate_document(candidate: HomographyCandidate) -> dict[str, Any]:
     width, height = candidate.target_size
     failure = candidate.failure
     residuals = candidate.residuals
-    return {
-        "schema_version": CANDIDATE_SCHEMA_VERSION,
+    document: dict[str, Any] = {
+        "schema_version": SINGLE_LEVEL_VERSION
+        if candidate.levels is None
+        else CANDIDATE_SCHEMA_VERSION,
         "candidate_id": candidate.candidate_id,
         "status": candidate.status,
         "target": {
@@ -236,3 +280,15 @@ def candidate_document(candidate: HomographyCandidate) -> dict[str, Any]:
             "score": candidate.window_origin.score,
         },
     }
+    if candidate.levels is not None:
+        document["levels"] = [
+            {
+                "gsd_m": level.gsd_m,
+                "status": level.status,
+                "correspondences": dict(zip(COUNTS, level.counts, strict=True)),
+                "rmse_px": level.rmse_px,
+                "reason": level.reason,
+            }
+            for level in candidate.levels
+        ]
+    return document
