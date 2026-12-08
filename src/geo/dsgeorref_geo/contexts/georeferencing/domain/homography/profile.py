@@ -2,8 +2,11 @@
 pipeline, versioned and hashed, so a candidate always says exactly how it was made.
 
 `parse_profile` fails closed. Spatial quota and CLAHE may be explicitly null (not
-applied); nothing is defaulted in code. RANSAC is accepted only because the profile names
-it; the estimator never falls back to it on its own (REQ-FS1-006).
+applied); nothing is defaulted in code. Matching-profile 1.1.0 (EPIC-047) adds the
+coarse-to-fine `pyramid` (explicitly null for one level); a 1.0.0 profile is read as it
+always was, with no pyramid, so its digest and every result made with it stay valid.
+RANSAC is accepted only because the profile names it; the estimator never falls back to it
+on its own (REQ-FS1-006).
 """
 
 import hashlib
@@ -12,10 +15,12 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from ..pyramid.settings import Pyramid, parse_pyramid
 from .errors import GeoreferencingError
 from .fields import choice, field, integer, number, optional, section
 
-PROFILE_SCHEMA_VERSION = "1.0.0"
+PROFILE_SCHEMA_VERSION = "1.1.0"
+SCHEMA_VERSIONS = ("1.0.0", PROFILE_SCHEMA_VERSION)
 ESTIMATORS = ("USAC_MAGSAC", "RANSAC")
 INDEXES = ("flann_kdtree", "brute_force")
 
@@ -65,6 +70,7 @@ class MatchingProfile:
     matching: Matching
     estimation: Estimation
     seed_base: int
+    pyramid: Pyramid | None
     sha256: str
 
 
@@ -122,8 +128,18 @@ def _estimation(record: Mapping[str, Any]) -> Estimation:
 
 def parse_profile(document: Any) -> MatchingProfile:
     w = "perfil"
-    if field(document, "schema_version", str, w) != PROFILE_SCHEMA_VERSION:
-        raise GeoreferencingError(f"{w}: schema_version deve ser {PROFILE_SCHEMA_VERSION}")
+    version = field(document, "schema_version", str, w)
+    if version not in SCHEMA_VERSIONS:
+        raise GeoreferencingError(f"{w}: schema_version deve ser {' ou '.join(SCHEMA_VERSIONS)}")
+    estimation = _estimation(section(document, "estimation", w))
+    pyramid = None
+    if version == PROFILE_SCHEMA_VERSION:
+        raw = optional(document, "pyramid", w)
+        pyramid = (
+            None
+            if raw is None
+            else parse_pyramid(raw, f"{w}.pyramid", estimation.min_correspondences)
+        )
     detection = section(document, "detection", w)
     choice(detection, "descriptor", f"{w}.detection", ("rootsift",))
     tile = integer(detection, "tile_px", f"{w}.detection", 256)
@@ -135,7 +151,8 @@ def parse_profile(document: Any) -> MatchingProfile:
         preparation=_preparation(section(document, "preparation", w)),
         detection=Detection(tile, overlap, integer(detection, "max_features_per_tile", w, 1)),
         matching=_matching(section(document, "matching", w)),
-        estimation=_estimation(section(document, "estimation", w)),
+        estimation=estimation,
         seed_base=integer(section(document, "seed", w), "base", f"{w}.seed", 0),
+        pyramid=pyramid,
         sha256=profile_digest(document),
     )
