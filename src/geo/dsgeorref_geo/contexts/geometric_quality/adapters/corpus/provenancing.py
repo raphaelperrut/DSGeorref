@@ -7,7 +7,8 @@ for `ops provenance-check`:
 - artifact set `georef-<window source>-<pair>`: the candidate and the verdict files, by
   the SHA-256 of their bytes;
 - inputs: the target and the reference as corpus assets (manifest SHA-256), and, for
-  search windows, the search candidates file as an external source;
+  search windows, the search candidates file as an external source, and, for a run with
+  `--masks` (EPIC-045 Lote 2), the target's analysis mask by SHA-256;
 - activity `georeference`, with the pair's start and end from run.json and the classic
   runner manifest (the run's, with the candidate's own seed and libraries);
 - policies: the matching profile and the SGV profile, by SHA-256;
@@ -38,6 +39,22 @@ def _ref(profile: Mapping[str, Any]) -> dict[str, str]:
     return {k: profile[k] for k in ("profile_id", "profile_version", "sha256")}
 
 
+def _mask_input(run: Mapping[str, Any], pair_id: str, target: str) -> list[dict[str, Any]]:
+    """The analysis mask the pair's features came from (EPIC-045 Lote 2), if any."""
+    row: Mapping[str, Any] = next((r for r in run["pairs"] if r["pair_id"] == pair_id), {})
+    if "mask" not in row:
+        return []
+    sha = row["mask"]["sha256"]
+    return [
+        {
+            "role": "analysis_mask",
+            "name": f"{target}/analysis-mask.json",
+            "sha256": sha,
+            "origin": {"kind": "external", "id": f"georef-masks:{sha}"},
+        }
+    ]
+
+
 def _inputs(
     manifest: corpus.Manifest, pair_id: str, run: Mapping[str, Any]
 ) -> list[dict[str, Any]]:
@@ -57,6 +74,7 @@ def _inputs(
                 "origin": {"kind": "asset", "id": asset.asset_id},
             }
         )
+    out += _mask_input(run, pair_id, pair.target_asset_id)
     if run["window_source"] == "search":
         sha = run["search_sha256"]
         out.append(

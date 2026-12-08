@@ -9,7 +9,9 @@
    edge of the photo, grown by `safety_px`.
 4. Terrain is the largest connected region left; what else is left is enclosed by the
    border (fiducial marks, flight strips, dates, legends): marginal metadata.
-5. The classes are scaled back to the photo's own size (nearest) and written as one
+5. Marks on the border itself, told by their contrast with the background around them,
+   are marginal metadata too (Lote 2, see marking.py).
+6. The classes are scaled back to the photo's own size (nearest) and written as one
    8-bit band GeoTIFF (DEFLATE, tiled, no georeferencing: photo pixel space), next to the
    `analysis-mask` 1.0.0 document. The photo is opened read-only and its SHA-256 is
    checked before and after.
@@ -30,6 +32,7 @@ from rasterio.errors import NotGeoreferencedWarning
 
 from ...domain import homography as hg
 from ...domain import masking as mk
+from .marking import with_metadata
 
 CHUNK = 1 << 20
 SCALES = {"uint8": 1.0, "uint16": 1 / 257.0}
@@ -122,7 +125,8 @@ def build_mask(
     if expected_sha256 is not None and sha != expected_sha256:
         raise mk.MaskRefused(f"foto com SHA-256 diferente do registrado: {photo.name}")
     gray, size, scale = reduced_gray(photo, profile.analysis_px)
-    classes, limits = classify(gray, profile)
+    found, limits = classify(gray, profile)
+    classes = with_metadata(gray, found, profile)
     if (out / "analysis-mask.json").exists():
         raise hg.GeoreferencingError("máscara já existe no destino: máscaras são imutáveis")
     out.mkdir(parents=True, exist_ok=True)

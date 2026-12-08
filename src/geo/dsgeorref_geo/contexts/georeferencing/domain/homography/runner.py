@@ -5,7 +5,9 @@ pipeline and its version), where (CPU), at which precision (features and descrip
 float32), after which preparation steps with their effective parameters (from the
 matching profile), with which seed and libraries. Detection, matching and estimation
 parameters stay in the matching profile, which the provenance names by SHA-256.
-`CLASSIC_RUNNER_VERSION` changes whenever the pipeline's behaviour changes.
+`CLASSIC_RUNNER_VERSION` changes whenever the pipeline's behaviour changes. With analysis
+masks (EPIC-045 Lote 2) the target's features come from the terrain of each photo's mask
+instead of the fixed border band, and the step says so.
 """
 
 from collections.abc import Mapping
@@ -18,7 +20,10 @@ CLASSIC_RUNNER_VERSION = "1.0.0"
 
 
 def classic_runner(
-    profile: MatchingProfile, seed: int | None, libraries: Mapping[str, str]
+    profile: MatchingProfile,
+    seed: int | None,
+    libraries: Mapping[str, str],
+    masked: bool = False,
 ) -> dict[str, Any]:
     p = profile.preparation
     steps: list[dict[str, Any]] = [
@@ -29,8 +34,11 @@ def classic_runner(
         steps.append(
             {"step": "clahe", "params": {"clip_limit": p.clahe[0], "tile_grid": p.clahe[1]}}
         )
+    target: dict[str, Any] = {"step": "target_border", "params": {"ratio": p.target_border_ratio}}
+    if masked:
+        target = {"step": "target_analysis_mask", "params": {"class": "terrain"}}
     steps += [
-        {"step": "target_border", "params": {"ratio": p.target_border_ratio}},
+        target,
         {"step": "reference_nodata_erode", "params": {"px": p.reference_nodata_erode_px}},
     ]
     return {

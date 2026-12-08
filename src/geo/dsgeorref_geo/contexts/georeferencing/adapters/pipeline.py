@@ -6,12 +6,15 @@ working pixels and composes it into the contract spaces (ADR-041):
     original target pixel --D--> working corner --(-1/2)--> working centre
       --H--> reference working centre --(+1/2)--> reference working corner --A--> map
 
+With an analysis mask (EPIC-045 Lote 2), the target's features come only from its terrain;
+a mask that is not this photo's raises, as an unreadable input does.
+
 Residuals are reported in both spaces (ADR-045): metres in the reference (forward) and
 original pixels in the target (backward). Every failure becomes a coded candidate, never
 an exception or a fallback; inputs that are not even readable still raise.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import cv2
@@ -30,6 +33,7 @@ from ..domain.homography import (
     WindowOrigin,
     derive_seed,
 )
+from .masking.reading import read_terrain
 from .raster.reading import (
     NoValidPixels,
     ReferenceWindow,
@@ -54,6 +58,7 @@ class PairInput:
     frame: MapFrame
     window: tuple[float, float, float, float]  # xmin, ymin, xmax, ymax in `frame`
     window_origin: WindowOrigin = field(default_factory=WindowOrigin)
+    mask: Path | None = None  # folder of the target's analysis mask (EPIC-045 Lote 2)
 
 
 def libraries() -> dict[str, str]:
@@ -144,6 +149,10 @@ def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCa
     seed = derive_seed(profile.seed_base, pair.target_sha256, pair.reference_sha256, profile.sha256)
     gsd = profile.preparation.working_gsd_m
     target = read_target(pair.target_path, pair.target_gsd_m, gsd)
+    if pair.mask is not None:
+        photo = (pair.target_sha256, target.width, target.height)
+        terrain = read_terrain(pair.mask, photo, target.gray.shape)
+        target = replace(target, terrain=terrain.working)
     try:
         reference = read_reference(pair.reference_path, pair.frame, pair.window, gsd)
         outcome = homography_of(target, reference, profile, seed)

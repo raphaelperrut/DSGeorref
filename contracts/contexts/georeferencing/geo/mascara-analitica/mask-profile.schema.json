@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/mask-profile/1.0.0",
+  "$id": "https://dsgeorref.local/georeferencing/mask-profile/1.1.0",
   "title": "DSGeorref — MaskProfile (máscara analítica)",
-  "description": "EPIC-045 Lote 1 (ADR-042, REQ-MSK-001). Como a máscara analítica de uma foto é encontrada. A foto é reduzida até o maior lado ter analysis_px. O centro da foto (core_ratio) diz como é o terreno: os quantis dark_quantile e light_quantile dos tons dele, e os limites dark_ratio × quantil escuro e 255 − light_ratio × (255 − quantil claro). Tom abaixo ou acima dos limites é vazio, mesmo sendo 1, 2 ou 3 em vez de 0, ou 252 em vez de 255. A borda é a região vazia que chega à beira da foto, nunca mais funda que max_border_ratio, depois de um filtro de mediana (smoothing_px, ímpar) e crescida por safety_px. Com menos de min_terrain_ratio de terreno, a máscara é recusada. Nada tem default no código.",
+  "description": "EPIC-045 Lotes 1 e 2 (ADR-042, REQ-MSK-001/002). Como a máscara analítica de uma foto é encontrada. A foto é reduzida até o maior lado ter analysis_px. O centro da foto (core_ratio) diz como é o terreno: os quantis dark_quantile e light_quantile dos tons dele, e os limites dark_ratio × quantil escuro e 255 − light_ratio × (255 − quantil claro). Tom abaixo ou acima dos limites é vazio, mesmo sendo 1, 2 ou 3 em vez de 0, ou 252 em vez de 255. A borda é a região vazia que chega à beira da foto, nunca mais funda que max_border_ratio, depois de um filtro de mediana (smoothing_px, ímpar) e crescida por safety_px. Com menos de min_terrain_ratio de terreno, a máscara é recusada. Metadados (Lote 2): fora do terreno, é marca o pixel cujo tom se afasta mais de contrast níveis da mediana da janela background_px em volta (cruz branca na moldura preta, data preta na borda branca do filme), a mais de terrain_guard_px do terreno, em grupos de pelo menos min_area_px pixels, crescidos por grow_px. Tudo na escala de análise. Nada tem default no código.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,11 +13,12 @@
     "analysis_px",
     "core_ratio",
     "tones",
-    "border"
+    "border",
+    "metadata"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "profile_id": {
       "type": "string",
@@ -104,6 +105,47 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 1
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contrast",
+        "background_px",
+        "terrain_guard_px",
+        "min_area_px",
+        "grow_px"
+      ],
+      "properties": {
+        "contrast": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 255
+        },
+        "background_px": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 255,
+          "not": {
+            "multipleOf": 2
+          }
+        },
+        "terrain_guard_px": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "min_area_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4096
+        },
+        "grow_px": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
         }
       }
     }

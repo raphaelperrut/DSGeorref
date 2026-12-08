@@ -72,6 +72,9 @@ unusable; `ops cog-validate FILE --output-profile FILE [--grid FILE --kind K]
 `ops georef-render-demo MANIFEST --output-profile FILE --out DIR [--root DIR]
 [--capture FILE] [--pair ID ...]` (Lote 3) renders photos with the homography of their
 ground truth, a development demonstration never operational;
+`ops georef-masks MANIFEST --mask-profile FILE --out DIR [--root DIR] [--pair ID ...]`
+(EPIC-045 Lote 2) builds the analysis mask of every target, exit 0 all built or reused, 3
+some target apart, 1 unusable; `ops georef-run --masks DIR` matches only on terrain;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -112,6 +115,7 @@ COMMANDS: tuple[str, ...] = (
         "cog-validate",
         "georef-render-demo",
         "mask-build",
+        "georef-masks",
     ),
     *(
         "quality-profile-init",
@@ -210,7 +214,17 @@ _CORPUS_CALLS: dict[str, Any] = {
         },
     ),
     "georef-run": lambda mod, a, man, env: mod.georef_file(
-        man, Path(a.profile), Path(a.out), _path(a.root), env, a.pair or (), _path(a.search)
+        man,
+        Path(a.profile),
+        Path(a.out),
+        _path(a.root),
+        env,
+        a.pair or (),
+        _path(a.search),
+        _path(a.masks),
+    ),
+    "georef-masks": lambda mod, a, man, env: mod.georef_masks_file(
+        man, Path(a.mask_profile), Path(a.out), _path(a.root), env, a.pair or ()
     ),
     "georef-search": lambda mod, a, man, env: mod.georef_search_file(
         man, Path(a.profile), Path(a.out), a.sheet, _path(a.root), env, a.pair or ()

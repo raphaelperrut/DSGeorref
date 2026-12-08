@@ -1,11 +1,11 @@
-"""The analysis mask of a photo (EPIC-045 Lote 1, ADR-042, REQ-MSK-001).
+"""The analysis mask of a photo (EPIC-045 Lotes 1 and 2, ADR-042, REQ-MSK-001/002).
 
 The mask says, for every pixel of the photo, what the analysis may use; it never changes
 the photo nor what the output shows (the output keeps the whole photo, margins included):
 - `terrain` (0): the area the matching and the analysis work on;
 - `empty_border` (1): frame, film edge and scanner background, without terrain;
 - `marginal_metadata` (2): fiducial marks, flight strips, dates and legends, kept and
-  told apart from the empty border (Lote 2).
+  told apart from the empty border (Lote 2, REQ-MSK-002): never terrain, never void.
 
 Tones decide, measured on the photo itself: the core of the photo says what terrain
 looks like, and a tone far below its dark quantile or far above its light quantile is
@@ -31,7 +31,7 @@ from .profile import MaskProfile
 MASK_SCHEMA_VERSION = "1.0.0"
 TERRAIN, EMPTY, METADATA = 0, 1, 2
 CLASSES = {"0": "terrain", "1": "empty_border", "2": "marginal_metadata"}
-ALGORITHM = {"id": "borda-por-tons", "version": "1.0.0"}
+ALGORITHM = {"id": "borda-por-tons", "version": "1.1.0"}
 SIDES = ("top", "bottom", "left", "right")
 Classes = NDArray[np.uint8]
 
