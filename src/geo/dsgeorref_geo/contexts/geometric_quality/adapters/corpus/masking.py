@@ -3,14 +3,18 @@
 `dsgeorref ops georef-masks MANIFEST --mask-profile FILE --out DIR [--root DIR] [--pair ID
 ...]` builds, for the target of every selected pair (once per target), its analysis mask
 in `DIR/<target asset id>/`, checking the photo against the manifest's SHA-256, and
-writes `masks.json`, the printed summary bound to the corpus digest and the mask profile.
+writes `masks.json`, the printed summary bound to the corpus digest and the mask profile:
+every mask of the folder (targets left out of this run keep their rows), with the counts
+of this run.
 `ops georef-run --masks DIR` then looks for features only on each target's terrain.
 
 Masks are immutable: a target whose mask is already in the folder, for the same photo and
 the same profile, is reused as it is; one for another photo or profile is a problem, never
-overwritten. One photo apart never stops the others: exit 0 every target has its mask; 3
-some target is apart (missing or changed file, too little terrain, unreadable photo), the
-others have theirs; 1 unusable manifest, profile, root or output folder.
+overwritten. A target the operator corrected (`ops mask-correct --target`, Lote 3) keeps
+its corrected version: building again never undoes a correction. One photo apart never
+stops the others: exit 0 every target has its mask; 3 some target is apart (missing or
+changed file, too little terrain, unreadable photo), the others have theirs; 1 unusable
+manifest, profile, root or output folder.
 """
 
 import json
@@ -32,6 +36,7 @@ from .filesystem import LocalCorpusFiles, OutsideRoot
 
 OK, PROBLEMS, UNUSABLE = 0, 3, 1
 SUMMARY = "masks.json"
+USABLE = ("built", "reused", "corrected")
 
 
 def _existing(folder: Path, asset: Asset, profile: mk.MaskProfile) -> dict[str, Any]:
@@ -45,11 +50,23 @@ def _existing(folder: Path, asset: Asset, profile: mk.MaskProfile) -> dict[str, 
 
 
 def _target(
-    asset: Asset, base: Path, checked: Checked, profile: mk.MaskProfile, out: Path
+    asset: Asset,
+    base: Path,
+    checked: Checked,
+    profile: mk.MaskProfile,
+    places: tuple[Path, Mapping[str, Any]],
 ) -> dict[str, Any]:
+    """`places`: the output folder and the rows of its previous masks.json, by asset id."""
+    out, previous = places
     row: dict[str, Any] = {"asset_id": asset.asset_id, "photo_sha256": asset.sha256}
     folder = out / asset.asset_id
     try:
+        kept = previous.get(asset.asset_id, {})
+        if kept.get("status") == "corrected":
+            _existing(folder, asset, profile)  # the first version is this photo's and profile's
+            if mask_reference(out / kept["folder"])["sha256"] != kept["sha256"]:
+                raise mk.MaskRefused("versão corrigida diferente da registrada em masks.json")
+            return dict(kept)
         if (folder / "analysis-mask.json").exists():
             return {**row, **_existing(folder, asset, profile)}
         if not checked.ok(asset):
@@ -69,6 +86,16 @@ def _targets(manifest: Manifest, pairs: Iterable[str]) -> list[Asset]:
     return [assets[asset_id] for asset_id in wanted]
 
 
+def _previous(out: Path, manifest: Manifest) -> dict[str, Any]:
+    """The rows of the masks.json already in `out` for this corpus, by asset id."""
+    if not (out / SUMMARY).is_file():
+        return {}
+    summary = load(out / SUMMARY, "resumo das máscaras")
+    if not isinstance(summary, dict) or summary.get("corpus_digest") != manifest.digest:
+        raise corpus.CorpusError("a pasta já tem máscaras de outro corpus (corpus_digest)")
+    return {row["asset_id"]: row for row in summary.get("targets", [])}
+
+
 def masks_file(
     manifest_path: Path,
     profile_path: Path,
@@ -81,6 +108,7 @@ def masks_file(
         manifest = corpus.validate(corpus.parse(load(manifest_path, "manifesto")))
         profile = mk.parse_mask_profile(load(profile_path, "perfil de máscara"))
         targets = _targets(manifest, pairs)
+        previous = _previous(out, manifest)
     except (corpus.CorpusError, hg.GeoreferencingError) as error:
         return {"ok": False, "problems": [str(error)]}, UNUSABLE
     base = corpus_root(manifest, root, env)
@@ -90,21 +118,24 @@ def masks_file(
     try:
         out.mkdir(parents=True, exist_ok=True)
         checked = Checked(LocalCorpusFiles(base))
-        rows = [_target(a, base.resolve(), checked, profile, out) for a in targets]
+        places = (out, previous)
+        rows = [_target(a, base.resolve(), checked, profile, places) for a in targets]
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
     except OSError as error:
         return {"ok": False, "problems": [f"pasta de saída inutilizável: {error}"]}, UNUSABLE
     problems = sum("problem" in r for r in rows)
+    chosen = {a.asset_id for a in targets}
     summary = {
         "ok": not problems,
         "corpus_id": manifest.corpus_id,
         "corpus_digest": manifest.digest,
         "mask_profile": profile.reference(),
         "algorithm": dict(mk.ALGORITHM),
-        "targets": rows,
+        "targets": rows + [r for k, r in previous.items() if k not in chosen],
         "built": sum(r.get("status") == "built" for r in rows),
         "reused": sum(r.get("status") == "reused" for r in rows),
+        "corrected": sum(r.get("status") == "corrected" for r in rows),
         "problems": problems,
     }
     (out / SUMMARY).write_text(
@@ -120,7 +151,7 @@ def masks_of(folder: Path, manifest: Manifest) -> dict[str, dict[str, Any]]:
     if not isinstance(summary, dict) or summary.get("corpus_digest") != manifest.digest:
         raise corpus.CorpusError("as máscaras são de outro corpus (corpus_digest)")
     return {
-        row["asset_id"]: {**row, "folder": folder / row["asset_id"]}
+        row["asset_id"]: {**row, "folder": folder / row.get("folder", row["asset_id"])}
         for row in summary.get("targets", [])
-        if row.get("status") in ("built", "reused")
+        if row.get("status") in USABLE
     }

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "parent_sha256": "1dd759fc7a6152764d2961e3a43bbe0d4a47fed7f228501bf38bb0c3c0cf7427",
+  "author": "Owner",
+  "reason": "nuvem sobre o terreno: fora da análise",
+  "created": "2026-12-08",
+  "polygons": [
+    {
+      "class": "empty_border",
+      "points": [
+        [
+          900,
+          500
+        ],
+        [
+          1100,
+          500
+        ],
+        [
+          1100,
+          650
+        ],
+        [
+          900,
+          650
+        ]
+      ]
+    }
+  ]
+}

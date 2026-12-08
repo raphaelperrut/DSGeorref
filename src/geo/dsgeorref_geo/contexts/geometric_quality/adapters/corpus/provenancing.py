@@ -8,7 +8,8 @@ for `ops provenance-check`:
   the SHA-256 of their bytes;
 - inputs: the target and the reference as corpus assets (manifest SHA-256), and, for
   search windows, the search candidates file as an external source, and, for a run with
-  `--masks` (EPIC-045 Lote 2), the target's analysis mask by SHA-256;
+  `--masks` (EPIC-045 Lote 2), the target's analysis mask by SHA-256 and, for a corrected
+  mask (Lote 3), every correction that made it, in order;
 - activity `georeference`, with the pair's start and end from run.json and the classic
   runner manifest (the run's, with the candidate's own seed and libraries);
 - policies: the matching profile and the SGV profile, by SHA-256;
@@ -45,7 +46,7 @@ def _mask_input(run: Mapping[str, Any], pair_id: str, target: str) -> list[dict[
     if "mask" not in row:
         return []
     sha = row["mask"]["sha256"]
-    return [
+    found = [
         {
             "role": "analysis_mask",
             "name": f"{target}/analysis-mask.json",
@@ -53,6 +54,16 @@ def _mask_input(run: Mapping[str, Any], pair_id: str, target: str) -> list[dict[
             "origin": {"kind": "external", "id": f"georef-masks:{sha}"},
         }
     ]
+    for n, correction in enumerate(row["mask"].get("corrections", []), start=1):
+        found.append(
+            {
+                "role": "mask_correction",
+                "name": f"{target}/correction-{n}.json",
+                "sha256": correction,
+                "origin": {"kind": "external", "id": f"mask-correct:{correction}"},
+            }
+        )
+    return found
 
 
 def _inputs(

@@ -96,7 +96,7 @@ def classify(
     return classes, (dark, light)
 
 
-def _write_classes(path: Path, classes: mk.model.Classes, size: tuple[int, int]) -> None:
+def write_classes(path: Path, classes: mk.model.Classes, size: tuple[int, int]) -> None:
     full = cv2.resize(classes, size, interpolation=cv2.INTER_NEAREST)
     options: dict[str, Any] = {
         "driver": "GTiff",
@@ -131,7 +131,7 @@ def build_mask(
         raise hg.GeoreferencingError("máscara já existe no destino: máscaras são imutáveis")
     out.mkdir(parents=True, exist_ok=True)
     raster = out / "analysis-mask.tif"
-    _write_classes(raster, classes, size)
+    write_classes(raster, classes, size)
     if file_sha256(photo) != sha:
         raise mk.MaskRefused("a foto mudou enquanto a máscara era feita")
     photo_doc = {"sha256": sha, "width": size[0], "height": size[1]}
