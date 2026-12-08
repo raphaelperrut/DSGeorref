@@ -15,7 +15,8 @@ from typing import Any
 from uuid import UUID
 
 from ...domain.catalog.capabilities import PROFILE_KINDS
-from ...domain.plan import ProcessingPlan
+from ...domain.plan import REQUEST_SCHEMA_VERSION, ProcessingPlan
+from ...domain.planner import CONTEXT_SCHEMA_VERSION
 from .errors import ApiError
 
 PROFILE = re.compile(r"^(search_profile|matching_profile|sgv_profile):([a-f0-9]{64})$")
@@ -69,7 +70,7 @@ def plan_request(
     digests = ",".join(sorted(i["sha256"] for i in inputs))
     sgv = pins.get("sgv_profile")
     return {
-        "schema_version": "1.0.0",
+        "schema_version": REQUEST_SCHEMA_VERSION,
         "plan_id": str(plan_id),
         "project_id": str(project),
         "input_snapshot_id": str(uuid.uuid5(SNAPSHOTS, f"{project}|{digests}")),
@@ -78,7 +79,7 @@ def plan_request(
         "output_profile_id": None,
         "choices": {},
         "context": {
-            "schema_version": "1.0.0",
+            "schema_version": CONTEXT_SCHEMA_VERSION,
             "stages": list(profile["stages"]),
             "evidence": list(profile["evidence"]),
             "profiles": dict(pins),

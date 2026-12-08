@@ -1,5 +1,6 @@
-"""The georeferenced outputs of one photo (EPIC-044 Lote 2): its output grid, the technical
-and the delivery COG with their validity masks, each validated, then published at once.
+"""The georeferenced outputs of one photo (EPIC-044 Lotes 2 and 3): its output grid, the
+technical and the delivery COG with their validity masks, each validated, their
+provenance, then published at once.
 
 All is written in a staging folder next to the destination; only when both COGs and both
 masks pass the validator, and the photo still has the registered SHA-256, is the staging
@@ -7,13 +8,20 @@ folder renamed to the destination, in one step. A destination that already exist
 never overwritten (outputs are immutable: a new render goes to a new folder). On any
 failure nothing is published and the staging folder is removed.
 
+Roles (REQ-CRS-006): `technical.tif` is the canonical output, in the CRS of the reference
+the homography maps to; `delivery.tif` (EPSG:4674) is a derivative of the same photo and
+homography, rendered straight from the original, never a replacement. Tags
+`DSGEOREF_ROLE` say which is which; both are in the same provenance, with the same inputs.
+
 Files: `output-grid.json`, `technical.tif`, `technical.validity.tif`, `delivery.tif`,
-`delivery.validity.tif` and `render.json` (what was made, by SHA-256).
+`delivery.validity.tif`, `render.json` (what was made, by SHA-256) and, with a lineage,
+`provenance.json` (BC-013 provenance document of the render).
 """
 
 import json
 import shutil
 from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -21,10 +29,12 @@ from ...domain import homography as hg
 from ...domain import output as out
 from .cog import write_cog, write_validity
 from .crs import transforms
+from .provenancing import now, provenance_digest, render_provenance
 from .rendering import InputChanged, Photo, file_sha256, read_photo, write_intermediate
 from .validating import validate_cog, validate_validity
 
 KINDS = ("technical", "delivery")
+ROLES = {"technical": "canonical", "delivery": "derivative"}
 RENDER_SCHEMA_VERSION = "1.0.0"
 
 
@@ -32,44 +42,59 @@ class OutputInvalid(hg.GeoreferencingError):
     """A COG or a mask that does not pass the validator: never published."""
 
 
+@dataclass(frozen=True)
+class Source:
+    """What is rendered: a homography for a photo, and what it is known by."""
+
+    renderable: out.Renderable
+    sha256: str  # of the candidate (or, in a demonstration, of the ground truth)
+    operational: bool = True
+
+
 def _write(path: Path, document: Mapping[str, Any]) -> None:
     path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _tags(kind: str, source: Source, profile: out.OutputProfile) -> dict[str, str]:
+    return {
+        "DSGEOREF_GRID": kind,
+        "DSGEOREF_ROLE": ROLES[kind],
+        "DSGEOREF_OPERATIONAL": "yes" if source.operational else "no (demonstração)",
+        "DSGEOREF_OUTPUT_PROFILE": f"{profile.profile_id}@{profile.profile_version}",
+        "DSGEOREF_OUTPUT_PROFILE_SHA256": profile.sha256,
+        "DSGEOREF_CANDIDATE_SHA256": source.sha256,
+        "DSGEOREF_PHOTO_SHA256": source.renderable.target_sha256,
+    }
 
 
 def _kind(
     kind: str,
     photo: Photo,
-    candidate: hg.HomographyCandidate,
+    source: Source,
     document: Mapping[str, Any],
     profile: out.OutputProfile,
     staging: Path,
 ) -> dict[str, Any]:
-    if candidate.homography is None:
+    homography = source.renderable.homography
+    if homography is None:
         raise out.OutputRefused("candidato sem homografia: nada a renderizar")
     grid = out.grid_from(document[kind])
-    crs = transforms(candidate.frame.crs, profile.delivery_crs)
+    crs = transforms(homography.frame.crs, profile.delivery_crs)
     to_technical = crs.to_technical if kind == "delivery" else None
     raw, mask_raw = staging / f"{kind}.raw.tif", staging / f"{kind}.mask.raw.tif"
-    valid = write_intermediate(raw, photo, grid, candidate.homography, profile, to_technical)
-    tags = {
-        "DSGEOREF_GRID": kind,
-        "DSGEOREF_OUTPUT_PROFILE": f"{profile.profile_id}@{profile.profile_version}",
-        "DSGEOREF_OUTPUT_PROFILE_SHA256": profile.sha256,
-        "DSGEOREF_CANDIDATE_SHA256": str(document["candidate"]["sha256"]),
-        "DSGEOREF_PHOTO_SHA256": candidate.target_sha256,
-    }
+    valid = write_intermediate(raw, photo, grid, homography, profile, to_technical)
     raster, validity = staging / f"{kind}.tif", staging / f"{kind}.validity.tif"
-    write_cog(raw, raster, profile, tags)
+    write_cog(raw, raster, profile, _tags(kind, source, profile))
     write_validity(raw, mask_raw, validity, profile)
     raw.unlink()
     mask_raw.unlink()
-    problems = validate_cog(raster, profile, grid, validity) + validate_validity(
-        validity, profile, grid
-    )
+    problems = validate_cog(raster, profile, grid, validity)
+    problems += validate_validity(validity, profile, grid)
     if problems:
         raise OutputInvalid(f"{kind}: " + "; ".join(problems))
     return {
         "grid": kind,
+        "role": ROLES[kind],
         "crs": grid.crs,
         "file": {"name": raster.name, "sha256": file_sha256(raster)},
         "validity": {"name": validity.name, "sha256": file_sha256(validity)},
@@ -78,43 +103,75 @@ def _kind(
     }
 
 
+def _publish(
+    staging: Path,
+    report: dict[str, Any],
+    profile: out.OutputProfile,
+    lineage: Mapping[str, Any] | None,
+    started: str,
+) -> None:
+    _write(staging / "render.json", report)
+    if lineage is not None:
+        files = sorted((f.name, file_sha256(f)) for f in staging.iterdir())
+        document = render_provenance(lineage, files, profile, (started, now()))
+        _write(staging / "provenance.json", document)
+        report["provenance_sha256"] = provenance_digest(document)
+
+
+def render_source(
+    photo_path: Path,
+    source: Source,
+    profile: out.OutputProfile,
+    capture: out.CaptureMetadata | None,
+    destination: Path,
+    lineage: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Render, validate and publish the outputs of a source's photo."""
+    if destination.exists():
+        raise OutputInvalid(f"destino já existe, saídas são imutáveis: {destination.name}")
+    started, renderable = now(), source.renderable
+    if renderable.homography is None:
+        raise out.OutputRefused("candidato sem homografia: nada a renderizar")
+    crs = transforms(renderable.homography.frame.crs, profile.delivery_crs)
+    document = out.output_grid(renderable, source.sha256, profile, capture, crs)
+    photo = read_photo(photo_path, renderable.target_sha256, profile)
+    if photo.size != renderable.target_size:
+        raise InputChanged("a foto não tem o tamanho do candidato")
+    staging = destination.parent / f".staging-{destination.name}"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
+    try:
+        made = [_kind(k, photo, source, document, profile, staging) for k in KINDS]
+        if file_sha256(photo_path) != renderable.target_sha256:
+            raise InputChanged("a foto mudou durante a renderização")
+        _write(staging / "output-grid.json", document)
+        report = {
+            "schema_version": RENDER_SCHEMA_VERSION,
+            "operational": source.operational,
+            "photo_sha256": renderable.target_sha256,
+            "candidate_sha256": source.sha256,
+            "profile": profile.reference(),
+            "output_grid_sha256": out.canonical_digest(document),
+            "outputs": made,
+            "warnings": list(document["resolution"]["warnings"]),
+        }
+        _publish(staging, report, profile, lineage, started)
+        staging.rename(destination)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    return report
+
+
 def render_photo(
     photo_path: Path,
     candidate_document: Mapping[str, Any],
     profile: out.OutputProfile,
     capture: out.CaptureMetadata | None,
     destination: Path,
+    lineage: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Render, validate and publish the outputs of an accepted candidate's photo."""
-    if destination.exists():
-        raise OutputInvalid(f"destino já existe, saídas são imutáveis: {destination.name}")
+    """The outputs of an accepted candidate's photo (the caller checked the verdict)."""
     candidate = hg.parse_candidate(candidate_document)
-    digest = out.canonical_digest(candidate_document)
-    crs = transforms(candidate.frame.crs, profile.delivery_crs)
-    document = out.output_grid(candidate, digest, profile, capture, crs)
-    photo = read_photo(photo_path, candidate.target_sha256, profile)
-    if photo.size != candidate.target_size:
-        raise InputChanged("a foto não tem o tamanho do candidato")
-    staging = destination.parent / f".staging-{destination.name}"
-    shutil.rmtree(staging, ignore_errors=True)
-    staging.mkdir(parents=True)
-    try:
-        made = [_kind(k, photo, candidate, document, profile, staging) for k in KINDS]
-        if file_sha256(photo_path) != candidate.target_sha256:
-            raise InputChanged("a foto mudou durante a renderização")
-        report = {
-            "schema_version": RENDER_SCHEMA_VERSION,
-            "photo_sha256": candidate.target_sha256,
-            "candidate_sha256": digest,
-            "profile": profile.reference(),
-            "output_grid_sha256": out.canonical_digest(document),
-            "outputs": made,
-            "warnings": list(document["resolution"]["warnings"]),
-        }
-        _write(staging / "output-grid.json", document)
-        _write(staging / "render.json", report)
-        staging.rename(destination)
-    except BaseException:
-        shutil.rmtree(staging, ignore_errors=True)
-        raise
-    return report
+    source = Source(candidate, out.canonical_digest(candidate_document))
+    return render_source(photo_path, source, profile, capture, destination, lineage)

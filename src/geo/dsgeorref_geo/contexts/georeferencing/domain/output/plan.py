@@ -12,11 +12,11 @@ curved edges of the delivery footprint stay inside too. Nothing of the photo is 
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Protocol
 
 import numpy as np
 
-from ..homography.candidate import HomographyCandidate
+from ..homography.spaces import Homography
 from .capture import CaptureMetadata
 from .grid import Grid, OutputRefused, Transform, boundary, snapped, to_map
 from .profile import OutputProfile
@@ -24,6 +24,23 @@ from .resolution import Measured, measure
 
 GRID_SCHEMA_VERSION = "1.0.0"
 STEP_DEG = 1e-4
+
+
+class Renderable(Protocol):
+    """What the output needs of its source: an estimated homography candidate (BC-006),
+    or, for a development demonstration only, a homography fitted to ground truth."""
+
+    @property
+    def candidate_id(self) -> str: ...
+
+    @property
+    def homography(self) -> Homography | None: ...
+
+    @property
+    def target_size(self) -> tuple[int, int]: ...
+
+    @property
+    def target_sha256(self) -> str: ...
 
 
 @dataclass(frozen=True)
@@ -61,7 +78,7 @@ def _degrees(pixel_m: float, centre: tuple[float, float], crs: Transforms) -> tu
 
 
 def grids(
-    candidate: HomographyCandidate, profile: OutputProfile, measured: Measured, crs: Transforms
+    candidate: Renderable, profile: OutputProfile, measured: Measured, crs: Transforms
 ) -> tuple[Grid, Grid]:
     homography = candidate.homography
     if homography is None:
@@ -104,7 +121,7 @@ def _resolution(
 
 
 def output_grid(
-    candidate: HomographyCandidate,
+    candidate: Renderable,
     candidate_sha256: str,
     profile: OutputProfile,
     capture: CaptureMetadata | None,

@@ -24,7 +24,7 @@ from ..catalog.fields import keys
 from ..planner import eligibility, parse_context
 from .model import PLAN_SCHEMA_VERSION, ProcessingPlan, content_digest, parse_plan
 
-REQUEST_SCHEMA_VERSION = "1.0.0"
+REQUEST_SCHEMA_VERSION = "1.1.0"  # 1.1.0: output_profile (EPIC-044)
 
 
 class Blocked(PlanError):

@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.0.0",
-  "catalog_version": "1.0.0",
-  "stage_catalog_version": "1.0.0",
+  "schema_version": "1.1.0",
+  "catalog_version": "1.1.0",
+  "stage_catalog_version": "1.1.0",
   "capabilities": [
     {
       "capability_id": "janela-do-manifesto",
@@ -98,6 +98,30 @@
       "profile_kind": "sgv_profile",
       "budget": {
         "work_units_per_item": 1,
+        "network": false
+      }
+    },
+    {
+      "capability_id": "cog-canonico",
+      "capability_version": "1.0.0",
+      "stage": "output",
+      "kind": "render",
+      "summary": "Renderiza a foto aceita direto do original em COG técnico (CRS da referência) e de entrega (EPSG:4674), com máscara de validade, validado de forma independente (EPIC-044).",
+      "eligible_when": "O SGV aceitou a homografia e há um perfil de saída fixado.",
+      "inputs": [
+        "target_image",
+        "homography",
+        "acceptance"
+      ],
+      "preconditions": [
+        "acceptance"
+      ],
+      "outputs": [
+        "georeferenced_raster"
+      ],
+      "profile_kind": "output_profile",
+      "budget": {
+        "work_units_per_item": 2,
         "network": false
       }
     },

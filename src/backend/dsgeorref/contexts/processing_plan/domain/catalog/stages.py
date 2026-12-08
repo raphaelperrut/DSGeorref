@@ -16,7 +16,7 @@ from typing import Any
 
 from .fields import IDENT, OWNER, SEMVER, PlanError, digest, keys, names, text, version
 
-STAGE_CATALOG_SCHEMA_VERSION = "1.0.0"
+STAGE_CATALOG_SCHEMA_VERSION = "1.1.0"  # 1.1.0: georeferenced_raster (EPIC-044)
 EXTERNAL = (
     "target_image",
     "reference_raster",
@@ -31,6 +31,7 @@ PRODUCED = (
     "sgv_verdict",
     "acceptance",
     "provenance_manifest",
+    "georeferenced_raster",
 )
 EVIDENCE = EXTERNAL + PRODUCED
 # The resource classes of the job envelope (BC-010 published language).

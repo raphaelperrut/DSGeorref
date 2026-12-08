@@ -17,8 +17,9 @@ from typing import Any, Protocol
 from uuid import UUID
 
 from ...domain.catalog import CapabilityCatalog, PlanError, StageCatalog
+from ...domain.catalog.capabilities import PROFILE_KINDS
 from ...domain.plan import Blocked, ProcessingPlan, build_plan, execution_snapshot, parse_plan
-from ...domain.planner import eligibility, parse_context
+from ...domain.planner import CONTEXT_SCHEMA_VERSION, eligibility, parse_context
 from .errors import ApiError
 from .requests import asset_ids, idempotency_key, plan_request, profile_pins
 
@@ -169,9 +170,9 @@ class Plans:
         """Availability on this instance: the planning profile, every profile kind pinned."""
         self.access.authorize(credential, "capability:list", None, mutation=False)
         stages, catalog = self.catalogs
-        pinned = dict.fromkeys(("search_profile", "matching_profile", "sgv_profile"), "0" * 64)
+        pinned = dict.fromkeys(PROFILE_KINDS, "0" * 64)
         context = {
-            "schema_version": "1.0.0",
+            "schema_version": CONTEXT_SCHEMA_VERSION,
             "stages": list(self.profile["stages"]),
             "evidence": list(self.profile["evidence"]),
             "profiles": pinned,

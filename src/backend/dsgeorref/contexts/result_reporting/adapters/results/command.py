@@ -31,6 +31,7 @@ from .reading import (
     attempt_documents,
     corpus_root,
     open_run,
+    render_lineage,
     unavailable_detail,
 )
 
@@ -48,7 +49,8 @@ def _image_of(run: Run, pair_id: str) -> rs.Image:
 def _result(
     taxonomy: Taxonomy, run: Run, row: Mapping[str, Any], places: tuple[Path, ...]
 ) -> dict[str, Any]:
-    """`places`: the corpus root, then the candidates, verdicts and provenance folders."""
+    """`places`: the corpus root, then the candidates, verdicts and provenance folders,
+    and, when given, the renders folder (EPIC-044)."""
     pair_id = str(row["pair_id"])
     image = _image_of(run, pair_id)
     detail = unavailable_detail(places[0], image.relative_path, image.sha256)
@@ -63,7 +65,14 @@ def _result(
     window = str(run.run.get("window_source"))
     candidate, verdict, record = attempt_documents(folders, window, pair_id, image.sha256)
     status, diagnostic = rs.outcome(taxonomy, candidate, verdict)
-    lineage = {"candidate_sha256": verdict["candidate_sha256"], "provenance_sha256": record.sha256}
+    rendered = None
+    if status == "accepted" and len(places) > 4:
+        rendered = render_lineage(places[4], pair_id, image.sha256, folders[0])
+    lineage = {
+        "candidate_sha256": verdict["candidate_sha256"],
+        "provenance_sha256": record.sha256,
+        "render_provenance_sha256": rendered,
+    }
     return rs.result(image, status, pair_id, diagnostic, lineage)
 
 
@@ -107,13 +116,17 @@ def results_file(
     out: Path,
     root: Path | None,
     env: Mapping[str, str],
+    renders: Path | None = None,
 ) -> tuple[dict[str, Any], int]:
     """`folders`: the candidates (georef-run), verdicts (georef-verify) and provenance
-    (the provenance/ folder georef-provenance wrote)."""
+    (the provenance/ folder georef-provenance wrote); `renders`, the folder of
+    georef-render (EPIC-044 Lote 3), whose provenance goes into the lineage of each
+    accepted image it rendered."""
     taxonomy = official_taxonomy()
     try:
         run = open_run(manifest, folders[0], folders[1])
-        places = (corpus_root(run.manifest, root, env), *folders)
+        extra = () if renders is None else (renders,)
+        places: tuple[Path, ...] = (corpus_root(run.manifest, root, env), *folders, *extra)
         rows = [r for r in run.run.get("pairs", []) if isinstance(r, Mapping)]
         positives = [r for r in rows if r.get("kind") == "positive"]
         reported, apart = _report(taxonomy, run, positives, places)

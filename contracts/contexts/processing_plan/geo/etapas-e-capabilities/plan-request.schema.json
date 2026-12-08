@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/processing-plan/plan-request/1.0.0",
+  "$id": "https://dsgeorref.local/processing-plan/plan-request/1.1.0",
   "title": "DSGeorref — pedido de ProcessingPlan",
-  "description": "EPIC-029 Lote 3 (REQ-UX-002). O que se pede para planejar: id do plano, projeto, snapshot de entrada, imagens pelo SHA-256, ids dos perfis de qualidade e de saída (null enquanto não houver etapa de saída), uma escolha opcional de capability por etapa (sem escolha, vale a primeira elegível na ordem do catálogo) e o contexto de planejamento. Lido por `dsgeorref ops plan-create`.",
+  "description": "EPIC-029 Lote 3 (REQ-UX-002). O que se pede para planejar: id do plano, projeto, snapshot de entrada, imagens pelo SHA-256, ids dos perfis de qualidade e de saída (null enquanto não houver etapa de saída), uma escolha opcional de capability por etapa (sem escolha, vale a primeira elegível na ordem do catálogo) e o contexto de planejamento. Lido por `dsgeorref ops plan-create`. Desde 1.1.0 (EPIC-044 Lote 3): o perfil output_profile e a evidência georeferenced_raster.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,7 +18,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "plan_id": {
       "type": "string",
@@ -107,7 +107,7 @@
       ],
       "properties": {
         "schema_version": {
-          "const": "1.0.0"
+          "const": "1.1.0"
         },
         "stages": {
           "type": "array",
@@ -118,6 +118,7 @@
               "reference_search",
               "matching",
               "verification",
+              "output",
               "provenance"
             ]
           }
@@ -137,7 +138,8 @@
               "homography",
               "sgv_verdict",
               "acceptance",
-              "provenance_manifest"
+              "provenance_manifest",
+              "georeferenced_raster"
             ]
           }
         },
@@ -154,6 +156,10 @@
               "pattern": "^[a-f0-9]{64}$"
             },
             "sgv_profile": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "output_profile": {
               "type": "string",
               "pattern": "^[a-f0-9]{64}$"
             }

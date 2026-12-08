@@ -13,9 +13,11 @@ import numpy as np
 import pytest
 import rasterio
 from conftest import NEGATIVE, POSITIVE, ROOT, build_corpus, matching_profile, run
+from dsgeorref.contexts.artifact_provenance.domain import provenance as prov
 from dsgeorref_geo.contexts.georeferencing.adapters.output.commands import cog_validate_file
 from dsgeorref_geo.contexts.georeferencing.adapters.output.layout import layout_problems
 from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
+from dsgeorref_geo.contexts.georeferencing.adapters.output.provenancing import provenance_digest
 from dsgeorref_geo.contexts.georeferencing.domain import output as out
 from rasterio.enums import ColorInterp, Resampling
 from rasterio.warp import reproject
@@ -261,3 +263,86 @@ def test_unusable_inputs(ran, tmp_path: Path) -> None:
     bad["masks"]["nodata"] = "0"
     profile.write_text(json.dumps(bad), encoding="utf-8")
     assert render(ran, tmp_path / "c", profile)[0] == 1
+
+
+def test_technical_canonical_output_and_optional_web_derivative_lineage(
+    rendered: dict[str, Path], tmp_path: Path
+) -> None:
+    """REQ-CRS-006 canonical test: the technical output is canonical, in the CRS of the
+    reference the homography maps to, with its lineage; the EPSG:4674 delivery is a
+    derivative of the same photo and homography, in the same provenance, and never
+    replaces it: without the derivative, the canonical output stands on its own."""
+    folder = rendered["folder"]
+    candidate = json.loads((rendered["candidates"] / f"{POSITIVE}.json").read_text("utf-8"))
+    report = json.loads((folder / "render.json").read_text("utf-8"))
+    roles = {o["grid"]: (o["role"], o["crs"]) for o in report["outputs"]}
+    assert roles == {
+        "technical": ("canonical", candidate["reference"]["crs"]),
+        "delivery": ("derivative", "EPSG:4674"),
+    }
+    for kind, role in (("technical", "canonical"), ("delivery", "derivative")):
+        with rasterio.open(folder / f"{kind}.tif") as src:
+            assert src.tags()["DSGEOREF_ROLE"] == role
+            assert src.tags()["DSGEOREF_CANDIDATE_SHA256"] == report["candidate_sha256"]
+    # One provenance, BC-013, for both, from the same photo, candidate and verdict.
+    document = json.loads((folder / "provenance.json").read_text("utf-8"))
+    record = prov.parse_provenance(document)
+    summary = json.loads((rendered["report"] / "render.json").read_text("utf-8"))
+    assert summary["provenance"][POSITIVE] == record.sha256 == provenance_digest(document)
+    items = {i.name: i.sha256 for i in record.items}
+    expected = {f.name for f in folder.iterdir()} - {"provenance.json"}
+    assert set(items) == expected and all(items[n] == _sha(folder / n) for n in items)
+    roles_in = {i.role: i.sha256 for i in record.inputs}
+    assert roles_in["target"] == report["photo_sha256"]
+    assert roles_in["candidate"] == _sha(rendered["candidates"] / f"{POSITIVE}.json")
+    assert record.operation == "render" and record.verdict is not None
+    assert record.verdict[0] == "accepted" and record.status == "succeeded"
+    assert {p.kind for p in record.policies} == {"output_profile", "sgv_profile"}
+    # The derivative is optional: the canonical output validates without it.
+    alone = tmp_path / "so-tecnico"
+    alone.mkdir()
+    for name in ("technical.tif", "technical.validity.tif", "output-grid.json"):
+        shutil.copy(folder / name, alone / name)
+    checked, code = cog_validate_file(
+        alone / "technical.tif",
+        rendered["profile"],
+        alone / "output-grid.json",
+        "technical",
+        alone / "technical.validity.tif",
+    )
+    assert code == 0, checked
+
+
+def test_the_demonstration_renders_with_the_ground_truth_and_says_so(
+    ran, pair, tmp_path: Path
+) -> None:
+    """EPIC-044 Lote 3: the development demonstration renders a photo with the homography
+    fitted to its ground truth, through the same renderer and validator, never as an
+    operational output, and keeps only metrics and hashes for the repository."""
+    profile = _profile(tmp_path)
+    args = [str(ran["manifest"]), "--output-profile", str(profile), "--out", str(tmp_path / "demo")]
+    code, report = run(
+        *args, "--root", str(ran["root"]), "--pair", POSITIVE, command="georef-render-demo"
+    )
+    assert code == 0 and report["rendered"] == [POSITIVE], report
+    folder = tmp_path / "demo" / POSITIVE
+    assert json.loads((folder / "render.json").read_text("utf-8"))["operational"] is False
+    assert not (folder / "provenance.json").exists()  # nothing to trace into a delivery
+    for kind in KINDS:
+        with rasterio.open(folder / f"{kind}.tif") as src:
+            assert src.tags()["DSGEOREF_OPERATIONAL"].startswith("no")
+        assert (
+            cog_validate_file(folder / f"{kind}.tif", profile, folder / "output-grid.json", kind)[1]
+            == 0
+        )
+    demo = json.loads((tmp_path / "demo/demo.json").read_text("utf-8"))
+    photo = demo["photos"][POSITIVE]
+    assert demo["operational"] is False and photo["floor_rmse_m"] < 1.0
+    assert "points" not in json.dumps(demo)  # metrics and hashes only, never a point
+    assert {o["grid"] for o in photo["outputs"]} == set(KINDS)
+    dx, dy = _shift(folder / "technical.tif", pair.reference)
+    assert abs(dx) < 0.2 and abs(dy) < 0.2  # the ground truth lands where it should
+    assert (
+        run(*args, "--root", str(ran["root"]), "--pair", "nenhum", command="georef-render-demo")[0]
+        == 1
+    )

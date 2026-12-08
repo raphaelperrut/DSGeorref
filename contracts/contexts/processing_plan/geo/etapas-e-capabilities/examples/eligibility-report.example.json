@@ -1,14 +1,14 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "stage_catalog": {
-    "version": "1.0.0",
-    "sha256": "378b7e04fa4fbdd855aaf08d36a1c1f99c237b8e4eddbbe90dd78b39a38d3239"
+    "version": "1.1.0",
+    "sha256": "e97adb497086bd374ec0425dcd6494aa003a2141fa7155565568f5d4a7a68b49"
   },
   "capability_catalog": {
-    "version": "1.0.0",
-    "sha256": "807501591384f3a564831cc400cd95d05bea56c8327ec37c29e5c7308108d655"
+    "version": "1.1.0",
+    "sha256": "535ed264f41e58ea037da8eb448f331a8dbb64a1d5910e524feda697ffc2b120"
   },
-  "context_sha256": "2a20363df5dc8ac516ae992ace8d8d61c52e6cb2908531f5f035ba04b65097e8",
+  "context_sha256": "b41355a0b27894c441a4273406ccba232228cfd3f2dc30660d862b1253dd1ca2",
   "decisions": [
     {
       "capability": "janela-do-manifesto@1.0.0",
@@ -48,6 +48,14 @@
       "eligible_when": "Há uma homografia candidata e um perfil do SGV fixado."
     },
     {
+      "capability": "cog-canonico@1.0.0",
+      "stage": "output",
+      "kind": "render",
+      "eligible": true,
+      "reasons": [],
+      "eligible_when": "O SGV aceitou a homografia e há um perfil de saída fixado."
+    },
+    {
       "capability": "proveniencia@1.0.0",
       "stage": "provenance",
       "kind": "record",
@@ -57,5 +65,5 @@
     }
   ],
   "blocked_stages": [],
-  "sha256": "db179b47082f67c2af897a204511e4d5fa63f0c31e3903a974b110cfc0d772cc"
+  "sha256": "206bb6cec3a924cb1094de82dfde1f33252b7a07414de9c693fb51f1dc90c408"
 }

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/result-reporting/image-result/1.0.0",
+  "$id": "https://dsgeorref.local/result-reporting/image-result/1.1.0",
   "title": "DSGeorref — resultado por imagem (ImageResult)",
-  "description": "EPIC-030 Lote 3 (REQ-EPIC-037). Toda imagem do lote tem um resultado, sucesso ou falha: a imagem (id, nome, diretório e caminho relativos à raiz do lote, SHA-256 registrado), a tentativa que o produziu, o status, o diagnóstico da falha nas palavras da taxonomia (FailureDiagnostic 2.0.0, contracts/domain/failure-diagnostic.schema.json) e a lineage (SHA-256 canônico do candidato de homografia e do documento de proveniência). accepted e reviewable: julgados pelo SGV, sem diagnóstico (revisão não é falha); rejected: rejeitado pelo SGV, diagnóstico da verificação; failed: não georreferenciada (entrada, matching, execução), diagnóstico de outra etapa; cancelled: não processada, sem diagnóstico nem lineage. Arquivo ausente ou alterado desde o registro é failed com input.unavailable. O domínio (BC-012) confere ainda que nome e diretório saem do caminho e o diagnóstico contra a versão da taxonomia que ele declara.",
+  "description": "EPIC-030 Lote 3 (REQ-EPIC-037). Toda imagem do lote tem um resultado, sucesso ou falha: a imagem (id, nome, diretório e caminho relativos à raiz do lote, SHA-256 registrado), a tentativa que o produziu, o status, o diagnóstico da falha nas palavras da taxonomia (FailureDiagnostic 2.0.0, contracts/domain/failure-diagnostic.schema.json) e a lineage (SHA-256 canônico do candidato de homografia e do documento de proveniência). accepted e reviewable: julgados pelo SGV, sem diagnóstico (revisão não é falha); rejected: rejeitado pelo SGV, diagnóstico da verificação; failed: não georreferenciada (entrada, matching, execução), diagnóstico de outra etapa; cancelled: não processada, sem diagnóstico nem lineage. Arquivo ausente ou alterado desde o registro é failed com input.unavailable. O domínio (BC-012) confere ainda que nome e diretório saem do caminho e o diagnóstico contra a versão da taxonomia que ele declara. 1.1.0 (EPIC-044 Lote 3): lineage.render_provenance_sha256, o SHA-256 da proveniência da renderização que fez os COGs da imagem (ops georef-render); só imagem aceita é renderizada, então só ela pode ter esse valor, e null quando ainda não foi renderizada.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "image": {
       "type": "object",
@@ -91,7 +91,8 @@
       "additionalProperties": false,
       "required": [
         "candidate_sha256",
-        "provenance_sha256"
+        "provenance_sha256",
+        "render_provenance_sha256"
       ],
       "properties": {
         "candidate_sha256": {
@@ -102,6 +103,13 @@
           "pattern": "^[a-f0-9]{64}$"
         },
         "provenance_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "render_provenance_sha256": {
           "type": [
             "string",
             "null"
@@ -224,6 +232,28 @@
                 "const": null
               },
               "provenance_sha256": {
+                "const": null
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "not": {
+              "const": "accepted"
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "lineage": {
+            "properties": {
+              "render_provenance_sha256": {
                 "const": null
               }
             }

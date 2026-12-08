@@ -17,7 +17,7 @@ from ..catalog import EVIDENCE, PlanError, StageCatalog, digest
 from ..catalog.capabilities import PROFILE_KINDS
 from ..catalog.fields import keys, names, version
 
-CONTEXT_SCHEMA_VERSION = "1.0.0"
+CONTEXT_SCHEMA_VERSION = "1.1.0"  # 1.1.0: output_profile (EPIC-044)
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 
 

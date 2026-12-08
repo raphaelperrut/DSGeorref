@@ -54,6 +54,7 @@ def test_stage_capability_contract_preconditions_budget_reason() -> None:
         "reference_search",
         "matching",
         "verification",
+        "output",  # catalog 1.1.0 (EPIC-044 Lote 3)
         "provenance",
     ]
     assert set(catalog.RESOURCE_CLASSES) == JOBS  # the job envelope's classes
@@ -62,6 +63,7 @@ def test_stage_capability_contract_preconditions_budget_reason() -> None:
         "busca-provavel@1.0.0",
         "classico@1.0.0",
         "sgv@1.0.0",
+        "cog-canonico@1.0.0",
         "proveniencia@1.0.0",
     ]
     for capability in capabilities.capabilities:
@@ -124,6 +126,20 @@ def test_only_a_verifier_accepts() -> None:
     record.update(stage="verification", inputs=["homography"], preconditions=["homography"])
     record["outputs"] = ["acceptance"]
     assert "só um verificador emite aceite" in _refused(record)
+
+
+def test_only_a_render_makes_a_raster_and_only_of_an_accepted_photo() -> None:
+    """Catalog 1.1.0 (EPIC-044 Lote 3): the output stage turns only accepted photos into
+    georeferenced rasters, and nothing else makes one."""
+    early = _capability("cog-canonico")
+    early.update(inputs=["target_image", "homography"], preconditions=["homography"])
+    assert "só de uma foto aceita (acceptance)" in _refused(early)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({**CAPABILITIES, "capabilities": [early]}, CAPABILITY_SCHEMA)
+    record = _capability("proveniencia")
+    record.update(stage="output", inputs=["acceptance"], preconditions=["acceptance"])
+    record["outputs"] = ["georeferenced_raster"]
+    assert "só um render produz georeferenced_raster" in _refused(record)
 
 
 def test_outputs_belong_to_the_stage_and_inputs_come_from_earlier() -> None:
