@@ -188,7 +188,7 @@ REQ-MOS-003,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0138/STORY-0607,test_gl
 REQ-MOS-004,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-098,STORY-0104/STORY-0606,test_out_of_core_pair_tile_rendering_ram_disk_quotas_and_resume,PENDING
 REQ-MOS-005,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0141/STORY-0610,test_leave_one_out_non_circular_reference_and_independent_sgv,PENDING
 REQ-MOS-006,FUNCIONAL,P0,ADR-049,EPIC-095/EPIC-098,STORY-0585/STORY-0606,test_overlap_source_stack_seamline_analytical_preview_blend_and_provenance,PENDING
-REQ-MSK-001,FUNCIONAL,P0,ADR-042,EPIC-024/EPIC-045,STORY-0730/STORY-0269,test_near_black_white_border_excluded_without_crop,PENDING
+REQ-MSK-001,FUNCIONAL,P0,ADR-042,EPIC-024/EPIC-045,STORY-0730/STORY-0269,test_near_black_white_border_excluded_without_crop,ACCEPTED
 REQ-MSK-002,FUNCIONAL,P0,ADR-040,EPIC-037/EPIC-045,STORY-0743/STORY-0269,test_marginal_metadata_pixels_preserved_and_classified,PENDING
 REQ-MSK-003,FUNCIONAL,P0,ADR-055,EPIC-032/EPIC-045,STORY-0192/STORY-0268,test_adaptive_mask_preview_correction_versioning,PENDING
 REQ-MTD-001,FUNCIONAL,P1,ADR-040,EPIC-032/EPIC-048,STORY-0192/STORY-0290,test_optional_metadata_extraction_no_geometry_side_effect,PENDING

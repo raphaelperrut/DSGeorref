@@ -6080,7 +6080,7 @@
         "EPIC-045"
       ],
       "evidence_or_test": "test_near_black_white_border_excluded_without_crop",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-MSK-001-bordas-sem-terreno-sao-excluidas-da-analise-por-mascara-tolerante-a-tons.md",
       "owning_context": "BC-007",

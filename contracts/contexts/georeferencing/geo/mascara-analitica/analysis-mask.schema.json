@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/analysis-mask/1.0.0",
+  "title": "DSGeorref — máscara analítica de uma foto",
+  "description": "EPIC-045 (ADR-042, REQ-MSK-001, REQ-MSK-002, REQ-MSK-003). Para cada pixel da foto, o que a análise pode usar: terrain (0, área de análise), empty_border (1, moldura, borda do filme e fundo do scanner) e marginal_metadata (2, marcas fiduciais, faixas de voo, datas e legendas, preservadas e distintas da borda vazia). A máscara nunca muda a foto nem a saída, que mostra a foto inteira. O documento cita a foto (SHA-256 e tamanho, no espaço de pixel do candidato), o perfil, o algoritmo, os limites de tom medidos na própria foto, a profundidade mediana da borda em cada lado (pixels da foto), a fração de cada classe e o raster de classes (GeoTIFF de uma banda de 8 bits, no tamanho da foto, sem georreferência) pelo SHA-256. parent_sha256 e corrections são das correções do operador (Lote 3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "photo",
+    "profile",
+    "algorithm",
+    "classes",
+    "tones",
+    "border_px",
+    "areas",
+    "raster",
+    "parent_sha256",
+    "corrections"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "width",
+        "height",
+        "pixel_space"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "pixel_space": {
+          "const": "target_pixel_corner_origin"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+        },
+        "profile_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "algorithm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "classes": {
+      "const": {
+        "0": "terrain",
+        "1": "empty_border",
+        "2": "marginal_metadata"
+      }
+    },
+    "tones": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dark_limit",
+        "light_limit"
+      ],
+      "properties": {
+        "dark_limit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "light_limit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 255
+        }
+      }
+    },
+    "border_px": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "top",
+        "bottom",
+        "left",
+        "right"
+      ],
+      "properties": {
+        "top": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bottom": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "left": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "right": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "areas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "terrain",
+        "empty_border",
+        "marginal_metadata"
+      ],
+      "properties": {
+        "terrain": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "empty_border": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "marginal_metadata": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "raster": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "parent_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "corrections": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  }
+}

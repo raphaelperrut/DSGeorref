@@ -796,6 +796,26 @@
       "en": "folder for one subfolder per rendered photo (existing ones are never overwritten)",
       "pt-BR": "pasta com uma subpasta por foto renderizada (as que já existem nunca são sobrescritas)"
     },
+    "cmd.ops.mask-build": {
+      "en": "build the analysis mask of a photo from its own tones: border without terrain and marginal marks out of the analysis, the photo untouched",
+      "pt-BR": "gera a máscara analítica de uma foto pelos próprios tons: borda sem terreno e marcas marginais fora da análise, a foto intacta"
+    },
+    "arg.mask_photo": {
+      "en": "the scanned photo",
+      "pt-BR": "a foto digitalizada"
+    },
+    "arg.mask_profile": {
+      "en": "mask profile (mask-profile.schema.json)",
+      "pt-BR": "perfil de máscara (mask-profile.schema.json)"
+    },
+    "arg.mask_out": {
+      "en": "folder for analysis-mask.json and analysis-mask.tif (never overwritten)",
+      "pt-BR": "pasta para analysis-mask.json e analysis-mask.tif (nunca sobrescritos)"
+    },
+    "arg.mask_sha256": {
+      "en": "optional: the SHA-256 the photo must have (as registered)",
+      "pt-BR": "opcional: o SHA-256 que a foto deve ter (o registrado)"
+    },
     "cmd.ops.georef-render-demo": {
       "en": "development demonstration, never operational: render photos with the homography fitted to their ground-truth points",
       "pt-BR": "demonstração de desenvolvimento, nunca operacional: renderiza fotos com a homografia ajustada aos pontos do gabarito"

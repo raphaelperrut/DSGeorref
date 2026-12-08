@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "photo": {
+    "sha256": "f6f76138741ceca0238091bb2e9f0c40a660fe30d90d60a913d3dd9620843926",
+    "width": 2000,
+    "height": 1800,
+    "pixel_space": "target_pixel_corner_origin"
+  },
+  "profile": {
+    "profile_id": "mascara-aerofoto-historica",
+    "profile_version": "0.1.0",
+    "sha256": "ed8be9bad5ce36b7ddeea689fd621c96ad0fc51d238e6d52a96bffea6f1f53b0"
+  },
+  "algorithm": {
+    "id": "borda-por-tons",
+    "version": "1.0.0"
+  },
+  "classes": {
+    "0": "terrain",
+    "1": "empty_border",
+    "2": "marginal_metadata"
+  },
+  "tones": {
+    "dark_limit": 46.0,
+    "light_limit": 204.0
+  },
+  "border_px": {
+    "top": 94,
+    "bottom": 96,
+    "left": 154,
+    "right": 94
+  },
+  "areas": {
+    "terrain": 0.785171,
+    "empty_border": 0.212204,
+    "marginal_metadata": 0.002625
+  },
+  "raster": {
+    "name": "analysis-mask.tif",
+    "sha256": "c9f18f315d8ceb94a381ecbddf685d1f2009c7bc7e63a8acb6b40e42adc2a1f6"
+  },
+  "parent_sha256": null,
+  "corrections": []
+}
