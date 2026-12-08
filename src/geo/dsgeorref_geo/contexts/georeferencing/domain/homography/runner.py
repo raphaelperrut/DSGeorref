@@ -7,10 +7,13 @@ matching profile), with which seed and libraries. Detection, matching and estima
 parameters stay in the matching profile, which the provenance names by SHA-256.
 `CLASSIC_RUNNER_VERSION` changes whenever the pipeline's behaviour changes. With analysis
 masks (EPIC-045 Lote 2) the target's features come from the terrain of each photo's mask
-instead of the fixed border band, and the step says so.
+instead of the fixed border band, and the step says so. With a pyramid in the profile
+(EPIC-047), the `pyramid` step names its parameters; each candidate keeps the levels it
+went through.
 """
 
 from collections.abc import Mapping
+from dataclasses import asdict
 from typing import Any
 
 from .profile import MatchingProfile
@@ -41,6 +44,8 @@ def classic_runner(
         target,
         {"step": "reference_nodata_erode", "params": {"px": p.reference_nodata_erode_px}},
     ]
+    if profile.pyramid is not None:  # EPIC-047: coarse to fine, every parameter named
+        steps.append({"step": "pyramid", "params": asdict(profile.pyramid)})
     return {
         "runner_id": CLASSIC_RUNNER_ID,
         "runner_version": CLASSIC_RUNNER_VERSION,

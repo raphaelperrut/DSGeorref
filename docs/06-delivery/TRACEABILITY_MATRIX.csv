@@ -179,7 +179,7 @@ REQ-ISS-006,GOVERNANCA,P1,ADR-016,EPIC-002/EPIC-091,STORY-0693/STORY-0561,test_i
 REQ-ISS-007,GOVERNANCA,P1,ADR-008,EPIC-002/EPIC-005,STORY-0706,test_acceptance_evidence_derivation_and_contract_change_review,PENDING
 REQ-ISS-009,GOVERNANCA,P1,ADR-008,EPIC-002,STORY-0693,test_bounded_research_spike_exit_decision,PENDING
 REQ-LOG-001,FUNCIONAL,P0,ADR-032,EPIC-039/EPIC-076,STORY-0236/STORY-0475,test_log_redaction_and_support_bundle_fail_closed,PENDING
-REQ-MAT-001,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-047,STORY-0104/STORY-0284,test_pyramid_tile_coordinate_roundtrip_refinement,PENDING
+REQ-MAT-001,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-047,STORY-0104/STORY-0284,test_pyramid_tile_coordinate_roundtrip_refinement,ACCEPTED
 REQ-MCH-001,FUNCIONAL,P0,ADR-055,EPIC-023/EPIC-050,STORY-0134/STORY-0307,test_hybrid_matcher_escalation_provenance_no_ai_installation,PENDING
 REQ-MET-001,NAO_FUNCIONAL,P1,ADR-054,EPIC-039/EPIC-077,STORY-0746/STORY-0482,test_metric_cardinality_budget_and_signal_retention,PENDING
 REQ-MOS-001,FUNCIONAL,P1,ADR-049,EPIC-018/EPIC-098,STORY-0097/STORY-0607,test_relative_mosaic_is_optional_post_batch_and_non_blocking,PENDING

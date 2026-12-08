@@ -22,6 +22,10 @@ from the profile's fixed border band; each row names the mask by SHA-256. A targ
 without a mask there, or whose mask is not its photo's, is a problem for that pair alone,
 never a silent fallback to the border band. A mask the operator corrected (Lote 3) also
 names its parent version and the SHA-256 of every correction.
+
+With a matching profile 1.1.0 that has a pyramid (EPIC-047), every candidate is refined
+coarse to fine (candidate 1.2.0), the runner's `pyramid` step names the parameters and
+each row lists its levels (GSD and status).
 """
 
 import hashlib
@@ -143,14 +147,18 @@ def _run_pair(
         json.dumps(document, indent=1) + "\n", encoding="utf-8"
     )
     failure = document["failure"]
-    return {
-        **row,
-        "ended_at": _now(),
-        "status": document["status"],
-        "failure": None if failure is None else failure["code"],
-        "correspondences": document["correspondences"],
-        "residuals": document["residuals"],
-    }
+    row.update(
+        ended_at=_now(),
+        status=document["status"],
+        failure=None if failure is None else failure["code"],
+        correspondences=document["correspondences"],
+        residuals=document["residuals"],
+    )
+    if "levels" in document:  # EPIC-047: the pyramid each candidate went through
+        row["levels"] = [
+            {"gsd_m": lv["gsd_m"], "status": lv["status"]} for lv in document["levels"]
+        ]
+    return row
 
 
 def _file_sha(path: Path) -> str:
