@@ -3,7 +3,8 @@
 analysis mask of a photo (EPIC-045): `mask-build` (Lote 1), and `mask-preview MASK --photo
 FILE --out FILE.png [--max-px N]` and `mask-correct MASK --correction FILE (--out DIR |
 --target ASSET)` (Lote 3): with --target, MASK is a georef-masks folder and the target's
-row of masks.json points to the new version."""
+row of masks.json points to the new version; and `artifactset-verify FOLDER` (EPIC-046
+Lote 1), the independent check of an ArtifactSet bundle (BC-013)."""
 
 import json
 from collections.abc import Mapping
@@ -16,6 +17,7 @@ from .language import Messages
 OUTPUT = "dsgeorref_geo.contexts.georeferencing.adapters.output.commands"
 MASKING = "dsgeorref_geo.contexts.georeferencing.adapters.masking.commands"
 CORPUS_MASKS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.correcting"
+DESCRIBING = "dsgeorref_geo.contexts.georeferencing.adapters.output.describing"
 
 
 def _path(value: str | None) -> Path | None:
@@ -53,8 +55,26 @@ def _masks(module: Any, action: str, args: Any) -> tuple[Any, int]:
     return found[0], int(found[1])
 
 
+def artifactset(args: Any, out: IO[str] | None) -> int:
+    """`ops artifactset-verify` (EPIC-046 Lote 1): BC-013 code; the geo stack, when this
+    instance has it, reads what each raster says of itself."""
+    from dsgeorref.contexts.artifact_provenance.adapters.artifactset.commands import (
+        artifactset_verify_file,
+    )
+
+    try:
+        describe = import_module(DESCRIBING).describe
+    except ImportError:  # without the geo stack, geospatial artifacts fail closed
+        describe = None
+    report, code = artifactset_verify_file(Path(args.folder), describe)
+    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
+    return int(code)
+
+
 def output(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
     """`ops output-grid` and `ops cog-validate` (EPIC-044 Lotes 1 and 2), BC-006."""
+    if action.startswith("artifactset-"):
+        return artifactset(args, out)
     corpus = action == "mask-correct" and args.target is not None
     try:
         name = CORPUS_MASKS if corpus else MASKING if action.startswith("mask-") else OUTPUT

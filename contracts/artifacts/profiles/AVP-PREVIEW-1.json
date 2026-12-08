@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "AVP-PREVIEW-1",
+  "profile_version": "1.0.0",
+  "artifact_kind": "MAP_PREVIEW",
+  "validators": [
+    {
+      "validator_id": "integrity.size",
+      "severity": "HARD",
+      "parameters": {}
+    },
+    {
+      "validator_id": "integrity.sha256",
+      "severity": "HARD",
+      "parameters": {}
+    },
+    {
+      "validator_id": "image.decode",
+      "severity": "HARD",
+      "parameters": {}
+    },
+    {
+      "validator_id": "preview.declares_source",
+      "severity": "HARD",
+      "parameters": {
+        "declared_in": "lineage_inputs"
+      }
+    }
+  ]
+}

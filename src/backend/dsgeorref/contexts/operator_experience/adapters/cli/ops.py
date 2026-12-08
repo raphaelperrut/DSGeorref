@@ -114,7 +114,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-render",
         "cog-validate",
         "georef-render-demo",
-        *("mask-build", "mask-preview", "mask-correct"),
+        *("mask-build", "mask-preview", "mask-correct", "artifactset-verify"),
         "georef-masks",
     ),
     *(
@@ -149,7 +149,7 @@ def run(
         return provenance(args, out)
     if action == "georef-results":
         return results(args, env, out)
-    if action in ("output-grid", "cog-validate") or action.startswith("mask-"):
+    if action in ("output-grid", "cog-validate") or action.startswith(("mask-", "artifactset-")):
         return output(action, args, out, err, m)
     if action.startswith("plan-"):
         return planning(action, args, out)
