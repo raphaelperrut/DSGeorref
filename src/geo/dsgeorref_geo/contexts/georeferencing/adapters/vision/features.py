@@ -14,6 +14,8 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
+from ...domain.pyramid import Tile
+
 Gray = NDArray[np.uint8]
 
 
@@ -64,6 +66,31 @@ def detect(gray: Gray, mask: Gray, size: int, overlap: int, cap: int) -> Feature
             order = np.argsort(-np.asarray(responses), kind="stable")[:cap]
             xy += [points[i] for i in order]
             desc += [kept[i] for i in order]
+    if not xy:
+        return Features(np.zeros((0, 2)), np.zeros((0, 128), np.float32))
+    return Features(np.asarray(xy, np.float64), rootsift(np.asarray(desc, np.float32)))
+
+
+def detect_tiles(gray: Gray, mask: Gray, tiles: tuple[Tile, ...], cap: int) -> Features:
+    """RootSIFT on the balanced tiles of a pyramid level (EPIC-047): each tile read with
+    its overlap, each keypoint kept only by the tile whose core holds it."""
+    sift = cv2.SIFT.create()
+    xy: list[tuple[float, float]] = []
+    desc: list[NDArray[np.float32]] = []
+    for tile in tiles:
+        x0, y0, x1, y1 = tile.window
+        sub_mask = mask[y0:y1, x0:x1]
+        if not sub_mask.any():
+            continue
+        keypoints, found = sift.detectAndCompute(gray[y0:y1, x0:x1], sub_mask)
+        kept = [
+            (kp.pt[0] + x0, kp.pt[1] + y0, kp.response, d)
+            for kp, d in zip(keypoints or (), found if keypoints else (), strict=True)
+            if tile.owns(kp.pt[0] + x0 + 0.5, kp.pt[1] + y0 + 0.5)  # corner convention
+        ]
+        kept.sort(key=lambda k: -k[2])  # stable: equal responses keep detection order
+        xy += [(k[0], k[1]) for k in kept[:cap]]
+        desc += [k[3] for k in kept[:cap]]
     if not xy:
         return Features(np.zeros((0, 2)), np.zeros((0, 128), np.float32))
     return Features(np.asarray(xy, np.float64), rootsift(np.asarray(desc, np.float32)))

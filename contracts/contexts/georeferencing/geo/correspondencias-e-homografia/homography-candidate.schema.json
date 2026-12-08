@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/homography-candidate/1.1.0",
+  "$id": "https://dsgeorref.local/georeferencing/homography-candidate/1.2.0",
   "title": "DSGeorref — candidato de homografia de um par alvo × referência",
-  "description": "EPIC-023 Lote 1 (ADR-045, ADR-041, REQ-HOM-001, REQ-SDR-001). A homografia leva pixels da imagem original do alvo (coluna, linha; origem no canto superior esquerdo do primeiro pixel) a coordenadas de mapa da referência (leste, norte, metros, no CRS declarado). É um candidato: aceitar ou rejeitar é do SGV (BC-007, EPIC-024). Quando a estimação falha, o status é `failed`, a homografia é null e o motivo fica em `failure`; não há fallback. 1.1.0 (EPIC-024 Lote 1) acrescenta `inliers`, as correspondências que sustentam a homografia, em pixel original do alvo e coordenadas de mapa (o SGV mede cobertura, resíduos e estabilidade sobre elas; null quando falhou), e `window_origin`, de onde veio a janela da referência: manifest, search (com posição, origem e score) ou direct.",
+  "description": "EPIC-023 Lote 1 (ADR-045, ADR-041, REQ-HOM-001, REQ-SDR-001). A homografia leva pixels da imagem original do alvo (coluna, linha; origem no canto superior esquerdo do primeiro pixel) a coordenadas de mapa da referência (leste, norte, metros, no CRS declarado). É um candidato: aceitar ou rejeitar é do SGV (BC-007, EPIC-024). Quando a estimação falha, o status é `failed`, a homografia é null e o motivo fica em `failure`; não há fallback. 1.1.0 (EPIC-024 Lote 1) acrescenta `inliers`, as correspondências que sustentam a homografia, em pixel original do alvo e coordenadas de mapa (o SGV mede cobertura, resíduos e estabilidade sobre elas; null quando falhou), e `window_origin`, de onde veio a janela da referência: manifest, search (com posição, origem e score) ou direct. A 1.2.0 (EPIC-047 Lote 2, REQ-MAT-001) acrescenta levels, o histórico coarse-to-fine: cada nível da pirâmide com o GSD, as contagens, o resíduo dos inliers em pixels do nível e se substituiu o anterior (accepted) ou não (rejected, failed, com o motivo). O primeiro nível é o grosso. Candidato de perfil sem pirâmide continua 1.1.0, sem levels.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -22,7 +22,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.1.0"
+      "enum": [
+        "1.1.0",
+        "1.2.0"
+      ]
     },
     "candidate_id": {
       "type": "string",
@@ -326,6 +329,75 @@
           "maximum": 1
         }
       }
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gsd_m",
+          "status",
+          "correspondences",
+          "rmse_px",
+          "reason"
+        ],
+        "properties": {
+          "gsd_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "status": {
+            "enum": [
+              "accepted",
+              "rejected",
+              "failed"
+            ]
+          },
+          "correspondences": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target_features",
+              "reference_features",
+              "candidates",
+              "inliers"
+            ],
+            "properties": {
+              "target_features": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "reference_features": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "candidates": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "inliers": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "rmse_px": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -386,6 +458,27 @@
           "inliers": {
             "type": "null"
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "levels"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "levels"
+          ]
         }
       }
     }

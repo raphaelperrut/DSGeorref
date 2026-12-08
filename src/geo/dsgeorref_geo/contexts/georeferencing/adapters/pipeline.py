@@ -9,6 +9,10 @@ working pixels and composes it into the contract spaces (ADR-041):
 With an analysis mask (EPIC-045 Lote 2), the target's features come only from its terrain;
 a mask that is not this photo's raises, as an unreadable input does.
 
+With a pyramid in the profile (EPIC-047), the coarse candidate is then refined level by
+level (refining.py); the candidate keeps the finest level that improved it and the
+history of every level.
+
 Residuals are reported in both spaces (ADR-045): metres in the reference (forward) and
 original pixels in the target (backward). Every failure becomes a coded candidate, never
 an exception or a fallback; inputs that are not even readable still raise.
@@ -112,12 +116,14 @@ def _residuals(
     return (_rms(back - src), _rms(forward - dst)) if ahead else None
 
 
-def homography_of(
-    target: TargetImage, reference: ReferenceWindow, profile: MatchingProfile, seed: int
+def outcome_of(
+    found: MatchSet,
+    target: TargetImage,
+    reference: ReferenceWindow,
+    profile: MatchingProfile,
+    seed: int,
 ) -> Outcome:
-    """MatchSet, estimation and composition for images already read (published: BC-005
-    uses it for the coarse localization, at a coarse working GSD)."""
-    found = correspondences(target, reference, profile, seed)
+    """Estimation and composition of a MatchSet already found (one pyramid level)."""
     a, b, n = found.target_features, found.reference_features, len(found)
     minimum = profile.estimation.min_correspondences
     if min(a, b) < minimum:
@@ -144,6 +150,16 @@ def homography_of(
     return Outcome(h, None, counts, residuals, points)
 
 
+def homography_of(
+    target: TargetImage, reference: ReferenceWindow, profile: MatchingProfile, seed: int
+) -> Outcome:
+    """MatchSet, estimation and composition for images already read (published: BC-005
+    uses it for the coarse localization, at a coarse working GSD)."""
+    return outcome_of(
+        correspondences(target, reference, profile, seed), target, reference, profile, seed
+    )
+
+
 def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCandidate:
     """The candidate of `pair`; unreadable inputs raise, everything else is coded."""
     seed = derive_seed(profile.seed_base, pair.target_sha256, pair.reference_sha256, profile.sha256)
@@ -158,6 +174,11 @@ def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCa
         outcome = homography_of(target, reference, profile, seed)
     except NoValidPixels as error:
         outcome = Outcome(None, ("no_overlap", str(error)), (0, 0, 0, 0))
+    levels = None
+    if profile.pyramid is not None:  # EPIC-047: refine coarse to fine (refining.py)
+        from .refining import refine
+
+        outcome, levels = refine(pair, profile, seed, outcome)
     return HomographyCandidate(
         candidate_id=pair.candidate_id,
         target_sha256=pair.target_sha256,
@@ -174,4 +195,5 @@ def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCa
         libraries=libraries(),
         inliers=outcome.inliers,
         window_origin=pair.window_origin,
+        levels=levels,
     )

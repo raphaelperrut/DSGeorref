@@ -1,4 +1,4 @@
-"""A homography-candidate 1.1.0 document -> SGV Evidence (EPIC-024 Lote 3).
+"""A homography-candidate 1.1.0 or 1.2.0 document -> SGV Evidence (EPIC-024 Lote 3).
 
 The SGV reads the candidate through its published contract only (no BC-006 types, ADR-046
 independence): status, homography, inliers, counts, sizes, CRS and window. The verifier
@@ -16,7 +16,7 @@ import numpy as np
 from .errors import SgvError
 from .evidence import Box, Evidence
 
-CANDIDATE_VERSION = "1.1.0"
+CANDIDATE_VERSIONS = ("1.1.0", "1.2.0")  # 1.2.0 adds the pyramid history (EPIC-047)
 
 
 def _array(raw: Any, columns: int, where: str) -> np.ndarray:
@@ -32,8 +32,8 @@ def _array(raw: Any, columns: int, where: str) -> np.ndarray:
 def evidence_of(
     candidate: Mapping[str, Any], gsd_m: float, reference_crs: str, context: Box | None
 ) -> Evidence:
-    if candidate.get("schema_version") != CANDIDATE_VERSION:
-        raise SgvError(f"candidato: o SGV lê homography-candidate {CANDIDATE_VERSION}")
+    if candidate.get("schema_version") not in CANDIDATE_VERSIONS:
+        raise SgvError("candidato: o SGV lê homography-candidate 1.1.0 ou 1.2.0")
     if not gsd_m > 0:
         raise SgvError("candidato: GSD aproximado do alvo deve ser positivo")
     try:

@@ -127,6 +127,12 @@ def read_target(path: Path, target_gsd_m: float, working_gsd_m: float) -> Target
             return TargetImage(gray, valid, src.width, src.height)
 
 
+def reference_gsd(path: Path) -> float:
+    """The native GSD of the reference, metres (the coarser axis)."""
+    with rasterio.open(path) as src:
+        return float(max(abs(src.res[0]), abs(src.res[1])))
+
+
 def read_reference(
     path: Path, frame: MapFrame, bounds: tuple[float, float, float, float], working_gsd_m: float
 ) -> ReferenceWindow:
