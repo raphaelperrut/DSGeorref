@@ -5830,7 +5830,7 @@
         "EPIC-047"
       ],
       "evidence_or_test": "test_pyramid_tile_coordinate_roundtrip_refinement",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Scale",
       "file": "REQ-MAT-001-matching-utiliza-piramide-coarse-to-fine-e-tiles-adaptativos-com-transfo.md",
       "owning_context": "BC-010",
