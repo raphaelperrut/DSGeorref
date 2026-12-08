@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "AVP-MASK-1",
+  "profile_version": "1.0.0",
+  "artifact_kind": "ANALYSIS_MASK",
+  "validators": [
+    {
+      "validator_id": "integrity.size",
+      "severity": "HARD",
+      "parameters": {}
+    },
+    {
+      "validator_id": "integrity.sha256",
+      "severity": "HARD",
+      "parameters": {}
+    },
+    {
+      "validator_id": "raster.readable",
+      "severity": "HARD",
+      "parameters": {}
+    },
+    {
+      "validator_id": "raster.geospatial_roundtrip",
+      "severity": "HARD",
+      "parameters": {
+        "relative_tolerance": 1e-09
+      }
+    },
+    {
+      "validator_id": "mask.semantic_values",
+      "severity": "HARD",
+      "parameters": {
+        "declared_in": "properties.classes"
+      }
+    }
+  ]
+}

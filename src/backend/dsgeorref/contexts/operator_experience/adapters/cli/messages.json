@@ -848,6 +848,14 @@
       "en": "target asset id in the georef-masks folder: the new version goes to <asset>/v<n> and masks.json points to it",
       "pt-BR": "id do alvo na pasta do georef-masks: a nova versão vai para <alvo>/v<n> e o masks.json passa a apontar para ela"
     },
+    "cmd.ops.artifactset-verify": {
+      "en": "verify an ArtifactSet bundle independently: manifest 2.0.0, root digest, paths, sizes, SHA-256 and the geospatial metadata of each raster",
+      "pt-BR": "verifica um ArtifactSet de forma independente: manifesto 2.0.0, root digest, caminhos, tamanhos, SHA-256 e os metadados geoespaciais de cada raster"
+    },
+    "arg.artifactset_folder": {
+      "en": "folder of the ArtifactSet (manifest.json at its root)",
+      "pt-BR": "pasta do ArtifactSet (manifest.json na raiz)"
+    },
     "cmd.ops.georef-masks": {
       "en": "build the analysis mask of every target of a corpus (once per photo), each told apart when it cannot be built",
       "pt-BR": "gera a máscara analítica de cada alvo de um corpus (uma vez por foto), separando a que não puder ser gerada"
