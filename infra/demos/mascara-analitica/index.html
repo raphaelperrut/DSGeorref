@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSGeorref — Máscara analítica (demonstração)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1117; --panel:#111a22; --panel2:#16212b; --line:#22313d; --txt:#e6edf2; --mut:#8ea1b0; --dim:#5d7080;
+  --terrain:#3fb6a8; --empty:#ef6a5b; --meta:#e9b44c; --accent:#6c8cff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5;min-height:100vh;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;background-position:-1px -1px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 30% 0%,rgba(63,182,168,.10),transparent 60%),linear-gradient(180deg,rgba(11,17,23,.55),rgba(11,17,23,.92));pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:36px 24px 64px}
+.mono{font-family:'JetBrains Mono',monospace}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;font-weight:700;margin:10px 0 12px;letter-spacing:-.02em}
+h1 span{color:var(--terrain)}
+.lede{color:var(--mut);max-width:760px;font-size:16px}
+.principles{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid var(--line);background:rgba(17,26,34,.8);padding:5px 11px;border-radius:999px;font-size:13px}
+section{margin-top:34px}
+h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+.loads{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.load{background:rgba(17,26,34,.85);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s;display:block}
+.load:hover{border-color:var(--mut)}
+.load.ok{border-style:solid;border-color:var(--terrain);background:rgba(63,182,168,.06)}
+.load input{display:none}
+.load b{display:block;font-size:14px;font-weight:500}
+.load small{color:var(--mut);font-size:12.5px}
+.load .state{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);margin-top:6px;word-break:break-all}
+.load.ok .state{color:var(--terrain)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.stat{background:rgba(17,26,34,.85);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.stat b{display:block;font-size:24px;font-weight:600}
+.stat small{color:var(--mut);font-size:13px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.stage canvas{display:block;width:100%;height:auto;border-radius:6px;cursor:crosshair;background:#070b0f}
+.empty{color:var(--dim);font-size:14px;padding:80px 20px;text-align:center}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.cls{border:1px solid var(--line);background:transparent;color:var(--txt);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;display:flex;gap:7px;align-items:center}
+.cls i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.cls.on{border-color:var(--c);background:rgba(255,255,255,.04);box-shadow:0 0 0 1px var(--c)}
+.keys{color:var(--dim);font-size:12px;margin-left:auto}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:rgba(17,26,34,.95);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;font-weight:500}
+.polys{list-style:none;display:flex;flex-direction:column;gap:6px}
+.polys li{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.polys li i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--c)}
+.polys li span{flex:1}
+.polys li small{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px}
+.x{background:transparent;border:0;color:var(--dim);cursor:pointer;font-size:15px}
+.x:hover{color:var(--empty)}
+label.f{display:block;font-size:12px;color:var(--mut);margin-top:10px}
+label.f:first-of-type{margin-top:0}
+.f input,.f textarea{width:100%;margin-top:4px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+.f textarea{min-height:60px;resize:vertical}
+.btn{background:transparent;border:1px solid var(--line);color:var(--txt);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+.btn:hover{border-color:var(--mut)}
+.btn.main{border-color:var(--terrain);color:var(--terrain)}
+.btn:disabled{opacity:.3;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.problems{margin-top:10px;font-size:13px;padding:9px 12px;border-radius:8px;background:rgba(239,106,91,.08);border:1px solid rgba(239,106,91,.35);color:#f3b2aa}
+.problems:empty{display:none}
+.okbox{margin-top:10px;font-size:13px;padding:9px 12px;border-radius:8px;background:rgba(63,182,168,.1);border:1px solid rgba(63,182,168,.35)}
+pre{background:#070b0f;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mut);max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.history{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.history li{border-left:2px solid var(--meta);padding-left:10px}
+.history small{color:var(--dim);display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+footer{margin-top:48px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:980px){.work{grid-template-columns:1fr}.loads{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow mono">raphaelperrut/DSGeorref · EPIC-045 · demonstração local</div>
+    <h1>Máscara <span>analítica</span></h1>
+    <p class="lede">Veja a máscara de uma foto aérea histórica e corrija-a desenhando polígonos. A página não envia nada a lugar nenhum: ela só lê os arquivos que você abrir e gera o arquivo de correção que o <span class="mono">ops mask-correct</span> aplica.</p>
+    <div class="principles">
+      <span class="chip">Foto original intacta</span><span class="chip">Cada correção é uma versão nova</span><span class="chip">Autor, motivo e data</span><span class="chip">Tudo por SHA-256</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>1 · Abrir a máscara</h2>
+    <p class="sub">Gere o preview com <span class="mono">dsgeorref ops mask-preview PASTA --photo FOTO --out preview.png &gt; preview.json</span> e abra os arquivos abaixo.</p>
+    <div class="loads">
+      <label class="load" id="l-png"><input type="file" accept="image/png" id="f-png"><b>Preview (PNG)</b><small>a imagem gerada pelo mask-preview</small><div class="state">não carregado</div></label>
+      <label class="load" id="l-rep"><input type="file" accept="application/json,.json" id="f-rep"><b>Relatório do preview (JSON)</b><small>a saída do mask-preview: escala e versão</small><div class="state">não carregado</div></label>
+      <label class="load" id="l-doc"><input type="file" accept="application/json,.json" id="f-doc"><b>analysis-mask.json <span style="color:var(--dim);font-weight:400">(opcional)</span></b><small>frações das classes e histórico de correções</small><div class="state">não carregado</div></label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section>
+    <h2>2 · Desenhar a correção</h2>
+    <p class="sub">Escolha a classe, clique para marcar os vértices e feche com duplo clique ou Enter. Os polígonos valem em ordem: o último vence.</p>
+    <div class="work">
+      <div class="stage">
+        <div class="toolbar" id="toolbar"></div>
+        <div id="canvasbox"><div class="empty">Abra o preview e o relatório para começar.</div></div>
+        <div class="legend">
+          <span style="--c:var(--empty)"><i></i>borda vazia (fora da análise)</span>
+          <span style="--c:var(--meta)"><i></i>metadado marginal</span>
+          <span style="--c:var(--terrain)"><i></i>terreno</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="card"><h4>Polígonos</h4><ul class="polys" id="polys"></ul><div class="row"><button class="btn" id="undo">Desfazer</button><button class="btn" id="clear">Limpar</button></div></div>
+        <div class="card">
+          <h4>Quem, por quê e quando</h4>
+          <label class="f">Autor<input id="author" maxlength="120" placeholder="seu nome"></label>
+          <label class="f">Motivo<textarea id="reason" maxlength="500" placeholder="ex.: nuvem sobre o terreno"></textarea></label>
+          <label class="f">Data<input id="created" type="date"></label>
+        </div>
+        <div class="card" id="historycard" hidden><h4>Histórico desta máscara</h4><ul class="history" id="history"></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · Gerar o arquivo de correção</h2>
+    <p class="sub">Coordenadas convertidas para pixels da foto pela escala do preview. Depois rode o comando abaixo: a correção vira uma versão nova da máscara.</p>
+    <div class="card">
+      <div class="row" style="margin-top:0"><button class="btn main" id="download" disabled>Baixar correcao.json</button><button class="btn" id="copy" disabled>Copiar comando</button></div>
+      <div class="problems" id="problems"></div>
+      <pre class="mono" id="command" style="margin-top:12px">dsgeorref ops mask-correct PASTA_DA_MASCARA --correction correcao.json --out NOVA_PASTA</pre>
+      <pre class="mono" id="out" style="margin-top:10px"></pre>
+    </div>
+  </section>
+
+  <footer>DSGeorref · EPIC-045 (REQ-MSK-003). Contrato: <span class="mono">contracts/contexts/georeferencing/geo/mascara-analitica/mask-correction.schema.json</span> 1.0.0. Página só de demonstração: nada sai do seu computador.</footer>
+</div>
+
+<script>
+// <correction> pure logic, also run by the repository's tests (node)
+const CLASSES = ["empty_border", "marginal_metadata", "terrain"];
+function buildCorrection(input) {
+  const problems = [];
+  const parent = String(input.parent || "");
+  if (!/^[a-f0-9]{64}$/.test(parent)) problems.push("SHA-256 da máscara ausente: abra o relatório do preview");
+  const author = String(input.author || "").trim();
+  const reason = String(input.reason || "").trim();
+  if (!author || author.length > 120) problems.push("informe o autor (até 120 caracteres)");
+  if (!reason || reason.length > 500) problems.push("informe o motivo (até 500 caracteres)");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(input.created || ""))) problems.push("informe a data");
+  const scale = Number(input.scale), width = Number(input.width), height = Number(input.height);
+  if (!(scale > 0 && width > 0 && height > 0)) problems.push("escala ou tamanho da foto desconhecidos");
+  const polygons = (input.polygons || []).filter((p) => p.points.length >= 3);
+  if (!polygons.length) problems.push("desenhe ao menos um polígono fechado");
+  if (polygons.some((p) => !CLASSES.includes(p.cls))) problems.push("classe inválida");
+  const toPhoto = (v, limit) => Math.min(limit, Math.max(0, Math.round(v * scale * 100) / 100));
+  const document = {
+    schema_version: "1.0.0",
+    parent_sha256: parent,
+    author,
+    reason,
+    created: String(input.created || ""),
+    polygons: polygons.map((p) => ({
+      class: p.cls,
+      points: p.points.map(([x, y]) => [toPhoto(x, width), toPhoto(y, height)]),
+    })),
+  };
+  return { document, problems };
+}
+// </correction>
+
+const COLOR = { empty_border: "#ef6a5b", marginal_metadata: "#e9b44c", terrain: "#3fb6a8" };
+const LABEL = { empty_border: "Borda vazia", marginal_metadata: "Metadado", terrain: "Terreno" };
+const st = { img: null, report: null, doc: null, cls: "empty_border", polys: [], draft: [] };
+const $ = (id) => document.getElementById(id);
+let canvas = null, ctx = null;
+
+function el(tag, attrs = {}, text) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function mark(id, ok, text) {
+  $(id).classList.toggle("ok", ok);
+  $(id).querySelector(".state").textContent = text;
+}
+function readJSON(file) {
+  return file.text().then((t) => JSON.parse(t));
+}
+$("f-png").onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const img = new Image();
+  img.onload = () => { st.img = img; mark("l-png", true, `${file.name} · ${img.width}×${img.height}`); setup(); };
+  img.onerror = () => mark("l-png", false, "não é um PNG legível");
+  img.src = URL.createObjectURL(file);
+};
+$("f-rep").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const r = await readJSON(file);
+    if (!(r.scale > 0) || !/^[a-f0-9]{64}$/.test(r.mask_sha256 || "")) throw new Error();
+    st.report = r;
+    mark("l-rep", true, `escala ${r.scale} · versão ${r.version ?? 0} · máscara ${r.mask_sha256.slice(0, 12)}…`);
+  } catch { st.report = null; mark("l-rep", false, "não é a saída do mask-preview"); }
+  setup();
+};
+$("f-doc").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const d = await readJSON(file);
+    if (!d.photo || !d.areas) throw new Error();
+    st.doc = d;
+    mark("l-doc", true, `${d.photo.width}×${d.photo.height} px · ${d.corrections.length} correção(ões)`);
+  } catch { st.doc = null; mark("l-doc", false, "não é um analysis-mask.json"); }
+  setup();
+};
+
+function photoSize() {
+  if (st.doc) return [st.doc.photo.width, st.doc.photo.height];
+  if (st.img && st.report) return [Math.round(st.img.width * st.report.scale), Math.round(st.img.height * st.report.scale)];
+  return [0, 0];
+}
+function renderStats() {
+  const box = $("stats");
+  box.replaceChildren();
+  const a = st.doc && st.doc.areas;
+  const [w, h] = photoSize();
+  const items = [
+    [a ? `${(a.terrain * 100).toFixed(1)}%` : "—", "terreno"],
+    [a ? `${(a.empty_border * 100).toFixed(1)}%` : "—", "borda vazia"],
+    [a ? `${(a.marginal_metadata * 100).toFixed(1)}%` : "—", "metadado marginal"],
+    [w ? `${w}×${h}` : "—", st.report ? `px da foto · versão ${(st.report.version ?? 0) + 1}` : "px da foto"],
+  ];
+  for (const [v, s] of items) {
+    const d = el("div", { class: "stat" });
+    d.append(el("b", {}, v), el("small", {}, s));
+    box.append(d);
+  }
+  const hist = $("history");
+  hist.replaceChildren();
+  const list = (st.doc && st.doc.corrections) || [];
+  $("historycard").hidden = !list.length;
+  list.forEach((c, i) => {
+    const li = el("li", {}, `v${i + 2} · ${c.reason}`);
+    li.append(el("small", {}, `${c.author} · ${c.created} · ${c.polygons} polígono(s), ${c.changed_px} px`));
+    hist.append(li);
+  });
+}
+function renderToolbar() {
+  const bar = $("toolbar");
+  bar.replaceChildren();
+  for (const c of CLASSES) {
+    const b = el("button", { class: "cls" + (st.cls === c ? " on" : ""), style: `--c:${COLOR[c]}` });
+    b.append(el("i"), document.createTextNode(LABEL[c]));
+    b.onclick = () => { st.cls = c; renderToolbar(); draw(); };
+    bar.append(b);
+  }
+  bar.append(el("span", { class: "keys mono" }, "clique · duplo clique/Enter fecha · Esc cancela · ⌫ apaga vértice"));
+}
+function setup() {
+  renderStats();
+  if (!st.img || !st.report) return;
+  if (!canvas) {
+    canvas = el("canvas");
+    ctx = canvas.getContext("2d");
+    $("canvasbox").replaceChildren(canvas);
+    canvas.addEventListener("click", (e) => { st.draft.push(point(e)); draw(); });
+    canvas.addEventListener("dblclick", (e) => { e.preventDefault(); st.draft.pop(); close(); });
+  }
+  canvas.width = st.img.width;
+  canvas.height = st.img.height;
+  renderToolbar();
+  draw();
+}
+function point(e) {
+  const r = canvas.getBoundingClientRect();
+  return [((e.clientX - r.left) * canvas.width) / r.width, ((e.clientY - r.top) * canvas.height) / r.height];
+}
+function close() {
+  if (st.draft.length >= 3) st.polys.push({ cls: st.cls, points: st.draft });
+  st.draft = [];
+  draw();
+}
+function path(points) {
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+}
+function draw() {
+  if (!ctx) return;
+  ctx.drawImage(st.img, 0, 0);
+  const lw = Math.max(1.5, canvas.width / 600);
+  for (const p of st.polys) {
+    path(p.points); ctx.closePath();
+    ctx.fillStyle = COLOR[p.cls] + "59"; ctx.fill();
+    ctx.lineWidth = lw; ctx.strokeStyle = COLOR[p.cls]; ctx.stroke();
+  }
+  if (st.draft.length) {
+    path(st.draft);
+    ctx.setLineDash([6, 4]); ctx.lineWidth = lw; ctx.strokeStyle = COLOR[st.cls]; ctx.stroke(); ctx.setLineDash([]);
+    for (const [x, y] of st.draft) { ctx.fillStyle = COLOR[st.cls]; ctx.fillRect(x - lw * 1.5, y - lw * 1.5, lw * 3, lw * 3); }
+  }
+  renderPolys();
+  renderOutput();
+}
+function renderPolys() {
+  const ul = $("polys");
+  ul.replaceChildren();
+  if (!st.polys.length) ul.append(el("li", {}, "nenhum ainda"));
+  st.polys.forEach((p, i) => {
+    const li = el("li", { style: `--c:${COLOR[p.cls]}` });
+    const x = el("button", { class: "x", title: "remover" }, "×");
+    x.onclick = () => { st.polys.splice(i, 1); draw(); };
+    li.append(el("i"), el("span", {}, `${i + 1}. ${LABEL[p.cls]}`), el("small", {}, `${p.points.length} vért.`), x);
+    ul.append(li);
+  });
+}
+function current() {
+  const [width, height] = photoSize();
+  return buildCorrection({
+    parent: st.report && st.report.mask_sha256,
+    author: $("author").value, reason: $("reason").value, created: $("created").value,
+    scale: st.report && st.report.scale, width, height, polygons: st.polys,
+  });
+}
+function renderOutput() {
+  const { document: doc, problems } = current();
+  const box = $("problems");
+  box.replaceChildren(...problems.map((p) => el("div", {}, "· " + p)));
+  $("download").disabled = $("copy").disabled = problems.length > 0;
+  $("out").textContent = JSON.stringify(doc, null, 1);
+}
+for (const id of ["author", "reason", "created"]) $(id).addEventListener("input", renderOutput);
+$("undo").onclick = () => { if (st.draft.length) st.draft.pop(); else st.polys.pop(); draw(); };
+$("clear").onclick = () => { st.polys = []; st.draft = []; draw(); };
+document.addEventListener("keydown", (e) => {
+  if (!canvas || ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.key === "Enter") close();
+  if (e.key === "Escape") { st.draft = []; draw(); }
+  if (e.key === "Backspace") { e.preventDefault(); st.draft.pop(); draw(); }
+});
+$("download").onclick = () => {
+  const { document: doc, problems } = current();
+  if (problems.length) return;
+  const blob = new Blob([JSON.stringify(doc, null, 1) + "\n"], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "correcao.json" });
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("copy").onclick = () => navigator.clipboard && navigator.clipboard.writeText($("command").textContent);
+$("created").value = new Date().toISOString().slice(0, 10);
+renderStats();
+renderPolys();
+renderOutput();
+</script>
+</body>
+</html>
