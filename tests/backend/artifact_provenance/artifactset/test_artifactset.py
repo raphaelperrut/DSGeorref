@@ -176,7 +176,9 @@ def test_the_contract_refuses_what_it_does_not_allow(bundle: Path, change, code:
 
 def test_the_cli_verifies(bundle: Path) -> None:
     out = io.StringIO()
-    assert main.main(["ops", "artifactset-verify", str(bundle)], {}, out, io.StringIO()) == 0
+    err = io.StringIO()
+    code = main.main(["ops", "artifactset-verify", str(bundle)], {}, out, err)
+    assert code == 0, (out.getvalue(), err.getvalue())
     assert json.loads(out.getvalue())["ok"] is True
     (bundle / "reports/sgv.json").write_text("{}", encoding="utf-8")
     out = io.StringIO()

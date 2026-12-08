@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "22222222-2222-4222-8222-222222222222",
+  "artifact_set_version": 1,
+  "producer": {
+    "component": "georeferencing",
+    "version": "1.0.0",
+    "execution_id": null
+  },
+  "inputs": [
+    {
+      "artifact_id": "33333333-3333-4333-8333-333333333333",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
+  "lineage": {
+    "processing_plan_id": null,
+    "software_bill": [
+      {
+        "name": "gdal",
+        "version": "3.11"
+      }
+    ],
+    "parent_artifact_set_ids": []
+  },
+  "artifacts": [
+    {
+      "source": "mascara/analysis-mask.tif",
+      "relative_path": "mask/analysis-mask.tif",
+      "artifact_kind": "ANALYSIS_MASK",
+      "logical_name": "mask",
+      "media_type": "image/tiff; application=geotiff",
+      "role": "SUPPORTING",
+      "lineage_inputs": [
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "properties": {
+        "classes": {
+          "0": "terrain",
+          "1": "empty_border",
+          "2": "marginal_metadata"
+        }
+      }
+    },
+    {
+      "source": "preview.png",
+      "relative_path": "previews/mask.png",
+      "artifact_kind": "MASK_PREVIEW",
+      "logical_name": "mask-preview",
+      "media_type": "image/png",
+      "role": "PREVIEW",
+      "lineage_inputs": [
+        "mask"
+      ]
+    }
+  ]
+}

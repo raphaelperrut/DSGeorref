@@ -25,6 +25,12 @@ def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> 
             leaf.add_argument("--target", help=m("arg.correct_target"))
     elif action == "artifactset-verify":  # EPIC-046 Lote 1
         leaf.add_argument("folder", help=m("arg.artifactset_folder"))
+    elif action == "artifactset-publish":  # EPIC-046 Lote 2
+        leaf.add_argument("source", help=m("arg.artifactset_source"))
+        leaf.add_argument("--request", required=True, help=m("arg.artifactset_request"))
+        leaf.add_argument("--root", required=True, help=m("arg.artifactset_root"))
+    elif action == "artifactset-recover":
+        leaf.add_argument("root", help=m("arg.artifactset_root"))
 
 
 def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:

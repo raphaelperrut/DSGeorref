@@ -25,7 +25,7 @@
       "validator_id": "json.schema",
       "severity": "HARD",
       "parameters": {
-        "schema": "contracts/contexts/artifact_provenance/dat/proveniencia-e-lineage-de-artefatos/provenance.schema.json"
+        "schema": "provenance/1.0.0"
       }
     }
   ]

@@ -25,7 +25,11 @@
       "validator_id": "json.schema",
       "severity": "HARD",
       "parameters": {
-        "declared_in": "properties.schema"
+        "declared_in": "properties.schema",
+        "known": [
+          "sgv-verdict/2.0.0",
+          "provenance/1.0.0"
+        ]
       }
     }
   ]

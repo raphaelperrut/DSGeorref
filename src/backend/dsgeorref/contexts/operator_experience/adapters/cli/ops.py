@@ -114,7 +114,8 @@ COMMANDS: tuple[str, ...] = (
         "georef-render",
         "cog-validate",
         "georef-render-demo",
-        *("mask-build", "mask-preview", "mask-correct", "artifactset-verify"),
+        *("mask-build", "mask-preview", "mask-correct"),
+        *("artifactset-verify", "artifactset-publish", "artifactset-recover"),
         "georef-masks",
     ),
     *(
