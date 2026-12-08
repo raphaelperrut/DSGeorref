@@ -4,8 +4,11 @@
 (REQ-EPIC-037). O resultado traz o nome, o diretório e o caminho relativos, o status, o
 diagnóstico da falha e a lineage.
 
-- `image-result.schema.json` 1.0.0: o resultado de uma imagem (ImageResult).
-- `image-results.schema.json` 1.0.0: o arquivo `results.json` exportado.
+- `image-result.schema.json` 1.1.0: o resultado de uma imagem (ImageResult).
+- `image-results.schema.json` 1.1.0: o arquivo `results.json` exportado.
+- **1.1.0 (EPIC-044 Lote 3):** a lineage ganha `render_provenance_sha256`, o SHA-256 da
+  proveniência da renderização que fez os COGs da imagem. Só imagem aceita é renderizada,
+  então só ela pode ter esse valor; `null` quando ainda não foi renderizada.
 - Exemplos em `examples/`: a exportação de uma rodada de teste com sete imagens (uma
   delas à parte), em JSON e CSV, e o resultado rejeitado dela. O teste
   `tests/backend/result_reporting/results/` confere que os exemplos são exatamente o que
@@ -20,7 +23,7 @@ diagnóstico da falha e a lineage.
 | `attempt` | a tentativa que produziu o resultado (o par do corpus) |
 | `status` | `accepted`, `reviewable`, `rejected`, `failed` ou `cancelled` |
 | `diagnostic` | o FailureDiagnostic 2.0.0 da falha (Lote 2), ou `null` |
-| `lineage` | SHA-256 canônico do candidato de homografia e do documento de proveniência |
+| `lineage` | SHA-256 canônico do candidato de homografia, do documento de proveniência e, se houver, da proveniência da renderização |
 
 O diretório de uma imagem na raiz do lote é `""`. Um caminho absoluto, com `..`, `.`,
 `\`, letra de unidade ou segmento vazio é recusado.
@@ -49,7 +52,7 @@ O diretório de uma imagem na raiz do lote é `""`. Um caminho absoluto, com `..
 
 ```bash
 dsgeorref ops georef-results MANIFESTO --candidates CANDIDATOS --verdicts VEREDITOS \
-  --provenance PROVENIENCIA/provenance --out SAIDA [--root RAIZ]
+  --provenance PROVENIENCIA/provenance --out SAIDA [--root RAIZ] [--renders COGS]
 ```
 
 Lê o que `georef-run`, `georef-verify` e `georef-provenance` deixaram e grava
@@ -75,7 +78,7 @@ aparece uma vez só, em `results` ou em `unreported`.
 O CSV tem uma linha por imagem das duas listas, em ordem de caminho relativo, com as
 colunas `image_id`, `name`, `directory`, `relative_path`, `image_sha256`, `status`,
 `attempt`, `code`, `stage`, `category`, `retryability`, `remediations` (separadas por `;`),
-`summary`, `candidate_sha256`, `provenance_sha256` e `problem`. Uma imagem à parte tem o
+`summary`, `candidate_sha256`, `provenance_sha256`, `render_provenance_sha256` e `problem`. Uma imagem à parte tem o
 status `unreported` e o problema na coluna `problem`. Uma célula que uma planilha leria
 como fórmula (começa com `=`, `+`, `-`, `@`, tab ou retorno de carro) é gravada com um `'`
 na frente, então abrir o arquivo nunca executa nada.

@@ -3,7 +3,9 @@
 Every image of a lot has one result, success or failure: the image (id, name, relative
 directory and relative path, registered SHA-256), the attempt that produced the result,
 the status, the diagnostic of a failure in the taxonomy's words (FailureDiagnostic 2.0.0)
-and the lineage (the SHA-256 of the homography candidate and of the provenance document).
+and the lineage (the SHA-256 of the homography candidate and of the provenance document
+and, from 1.1.0 (EPIC-044 Lote 3), of the provenance of the render that made its COGs:
+only an accepted image is ever rendered).
 
 Statuses and invariants (fail closed):
 - `accepted` and `reviewable`: the SGV judged an estimated homography; no diagnostic
@@ -25,12 +27,12 @@ from typing import Any
 from ..diagnostics import parse_diagnostic
 from ..taxonomy import Taxonomy, TaxonomyError
 
-RESULT_SCHEMA_VERSION = "1.0.0"
+RESULT_SCHEMA_VERSION = "1.1.0"  # 1.1.0: lineage.render_provenance_sha256 (EPIC-044)
 STATUSES = ("accepted", "reviewable", "rejected", "failed", "cancelled")
 KEYS = ("schema_version", "image", "attempt", "status", "diagnostic", "lineage")
 IMAGE_KEYS = ("id", "name", "directory", "relative_path", "sha256")
-LINEAGE_KEYS = ("candidate_sha256", "provenance_sha256")
-NO_LINEAGE: dict[str, str | None] = {"candidate_sha256": None, "provenance_sha256": None}
+LINEAGE_KEYS = ("candidate_sha256", "provenance_sha256", "render_provenance_sha256")
+NO_LINEAGE: dict[str, str | None] = dict.fromkeys(LINEAGE_KEYS)
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 
 
@@ -105,7 +107,9 @@ def _check(status: str, attempt: str | None, diagnostic: Any, lineage: Mapping[s
     if status not in RULES:
         raise ResultError(f"status desconhecido: {status}")
     known, empty, rule, message = RULES[status]
-    values = [lineage[k] for k in LINEAGE_KEYS]
+    values = [lineage[k] for k in LINEAGE_KEYS[:2]]
+    if lineage["render_provenance_sha256"] is not None and status != "accepted":
+        raise ResultError(f"{status}: só imagem aceita tem saída renderizada")
     stage = None if diagnostic is None else diagnostic["stage"]
     stage_ok = {
         "none": stage is None,

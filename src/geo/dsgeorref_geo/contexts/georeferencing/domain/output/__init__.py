@@ -14,7 +14,7 @@ from .grid import (
     to_map,
     to_photo,
 )
-from .plan import GRID_SCHEMA_VERSION, Transforms, grids, output_grid
+from .plan import GRID_SCHEMA_VERSION, Renderable, Transforms, grids, output_grid
 from .profile import (
     OUTPUT_PROFILE_SCHEMA_VERSION,
     OutputProfile,
@@ -33,6 +33,7 @@ __all__ = [
     "Measured",
     "OutputProfile",
     "OutputRefused",
+    "Renderable",
     "Transform",
     "Transforms",
     "boundary",

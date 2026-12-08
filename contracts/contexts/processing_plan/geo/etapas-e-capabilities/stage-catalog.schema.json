@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/processing-plan/stage-catalog/1.0.0",
+  "$id": "https://dsgeorref.local/processing-plan/stage-catalog/1.1.0",
   "title": "DSGeorref — catálogo de etapas canônicas do ProcessingPlan",
-  "description": "EPIC-029 Lote 1 (REQ-AI-008, ADR-051). As etapas do pipeline classic-first, em ordem. Cada etapa tem um contexto dono, uma classe de recurso do job (BC-010), as etapas que precisam vir antes dela e as evidências que ela pode produzir. O domínio confere ainda: ids únicos; requires só cita etapas anteriores; cada evidência é produzida por uma única etapa. O catálogo oficial fica em infra/processing-plan/stage-catalog.json.",
+  "description": "EPIC-029 Lote 1 (REQ-AI-008, ADR-051). As etapas do pipeline classic-first, em ordem. Cada etapa tem um contexto dono, uma classe de recurso do job (BC-010), as etapas que precisam vir antes dela e as evidências que ela pode produzir. O domínio confere ainda: ids únicos; requires só cita etapas anteriores; cada evidência é produzida por uma única etapa. O catálogo oficial fica em infra/processing-plan/stage-catalog.json. Desde 1.1.0 (EPIC-044 Lote 3): a saída georeferenced_raster, da etapa output.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,7 +12,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "catalog_version": {
       "type": "string",
@@ -66,7 +66,8 @@
                 "homography",
                 "sgv_verdict",
                 "acceptance",
-                "provenance_manifest"
+                "provenance_manifest",
+                "georeferenced_raster"
               ]
             },
             "minItems": 1

@@ -69,6 +69,9 @@ with the native resolution; exit 0 the grid, 3 refused, 1 unusable;
 EPSG:4674 COGs of every accepted photo, exit 0 all rendered, 3 some photo apart, 1
 unusable; `ops cog-validate FILE --output-profile FILE [--grid FILE --kind K]
 [--validity FILE]` validates a COG independently, exit 0 valid, 3 invalid, 1 unusable;
+`ops georef-render-demo MANIFEST --output-profile FILE --out DIR [--root DIR]
+[--capture FILE] [--pair ID ...]` (Lote 3) renders photos with the homography of their
+ground truth, a development demonstration never operational;
 exit 0 ok, 3 refused transition or registry with problems, 1 unusable input.
 """
 
@@ -107,6 +110,7 @@ COMMANDS: tuple[str, ...] = (
         "output-grid",
         "georef-render",
         "cog-validate",
+        "georef-render-demo",
     ),
     *(
         "quality-profile-init",
@@ -225,6 +229,12 @@ _CORPUS_CALLS: dict[str, Any] = {
     "georef-render": lambda mod, a, man, env: mod.georef_render_file(
         man,
         (Path(a.candidates), Path(a.verdicts)),
+        Path(a.output_profile),
+        Path(a.out),
+        {"root": _path(a.root), "env": env, "capture": _path(a.capture), "pairs": a.pair or ()},
+    ),
+    "georef-render-demo": lambda mod, a, man, env: mod.georef_render_demo_file(
+        man,
         Path(a.output_profile),
         Path(a.out),
         {"root": _path(a.root), "env": env, "capture": _path(a.capture), "pairs": a.pair or ()},

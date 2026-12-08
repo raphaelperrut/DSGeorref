@@ -3,33 +3,38 @@
 Contratos do Plano de Processamento: **quais etapas existem** e **de que jeitos cada uma
 pode ser feita** (REQ-AI-008, REQ-AI-010, ADR-051).
 
-- `stage-catalog.schema.json` 1.0.0: as etapas do pipeline classic-first, em ordem.
-- `capability-catalog.schema.json` 1.0.0: as capabilities de cada etapa, cada uma com
+- `stage-catalog.schema.json` 1.1.0: as etapas do pipeline classic-first, em ordem.
+- `capability-catalog.schema.json` 1.1.0: as capabilities de cada etapa, cada uma com
   sua própria versão.
 - Catálogos oficiais: `infra/processing-plan/stage-catalog.json` e
   `infra/processing-plan/capability-catalog.json`.
-- `planning-context.schema.json` 1.0.0 e `eligibility-report.schema.json` 1.0.0 (Lote 2):
+- `planning-context.schema.json` 1.1.0 e `eligibility-report.schema.json` 1.1.0 (Lote 2):
   a entrada e a saída do planner de elegibilidade. Exemplos em `examples/`.
-- `plan-request.schema.json` 1.0.0 (Lote 3): o pedido de plano. O plano em si é
-  `contracts/domain/processing-plan.schema.json` 2.0.0, que substitui o esboço 1.0.0.
+- `plan-request.schema.json` 1.1.0 (Lote 3): o pedido de plano. O plano em si é
+  `contracts/domain/processing-plan.schema.json` 2.1.0, que substitui o esboço 1.0.0.
+- **Versões 1.1.0 (e plano 2.1.0), EPIC-044 Lote 3, aditivas:** a etapa `output`, a
+  evidência `georeferenced_raster`, o tipo `render` e o perfil `output_profile`. Os
+  catálogos oficiais passam à versão 1.1.0; um plano feito com os catálogos 1.0.0 não
+  confere mais com eles e precisa ser planejado de novo.
 - Domínio: `src/backend/dsgeorref/contexts/processing_plan/domain/catalog/`,
   `domain/planner/` e `domain/plan/`.
 
-## Etapas (catálogo 1.0.0)
+## Etapas (catálogo 1.1.0)
 
 | Ordem | Etapa | Dono | Produz |
 |---|---|---|---|
 | 1 | `reference_search` | BC-005 | `reference_candidates` |
 | 2 | `matching` | BC-006 | `gcp`, `homography` |
 | 3 | `verification` | BC-007 | `sgv_verdict`, `acceptance` |
-| 4 | `provenance` | BC-013 | `provenance_manifest` |
+| 4 | `output` | BC-006 | `georeferenced_raster` |
+| 5 | `provenance` | BC-013 | `provenance_manifest` |
 
 Cada evidência vem de uma única etapa: GCP e homografia só saem de `matching`, aceite só
 de `verification`. Vêm de fora das etapas: `target_image`, `reference_raster`,
 `approximate_location`, `sheet_prior` e `classic_failure` (falha clássica tipada). A
-etapa de saída (COG) entra no catálogo quando o EPIC-044 existir, como versão nova.
+etapa de saída (COG) entrou no catálogo 1.1.0, com o EPIC-044.
 
-## Capabilities (catálogo 1.0.0)
+## Capabilities (catálogo 1.1.0)
 
 | Capability | Etapa | Tipo | Pré-condição | Perfil |
 |---|---|---|---|---|
@@ -37,6 +42,7 @@ etapa de saída (COG) entra no catálogo quando o EPIC-044 existir, como versão
 | `busca-provavel` | `reference_search` | retrieval | `sheet_prior` | `search_profile` |
 | `classico` | `matching` | classic | `reference_candidates` | `matching_profile` |
 | `sgv` | `verification` | verifier | `homography` | `sgv_profile` |
+| `cog-canonico` | `output` | render | `acceptance` | `output_profile` |
 | `proveniencia` | `provenance` | record | `sgv_verdict` | — |
 
 Cada capability declara, antes de rodar:
@@ -55,6 +61,8 @@ EPIC-050.
 - **Busca não decide (REQ-AI-010).** Uma capability `retrieval` ou `bootstrap` só
   recupera ou ranqueia candidatos de referência: nunca gera GCP, homografia nem aceite.
 - **Só o verificador aceita.** Nenhum outro tipo emite `acceptance`.
+- **Só foto aceita vira raster.** Só uma capability `render` produz
+  `georeferenced_raster`, só isso, e sempre com `acceptance` entre as pré-condições.
 - **IA só depois do clássico (ADR-051).** Uma capability `ai` exige `classic_failure` entre
   as pré-condições e nunca emite veredito nem aceite.
 - A etapa existe e permite cada saída declarada; toda pré-condição é entrada; toda entrada

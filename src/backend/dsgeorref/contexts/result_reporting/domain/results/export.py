@@ -19,7 +19,7 @@ from typing import Any
 
 from .model import STATUSES, ResultError
 
-EXPORT_SCHEMA_VERSION = "1.0.0"
+EXPORT_SCHEMA_VERSION = "1.1.0"  # 1.1.0: render_provenance_sha256 (EPIC-044)
 CSV_COLUMNS = (
     "image_id",
     "name",
@@ -36,6 +36,7 @@ CSV_COLUMNS = (
     "summary",
     "candidate_sha256",
     "provenance_sha256",
+    "render_provenance_sha256",
     "problem",
 )
 UNREPORTED_KEYS = ("image", "attempt", "problem")
@@ -87,7 +88,7 @@ def _row(result: Mapping[str, Any]) -> list[str]:
         image = result["image"]
         keys = ("id", "name", "directory", "relative_path", "sha256")
         apart = [*(image[k] for k in keys), "unreported", result["attempt"]]
-        return [_cell(v) for v in apart] + [""] * 8 + [_cell(result["problem"])]
+        return [_cell(v) for v in apart] + [""] * 9 + [_cell(result["problem"])]
     image, lineage = result["image"], result["lineage"]
     diagnostic = result["diagnostic"] or {}
     values = (
@@ -106,6 +107,7 @@ def _row(result: Mapping[str, Any]) -> list[str]:
         diagnostic.get("summary"),
         lineage["candidate_sha256"],
         lineage["provenance_sha256"],
+        lineage["render_provenance_sha256"],
         None,
     )
     return [_cell(v) for v in values]

@@ -768,6 +768,10 @@
       "en": "folder for results.json and results.csv",
       "pt-BR": "pasta para results.json e results.csv"
     },
+    "arg.res_renders": {
+      "en": "optional: the folder georef-render wrote; the provenance of each render goes into the lineage of its accepted image",
+      "pt-BR": "opcional: a pasta gravada pelo georef-render; a proveniência de cada renderização entra na lineage da imagem aceita"
+    },
     "cmd.ops.output-grid": {
       "en": "print the output grids of an estimated homography (reference CRS and EPSG:4674) with the photo's native resolution",
       "pt-BR": "mostra as grades de saída de uma homografia estimada (CRS da referência e EPSG:4674) com a resolução nativa da foto"
@@ -791,6 +795,10 @@
     "arg.render_out": {
       "en": "folder for one subfolder per rendered photo (existing ones are never overwritten)",
       "pt-BR": "pasta com uma subpasta por foto renderizada (as que já existem nunca são sobrescritas)"
+    },
+    "cmd.ops.georef-render-demo": {
+      "en": "development demonstration, never operational: render photos with the homography fitted to their ground-truth points",
+      "pt-BR": "demonstração de desenvolvimento, nunca operacional: renderiza fotos com a homografia ajustada aos pontos do gabarito"
     },
     "cmd.ops.cog-validate": {
       "en": "validate a COG independently under an output profile: structure, space and content",

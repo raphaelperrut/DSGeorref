@@ -2995,7 +2995,7 @@
         "EPIC-096"
       ],
       "evidence_or_test": "test_technical_canonical_output_and_optional_web_derivative_lineage",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-CRS-006-a-saida-tecnica-canonica-preserva-crs-e-lineage-derivados-web-opcionais.md",
       "owning_context": "BC-006",

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/processing-plan/eligibility-report/1.0.0",
+  "$id": "https://dsgeorref.local/processing-plan/eligibility-report/1.1.0",
   "title": "DSGeorref — relatório de elegibilidade do planner",
-  "description": "EPIC-029 Lote 2 (REQ-AI-014, ADR-051). Para cada capability do catálogo, na ordem das etapas: elegível, ou todos os motivos da recusa, numa ordem fixa. Ligado às versões e aos SHA-256 dos dois catálogos e ao SHA-256 do contexto; o próprio relatório tem SHA-256 do JSON canônico sem o campo sha256. Mesmas entradas, mesmo relatório. blocked_stages lista as etapas do plano que ficaram sem capability elegível.",
+  "description": "EPIC-029 Lote 2 (REQ-AI-014, ADR-051). Para cada capability do catálogo, na ordem das etapas: elegível, ou todos os motivos da recusa, numa ordem fixa. Ligado às versões e aos SHA-256 dos dois catálogos e ao SHA-256 do contexto; o próprio relatório tem SHA-256 do JSON canônico sem o campo sha256. Mesmas entradas, mesmo relatório. blocked_stages lista as etapas do plano que ficaram sem capability elegível. Desde 1.1.0 (EPIC-044 Lote 3): o tipo render.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -35,7 +35,7 @@
   },
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "stage_catalog": {
       "$ref": "#/$defs/catalog"
@@ -59,6 +59,7 @@
           "reference_search",
           "matching",
           "verification",
+          "output",
           "provenance"
         ]
       }
@@ -91,7 +92,8 @@
               "classic",
               "ai",
               "verifier",
-              "record"
+              "record",
+              "render"
             ]
           },
           "eligible": {

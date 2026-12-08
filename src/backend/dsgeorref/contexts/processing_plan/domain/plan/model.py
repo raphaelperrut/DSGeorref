@@ -19,7 +19,7 @@ from ..catalog import PlanError, digest
 from ..catalog.capabilities import PROFILE_KINDS
 from ..catalog.fields import keys, version
 
-PLAN_SCHEMA_VERSION = "2.0.0"
+PLAN_SCHEMA_VERSION = "2.1.0"  # 2.1.0: profiles.output_profile (EPIC-044)
 STRATEGIES = ("classic-first",)
 STATES = ("draft", "validated", "superseded")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")

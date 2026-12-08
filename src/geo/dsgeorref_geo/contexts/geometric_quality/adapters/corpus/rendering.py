@@ -4,8 +4,10 @@
 Renders the georeferenced outputs of every photo the SGV accepted in a run: for each
 positive pair (or each one named by --pair) whose verdict is `accepted` and judges that
 very candidate, `OUT/<pair>/` gets the output grid, the technical COG (reference CRS), the
-delivery COG (EPSG:4674), their validity masks and `render.json`, each COG validated
-before it is published (producing.py). Only accepted photos become COGs: a rejected or
+delivery COG (EPSG:4674), their validity masks, `render.json` and `provenance.json` (Lote
+3: BC-013 artifact set `render-<window source>-<pair>`, from the photo asset and the
+candidate and verdict of `georef-<window source>-<pair>`), each COG validated before it
+is published (producing.py). Only accepted photos become COGs: a rejected or
 reviewable one is listed in `not_rendered` with its verdict, never rendered.
 
 A photo that cannot be rendered (file missing or changed, refused by the output profile,
@@ -14,6 +16,7 @@ holds back the rest of the run. Exit 0 every accepted photo rendered; 3 some pho
 1 unusable input (nothing rendered).
 """
 
+import hashlib
 import json
 from collections.abc import Iterable, Mapping
 from pathlib import Path
@@ -49,19 +52,76 @@ def _inputs(
     return manifest, run, parsed, metadata
 
 
-def _accepted(folders: tuple[Path, Path], pair_id: str) -> tuple[dict[str, Any], str]:
+def _accepted(folders: tuple[Path, Path], pair_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """The candidate and its verdict, bound together."""
     candidate = load(folders[0] / f"{pair_id}.json", "candidato")
-    estimated = candidate.get("status") == "estimated"
-    verdict = sgv.parse_verdict(load(folders[1] / f"{pair_id}.json", "veredito"), estimated)
+    document = load(folders[1] / f"{pair_id}.json", "veredito")
+    verdict = sgv.parse_verdict(document, candidate.get("status") == "estimated")
     if verdict.candidate_sha256 != sgv.digest(candidate) or verdict.candidate_id != pair_id:
         raise corpus.CorpusError("o veredito é de outro candidato")
-    return candidate, verdict.verdict
+    return candidate, document
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _lineage(
+    manifest: Manifest, run: Mapping[str, Any], folders: tuple[Path, Path], pair_id: str
+) -> dict[str, Any]:
+    """The lineage of a render (EPIC-044 Lote 3): the photo as a corpus asset, the
+    candidate and the verdict as members of the georeference artifact set, and the SGV
+    profile that accepted the photo."""
+    pair = next(p for p in manifest.pairs if p.pair_id == pair_id)
+    asset = next(a for a in manifest.assets if a.asset_id == pair.target_asset_id)
+    window = run["window_source"]
+    georef = f"georef-{window}-{pair_id}"
+    verdict = load(folders[1] / f"{pair_id}.json", "veredito")
+    inputs = [
+        {
+            "role": "target",
+            "name": Path(asset.path).name,
+            "sha256": asset.sha256,
+            "origin": {"kind": "asset", "id": asset.asset_id},
+        }
+    ]
+    for role, folder, name in (
+        ("candidate", folders[0], "candidatos"),
+        ("verdict", folders[1], "vereditos"),
+    ):
+        inputs.append(
+            {
+                "role": role,
+                "name": f"{name}/{pair_id}.json",
+                "sha256": _sha(folder / f"{pair_id}.json"),
+                "origin": {"kind": "artifact_set", "id": georef},
+            }
+        )
+    sgv_profile = verdict["profile"]
+    return {
+        "artifact_set": f"render-{window}-{pair_id}",
+        "project": manifest.corpus_id,
+        "retention": "project",
+        "inputs": inputs,
+        "policies": [
+            {
+                "kind": "sgv_profile",
+                "id": sgv_profile["profile_id"],
+                "version": sgv_profile["profile_version"],
+                "sha256": sgv_profile["sha256"],
+            }
+        ],
+        "verdict": {
+            "verdict": verdict["verdict"],
+            "failure_class": verdict["failure_class"],
+            "evidence_sha256": verdict["evidence_digest"],
+        },
+    }
 
 
 def _render_all(
     manifest: Manifest,
-    rows: list[Mapping[str, Any]],
+    run: Mapping[str, Any],
     folders: tuple[Path, Path],
     settings: tuple[out.OutputProfile, out.CaptureMetadata | None, Path, LocalCorpusFiles],
 ) -> tuple[dict[str, Any], dict[str, str], list[str]]:
@@ -69,17 +129,21 @@ def _render_all(
     assets = {a.asset_id: a for a in manifest.assets}
     pairs = {p.pair_id: p for p in manifest.pairs}
     rendered, skipped, apart = {}, {}, []
-    for row in rows:
+    for row in run["chosen"]:
         pair_id = str(row["pair_id"])
         try:
             if "problem" in row:
                 raise corpus.CorpusError(f"a rodada não estimou este par: {row['problem']}")
             candidate, verdict = _accepted(folders, pair_id)
-            if verdict != "accepted":
-                skipped[pair_id] = f"veredito {verdict}: só foto aceita pelo SGV vira COG"
+            if verdict["verdict"] != "accepted":
+                reason = f"veredito {verdict['verdict']}: só foto aceita pelo SGV vira COG"
+                skipped[pair_id] = reason
                 continue
             photo = files.locate(assets[pairs[pair_id].target_asset_id].path)
-            rendered[pair_id] = render_photo(photo, candidate, profile, capture, target / pair_id)
+            lineage = _lineage(manifest, run, folders, pair_id)
+            rendered[pair_id] = render_photo(
+                photo, candidate, profile, capture, target / pair_id, lineage
+            )
         except OutsideRoot:
             raise
         except (ValueError, OSError, KeyError) as error:  # GeoreferencingError, CorpusError...
@@ -118,7 +182,7 @@ def render_file(
         rows = _chosen(run, options.get("pairs") or ())
         target.mkdir(parents=True, exist_ok=True)
         settings = (profile, capture, target, LocalCorpusFiles(base))
-        rendered, skipped, apart = _render_all(manifest, rows, folders, settings)
+        rendered, skipped, apart = _render_all(manifest, {**run, "chosen": rows}, folders, settings)
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
     except (homography.GeoreferencingError, corpus.CorpusError, OSError) as error:
@@ -127,6 +191,7 @@ def render_file(
         "ok": not apart,
         "profile": profile.reference(),
         "rendered": {k: [o["file"]["name"] for o in v["outputs"]] for k, v in rendered.items()},
+        "provenance": {k: v["provenance_sha256"] for k, v in rendered.items()},
         "warnings": {k: v["warnings"] for k, v in rendered.items() if v["warnings"]},
         "not_rendered": skipped,
         "problems": apart,

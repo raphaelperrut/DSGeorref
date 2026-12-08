@@ -86,7 +86,7 @@ def test_stage_precondition_budget_evidence_planner() -> None:
     blocked = _plan(unpinned)
     assert _codes(blocked, "classico") == ["profile_not_pinned"]
     assert _codes(blocked, "sgv") == ["missing_precondition"]
-    assert blocked["blocked_stages"] == ["matching", "verification", "provenance"]
+    assert blocked["blocked_stages"] == ["matching", "verification", "output", "provenance"]
     # Every reason that applies is recorded, in a fixed order.
     worst = _with(stages=["matching"], evidence=[], profiles={})
     worst["budget"] = {"work_units_per_item": 1, "network": False}
@@ -133,7 +133,7 @@ def test_a_capability_that_uses_the_network_needs_a_plan_that_allows_it() -> Non
         (lambda c: c.update(stages=["saida"]), "stages usa só"),
         (lambda c: c.update(evidence=["foto"]), "evidence usa só"),
         (lambda c: c["profiles"].update(sgv_profile="abc"), "SHA-256"),
-        (lambda c: c["profiles"].update(output_profile="0" * 64), "profiles usa só"),
+        (lambda c: c["profiles"].update(quality_profile="0" * 64), "profiles usa só"),
         (lambda c: c["budget"].update(work_units_per_item=0), "inteiro >= 1"),
         (lambda c: c.update(extra=True), "chaves devem ser exatamente"),
     ],
@@ -158,7 +158,12 @@ def test_ops_plan_eligibility(tmp_path: Path) -> None:
     poor = tmp_path / "contexto.json"
     poor.write_text(json.dumps(_with(budget={"work_units_per_item": 3, "network": False})))
     code, report = _cli(str(poor), "--catalog", str(OFFICIAL))
-    assert code == 3 and report["blocked_stages"] == ["matching", "verification", "provenance"]
+    assert code == 3 and report["blocked_stages"] == [
+        "matching",
+        "verification",
+        "output",
+        "provenance",
+    ]
     poor.write_text("[", encoding="utf-8")
     code, report = _cli(str(poor), "--catalog", str(OFFICIAL))
     assert code == 1 and report["ok"] is False

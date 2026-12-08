@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0.0",
+  "schema_version": "2.1.0",
   "id": "0193b1a0-0000-7000-8000-000000000001",
   "project_id": "0193b1a0-0000-7000-8000-000000000002",
   "input_snapshot_id": "0193b1a0-0000-7000-8000-000000000003",
@@ -15,25 +15,27 @@
   ],
   "strategy": "classic-first",
   "quality_profile_id": "sgv-aerofoto-historica@0.1.0",
-  "output_profile_id": null,
+  "output_profile_id": "saida-cog-historica@0.1.0",
   "catalogs": {
     "stage": {
-      "version": "1.0.0",
-      "sha256": "378b7e04fa4fbdd855aaf08d36a1c1f99c237b8e4eddbbe90dd78b39a38d3239"
+      "version": "1.1.0",
+      "sha256": "e97adb497086bd374ec0425dcd6494aa003a2141fa7155565568f5d4a7a68b49"
     },
     "capability": {
-      "version": "1.0.0",
-      "sha256": "807501591384f3a564831cc400cd95d05bea56c8327ec37c29e5c7308108d655"
+      "version": "1.1.0",
+      "sha256": "535ed264f41e58ea037da8eb448f331a8dbb64a1d5910e524feda697ffc2b120"
     }
   },
   "capabilities": [
     "busca-provavel@1.0.0",
     "classico@1.0.0",
     "sgv@1.0.0",
+    "cog-canonico@1.0.0",
     "proveniencia@1.0.0"
   ],
   "profiles": {
     "matching_profile": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003",
+    "output_profile": "f81b97b9cacc53a9c39eef391f696f296a07c91da47f01d36fbc8e0595bde8e9",
     "search_profile": "68ee5f4795c8345fa64fce7c42b59cfa08a12f624007824626613a35180d38d1",
     "sgv_profile": "ed7d5c12a634a20977d4e663d2061e32acef5540bf7f5339e59ffea64066554e"
   },
@@ -41,8 +43,8 @@
     "work_units_per_item": 8,
     "network": false
   },
-  "eligibility_sha256": "db179b47082f67c2af897a204511e4d5fa63f0c31e3903a974b110cfc0d772cc",
+  "eligibility_sha256": "206bb6cec3a924cb1094de82dfde1f33252b7a07414de9c693fb51f1dc90c408",
   "state": "validated",
   "revision": 1,
-  "digest": "4040b005d082fc0c34aa82c1d5d29938868e1e91558275c530806bd725f4f30b"
+  "digest": "2814c4ee6a066d443c993ea0dcd2a57fef3df10fcf87654815b575858aee4829"
 }

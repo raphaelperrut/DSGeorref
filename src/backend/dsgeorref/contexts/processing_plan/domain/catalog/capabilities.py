@@ -25,9 +25,10 @@ from typing import Any
 from .fields import IDENT, SEMVER, PlanError, digest, keys, names, prose, text, version
 from .stages import EVIDENCE, EXTERNAL, PRODUCED, StageCatalog
 
-CAPABILITY_CATALOG_SCHEMA_VERSION = "1.0.0"
-KINDS = ("bootstrap", "retrieval", "classic", "ai", "verifier", "record")
-PROFILE_KINDS = ("search_profile", "matching_profile", "sgv_profile")
+CAPABILITY_CATALOG_SCHEMA_VERSION = "1.1.0"  # 1.1.0: render, output_profile (EPIC-044)
+KINDS = ("bootstrap", "retrieval", "classic", "ai", "verifier", "record", "render")
+PROFILE_KINDS = ("search_profile", "matching_profile", "sgv_profile", "output_profile")
+RASTER = "georeferenced_raster"
 SEARCH_ONLY = ("reference_candidates",)
 CAPABILITY_KEYS = (
     "capability_id",
@@ -123,6 +124,12 @@ def _kind_violations(capability: Capability) -> list[str]:
         )
     if "acceptance" in outputs and capability.kind != "verifier":
         out.append(f"{where}: só um verificador emite aceite")
+    if (RASTER in outputs) != (capability.kind == "render"):
+        out.append(f"{where}: só um render produz {RASTER}, e todo render o produz")
+    if capability.kind == "render" and (
+        outputs != {RASTER} or "acceptance" not in capability.preconditions
+    ):
+        out.append(f"{where}: render só produz {RASTER} e só de uma foto aceita (acceptance)")
     if capability.kind == "ai":
         if outputs & {"acceptance", "sgv_verdict"}:
             out.append(f"{where}: IA nunca emite veredito nem aceite")

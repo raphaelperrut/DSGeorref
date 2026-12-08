@@ -28,11 +28,12 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--provenance", required=True, help=m("arg.res_provenance"))
         leaf.add_argument("--out", required=True, help=m("arg.res_out"))
         leaf.add_argument("--root", help=m("arg.corpus_root"))
+        leaf.add_argument("--renders", help=m("arg.res_renders"))
     elif action == "output-grid":  # EPIC-044 Lote 1
         leaf.add_argument("candidate", help=m("arg.out_candidate"))
         leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))
         leaf.add_argument("--capture", help=m("arg.out_capture"))
-    elif action in ("georef-render", "cog-validate"):  # EPIC-044 Lote 2
+    elif action in ("georef-render", "cog-validate", "georef-render-demo"):  # EPIC-044
         render_arguments(leaf, action, m)
     elif action == "source-fetch":  # EPIC-027 Lote 3
         leaf.add_argument("catalog", help=m("arg.src_catalog"))
@@ -63,8 +64,9 @@ def render_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         leaf.add_argument("--validity", help=m("arg.cog_validity"))
         return
     leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
-    leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
-    leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
+    if action == "georef-render":
+        leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+        leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
     leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))
     leaf.add_argument("--out", required=True, help=m("arg.render_out"))
     leaf.add_argument("--root", help=m("arg.corpus_root"))

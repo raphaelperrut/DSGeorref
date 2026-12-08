@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/processing-plan/planning-context/1.0.0",
+  "$id": "https://dsgeorref.local/processing-plan/planning-context/1.1.0",
   "title": "DSGeorref — contexto de planejamento",
-  "description": "EPIC-029 Lote 2 (REQ-AI-014). O que o planner sabe antes de qualquer execução: as etapas que o plano quer (na ordem do catálogo de etapas), a evidência já disponível, os perfis fixados pelo SHA-256 para cada tipo que uma capability pode exigir e o orçamento do plano (unidades de trabalho por imagem e uso de rede). O domínio confere que as etapas existem no catálogo e seguem a sua ordem. Lido por `dsgeorref ops plan-eligibility`.",
+  "description": "EPIC-029 Lote 2 (REQ-AI-014). O que o planner sabe antes de qualquer execução: as etapas que o plano quer (na ordem do catálogo de etapas), a evidência já disponível, os perfis fixados pelo SHA-256 para cada tipo que uma capability pode exigir e o orçamento do plano (unidades de trabalho por imagem e uso de rede). O domínio confere que as etapas existem no catálogo e seguem a sua ordem. Lido por `dsgeorref ops plan-eligibility`. Desde 1.1.0 (EPIC-044 Lote 3): a evidência georeferenced_raster e o perfil output_profile.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,7 +14,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "stages": {
       "type": "array",
@@ -25,6 +25,7 @@
           "reference_search",
           "matching",
           "verification",
+          "output",
           "provenance"
         ]
       }
@@ -44,7 +45,8 @@
           "homography",
           "sgv_verdict",
           "acceptance",
-          "provenance_manifest"
+          "provenance_manifest",
+          "georeferenced_raster"
         ]
       }
     },
@@ -61,6 +63,10 @@
           "pattern": "^[a-f0-9]{64}$"
         },
         "sgv_profile": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "output_profile": {
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
         }

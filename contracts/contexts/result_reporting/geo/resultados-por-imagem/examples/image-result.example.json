@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "image": {
     "id": "b1",
     "name": "b1.tif",
@@ -272,6 +272,7 @@
   },
   "lineage": {
     "candidate_sha256": "0e59b91a37bc7cc5528be6fa0c41e87eee1b7bf7397c31a8386f257563c2f0fd",
-    "provenance_sha256": "b1b08849e28ec4ea4253a804895e556936dd242c34f3c8d5203945acf0b1dd15"
+    "provenance_sha256": "b1b08849e28ec4ea4253a804895e556936dd242c34f3c8d5203945acf0b1dd15",
+    "render_provenance_sha256": null
   }
 }

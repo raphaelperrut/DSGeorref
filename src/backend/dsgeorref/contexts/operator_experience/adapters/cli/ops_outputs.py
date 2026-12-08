@@ -21,7 +21,10 @@ def results(args: Any, env: Mapping[str, str], out: IO[str] | None) -> int:
     from dsgeorref.contexts.result_reporting.adapters.results.command import results_file
 
     folders = (Path(args.candidates), Path(args.verdicts), Path(args.provenance))
-    report, code = results_file(Path(args.manifest), folders, Path(args.out), _path(args.root), env)
+    places = (Path(args.out), _path(args.root))
+    report, code = results_file(
+        Path(args.manifest), folders, places[0], places[1], env, _path(args.renders)
+    )
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return code
 

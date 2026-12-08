@@ -197,8 +197,18 @@ def _one(status: str, diagnostic: Doc | None, lineage: Doc) -> Doc:
     return rs.result(image, status, "x-positivo", diagnostic, lineage)
 
 
+def from_verdict_like() -> Doc:
+    """A verification diagnostic, as a rejection carries."""
+    return rs.unavailable(TAXONOMY, "x") | {"stage": "verification"}
+
+
 def test_status_invariants() -> None:
     full = {"candidate_sha256": "b" * 64, "provenance_sha256": "c" * 64}
+    full["render_provenance_sha256"] = None
+    rendered = {**full, "render_provenance_sha256": "d" * 64}
+    accepted = _one("accepted", None, rendered)  # 1.1.0: an accepted image may be rendered
+    jsonschema.validate(accepted, RESULT)
+    verdict = from_verdict_like()
     missing = rs.unavailable(TAXONOMY, "arquivo ausente: dir/x.tif")
     _one("failed", missing, rs.NO_LINEAGE)
     for status, diagnostic, lineage in (
@@ -207,6 +217,8 @@ def test_status_invariants() -> None:
         ("rejected", missing, full),  # a rejection is told by the SGV
         ("failed", None, rs.NO_LINEAGE),  # a failure is always explained
         ("cancelled", None, full),  # nothing ran, nothing to trace
+        ("reviewable", None, rendered),  # only an accepted image is ever rendered
+        ("rejected", verdict, rendered),
         ("lost", None, full),
     ):
         with pytest.raises(rs.ResultError):

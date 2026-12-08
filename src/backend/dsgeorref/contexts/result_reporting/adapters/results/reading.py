@@ -123,3 +123,21 @@ def attempt_documents(
     if [i.sha256 for i in record.inputs if i.role == "target"] != [image_sha256]:
         raise ResultError("a proveniência é de outra imagem")
     return candidate, verdict, record
+
+
+def render_lineage(renders: Path, pair_id: str, image_sha256: str, candidates: Path) -> str | None:
+    """The provenance SHA-256 of the render of an accepted image (georef-render, EPIC-044
+    Lote 3), bound to this image and this candidate; None when it was not rendered."""
+    path = renders / pair_id / "provenance.json"
+    if not path.is_file():
+        return None
+    try:
+        record = prov.parse_provenance(load(path, "proveniência da renderização"))
+    except (Unusable, prov.ProvenanceError) as error:
+        raise ResultError(str(error)) from error
+    roles = {i.role: i.sha256 for i in record.inputs}
+    if record.operation != "render" or roles.get("target") != image_sha256:
+        raise ResultError("a renderização é de outra imagem")
+    if roles.get("candidate") != file_sha256(candidates / f"{pair_id}.json"):
+        raise ResultError("a renderização é de outro candidato")
+    return record.sha256

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/result-reporting/image-results/1.0.0",
+  "$id": "https://dsgeorref.local/result-reporting/image-results/1.1.0",
   "title": "DSGeorref — exportação dos resultados por imagem",
-  "description": "EPIC-030 Lote 3 (REQ-EPIC-037). O arquivo results.json de ops georef-results: a execução de onde vieram os resultados (corpus, digest, origem das janelas, perfis de matching e do SGV), a versão da taxonomia, a contagem por status, um ImageResult 1.0.0 (image-result.schema.json) por imagem e, à parte, as imagens que não puderam ser reportadas (unreported: a imagem, a tentativa e o problema em palavras). Cada imagem aparece uma vez só, numa das duas listas, em ordem de caminho relativo; uma imagem à parte nunca segura o resto do lote. results.csv traz as mesmas linhas achatadas, com status unreported e a coluna problem para as imagens à parte.",
+  "description": "EPIC-030 Lote 3 (REQ-EPIC-037). O arquivo results.json de ops georef-results: a execução de onde vieram os resultados (corpus, digest, origem das janelas, perfis de matching e do SGV), a versão da taxonomia, a contagem por status, um ImageResult 1.1.0 (image-result.schema.json) por imagem e, à parte, as imagens que não puderam ser reportadas (unreported: a imagem, a tentativa e o problema em palavras). Cada imagem aparece uma vez só, numa das duas listas, em ordem de caminho relativo; uma imagem à parte nunca segura o resto do lote. results.csv traz as mesmas linhas achatadas, com status unreported e a coluna problem para as imagens à parte. 1.1.0 (EPIC-044 Lote 3): os resultados são ImageResult 1.1.0, e o CSV ganha a coluna render_provenance_sha256.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "taxonomy_version": {
       "type": "string",
@@ -100,7 +100,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "description": "ImageResult 1.0.0 (image-result.schema.json)"
+        "description": "ImageResult 1.1.0 (image-result.schema.json)"
       }
     },
     "unreported": {

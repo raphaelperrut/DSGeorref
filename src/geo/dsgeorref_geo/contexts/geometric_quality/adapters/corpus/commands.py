@@ -19,6 +19,7 @@ from typing import Any
 from ...application.corpus_verification import UNUSABLE, verify
 from ...domain import corpus
 from .baselining import baseline_file
+from .demonstrating import demo_file
 from .evaluating import evaluate_file
 from .evaluating_search import search_evaluate_file
 from .filesystem import LocalCorpusFiles, OutsideRoot
@@ -170,3 +171,10 @@ def georef_render_file(
 ) -> tuple[dict[str, Any], int]:
     """`ops georef-render` (EPIC-044 Lote 2), see rendering.py."""
     return render_file(manifest, folders, profile, out, options)
+
+
+def georef_render_demo_file(
+    manifest: Path, profile: Path, out: Path, options: Mapping[str, Any]
+) -> tuple[dict[str, Any], int]:
+    """`ops georef-render-demo` (EPIC-044 Lote 3), see demonstrating.py."""
+    return demo_file(manifest, profile, out, options)

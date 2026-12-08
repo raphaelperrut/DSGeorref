@@ -1,7 +1,9 @@
 # Saída georreferenciada: OutputProfile e grades (BC-006, EPIC-044)
 
 Como uma homografia aceita pelo SGV vira o raster georreferenciado (ADR-042). O Lote 1
-define o perfil e as grades; o Lote 2 renderiza, grava os COGs e os valida.
+define o perfil e as grades; o Lote 2 renderiza, grava os COGs e os valida; o Lote 3
+traz a proveniência, os papéis canônico e derivado, a etapa `output` do ProcessingPlan
+e a demonstração no AST-10.
 
 - `output-profile.schema.json` 1.0.0: o perfil de saída (OutputProfile).
 - `capture-metadata.schema.json` 1.0.0: o que se sabe do voo e da digitalização, tudo
@@ -98,13 +100,57 @@ foto. Na entrega, o centro do pixel em graus vai para UTM e, pela homografia, pa
   saída inválida, destino existente), com a mensagem, e o resto da rodada segue.
 
 Por foto, em `SAIDA/<par>/`: `output-grid.json`, `technical.tif`,
-`technical.validity.tif`, `delivery.tif`, `delivery.validity.tif` e `render.json` (o
-que foi feito, por SHA-256). Os COGs levam as tags `DSGEOREF_*` com o perfil, o
+`technical.validity.tif`, `delivery.tif`, `delivery.validity.tif`, `render.json` (o
+que foi feito, por SHA-256) e `provenance.json` (Lote 3). Os COGs levam as tags `DSGEOREF_*` com o perfil, o
 candidato, a foto e a grade.
 
 **Sem meio pixel, medido:** renderizada com a homografia verdadeira do par sintético,
 a foto cai sobre a referência com deslocamento de 0,016 px (correlação de fase), no UTM
 e em EPSG:4674.
+
+## Papéis, proveniência e lineage (Lote 3, REQ-CRS-006)
+
+- **`technical.tif` é a saída canônica**, no CRS da referência para onde a homografia
+  leva (as medidas do SGV valem nele). **`delivery.tif` (EPSG:4674) é um derivado** da
+  mesma foto e da mesma homografia, renderizado direto do original, e nunca substitui o
+  técnico. A tag `DSGEOREF_ROLE` diz qual é qual (`canonical`, `derivative`), e o
+  técnico se valida sozinho, sem o derivado.
+- **`provenance.json`**, um documento de proveniência do BC-013 por foto:
+  - artifact set `render-<origem das janelas>-<par>`, com todos os arquivos publicados
+    por SHA-256;
+  - entradas: a foto como ativo do corpus, e o candidato e o veredito como membros do
+    artifact set `georef-<origem>-<par>` do `georef-provenance`;
+  - atividade `render`, com o executor (homografia inversa amostrada pelo `cv2.remap`,
+    reamostragem do perfil, margem da borda e versões das bibliotecas);
+  - políticas: o perfil de saída e o perfil do SGV que aceitou a foto;
+  - resultado: sucesso, com o veredito do SGV.
+- **Lineage no resultado por imagem:** `ops georef-results --renders SAIDA` coloca o
+  SHA-256 dessa proveniência em `lineage.render_provenance_sha256` da imagem aceita
+  (ImageResult 1.1.0).
+- **ProcessingPlan:** a etapa `output` (catálogo 1.1.0), com a capability
+  `cog-canonico` do tipo `render`, que só produz `georeferenced_raster`, sempre a partir
+  de `acceptance`, com o perfil `output_profile` fixado pelo SHA-256 no plano 2.1.0.
+
+## Demonstração no AST-10 (não operacional)
+
+Nenhuma foto do AST-10 é aceita pelo SGV hoje, então nenhuma vira COG pelo
+`georef-render`. Para ver a saída em fotos reais, `ops georef-render-demo` renderiza cada
+foto com a homografia ajustada aos pontos do gabarito do Owner (o piso de todo
+candidato), pelo mesmo renderizador, validador e publicação:
+- tudo diz que não é operacional: `render.json` (`operational: false`), a tag
+  `DSGEOREF_OPERATIONAL` e `demo.json`; não há proveniência, e nada disso entra num
+  resultado, num plano ou numa entrega;
+- a foto e o gabarito são conferidos contra o SHA-256 do manifesto;
+- `SAIDA/demo.json` guarda só o que pode entrar no repositório: por foto, o RMSE do piso
+  do gabarito, as grades, a resolução e o SHA-256 de cada saída. Nunca um ponto, nunca
+  uma imagem.
+
+```bash
+dsgeorref ops georef-render-demo infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json \
+  --output-profile contracts/contexts/georeferencing/geo/saida-cog/examples/output-profile.example.json \
+  --capture contracts/contexts/georeferencing/geo/saida-cog/examples/capture-metadata.example.json \
+  --out DEMO [--root RAIZ] [--pair ID ...]
+```
 
 ## Validação independente do COG
 
@@ -125,6 +171,8 @@ dsgeorref ops georef-render MANIFESTO --candidates CANDIDATOS --verdicts VEREDIT
   --output-profile PERFIL.json --out SAIDA [--root RAIZ] [--capture CAPTURA.json] [--pair ID ...]
 dsgeorref ops cog-validate ARQUIVO.tif --output-profile PERFIL.json \
   [--grid output-grid.json --kind technical|delivery] [--validity ARQUIVO.validity.tif]
+dsgeorref ops georef-render-demo MANIFESTO --output-profile PERFIL.json --out DEMO \
+  [--root RAIZ] [--capture CAPTURA.json] [--pair ID ...]
 ```
 
 - `output-grid` imprime as grades e não grava nada. Saída 0 a grade; 3 recusado (sem
@@ -132,3 +180,5 @@ dsgeorref ops cog-validate ARQUIVO.tif --output-profile PERFIL.json \
 - `georef-render`: saída 0 toda foto aceita renderizada; 3 alguma foto à parte; 1
   entrada inutilizável.
 - `cog-validate`: saída 0 válido; 3 inválido, com os problemas; 1 entrada inutilizável.
+- `georef-render-demo`: saída 0 toda foto renderizada; 3 alguma foto à parte; 1 entrada
+  inutilizável.

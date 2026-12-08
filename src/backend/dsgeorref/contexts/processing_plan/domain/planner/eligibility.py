@@ -24,7 +24,7 @@ from typing import Any
 from ..catalog import Capability, CapabilityCatalog, StageCatalog, digest
 from .context import PlanningContext
 
-REPORT_SCHEMA_VERSION = "1.0.0"
+REPORT_SCHEMA_VERSION = "1.1.0"  # 1.1.0: kind render (EPIC-044)
 REASONS = (
     "stage_not_in_plan",
     "classic_baseline_required",

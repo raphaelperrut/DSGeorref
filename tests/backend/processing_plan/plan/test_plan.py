@@ -61,6 +61,7 @@ def test_no_duplicate_modes_processing_plan_roundtrip() -> None:
         "busca-provavel@1.0.0",
         "classico@1.0.0",
         "sgv@1.0.0",
+        "cog-canonico@1.0.0",  # the output stage, catalog 1.1.0 (EPIC-044 Lote 3)
         "proveniencia@1.0.0",
     ]
     assert built["state"] == "validated" and built["revision"] == 1
@@ -120,7 +121,7 @@ def test_the_execution_snapshot_is_what_the_jobs_run() -> None:
     assert [key for key, _ in chains] == sorted(i["asset_id"] for i in EXAMPLE["inputs"])
     for _key, units in chains:
         assert [u.kind for u in units] == EXAMPLE["capabilities"]
-        assert {u.resource_class for u in units} == {"standard"}
+        assert {u.resource_class for u in units} == {"standard", "batch"}  # output is batch
         assert all(u.payload_ref.startswith(f"processing-plan:{EXAMPLE['digest']}#") for u in units)
 
 
@@ -175,7 +176,7 @@ def test_ops_plan_create_and_show(tmp_path: Path) -> None:
     saved = tmp_path / "plano.json"
     saved.write_text(json.dumps(created), encoding="utf-8")
     code, shown = _cli("plan-show", str(saved))
-    assert code == 0 and shown["plan"] == EXAMPLE and len(shown["execution"]["units"]) == 8
+    assert code == 0 and shown["plan"] == EXAMPLE and len(shown["execution"]["units"]) == 10
     blocked = copy.deepcopy(REQUEST)
     blocked["context"]["budget"]["work_units_per_item"] = 3
     path = tmp_path / "pedido.json"

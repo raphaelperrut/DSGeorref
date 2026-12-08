@@ -234,6 +234,23 @@ dsgeorref ops georef-results infra/benchmarks/corpora/ast10-mi1991/corpus-manife
   --out RESULTADOS
 ```
 
+## Saída georreferenciada do EPIC-044 (demonstração, não operacional)
+
+Nenhuma foto do AST-10 é aceita pelo SGV hoje, então nenhuma vira COG pelo
+`georef-render`. A demonstração renderiza as fotos com a homografia ajustada aos pontos
+do gabarito, pelo mesmo renderizador e validador, e marca tudo como não operacional:
+
+```bash
+dsgeorref ops georef-render-demo infra/benchmarks/corpora/ast10-mi1991/corpus-manifest.json \
+  --output-profile contracts/contexts/georeferencing/geo/saida-cog/examples/output-profile.example.json \
+  --capture contracts/contexts/georeferencing/geo/saida-cog/examples/capture-metadata.example.json \
+  --out DEMO
+```
+
+Os COGs ficam em `DEMO/<par>/` (técnico em EPSG:32723 e entrega em EPSG:4674) e nunca
+entram no repositório. Entra só `DEMO/demo.json`, com métricas e hashes, gravado aqui
+como `benchmark-epic-044-saida.json`.
+
 ## Baselines (EPIC-028 Lote 2)
 
 - **Sentinelas** (`sentinel-set.json`, versão 1.0.0): os 3 negativos difíceis da partição

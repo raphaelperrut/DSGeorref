@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/processing-plan/capability-catalog/1.0.0",
+  "$id": "https://dsgeorref.local/processing-plan/capability-catalog/1.1.0",
   "title": "DSGeorref — catálogo de capabilities do ProcessingPlan",
-  "description": "EPIC-029 Lote 1 (REQ-AI-008, REQ-AI-010, ADR-051). Cada capability é um contrato versionado que declara, antes de qualquer execução: etapa, tipo, entradas, pré-condições, saídas, o tipo de perfil que exige, o orçamento e, em palavras, quando é elegível. Bootstrap, busca e IA são capabilities dentro de etapas, nunca modos próprios (REQ-UX-002). O schema já impõe: busca e bootstrap só produzem reference_candidates (nunca GCP, homografia nem aceite); só um verificador aceita; IA nunca dá veredito e exige classic_failure. O domínio confere o resto contra o catálogo de etapas: etapa existente, saídas permitidas pela etapa, pré-condições entre as entradas e entradas vindas de fora ou de etapa anterior. O catálogo oficial fica em infra/processing-plan/capability-catalog.json.",
+  "description": "EPIC-029 Lote 1 (REQ-AI-008, REQ-AI-010, ADR-051). Cada capability é um contrato versionado que declara, antes de qualquer execução: etapa, tipo, entradas, pré-condições, saídas, o tipo de perfil que exige, o orçamento e, em palavras, quando é elegível. Bootstrap, busca e IA são capabilities dentro de etapas, nunca modos próprios (REQ-UX-002). O schema já impõe: busca e bootstrap só produzem reference_candidates (nunca GCP, homografia nem aceite); só um verificador aceita; IA nunca dá veredito e exige classic_failure. O domínio confere o resto contra o catálogo de etapas: etapa existente, saídas permitidas pela etapa, pré-condições entre as entradas e entradas vindas de fora ou de etapa anterior. O catálogo oficial fica em infra/processing-plan/capability-catalog.json. Desde 1.1.0 (EPIC-044 Lote 3): o tipo render, que só produz georeferenced_raster e exige acceptance (só foto aceita pelo SGV vira raster), e o perfil output_profile.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "catalog_version": {
       "type": "string",
@@ -68,7 +68,8 @@
             "classic",
             "ai",
             "verifier",
-            "record"
+            "record",
+            "render"
           ]
         },
         "summary": {
@@ -94,7 +95,8 @@
               "homography",
               "sgv_verdict",
               "acceptance",
-              "provenance_manifest"
+              "provenance_manifest",
+              "georeferenced_raster"
             ]
           }
         },
@@ -113,7 +115,8 @@
               "homography",
               "sgv_verdict",
               "acceptance",
-              "provenance_manifest"
+              "provenance_manifest",
+              "georeferenced_raster"
             ]
           }
         },
@@ -127,7 +130,8 @@
               "homography",
               "sgv_verdict",
               "acceptance",
-              "provenance_manifest"
+              "provenance_manifest",
+              "georeferenced_raster"
             ]
           },
           "minItems": 1
@@ -137,6 +141,7 @@
             "search_profile",
             "matching_profile",
             "sgv_profile",
+            "output_profile",
             null
           ]
         },
@@ -222,6 +227,51 @@
               "preconditions": {
                 "contains": {
                   "const": "classic_failure"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "render"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "outputs": {
+                "items": {
+                  "const": "georeferenced_raster"
+                }
+              },
+              "preconditions": {
+                "contains": {
+                  "const": "acceptance"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "not": {
+                  "const": "render"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "outputs": {
+                "not": {
+                  "contains": {
+                    "const": "georeferenced_raster"
+                  }
                 }
               }
             }
