@@ -32,7 +32,9 @@ from rasterio.errors import NotGeoreferencedWarning
 
 from ...domain import homography as hg
 from ...domain import masking as mk
+from ..publication import write_request
 from .marking import with_metadata
+from .requesting import mask_request
 
 CHUNK = 1 << 20
 SCALES = {"uint8": 1.0, "uint16": 1 / 257.0}
@@ -145,4 +147,5 @@ def build_mask(
     )
     text = json.dumps(document, indent=1, ensure_ascii=False) + "\n"
     (out / "analysis-mask.json").write_text(text, encoding="utf-8")
+    write_request(out, mask_request(document))
     return document

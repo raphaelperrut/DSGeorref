@@ -61,3 +61,21 @@ ser tocado. Nada é apagado.
 Para o validador `json.schema`, o perfil ou `properties.schema` nomeia o contrato
 (`sgv-verdict/2.0.0`, `provenance/1.0.0`), lido pelo leitor do contexto dono. Sem leitor,
 o validador é HARD.
+
+## Quem publica o quê (EPIC-046 Lote 3)
+
+Os produtores do BC-006 não publicam sozinhos: cada um deixa um
+`publication-request.json` ao lado do que fez, e `ops artifactset-publish` faz o resto.
+
+- **`georef-render`**: COG técnico PRIMARY, COG de entrega, máscaras de validade,
+  grade, relatório, o veredito do SGV (`sgv-verdict.json`) e a proveniência. É um set de
+  **resultado**: passa pelo portão do SGV, que lê o veredito do próprio candidato.
+- **`georef-render-demo`**: os mesmos arquivos, sem PRIMARY (os COGs entram como
+  EVIDENCE). É um set de **apoio** e nunca vira resultado.
+- **`mask-build`** e **`mask-correct`**: a máscara é PRIMARY, com as classes declaradas, e
+  o documento entra como relatório. A versão corrigida tem entre as entradas a versão que
+  corrige e cada arquivo de correção.
+
+As entradas têm ids derivados do SHA-256
+(`uuid5(URL, "dsgeorref:sha256:<sha>")`), e o projeto é `corpus:<corpus_id>` ou
+`photo:<sha>`. A mesma entrada é sempre o mesmo id.

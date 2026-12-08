@@ -128,7 +128,9 @@ def demo_file(
             truth, gcp_sha, floor = _truth(manifest, files, pair_id)
             pair = next(p for p in manifest.pairs if p.pair_id == pair_id)
             photo = files.locate(assets[pair.target_asset_id].path)
-            source = Source(truth, gcp_sha, operational=False)
+            source = Source(
+                truth, gcp_sha, operational=False, project=f"corpus:{manifest.corpus_id}"
+            )
             report = render_source(photo, source, profile, capture, target / pair_id)
             grid = json.loads((target / pair_id / "output-grid.json").read_text("utf-8"))
             photos[pair_id] = _metrics(report, grid, floor)

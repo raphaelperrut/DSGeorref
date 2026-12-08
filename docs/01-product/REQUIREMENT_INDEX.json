@@ -1212,7 +1212,7 @@
         "EPIC-046"
       ],
       "evidence_or_test": "test_atomic_artifactset_publication_failure_recovery",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/Quality",
       "file": "REQ-ART-003-artifactsets-sao-imutaveis-e-publicados-atomicamente-somente-apos-sgv-va.md",
       "owning_context": "BC-003",
@@ -7974,7 +7974,7 @@
         "EPIC-097"
       ],
       "evidence_or_test": "test_cog_grid_metadata_overviews_validity_roundtrip_and_atomic_publication",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-RAS-005-cog-grade-metadados-overviews-e-validade-passam-por-round-trip-e-validac.md",
       "owning_context": "BC-013",

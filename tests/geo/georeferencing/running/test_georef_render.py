@@ -290,7 +290,15 @@ def test_technical_canonical_output_and_optional_web_derivative_lineage(
     summary = json.loads((rendered["report"] / "render.json").read_text("utf-8"))
     assert summary["provenance"][POSITIVE] == record.sha256 == provenance_digest(document)
     items = {i.name: i.sha256 for i in record.items}
-    expected = {f.name for f in folder.iterdir()} - {"provenance.json"}
+    # The verdict and the publication request (EPIC-046 Lote 3) are for the publication:
+    # the verdict is an input of the render, never one of its outputs.
+    expected = {f.name for f in folder.iterdir()} - {
+        "provenance.json",
+        "sgv-verdict.json",
+        "publication-request.json",
+    }
+    verdict = json.loads((rendered["verdicts"] / f"{POSITIVE}.json").read_text("utf-8"))
+    assert json.loads((folder / "sgv-verdict.json").read_text("utf-8")) == verdict
     assert set(items) == expected and all(items[n] == _sha(folder / n) for n in items)
     roles_in = {i.role: i.sha256 for i in record.inputs}
     assert roles_in["target"] == report["photo_sha256"]
@@ -346,3 +354,70 @@ def test_the_demonstration_renders_with_the_ground_truth_and_says_so(
         run(*args, "--root", str(ran["root"]), "--pair", "nenhum", command="georef-render-demo")[0]
         == 1
     )
+
+
+def _publish(folder: Path, root: Path, change=None) -> dict:
+    """EPIC-046 Lote 3: publish a render folder with BC-013's own publisher."""
+    from dsgeorref.contexts.artifact_provenance.adapters.artifactset import publishing
+    from dsgeorref.contexts.artifact_provenance.adapters.artifactset.loading import (
+        load_profiles,
+        load_registry,
+    )
+    from dsgeorref.contexts.artifact_provenance.adapters.artifactset.ports import load_ports
+
+    request = json.loads((folder / "publication-request.json").read_text("utf-8"))
+    if change is not None:
+        change(request)
+    kinds = load_registry()
+    return publishing.publish(request, folder, root, load_ports(), (kinds, load_profiles(kinds)))
+
+
+def test_an_accepted_render_is_published_as_a_result_artifactset(
+    rendered: dict[str, Path], tmp_path: Path
+) -> None:
+    """EPIC-046 Lote 3 (REQ-ART-003): the render of a photo the SGV accepted, with its
+    verdict, is a result set: published whole, after every validator and the SGV gate."""
+    from dsgeorref.contexts.artifact_provenance.adapters.artifactset.commands import (
+        artifactset_verify_file,
+    )
+    from dsgeorref.contexts.artifact_provenance.domain import artifactset as ast
+    from dsgeorref_geo.contexts.georeferencing.adapters.output.describing import describe
+
+    folder = rendered["folder"]
+    request = json.loads((folder / "publication-request.json").read_text("utf-8"))
+    kinds = {a["logical_name"]: (a["artifact_kind"], a["role"]) for a in request["artifacts"]}
+    assert kinds["technical"] == ("COG_RASTER", "PRIMARY")
+    assert kinds["sgv-verdict"] == ("SGV_REPORT", "EVIDENCE")
+    assert kinds["provenance"] == ("PROVENANCE_MANIFEST", "MANIFEST")
+    report = _publish(folder, tmp_path / "sets")
+    published = tmp_path / "sets" / report["artifact_set_id"]
+    assert artifactset_verify_file(published, describe)[1] == 0
+    manifest = json.loads((published / "manifest.json").read_text("utf-8"))
+    technical = next(a for a in manifest["artifacts"] if a["logical_name"] == "technical")
+    with rasterio.open(folder / "technical.tif") as src:
+        assert technical["geospatial"]["shape"] == [src.height, src.width]
+    # Without its verdict the same render is no result that may be published.
+    with pytest.raises(ast.ArtifactSetError) as caught:
+        _publish(
+            folder,
+            tmp_path / "sets",
+            lambda r: r.update(
+                artifacts=[a for a in r["artifacts"] if a["logical_name"] != "sgv-verdict"]
+            ),
+        )
+    assert caught.value.code == "ARTIFACT_NOT_AUTHORIZED"
+
+
+def test_the_demonstration_is_published_as_support_never_as_a_result(ran, tmp_path: Path) -> None:
+    profile = _profile(tmp_path)
+    args = [str(ran["manifest"]), "--output-profile", str(profile), "--out", str(tmp_path / "demo")]
+    code, _ = run(
+        *args, "--root", str(ran["root"]), "--pair", POSITIVE, command="georef-render-demo"
+    )
+    assert code == 0
+    folder = tmp_path / "demo" / POSITIVE
+    request = json.loads((folder / "publication-request.json").read_text("utf-8"))
+    assert all(a["role"] != "PRIMARY" for a in request["artifacts"])
+    assert request["producer"]["component"].endswith("demonstration")
+    report = _publish(folder, tmp_path / "sets")
+    assert report["ok"] and report["artifacts"] == 6

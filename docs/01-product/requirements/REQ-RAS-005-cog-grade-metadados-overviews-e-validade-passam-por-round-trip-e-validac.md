@@ -4,7 +4,7 @@
 - **Categoria:** `RAS`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-040`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Definido pelo épico vinculado`
 
 ## Requisito
