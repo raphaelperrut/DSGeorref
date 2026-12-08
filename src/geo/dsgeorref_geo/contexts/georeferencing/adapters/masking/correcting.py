@@ -21,8 +21,10 @@ from rasterio.errors import NotGeoreferencedWarning
 from rasterio.transform import Affine
 
 from ...domain import masking as mk
+from ..publication import write_request
 from .building import file_sha256, write_classes
 from .reading import DOCUMENT, checked_raster, mask_reference
+from .requesting import mask_request
 
 
 def read_classes(folder: Path, document: dict[str, Any]) -> NDArray[np.uint8]:
@@ -75,4 +77,5 @@ def correct_mask(parent: Path, correction_path: Path, out: Path) -> dict[str, An
     new = mk.corrected_document(document, classes, {**record, "changed_px": changed}, reference)
     text = json.dumps(new, indent=1, ensure_ascii=False) + "\n"
     (out / DOCUMENT).write_text(text, encoding="utf-8")
+    write_request(out, mask_request(new, found["sha256"]))
     return new

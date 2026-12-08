@@ -175,3 +175,32 @@ def test_the_cli_previews_and_corrects(scanned, tmp_path: Path) -> None:
     out = io.StringIO()
     assert main.main([*argv, "--out", str(tmp_path / "v2")], env, out, io.StringIO()) == 0
     assert len(json.loads(out.getvalue())["corrections"]) == 1
+
+
+def test_masks_and_their_corrections_are_published_as_support_sets(scanned, tmp_path: Path) -> None:
+    """EPIC-046 Lote 3: a mask and its corrected version are ArtifactSets; the corrected one
+    names, among its inputs, the version it corrects and the correction applied."""
+    from dsgeorref.contexts.artifact_provenance.adapters.artifactset import publishing
+    from dsgeorref.contexts.artifact_provenance.adapters.artifactset.loading import (
+        load_profiles,
+        load_registry,
+    )
+    from dsgeorref.contexts.artifact_provenance.adapters.artifactset.ports import load_ports
+
+    kinds = load_registry()
+    registry = (kinds, load_profiles(kinds))
+    first = tmp_path / "v1"
+    assert mask_build_file(scanned.path, PROFILE, first)[1] == 0
+    fix = _correction(tmp_path, first, [{"class": "empty_border", "points": CLOUD}])
+    assert mask_correct_file(first, fix, tmp_path / "v2")[1] == 0
+    published = {}
+    for name in ("v1", "v2"):
+        request = _json(tmp_path / name / "publication-request.json")
+        published[name] = publishing.publish(
+            request, tmp_path / name, tmp_path / "sets", load_ports(), registry
+        )
+    manifest = _json(tmp_path / "sets" / published["v2"]["artifact_set_id"] / "manifest.json")
+    shas = {i["sha256"] for i in manifest["inputs"]}
+    assert {_sha(first / "analysis-mask.json"), _sha(fix), _sha(scanned.path)} <= shas
+    mask = next(a for a in manifest["artifacts"] if a["artifact_kind"] == "ANALYSIS_MASK")
+    assert mask["role"] == "PRIMARY" and mask["geospatial"]["crs"] is None

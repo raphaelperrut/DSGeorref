@@ -7,7 +7,10 @@ very candidate, `OUT/<pair>/` gets the output grid, the technical COG (reference
 delivery COG (EPSG:4674), their validity masks, `render.json` and `provenance.json` (Lote
 3: BC-013 artifact set `render-<window source>-<pair>`, from the photo asset and the
 candidate and verdict of `georef-<window source>-<pair>`), each COG validated before it
-is published (producing.py). Only accepted photos become COGs: a rejected or
+is published (producing.py), the verdict itself (`sgv-verdict.json`) and the publication
+request (EPIC-046 Lote 3): `ops artifactset-publish OUT/<pair> --request
+OUT/<pair>/publication-request.json --root ROOT` makes it an ArtifactSet, the SGV gate
+reading that verdict. Only accepted photos become COGs: a rejected or
 reviewable one is listed in `not_rendered` with its verdict, never rendered.
 
 A photo that cannot be rendered (file missing or changed, refused by the output profile,
@@ -142,8 +145,9 @@ def _render_all(
             photo = files.locate(assets[pairs[pair_id].target_asset_id].path)
             lineage = _lineage(manifest, run, folders, pair_id)
             rendered[pair_id] = render_photo(
-                photo, candidate, profile, capture, target / pair_id, lineage
-            )
+                photo, candidate, profile, capture, target / pair_id, lineage,
+                (verdict, f"corpus:{manifest.corpus_id}"),
+            )  # fmt: skip
         except OutsideRoot:
             raise
         except (ValueError, OSError, KeyError) as error:  # GeoreferencingError, CorpusError...

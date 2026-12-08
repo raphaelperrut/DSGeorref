@@ -14,8 +14,11 @@ homography, rendered straight from the original, never a replacement. Tags
 `DSGEOREF_ROLE` say which is which; both are in the same provenance, with the same inputs.
 
 Files: `output-grid.json`, `technical.tif`, `technical.validity.tif`, `delivery.tif`,
-`delivery.validity.tif`, `render.json` (what was made, by SHA-256) and, with a lineage,
-`provenance.json` (BC-013 provenance document of the render).
+`delivery.validity.tif`, `render.json` (what was made, by SHA-256), with a lineage,
+`provenance.json` (BC-013 provenance document of the render), with a verdict,
+`sgv-verdict.json` (the SGV's verdict on the candidate rendered) and
+`publication-request.json` (EPIC-046 Lote 3, requesting.py), for `ops artifactset-publish`
+to make the folder an immutable ArtifactSet; until then the folder is a work product.
 """
 
 import json
@@ -27,10 +30,12 @@ from typing import Any
 
 from ...domain import homography as hg
 from ...domain import output as out
+from ..publication import write_request
 from .cog import write_cog, write_validity
 from .crs import transforms
 from .provenancing import now, provenance_digest, render_provenance
 from .rendering import InputChanged, Photo, file_sha256, read_photo, write_intermediate
+from .requesting import render_request
 from .validating import validate_cog, validate_validity
 
 KINDS = ("technical", "delivery")
@@ -49,6 +54,8 @@ class Source:
     renderable: out.Renderable
     sha256: str  # of the candidate (or, in a demonstration, of the ground truth)
     operational: bool = True
+    verdict: Mapping[str, Any] | None = None  # the SGV's verdict on this candidate
+    project: str = "dsgeorref"  # what the publication request names the project by
 
 
 def _write(path: Path, document: Mapping[str, Any]) -> None:
@@ -156,6 +163,10 @@ def render_source(
             "warnings": list(document["resolution"]["warnings"]),
         }
         _publish(staging, report, profile, lineage, started)
+        if source.verdict is not None:  # evidence for the publication, an input of the render
+            _write(staging / "sgv-verdict.json", source.verdict)
+        files = {f.name for f in staging.iterdir()}
+        write_request(staging, render_request(report, source.project, files))
         staging.rename(destination)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
@@ -170,8 +181,14 @@ def render_photo(
     capture: out.CaptureMetadata | None,
     destination: Path,
     lineage: Mapping[str, Any] | None = None,
+    verdict: tuple[Mapping[str, Any], str] | None = None,
 ) -> dict[str, Any]:
-    """The outputs of an accepted candidate's photo (the caller checked the verdict)."""
+    """The outputs of an accepted candidate's photo (the caller checked the verdict).
+    `verdict`: the SGV's verdict and the project (corpus) it is published under."""
     candidate = hg.parse_candidate(candidate_document)
-    source = Source(candidate, out.canonical_digest(candidate_document))
+    digest = out.canonical_digest(candidate_document)
+    if verdict is None:
+        source = Source(candidate, digest)
+    else:
+        source = Source(candidate, digest, verdict=verdict[0], project=verdict[1])
     return render_source(photo_path, source, profile, capture, destination, lineage)
