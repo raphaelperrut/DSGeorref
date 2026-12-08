@@ -14,8 +14,9 @@ footprint it was made for and two grids of the same pixel size are aligned.
 """
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
@@ -27,6 +28,7 @@ Array = NDArray[np.float64]
 Transform = Callable[[Array, Array], tuple[Array, Array]]
 EPS = 1e-9
 TINY = 1e-12
+EDGE = 0.5  # photo pixels, see inside()
 
 
 class OutputRefused(GeoreferencingError):
@@ -54,6 +56,15 @@ class Grid:
     def bounds(self) -> tuple[float, float, float, float]:
         right = self.x0 + self.width * self.pixel_x
         return self.x0, self.y0 - self.height * self.pixel_y, right, self.y0
+
+
+def grid_from(section: Mapping[str, Any]) -> Grid:
+    """A grid as an output-grid document states it (geotransform, width, height)."""
+    x0, pixel_x, _, y0, _, pixel_y = (float(v) for v in section["geotransform"])
+    if pixel_x <= 0 or pixel_y >= 0:
+        raise GeoreferencingError("grade de saída: pixel deve ser positivo e norte para cima")
+    width, height = int(section["width"]), int(section["height"])
+    return Grid(str(section["crs"]), x0, y0, pixel_x, -pixel_y, width, height)
 
 
 def snapped(crs: str, xs: Array, ys: Array, pixel_x: float, pixel_y: float) -> Grid:
@@ -131,8 +142,12 @@ def source_positions(
     return to_photo(homography, x, y)
 
 
-def inside(x: Array, y: Array, size: tuple[int, int]) -> NDArray[np.bool_]:
-    """Positions that fall on the photo: the validity of each output pixel."""
+def inside(x: Array, y: Array, size: tuple[int, int], margin: float = EDGE) -> NDArray[np.bool_]:
+    """The validity of each output pixel: its centre falls on the photo or within `margin`
+    photo pixels of its edge. With the default half pixel, the output pixel that holds a
+    photo edge pixel is kept even when its centre lies just outside the photo, sampled
+    from that edge: the photo's outermost pixels are never dropped."""
     width, height = size
     with np.errstate(invalid="ignore"):
-        return np.asarray((x >= 0) & (x < width) & (y >= 0) & (y < height))
+        ok = (x >= -margin) & (x < width + margin) & (y >= -margin) & (y < height + margin)
+        return np.asarray(ok)

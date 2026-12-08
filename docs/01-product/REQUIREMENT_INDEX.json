@@ -1180,7 +1180,7 @@
         "EPIC-046"
       ],
       "evidence_or_test": "test_original_immutable_cog_validation",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/Geo",
       "file": "REQ-ART-002-o-original-permanece-imutavel-e-todo-raster-operacional-aceito-e-cog-val.md",
       "owning_context": "BC-006",
@@ -7870,7 +7870,7 @@
         "EPIC-093"
       ],
       "evidence_or_test": "test_nodata_alpha_coverage_analysis_mask_separation",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-RAS-001-nodata-alpha-cobertura-mascara-de-validade-mascara-analitica-e-margens-p.md",
       "owning_context": "BC-006",

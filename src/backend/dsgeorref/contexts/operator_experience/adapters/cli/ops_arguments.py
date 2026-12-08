@@ -32,6 +32,8 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("candidate", help=m("arg.out_candidate"))
         leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))
         leaf.add_argument("--capture", help=m("arg.out_capture"))
+    elif action in ("georef-render", "cog-validate"):  # EPIC-044 Lote 2
+        render_arguments(leaf, action, m)
     elif action == "source-fetch":  # EPIC-027 Lote 3
         leaf.add_argument("catalog", help=m("arg.src_catalog"))
         leaf.add_argument("--policy", required=True, help=m("arg.src_policy"))
@@ -47,6 +49,27 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--assets", help=m("arg.prov_assets"))
     else:
         corpus_arguments(leaf, action, m)
+
+
+def render_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
+    """Arguments of the output commands of EPIC-044 Lote 2."""
+    if action == "cog-validate":
+        leaf.add_argument("file", help=m("arg.cog_file"))
+        leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))
+        leaf.add_argument("--grid", help=m("arg.cog_grid"))
+        leaf.add_argument(
+            "--kind", default="technical", choices=("technical", "delivery"), help=m("arg.cog_kind")
+        )
+        leaf.add_argument("--validity", help=m("arg.cog_validity"))
+        return
+    leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+    leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+    leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
+    leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))
+    leaf.add_argument("--out", required=True, help=m("arg.render_out"))
+    leaf.add_argument("--root", help=m("arg.corpus_root"))
+    leaf.add_argument("--capture", help=m("arg.out_capture"))
+    leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
 
 
 def calibration_arguments(leaf: argparse.ArgumentParser, m: Messages) -> None:

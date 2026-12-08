@@ -81,6 +81,14 @@ class OutputProfile:
         }
 
 
+def overview_count(width: int, height: int, minimum_px: int) -> int:
+    """Overviews, each half the previous, until the largest side is at most `minimum_px`."""
+    size, count = max(width, height), 0
+    while size > minimum_px:
+        size, count = -(-size // 2), count + 1
+    return count
+
+
 def canonical_digest(document: Mapping[str, Any]) -> str:
     """SHA-256 of the canonical JSON: sorted keys, no spaces, ASCII. The digest a profile
     and a homography candidate are known by."""
