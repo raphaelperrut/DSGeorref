@@ -852,6 +852,26 @@
       "en": "verify an ArtifactSet bundle independently: manifest 2.0.0, root digest, paths, sizes, SHA-256 and the geospatial metadata of each raster",
       "pt-BR": "verifica um ArtifactSet de forma independente: manifesto 2.0.0, root digest, caminhos, tamanhos, SHA-256 e os metadados geoespaciais de cada raster"
     },
+    "cmd.ops.artifactset-publish": {
+      "en": "publish an ArtifactSet atomically: staging, fsync, HARD validators, SGV gate, manifest, record, one rename, read-only",
+      "pt-BR": "publica um ArtifactSet de forma atômica: staging, fsync, validadores HARD, portão do SGV, manifesto, registro, um rename, somente leitura"
+    },
+    "cmd.ops.artifactset-recover": {
+      "en": "after a crash: abandoned stagings go to .failed; a published set left writable is verified and made read-only",
+      "pt-BR": "depois de uma falha: staging abandonado vai para .failed; set publicado e ainda gravável é verificado e fica somente leitura"
+    },
+    "arg.artifactset_source": {
+      "en": "folder the request's files come from",
+      "pt-BR": "pasta de onde vêm os arquivos do pedido"
+    },
+    "arg.artifactset_request": {
+      "en": "publication request (artifact-publication-request.schema.json)",
+      "pt-BR": "pedido de publicação (artifact-publication-request.schema.json)"
+    },
+    "arg.artifactset_root": {
+      "en": "publication root: sets in <root>/<artifact_set_id>, with .staging and .failed beside them",
+      "pt-BR": "raiz de publicação: sets em <raiz>/<artifact_set_id>, com .staging e .failed ao lado"
+    },
     "arg.artifactset_folder": {
       "en": "folder of the ArtifactSet (manifest.json at its root)",
       "pt-BR": "pasta do ArtifactSet (manifest.json na raiz)"

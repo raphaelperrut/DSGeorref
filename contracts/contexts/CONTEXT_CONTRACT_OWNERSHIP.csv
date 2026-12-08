@@ -18,10 +18,12 @@ contracts/artifacts/artifact-descriptor.schema.json,BC-013,artifacts,VERSIONED,N
 contracts/artifacts/artifact-kind-registry.yaml,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/artifact-kind-registry.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/artifact-publication-record.schema.json,BC-013,artifacts,VERSIONED,NO
+contracts/artifacts/artifact-publication-request.schema.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/artifact-set-manifest.schema.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/artifact-validation-profile.schema.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/compatibility/artifact-set-manifest-1.0.0.schema.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/examples/artifact-descriptor-cog.json,BC-013,artifacts,VERSIONED,NO
+contracts/artifacts/examples/artifact-publication-request.example.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/examples/artifact-set-manifest-2.0.0.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/profiles/AVP-COG-1.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/profiles/AVP-GEOTIFF-1.json,BC-013,artifacts,VERSIONED,NO

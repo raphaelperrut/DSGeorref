@@ -32,3 +32,32 @@ Contratos executáveis de `SPEC-005`. O registry de kinds define os tipos admiti
 
 Cada problema vem com o código da SPEC-005 §40. Saída 0 íntegro, 3 quebrado, 1
 inutilizável.
+
+## Publicação atômica (EPIC-046 Lote 2)
+
+`dsgeorref ops artifactset-publish ORIGEM --request PEDIDO.json --root RAIZ` publica um
+set a partir de um pedido (`artifact-publication-request.schema.json` 1.0.0). Ids,
+tamanhos, SHA-256, datas e digests são do publicador, nunca do pedido. Sob um lock, em
+`RAIZ/.staging/<id>` (no mesmo filesystem):
+1. copia e faz fsync de cada arquivo, depois dos diretórios;
+2. monta os descritores; metadados geoespaciais não declarados são lidos do arquivo;
+3. roda todos os validadores do perfil de cada kind. HARD barra, SOFT vira aviso. O
+   COG é checado pelo layout lido dos bytes, e os metadados declarados são relidos do
+   arquivo (round-trip, REQ-RAS-005);
+4. passa pelo **portão do SGV**: um set cujo PRIMARY é COG ou GeoTIFF só publica com o
+   relatório do SGV, lido pelo leitor do próprio SGV, `accepted` ou `reviewable`, de um
+   candidato que o PRIMARY nomeia no lineage;
+5. sela o manifesto, verifica o staging como um leitor faria e grava o
+   `publication-record.json`;
+6. faz **um** rename para `RAIZ/<artifact_set_id>`, fsync da raiz e deixa tudo somente
+   leitura.
+
+Um erro antes do rename leva o staging inteiro para `RAIZ/.failed/<id>`, com registro
+FAILED e o código do erro. Uma queda do processo deixa o staging sem lock, e
+`ops artifactset-recover RAIZ` o manda para `.failed`. Um set renomeado e ainda gravável
+é verificado e fica somente leitura (reconciliado), ou é relatado como corrompido sem
+ser tocado. Nada é apagado.
+
+Para o validador `json.schema`, o perfil ou `properties.schema` nomeia o contrato
+(`sgv-verdict/2.0.0`, `provenance/1.0.0`), lido pelo leitor do contexto dono. Sem leitor,
+o validador é HARD.
