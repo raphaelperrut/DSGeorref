@@ -816,6 +816,18 @@
       "en": "optional: the SHA-256 the photo must have (as registered)",
       "pt-BR": "opcional: o SHA-256 que a foto deve ter (o registrado)"
     },
+    "cmd.ops.georef-masks": {
+      "en": "build the analysis mask of every target of a corpus (once per photo), each told apart when it cannot be built",
+      "pt-BR": "gera a máscara analítica de cada alvo de um corpus (uma vez por foto), separando a que não puder ser gerada"
+    },
+    "arg.masks_out": {
+      "en": "folder for one mask subfolder per target and masks.json (existing masks are reused, never overwritten)",
+      "pt-BR": "pasta com uma subpasta de máscara por alvo e o masks.json (máscaras existentes são reaproveitadas, nunca sobrescritas)"
+    },
+    "arg.georef_masks": {
+      "en": "optional: folder of ops georef-masks; features of each target only on the terrain of its mask",
+      "pt-BR": "opcional: pasta do ops georef-masks; features de cada alvo só no terreno da sua máscara"
+    },
     "cmd.ops.georef-render-demo": {
       "en": "development demonstration, never operational: render photos with the homography fitted to their ground-truth points",
       "pt-BR": "demonstração de desenvolvimento, nunca operacional: renderiza fotos com a homografia ajustada aos pontos do gabarito"

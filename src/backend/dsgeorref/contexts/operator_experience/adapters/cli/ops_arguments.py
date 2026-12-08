@@ -97,6 +97,7 @@ def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
     if action in (
         "corpus-verify",
         "georef-run",
+        "georef-masks",
         "georef-evaluate",
         "georef-search",
         "georef-search-evaluate",
@@ -124,6 +125,11 @@ def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         leaf.add_argument("--out", required=True, help=m("arg.georef_out"))
         leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
         leaf.add_argument("--search", help=m("arg.georef_search"))
+        leaf.add_argument("--masks", help=m("arg.georef_masks"))
+    if action == "georef-masks":  # EPIC-045 Lote 2
+        leaf.add_argument("--mask-profile", required=True, help=m("arg.mask_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.masks_out"))
+        leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
     if action == "corpus-baseline":  # EPIC-028 Lote 2
         leaf.add_argument("--sentinels", required=True, help=m("arg.bl_sentinels"))
         leaf.add_argument("--result", action="append", required=True, help=m("arg.bl_result"))

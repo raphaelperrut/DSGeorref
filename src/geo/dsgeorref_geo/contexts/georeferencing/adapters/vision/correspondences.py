@@ -33,13 +33,20 @@ class MatchSet:
         return int(self.target_working.shape[0])
 
 
+def _target_mask(target: TargetImage, profile: MatchingProfile) -> NDArray[np.uint8]:
+    """The analysis mask's terrain when there is one (EPIC-045); else the fixed band."""
+    if target.terrain is None:
+        return target_mask(target.valid, profile.preparation.target_border_ratio)
+    return np.where(target.valid & target.terrain, 255, 0).astype(np.uint8)
+
+
 def correspondences(
     target: TargetImage, reference: ReferenceWindow, profile: MatchingProfile, seed: int
 ) -> MatchSet:
     prep, det = profile.preparation, profile.detection
     a = detect(
         equalise(target.gray, target.valid, prep.clahe),
-        target_mask(target.valid, prep.target_border_ratio),
+        _target_mask(target, profile),
         det.tile_px,
         det.tile_overlap_px,
         det.max_features_per_tile,

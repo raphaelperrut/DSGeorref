@@ -1,16 +1,17 @@
 """Shared by the corpus commands that read images (EPIC-023/EPIC-022): load a JSON input
 and check each corpus file's size and SHA-256 once (the reference can be gigabytes);
-read a georef-run candidate checked against its contract and the manifest."""
+read a georef-run candidate checked against its contract and the manifest; pick the
+pairs a command was asked for."""
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 
 from ...domain import corpus
-from ...domain.corpus.records import Asset, Manifest
+from ...domain.corpus.records import Asset, Manifest, Pair
 from .filesystem import LocalCorpusFiles
 
 
@@ -48,3 +49,12 @@ def candidate_document(folder: Path, pair_id: str, expected: tuple[str, str]) ->
     ):
         raise corpus.CorpusError("candidato de outro par ou de outros arquivos")
     return document
+
+
+def selected(manifest: Manifest, wanted: Iterable[str]) -> list[Pair]:
+    """The pairs asked for (all when none), in manifest order; an unknown id is refused."""
+    wanted = list(wanted)
+    known = {p.pair_id for p in manifest.pairs}
+    if unknown := sorted(set(wanted) - known):
+        raise corpus.CorpusError(f"par inexistente no corpus: {', '.join(unknown)}")
+    return [p for p in manifest.pairs if not wanted or p.pair_id in wanted]

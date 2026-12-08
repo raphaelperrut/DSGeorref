@@ -1,6 +1,7 @@
-"""EPIC-045 Lote 1: the adaptive analysis mask (REQ-MSK-001). Border without terrain,
-near black or near white, is left out of the analysis, measured on the photo's own tones;
-the photo stays whole, in the file and in the output."""
+"""EPIC-045 Lotes 1 and 2: the adaptive analysis mask (REQ-MSK-001/002). Border without
+terrain, near black or near white, is left out of the analysis, measured on the photo's
+own tones; marks on the border are told apart from it; the photo stays whole, in the file
+and in the output."""
 
 import copy
 import hashlib
@@ -82,12 +83,23 @@ def test_near_black_white_border_excluded_without_crop(scanned, built) -> None:
     assert out.inside(*corners, (width, height)).all()
 
 
-def test_marginal_marks_are_told_apart_from_the_empty_frame(scanned, built) -> None:
-    """Fiducial crosses and the legend on the frame are not terrain, nor empty frame."""
-    _, classes, _ = built
-    marks = scanned.truth == METADATA
+def test_marginal_metadata_pixels_preserved_and_classified(scanned, built) -> None:
+    """REQ-MSK-002 canonical test: fiducial crosses and the legend on the frame are
+    marginal metadata, never terrain nor empty frame, and the photo keeps them."""
+    document, classes, before = built
+    truth = scanned.truth
+    marks = truth == METADATA
     assert (classes[marks] != TERRAIN).all()
-    assert (classes[marks] == METADATA).mean() > 0.6
+    assert (classes[marks] == METADATA).mean() > 0.99
+    # The empty frame stays empty: only the stroke's own surroundings join the marks.
+    assert (classes[truth == EMPTY] == METADATA).mean() < 0.03
+    assert (classes[:, : FILM - 5] == EMPTY).all()  # the white film edge is no mark
+    assert document["areas"]["marginal_metadata"] > 0
+    # Telling the marks apart costs the terrain nothing.
+    assert (classes[truth == TERRAIN] == TERRAIN).mean() > 0.98
+    assert (classes[scanned.shadow] == TERRAIN).all()
+    # Preserved: the photo, marks included, is never changed.
+    assert _sha(scanned.path) == before == document["photo"]["sha256"]
 
 
 def test_the_mask_is_refused_when_little_terrain_is_left(scanned, tmp_path: Path) -> None:
@@ -111,6 +123,10 @@ def test_profiles_fail_closed() -> None:
         lambda d: d["tones"].update(dark_quantile=0.5),
         lambda d: d["tones"].pop("light_ratio"),
         lambda d: d.update(extra=1),
+        lambda d: d.pop("metadata"),
+        lambda d: d["metadata"].update(background_px=30),
+        lambda d: d["metadata"].update(contrast=0),
+        lambda d: d["metadata"].update(min_area_px=0),
     ):
         bad = copy.deepcopy(base)
         change(bad)

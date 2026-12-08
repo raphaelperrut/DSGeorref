@@ -6112,7 +6112,7 @@
         "EPIC-045"
       ],
       "evidence_or_test": "test_marginal_metadata_pixels_preserved_and_classified",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-MSK-002-faixas-de-voo-marcas-fiduciais-datas-legendas-e-outros-metadados-margina.md",
       "owning_context": "BC-012",

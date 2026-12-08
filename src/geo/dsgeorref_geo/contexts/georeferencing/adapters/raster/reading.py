@@ -45,6 +45,7 @@ class TargetImage:
     valid: Mask
     width: int  # original size, pixels
     height: int
+    terrain: Mask | None = None  # where features may be (analysis mask, EPIC-045)
 
     def to_original(self, corner_xy: NDArray[np.float64]) -> NDArray[np.float64]:
         """Working pixel (corner convention) -> original target pixel."""

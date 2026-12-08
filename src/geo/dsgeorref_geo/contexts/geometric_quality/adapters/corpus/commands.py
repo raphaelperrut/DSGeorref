@@ -23,6 +23,7 @@ from .demonstrating import demo_file
 from .evaluating import evaluate_file
 from .evaluating_search import search_evaluate_file
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .masking import masks_file
 from .provenancing import provenance_file
 from .rendering import render_file
 from .running import run_file
@@ -112,8 +113,21 @@ def georef_file(
     env: Mapping[str, str],
     pairs: Iterable[str] = (),
     search: Path | None = None,
+    masks: Path | None = None,
 ) -> tuple[dict[str, Any], int]:
-    return run_file(manifest, profile, out, root, env, pairs, search)
+    return run_file(manifest, profile, out, root, env, pairs, search, masks)
+
+
+def georef_masks_file(
+    manifest: Path,
+    profile: Path,
+    out: Path,
+    root: Path | None,
+    env: Mapping[str, str],
+    pairs: Iterable[str] = (),
+) -> tuple[dict[str, Any], int]:
+    """`ops georef-masks` (EPIC-045 Lote 2), see masking.py."""
+    return masks_file(manifest, profile, out, root, env, pairs)
 
 
 def georef_evaluate_file(

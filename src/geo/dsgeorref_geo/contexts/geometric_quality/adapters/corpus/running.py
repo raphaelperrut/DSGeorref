@@ -15,6 +15,12 @@ With `--search DIR` (EPIC-022 Lote 3), the window of each pair is no longer the 
 that reference (the folder `ops georef-search` wrote, bound to the same corpus digest);
 each row says where its window came from. A target the search refused, or left without a
 window on that reference, is a problem, never a silent fallback to the manifest window.
+
+With `--masks DIR` (EPIC-045 Lote 2), the folder `ops georef-masks` wrote for the same
+corpus, the features of each target come only from the terrain of its analysis mask, not
+from the profile's fixed border band; each row names the mask by SHA-256. A target
+without a mask there, or whose mask is not its photo's, is a problem for that pair alone,
+never a silent fallback to the border band.
 """
 
 import hashlib
@@ -25,18 +31,21 @@ from pathlib import Path
 from typing import Any
 
 from dsgeorref_geo.contexts.georeferencing.adapters import pipeline
+from dsgeorref_geo.contexts.georeferencing.adapters.masking.reading import mask_reference
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 from dsgeorref_geo.contexts.reference_discovery.domain import search as rd
 
 from ...domain import corpus
 from ...domain.corpus.records import Asset, Manifest, Pair
-from .checking import Checked, corpus_root, load
+from .checking import Checked, corpus_root, load, selected
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .masking import SUMMARY, masks_of
 
 OK, PROBLEMS, UNUSABLE = 0, 3, 1
 
 
 Windows = Mapping[str, list[rd.Candidate]]  # target id -> ranked windows from the search
+Masks = Mapping[str, Mapping[str, Any]]  # target id -> its row of masks.json, and folder
 
 
 def _window(
@@ -58,12 +67,25 @@ def _window(
     raise corpus.CorpusError("a busca não deu janela para este alvo nesta referência")
 
 
+def _mask(pair: Pair, masks: Masks | None) -> tuple[Path | None, dict[str, Any] | None]:
+    """The folder of the target's mask and what the row says of it; none without --masks."""
+    if masks is None:
+        return None, None
+    entry = masks.get(pair.target_asset_id)
+    if entry is None:
+        raise corpus.CorpusError("alvo sem máscara analítica na pasta de --masks")
+    if mask_reference(entry["folder"])["sha256"] != entry["sha256"]:
+        raise corpus.CorpusError("máscara diferente da registrada em masks.json")
+    return entry["folder"], {"sha256": entry["sha256"], "terrain": entry["areas"]["terrain"]}
+
+
 def _pair_input(
     pair: Pair,
     assets: Mapping[str, Asset],
     root: Path,
     window: tuple[str, float, float, float, float],
     origin: Mapping[str, Any],
+    mask: Path | None = None,
 ) -> pipeline.PairInput:
     target, reference = assets[pair.target_asset_id], assets[pair.reference_asset_id]
     if target.gsd_m is None:
@@ -81,6 +103,7 @@ def _pair_input(
         window_origin=homography.WindowOrigin(
             origin["source"], origin.get("rank"), origin.get("origin"), origin.get("score")
         ),
+        mask=mask,
     )
 
 
@@ -92,17 +115,21 @@ def _run_pair(
     profile: homography.MatchingProfile,
     out: Path,
     windows: Windows | None = None,
+    masks: Masks | None = None,
 ) -> dict[str, Any]:
     assets = {a.asset_id: a for a in manifest.assets}
     row: dict[str, Any] = {"pair_id": pair.pair_id, "kind": pair.kind, "started_at": _now()}
     try:
         window, row["window"] = _window(pair, windows)
+        mask, used = _mask(pair, masks)
+        if used is not None:
+            row["mask"] = used
         if not (
             checked.ok(assets[pair.target_asset_id]) and checked.ok(assets[pair.reference_asset_id])
         ):
             return {**row, "problem": "arquivo ausente ou com SHA-256 diferente do manifesto"}
         candidate = pipeline.georeference_pair(
-            _pair_input(pair, assets, root, window, row["window"]), profile
+            _pair_input(pair, assets, root, window, row["window"], mask), profile
         )
     except (corpus.CorpusError, homography.GeoreferencingError, OSError) as error:
         return {**row, "problem": str(error) or type(error).__name__}
@@ -129,20 +156,44 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def _selected(manifest: Manifest, wanted: Iterable[str]) -> list[Pair]:
-    wanted = list(wanted)
-    known = {p.pair_id for p in manifest.pairs}
-    if unknown := sorted(set(wanted) - known):
-        raise corpus.CorpusError(f"par inexistente no corpus: {', '.join(unknown)}")
-    return [p for p in manifest.pairs if not wanted or p.pair_id in wanted]
-
-
 def _windows(folder: Path, manifest: Manifest) -> Windows:
     summary = load(folder / "search.json", "resumo da busca")
     if not isinstance(summary, dict) or summary.get("corpus_digest") != manifest.digest:
         raise corpus.CorpusError("a busca é de outro corpus (corpus_digest)")
     found = rd.parse_candidate_set(load(folder / "candidates.json", "candidatos da busca"))
     return {t.target_id: list(t.candidates) for t in found.targets}
+
+
+def _summary(
+    manifest: Manifest,
+    profile: homography.MatchingProfile,
+    rows: list[dict[str, Any]],
+    sources: tuple[Path | None, Path | None],
+) -> dict[str, Any]:
+    """run.json: the rows and what the run looked with (`sources`: --search, --masks)."""
+    search, masks = sources
+    problems = sum("problem" in r for r in rows)
+    return {
+        "ok": not problems,
+        "corpus_id": manifest.corpus_id,
+        "corpus_digest": manifest.digest,
+        "profile": {
+            "profile_id": profile.profile_id,
+            "profile_version": profile.profile_version,
+            "sha256": profile.sha256,
+        },
+        "window_source": "manifest" if search is None else "search",
+        "search_sha256": None if search is None else _file_sha(search / "candidates.json"),
+        "target_mask": "border_band" if masks is None else "analysis_mask",
+        "masks_sha256": None if masks is None else _file_sha(masks / SUMMARY),
+        "runner": homography.classic_runner(
+            profile, None, pipeline.libraries(), masked=masks is not None
+        ),
+        "pairs": rows,
+        "estimated": sum(r.get("status") == "estimated" for r in rows),
+        "failed": sum(r.get("status") == "failed" for r in rows),
+        "problems": problems,
+    }
 
 
 def run_file(
@@ -153,13 +204,15 @@ def run_file(
     env: Mapping[str, str],
     pairs: Iterable[str] = (),
     search: Path | None = None,
+    masks: Path | None = None,
 ) -> tuple[dict[str, Any], int]:
     try:
         document = load(manifest_path, "manifesto")
         manifest = corpus.validate(corpus.parse(document))
         profile = homography.parse_profile(load(profile_path, "perfil"))
-        selected = _selected(manifest, pairs)
+        chosen = selected(manifest, pairs)
         windows = None if search is None else _windows(search, manifest)
+        found = None if masks is None else masks_of(masks, manifest)
     except (corpus.CorpusError, homography.GeoreferencingError, rd.SearchError) as error:
         return {"ok": False, "problems": [str(error)]}, UNUSABLE
     base = corpus_root(manifest, root, env)
@@ -170,30 +223,15 @@ def run_file(
         out.mkdir(parents=True, exist_ok=True)
         checked = Checked(LocalCorpusFiles(base))
         rows = [
-            _run_pair(p, manifest, base.resolve(), checked, profile, out, windows) for p in selected
+            _run_pair(p, manifest, base.resolve(), checked, profile, out, windows, found)
+            for p in chosen
         ]
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
     except OSError as error:
         return {"ok": False, "problems": [f"pasta de saída inutilizável: {error}"]}, UNUSABLE
-    problems = [r for r in rows if "problem" in r]
-    summary = {
-        "ok": not problems,
-        "corpus_id": manifest.corpus_id,
-        "corpus_digest": manifest.digest,
-        "profile": {
-            "profile_id": profile.profile_id,
-            "profile_version": profile.profile_version,
-            "sha256": profile.sha256,
-        },
-        "window_source": "manifest" if windows is None else "search",
-        "search_sha256": None if search is None else _file_sha(search / "candidates.json"),
-        "runner": homography.classic_runner(profile, None, pipeline.libraries()),
-        "pairs": rows,
-        "estimated": sum(r.get("status") == "estimated" for r in rows),
-        "failed": sum(r.get("status") == "failed" for r in rows),
-        "problems": len(problems),
-    }
+    summary = _summary(manifest, profile, rows, (search, masks))
+    problems = summary["problems"]
     (out / "run.json").write_text(
         json.dumps(summary, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )
