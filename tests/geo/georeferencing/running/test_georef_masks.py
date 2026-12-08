@@ -51,7 +51,7 @@ def _left_out(folder: Path, share: float) -> None:
     classes[:, : int(width * share)] = mk.EMPTY
     shutil.rmtree(mask)
     mask.mkdir()
-    building._write_classes(mask / "analysis-mask.tif", classes, (width, height))
+    building.write_classes(mask / "analysis-mask.tif", classes, (width, height))
     profile = mk.parse_mask_profile(json.loads(PROFILE.read_text(encoding="utf-8")))
     raster = {"name": "analysis-mask.tif", "sha256": _sha(mask / "analysis-mask.tif")}
     rebuilt = mk.mask_document(document["photo"], profile, (1.0, 254.0), classes, 1.0, raster)
@@ -150,3 +150,44 @@ def test_the_mask_enters_the_provenance(corpus) -> None:
 
 def corpus_manifest(path: Path) -> corpus.Manifest:
     return corpus.validate(corpus.parse(json.loads(path.read_text(encoding="utf-8"))))
+
+
+def test_a_corrected_target_is_used_kept_and_traced(tmp_path: Path, corpus) -> None:
+    """EPIC-045 Lote 3: ops mask-correct --target points masks.json to the new version;
+    building again keeps it; the run and the provenance name the correction."""
+    manifest, root = corpus
+    masks = tmp_path / "mascaras"
+    assert _masks(manifest, root, masks, "--pair", POSITIVE)[0] == 0
+    first = json.loads((masks / "masks.json").read_text(encoding="utf-8"))["targets"][0]
+    correction = json.loads((MASKS / "examples/mask-correction.example.json").read_text())
+    correction.update(
+        parent_sha256=first["sha256"],
+        polygons=[{"class": "empty_border", "points": [[0, 0], [600, 0], [600, 1100], [0, 1100]]}],
+    )
+    path = tmp_path / "correcao.json"
+    path.write_text(json.dumps(correction), encoding="utf-8")
+    argv = [str(masks), "--target", TARGET, "--correction", str(path)]
+    code, report = run(*argv, command="mask-correct")
+    assert code == 0 and report["version"] == 2 and report["folder"] == f"{TARGET}/v2"
+    row = json.loads((masks / "masks.json").read_text(encoding="utf-8"))["targets"][0]
+    assert row["status"] == "corrected" and row["history"] == [first["sha256"]]
+    assert (masks / TARGET / "analysis-mask.json").exists()  # version 1 stays
+    # Building again never undoes the correction.
+    code, summary = _masks(manifest, root, masks, "--pair", POSITIVE)
+    assert code == 0 and summary["corrected"] == 1 and summary["targets"][0] == row
+    # The run looks only on the corrected terrain and names the correction.
+    code, summary = _georef(tmp_path, manifest, root, masks, POSITIVE)
+    assert code == 0
+    used = summary["pairs"][0]["mask"]
+    assert used["sha256"] == row["sha256"] and used["parent_sha256"] == first["sha256"]
+    assert used["corrections"] == [_sha(path)]
+    candidate = json.loads((tmp_path / "saida" / f"{POSITIVE}.json").read_text())
+    assert summary["estimated"] == 1
+    assert min(x for x, _ in candidate["inliers"]["target_px"]) >= 600
+    manifest_doc = corpus_manifest(manifest)
+    run_doc = json.loads((tmp_path / "saida" / "run.json").read_text(encoding="utf-8"))
+    roles = [i["role"] for i in _inputs(manifest_doc, POSITIVE, run_doc)]
+    assert roles.count("analysis_mask") == 1 and roles.count("mask_correction") == 1
+    # A correction of an old version is refused: it must name the current one.
+    code, report = run(*argv, command="mask-correct")
+    assert code == 3 and "parent_sha256" in report["problems"][0]

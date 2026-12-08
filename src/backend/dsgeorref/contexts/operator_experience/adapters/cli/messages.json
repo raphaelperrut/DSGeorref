@@ -816,6 +816,38 @@
       "en": "optional: the SHA-256 the photo must have (as registered)",
       "pt-BR": "opcional: o SHA-256 que a foto deve ter (o registrado)"
     },
+    "cmd.ops.mask-preview": {
+      "en": "draw the analysis mask over its photo as a PNG: empty border in red, marginal metadata in amber, terrain edge in cyan",
+      "pt-BR": "desenha a máscara analítica sobre a foto num PNG: borda vazia em vermelho, metadado marginal em âmbar, limite do terreno em ciano"
+    },
+    "cmd.ops.mask-correct": {
+      "en": "apply an operator's polygon correction: a new mask version, with its parent, author and reason; nothing is overwritten",
+      "pt-BR": "aplica a correção por polígonos do operador: nova versão da máscara, com a anterior, o autor e o motivo; nada é sobrescrito"
+    },
+    "arg.mask_folder": {
+      "en": "folder of the mask (with --target: the folder of ops georef-masks)",
+      "pt-BR": "pasta da máscara (com --target: a pasta do ops georef-masks)"
+    },
+    "arg.preview_out": {
+      "en": "PNG to write (never overwritten)",
+      "pt-BR": "PNG a gravar (nunca sobrescrito)"
+    },
+    "arg.preview_max_px": {
+      "en": "largest side of the preview, in pixels (64 to 8192; default 1600)",
+      "pt-BR": "maior lado do preview, em pixels (64 a 8192; padrão 1600)"
+    },
+    "arg.mask_correction": {
+      "en": "correction file (mask-correction.schema.json)",
+      "pt-BR": "arquivo de correção (mask-correction.schema.json)"
+    },
+    "arg.correct_out": {
+      "en": "folder for the new version (must not hold a mask yet)",
+      "pt-BR": "pasta da nova versão (sem máscara ainda)"
+    },
+    "arg.correct_target": {
+      "en": "target asset id in the georef-masks folder: the new version goes to <asset>/v<n> and masks.json points to it",
+      "pt-BR": "id do alvo na pasta do georef-masks: a nova versão vai para <alvo>/v<n> e o masks.json passa a apontar para ela"
+    },
     "cmd.ops.georef-masks": {
       "en": "build the analysis mask of every target of a corpus (once per photo), each told apart when it cannot be built",
       "pt-BR": "gera a máscara analítica de cada alvo de um corpus (uma vez por foto), separando a que não puder ser gerada"

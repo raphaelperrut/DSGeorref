@@ -1,6 +1,9 @@
 """`dsgeorref ops` commands about outputs: the per-image results of a run (EPIC-030 Lote
 3, pure BC-012), the output grids and COG validation of BC-006 (EPIC-044) and the
-analysis mask of a photo (EPIC-045)."""
+analysis mask of a photo (EPIC-045): `mask-build` (Lote 1), and `mask-preview MASK --photo
+FILE --out FILE.png [--max-px N]` and `mask-correct MASK --correction FILE (--out DIR |
+--target ASSET)` (Lote 3): with --target, MASK is a georef-masks folder and the target's
+row of masks.json points to the new version."""
 
 import json
 from collections.abc import Mapping
@@ -12,6 +15,7 @@ from .language import Messages
 
 OUTPUT = "dsgeorref_geo.contexts.georeferencing.adapters.output.commands"
 MASKING = "dsgeorref_geo.contexts.georeferencing.adapters.masking.commands"
+CORPUS_MASKS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.correcting"
 
 
 def _path(value: str | None) -> Path | None:
@@ -31,17 +35,35 @@ def results(args: Any, env: Mapping[str, str], out: IO[str] | None) -> int:
     return code
 
 
+def _masks(module: Any, action: str, args: Any) -> tuple[Any, int]:
+    if action == "mask-build":
+        found = module.mask_build_file(
+            Path(args.photo), Path(args.mask_profile), Path(args.out), args.sha256
+        )
+    elif action == "mask-preview":
+        found = module.mask_preview_file(
+            Path(args.mask), Path(args.photo), Path(args.out), args.max_px
+        )
+    elif (args.out is None) == (args.target is None):
+        found = {"ok": False, "problems": ["use --out ou --target, um dos dois"]}, 1
+    elif args.target is not None:
+        found = module.correct_target_file(Path(args.mask), args.target, Path(args.correction))
+    else:
+        found = module.mask_correct_file(Path(args.mask), Path(args.correction), Path(args.out))
+    return found[0], int(found[1])
+
+
 def output(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
     """`ops output-grid` and `ops cog-validate` (EPIC-044 Lotes 1 and 2), BC-006."""
+    corpus = action == "mask-correct" and args.target is not None
     try:
-        module = import_module(MASKING if action == "mask-build" else OUTPUT)
+        name = CORPUS_MASKS if corpus else MASKING if action.startswith("mask-") else OUTPUT
+        module = import_module(name)
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
-    if action == "mask-build":
-        report, code = module.mask_build_file(
-            Path(args.photo), Path(args.mask_profile), Path(args.out), args.sha256
-        )
+    if action.startswith("mask-"):
+        report, code = _masks(module, action, args)
     elif action == "output-grid":
         report, code = module.output_grid_file(
             Path(args.candidate), Path(args.output_profile), _path(args.capture)

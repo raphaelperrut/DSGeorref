@@ -20,7 +20,8 @@ With `--masks DIR` (EPIC-045 Lote 2), the folder `ops georef-masks` wrote for th
 corpus, the features of each target come only from the terrain of its analysis mask, not
 from the profile's fixed border band; each row names the mask by SHA-256. A target
 without a mask there, or whose mask is not its photo's, is a problem for that pair alone,
-never a silent fallback to the border band.
+never a silent fallback to the border band. A mask the operator corrected (Lote 3) also
+names its parent version and the SHA-256 of every correction.
 """
 
 import hashlib
@@ -74,9 +75,13 @@ def _mask(pair: Pair, masks: Masks | None) -> tuple[Path | None, dict[str, Any] 
     entry = masks.get(pair.target_asset_id)
     if entry is None:
         raise corpus.CorpusError("alvo sem máscara analítica na pasta de --masks")
-    if mask_reference(entry["folder"])["sha256"] != entry["sha256"]:
+    found = mask_reference(entry["folder"])
+    if found["sha256"] != entry["sha256"]:
         raise corpus.CorpusError("máscara diferente da registrada em masks.json")
-    return entry["folder"], {"sha256": entry["sha256"], "terrain": entry["areas"]["terrain"]}
+    used = {"sha256": entry["sha256"], "terrain": entry["areas"]["terrain"]}
+    if corrections := [c["sha256"] for c in found["document"]["corrections"]]:
+        used.update(parent_sha256=found["document"]["parent_sha256"], corrections=corrections)
+    return entry["folder"], used
 
 
 def _pair_input(

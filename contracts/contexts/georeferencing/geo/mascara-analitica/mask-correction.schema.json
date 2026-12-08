@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/mask-correction/1.0.0",
+  "title": "DSGeorref — correção de máscara analítica",
+  "description": "EPIC-045 Lote 3 (ADR-055, REQ-MSK-003). A correção do operador sobre uma versão da máscara analítica. Nunca muda a foto nem a máscara corrigida: gera uma versão nova. parent_sha256 é o SHA-256 do analysis-mask.json corrigido; author e reason dizem quem e por quê; created é a data dada pelo operador. Os polígonos, em pixels da foto com origem no canto superior esquerdo, são aplicados em ordem, e o último vence: um pixel entra no polígono quando o seu centro está dentro. Uma correção que não deixa terreno nenhum é recusada.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "parent_sha256",
+    "author",
+    "reason",
+    "created",
+    "polygons"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "parent_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "created": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "polygons": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 256,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "class",
+          "points"
+        ],
+        "properties": {
+          "class": {
+            "enum": [
+              "terrain",
+              "empty_border",
+              "marginal_metadata"
+            ]
+          },
+          "points": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 4096,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

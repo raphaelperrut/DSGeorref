@@ -50,6 +50,14 @@ def mask_reference(folder: Path) -> dict[str, Any]:
     return {"document": document, "sha256": file_sha256(path)}
 
 
+def checked_raster(folder: Path, document: dict[str, Any]) -> Path:
+    """The class raster `document` names in `folder`, checked by its SHA-256."""
+    raster = folder / Path(document["raster"]["name"]).name
+    if not raster.is_file() or file_sha256(raster) != document["raster"]["sha256"]:
+        raise MaskUnusable("raster de classes ausente ou diferente do documento")
+    return raster
+
+
 def _check(document: dict[str, Any], folder: Path, photo: tuple[str, int, int]) -> Path:
     sha, width, height = photo
     named = document["photo"]
@@ -57,10 +65,7 @@ def _check(document: dict[str, Any], folder: Path, photo: tuple[str, int, int]) 
         raise MaskUnusable("a máscara é de outra foto (SHA-256)")
     if (named["width"], named["height"]) != (width, height):
         raise MaskUnusable("a máscara tem outro tamanho que a foto")
-    raster = folder / Path(document["raster"]["name"]).name
-    if not raster.is_file() or file_sha256(raster) != document["raster"]["sha256"]:
-        raise MaskUnusable("raster de classes ausente ou diferente do documento")
-    return raster
+    return checked_raster(folder, document)
 
 
 def read_terrain(folder: Path, photo: tuple[str, int, int], shape: tuple[int, int]) -> Terrain:

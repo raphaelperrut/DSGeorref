@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dsgeorref.local/georeferencing/analysis-mask/1.0.0",
   "title": "DSGeorref — máscara analítica de uma foto",
-  "description": "EPIC-045 (ADR-042, REQ-MSK-001, REQ-MSK-002, REQ-MSK-003). Para cada pixel da foto, o que a análise pode usar: terrain (0, área de análise), empty_border (1, moldura, borda do filme e fundo do scanner) e marginal_metadata (2, marcas fiduciais, faixas de voo, datas e legendas, preservadas e distintas da borda vazia). A máscara nunca muda a foto nem a saída, que mostra a foto inteira. O documento cita a foto (SHA-256 e tamanho, no espaço de pixel do candidato), o perfil, o algoritmo, os limites de tom medidos na própria foto, a profundidade mediana da borda em cada lado (pixels da foto), a fração de cada classe e o raster de classes (GeoTIFF de uma banda de 8 bits, no tamanho da foto, sem georreferência) pelo SHA-256. parent_sha256 e corrections são das correções do operador (Lote 3).",
+  "description": "EPIC-045 (ADR-042, REQ-MSK-001, REQ-MSK-002, REQ-MSK-003). Para cada pixel da foto, o que a análise pode usar: terrain (0, área de análise), empty_border (1, moldura, borda do filme e fundo do scanner) e marginal_metadata (2, marcas fiduciais, faixas de voo, datas e legendas, preservadas e distintas da borda vazia). A máscara nunca muda a foto nem a saída, que mostra a foto inteira. O documento cita a foto (SHA-256 e tamanho, no espaço de pixel do candidato), o perfil, o algoritmo, os limites de tom medidos na própria foto, a profundidade mediana da borda em cada lado (pixels da foto), a fração de cada classe e o raster de classes (GeoTIFF de uma banda de 8 bits, no tamanho da foto, sem georreferência) pelo SHA-256. parent_sha256 e corrections registram as correções do operador (Lote 3): a versão gerada por mask-correct aponta para a anterior pelo SHA-256 do seu analysis-mask.json e acumula o histórico (SHA-256 do arquivo de correção, autor, motivo, data, quantos polígonos e quantos pixels mudaram); a primeira versão tem parent_sha256 null e corrections vazio.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -199,7 +199,44 @@
     "corrections": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sha256",
+          "author",
+          "reason",
+          "created",
+          "polygons",
+          "changed_px"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "created": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "polygons": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "changed_px": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       }
     }
   }

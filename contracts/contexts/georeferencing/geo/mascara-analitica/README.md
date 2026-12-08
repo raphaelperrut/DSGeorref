@@ -4,6 +4,7 @@ Para cada pixel da foto, **o que a análise pode usar**. A máscara nunca muda a
 saída: o COG (EPIC-044) mostra a foto inteira, margens incluídas. Ela só diz ao casamento
 de pontos (e, no EPIC-050, ao SGV) onde há terreno.
 
+- `mask-correction.schema.json` 1.0.0: a correção do operador (Lote 3).
 - `mask-profile.schema.json` 1.1.0: o perfil (MaskProfile). A 1.1.0 (Lote 2) acrescenta a
   seção `metadata`; perfis 1.0.0 não são mais aceitos.
 - `analysis-mask.schema.json` 1.0.0: a máscara de uma foto.
@@ -102,3 +103,43 @@ foto (SHA-256 e tamanho) e o raster tem de ser o que o documento nomeia. Cada li
 `run.json` nomeia a máscara pelo SHA-256, o passo do executor vira `target_analysis_mask`
 e a proveniência (`georef-provenance`) ganha a entrada `analysis_mask`. Alvo sem máscara
 utilizável é problema só daquele par, nunca volta em silêncio para a faixa fixa.
+
+## Ver e corrigir (Lote 3, REQ-MSK-003)
+
+```bash
+dsgeorref ops mask-preview PASTA_DA_MASCARA --photo FOTO.tif --out preview.png [--max-px 1600]
+dsgeorref ops mask-correct PASTA_DA_MASCARA --correction CORRECAO.json --out NOVA_PASTA
+dsgeorref ops mask-correct PASTA_DO_GEOREF_MASKS --target ID_DO_ALVO --correction CORRECAO.json
+```
+
+**Preview.** Um PNG da foto reduzida com:
+- a borda vazia sob vermelho translúcido;
+- o metadado marginal sob âmbar;
+- o terreno como está, com o limite em ciano.
+
+A foto tem de ser a da máscara (SHA-256). O relatório traz a `scale`, que é quantos pixels
+da foto cabem em um pixel do preview: um polígono desenhado no preview vira pixels da foto
+multiplicando por ela. O PNG nunca é sobrescrito.
+
+**Correção.** O arquivo `mask-correction` 1.0.0 traz:
+- a versão que ele corrige (`parent_sha256`, o SHA-256 do `analysis-mask.json`);
+- quem corrige (`author`), por quê (`reason`) e quando (`created`, uma data);
+- os polígonos, em pixels da foto, cada um com a classe que os seus pixels passam a ter.
+
+Os polígonos valem em ordem, e o último vence. Um pixel entra no polígono quando o seu
+centro está dentro.
+
+O resultado é **uma versão nova**: o mesmo documento, com classes, profundidades e frações
+refeitas, `parent_sha256` apontando para a anterior e `corrections` acumulando o
+histórico (SHA-256 do arquivo de correção, autor, motivo, data, polígonos e pixels
+mudados). A foto nem é aberta, e nenhuma versão anterior muda.
+
+São recusadas: uma correção de outra versão, uma que sai da foto e uma que não deixa
+terreno nenhum.
+
+Com `--target`, numa pasta do `georef-masks`:
+- a versão nova vai para `<alvo>/v<n>`;
+- a linha do alvo no `masks.json` passa a `corrected`, com o novo SHA-256 e o `history`;
+- o `georef-masks` rodado de novo mantém a correção;
+- o `georef-run --masks` usa a versão corrigida e registra a anterior e as correções;
+- a proveniência ganha uma entrada `mask_correction` por correção.
