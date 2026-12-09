@@ -824,6 +824,18 @@
       "en": "apply an operator's polygon correction: a new mask version, with its parent, author and reason; nothing is overwritten",
       "pt-BR": "aplica a correção por polígonos do operador: nova versão da máscara, com a anterior, o autor e o motivo; nada é sobrescrito"
     },
+    "cmd.ops.metadata-regions": {
+      "en": "cut the regions of the margins of a photo where its analysis mask has marks and text, each into a PNG, with regions.json; only the margins, the photo is only read",
+      "pt-BR": "recorta as regiões das margens da foto onde a máscara analítica tem marcas e texto, cada uma num PNG, com o regions.json; só as margens, a foto é só lida"
+    },
+    "arg.metadata_mask": {
+      "en": "folder of the photo's analysis mask (ops mask-build or mask-correct)",
+      "pt-BR": "pasta da máscara analítica da foto (ops mask-build ou mask-correct)"
+    },
+    "arg.regions_out": {
+      "en": "new folder for the crops and regions.json (never overwritten)",
+      "pt-BR": "pasta nova para os recortes e o regions.json (nunca sobrescrita)"
+    },
     "arg.mask_folder": {
       "en": "folder of the mask (with --target: the folder of ops georef-masks)",
       "pt-BR": "pasta da máscara (com --target: a pasta do ops georef-masks)"
