@@ -111,3 +111,31 @@ pela posição:
 
 Campos não citados mantêm o status. A versão nova vai para um arquivo novo, com
 `parent_sha256` e `review`; nada é sobrescrito.
+
+## Uso controlado (`ops metadata-capture`) e publicação (Lote 3)
+
+`ops metadata-capture METADADOS --out ARQUIVO [--scan-dpi N]` transforma os campos
+**revisados** em metadados de captura (EPIC-044, `capture-metadata` 1.0.0), só por este
+comando explícito. Campos propostos ou recusados nunca saem dos metadados marginais, e o
+comando recusa quando nada foi revisado.
+- `scale_denominator` vem da escala revisada e `focal_length_mm` da focal revisada.
+- `scan_dpi` só vem de `--scan-dpi`: as margens não dizem como a foto foi digitalizada.
+- `flying_height_m` nunca é preenchido: a altitude da margem é sobre o nível do mar, e a
+  altura que a escala exige é sobre o terreno. A altitude vai para as notas.
+- `notes` traz a identificação (foto, rolo, faixa, projeto, data, hora, altitude), o
+  texto livre revisado e o SHA-256 da versão dos metadados.
+
+Mesmo assim, os metadados de captura não decidem nada: a resolução de saída é medida na
+foto pela homografia, e uma divergência é só um aviso (EPIC-044).
+
+Cada versão (`metadados.json`) deixa ao lado `metadados.publication-request.json`, e
+`ops artifactset-publish` a publica como um set de apoio com um artifact
+`MARGINAL_METADATA` (perfil `AVP-METADATA-1`, que relê o arquivo por este contrato). A
+lineage, por SHA-256, traz a foto, a máscara e as regiões; uma versão revisada traz
+também a versão anterior e o arquivo de revisão.
+
+O teste canônico do REQ-MTD-001
+(`tests/geo/georeferencing/running/test_marginal_metadata.py`) casa e verifica o mesmo
+corpus com e sem o fluxo inteiro de metadados ao lado da foto: candidatos e vereditos do
+SGV saem idênticos byte a byte, nenhum arquivo do corpus muda e a grade de saída é a
+mesma com e sem os metadados de captura.

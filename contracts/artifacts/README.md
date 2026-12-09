@@ -22,6 +22,11 @@ Contratos executáveis de `SPEC-005`. O registry de kinds define os tipos admiti
   [x mín, y mín, x máx, y máx] das bordas dos pixels. Uma máscara no espaço da foto
   declara `crs: null`.
 
+- Registry 1.1.0 (EPIC-048 Lote 3): kind `MARGINAL_METADATA` (metadados marginais de uma
+  foto, `application/json`), perfil `AVP-METADATA-1`, que lê o arquivo pelo contrato
+  `marginal-metadata/1.0.0` (o leitor vem do BC-006 por porta). É um set de apoio: não
+  passa pelo portão do SGV, porque nada nele muda o georreferenciamento.
+
 `dsgeorref ops artifactset-verify PASTA` verifica um set sem confiar em quem o escreveu:
 - o manifesto contra o contrato, o registry e os perfis;
 - o root digest;

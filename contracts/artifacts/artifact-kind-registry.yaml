@@ -1,5 +1,5 @@
 schema_version: 1.0.0
-registry_version: 1.0.0
+registry_version: 1.1.0
 kinds:
 - kind: COG_RASTER
   media_types:
@@ -159,6 +159,13 @@ kinds:
   - .json
   geospatial_required: false
   default_profile: AVP-AI-1
+- kind: MARGINAL_METADATA
+  media_types:
+  - application/json
+  extensions:
+  - .json
+  geospatial_required: false
+  default_profile: AVP-METADATA-1
 - kind: THUMBNAIL
   media_types:
   - image/png

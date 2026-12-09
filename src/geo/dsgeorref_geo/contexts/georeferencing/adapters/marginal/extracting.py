@@ -7,14 +7,16 @@ REQ-MTD-001).
 3. The lines become proposals (domain recognizing) and the proposals fields, each with
    its raw text, confidence, engine and version, region and status `proposed`.
 4. The first version of `marginal-metadata` 1.0.0 is written to a new file, never over
-   an existing one. Without an engine the version has no fields and says why: the
-   fields then come from a person, by `ops metadata-review` (add).
+   an existing one, with its publication request beside it (publishing.py). Without an
+   engine the version has no fields and says why: the fields then come from a person, by
+   `ops metadata-review` (add).
 
 Nothing here reads the photo, the candidate or anything of the georeferencing.
 """
 
 import hashlib
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +26,7 @@ import numpy as np
 from ...domain import homography as hg
 from ...domain import marginal as mg
 from .ocr import OcrEngine, OcrFailed, best_reading
+from .publishing import metadata_request, request_path
 
 DOCUMENT = "regions.json"
 
@@ -47,8 +50,15 @@ def load_regions(folder: Path) -> tuple[dict[str, Any], str]:
     return document, _sha(path)
 
 
-def write_new(document: dict[str, Any], out: Path) -> str:
-    """Write a version to a new file; its SHA-256."""
+def refuse_existing(out: Path) -> None:
+    """A version and its publication request are never written over existing files."""
+    for path in (out, request_path(out)):
+        if path.exists():
+            raise hg.GeoreferencingError(f"{path.name} já existe: uma versão nunca é sobrescrita")
+
+
+def write_new(document: Mapping[str, Any], out: Path) -> str:
+    """Write a document to a new file (never over one); its SHA-256."""
     out.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, indent=1, ensure_ascii=False) + "\n"
     with out.open("x", encoding="utf-8") as handle:  # never over an existing file
@@ -77,8 +87,7 @@ def _read_all(
 
 def extract(folder: Path, out: Path, engine: OcrEngine | None, why: str = "") -> dict[str, Any]:
     """Propose the marginal metadata of the regions in `folder` into the new file `out`."""
-    if out.exists():
-        raise hg.GeoreferencingError(f"{out.name} já existe: uma versão nunca é sobrescrita")
+    refuse_existing(out)
     regions, regions_sha = load_regions(folder)
     read, set_aside = _read_all(folder, regions, engine) if engine is not None else ([], [])
     how = mg.method("ocr", engine.name, engine.version) if engine is not None else None
@@ -89,6 +98,7 @@ def extract(folder: Path, out: Path, engine: OcrEngine | None, why: str = "") ->
     ]
     document = mg.metadata_document(regions["photo"], regions["mask_sha256"], regions_sha, fields)
     sha = write_new(document, out)
+    write_new(metadata_request(document, out.name, "extract"), request_path(out))
     warnings = [] if engine is not None else [f"sem motor de OCR ({why}): transcreva à mão"]
     return {
         "ok": True,

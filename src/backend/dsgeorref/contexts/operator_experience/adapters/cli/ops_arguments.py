@@ -35,6 +35,10 @@ def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> 
             "--engine", choices=("tesseract", "none"), default="tesseract", help=m("arg.ocr_engine")
         )
         leaf.add_argument("--languages", default="por+eng", help=m("arg.ocr_languages"))
+    elif action == "metadata-capture":  # EPIC-048 Lote 3
+        leaf.add_argument("metadata", help=m("arg.metadata_file"))
+        leaf.add_argument("--out", required=True, help=m("arg.capture_out"))
+        leaf.add_argument("--scan-dpi", type=float, default=None, help=m("arg.scan_dpi"))
     elif action == "metadata-review":  # EPIC-048 Lote 2
         leaf.add_argument("metadata", help=m("arg.metadata_file"))
         leaf.add_argument("--review", required=True, help=m("arg.metadata_review"))

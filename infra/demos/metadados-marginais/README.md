@@ -29,5 +29,10 @@ carrega as fontes do Google, com fallback para as do sistema).
    Cada revisão é uma versão nova, com a anterior, autor, motivo e data. Para revisar de
    novo, abra a versão nova.
 
-Os metadados nunca mudam o georreferenciamento. Só campos revisados poderão virar
-metadados de captura, e só por comando explícito (Lote 3).
+Os metadados nunca mudam o georreferenciamento. Só campos revisados viram metadados de
+captura, e só por comando explícito:
+```bash
+dsgeorref ops metadata-capture metadados-v2.json --out captura.json --scan-dpi 1200
+```
+Cada versão deixa ao lado o seu `*.publication-request.json`, para o
+`ops artifactset-publish`.

@@ -6167,7 +6167,7 @@
         "EPIC-048"
       ],
       "evidence_or_test": "test_optional_metadata_extraction_no_geometry_side_effect",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Metadata/Research",
       "file": "REQ-MTD-001-extracao-de-metadados-marginais-e-opcional-registra-confianca-provenienc.md",
       "owning_context": "BC-016",
