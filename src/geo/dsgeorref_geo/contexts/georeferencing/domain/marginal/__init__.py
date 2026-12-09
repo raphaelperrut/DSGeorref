@@ -11,6 +11,7 @@ from .document import (
     parse_metadata,
 )
 from .normalizing import FIELDS, Unreadable, check_value, normalize
+from .recognizing import MIN_CONFIDENCE, Line, Proposal, recognize
 from .regions import (
     REGIONS_SCHEMA_VERSION,
     RegionSettings,
@@ -19,16 +20,24 @@ from .regions import (
     regions_document,
     side_of,
 )
+from .review import REVIEW_SCHEMA_VERSION, Review, ReviewRefused, apply_review, parse_review
 
 __all__ = [
     "FIELDS",
     "METADATA_SCHEMA_VERSION",
+    "MIN_CONFIDENCE",
     "REGIONS_SCHEMA_VERSION",
+    "REVIEW_SCHEMA_VERSION",
     "STATUSES",
     "Entry",
+    "Line",
     "MarginalMetadata",
+    "Proposal",
     "RegionSettings",
+    "Review",
+    "ReviewRefused",
     "Unreadable",
+    "apply_review",
     "check_value",
     "entry",
     "metadata_document",
@@ -36,7 +45,9 @@ __all__ = [
     "normalize",
     "orientation",
     "parse_metadata",
+    "parse_review",
     "reading_order",
+    "recognize",
     "regions_document",
     "side_of",
 ]

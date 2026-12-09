@@ -7,11 +7,14 @@ lado da foto e não entram no casamento, no candidato nem no SGV (REQ-MTD-001).
 
 - `marginal-regions.schema.json` 1.0.0: onde as margens têm marcas e texto (Lote 1).
 - `marginal-metadata.schema.json` 1.0.0: os campos lidos, com valor, texto bruto,
-  confiança, método, região e status (Lote 1; extração e revisão no Lote 2).
+  confiança, método, região e status.
+- `metadata-review.schema.json` 1.0.0: a revisão de uma versão por uma pessoa (Lote 2).
 - Exemplos em `examples/`. `marginal-regions.example.json` é exatamente o que
   `ops metadata-regions` grava para a varredura sintética de
   `tests/geo/georeferencing/masking/conftest.py`, com a máscara do perfil de exemplo.
-  `marginal-metadata.example.json` é uma primeira leitura dessas regiões.
+  `marginal-metadata.example.json` é uma primeira leitura dessas regiões;
+  `metadata-review.example.json` a revisa e dá `marginal-metadata-revisado.example.json`.
+- Página de revisão: `infra/demos/metadados-marginais/`.
 - Domínio: `src/geo/dsgeorref_geo/contexts/georeferencing/domain/marginal/`.
 
 ## Só as margens
@@ -72,3 +75,39 @@ três algarismos separa milhares (`5.000` é 5000, `152.40` é 152,4); com os do
 `parent_sha256` e `review` (autor, motivo, data) andam juntos: `null` na primeira
 leitura, em que todo campo é proposto; numa revisão (Lote 2), o SHA-256 do documento
 anterior.
+
+## Leitura (`ops metadata-extract`)
+
+`ops metadata-extract REGIOES --out ARQUIVO [--engine tesseract|none] [--languages por+eng]`:
+1. confere o `regions.json` e cada recorte pelo SHA-256;
+2. lê cada recorte com o motor de OCR opcional: o Tesseract, como programa externo
+   (nunca uma dependência Python), segmentação 6, saída TSV. Uma região vertical é lida
+   girada para os dois lados, uma horizontal como está e de cabeça para baixo, e fica a
+   leitura com o texto mais confiável. Um recorte que o motor não lê fica à parte, com o
+   motivo, e os outros seguem;
+3. em cada linha (linhas com confiança abaixo de 0,2 são ruído), tira nesta ordem:
+   escala (`1:N`), número da foto, rolo, faixa de voo e projeto (por palavra-chave:
+   `FOTO`, `Nº`, `ROLO`, `FAIXA`, `FX`, `PROJETO`…), focal (`F =`, `FOCAL` ou número em
+   mm/cm), altitude (`H`, `ALT` ou número em pés), data e hora. O resto da linha é texto
+   livre. Um campo lido duas vezes fica com a leitura mais confiável; a outra vira texto
+   livre;
+4. grava a primeira versão num arquivo novo: todo campo proposto, com o motor e a versão
+   (`5.3.4 (por+eng, psm 6)`, com idiomas e segmentação).
+
+Sem motor (`--engine none`, ou sem o programa ou um idioma), a versão sai sem campos e
+com um aviso, com código 0: os campos vêm de uma pessoa, por uma revisão que os
+acrescenta.
+
+## Revisão (`ops metadata-review`)
+
+`ops metadata-review METADADOS --review ARQUIVO --out ARQUIVO`. A revisão cita a versão
+pelo SHA-256 do arquivo, com autor, motivo e data, e muda cada campo no máximo uma vez,
+pela posição:
+- `accept`: o campo, com valor, fica `reviewed`;
+- `reject`: fica `rejected` e continua como histórico;
+- `edit`: o texto digitado é normalizado como qualquer leitura; o campo fica `reviewed`,
+  `manual`, confiança 1, na mesma região. Texto que não se normaliza recusa a revisão;
+- `add`: um campo que a leitura não achou (ou a transcrição manual), `reviewed`, `manual`.
+
+Campos não citados mantêm o status. A versão nova vai para um arquivo novo, com
+`parent_sha256` e `review`; nada é sobrescrito.

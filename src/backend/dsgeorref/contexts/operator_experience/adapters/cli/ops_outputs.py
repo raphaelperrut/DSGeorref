@@ -6,7 +6,8 @@ FILE --out FILE.png [--max-px N]` and `mask-correct MASK --correction FILE (--ou
 row of masks.json points to the new version; and the ArtifactSet of BC-013 (EPIC-046):
 `artifactset-verify FOLDER` (Lote 1), `artifactset-publish SOURCE --request FILE --root DIR`
 and `artifactset-recover ROOT` (Lote 2); and the marginal metadata of BC-006 (EPIC-048):
-`metadata-regions PHOTO --mask DIR --out DIR` (Lote 1)."""
+`metadata-regions PHOTO --mask DIR --out DIR` (Lote 1), `metadata-extract REGIONS --out
+FILE` and `metadata-review METADATA --review FILE --out FILE` (Lote 2)."""
 
 import json
 from collections.abc import Mapping
@@ -58,6 +59,18 @@ def _masks(module: Any, action: str, args: Any) -> tuple[Any, int]:
     return found[0], int(found[1])
 
 
+def _metadata(module: Any, action: str, args: Any) -> tuple[Any, int]:
+    if action == "metadata-regions":
+        found = module.metadata_regions_file(Path(args.photo), Path(args.mask), Path(args.out))
+    elif action == "metadata-extract":
+        found = module.metadata_extract_file(
+            Path(args.regions), Path(args.out), args.engine, args.languages
+        )
+    else:
+        found = module.metadata_review_file(Path(args.metadata), Path(args.review), Path(args.out))
+    return found[0], int(found[1])
+
+
 def artifactset(action: str, args: Any, out: IO[str] | None) -> int:
     """`ops artifactset-verify`, `-publish` and `-recover` (EPIC-046): BC-013 code; the geo
     stack, when this instance has it, lends its readers (without it, geo checks fail)."""
@@ -90,10 +103,8 @@ def output(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Message
         return 1
     if action.startswith("mask-"):
         report, code = _masks(module, action, args)
-    elif action == "metadata-regions":
-        report, code = module.metadata_regions_file(
-            Path(args.photo), Path(args.mask), Path(args.out)
-        )
+    elif action.startswith("metadata-"):
+        report, code = _metadata(module, action, args)
     elif action == "output-grid":
         report, code = module.output_grid_file(
             Path(args.candidate), Path(args.output_profile), _path(args.capture)

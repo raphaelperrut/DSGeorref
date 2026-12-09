@@ -1,0 +1,158 @@
+{
+ "schema_version": "1.0.0",
+ "photo": {
+  "sha256": "f6f76138741ceca0238091bb2e9f0c40a660fe30d90d60a913d3dd9620843926",
+  "width": 2000,
+  "height": 1800
+ },
+ "mask_sha256": "dc1ec297d0b90cf2c591b125ebb805e4290700e574a7402974dd4e75d6eeb7fd",
+ "regions_sha256": "0574cb2db2e1d368e00dd2e46fe014521fe2943e8c1b3b03e85de4737567676b",
+ "parent_sha256": "8b34dccb54bc340d5f949599f508c9781f411526ec71f0eb7bb83ff349680af2",
+ "review": {
+  "author": "Owner",
+  "reason": "conferido com a foto",
+  "created": "2026-12-09"
+ },
+ "fields": [
+  {
+   "name": "photo_number",
+   "value": "N° 0123",
+   "raw": "N° 0123",
+   "problem": null,
+   "confidence": 0.81,
+   "method": {
+    "kind": "ocr",
+    "engine": "tesseract",
+    "version": "5.3.0"
+   },
+   "region": "r004",
+   "status": "reviewed"
+  },
+  {
+   "name": "roll",
+   "value": "R-12",
+   "raw": "R-12",
+   "problem": null,
+   "confidence": 1.0,
+   "method": {
+    "kind": "manual",
+    "engine": null,
+    "version": null
+   },
+   "region": null,
+   "status": "proposed"
+  },
+  {
+   "name": "flight_line",
+   "value": "FX 07",
+   "raw": "FX 07",
+   "problem": null,
+   "confidence": 0.74,
+   "method": {
+    "kind": "ocr",
+    "engine": "tesseract",
+    "version": "5.3.0"
+   },
+   "region": "r004",
+   "status": "proposed"
+  },
+  {
+   "name": "project",
+   "value": "AST-10",
+   "raw": "AST-10",
+   "problem": null,
+   "confidence": 1.0,
+   "method": {
+    "kind": "manual",
+    "engine": null,
+    "version": null
+   },
+   "region": null,
+   "status": "proposed"
+  },
+  {
+   "name": "date",
+   "value": "1965-05-12",
+   "raw": "12/05/1965",
+   "problem": null,
+   "confidence": 1.0,
+   "method": {
+    "kind": "manual",
+    "engine": null,
+    "version": null
+   },
+   "region": "r004",
+   "status": "reviewed"
+  },
+  {
+   "name": "scale",
+   "value": 60000,
+   "raw": "ESC 1:60.000",
+   "problem": null,
+   "confidence": 0.88,
+   "method": {
+    "kind": "ocr",
+    "engine": "tesseract",
+    "version": "5.3.0"
+   },
+   "region": "r004",
+   "status": "reviewed"
+  },
+  {
+   "name": "focal_length_mm",
+   "value": 152.4,
+   "raw": "f = 152,40 mm",
+   "problem": null,
+   "confidence": 0.79,
+   "method": {
+    "kind": "ocr",
+    "engine": "tesseract",
+    "version": "5.3.0"
+   },
+   "region": "r004",
+   "status": "proposed"
+  },
+  {
+   "name": "altitude_m",
+   "value": 9100.0,
+   "raw": "H 9.100 m",
+   "problem": null,
+   "confidence": 0.7,
+   "method": {
+    "kind": "ocr",
+    "engine": "tesseract",
+    "version": "5.3.0"
+   },
+   "region": "r004",
+   "status": "rejected"
+  },
+  {
+   "name": "time",
+   "value": "10:35",
+   "raw": "10h35",
+   "problem": null,
+   "confidence": 1.0,
+   "method": {
+    "kind": "manual",
+    "engine": null,
+    "version": null
+   },
+   "region": "r004",
+   "status": "reviewed"
+  },
+  {
+   "name": "free_text",
+   "value": "SERVIÇO GEOGRÁFICO",
+   "raw": "SERVIÇO GEOGRÁFICO",
+   "problem": null,
+   "confidence": 1.0,
+   "method": {
+    "kind": "manual",
+    "engine": null,
+    "version": null
+   },
+   "region": null,
+   "status": "reviewed"
+  }
+ ]
+}
