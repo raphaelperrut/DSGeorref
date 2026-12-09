@@ -242,6 +242,11 @@ contracts/contexts/georeferencing/geo/mascara-analitica/mask-correction.schema.j
 contracts/contexts/georeferencing/geo/mascara-analitica/examples/mask-profile.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/mascara-analitica/examples/analysis-mask.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/mascara-analitica/examples/mask-correction.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/metadados-marginais/README.md,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/metadados-marginais/marginal-regions.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/metadados-marginais/marginal-metadata.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/metadados-marginais/examples/marginal-regions.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/metadados-marginais/examples/marginal-metadata.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/README.md,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/egress-policy.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/provider-capabilities.schema.json,BC-005,contexts,VERSIONED,NO

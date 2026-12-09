@@ -5,7 +5,8 @@ FILE --out FILE.png [--max-px N]` and `mask-correct MASK --correction FILE (--ou
 --target ASSET)` (Lote 3): with --target, MASK is a georef-masks folder and the target's
 row of masks.json points to the new version; and the ArtifactSet of BC-013 (EPIC-046):
 `artifactset-verify FOLDER` (Lote 1), `artifactset-publish SOURCE --request FILE --root DIR`
-and `artifactset-recover ROOT` (Lote 2)."""
+and `artifactset-recover ROOT` (Lote 2); and the marginal metadata of BC-006 (EPIC-048):
+`metadata-regions PHOTO --mask DIR --out DIR` (Lote 1)."""
 
 import json
 from collections.abc import Mapping
@@ -18,6 +19,8 @@ from .language import Messages
 OUTPUT = "dsgeorref_geo.contexts.georeferencing.adapters.output.commands"
 MASKING = "dsgeorref_geo.contexts.georeferencing.adapters.masking.commands"
 CORPUS_MASKS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.correcting"
+MARGINAL = "dsgeorref_geo.contexts.georeferencing.adapters.marginal.commands"
+FAMILIES = ("mask-", "artifactset-", "metadata-")
 
 
 def _path(value: str | None) -> Path | None:
@@ -81,12 +84,16 @@ def output(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Message
     corpus = action == "mask-correct" and args.target is not None
     try:
         name = CORPUS_MASKS if corpus else MASKING if action.startswith("mask-") else OUTPUT
-        module = import_module(name)
+        module = import_module(MARGINAL if action.startswith("metadata-") else name)
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
     if action.startswith("mask-"):
         report, code = _masks(module, action, args)
+    elif action == "metadata-regions":
+        report, code = module.metadata_regions_file(
+            Path(args.photo), Path(args.mask), Path(args.out)
+        )
     elif action == "output-grid":
         report, code = module.output_grid_file(
             Path(args.candidate), Path(args.output_profile), _path(args.capture)

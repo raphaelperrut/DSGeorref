@@ -85,7 +85,7 @@ from pathlib import Path
 from typing import IO, Any
 
 from .language import Messages
-from .ops_outputs import output, results
+from .ops_outputs import FAMILIES, output, results
 
 JOBS = "dsgeorref.contexts.job_orchestration.adapters.messaging.commands"
 HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware.cli"
@@ -114,7 +114,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-render",
         "cog-validate",
         "georef-render-demo",
-        *("mask-build", "mask-preview", "mask-correct"),
+        *("mask-build", "mask-preview", "mask-correct", "metadata-regions"),
         *("artifactset-verify", "artifactset-publish", "artifactset-recover"),
         "georef-masks",
     ),
@@ -150,7 +150,7 @@ def run(
         return provenance(args, out)
     if action == "georef-results":
         return results(args, env, out)
-    if action in ("output-grid", "cog-validate") or action.startswith(("mask-", "artifactset-")):
+    if action in ("output-grid", "cog-validate") or action.startswith(FAMILIES):
         return output(action, args, out, err, m)
     if action.startswith("plan-"):
         return planning(action, args, out)

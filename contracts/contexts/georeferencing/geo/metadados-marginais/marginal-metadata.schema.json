@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/marginal-metadata/1.0.0",
+  "title": "DSGeorref — metadados marginais de uma foto",
+  "description": "EPIC-048 (REQ-MTD-001). O que as margens de uma foto dizem: número da foto (photo_number), rolo (roll), faixa de voo (flight_line), projeto (project), data (date: YYYY-MM-DD ou YYYY-MM), hora (time: HH:MM ou HH:MM:SS), distância focal em mm (focal_length_mm), altitude em metros (altitude_m), denominador da escala (scale: 60000 para 1:60.000) e texto livre (free_text, o único que pode repetir). Cada campo traz o valor normalizado, o texto bruto, a confiança de 0 a 1, o método (manual, por uma pessoa, confiança 1, sem motor; ou ocr, com motor e versão), a região de onde foi lido (id do regions.json, ou null) e o status: proposed (lido, ninguém conferiu), reviewed ou rejected (por uma pessoa, numa revisão: Lote 2). Um texto que não se normaliza fica com value null e diz o porquê em problem; nunca é adivinhado. Um campo revisado tem valor. parent_sha256 e review andam juntos: null na primeira leitura, em que todo campo é proposto; numa revisão, o SHA-256 do documento anterior e autor, motivo e data. Cita a foto, a máscara (SHA-256 do analysis-mask.json) e as regiões (SHA-256 do regions.json, ou null). Nada disso muda o georreferenciamento: os metadados são um registro ao lado da foto, nunca entrada do casamento, do candidato ou do SGV.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "photo",
+    "mask_sha256",
+    "regions_sha256",
+    "parent_sha256",
+    "review",
+    "fields"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "mask_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "regions_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "parent_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "review": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "author",
+            "reason",
+            "created"
+          ],
+          "properties": {
+            "author": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "created": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            }
+          }
+        }
+      ]
+    },
+    "fields": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "raw",
+          "problem",
+          "confidence",
+          "method",
+          "region",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "photo_number",
+              "roll",
+              "flight_line",
+              "project",
+              "date",
+              "time",
+              "focal_length_mm",
+              "altitude_m",
+              "scale",
+              "free_text"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "number",
+              "null"
+            ]
+          },
+          "raw": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "problem": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "method": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "engine",
+              "version"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "manual",
+                  "ocr"
+                ]
+              },
+              "engine": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1
+              }
+            }
+          },
+          "region": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^r[0-9]{3,}$"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "reviewed",
+              "rejected"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

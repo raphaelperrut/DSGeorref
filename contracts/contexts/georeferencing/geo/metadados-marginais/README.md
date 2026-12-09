@@ -1,0 +1,74 @@
+# Metadados marginais (BC-006, EPIC-048)
+
+O que as **margens** de uma foto dizem: número da foto, rolo, faixa de voo, projeto, data,
+hora, distância focal, altitude, escala e texto livre. A extração é **opcional**, registra
+confiança e proveniência e **nunca muda o georreferenciamento**: os metadados ficam ao
+lado da foto e não entram no casamento, no candidato nem no SGV (REQ-MTD-001).
+
+- `marginal-regions.schema.json` 1.0.0: onde as margens têm marcas e texto (Lote 1).
+- `marginal-metadata.schema.json` 1.0.0: os campos lidos, com valor, texto bruto,
+  confiança, método, região e status (Lote 1; extração e revisão no Lote 2).
+- Exemplos em `examples/`. `marginal-regions.example.json` é exatamente o que
+  `ops metadata-regions` grava para a varredura sintética de
+  `tests/geo/georeferencing/masking/conftest.py`, com a máscara do perfil de exemplo.
+  `marginal-metadata.example.json` é uma primeira leitura dessas regiões.
+- Domínio: `src/geo/dsgeorref_geo/contexts/georeferencing/domain/marginal/`.
+
+## Só as margens
+
+Uma região é um grupo de pixels que a máscara analítica (EPIC-045) chama de
+`marginal_metadata`. Terreno nunca vira região, então uma anotação escrita sobre o
+terreno nunca é lida. Para ler mais ou menos da margem, corrija a máscara
+(`ops mask-correct`) e corte as regiões da versão nova.
+
+`ops metadata-regions FOTO --mask PASTA --out PASTA`:
+1. confere que a máscara é da foto (SHA-256 e tamanho) e que o raster de classes é o
+   que o documento cita;
+2. leva as classes ao tamanho de trabalho (maior lado `working_px`) pela média de área:
+   um pixel de trabalho com qualquer metadado marginal fica marcado, e um traço fino
+   nunca some;
+3. junta marcas a menos de `join_px` (as letras de uma legenda são uma região). A caixa
+   é a dos pixels marcados, crescida por `pad_px`. Grupos com menos de `min_area_px`
+   pixels marcados são poeira;
+4. recorta cada região da foto na resolução dela, em cinza de 8 bits sem esticar o
+   contraste (`r001.png`, …), na ordem de leitura: topo, direita, base, esquerda;
+5. grava `regions.json`. A foto só é lida, conferida pelo SHA-256 antes e depois. Uma
+   pasta que já tem `regions.json` nunca é regravada.
+
+Cada região diz o lado da foto e se é `horizontal` ou `vertical` (texto nas margens
+esquerda e direita costuma correr de baixo para cima).
+
+## Campos
+
+| Campo | Valor | Exemplos de texto |
+|---|---|---|
+| `photo_number` | texto | `N° 0123` |
+| `roll` | texto | `R-12` |
+| `flight_line` | texto | `FX 07` |
+| `project` | texto | `AST-10` |
+| `date` | `YYYY-MM-DD` ou `YYYY-MM` | `12/05/1965`, `12 MAI 1965`, `maio de 1965` |
+| `time` | `HH:MM` ou `HH:MM:SS` | `10h35`, `9:05:30` |
+| `focal_length_mm` | número, mm (50 a 1000) | `f = 152,40 mm`, `6"`, `15,24 cm` |
+| `altitude_m` | número, m (1 a 20000) | `H 9.100 m`, `30000 ft`, `3,5 km` |
+| `scale` | denominador inteiro (500 a 1.000.000) | `1:60.000`, `1/25000`, `1 : 8 000` |
+| `free_text` | texto (pode repetir) | qualquer legenda |
+
+Números seguem o hábito brasileiro: a vírgula é decimal; um ponto seguido de exatamente
+três algarismos separa milhares (`5.000` é 5000, `152.40` é 152,4); com os dois, o último
+é o decimal. Na escala todo separador é de milhar. Um ano com dois algarismos (`12.5.65`)
+é ilegível: o século não é adivinhado.
+
+## Cada campo
+
+- `value`: o valor normalizado, ou `null` quando o texto não se normaliza; então
+  `problem` diz o porquê. Nunca se adivinha.
+- `raw`: o texto lido, com os espaços colapsados.
+- `confidence`: de 0 a 1. Leitura `manual` (por uma pessoa) tem confiança 1.
+- `method`: `manual`, sem motor; ou `ocr`, com `engine` e `version`.
+- `region`: o id da região do `regions.json` de onde veio, ou `null`.
+- `status`: `proposed` (ninguém conferiu), `reviewed` ou `rejected` (numa revisão).
+  Campo revisado tem valor.
+
+`parent_sha256` e `review` (autor, motivo, data) andam juntos: `null` na primeira
+leitura, em que todo campo é proposto; numa revisão (Lote 2), o SHA-256 do documento
+anterior.

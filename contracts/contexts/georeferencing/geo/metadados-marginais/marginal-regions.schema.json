@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/marginal-regions/1.0.0",
+  "title": "DSGeorref — regiões das margens de uma foto",
+  "description": "EPIC-048 Lote 1 (REQ-MTD-001). Onde as margens de uma foto têm marcas e texto, só nas margens: uma região é um grupo de pixels que a máscara analítica (EPIC-045) chama de marginal_metadata, nunca terreno, então uma anotação escrita sobre o terreno nunca é lida. Marcas mais próximas que join_px (pixels de trabalho, com o maior lado da foto em working_px) são uma região; a caixa é a dos pixels marcados, crescida por pad_px; grupos com menos de min_area_px pixels marcados são poeira. box é [x0, y0, x1, y1] em pixels da foto, origem no canto superior esquerdo, fim exclusivo. scale é pixels da foto por pixel de trabalho. Os ids seguem a ordem de leitura: topo, direita, base, esquerda, e ao longo de cada lado. Cada recorte é um PNG em cinza de 8 bits na resolução da própria foto, sem esticar o contraste, citado pelo SHA-256. Cita a foto e a máscara (SHA-256 do analysis-mask.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "photo",
+    "mask_sha256",
+    "settings",
+    "scale",
+    "regions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "mask_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "working_px",
+        "join_px",
+        "pad_px",
+        "min_area_px"
+      ],
+      "properties": {
+        "working_px": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "join_px": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pad_px": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "min_area_px": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "scale": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "regions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "box",
+          "side",
+          "orientation",
+          "crop"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^r[0-9]{3,}$"
+          },
+          "box": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "side": {
+            "enum": [
+              "top",
+              "right",
+              "bottom",
+              "left"
+            ]
+          },
+          "orientation": {
+            "enum": [
+              "horizontal",
+              "vertical"
+            ]
+          },
+          "crop": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "sha256",
+              "width",
+              "height"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^r[0-9]{3,}\\.png$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "width": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "height": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
