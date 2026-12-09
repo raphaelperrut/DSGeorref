@@ -28,6 +28,17 @@ def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> 
         leaf.add_argument("photo", help=m("arg.mask_photo"))
         leaf.add_argument("--mask", required=True, help=m("arg.metadata_mask"))
         leaf.add_argument("--out", required=True, help=m("arg.regions_out"))
+    elif action == "metadata-extract":  # EPIC-048 Lote 2
+        leaf.add_argument("regions", help=m("arg.metadata_regions"))
+        leaf.add_argument("--out", required=True, help=m("arg.metadata_out"))
+        leaf.add_argument(
+            "--engine", choices=("tesseract", "none"), default="tesseract", help=m("arg.ocr_engine")
+        )
+        leaf.add_argument("--languages", default="por+eng", help=m("arg.ocr_languages"))
+    elif action == "metadata-review":  # EPIC-048 Lote 2
+        leaf.add_argument("metadata", help=m("arg.metadata_file"))
+        leaf.add_argument("--review", required=True, help=m("arg.metadata_review"))
+        leaf.add_argument("--out", required=True, help=m("arg.metadata_out"))
     elif action == "artifactset-verify":  # EPIC-046 Lote 1
         leaf.add_argument("folder", help=m("arg.artifactset_folder"))
     elif action == "artifactset-publish":  # EPIC-046 Lote 2

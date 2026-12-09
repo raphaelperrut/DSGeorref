@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/metadata-review/1.0.0",
+  "title": "DSGeorref — revisão dos metadados marginais",
+  "description": "EPIC-048 Lote 2 (REQ-MTD-001). A revisão que uma pessoa faz de uma versão dos metadados marginais (marginal-metadata 1.0.0), citada pelo SHA-256 do arquivo (parent_sha256), com autor, motivo e data. Cada mudança cita um campo pela posição na versão revisada, no máximo uma vez: accept (o campo, com valor, fica reviewed), reject (fica rejected e continua como histórico), edit (a pessoa digita o texto em raw; ele é normalizado como qualquer leitura e o campo fica reviewed, manual, confiança 1, na mesma região; texto que não se normaliza recusa a revisão) ou add (um campo que a leitura não achou, ou a transcrição manual quando não há motor de OCR: reviewed, manual, confiança 1). Campos não citados mantêm o status. O resultado é uma versão nova num arquivo novo, com parent_sha256 e review; nada é sobrescrito e nada muda o georreferenciamento.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "parent_sha256",
+    "author",
+    "reason",
+    "created",
+    "changes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "parent_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "author": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "created": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "field"
+            ],
+            "properties": {
+              "action": {
+                "enum": [
+                  "accept",
+                  "reject"
+                ]
+              },
+              "field": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "field",
+              "raw"
+            ],
+            "properties": {
+              "action": {
+                "const": "edit"
+              },
+              "field": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "raw": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "action",
+              "name",
+              "raw",
+              "region"
+            ],
+            "properties": {
+              "action": {
+                "const": "add"
+              },
+              "name": {
+                "enum": [
+                  "photo_number",
+                  "roll",
+                  "flight_line",
+                  "project",
+                  "date",
+                  "time",
+                  "focal_length_mm",
+                  "altitude_m",
+                  "scale",
+                  "free_text"
+                ]
+              },
+              "raw": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "region": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^r[0-9]{3,}$"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

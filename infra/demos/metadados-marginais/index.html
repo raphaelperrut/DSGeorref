@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSGeorref — Metadados marginais (demonstração)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b1117; --panel:#111a22; --panel2:#16212b; --line:#22313d; --txt:#e6edf2; --mut:#8ea1b0; --dim:#5d7080;
+  --terrain:#3fb6a8; --empty:#ef6a5b; --meta:#e9b44c; --accent:#6c8cff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.5;min-height:100vh;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;background-position:-1px -1px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 30% 0%,rgba(63,182,168,.10),transparent 60%),linear-gradient(180deg,rgba(11,17,23,.55),rgba(11,17,23,.92));pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:36px 24px 64px}
+.mono{font-family:'JetBrains Mono',monospace}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;font-weight:700;margin:10px 0 12px;letter-spacing:-.02em}
+h1 span{color:var(--terrain)}
+.lede{color:var(--mut);max-width:760px;font-size:16px}
+.principles{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{border:1px solid var(--line);background:rgba(17,26,34,.8);padding:5px 11px;border-radius:999px;font-size:13px}
+section{margin-top:34px}
+h2{font-size:20px;font-weight:600;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+.loads{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.load{background:rgba(17,26,34,.85);border:1px dashed var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s;display:block}
+.load:hover{border-color:var(--mut)}
+.load.ok{border-style:solid;border-color:var(--terrain);background:rgba(63,182,168,.06)}
+.load input{display:none}
+.load b{display:block;font-size:14px;font-weight:500}
+.load small{color:var(--mut);font-size:12.5px}
+.load .state{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dim);margin-top:6px;word-break:break-all}
+.load.ok .state{color:var(--terrain)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.stat{background:rgba(17,26,34,.85);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.stat b{display:block;font-size:24px;font-weight:600}
+.stat small{color:var(--mut);font-size:13px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;position:relative}
+.stage canvas{display:block;width:100%;height:auto;border-radius:6px;cursor:crosshair;background:#070b0f}
+.empty{color:var(--dim);font-size:14px;padding:80px 20px;text-align:center}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.cls{border:1px solid var(--line);background:transparent;color:var(--txt);padding:6px 12px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;display:flex;gap:7px;align-items:center}
+.cls i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+.cls.on{border-color:var(--c);background:rgba(255,255,255,.04);box-shadow:0 0 0 1px var(--c)}
+.keys{color:var(--dim);font-size:12px;margin-left:auto}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:rgba(17,26,34,.95);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h4{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:10px;font-weight:500}
+.polys{list-style:none;display:flex;flex-direction:column;gap:6px}
+.polys li{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.polys li i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--c)}
+.polys li span{flex:1}
+.polys li small{color:var(--dim);font-family:'JetBrains Mono',monospace;font-size:11px}
+.x{background:transparent;border:0;color:var(--dim);cursor:pointer;font-size:15px}
+.x:hover{color:var(--empty)}
+label.f{display:block;font-size:12px;color:var(--mut);margin-top:10px}
+label.f:first-of-type{margin-top:0}
+.f input,.f textarea{width:100%;margin-top:4px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+.f textarea{min-height:60px;resize:vertical}
+.btn{background:transparent;border:1px solid var(--line);color:var(--txt);padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+.btn:hover{border-color:var(--mut)}
+.btn.main{border-color:var(--terrain);color:var(--terrain)}
+.btn:disabled{opacity:.3;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.problems{margin-top:10px;font-size:13px;padding:9px 12px;border-radius:8px;background:rgba(239,106,91,.08);border:1px solid rgba(239,106,91,.35);color:#f3b2aa}
+.problems:empty{display:none}
+.okbox{margin-top:10px;font-size:13px;padding:9px 12px;border-radius:8px;background:rgba(63,182,168,.1);border:1px solid rgba(63,182,168,.35)}
+pre{background:#070b0f;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--mut);max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-all}
+.history{list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.history li{border-left:2px solid var(--meta);padding-left:10px}
+.history small{color:var(--dim);display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:2px;background:var(--c)}
+footer{margin-top:48px;color:var(--dim);font-size:12px;border-top:1px solid var(--line);padding-top:14px}
+@media (max-width:980px){.work{grid-template-columns:1fr}.loads{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+
+.fields{display:flex;flex-direction:column;gap:10px}
+.fld{display:grid;grid-template-columns:200px minmax(0,1fr) 230px;gap:14px;align-items:center;background:rgba(17,26,34,.95);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.fld.reviewed{border-color:var(--terrain)}
+.fld.rejected{border-color:var(--empty);opacity:.75}
+.fld .crop{background:#070b0f;border-radius:6px;min-height:40px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fld .crop img{max-width:100%;max-height:110px;display:block}
+.fld .crop small{color:var(--dim);font-size:11px;padding:8px}
+.fld b{font-size:14px;font-weight:600}
+.fld .val{font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--meta)}
+.fld .val.none{color:var(--empty)}
+.fld .meta{color:var(--dim);font-size:12px}
+.fld .acts{display:flex;flex-direction:column;gap:6px}
+.fld .acts .row{margin-top:0}
+.fld input{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 9px;font:inherit;font-size:13px}
+.btn.on{border-color:var(--terrain);color:var(--terrain)}
+.btn.no.on{border-color:var(--empty);color:var(--empty)}
+.f select{width:100%;margin-top:4px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+@media (max-width:980px){.fld{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow mono">raphaelperrut/DSGeorref · EPIC-048 · demonstração local</div>
+    <h1>Metadados <span>marginais</span></h1>
+    <p class="lede">Confira o que o OCR leu nas margens de uma foto, campo por campo, ao lado do recorte de onde veio. Aceite, recuse, corrija ou acrescente. A página não envia nada a lugar nenhum: ela só lê os arquivos que você abrir e gera o arquivo de revisão que o <span class="mono">ops metadata-review</span> aplica.</p>
+    <div class="principles">
+      <span class="chip">Só as margens</span><span class="chip">Nada muda o georreferenciamento</span><span class="chip">Cada revisão é uma versão nova</span><span class="chip">Tudo por SHA-256</span>
+    </div>
+  </header>
+
+  <section>
+    <h2>1 · Abrir os metadados</h2>
+    <p class="sub">Gere com <span class="mono">dsgeorref ops metadata-regions FOTO --mask MASCARA --out regioes</span> e <span class="mono">dsgeorref ops metadata-extract regioes --out metadados.json</span>, depois abra os arquivos abaixo.</p>
+    <div class="loads">
+      <label class="load" id="l-meta"><input type="file" accept="application/json,.json" id="f-meta"><b>Metadados (JSON)</b><small>a versão a revisar (marginal-metadata)</small><div class="state">não carregado</div></label>
+      <label class="load" id="l-reg"><input type="file" accept="application/json,.json" id="f-reg"><b>regions.json <span style="color:var(--dim);font-weight:400">(opcional)</span></b><small>as regiões das margens</small><div class="state">não carregado</div></label>
+      <label class="load" id="l-png"><input type="file" accept="image/png" id="f-png" multiple><b>Recortes (PNG) <span style="color:var(--dim);font-weight:400">(opcional)</span></b><small>r001.png, r002.png… da mesma pasta</small><div class="state">não carregado</div></label>
+    </div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section>
+    <h2>2 · Revisar campo por campo</h2>
+    <p class="sub">Aceitar exige um valor. Para corrigir, digite o texto como está na margem: o comando o normaliza (data, escala, focal…) e recusa a revisão se não couber.</p>
+    <div class="fields" id="fields"><div class="empty">Abra os metadados para começar.</div></div>
+    <div class="work" style="margin-top:18px">
+      <div class="card">
+        <h4>Acrescentar um campo que a leitura não achou</h4>
+        <label class="f">Campo<select id="a-name"></select></label>
+        <label class="f">Texto como está na margem<input id="a-raw" maxlength="1000" placeholder="ex.: 1:60.000"></label>
+        <label class="f">Região<select id="a-region"></select></label>
+        <div class="row"><button class="btn" id="a-add">Acrescentar</button></div>
+        <ul class="polys" id="adds" style="margin-top:12px"></ul>
+      </div>
+      <div class="card">
+        <h4>Quem, por quê e quando</h4>
+        <label class="f">Autor<input id="author" maxlength="120" placeholder="seu nome"></label>
+        <label class="f">Motivo<textarea id="reason" maxlength="500" placeholder="ex.: conferido com a foto"></textarea></label>
+        <label class="f">Data<input id="created" type="date"></label>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3 · Gerar o arquivo de revisão</h2>
+    <p class="sub">A revisão cita a versão pelo SHA-256 do arquivo que você abriu. Depois rode o comando abaixo: ela vira uma versão nova dos metadados.</p>
+    <div class="card">
+      <div class="row" style="margin-top:0"><button class="btn main" id="download" disabled>Baixar revisao.json</button><button class="btn" id="copy" disabled>Copiar comando</button></div>
+      <div class="problems" id="problems"></div>
+      <pre class="mono" id="command" style="margin-top:12px">dsgeorref ops metadata-review metadados.json --review revisao.json --out metadados-v2.json</pre>
+      <pre class="mono" id="out" style="margin-top:10px"></pre>
+    </div>
+  </section>
+
+  <footer>DSGeorref · EPIC-048 (REQ-MTD-001). Contrato: <span class="mono">contracts/contexts/georeferencing/geo/metadados-marginais/metadata-review.schema.json</span> 1.0.0. Veja também a <a href="../mascara-analitica/index.html" style="color:var(--mut)">máscara analítica</a>. Página só de demonstração: nada sai do seu computador.</footer>
+</div>
+
+<script>
+// <review> pure logic, also run by the repository's tests (node)
+const FIELDS = ["photo_number", "roll", "flight_line", "project", "date", "time", "focal_length_mm", "altitude_m", "scale", "free_text"];
+function buildReview(input) {
+  const problems = [];
+  const parent = String(input.parent || "");
+  if (!/^[a-f0-9]{64}$/.test(parent)) problems.push("abra os metadados a revisar");
+  const author = String(input.author || "").trim();
+  const reason = String(input.reason || "").trim();
+  if (!author || author.length > 120) problems.push("informe o autor (até 120 caracteres)");
+  if (!reason || reason.length > 500) problems.push("informe o motivo (até 500 caracteres)");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(input.created || ""))) problems.push("informe a data");
+  const fields = input.fields || [];
+  const changes = [];
+  for (const [key, d] of Object.entries(input.decisions || {}).sort((a, b) => a[0] - b[0])) {
+    const field = Number(key);
+    const known = fields[field];
+    if (!known || !["accept", "reject", "edit"].includes(d.action)) continue;
+    if (d.action === "edit") {
+      const raw = String(d.raw || "").trim();
+      if (!raw) { problems.push(`campo ${field + 1}: digite o texto corrigido`); continue; }
+      changes.push({ action: "edit", field, raw });
+    } else {
+      if (d.action === "accept" && known.value === null) problems.push(`campo ${field + 1}: sem valor, corrija em vez de aceitar`);
+      changes.push({ action: d.action, field });
+    }
+  }
+  const named = new Set(fields.map((f) => f.name).filter((n) => n !== "free_text"));
+  for (const a of input.additions || []) {
+    const raw = String(a.raw || "").trim();
+    if (!FIELDS.includes(a.name) || !raw) { problems.push("campo acrescentado sem nome ou texto"); continue; }
+    if (named.has(a.name)) problems.push(`${a.name} já existe: corrija o campo em vez de acrescentar`);
+    named.add(a.name === "free_text" ? "" : a.name);
+    changes.push({ action: "add", name: a.name, raw, region: a.region || null });
+  }
+  if (!changes.length) problems.push("revise ao menos um campo");
+  const document = {
+    schema_version: "1.0.0",
+    parent_sha256: parent,
+    author,
+    reason,
+    created: String(input.created || ""),
+    changes,
+  };
+  return { document, problems };
+}
+// </review>
+
+const LABEL = {
+  photo_number: "Número da foto", roll: "Rolo", flight_line: "Faixa de voo", project: "Projeto",
+  date: "Data", time: "Hora", focal_length_mm: "Distância focal (mm)", altitude_m: "Altitude (m)",
+  scale: "Escala (1:N)", free_text: "Texto livre",
+};
+const STATUS = { proposed: "proposto", reviewed: "revisado", rejected: "recusado" };
+const st = { meta: null, sha: "", regions: null, crops: {}, decisions: {}, additions: [] };
+const $ = (id) => document.getElementById(id);
+
+function el(tag, attrs = {}, text) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+function mark(id, ok, text) {
+  $(id).classList.toggle("ok", ok);
+  $(id).querySelector(".state").textContent = text;
+}
+async function sha256(buffer) {
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+$("f-meta").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const buffer = await file.arrayBuffer();
+    const d = JSON.parse(new TextDecoder().decode(buffer));
+    if (d.schema_version !== "1.0.0" || !Array.isArray(d.fields) || !d.photo) throw new Error();
+    st.meta = d;
+    st.sha = await sha256(buffer);
+    st.decisions = {};
+    st.additions = [];
+    mark("l-meta", true, `${d.fields.length} campo(s) · versão ${st.sha.slice(0, 12)}…`);
+  } catch { st.meta = null; st.sha = ""; mark("l-meta", false, "não é um marginal-metadata"); }
+  render();
+};
+$("f-reg").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (!Array.isArray(d.regions)) throw new Error();
+    st.regions = d;
+    mark("l-reg", true, `${d.regions.length} região(ões)`);
+  } catch { st.regions = null; mark("l-reg", false, "não é um regions.json"); }
+  render();
+};
+$("f-png").onchange = (e) => {
+  st.crops = {};
+  for (const file of e.target.files) st.crops[file.name.replace(/\.png$/, "")] = URL.createObjectURL(file);
+  mark("l-png", Object.keys(st.crops).length > 0, `${Object.keys(st.crops).length} recorte(s)`);
+  render();
+};
+
+function shown(value) {
+  if (value === null) return "—";
+  return typeof value === "number" && value >= 500 && Number.isInteger(value) ? `1:${value.toLocaleString("pt-BR")}` : String(value);
+}
+function renderStats() {
+  const box = $("stats");
+  box.replaceChildren();
+  const f = (st.meta && st.meta.fields) || [];
+  const items = [
+    [f.length || "—", "campos lidos"],
+    [f.filter((x) => x.value === null).length, "sem valor (ilegíveis)"],
+    [Object.keys(st.decisions).length + st.additions.length, "mudanças nesta revisão"],
+    [st.meta && st.meta.parent_sha256 ? "revisada" : st.meta ? "1ª leitura" : "—", "versão aberta"],
+  ];
+  for (const [v, s] of items) {
+    const d = el("div", { class: "stat" });
+    d.append(el("b", {}, String(v)), el("small", {}, s));
+    box.append(d);
+  }
+}
+function decide(i, action) {
+  const now = st.decisions[i];
+  if (now && now.action === action) delete st.decisions[i];
+  else st.decisions[i] = { action, raw: action === "edit" ? (now && now.raw) || "" : undefined };
+  render();
+}
+function fieldCard(f, i) {
+  const d = st.decisions[i];
+  const card = el("div", { class: "fld " + (d ? (d.action === "reject" ? "rejected" : "reviewed") : f.status) });
+  const crop = el("div", { class: "crop" });
+  if (f.region && st.crops[f.region]) crop.append(el("img", { src: st.crops[f.region], alt: f.region }));
+  else crop.append(el("small", {}, f.region ? `região ${f.region}` : "sem região"));
+  const mid = el("div");
+  mid.append(el("b", {}, `${i + 1}. ${LABEL[f.name] || f.name}`));
+  mid.append(el("div", { class: "val" + (f.value === null ? " none" : "") }, shown(f.value)));
+  const how = f.method.kind === "manual" ? "manual" : `${f.method.engine} ${f.method.version}`;
+  mid.append(el("div", { class: "meta" }, `lido: “${f.raw}” · confiança ${Math.round(f.confidence * 100)}% · ${how} · ${STATUS[f.status]}`));
+  if (f.problem) mid.append(el("div", { class: "meta", style: "color:#f3b2aa" }, f.problem));
+  const acts = el("div", { class: "acts" });
+  const row = el("div", { class: "row" });
+  for (const [action, text, extra] of [["accept", "Aceitar", ""], ["reject", "Recusar", " no"], ["edit", "Corrigir", ""]]) {
+    const b = el("button", { class: "btn" + extra + (d && d.action === action ? " on" : "") }, text);
+    if (action === "accept" && f.value === null) b.disabled = true;
+    b.onclick = () => decide(i, action);
+    row.append(b);
+  }
+  acts.append(row);
+  if (d && d.action === "edit") {
+    const input = el("input", { placeholder: "texto como está na margem", maxlength: "1000" });
+    input.value = d.raw || "";
+    input.oninput = () => { d.raw = input.value; renderOutput(); };
+    acts.append(input);
+  }
+  card.append(crop, mid, acts);
+  return card;
+}
+function renderFields() {
+  const box = $("fields");
+  if (!st.meta) return;
+  box.replaceChildren(...st.meta.fields.map(fieldCard));
+  if (!st.meta.fields.length) box.append(el("div", { class: "empty" }, "Nenhum campo lido: acrescente os campos à mão abaixo."));
+}
+function renderAdds() {
+  const names = $("a-name");
+  if (!names.options.length) for (const n of FIELDS) names.append(el("option", { value: n }, LABEL[n]));
+  const regions = $("a-region");
+  regions.replaceChildren(el("option", { value: "" }, "nenhuma"));
+  for (const r of (st.regions && st.regions.regions) || []) regions.append(el("option", { value: r.id }, `${r.id} · ${r.side}`));
+  const ul = $("adds");
+  ul.replaceChildren();
+  st.additions.forEach((a, i) => {
+    const li = el("li", { style: "--c:var(--terrain)" });
+    const x = el("button", { class: "x", title: "remover" }, "×");
+    x.onclick = () => { st.additions.splice(i, 1); render(); };
+    li.append(el("i"), el("span", {}, `${LABEL[a.name]}: ${a.raw}`), el("small", {}, a.region || "—"), x);
+    ul.append(li);
+  });
+}
+function current() {
+  return buildReview({
+    parent: st.sha, author: $("author").value, reason: $("reason").value, created: $("created").value,
+    fields: (st.meta && st.meta.fields) || [], decisions: st.decisions, additions: st.additions,
+  });
+}
+function renderOutput() {
+  const { document: doc, problems } = current();
+  $("problems").replaceChildren(...problems.map((p) => el("div", {}, "· " + p)));
+  $("download").disabled = $("copy").disabled = problems.length > 0;
+  $("out").textContent = JSON.stringify(doc, null, 1);
+}
+function render() {
+  renderStats();
+  renderFields();
+  renderAdds();
+  renderOutput();
+}
+$("a-add").onclick = () => {
+  const raw = $("a-raw").value.trim();
+  if (!raw) return;
+  st.additions.push({ name: $("a-name").value, raw, region: $("a-region").value || null });
+  $("a-raw").value = "";
+  render();
+};
+for (const id of ["author", "reason", "created"]) $(id).addEventListener("input", renderOutput);
+$("download").onclick = () => {
+  const { document: doc, problems } = current();
+  if (problems.length) return;
+  const blob = new Blob([JSON.stringify(doc, null, 1) + "\n"], { type: "application/json" });
+  const a = el("a", { href: URL.createObjectURL(blob), download: "revisao.json" });
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$("copy").onclick = () => navigator.clipboard && navigator.clipboard.writeText($("command").textContent);
+$("created").value = new Date().toISOString().slice(0, 10);
+render();
+</script>
+</body>
+</html>

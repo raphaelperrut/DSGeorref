@@ -1,0 +1,38 @@
+{
+ "schema_version": "1.0.0",
+ "parent_sha256": "8b34dccb54bc340d5f949599f508c9781f411526ec71f0eb7bb83ff349680af2",
+ "author": "Owner",
+ "reason": "conferido com a foto",
+ "created": "2026-12-09",
+ "changes": [
+  {
+   "action": "accept",
+   "field": 0
+  },
+  {
+   "action": "edit",
+   "field": 4,
+   "raw": "12/05/1965"
+  },
+  {
+   "action": "accept",
+   "field": 5
+  },
+  {
+   "action": "reject",
+   "field": 7
+  },
+  {
+   "action": "add",
+   "name": "time",
+   "raw": "10h35",
+   "region": "r004"
+  },
+  {
+   "action": "add",
+   "name": "free_text",
+   "raw": "SERVIÇO GEOGRÁFICO",
+   "region": null
+  }
+ ]
+}

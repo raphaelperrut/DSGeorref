@@ -836,6 +836,38 @@
       "en": "new folder for the crops and regions.json (never overwritten)",
       "pt-BR": "pasta nova para os recortes e o regions.json (nunca sobrescrita)"
     },
+    "cmd.ops.metadata-extract": {
+      "en": "read the regions of the margins with an optional OCR engine (Tesseract) and write the first version of the marginal metadata, every field proposed with its raw text and confidence; without an engine, a version with no fields to transcribe by hand",
+      "pt-BR": "lê as regiões das margens com um motor de OCR opcional (Tesseract) e grava a primeira versão dos metadados marginais, todo campo proposto com o texto bruto e a confiança; sem motor, uma versão sem campos para transcrever à mão"
+    },
+    "cmd.ops.metadata-review": {
+      "en": "apply a person's review (accept, reject, edit, add) to a version of the marginal metadata, writing a new version with parent, author, reason and date",
+      "pt-BR": "aplica a revisão de uma pessoa (aceitar, recusar, editar, acrescentar) a uma versão dos metadados marginais e grava uma versão nova com a anterior, autor, motivo e data"
+    },
+    "arg.metadata_regions": {
+      "en": "folder written by ops metadata-regions (regions.json and the crops)",
+      "pt-BR": "pasta gravada pelo ops metadata-regions (regions.json e os recortes)"
+    },
+    "arg.metadata_out": {
+      "en": "new file for the marginal metadata version (never overwritten)",
+      "pt-BR": "arquivo novo para a versão dos metadados marginais (nunca sobrescrito)"
+    },
+    "arg.ocr_engine": {
+      "en": "OCR engine: tesseract (external program) or none (manual transcription only)",
+      "pt-BR": "motor de OCR: tesseract (programa externo) ou none (só transcrição manual)"
+    },
+    "arg.ocr_languages": {
+      "en": "Tesseract languages, joined by + (default por+eng)",
+      "pt-BR": "idiomas do Tesseract, unidos por + (padrão por+eng)"
+    },
+    "arg.metadata_file": {
+      "en": "the marginal metadata version to review (marginal-metadata 1.0.0)",
+      "pt-BR": "a versão dos metadados marginais a revisar (marginal-metadata 1.0.0)"
+    },
+    "arg.metadata_review": {
+      "en": "the review (metadata-review 1.0.0), naming the version by its SHA-256",
+      "pt-BR": "a revisão (metadata-review 1.0.0), que cita a versão pelo SHA-256"
+    },
     "arg.mask_folder": {
       "en": "folder of the mask (with --target: the folder of ops georef-masks)",
       "pt-BR": "pasta da máscara (com --target: a pasta do ops georef-masks)"

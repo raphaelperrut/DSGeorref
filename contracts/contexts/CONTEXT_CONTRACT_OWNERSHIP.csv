@@ -247,6 +247,9 @@ contracts/contexts/georeferencing/geo/metadados-marginais/marginal-regions.schem
 contracts/contexts/georeferencing/geo/metadados-marginais/marginal-metadata.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/metadados-marginais/examples/marginal-regions.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/metadados-marginais/examples/marginal-metadata.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/metadados-marginais/metadata-review.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/metadados-marginais/examples/metadata-review.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/metadados-marginais/examples/marginal-metadata-revisado.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/README.md,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/egress-policy.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/provider-capabilities.schema.json,BC-005,contexts,VERSIONED,NO
