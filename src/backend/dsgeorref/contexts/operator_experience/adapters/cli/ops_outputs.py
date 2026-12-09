@@ -7,7 +7,8 @@ row of masks.json points to the new version; and the ArtifactSet of BC-013 (EPIC
 `artifactset-verify FOLDER` (Lote 1), `artifactset-publish SOURCE --request FILE --root DIR`
 and `artifactset-recover ROOT` (Lote 2); and the marginal metadata of BC-006 (EPIC-048):
 `metadata-regions PHOTO --mask DIR --out DIR` (Lote 1), `metadata-extract REGIONS --out
-FILE` and `metadata-review METADATA --review FILE --out FILE` (Lote 2)."""
+FILE` and `metadata-review METADATA --review FILE --out FILE` (Lote 2), `metadata-capture
+METADATA --out FILE [--scan-dpi N]` (Lote 3)."""
 
 import json
 from collections.abc import Mapping
@@ -66,6 +67,8 @@ def _metadata(module: Any, action: str, args: Any) -> tuple[Any, int]:
         found = module.metadata_extract_file(
             Path(args.regions), Path(args.out), args.engine, args.languages
         )
+    elif action == "metadata-capture":
+        found = module.metadata_capture_file(Path(args.metadata), Path(args.out), args.scan_dpi)
     else:
         found = module.metadata_review_file(Path(args.metadata), Path(args.review), Path(args.out))
     return found[0], int(found[1])

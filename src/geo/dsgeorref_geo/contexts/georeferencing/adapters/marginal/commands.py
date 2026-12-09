@@ -11,8 +11,15 @@ input. None of them changes the photo or anything of the georeferencing.
   warning, still exit 0: the fields then come from a person.
 - `ops metadata-review METADATA --review FILE --out FILE` (Lote 2): the new version with
   a person's review (metadata-review 1.0.0).
+- `ops metadata-capture METADATA --out FILE [--scan-dpi N]` (Lote 3): the reviewed fields
+  as capture metadata (EPIC-044), only by this explicit command; refused when nothing was
+  reviewed.
+
+Each version leaves its publication request beside it (publishing.py).
 """
 
+import hashlib
+import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -20,7 +27,8 @@ from typing import Any
 from rasterio.errors import RasterioError
 
 from ...domain import homography as hg
-from .extracting import extract
+from ...domain import marginal as mg
+from .extracting import extract, write_new
 from .ocr import OcrUnavailable, tesseract
 from .regioning import cut_regions
 from .reviewing import review
@@ -57,6 +65,33 @@ def metadata_extract_file(
     except OcrUnavailable as error:
         reader, why = None, str(error)
     return _guarded(lambda: extract(regions, out, reader, why))
+
+
+def _capture(metadata: Path, out: Path, scan_dpi: float | None) -> dict[str, Any]:
+    if out.exists():
+        raise hg.GeoreferencingError(f"{out.name} já existe: nunca é sobrescrito")
+    data = metadata.read_bytes()
+    sha = hashlib.sha256(data).hexdigest()
+    capture, used, left = mg.capture_from(json.loads(data.decode("utf-8")), sha, scan_dpi)
+    return {
+        "ok": True,
+        "capture": str(out),
+        "sha256": write_new(capture, out),
+        "metadata_sha256": sha,
+        "used": used,
+        "left_out": left,
+        "document": capture,
+    }
+
+
+def metadata_capture_file(
+    metadata: Path, out: Path, scan_dpi: float | None = None
+) -> tuple[dict[str, Any], int]:
+    if not metadata.is_file():
+        return {"ok": False, "problems": ["metadados ausentes"]}, UNUSABLE
+    if scan_dpi is not None and not scan_dpi > 0:
+        return {"ok": False, "problems": ["--scan-dpi deve ser positivo"]}, UNUSABLE
+    return _guarded(lambda: _capture(metadata, out, scan_dpi))
 
 
 def metadata_review_file(metadata: Path, change: Path, out: Path) -> tuple[dict[str, Any], int]:

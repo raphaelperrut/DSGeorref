@@ -2,8 +2,9 @@
 
 BC-013 does not read rasters nor judge SGV reports: it is given, as ports, an independent
 reader of rasters, the COG layout check, the compression and pixel values of a raster
-(BC-006) and the readers of the documents some profiles name (the SGV report of BC-007;
-provenance is BC-013's own). Without the geo stack every geospatial check fails closed.
+(BC-006) and the readers of the documents some profiles name (the SGV report of BC-007,
+the marginal metadata of BC-006; provenance is BC-013's own). Without the geo stack every
+geospatial check fails closed.
 """
 
 from collections.abc import Callable, Mapping
@@ -16,7 +17,9 @@ from ...domain import provenance as prov
 
 GEO = "dsgeorref_geo.contexts.georeferencing.adapters.output.describing"
 SGV = "dsgeorref_geo.contexts.geometric_quality.adapters.publication.sgv"
+MARGINAL = "dsgeorref_geo.contexts.georeferencing.adapters.marginal.publishing"
 SGV_SCHEMA, PROVENANCE_SCHEMA = "sgv-verdict/2.0.0", "provenance/1.0.0"
+MARGINAL_SCHEMA = "marginal-metadata/1.0.0"
 
 
 def _provenance(document: Any) -> Mapping[str, Any]:
@@ -37,7 +40,7 @@ class Ports:
 def load_ports() -> Ports:
     """The ports this instance can give: everything with the geo stack, none without."""
     try:
-        geo, sgv = import_module(GEO), import_module(SGV)
+        geo, sgv, marginal = import_module(GEO), import_module(SGV), import_module(MARGINAL)
     except ImportError:
         return Ports()
     return Ports(
@@ -45,5 +48,9 @@ def load_ports() -> Ports:
         geo.cog_problems,
         geo.compression,
         geo.class_values,
-        {PROVENANCE_SCHEMA: _provenance, SGV_SCHEMA: sgv.parse_sgv},
+        {
+            PROVENANCE_SCHEMA: _provenance,
+            SGV_SCHEMA: sgv.parse_sgv,
+            MARGINAL_SCHEMA: marginal.parse_for_publication,
+        },
     )

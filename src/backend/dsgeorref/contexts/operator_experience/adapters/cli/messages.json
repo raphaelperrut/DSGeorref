@@ -868,6 +868,18 @@
       "en": "the review (metadata-review 1.0.0), naming the version by its SHA-256",
       "pt-BR": "a revisão (metadata-review 1.0.0), que cita a versão pelo SHA-256"
     },
+    "cmd.ops.metadata-capture": {
+      "en": "turn the reviewed fields of the marginal metadata into capture metadata (scale and focal length; scan DPI only if given), only by this explicit command; refused when nothing was reviewed",
+      "pt-BR": "transforma os campos revisados dos metadados marginais em metadados de captura (escala e focal; DPI só se informado), só por este comando explícito; recusa quando nada foi revisado"
+    },
+    "arg.capture_out": {
+      "en": "new file for the capture metadata (capture-metadata 1.0.0, never overwritten)",
+      "pt-BR": "arquivo novo para os metadados de captura (capture-metadata 1.0.0, nunca sobrescrito)"
+    },
+    "arg.scan_dpi": {
+      "en": "DPI of the scan, if known (the margins do not say it)",
+      "pt-BR": "DPI da digitalização, se conhecido (as margens não o dizem)"
+    },
     "arg.mask_folder": {
       "en": "folder of the mask (with --target: the folder of ops georef-masks)",
       "pt-BR": "pasta da máscara (com --target: a pasta do ops georef-masks)"

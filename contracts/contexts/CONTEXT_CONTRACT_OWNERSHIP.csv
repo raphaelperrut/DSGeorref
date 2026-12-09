@@ -30,6 +30,7 @@ contracts/artifacts/profiles/AVP-GEOTIFF-1.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/profiles/AVP-JSON-1.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/profiles/AVP-MANIFEST-1.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/profiles/AVP-MASK-1.json,BC-013,artifacts,VERSIONED,NO
+contracts/artifacts/profiles/AVP-METADATA-1.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/profiles/AVP-PREVIEW-1.json,BC-013,artifacts,VERSIONED,NO
 contracts/artifacts/profiles/AVP-REPORT-1.json,BC-013,artifacts,VERSIONED,NO
 contracts/contexts/README.md,BC-013,contexts,VERSIONED,NO

@@ -1,5 +1,6 @@
 """The marginal metadata of a photo: what its margins say (EPIC-048, REQ-MTD-001)."""
 
+from .capture import NothingReviewed, capture_from
 from .document import (
     METADATA_SCHEMA_VERSION,
     STATUSES,
@@ -32,12 +33,14 @@ __all__ = [
     "Entry",
     "Line",
     "MarginalMetadata",
+    "NothingReviewed",
     "Proposal",
     "RegionSettings",
     "Review",
     "ReviewRefused",
     "Unreadable",
     "apply_review",
+    "capture_from",
     "check_value",
     "entry",
     "metadata_document",
