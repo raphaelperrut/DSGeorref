@@ -884,6 +884,18 @@
       "en": "check, reading only, whether a ModelPack may run here: matcher, runtime, capability, licence, pin and status in the matcher registry, and the SHA-256 and size of every file; never downloads nor runs a model",
       "pt-BR": "confere, só lendo, se um ModelPack pode rodar aqui: casador, runtime, capability, licença, pin e status no registro de casadores, e o SHA-256 e o tamanho de cada arquivo; nunca baixa nem roda modelo"
     },
+    "cmd.ops.modelpack-probe": {
+      "en": "check that a ModelPack runs here and runs the same way twice: verifies the pack, builds its runner (ONNX Runtime, optional install) and matches a synthetic scene with a known warp twice; prints modelpack-probe 1.0.0",
+      "pt-BR": "confere se um ModelPack roda aqui e roda igual duas vezes: verifica o pack, monta o runner (ONNX Runtime, instalação opcional) e casa duas vezes uma cena sintética com deformação conhecida; imprime modelpack-probe 1.0.0"
+    },
+    "arg.max_keypoints": {
+      "en": "at most this many keypoints per image (the strongest inside the mask)",
+      "pt-BR": "no máximo estes pontos-chave por imagem (os mais fortes dentro da máscara)"
+    },
+    "arg.runner_threads": {
+      "en": "CPU threads of the runner (1: the same matches run after run)",
+      "pt-BR": "threads de CPU do runner (1: os mesmos pares a cada execução)"
+    },
     "arg.modelpack_manifest": {
       "en": "the ModelPack manifest (model-pack-manifest 2.0.0)",
       "pt-BR": "o manifesto do ModelPack (model-pack-manifest 2.0.0)"

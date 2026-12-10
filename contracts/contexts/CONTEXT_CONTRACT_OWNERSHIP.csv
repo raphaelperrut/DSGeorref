@@ -299,3 +299,5 @@ contracts/contexts/ai_recovery/ai/registro-de-casadores/modelpack-verification.s
 contracts/contexts/ai_recovery/ai/registro-de-casadores/examples/matcher-registry.example.json,BC-009,contexts,VERSIONED,NO
 contracts/contexts/ai_recovery/ai/registro-de-casadores/examples/model-pack-manifest.example.json,BC-009,contexts,VERSIONED,NO
 contracts/contexts/ai_recovery/ai/registro-de-casadores/examples/modelpack-verification.example.json,BC-009,contexts,VERSIONED,NO
+contracts/contexts/ai_recovery/ai/registro-de-casadores/modelpack-probe.schema.json,BC-009,contexts,VERSIONED,NO
+contracts/contexts/ai_recovery/ai/registro-de-casadores/examples/modelpack-probe.example.json,BC-009,contexts,VERSIONED,NO

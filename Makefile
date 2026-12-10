@@ -24,7 +24,7 @@ python-quality:
 	$(PYTHON) -m mypy $(MYPY_PATHS)
 	MYPYPATH=src/backend $(PYTHON) -m mypy -p dsgeorref
 	MYPYPATH=src/geo $(PYTHON) -m mypy -p dsgeorref_geo
-	MYPYPATH=src/ai $(PYTHON) -m mypy -p dsgeorref_ai
+	MYPYPATH=src/ai:src/geo $(PYTHON) -m mypy -p dsgeorref_ai
 	$(PYTHON) -X utf8 tools/check_python_architecture.py
 
 technical-tests:

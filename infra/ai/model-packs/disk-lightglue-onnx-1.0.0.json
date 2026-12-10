@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.0.0",
+  "id": "disk-lightglue-onnx",
+  "version": "1.0.0",
+  "matcher_id": "disk-lightglue",
+  "capabilities": [
+    "ia-lightglue"
+  ],
+  "runtime": {
+    "engine": "onnxruntime",
+    "min_version": "1.16.0"
+  },
+  "license": {
+    "spdx": "Apache-2.0",
+    "source": "https://github.com/fabio-sim/LightGlue-ONNX/blob/v1.0.0/LICENSE"
+  },
+  "files": [
+    {
+      "name": "disk.onnx",
+      "sha256": "f02f18e254bd52d978981c715a4e7961f15afaa23290379b9b357f6745df12c4",
+      "bytes": 4418235,
+      "url": "https://github.com/fabio-sim/LightGlue-ONNX/releases/download/v1.0.0/disk.onnx"
+    },
+    {
+      "name": "disk_lightglue_fused_cpu.onnx",
+      "sha256": "2528772049c4d745102a389cb87ad0326d30bb3f4dbdf6520fee4fa04786e029",
+      "bytes": 45767476,
+      "url": "https://github.com/fabio-sim/LightGlue-ONNX/releases/download/v1.0.0/disk_lightglue_fused_cpu.onnx"
+    }
+  ],
+  "sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4",
+  "determinism_level": "BOUNDED_NONDETERMINISTIC",
+  "signature": null
+}

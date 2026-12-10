@@ -51,10 +51,13 @@ def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> 
         leaf.add_argument("--root", required=True, help=m("arg.artifactset_root"))
     elif action == "artifactset-recover":
         leaf.add_argument("root", help=m("arg.artifactset_root"))
-    elif action == "modelpack-verify":  # EPIC-050 Lote 1
+    elif action.startswith("modelpack-"):  # EPIC-050 Lotes 1 and 2
         leaf.add_argument("manifest", help=m("arg.modelpack_manifest"))
         leaf.add_argument("--dir", required=True, help=m("arg.modelpack_dir"))
         leaf.add_argument("--registry", required=True, help=m("arg.matcher_registry"))
+        if action == "modelpack-probe":
+            leaf.add_argument("--keypoints", type=int, default=4096, help=m("arg.max_keypoints"))
+            leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
 
 
 def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:

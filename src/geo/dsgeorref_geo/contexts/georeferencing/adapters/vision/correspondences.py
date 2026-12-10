@@ -4,9 +4,15 @@ Prepares both images, detects RootSIFT on each, matches them, and returns every 
 correspondence twice: in working pixels (for the estimator, Lote 3) and in the contract
 spaces, original target pixel and reference map coordinates (ADR-041), with the feature
 and candidate counts the homography candidate reports.
+
+An external matcher (an AI matcher of BC-009, EPIC-050) can take the place of RootSIFT:
+it gets the same working images and masks and returns matched points; whatever it returns
+outside the target's terrain or the reference's valid area is dropped here, whatever the
+matcher did.
 """
 
 from dataclasses import dataclass
+from typing import Protocol
 
 import numpy as np
 from numpy.typing import NDArray
@@ -31,6 +37,29 @@ class MatchSet:
 
     def __len__(self) -> int:
         return int(self.target_working.shape[0])
+
+
+class ExternalMatcher(Protocol):
+    """Matches two working images: (n, 2) target and reference points in working pixels,
+    centre convention, row by row the same correspondence, and how many features each
+    image had."""
+
+    def match(
+        self,
+        target: NDArray[np.uint8],
+        target_mask: NDArray[np.uint8],
+        reference: NDArray[np.uint8],
+        reference_mask: NDArray[np.uint8],
+    ) -> tuple[Points, Points, int, int]: ...
+
+
+def _inside(points: Points, mask: NDArray[np.uint8]) -> NDArray[np.bool_]:
+    cols, rows = np.rint(points[:, 0]).astype(int), np.rint(points[:, 1]).astype(int)
+    height, width = mask.shape
+    inside = (cols >= 0) & (rows >= 0) & (cols < width) & (rows < height)
+    keep = np.zeros(len(points), bool)
+    keep[inside] = mask[rows[inside], cols[inside]] > 0
+    return keep
 
 
 def target_terrain(target: TargetImage, profile: MatchingProfile) -> NDArray[np.uint8]:
@@ -67,4 +96,29 @@ def correspondences(
         reference_map=reference.to_map(to_corner(rb)),
         target_features=len(a),
         reference_features=len(b),
+    )
+
+
+def external_correspondences(
+    target: TargetImage,
+    reference: ReferenceWindow,
+    profile: MatchingProfile,
+    matcher: ExternalMatcher,
+) -> MatchSet:
+    """The MatchSet of an external matcher, kept only inside both masks."""
+    terrain = target_terrain(target, profile)
+    valid = reference_mask(reference.valid, profile.preparation.reference_nodata_erode_px)
+    ta, rb, a, b = matcher.match(target.gray, terrain, reference.gray, valid)
+    ta, rb = np.asarray(ta, np.float64).reshape(-1, 2), np.asarray(rb, np.float64).reshape(-1, 2)
+    if len(ta) != len(rb):
+        raise ValueError("o casador externo devolveu listas de pontos de tamanhos diferentes")
+    keep = _inside(ta, terrain) & _inside(rb, valid)
+    ta, rb = ta[keep], rb[keep]
+    return MatchSet(
+        target_working=ta,
+        reference_working=rb,
+        target_pixels=target.to_original(to_corner(ta)),
+        reference_map=reference.to_map(to_corner(rb)),
+        target_features=int(a),
+        reference_features=int(b),
     )

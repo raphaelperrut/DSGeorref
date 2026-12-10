@@ -82,7 +82,8 @@ def test_contracts_examples_and_official_registry(tmp_path: Path) -> None:
         jsonschema.validate(_json(document), _json(schema))
     official = parse_registry(_json(OFFICIAL))
     assert [m.matcher_id for m in official.matchers] == ["classico", "disk-lightglue"]
-    assert all(m.packs == () for m in official.matchers)  # no pack pinned before Lote 2
+    classic, ai = official.matchers
+    assert classic.packs == () and [p.pack_id for p in ai.packs] == ["disk-lightglue-onnx"]
     # The example report is exactly what the command says about the example pack.
     report, code = modelpack_verify_file(EXAMPLE_MANIFEST, _pack(tmp_path), EXAMPLE_REGISTRY)
     assert code == 0 and report["verdict"] == "usable"
@@ -176,7 +177,7 @@ def test_verify_refuses_and_says_why(tmp_path: Path) -> None:
         (manifest, _registry(status="disabled"), ["status"]),
         (manifest, _registry(sha256="f" * 64), ["pin"]),
         (manifest, _registry(pack_version="2.0.0"), ["pin"]),
-        (manifest, _json(OFFICIAL), ["pin"]),  # the official registry pins nothing yet
+        (manifest, _json(OFFICIAL), ["pin"]),  # the example pack is not the official one
         ({**manifest, "matcher_id": "classico"}, _json(EXAMPLE_REGISTRY), ["matcher", "pin"]),
     ]
     for document, registry, failed in cases:

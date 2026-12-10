@@ -9,7 +9,8 @@ and `artifactset-recover ROOT` (Lote 2); and the marginal metadata of BC-006 (EP
 `metadata-regions PHOTO --mask DIR --out DIR` (Lote 1), `metadata-extract REGIONS --out
 FILE` and `metadata-review METADATA --review FILE --out FILE` (Lote 2), `metadata-capture
 METADATA --out FILE [--scan-dpi N]` (Lote 3); and the ModelPacks of BC-009 (EPIC-050):
-`modelpack-verify MANIFEST --dir FOLDER --registry FILE` (Lote 1)."""
+`modelpack-verify MANIFEST --dir FOLDER --registry FILE` (Lote 1) and `modelpack-probe` (the
+same, plus `--keypoints N --threads N`; Lote 2)."""
 
 import json
 from collections.abc import Mapping
@@ -24,6 +25,7 @@ MASKING = "dsgeorref_geo.contexts.georeferencing.adapters.masking.commands"
 CORPUS_MASKS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.correcting"
 MARGINAL = "dsgeorref_geo.contexts.georeferencing.adapters.marginal.commands"
 MODELPACKS = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.commands"
+PROBE = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.probing"
 FAMILIES = ("mask-", "artifactset-", "metadata-", "modelpack-")
 
 
@@ -76,6 +78,16 @@ def _metadata(module: Any, action: str, args: Any) -> tuple[Any, int]:
     return found[0], int(found[1])
 
 
+def _modelpacks(module: Any, action: str, args: Any) -> tuple[Any, int]:
+    """`ops modelpack-verify` and `ops modelpack-probe` (EPIC-050 Lotes 1 and 2), BC-009."""
+    where = (Path(args.manifest), Path(args.dir), Path(args.registry))
+    if action == "modelpack-verify":
+        found = module.modelpack_verify_file(*where)
+    else:
+        found = module.modelpack_probe_file(*where, args.keypoints, args.threads)
+    return found[0], int(found[1])
+
+
 def artifactset(action: str, args: Any, out: IO[str] | None) -> int:
     """`ops artifactset-verify`, `-publish` and `-recover` (EPIC-046): BC-013 code; the geo
     stack, when this instance has it, lends its readers (without it, geo checks fail)."""
@@ -102,15 +114,13 @@ def output(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Message
     corpus = action == "mask-correct" and args.target is not None
     try:
         name = CORPUS_MASKS if corpus else MASKING if action.startswith("mask-") else OUTPUT
-        name = MODELPACKS if action.startswith("modelpack-") else name
+        name = {"modelpack-verify": MODELPACKS, "modelpack-probe": PROBE}.get(action, name)
         module = import_module(MARGINAL if action.startswith("metadata-") else name)
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
-    if action == "modelpack-verify":
-        report, code = module.modelpack_verify_file(
-            Path(args.manifest), Path(args.dir), Path(args.registry)
-        )
+    if action.startswith("modelpack-"):
+        report, code = _modelpacks(module, action, args)
     elif action.startswith("mask-"):
         report, code = _masks(module, action, args)
     elif action.startswith("metadata-"):

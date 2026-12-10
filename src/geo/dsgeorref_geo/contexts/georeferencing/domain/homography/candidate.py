@@ -8,6 +8,10 @@ coded reason and no homography; nothing falls back to another model.
 1.1.0 (EPIC-024 Lote 1) carries the inlier correspondences in the contract spaces (the SGV
 measures coverage, residuals and stability on them) and where the reference window came
 from (the corpus manifest, the probable search with its rank, or a direct call).
+
+1.3.0 (EPIC-050 Lote 2) is the candidate of an AI matcher: it names the matcher, the
+ModelPack and the runtime (matcher.py); levels are optional in it. A classic candidate
+is written as before, 1.1.0 or 1.2.0, with no matcher.
 """
 
 import re
@@ -18,10 +22,13 @@ from typing import Any
 
 from .errors import GeoreferencingError
 from .fields import choice, field, integer, number, optional, section
+from .matcher import MatcherUse, matcher_use_document, parse_matcher_use
 from .spaces import Homography, MapFrame
 
 CANDIDATE_SCHEMA_VERSION = "1.2.0"
 SINGLE_LEVEL_VERSION = "1.1.0"
+MATCHER_VERSION = "1.3.0"  # an AI matcher made it (EPIC-050)
+VERSIONS = (SINGLE_LEVEL_VERSION, CANDIDATE_SCHEMA_VERSION, MATCHER_VERSION)
 LEVEL_STATUSES = ("accepted", "rejected", "failed")
 SOURCES = ("manifest", "search", "direct")
 ORIGINS = ("coarse_match", "prior_grid")
@@ -77,6 +84,7 @@ class HomographyCandidate:
     inliers: tuple[Inlier, ...] | None = None
     window_origin: WindowOrigin = default(default_factory=WindowOrigin)
     levels: tuple[Level, ...] | None = None  # coarse-to-fine history (EPIC-047)
+    matcher: MatcherUse | None = None  # the AI matcher that made it (EPIC-050); None: classic
 
     @property
     def status(self) -> str:
@@ -186,6 +194,8 @@ def _levels(document: Any, version: str, w: str) -> tuple[Level, ...] | None:
         if "levels" in document:
             raise GeoreferencingError(f"{w}: levels só existe a partir da 1.2.0")
         return None
+    if version == MATCHER_VERSION and document.get("levels") is None:
+        return None
     raw = field(document, "levels", list, w)
     if not raw:
         raise GeoreferencingError(f"{w}: levels vazio")
@@ -195,8 +205,10 @@ def _levels(document: Any, version: str, w: str) -> tuple[Level, ...] | None:
 def parse_candidate(document: Any) -> HomographyCandidate:
     w = "candidato"
     version = field(document, "schema_version", str, w)
-    if version not in (SINGLE_LEVEL_VERSION, CANDIDATE_SCHEMA_VERSION):
-        raise GeoreferencingError(f"{w}: schema_version deve ser 1.1.0 ou 1.2.0")
+    if version not in VERSIONS:
+        raise GeoreferencingError(f"{w}: schema_version deve ser {', '.join(VERSIONS)}")
+    if (version == MATCHER_VERSION) != ("matcher" in document):
+        raise GeoreferencingError(f"{w}: matcher existe só (e sempre) na {MATCHER_VERSION}")
     target, reference = section(document, "target", w), section(document, "reference", w)
     profile, counts = section(document, "profile", w), section(document, "correspondences", w)
     determinism = section(document, "determinism", w)
@@ -230,7 +242,16 @@ def parse_candidate(document: Any) -> HomographyCandidate:
         inliers=_inliers(document, homography is not None, found[3]),
         window_origin=_origin(document),
         levels=_levels(document, version, w),
+        matcher=None
+        if version != MATCHER_VERSION
+        else parse_matcher_use(document["matcher"], f"{w}.matcher"),
     )
+
+
+def _version(candidate: HomographyCandidate) -> str:
+    if candidate.matcher is not None:
+        return MATCHER_VERSION
+    return SINGLE_LEVEL_VERSION if candidate.levels is None else CANDIDATE_SCHEMA_VERSION
 
 
 def candidate_document(candidate: HomographyCandidate) -> dict[str, Any]:
@@ -239,9 +260,7 @@ def candidate_document(candidate: HomographyCandidate) -> dict[str, Any]:
     failure = candidate.failure
     residuals = candidate.residuals
     document: dict[str, Any] = {
-        "schema_version": SINGLE_LEVEL_VERSION
-        if candidate.levels is None
-        else CANDIDATE_SCHEMA_VERSION,
+        "schema_version": _version(candidate),
         "candidate_id": candidate.candidate_id,
         "status": candidate.status,
         "target": {
@@ -291,4 +310,7 @@ def candidate_document(candidate: HomographyCandidate) -> dict[str, Any]:
             }
             for level in candidate.levels
         ]
+    if candidate.matcher is not None:
+        document["matcher"] = matcher_use_document(candidate.matcher)
+        document.setdefault("levels", None)
     return document

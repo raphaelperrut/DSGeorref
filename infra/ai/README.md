@@ -1,20 +1,59 @@
-# Registro oficial de casadores (BC-009, EPIC-050)
+# Registro oficial de casadores e ModelPacks (BC-009, EPIC-050)
 
-- `matcher-registry.json`: os casadores que a instância conhece e os ModelPacks que cada
-  casador de IA pode usar. Contrato e regras:
+- `matcher-registry.json` (1.1.0): os casadores que a instância conhece e os ModelPacks que
+  cada casador de IA pode usar. Contrato e regras:
   `contracts/contexts/ai_recovery/ai/registro-de-casadores/`.
+- `model-packs/disk-lightglue-onnx-1.0.0.json`: o manifesto do pack DISK + LightGlue, pinado
+  no registro como `provisional` até o benchmark do Lote 4.
 
-Hoje o registro tem o casador `classico`, que não usa modelo, e o `disk-lightglue`
-(capability `ia-lightglue@1.0.0` do catálogo do ProcessingPlan), ainda sem pack pinado.
-O pack DISK + LightGlue em ONNX é pinado no Lote 2.
+| Casador | Capability | Pack pinado | Status |
+|---|---|---|---|
+| `classico` | `classico@1.0.0` | nenhum (não usa modelo) | — |
+| `disk-lightglue` | `ia-lightglue@1.0.0` | `disk-lightglue-onnx` 1.0.0 | `provisional` |
 
-Pinar um pack é publicar uma versão nova deste registro, com o id, a versão e o digest
-(`sha256`) do manifesto. Os pesos nunca entram no repositório: são baixados uma vez, à mão,
-e conferidos com:
+## Instalar a IA (opcional)
 
-```bash
-dsgeorref ops modelpack-verify MANIFESTO.json --dir PASTA-DO-PACK \
-  --registry infra/ai/matcher-registry.json
-```
+A IA é uma instalação à parte: sem ela, tudo funciona com o casador clássico.
 
-Para retirar um pack sem apagar o histórico, mude o status dele para `disabled`.
+1. ONNX Runtime, na versão em que o pack foi conferido (o manifesto exige no mínimo a
+   1.16.0):
+
+   ```bash
+   uv pip install --python .venv onnxruntime==1.32.0
+   ```
+
+   Ele traz só `flatbuffers` e `protobuf`. Licenças: onnxruntime MIT, flatbuffers
+   Apache-2.0, protobuf BSD-3-Clause. Ele não entra no `uv.lock`, como o Tesseract do
+   EPIC-048: o CI testa a IA com um runner de mentira, e o teste real roda onde o ONNX
+   Runtime e os pesos estiverem.
+
+2. Os pesos, à mão, uma vez, numa pasta fora do repositório (por exemplo
+   `C:\Users\<você>\Documents\modelpacks\disk-lightglue-onnx-1.0.0`). São os dois arquivos
+   do LightGlue-ONNX v1.0.0 (Apache-2.0):
+   - `https://github.com/fabio-sim/LightGlue-ONNX/releases/download/v1.0.0/disk.onnx`
+     (4,4 MB);
+   - `https://github.com/fabio-sim/LightGlue-ONNX/releases/download/v1.0.0/disk_lightglue_fused_cpu.onnx`
+     (45,8 MB).
+
+   Os pesos nunca entram no repositório, e nada é baixado em execução.
+
+3. Conferir e provar:
+
+   ```bash
+   dsgeorref ops modelpack-verify infra/ai/model-packs/disk-lightglue-onnx-1.0.0.json \
+     --dir PASTA-DO-PACK --registry infra/ai/matcher-registry.json
+   dsgeorref ops modelpack-probe infra/ai/model-packs/disk-lightglue-onnx-1.0.0.json \
+     --dir PASTA-DO-PACK --registry infra/ai/matcher-registry.json
+   ```
+
+   O `modelpack-verify` confere licença, pin, status e o SHA-256 de cada arquivo. O
+   `modelpack-probe` faz isso e ainda monta o runner e casa duas vezes uma cena sintética
+   com deformação conhecida: passa quando as duas execuções dão os mesmos pares, com pelo
+   menos 50 pares e os cantos a até 2 px. O teste real do pack roda com
+   `DSGEOREF_MODELPACK_DIR=PASTA-DO-PACK`.
+
+## Pinar, promover ou retirar um pack
+
+Publicar uma versão nova de `matcher-registry.json` com o id, a versão e o digest
+(`sha256`) do manifesto. Para retirar um pack sem apagar o histórico, mude o status dele
+para `disabled`; ele fica registrado e nunca mais roda.
