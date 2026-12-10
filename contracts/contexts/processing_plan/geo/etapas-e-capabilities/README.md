@@ -16,6 +16,12 @@ pode ser feita** (REQ-AI-008, REQ-AI-010, ADR-051).
   evidência `georeferenced_raster`, o tipo `render` e o perfil `output_profile`. Os
   catálogos oficiais passam à versão 1.1.0; um plano feito com os catálogos 1.0.0 não
   confere mais com eles e precisa ser planejado de novo.
+- **Catálogo de capabilities 1.2.0 (EPIC-050 Lote 1), sem mudar schema:** entra a
+  capability de IA `ia-lightglue`, na etapa `matching`, logo depois da `classico`. Ela
+  exige `classic_failure`, então nunca é a escolhida enquanto o clássico for elegível. O
+  casador e os ModelPacks que ela pode usar ficam no registro de casadores (BC-009,
+  `contracts/contexts/ai_recovery/ai/registro-de-casadores/`). Um plano feito com o
+  catálogo 1.1.0 precisa ser planejado de novo.
 - Domínio: `src/backend/dsgeorref/contexts/processing_plan/domain/catalog/`,
   `domain/planner/` e `domain/plan/`.
 
@@ -34,13 +40,14 @@ de `verification`. Vêm de fora das etapas: `target_image`, `reference_raster`,
 `approximate_location`, `sheet_prior` e `classic_failure` (falha clássica tipada). A
 etapa de saída (COG) entrou no catálogo 1.1.0, com o EPIC-044.
 
-## Capabilities (catálogo 1.1.0)
+## Capabilities (catálogo 1.2.0)
 
 | Capability | Etapa | Tipo | Pré-condição | Perfil |
 |---|---|---|---|---|
 | `janela-do-manifesto` | `reference_search` | bootstrap | `approximate_location` | — |
 | `busca-provavel` | `reference_search` | retrieval | `sheet_prior` | `search_profile` |
 | `classico` | `matching` | classic | `reference_candidates` | `matching_profile` |
+| `ia-lightglue` | `matching` | ai | `reference_candidates`, `classic_failure` | `matching_profile` |
 | `sgv` | `verification` | verifier | `homography` | `sgv_profile` |
 | `cog-canonico` | `output` | render | `acceptance` | `output_profile` |
 | `proveniencia` | `provenance` | record | `sgv_verdict` | — |
@@ -53,8 +60,8 @@ Cada capability declara, antes de rodar:
 - `eligible_when`: em palavras, quando ela é elegível.
 
 Bootstrap, busca e IA são capabilities dentro de etapas, nunca modos próprios
-(REQ-UX-002). Ainda não há capability de IA: o registro de matchers e modelos é do
-EPIC-050.
+(REQ-UX-002). A capability de IA (`ia-lightglue`, catálogo 1.2.0) só produz candidatos:
+quem aceita continua sendo o SGV.
 
 ## Invariantes
 

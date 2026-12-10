@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "catalog_version": "1.1.0",
+  "catalog_version": "1.2.0",
   "stage_catalog_version": "1.1.0",
   "capabilities": [
     {
@@ -73,6 +73,33 @@
       "profile_kind": "matching_profile",
       "budget": {
         "work_units_per_item": 4,
+        "network": false
+      }
+    },
+    {
+      "capability_id": "ia-lightglue",
+      "capability_version": "1.0.0",
+      "stage": "matching",
+      "kind": "ai",
+      "summary": "Casamento por IA (DISK + LightGlue em ONNX Runtime, EPIC-050) a partir de um ModelPack pinado no registro de casadores; produz só candidatos, que passam pelo mesmo SGV.",
+      "eligible_when": "Houve uma falha clássica tipada (o clássico falhou ou o SGV rejeitou o candidato clássico), há um ModelPack pinado e não desabilitado, e alguém pediu a IA explicitamente (opt-in).",
+      "inputs": [
+        "target_image",
+        "reference_raster",
+        "reference_candidates",
+        "classic_failure"
+      ],
+      "preconditions": [
+        "reference_candidates",
+        "classic_failure"
+      ],
+      "outputs": [
+        "gcp",
+        "homography"
+      ],
+      "profile_kind": "matching_profile",
+      "budget": {
+        "work_units_per_item": 30,
         "network": false
       }
     },

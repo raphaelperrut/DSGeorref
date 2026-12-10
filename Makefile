@@ -8,7 +8,7 @@ PYTEST := $(PYTHON) -X utf8 -m pytest -q -p no:cacheprovider --import-mode=impor
 FOUNDATION_VALIDATORS := tools/quality/contexts/engineering_governance
 LICENSING := tools/governance/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/foundation_validation.py
 # Product code and its tests (format and lint); governance snapshots keep their own pins.
-PRODUCT_PATHS := src tests/backend tests/geo tests/job tests/security/contexts tests/integration tests/infra \
+PRODUCT_PATHS := src tests/backend tests/geo tests/ai tests/job tests/security/contexts tests/integration tests/infra \
 	tools/run_tests.py contracts/contexts/artifact_provenance contracts/contexts/identity_access \
 	contracts/contexts/job_orchestration contracts/contexts/operations_audit contracts/contexts/project_workspace
 RUFF_PATHS := $(PRODUCT_PATHS) tools/governance/migrations-ci-secret-dependency-scan-e-telemetria-mini/sgvcal-srg-srp-parte-4/decision_controls.py tests/fnd/migrations_ci/test_sgvcal_srg_srp_part_4.py
@@ -20,10 +20,11 @@ verify: python-quality frontend-quality technical-tests integration-tests
 python-quality:
 	$(PYTHON) -m ruff check $(RUFF_PATHS)
 	$(PYTHON) -m ruff format --check $(PRODUCT_PATHS)
-	$(BANDIT) -q -r src/backend src/geo -x '*/tests/*' -s B404
+	$(BANDIT) -q -r src/backend src/geo src/ai -x '*/tests/*' -s B404
 	$(PYTHON) -m mypy $(MYPY_PATHS)
 	MYPYPATH=src/backend $(PYTHON) -m mypy -p dsgeorref
 	MYPYPATH=src/geo $(PYTHON) -m mypy -p dsgeorref_geo
+	MYPYPATH=src/ai $(PYTHON) -m mypy -p dsgeorref_ai
 	$(PYTHON) -X utf8 tools/check_python_architecture.py
 
 technical-tests:

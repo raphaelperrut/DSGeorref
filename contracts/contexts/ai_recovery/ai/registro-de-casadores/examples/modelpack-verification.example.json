@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "ok": true,
+  "verdict": "usable",
+  "pack": {
+    "id": "exemplo-disk-lightglue",
+    "version": "1.0.0",
+    "sha256": "ce1ed25d790788e8cecdc0137905192626678d37cc744cf14a64157fb052d50b",
+    "manifest_sha256": "4ea4bc9bc0a49c9bf52d94627916ae248c8f658d69a999af6200ceee60ccc050"
+  },
+  "matcher": {
+    "matcher_id": "disk-lightglue",
+    "capability": "ia-lightglue@1.0.0"
+  },
+  "registry": {
+    "registry_version": "1.0.0",
+    "sha256": "6cc6e9ee8406bdc42d76345c9e1630d3bb30ba6de1b8612638e345b4822911a4"
+  },
+  "status": "provisional",
+  "checks": [
+    {
+      "check": "matcher",
+      "ok": true,
+      "detail": "disk-lightglue@1.0.0"
+    },
+    {
+      "check": "runtime",
+      "ok": true,
+      "detail": "pack: onnxruntime; casador: onnxruntime"
+    },
+    {
+      "check": "capability",
+      "ok": true,
+      "detail": "o casador é a capability ia-lightglue@1.0.0"
+    },
+    {
+      "check": "license",
+      "ok": true,
+      "detail": "Apache-2.0 (https://example.org/modelpacks/exemplo/LICENSE)"
+    },
+    {
+      "check": "pin",
+      "ok": true,
+      "detail": "digest pinado confere"
+    },
+    {
+      "check": "status",
+      "ok": true,
+      "detail": "provisional: pack de exemplo do contrato; não é um modelo de verdade"
+    },
+    {
+      "check": "files",
+      "ok": true,
+      "detail": "todos conferem"
+    }
+  ],
+  "files": [
+    {
+      "name": "extrator-exemplo.onnx",
+      "expected_sha256": "0cafd61ed0f5590c198e27bbe451ebf0b63b7870e3536eb2d98c59bc65ce04d3",
+      "found_sha256": "0cafd61ed0f5590c198e27bbe451ebf0b63b7870e3536eb2d98c59bc65ce04d3",
+      "expected_bytes": 29,
+      "found_bytes": 29,
+      "ok": true
+    },
+    {
+      "name": "casador-exemplo.onnx",
+      "expected_sha256": "b3c3ae7e619c646536c6956ff5512d6cb6074934706c7076b87e8049535c69cc",
+      "found_sha256": "b3c3ae7e619c646536c6956ff5512d6cb6074934706c7076b87e8049535c69cc",
+      "expected_bytes": 28,
+      "found_bytes": 28,
+      "ok": true
+    }
+  ],
+  "signature": "pendente (EPIC-080): integridade garantida só pelo hash pinado no registro"
+}

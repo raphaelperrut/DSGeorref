@@ -8,7 +8,8 @@ row of masks.json points to the new version; and the ArtifactSet of BC-013 (EPIC
 and `artifactset-recover ROOT` (Lote 2); and the marginal metadata of BC-006 (EPIC-048):
 `metadata-regions PHOTO --mask DIR --out DIR` (Lote 1), `metadata-extract REGIONS --out
 FILE` and `metadata-review METADATA --review FILE --out FILE` (Lote 2), `metadata-capture
-METADATA --out FILE [--scan-dpi N]` (Lote 3)."""
+METADATA --out FILE [--scan-dpi N]` (Lote 3); and the ModelPacks of BC-009 (EPIC-050):
+`modelpack-verify MANIFEST --dir FOLDER --registry FILE` (Lote 1)."""
 
 import json
 from collections.abc import Mapping
@@ -22,7 +23,8 @@ OUTPUT = "dsgeorref_geo.contexts.georeferencing.adapters.output.commands"
 MASKING = "dsgeorref_geo.contexts.georeferencing.adapters.masking.commands"
 CORPUS_MASKS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.correcting"
 MARGINAL = "dsgeorref_geo.contexts.georeferencing.adapters.marginal.commands"
-FAMILIES = ("mask-", "artifactset-", "metadata-")
+MODELPACKS = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.commands"
+FAMILIES = ("mask-", "artifactset-", "metadata-", "modelpack-")
 
 
 def _path(value: str | None) -> Path | None:
@@ -100,11 +102,16 @@ def output(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Message
     corpus = action == "mask-correct" and args.target is not None
     try:
         name = CORPUS_MASKS if corpus else MASKING if action.startswith("mask-") else OUTPUT
+        name = MODELPACKS if action.startswith("modelpack-") else name
         module = import_module(MARGINAL if action.startswith("metadata-") else name)
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
-    if action.startswith("mask-"):
+    if action == "modelpack-verify":
+        report, code = module.modelpack_verify_file(
+            Path(args.manifest), Path(args.dir), Path(args.registry)
+        )
+    elif action.startswith("mask-"):
         report, code = _masks(module, action, args)
     elif action.startswith("metadata-"):
         report, code = _metadata(module, action, args)

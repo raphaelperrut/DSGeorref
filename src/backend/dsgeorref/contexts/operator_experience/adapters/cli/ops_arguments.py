@@ -7,8 +7,8 @@ from .language import Messages
 
 
 def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> None:
-    """The analysis mask (EPIC-045), the ArtifactSet (EPIC-046) and the marginal metadata
-    (EPIC-048) commands."""
+    """The analysis mask (EPIC-045), the ArtifactSet (EPIC-046), the marginal metadata
+    (EPIC-048) and the ModelPack (EPIC-050) commands."""
     if action == "mask-build":  # EPIC-045 Lote 1
         leaf.add_argument("photo", help=m("arg.mask_photo"))
         leaf.add_argument("--mask-profile", required=True, help=m("arg.mask_profile"))
@@ -51,6 +51,10 @@ def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> 
         leaf.add_argument("--root", required=True, help=m("arg.artifactset_root"))
     elif action == "artifactset-recover":
         leaf.add_argument("root", help=m("arg.artifactset_root"))
+    elif action == "modelpack-verify":  # EPIC-050 Lote 1
+        leaf.add_argument("manifest", help=m("arg.modelpack_manifest"))
+        leaf.add_argument("--dir", required=True, help=m("arg.modelpack_dir"))
+        leaf.add_argument("--registry", required=True, help=m("arg.matcher_registry"))
 
 
 def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
@@ -76,7 +80,7 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--out", required=True, help=m("arg.res_out"))
         leaf.add_argument("--root", help=m("arg.corpus_root"))
         leaf.add_argument("--renders", help=m("arg.res_renders"))
-    elif action.startswith(("mask-", "artifactset-", "metadata-")):  # EPIC-045, 046, 048
+    elif action.startswith(("mask-", "artifactset-", "metadata-", "modelpack-")):  # EPIC-045 a 050
         _mask_arguments(action, leaf, m)
     elif action == "output-grid":  # EPIC-044 Lote 1
         leaf.add_argument("candidate", help=m("arg.out_candidate"))
