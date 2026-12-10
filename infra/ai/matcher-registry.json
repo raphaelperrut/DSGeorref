@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "allowed_licenses": [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "MIT"
+  ],
+  "matchers": [
+    {
+      "matcher_id": "classico",
+      "matcher_version": "1.0.0",
+      "kind": "classic",
+      "capability": "classico@1.0.0",
+      "summary": "Casador clássico (RootSIFT, FLANN recíproco e MAGSAC); sempre disponível, sem modelo.",
+      "runtime": null,
+      "opt_in": false,
+      "packs": []
+    },
+    {
+      "matcher_id": "disk-lightglue",
+      "matcher_version": "1.0.0",
+      "kind": "ai",
+      "capability": "ia-lightglue@1.0.0",
+      "summary": "DISK + LightGlue em ONNX Runtime; só depois de falha clássica ou rejeição do SGV.",
+      "runtime": "onnxruntime",
+      "opt_in": true,
+      "packs": []
+    }
+  ]
+}

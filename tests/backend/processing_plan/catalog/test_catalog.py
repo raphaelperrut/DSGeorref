@@ -62,6 +62,7 @@ def test_stage_capability_contract_preconditions_budget_reason() -> None:
         "janela-do-manifesto@1.0.0",
         "busca-provavel@1.0.0",
         "classico@1.0.0",
+        "ia-lightglue@1.0.0",  # catalog 1.2.0 (EPIC-050 Lote 1)
         "sgv@1.0.0",
         "cog-canonico@1.0.0",
         "proveniencia@1.0.0",

@@ -880,6 +880,22 @@
       "en": "DPI of the scan, if known (the margins do not say it)",
       "pt-BR": "DPI da digitalização, se conhecido (as margens não o dizem)"
     },
+    "cmd.ops.modelpack-verify": {
+      "en": "check, reading only, whether a ModelPack may run here: matcher, runtime, capability, licence, pin and status in the matcher registry, and the SHA-256 and size of every file; never downloads nor runs a model",
+      "pt-BR": "confere, só lendo, se um ModelPack pode rodar aqui: casador, runtime, capability, licença, pin e status no registro de casadores, e o SHA-256 e o tamanho de cada arquivo; nunca baixa nem roda modelo"
+    },
+    "arg.modelpack_manifest": {
+      "en": "the ModelPack manifest (model-pack-manifest 2.0.0)",
+      "pt-BR": "o manifesto do ModelPack (model-pack-manifest 2.0.0)"
+    },
+    "arg.modelpack_dir": {
+      "en": "folder with the pack files, downloaded by hand beforehand",
+      "pt-BR": "pasta com os arquivos do pack, baixados à mão antes"
+    },
+    "arg.matcher_registry": {
+      "en": "the matcher registry (matcher-registry 1.0.0; the official one is infra/ai/matcher-registry.json)",
+      "pt-BR": "o registro de casadores (matcher-registry 1.0.0; o oficial é infra/ai/matcher-registry.json)"
+    },
     "arg.mask_folder": {
       "en": "folder of the mask (with --target: the folder of ops georef-masks)",
       "pt-BR": "pasta da máscara (com --target: a pasta do ops georef-masks)"

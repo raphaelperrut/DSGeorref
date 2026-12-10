@@ -22,6 +22,7 @@ SUITES = (
     "src/backend",
     "tests/backend",
     "tests/geo",
+    "tests/ai",
     "tests/job",
     "tests/security/contexts",
     "contracts/contexts/artifact_provenance",

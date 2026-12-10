@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.0.0",
+  "id": "exemplo-disk-lightglue",
+  "version": "1.0.0",
+  "matcher_id": "disk-lightglue",
+  "capabilities": [
+    "ia-lightglue"
+  ],
+  "runtime": {
+    "engine": "onnxruntime",
+    "min_version": "1.16.0"
+  },
+  "license": {
+    "spdx": "Apache-2.0",
+    "source": "https://example.org/modelpacks/exemplo/LICENSE"
+  },
+  "files": [
+    {
+      "name": "extrator-exemplo.onnx",
+      "sha256": "0cafd61ed0f5590c198e27bbe451ebf0b63b7870e3536eb2d98c59bc65ce04d3",
+      "bytes": 29,
+      "url": "https://example.org/modelpacks/exemplo/1.0.0/extrator-exemplo.onnx"
+    },
+    {
+      "name": "casador-exemplo.onnx",
+      "sha256": "b3c3ae7e619c646536c6956ff5512d6cb6074934706c7076b87e8049535c69cc",
+      "bytes": 28,
+      "url": "https://example.org/modelpacks/exemplo/1.0.0/casador-exemplo.onnx"
+    }
+  ],
+  "sha256": "ce1ed25d790788e8cecdc0137905192626678d37cc744cf14a64157fb052d50b",
+  "determinism_level": "BOUNDED_NONDETERMINISTIC",
+  "signature": null
+}

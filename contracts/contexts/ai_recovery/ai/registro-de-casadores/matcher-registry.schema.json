@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/ai-recovery/matcher-registry/1.0.0",
+  "title": "DSGeorref — registro de casadores",
+  "description": "EPIC-050 Lote 1 (ADR-017, ADR-051, ADR-052, REQ-AIE-006, REQ-AI-013). Quais casadores a instância conhece, qual capability do ProcessingPlan cada um é (capability_id@versão do catálogo oficial) e quais ModelPacks cada casador de IA pode usar. O domínio confere ainda: ids de casador e capabilities não se repetem; sempre existe um casador clássico (a base clássica em CPU funciona sem modelo nenhum); casador clássico não tem runtime, pack nem opt-in; casador de IA declara o runtime e é opt-in; um pack é pinado por id, versão e digest (o sha256 do manifesto, contracts/domain/model-pack-manifest.schema.json 2.0.0), e o mesmo pack ou digest nunca é pinado duas vezes. Status do pack: provisional (pode rodar, ainda não promovido), promoted ou disabled (fica registrado, nunca roda). Só rodam packs com licença em allowed_licenses. O registro oficial fica em infra/ai/matcher-registry.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "registry_version",
+    "allowed_licenses",
+    "matchers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "registry_version": {
+      "$ref": "#/$defs/semver"
+    },
+    "allowed_licenses": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9.+-]{0,63}$"
+      }
+    },
+    "matchers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/matcher"
+      }
+    }
+  },
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "ident": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+    },
+    "matcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matcher_id",
+        "matcher_version",
+        "kind",
+        "capability",
+        "summary",
+        "runtime",
+        "opt_in",
+        "packs"
+      ],
+      "properties": {
+        "matcher_id": {
+          "$ref": "#/$defs/ident"
+        },
+        "matcher_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "kind": {
+          "enum": [
+            "classic",
+            "ai"
+          ]
+        },
+        "capability": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{1,63}@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        },
+        "summary": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "runtime": {
+          "enum": [
+            null,
+            "onnxruntime"
+          ]
+        },
+        "opt_in": {
+          "type": "boolean"
+        },
+        "packs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pin"
+          }
+        }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack_id",
+        "pack_version",
+        "sha256",
+        "status",
+        "note"
+      ],
+      "properties": {
+        "pack_id": {
+          "$ref": "#/$defs/ident"
+        },
+        "pack_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "status": {
+          "enum": [
+            "provisional",
+            "promoted",
+            "disabled"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    }
+  }
+}

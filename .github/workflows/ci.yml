@@ -165,7 +165,7 @@ jobs:
         # Every directory with tests under the product roots (tools/run_tests.py); none is
         # listed by hand.
         env:
-          PYTHONPATH: src/backend:src/geo
+          PYTHONPATH: src/backend:src/geo:src/ai
           TEST_ARGS: ${{ steps.scale.outputs.args }}
           IDENTITY_TEST_DSN: postgresql://foundation:foundation@127.0.0.1:5432/local_identity_validation
           IDENTITY_MIGRATION_DSN: postgresql+psycopg://foundation:foundation@127.0.0.1:5432/local_identity_validation
@@ -181,7 +181,7 @@ jobs:
 
       - name: Fail-closed evidence referenced by the EPIC-041 matrix (#164)
         env:
-          PYTHONPATH: src/backend:src/geo
+          PYTHONPATH: src/backend:src/geo:src/ai
         run: |
           python -m pytest -q -p no:cacheprovider --import-mode=importlib \
             tests/fnd/migrations_ci/test_aie_bex_part_1.py \
