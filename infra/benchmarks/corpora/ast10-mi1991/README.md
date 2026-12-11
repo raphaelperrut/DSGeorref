@@ -320,3 +320,16 @@ como `benchmark-epic-044-saida.json`.
   A validação e o holdout ainda não rodaram, e estão contaminados (spike #1127).
 - `test_corpus_ast10.py` confere que o resultado sai dos vereditos registrados e que o
   baseline é exatamente o que `ops corpus-baseline` gera a partir deles.
+
+## EPIC-051: varredura do estimador
+
+`epic-051-varredura.ps1` faz a varredura do estimador (decisões D4 e D5 do Owner, 11/12/2026):
+- casa cada par uma vez (`ops georef-estimation-sweep`) e estima com USAC_MAGSAC e RANSAC a
+  2, 3, 5, 8 e 12 px de trabalho, sobre as correspondências da IA, nas duas partições;
+- o clássico entra como controle, só em development e só com USAC_MAGSAC;
+- avalia cada variante contra o gabarito (`georef-evaluate`);
+- reaproveita as máscaras da cascata do EPIC-050.
+
+O critério D5 é a menor mediana de RMSE em development sem nenhum negativo casado. A
+`validation_protected` só é relatada. O perfil escolhido vira uma versão nova, calibrada,
+e roda de novo do zero com `georef-run`.

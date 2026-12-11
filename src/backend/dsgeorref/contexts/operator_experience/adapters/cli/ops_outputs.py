@@ -29,7 +29,9 @@ MODELPACKS = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.commands"
 PROBE = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.probing"
 ESCALATE = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.commands"
 ESTIMATION = "dsgeorref_geo.contexts.georeferencing.adapters.vision.estimation_probe"
-FAMILIES = ("mask-", "artifactset-", "metadata-", "modelpack-", "georef-escalate", "estimation-")
+SWEEP = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.sweeping"
+SWEEP_AI = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.sweeping"
+FAMILIES = ("mask-", "artifactset-", "metadata-", "modelpack-", "georef-es", "estimation-")
 
 
 def _path(value: str | None) -> Path | None:
@@ -81,12 +83,33 @@ def _metadata(module: Any, action: str, args: Any) -> tuple[Any, int]:
     return found[0], int(found[1])
 
 
+def _sweep(module: Any, args: Any, env: Mapping[str, str]) -> tuple[Any, int]:
+    """`ops georef-estimation-sweep` (EPIC-051 Lote 3): the classic matcher by default; with
+    --modelpack, BC-009 builds the AI run (and the geo sweep runs over it)."""
+    options = {"grid": args.grid, "pairs": args.pair or ()}
+    options |= {"search": _path(args.search), "masks": _path(args.masks)}
+    where = (Path(args.manifest), Path(args.profile), Path(args.out))
+    if args.modelpack is None:
+        found = module.sweep_file(*where, _path(args.root), env, options)
+        return found[0], int(found[1])
+    if args.pack_dir is None or args.registry is None:
+        return {"ok": False, "problems": ["--modelpack exige --pack-dir e --registry"]}, 1
+    options |= {"keypoints": args.keypoints, "threads": args.threads}
+    pack = (Path(args.modelpack), Path(args.pack_dir), Path(args.registry))
+    found = import_module(SWEEP_AI).ai_sweep_file(
+        where[0], where[1:], pack, _path(args.root), env, options
+    )
+    return found[0], int(found[1])
+
+
 def _modelpacks(module: Any, action: str, args: Any, env: Mapping[str, str]) -> tuple[Any, int]:
     """`ops modelpack-verify`, `modelpack-probe` and `georef-escalate` (EPIC-050), BC-009;
     and `ops estimation-probe` (EPIC-051 Lote 2), BC-006: the other probe of a runtime."""
     if action == "estimation-probe":
         found = module.estimation_probe_file(_path(args.golden), _path(args.record))
         return found[0], int(found[1])
+    if action == "georef-estimation-sweep":
+        return _sweep(module, args, env)
     if action == "georef-escalate":
         sources = (Path(args.classic), Path(args.verdicts), Path(args.profile), Path(args.out))
         pack = (Path(args.modelpack), Path(args.pack_dir), Path(args.registry))
@@ -139,13 +162,13 @@ def output(
     try:
         name = CORPUS_MASKS if corpus else MASKING if action.startswith("mask-") else OUTPUT
         ai = {"modelpack-verify": MODELPACKS, "modelpack-probe": PROBE, "georef-escalate": ESCALATE}
-        ai["estimation-probe"] = ESTIMATION
+        ai |= {"estimation-probe": ESTIMATION, "georef-estimation-sweep": SWEEP}
         name = ai.get(action, name)
         module = import_module(MARGINAL if action.startswith("metadata-") else name)
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
-    if action.startswith(("modelpack-", "georef-escalate", "estimation-")):
+    if action.startswith(("modelpack-", "georef-es", "estimation-")):
         report, code = _modelpacks(module, action, args, env or {})
     elif action.startswith("mask-"):
         report, code = _masks(module, action, args)

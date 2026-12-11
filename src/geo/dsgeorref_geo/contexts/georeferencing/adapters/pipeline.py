@@ -14,6 +14,9 @@ take the place of RootSIFT's at the working level, the candidate names the match
 1.3.0) and the rest is the same: estimation, pyramid and, later, the SGV. Since EPIC-051
 every candidate is 1.4.0 and also names the estimator that made it (estimator.py).
 
+Inside `sharing.shared_matches()` (EPIC-051 Lote 3), the MatchSet of a pair is found once
+and reused by profiles that differ only in the estimation.
+
 With a pyramid in the profile (EPIC-047), the coarse candidate is then refined level by
 level (refining.py); the candidate keeps the finest level that improved it and the
 history of every level.
@@ -52,6 +55,7 @@ from .raster.reading import (
     read_reference,
     read_target,
 )
+from .sharing import reuse
 from .vision.correspondences import (
     ExternalMatcher,
     MatchSet,
@@ -188,11 +192,18 @@ def georeference_pair(
         target = replace(target, terrain=terrain.working)
     try:
         reference = read_reference(pair.reference_path, pair.frame, pair.window, gsd)
+        inputs = (pair.target_sha256, pair.reference_sha256, pair.window, str(pair.mask))
+        matching = (profile.preparation, profile.detection, profile.matching, profile.seed_base)
+        key = (*inputs, *matching)
         if external is None:
-            outcome = homography_of(target, reference, profile, seed)
+            found = reuse(key, lambda: correspondences(target, reference, profile, seed))
         else:
-            found = external_correspondences(target, reference, profile, external[0])
-            outcome = outcome_of(found, target, reference, profile, seed)
+            runner, use = external
+            found = reuse(
+                (*key, use),
+                lambda: external_correspondences(target, reference, profile, runner),
+            )
+        outcome = outcome_of(found, target, reference, profile, seed)
     except NoValidPixels as error:
         outcome = Outcome(None, ("no_overlap", str(error)), (0, 0, 0, 0))
     levels = None
