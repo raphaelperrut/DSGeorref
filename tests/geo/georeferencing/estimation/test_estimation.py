@@ -227,3 +227,20 @@ def test_the_seed_reaches_magsac(profile) -> None:
     for s, run in runs.items():
         assert np.array_equal(run.inliers, estimate(src, dst, hard, s).inliers)
     assert len({run.inliers.tobytes() for run in runs.values()}) > 1
+
+
+def test_a_cited_benchmark_is_the_file_in_the_repository() -> None:
+    """EPIC-051 Lote 4: a profile that cites a benchmark names a file of this repository by
+    its SHA-256, so the evidence of the estimator choice cannot drift from the profile."""
+    import hashlib
+
+    cited = 0
+    for path in sorted((CONTRACT / "examples").glob("matching-profile*.json")):
+        benchmark = parse_profile(json.loads(path.read_text("utf-8"))).estimation.benchmark
+        if benchmark is None:
+            continue
+        cited += 1
+        data = (ROOT / benchmark[0]).read_bytes()
+        assert hashlib.sha256(data).hexdigest() == benchmark[1], path.name
+        assert json.loads(data)["decision"]["owner"].startswith("manter USAC_MAGSAC a 5 px")
+    assert cited == 1  # matching-profile-ia-0.2.0 (EPIC-051)
