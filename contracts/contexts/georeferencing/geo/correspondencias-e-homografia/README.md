@@ -19,6 +19,10 @@ REQ-HOM-001, REQ-SDR-001).
   A 1.2.0 (EPIC-051, ADR-045) acrescenta `estimation.benchmark`: null, ou o caminho e o
   SHA-256 do benchmark em que a escolha do estimador se apoia. Um perfil não provisório
   só usa RANSAC com benchmark (decisão D2 do Owner); perfis provisórios ficam livres.
+  `examples/matching-profile-ia-0.2.0.example.json` (1.2.0) é o perfil da IA com o
+  estimador escolhido por evidência: os mesmos valores da 0.1.0 (USAC_MAGSAC a 5 px), mas
+  citando a varredura do EPIC-051 (`infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-051-varredura.json`).
+  Continua provisório, porque o resto do perfil não foi calibrado.
 - `homography-candidate.schema.json` 1.4.0: o candidato de um par. A 1.4.0 (EPIC-051
   Lote 1, REQ-EST-001) acrescenta `estimation`: o método, o limiar, as iterações, a
   confiança e o mínimo de correspondências, e a implementação que rodou (id, versão,

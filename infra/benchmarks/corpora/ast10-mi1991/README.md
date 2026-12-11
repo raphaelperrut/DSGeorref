@@ -333,3 +333,15 @@ como `benchmark-epic-044-saida.json`.
 O critério D5 é a menor mediana de RMSE em development sem nenhum negativo casado. A
 `validation_protected` só é relatada. O perfil escolhido vira uma versão nova, calibrada,
 e roda de novo do zero com `georef-run`.
+
+Resultado da varredura (11/12/2026, `benchmark-epic-051-varredura.json`):
+- **IA, development:** as 10 variantes ficaram entre 94 e 116 m de mediana. Todas
+  estimaram 15/15 positivos e nenhuma casou negativo.
+- **Oscilação par a par:** a mesma foto oscila até 100 m de uma variante para outra.
+- **IA, validation_protected:** todo USAC_MAGSAC fica entre 40 e 43 m. A vencedora literal
+  do D5 (RANSAC a 8 px, 94 m em development) é a pior aqui, com 62 m.
+- **Controle clássico:** continua sem servir.
+
+Conclusão: o limiar do estimador não é a alavanca da distância ao piso (~40 m). Ela vem da
+distribuição dos pontos (EPIC-052) e do relevo. O Owner decidiu manter USAC_MAGSAC a 5 px.
+`matching-profile-ia-0.2.0.example.json` registra essa escolha citando o benchmark.

@@ -1,0 +1,786 @@
+{
+ "schema": "benchmark-epic-051-varredura",
+ "epic": "EPIC-051 (#413) Lote 3, rodada do Owner em 11/12/2026",
+ "corpus_id": "ast10-mi1991",
+ "commands": "infra/benchmarks/corpora/ast10-mi1991/epic-051-varredura.ps1",
+ "base_profiles": {
+  "ia": {
+   "path": "contracts\\contexts\\georeferencing\\geo\\correspondencias-e-homografia\\examples\\matching-profile-ia.example.json",
+   "sha256": "8374c8524dae3a1f3a7292ab4a93469a663aa3dcf83e6f59d215613a6e27163e"
+  },
+  "classico": {
+   "path": "contracts\\contexts\\georeferencing\\geo\\correspondencias-e-homografia\\examples\\matching-profile.example.json",
+   "sha256": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003"
+  }
+ },
+ "matcher": {
+  "matcher_id": "disk-lightglue",
+  "matcher_version": "1.0.0",
+  "capability": "ia-lightglue@1.0.0",
+  "pack_id": "disk-lightglue-onnx",
+  "pack_version": "1.0.0",
+  "pack_sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4",
+  "runtime": "onnxruntime",
+  "runtime_version": "1.32.0",
+  "determinism_level": "BOUNDED_NONDETERMINISTIC"
+ },
+ "masks": "análise (cascata do EPIC-050)",
+ "seconds": {
+  "development_ia": 1832.8,
+  "validation_protected_ia": 1064.0,
+  "development_classico": 733.8
+ },
+ "sweep_sha256": {
+  "development_ia": "dce540e22928c89faf56e8a87f10b8d6d8e8774629329a07200846149b6bed5b",
+  "validation_protected_ia": "99b4192d5229c9eff03116359f1b635a837731b9cb7b6f2da3c22c08b56b6670",
+  "development_classico": "25c82e39f465dcc23168966aa401e506e671c2ed9430b22e7c42a960314146d4"
+ },
+ "ia": {
+  "development": {
+   "usac_magsac-2px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 2,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 102.2,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 107.8,
+    "rmse_m": {
+     "ast10-03702-positivo": 72.5,
+     "ast10-03703-positivo": 63.4,
+     "ast10-03704-positivo": 47.6,
+     "ast10-03705-positivo": 61.4,
+     "ast10-03706-positivo": 116.4,
+     "ast10-03707-positivo": 109.6,
+     "ast10-03708-positivo": 102.2,
+     "ast10-03709-positivo": 97.6,
+     "ast10-03710-positivo": 171.5,
+     "ast10-03711-positivo": 193.8,
+     "ast10-03712-positivo": 203.1,
+     "ast10-03713-positivo": 122.3,
+     "ast10-8448-positivo": 86.7,
+     "ast10-8449-positivo": 60.4,
+     "ast10-8450-positivo": 107.9
+    },
+    "evaluate_sha256": "6249d685abf3f9b37586d5eb5cf137964547ca6555007c9f214af1d79a5a2e72"
+   },
+   "usac_magsac-3px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 3,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 102.0,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 106.0,
+    "rmse_m": {
+     "ast10-03702-positivo": 71.1,
+     "ast10-03703-positivo": 75.5,
+     "ast10-03704-positivo": 49.5,
+     "ast10-03705-positivo": 59.1,
+     "ast10-03706-positivo": 114.7,
+     "ast10-03707-positivo": 102.0,
+     "ast10-03708-positivo": 99.9,
+     "ast10-03709-positivo": 98.2,
+     "ast10-03710-positivo": 145.9,
+     "ast10-03711-positivo": 176.7,
+     "ast10-03712-positivo": 197.5,
+     "ast10-03713-positivo": 124.9,
+     "ast10-8448-positivo": 110.3,
+     "ast10-8449-positivo": 60.0,
+     "ast10-8450-positivo": 104.5
+    },
+    "evaluate_sha256": "60f1a97c34f48b09ce8c4f8ca115dfcb4c3c6fb74bad5ddba4cd29434ba2a7d2"
+   },
+   "usac_magsac-5px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 5,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 104.0,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 110.2,
+    "rmse_m": {
+     "ast10-03702-positivo": 71.1,
+     "ast10-03703-positivo": 64.6,
+     "ast10-03704-positivo": 46.8,
+     "ast10-03705-positivo": 59.0,
+     "ast10-03706-positivo": 104.0,
+     "ast10-03707-positivo": 112.4,
+     "ast10-03708-positivo": 101.9,
+     "ast10-03709-positivo": 158.4,
+     "ast10-03710-positivo": 165.2,
+     "ast10-03711-positivo": 281.3,
+     "ast10-03712-positivo": 113.6,
+     "ast10-03713-positivo": 120.5,
+     "ast10-8448-positivo": 88.1,
+     "ast10-8449-positivo": 59.7,
+     "ast10-8450-positivo": 106.2
+    },
+    "evaluate_sha256": "5ccf1171e75092b8e8bc3a926fa928fc5f45ffd23f1864352714f3c948c8e947"
+   },
+   "usac_magsac-8px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 8,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 103.3,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 100.5,
+    "rmse_m": {
+     "ast10-03702-positivo": 71.1,
+     "ast10-03703-positivo": 64.2,
+     "ast10-03704-positivo": 49.1,
+     "ast10-03705-positivo": 57.5,
+     "ast10-03706-positivo": 110.2,
+     "ast10-03707-positivo": 134.9,
+     "ast10-03708-positivo": 98.7,
+     "ast10-03709-positivo": 136.0,
+     "ast10-03710-positivo": 146.2,
+     "ast10-03711-positivo": 156.9,
+     "ast10-03712-positivo": 108.2,
+     "ast10-03713-positivo": 126.5,
+     "ast10-8448-positivo": 85.2,
+     "ast10-8449-positivo": 59.7,
+     "ast10-8450-positivo": 103.3
+    },
+    "evaluate_sha256": "488420676571379f039c8913c9080974af3c827759fb4f88e877cd19b694f522"
+   },
+   "usac_magsac-12px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 12,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 97.8,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 102.0,
+    "rmse_m": {
+     "ast10-03702-positivo": 71.1,
+     "ast10-03703-positivo": 65.3,
+     "ast10-03704-positivo": 48.6,
+     "ast10-03705-positivo": 59.4,
+     "ast10-03706-positivo": 111.6,
+     "ast10-03707-positivo": 166.9,
+     "ast10-03708-positivo": 97.3,
+     "ast10-03709-positivo": 97.8,
+     "ast10-03710-positivo": 92.8,
+     "ast10-03711-positivo": 131.6,
+     "ast10-03712-positivo": 187.4,
+     "ast10-03713-positivo": 128.0,
+     "ast10-8448-positivo": 109.3,
+     "ast10-8449-positivo": 59.5,
+     "ast10-8450-positivo": 103.2
+    },
+    "evaluate_sha256": "32cb006854844d3114ffd8450234034db9cfb24173bbe1314957e6d86c973e83"
+   },
+   "ransac-2px": {
+    "method": "RANSAC",
+    "threshold_px": 2,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 104.2,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 120.5,
+    "rmse_m": {
+     "ast10-03702-positivo": 72.3,
+     "ast10-03703-positivo": 74.9,
+     "ast10-03704-positivo": 49.1,
+     "ast10-03705-positivo": 81.5,
+     "ast10-03706-positivo": 134.4,
+     "ast10-03707-positivo": 96.3,
+     "ast10-03708-positivo": 107.1,
+     "ast10-03709-positivo": 116.7,
+     "ast10-03710-positivo": 193.2,
+     "ast10-03711-positivo": 228.8,
+     "ast10-03712-positivo": 89.9,
+     "ast10-03713-positivo": 263.2,
+     "ast10-8448-positivo": 104.2,
+     "ast10-8449-positivo": 71.0,
+     "ast10-8450-positivo": 125.5
+    },
+    "evaluate_sha256": "a155649ab5c99123b1c81eac6f2861720484b7e6c1208eab1e652336703ebb61"
+   },
+   "ransac-3px": {
+    "method": "RANSAC",
+    "threshold_px": 3,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 115.9,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 123.9,
+    "rmse_m": {
+     "ast10-03702-positivo": 74.6,
+     "ast10-03703-positivo": 75.1,
+     "ast10-03704-positivo": 48.7,
+     "ast10-03705-positivo": 61.1,
+     "ast10-03706-positivo": 131.0,
+     "ast10-03707-positivo": 123.4,
+     "ast10-03708-positivo": 115.9,
+     "ast10-03709-positivo": 114.0,
+     "ast10-03710-positivo": 195.4,
+     "ast10-03711-positivo": 227.8,
+     "ast10-03712-positivo": 176.9,
+     "ast10-03713-positivo": 212.6,
+     "ast10-8448-positivo": 77.7,
+     "ast10-8449-positivo": 66.4,
+     "ast10-8450-positivo": 157.9
+    },
+    "evaluate_sha256": "f4968be4de4fafe981bce528c93c278337363f4edbfc3782f94c044dd0777bcf"
+   },
+   "ransac-5px": {
+    "method": "RANSAC",
+    "threshold_px": 5,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 107.1,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 115.2,
+    "rmse_m": {
+     "ast10-03702-positivo": 85.4,
+     "ast10-03703-positivo": 90.1,
+     "ast10-03704-positivo": 48.0,
+     "ast10-03705-positivo": 62.3,
+     "ast10-03706-positivo": 135.8,
+     "ast10-03707-positivo": 165.6,
+     "ast10-03708-positivo": 117.5,
+     "ast10-03709-positivo": 123.7,
+     "ast10-03710-positivo": 189.6,
+     "ast10-03711-positivo": 153.4,
+     "ast10-03712-positivo": 107.1,
+     "ast10-03713-positivo": 188.5,
+     "ast10-8448-positivo": 105.3,
+     "ast10-8449-positivo": 65.8,
+     "ast10-8450-positivo": 89.3
+    },
+    "evaluate_sha256": "94a2a76388b5b9fd3a4eb63c537fc94a9726409eb70fd782352f8510d186053d"
+   },
+   "ransac-8px": {
+    "method": "RANSAC",
+    "threshold_px": 8,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 94.4,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 107.9,
+    "rmse_m": {
+     "ast10-03702-positivo": 79.8,
+     "ast10-03703-positivo": 85.5,
+     "ast10-03704-positivo": 47.9,
+     "ast10-03705-positivo": 72.0,
+     "ast10-03706-positivo": 120.9,
+     "ast10-03707-positivo": 128.3,
+     "ast10-03708-positivo": 94.4,
+     "ast10-03709-positivo": 173.1,
+     "ast10-03710-positivo": 112.3,
+     "ast10-03711-positivo": 115.7,
+     "ast10-03712-positivo": 90.3,
+     "ast10-03713-positivo": 216.6,
+     "ast10-8448-positivo": 81.7,
+     "ast10-8449-positivo": 64.3,
+     "ast10-8450-positivo": 135.9
+    },
+    "evaluate_sha256": "31f12c583a5c9bdb58c7751ed2fb571616693f88919957810a206cff018b00ab"
+   },
+   "ransac-12px": {
+    "method": "RANSAC",
+    "threshold_px": 12,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 15,
+     "median_rmse_m": 105.9,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 108.1,
+    "rmse_m": {
+     "ast10-03702-positivo": 74.2,
+     "ast10-03703-positivo": 70.4,
+     "ast10-03704-positivo": 46.8,
+     "ast10-03705-positivo": 76.9,
+     "ast10-03706-positivo": 116.9,
+     "ast10-03707-positivo": 142.9,
+     "ast10-03708-positivo": 95.6,
+     "ast10-03709-positivo": 114.5,
+     "ast10-03710-positivo": 105.9,
+     "ast10-03711-positivo": 119.4,
+     "ast10-03712-positivo": 132.9,
+     "ast10-03713-positivo": 215.6,
+     "ast10-8448-positivo": 80.1,
+     "ast10-8449-positivo": 84.0,
+     "ast10-8450-positivo": 145.9
+    },
+    "evaluate_sha256": "4f405d2a9860807f45ef25a8709e2a8e64c642ed16b68eba8813ed090f7f44fd"
+   }
+  },
+  "validation_protected": {
+   "usac_magsac-2px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 2,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 40.0,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 84.9,
+    "rmse_m": {
+     "ast10-11789-positivo": 192.8,
+     "ast10-11790-positivo": 227.4,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 40.0,
+     "ast10-11793-positivo": 24.9,
+     "ast10-11794-positivo": 27.8,
+     "ast10-11795-positivo": 43.6,
+     "ast10-11797-positivo": 37.8
+    },
+    "evaluate_sha256": "8569fadc3ef491c524a604bedaf27f181797a8c07845d04703ca8aed95adc2d9"
+   },
+   "usac_magsac-3px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 3,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 40.8,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 73.4,
+    "rmse_m": {
+     "ast10-11789-positivo": 201.8,
+     "ast10-11790-positivo": 136.3,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 40.8,
+     "ast10-11793-positivo": 25.0,
+     "ast10-11794-positivo": 27.8,
+     "ast10-11795-positivo": 43.6,
+     "ast10-11797-positivo": 38.7
+    },
+    "evaluate_sha256": "052db05d8a490f0bdd81e80634fb48ad843a480e9dc55ec59b050e57b04906ef"
+   },
+   "usac_magsac-5px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 5,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 40.6,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 70.2,
+    "rmse_m": {
+     "ast10-11789-positivo": 195.6,
+     "ast10-11790-positivo": 116.7,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 40.6,
+     "ast10-11793-positivo": 27.0,
+     "ast10-11794-positivo": 27.9,
+     "ast10-11795-positivo": 43.8,
+     "ast10-11797-positivo": 40.1
+    },
+    "evaluate_sha256": "95ae28d98da531bc7a880d25b20b7e4a50759ad128618467392aaba46739f8c2"
+   },
+   "usac_magsac-8px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 8,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 40.3,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 64.7,
+    "rmse_m": {
+     "ast10-11789-positivo": 189.9,
+     "ast10-11790-positivo": 88.0,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 40.3,
+     "ast10-11793-positivo": 25.1,
+     "ast10-11794-positivo": 27.7,
+     "ast10-11795-positivo": 43.6,
+     "ast10-11797-positivo": 38.5
+    },
+    "evaluate_sha256": "41ab2e457c1917fe3508e131ef05c92f7886f4a846784d21c2ed691ec7125377"
+   },
+   "usac_magsac-12px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 12,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 42.7,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 62.8,
+    "rmse_m": {
+     "ast10-11789-positivo": 186.2,
+     "ast10-11790-positivo": 75.9,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 42.7,
+     "ast10-11793-positivo": 27.4,
+     "ast10-11794-positivo": 27.7,
+     "ast10-11795-positivo": 43.7,
+     "ast10-11797-positivo": 36.1
+    },
+    "evaluate_sha256": "f8a4f170b1df0f7203faa8cf6be7af5540e84ba5b6d5dd32f3ccc211c5ca97fe"
+   },
+   "ransac-2px": {
+    "method": "RANSAC",
+    "threshold_px": 2,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 43.6,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 72.3,
+    "rmse_m": {
+     "ast10-11789-positivo": 181.8,
+     "ast10-11790-positivo": 150.0,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 43.6,
+     "ast10-11793-positivo": 27.7,
+     "ast10-11794-positivo": 27.2,
+     "ast10-11795-positivo": 44.2,
+     "ast10-11797-positivo": 31.3
+    },
+    "evaluate_sha256": "a18cdbcab5716cf87f948c2f8b4a07a6b0543f93294ffc038f46aea31ae96cb6"
+   },
+   "ransac-3px": {
+    "method": "RANSAC",
+    "threshold_px": 3,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 43.7,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 81.1,
+    "rmse_m": {
+     "ast10-11789-positivo": 220.1,
+     "ast10-11790-positivo": 172.8,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 43.7,
+     "ast10-11793-positivo": 26.3,
+     "ast10-11794-positivo": 27.7,
+     "ast10-11795-positivo": 44.8,
+     "ast10-11797-positivo": 32.3
+    },
+    "evaluate_sha256": "23a401607ab4fc28fea15fd6550fd75da2bd5dd4969c3d00d308d8f2fc1d6329"
+   },
+   "ransac-5px": {
+    "method": "RANSAC",
+    "threshold_px": 5,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 44.5,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 72.8,
+    "rmse_m": {
+     "ast10-11789-positivo": 217.1,
+     "ast10-11790-positivo": 107.3,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 44.5,
+     "ast10-11793-positivo": 20.9,
+     "ast10-11794-positivo": 30.4,
+     "ast10-11795-positivo": 57.5,
+     "ast10-11797-positivo": 32.1
+    },
+    "evaluate_sha256": "6a10604d63fe103f90752539194a8dd9240956d34d99d169e364632e5731449e"
+   },
+   "ransac-8px": {
+    "method": "RANSAC",
+    "threshold_px": 8,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 62.2,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 87.7,
+    "rmse_m": {
+     "ast10-11789-positivo": 209.6,
+     "ast10-11790-positivo": 78.1,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 37.4,
+     "ast10-11793-positivo": 148.7,
+     "ast10-11794-positivo": 29.3,
+     "ast10-11795-positivo": 48.7,
+     "ast10-11797-positivo": 62.2
+    },
+    "evaluate_sha256": "7be45e3b263d41f934e6d03a9db654f7392acfb0e5639ae084c494bf8bc2d6cc"
+   },
+   "ransac-12px": {
+    "method": "RANSAC",
+    "threshold_px": 12,
+    "summary": {
+     "positives": 8,
+     "positives_estimated": 7,
+     "median_rmse_m": 52.2,
+     "median_floor_rmse_m": 34.8,
+     "negatives": 4,
+     "negatives_estimated": 0,
+     "missing": 0
+    },
+    "mean_rmse_m": 72.7,
+    "rmse_m": {
+     "ast10-11789-positivo": 150.4,
+     "ast10-11790-positivo": 70.2,
+     "ast10-11791-positivo": null,
+     "ast10-11792-positivo": 41.0,
+     "ast10-11793-positivo": 112.4,
+     "ast10-11794-positivo": 38.4,
+     "ast10-11795-positivo": 44.3,
+     "ast10-11797-positivo": 52.2
+    },
+    "evaluate_sha256": "4c183be1c0fe646c876f157090567ff67bda53d06705146e862da40708ed576a"
+   }
+  }
+ },
+ "classico_controle": {
+  "development": {
+   "usac_magsac-2px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 2,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 13,
+     "median_rmse_m": 934.0,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 5,
+     "missing": 0
+    },
+    "mean_rmse_m": 5239.3,
+    "rmse_m": {
+     "ast10-03702-positivo": 173.9,
+     "ast10-03703-positivo": 15133.1,
+     "ast10-03704-positivo": null,
+     "ast10-03705-positivo": null,
+     "ast10-03706-positivo": 194.5,
+     "ast10-03707-positivo": 284.2,
+     "ast10-03708-positivo": 120.0,
+     "ast10-03709-positivo": 181.1,
+     "ast10-03710-positivo": 20474.0,
+     "ast10-03711-positivo": null,
+     "ast10-03712-positivo": null,
+     "ast10-03713-positivo": 5631.3,
+     "ast10-8448-positivo": 1583.7,
+     "ast10-8449-positivo": null,
+     "ast10-8450-positivo": 8617.3
+    },
+    "evaluate_sha256": "e1dbae70f32752b588119c9e5e4169c3ba57ca2819b9b29be959d636407495ce"
+   },
+   "usac_magsac-3px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 3,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 11,
+     "median_rmse_m": 1256.5,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 5,
+     "missing": 0
+    },
+    "mean_rmse_m": 3824.0,
+    "rmse_m": {
+     "ast10-03702-positivo": 172.3,
+     "ast10-03703-positivo": null,
+     "ast10-03704-positivo": null,
+     "ast10-03705-positivo": 9605.0,
+     "ast10-03706-positivo": 103.0,
+     "ast10-03707-positivo": 105.4,
+     "ast10-03708-positivo": 135.8,
+     "ast10-03709-positivo": 13519.9,
+     "ast10-03710-positivo": null,
+     "ast10-03711-positivo": null,
+     "ast10-03712-positivo": 9345.5,
+     "ast10-03713-positivo": null,
+     "ast10-8448-positivo": 1739.9,
+     "ast10-8449-positivo": 773.0,
+     "ast10-8450-positivo": 2740.4
+    },
+    "evaluate_sha256": "ff57850bc416362c2371730c5e44e4453f59eeb6f2f11c879ac6f89b6923b3cc"
+   },
+   "usac_magsac-5px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 5,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 14,
+     "median_rmse_m": 1708.3,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 5,
+     "missing": 0
+    },
+    "mean_rmse_m": 10046.8,
+    "rmse_m": {
+     "ast10-03702-positivo": 157.6,
+     "ast10-03703-positivo": 5289.7,
+     "ast10-03704-positivo": 14461.6,
+     "ast10-03705-positivo": null,
+     "ast10-03706-positivo": 97.2,
+     "ast10-03707-positivo": 105.4,
+     "ast10-03708-positivo": 127.5,
+     "ast10-03709-positivo": null,
+     "ast10-03710-positivo": 56491.5,
+     "ast10-03711-positivo": null,
+     "ast10-03712-positivo": 11982.5,
+     "ast10-03713-positivo": null,
+     "ast10-8448-positivo": null,
+     "ast10-8449-positivo": 1708.3,
+     "ast10-8450-positivo": null
+    },
+    "evaluate_sha256": "084d000e69e870fdcc096d2f1cd9bf1553ddd13c21f8dd2bd6a77dd4b2856867"
+   },
+   "usac_magsac-8px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 8,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 14,
+     "median_rmse_m": 1739.9,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 3,
+     "missing": 0
+    },
+    "mean_rmse_m": 6655.2,
+    "rmse_m": {
+     "ast10-03702-positivo": 148.7,
+     "ast10-03703-positivo": 14081.3,
+     "ast10-03704-positivo": null,
+     "ast10-03705-positivo": null,
+     "ast10-03706-positivo": 221.4,
+     "ast10-03707-positivo": null,
+     "ast10-03708-positivo": 127.8,
+     "ast10-03709-positivo": null,
+     "ast10-03710-positivo": null,
+     "ast10-03711-positivo": 14499.1,
+     "ast10-03712-positivo": 21524.9,
+     "ast10-03713-positivo": null,
+     "ast10-8448-positivo": 1739.9,
+     "ast10-8449-positivo": 987.2,
+     "ast10-8450-positivo": 6566.2
+    },
+    "evaluate_sha256": "336fdb999da1b6f617c8907ac5ed266d967c3bb85c52279cfe31ddac2e35b148"
+   },
+   "usac_magsac-12px": {
+    "method": "USAC_MAGSAC",
+    "threshold_px": 12,
+    "summary": {
+     "positives": 15,
+     "positives_estimated": 10,
+     "median_rmse_m": 137.1,
+     "median_floor_rmse_m": 39.5,
+     "negatives": 7,
+     "negatives_estimated": 2,
+     "missing": 0
+    },
+    "mean_rmse_m": 1687.9,
+    "rmse_m": {
+     "ast10-03702-positivo": 147.9,
+     "ast10-03703-positivo": null,
+     "ast10-03704-positivo": null,
+     "ast10-03705-positivo": 8719.2,
+     "ast10-03706-positivo": 119.0,
+     "ast10-03707-positivo": 115.9,
+     "ast10-03708-positivo": 126.2,
+     "ast10-03709-positivo": null,
+     "ast10-03710-positivo": null,
+     "ast10-03711-positivo": null,
+     "ast10-03712-positivo": null,
+     "ast10-03713-positivo": null,
+     "ast10-8448-positivo": 86.5,
+     "ast10-8449-positivo": 941.7,
+     "ast10-8450-positivo": 3247.1
+    },
+    "evaluate_sha256": "1cecc8c54c72eb690ba86dc1ef7a7242c521dfdd0073cf33ff37b49e3b82030b"
+   }
+  }
+ },
+ "decision": {
+  "rule_d5": "menor mediana de RMSE em development sem nenhum negativo casado",
+  "d5_winner": "ransac-8px (mediana 94,4 m em development)",
+  "observed": "todas as variantes da IA ficaram entre 94 e 116 m de mediana em development, sempre 15/15 positivos estimados e nenhum negativo casado; par a par, a mesma foto oscila até 100 m entre variantes; em validation_protected a vencedora do D5 é a pior (62,2 m contra 40,6 m do USAC_MAGSAC a 5 px), e todo USAC_MAGSAC fica entre 40,0 e 42,7 m",
+  "conclusion": "o limiar do estimador não é a alavanca da distância ao piso (~40 m); ela vem da distribuição dos pontos (EPIC-052) e do relevo",
+  "owner": "manter USAC_MAGSAC a 5 px (decisão do Owner em 11/12/2026)",
+  "classic_note": "o controle clássico continua sem servir no AST-10 (medianas de 137 m a 1,7 km e 2 a 5 negativos com homografia); com o casamento compartilhado, a semente do FLANN é a da primeira variante, por isso os números do clássico diferem da cascata do EPIC-050"
+ }
+}

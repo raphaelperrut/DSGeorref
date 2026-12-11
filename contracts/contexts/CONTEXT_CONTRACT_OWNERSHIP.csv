@@ -305,3 +305,4 @@ contracts/contexts/ai_recovery/ai/registro-de-casadores/examples/modelpack-probe
 contracts/contexts/ai_recovery/ai/registro-de-casadores/escalation.schema.json,BC-009,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/examples/sgv-profile-mascara.example.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-0.2.0.example.json,BC-006,contexts,VERSIONED,NO
