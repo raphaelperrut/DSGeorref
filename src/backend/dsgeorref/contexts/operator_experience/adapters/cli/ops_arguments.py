@@ -53,12 +53,31 @@ def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> 
         leaf.add_argument("root", help=m("arg.artifactset_root"))
 
 
+def _sweep_arguments(leaf: argparse.ArgumentParser, m: Messages) -> None:
+    leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+    leaf.add_argument("--profile", required=True, help=m("arg.sweep_profile"))
+    leaf.add_argument("--out", required=True, help=m("arg.sweep_out"))
+    leaf.add_argument("--grid", action="append", help=m("arg.sweep_grid"))
+    leaf.add_argument("--root", help=m("arg.corpus_root"))
+    leaf.add_argument("--pair", action="append", help=m("arg.georef_pair"))
+    leaf.add_argument("--search", help=m("arg.georef_search"))
+    leaf.add_argument("--masks", help=m("arg.georef_masks"))
+    leaf.add_argument("--modelpack", help=m("arg.modelpack_manifest"))
+    leaf.add_argument("--pack-dir", help=m("arg.modelpack_dir"))
+    leaf.add_argument("--registry", help=m("arg.matcher_registry"))
+    leaf.add_argument("--keypoints", type=int, default=4096, help=m("arg.max_keypoints"))
+    leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
+
+
 def ai_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> None:
     """The ModelPack commands and the escalation to the AI matcher (EPIC-050), and the
     probe of the estimator (EPIC-051 Lote 2)."""
     if action == "estimation-probe":
         leaf.add_argument("--golden", help=m("arg.est_golden"))
         leaf.add_argument("--record", help=m("arg.est_record"))
+        return
+    if action == "georef-estimation-sweep":  # EPIC-051 Lote 3
+        _sweep_arguments(leaf, m)
         return
     if action == "georef-escalate":  # Lote 3
         leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
@@ -107,7 +126,7 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--renders", help=m("arg.res_renders"))
     elif action.startswith(("mask-", "artifactset-", "metadata-")):  # EPIC-045, 046, 048
         _mask_arguments(action, leaf, m)
-    elif action.startswith(("modelpack-", "georef-escalate", "estimation-")):  # EPIC-050, 051
+    elif action.startswith(("modelpack-", "georef-es", "estimation-")):  # EPIC-050, 051
         ai_arguments(action, leaf, m)
     elif action == "output-grid":  # EPIC-044 Lote 1
         leaf.add_argument("candidate", help=m("arg.out_candidate"))

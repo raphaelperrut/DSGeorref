@@ -1,0 +1,135 @@
+{
+ "schema_version": "1.0.0",
+ "what": "ops estimation-probe no PC do Owner (EPIC-051 Lote 2), 11/12/2026",
+ "verdict": "compatible",
+ "golden_recorded_on": {
+  "libraries": {
+   "opencv": "5.1.0",
+   "numpy": "2.5.5"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "python": "3.12.13"
+  }
+ },
+ "here": {
+  "libraries": {
+   "opencv": "5.1.0",
+   "numpy": "2.5.5"
+  },
+  "platform": {
+   "system": "Windows",
+   "machine": "AMD64",
+   "python": "3.12.13"
+  }
+ },
+ "tolerance": {
+  "corner_px": 0.5,
+  "inliers": 1,
+  "truth_px": 2.0
+ },
+ "runs": [
+  {
+   "scene": "limpa",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "status": "estimated",
+   "inliers": 400,
+   "truth_error_px": 0.1558,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "limpa",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "status": "estimated",
+   "inliers": 400,
+   "truth_error_px": 0.1558,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "ruidosa",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "status": "estimated",
+   "inliers": 364,
+   "truth_error_px": 0.2892,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "ruidosa",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "status": "estimated",
+   "inliers": 363,
+   "truth_error_px": 0.5633,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "muitos-outliers",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "status": "estimated",
+   "inliers": 143,
+   "truth_error_px": 0.2922,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "muitos-outliers",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "status": "estimated",
+   "inliers": 143,
+   "truth_error_px": 0.2923,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "perspectiva-forte",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "status": "estimated",
+   "inliers": 326,
+   "truth_error_px": 0.1244,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "perspectiva-forte",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "status": "estimated",
+   "inliers": 326,
+   "truth_error_px": 0.3055,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "poucos-pontos",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "status": "estimated",
+   "inliers": 32,
+   "truth_error_px": 0.3882,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  },
+  {
+   "scene": "poucos-pontos",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "status": "estimated",
+   "inliers": 32,
+   "truth_error_px": 0.3885,
+   "max_corner_shift_px": 0.0,
+   "ok": true
+  }
+ ],
+ "finding": "Windows AMD64 deu exatamente o gabarito do Linux x86_64 (deslocamento máximo dos cantos 0,0 px e os mesmos inliers nas 10 execuções)."
+}

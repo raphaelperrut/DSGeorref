@@ -92,7 +92,7 @@ def _classic(
     return manifest, run, pairs
 
 
-def _matcher(pack: Pack, settings: RunnerSettings) -> tuple[LoadedMatcher | None, str | None]:
+def try_matcher(pack: Pack, settings: RunnerSettings) -> tuple[LoadedMatcher | None, str | None]:
     try:
         return load_matcher(*pack, settings), None
     except PackRefused as refused:
@@ -213,7 +213,7 @@ def escalate_file(
         out.mkdir(parents=True, exist_ok=True)
     except (ValueError, KeyError, TypeError, OSError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
-    loaded, why = _matcher(pack, settings) if chosen else (None, None)
+    loaded, why = try_matcher(pack, settings) if chosen else (None, None)
     ai: dict[str, dict[str, Any]] | None = {} if not chosen else None
     if loaded is not None:
         summary = _run_ai(manifest_path, (profile, out, root), env, chosen, options, loaded)

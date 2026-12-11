@@ -900,6 +900,22 @@
       "en": "write a new golden from this machine instead of comparing (only after an intended change of implementation or OpenCV)",
       "pt-BR": "grava um gabarito novo desta máquina em vez de comparar (só depois de mudar de propósito a implementação ou o OpenCV)"
     },
+    "cmd.ops.georef-estimation-sweep": {
+      "en": "match each pair of a corpus once and estimate it with every estimator and threshold of a grid; one ordinary run folder per variant, for georef-evaluate and georef-verify, and sweep.json",
+      "pt-BR": "casa uma vez cada par de um corpus e estima com cada estimador e limiar de uma grade; uma pasta de execução comum por variante, para georef-evaluate e georef-verify, e o sweep.json"
+    },
+    "arg.sweep_profile": {
+      "en": "base matching profile; each variant changes only estimation.method and threshold_px",
+      "pt-BR": "perfil de casamento base; cada variante muda só estimation.method e threshold_px"
+    },
+    "arg.sweep_out": {
+      "en": "new folder for the variants (perfis/, one folder per variant and sweep.json)",
+      "pt-BR": "pasta nova para as variantes (perfis/, uma pasta por variante e o sweep.json)"
+    },
+    "arg.sweep_grid": {
+      "en": "METHOD:T1,T2,... (USAC_MAGSAC or RANSAC, thresholds in working pixels); repeatable; default USAC_MAGSAC and RANSAC at 2,3,5,8,12",
+      "pt-BR": "MÉTODO:T1,T2,... (USAC_MAGSAC ou RANSAC, limiares em pixels de trabalho); repetível; padrão USAC_MAGSAC e RANSAC em 2,3,5,8,12"
+    },
     "arg.max_keypoints": {
       "en": "at most this many keypoints per image (the strongest inside the mask)",
       "pt-BR": "no máximo estes pontos-chave por imagem (os mais fortes dentro da máscara)"

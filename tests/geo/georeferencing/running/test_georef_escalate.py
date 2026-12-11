@@ -304,3 +304,31 @@ def test_hybrid_matcher_escalation_provenance_no_ai_installation(
     record = candidate["matcher"]
     assert record["capability"] == "ia-lightglue@1.0.0" and record["runtime"] == "onnxruntime"
     assert record["pack_sha256"] == USE.pack_sha256
+
+
+def test_the_estimation_sweep_runs_over_the_ai_matcher(
+    tmp_path: Path, classic, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """EPIC-051 Lote 3: with --modelpack, BC-009 builds the AI run and the geo sweep
+    estimates over its correspondences; every variant's candidates name the matcher."""
+    from dsgeorref_ai.contexts.ai_recovery.adapters.escalation import sweeping
+
+    profile = parse_profile(json.loads(classic[3].read_text(encoding="utf-8")))
+    loaded = LoadedMatcher(StandIn(profile), USE, {}, "Apache-2.0")  # type: ignore[arg-type]
+    monkeypatch.setattr(sweeping, "try_matcher", lambda *_args: (loaded, None))
+    base, manifest, root, matching, _ = classic
+    out = tmp_path / "varredura"
+    args = [str(manifest), "--profile", str(matching), "--out", str(out), "--root", str(root)]
+    args += ["--grid", "USAC_MAGSAC:5", "--grid", "RANSAC:8", "--modelpack", str(PACK)]
+    args += ["--pack-dir", str(base), "--registry", str(REGISTRY)]
+    code, report = run(*args, command="georef-estimation-sweep")
+    assert code == 0 and report["matcher"]["pack_id"] == "disk-lightglue-onnx"
+    for row in report["variants"]:
+        candidate = json.loads((out / row["folder"] / f"{POSITIVE}.json").read_text("utf-8"))
+        assert candidate["matcher"]["pack_sha256"] == USE.pack_sha256
+        assert candidate["estimation"]["method"] == row["method"]
+    # a pack that cannot run here makes the sweep unusable
+    monkeypatch.setattr(sweeping, "try_matcher", lambda *_args: (None, "sem ONNX Runtime"))
+    args[args.index(str(out))] = str(tmp_path / "outra")
+    code, report = run(*args, command="georef-estimation-sweep")
+    assert code == 1 and "sem ONNX Runtime" in report["problems"][0]
