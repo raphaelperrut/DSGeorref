@@ -10,7 +10,8 @@ and `artifactset-recover ROOT` (Lote 2); and the marginal metadata of BC-006 (EP
 FILE` and `metadata-review METADATA --review FILE --out FILE` (Lote 2), `metadata-capture
 METADATA --out FILE [--scan-dpi N]` (Lote 3); and the ModelPacks of BC-009 (EPIC-050):
 `modelpack-verify MANIFEST --dir FOLDER --registry FILE` (Lote 1) and `modelpack-probe` (the
-same, plus `--keypoints N --threads N`; Lote 2)."""
+same, plus `--keypoints N --threads N`; Lote 2), and `georef-escalate` (Lote 3: the AI matcher
+over the pairs a classic run failed or the SGV rejected)."""
 
 import json
 from collections.abc import Mapping
@@ -26,7 +27,8 @@ CORPUS_MASKS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.correct
 MARGINAL = "dsgeorref_geo.contexts.georeferencing.adapters.marginal.commands"
 MODELPACKS = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.commands"
 PROBE = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.probing"
-FAMILIES = ("mask-", "artifactset-", "metadata-", "modelpack-")
+ESCALATE = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.commands"
+FAMILIES = ("mask-", "artifactset-", "metadata-", "modelpack-", "georef-escalate")
 
 
 def _path(value: str | None) -> Path | None:
@@ -78,8 +80,18 @@ def _metadata(module: Any, action: str, args: Any) -> tuple[Any, int]:
     return found[0], int(found[1])
 
 
-def _modelpacks(module: Any, action: str, args: Any) -> tuple[Any, int]:
-    """`ops modelpack-verify` and `ops modelpack-probe` (EPIC-050 Lotes 1 and 2), BC-009."""
+def _modelpacks(module: Any, action: str, args: Any, env: Mapping[str, str]) -> tuple[Any, int]:
+    """`ops modelpack-verify`, `modelpack-probe` and `georef-escalate` (EPIC-050), BC-009."""
+    if action == "georef-escalate":
+        sources = (Path(args.classic), Path(args.verdicts), Path(args.profile), Path(args.out))
+        pack = (Path(args.modelpack), Path(args.pack_dir), Path(args.registry))
+        options = {"max_pairs": args.max_pairs, "keypoints": args.keypoints}
+        options |= {"threads": args.threads, "search": _path(args.search)}
+        options["masks"] = _path(args.masks)
+        found = module.escalate_file(
+            Path(args.manifest), sources, pack, _path(args.root), env, options
+        )
+        return found[0], int(found[1])
     where = (Path(args.manifest), Path(args.dir), Path(args.registry))
     if action == "modelpack-verify":
         found = module.modelpack_verify_file(*where)
@@ -107,20 +119,28 @@ def artifactset(action: str, args: Any, out: IO[str] | None) -> int:
     return int(code)
 
 
-def output(action: str, args: Any, out: IO[str] | None, err: IO[str], m: Messages) -> int:
+def output(
+    action: str,
+    args: Any,
+    out: IO[str] | None,
+    err: IO[str],
+    m: Messages,
+    env: Mapping[str, str] | None = None,
+) -> int:
     """`ops output-grid` and `ops cog-validate` (EPIC-044 Lotes 1 and 2), BC-006."""
     if action.startswith("artifactset-"):
         return artifactset(action, args, out)
     corpus = action == "mask-correct" and args.target is not None
     try:
         name = CORPUS_MASKS if corpus else MASKING if action.startswith("mask-") else OUTPUT
-        name = {"modelpack-verify": MODELPACKS, "modelpack-probe": PROBE}.get(action, name)
+        ai = {"modelpack-verify": MODELPACKS, "modelpack-probe": PROBE, "georef-escalate": ESCALATE}
+        name = ai.get(action, name)
         module = import_module(MARGINAL if action.startswith("metadata-") else name)
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
-    if action.startswith("modelpack-"):
-        report, code = _modelpacks(module, action, args)
+    if action.startswith(("modelpack-", "georef-escalate")):
+        report, code = _modelpacks(module, action, args, env or {})
     elif action.startswith("mask-"):
         report, code = _masks(module, action, args)
     elif action.startswith("metadata-"):

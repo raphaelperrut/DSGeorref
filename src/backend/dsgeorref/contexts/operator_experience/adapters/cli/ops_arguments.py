@@ -7,8 +7,8 @@ from .language import Messages
 
 
 def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> None:
-    """The analysis mask (EPIC-045), the ArtifactSet (EPIC-046), the marginal metadata
-    (EPIC-048) and the ModelPack (EPIC-050) commands."""
+    """The analysis mask (EPIC-045), the ArtifactSet (EPIC-046) and the marginal metadata
+    (EPIC-048) commands."""
     if action == "mask-build":  # EPIC-045 Lote 1
         leaf.add_argument("photo", help=m("arg.mask_photo"))
         leaf.add_argument("--mask-profile", required=True, help=m("arg.mask_profile"))
@@ -51,13 +51,30 @@ def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> 
         leaf.add_argument("--root", required=True, help=m("arg.artifactset_root"))
     elif action == "artifactset-recover":
         leaf.add_argument("root", help=m("arg.artifactset_root"))
-    elif action.startswith("modelpack-"):  # EPIC-050 Lotes 1 and 2
+
+
+def ai_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> None:
+    """The ModelPack commands and the escalation to the AI matcher (EPIC-050)."""
+    if action == "georef-escalate":  # Lote 3
+        leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+        leaf.add_argument("--classic", required=True, help=m("arg.esc_classic"))
+        leaf.add_argument("--verdicts", required=True, help=m("arg.esc_verdicts"))
+        leaf.add_argument("--profile", required=True, help=m("arg.esc_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.esc_out"))
+        leaf.add_argument("--modelpack", required=True, help=m("arg.modelpack_manifest"))
+        leaf.add_argument("--pack-dir", required=True, help=m("arg.modelpack_dir"))
+        leaf.add_argument("--registry", required=True, help=m("arg.matcher_registry"))
+        leaf.add_argument("--root", help=m("arg.corpus_root"))
+        leaf.add_argument("--search", help=m("arg.esc_search"))
+        leaf.add_argument("--masks", help=m("arg.esc_masks"))
+        leaf.add_argument("--max-pairs", type=int, default=100, help=m("arg.esc_max_pairs"))
+    else:  # Lotes 1 and 2
         leaf.add_argument("manifest", help=m("arg.modelpack_manifest"))
         leaf.add_argument("--dir", required=True, help=m("arg.modelpack_dir"))
         leaf.add_argument("--registry", required=True, help=m("arg.matcher_registry"))
-        if action == "modelpack-probe":
-            leaf.add_argument("--keypoints", type=int, default=4096, help=m("arg.max_keypoints"))
-            leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
+    if action in ("georef-escalate", "modelpack-probe"):
+        leaf.add_argument("--keypoints", type=int, default=4096, help=m("arg.max_keypoints"))
+        leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
 
 
 def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
@@ -83,8 +100,10 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--out", required=True, help=m("arg.res_out"))
         leaf.add_argument("--root", help=m("arg.corpus_root"))
         leaf.add_argument("--renders", help=m("arg.res_renders"))
-    elif action.startswith(("mask-", "artifactset-", "metadata-", "modelpack-")):  # EPIC-045 a 050
+    elif action.startswith(("mask-", "artifactset-", "metadata-")):  # EPIC-045, 046, 048
         _mask_arguments(action, leaf, m)
+    elif action.startswith(("modelpack-", "georef-escalate")):  # EPIC-050
+        ai_arguments(action, leaf, m)
     elif action == "output-grid":  # EPIC-044 Lote 1
         leaf.add_argument("candidate", help=m("arg.out_candidate"))
         leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))

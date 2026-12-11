@@ -1,4 +1,4 @@
-"""A homography-candidate 1.1.0 or 1.2.0 document -> SGV Evidence (EPIC-024 Lote 3).
+"""A homography-candidate 1.1.0, 1.2.0 or 1.3.0 document -> SGV Evidence (EPIC-024 Lote 3).
 
 The SGV reads the candidate through its published contract only (no BC-006 types, ADR-046
 independence): status, homography, inliers, counts, sizes, CRS and window. The verifier
@@ -6,6 +6,8 @@ adds what the candidate cannot know: the target's approximate GSD, the reference
 the context area (the declared prior, when there is one). A document that is not a
 1.1.0 candidate, or an estimated one whose inliers disagree with its own counts, is
 refused; a failed candidate may count inliers it does not list (e.g. a degenerate set).
+A 1.3.0 candidate (an AI matcher made it, EPIC-050) is judged exactly like the others: the
+SGV never reads which matcher made a candidate.
 """
 
 from collections.abc import Mapping
@@ -16,7 +18,7 @@ import numpy as np
 from .errors import SgvError
 from .evidence import Box, Evidence
 
-CANDIDATE_VERSIONS = ("1.1.0", "1.2.0")  # 1.2.0 adds the pyramid history (EPIC-047)
+CANDIDATE_VERSIONS = ("1.1.0", "1.2.0", "1.3.0")  # 1.2.0: pyramid (EPIC-047); 1.3.0: AI
 
 
 def _array(raw: Any, columns: int, where: str) -> np.ndarray:
@@ -33,7 +35,7 @@ def evidence_of(
     candidate: Mapping[str, Any], gsd_m: float, reference_crs: str, context: Box | None
 ) -> Evidence:
     if candidate.get("schema_version") not in CANDIDATE_VERSIONS:
-        raise SgvError("candidato: o SGV lê homography-candidate 1.1.0 ou 1.2.0")
+        raise SgvError("candidato: o SGV lê homography-candidate 1.1.0, 1.2.0 ou 1.3.0")
     if not gsd_m > 0:
         raise SgvError("candidato: GSD aproximado do alvo deve ser positivo")
     try:

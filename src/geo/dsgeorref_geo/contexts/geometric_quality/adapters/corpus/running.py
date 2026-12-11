@@ -26,17 +26,25 @@ names its parent version and the SHA-256 of every correction.
 With a matching profile 1.1.0 that has a pyramid (EPIC-047), every candidate is refined
 coarse to fine (candidate 1.2.0), the runner's `pyramid` step names the parameters and
 each row lists its levels (GSD and status).
+
+With an external run (EPIC-050 Lote 3, `ops georef-escalate` of BC-009), an AI matcher
+finds the correspondences of the pairs asked for: every candidate names it (schema
+1.3.0) and run.json's runner is a model runner (pack id, version, digest and licence;
+the runtime among the libraries), so georef-verify, georef-evaluate and georef-provenance
+read the folder as any other run.
 """
 
 import hashlib
 import json
 from collections.abc import Iterable, Mapping
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from dsgeorref_geo.contexts.georeferencing.adapters import pipeline
 from dsgeorref_geo.contexts.georeferencing.adapters.masking.reading import mask_reference
+from dsgeorref_geo.contexts.georeferencing.adapters.vision.correspondences import ExternalMatcher
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 from dsgeorref_geo.contexts.reference_discovery.domain import search as rd
 
@@ -51,6 +59,16 @@ OK, PROBLEMS, UNUSABLE = 0, 3, 1
 
 Windows = Mapping[str, list[rd.Candidate]]  # target id -> ranked windows from the search
 Masks = Mapping[str, Mapping[str, Any]]  # target id -> its row of masks.json, and folder
+
+
+@dataclass(frozen=True)
+class ExternalRun:
+    """An AI matcher in place of RootSIFT, as BC-009 built it (EPIC-050 Lote 3)."""
+
+    matcher: ExternalMatcher
+    use: homography.MatcherUse
+    license: str  # SPDX of the pack
+    params: Mapping[str, Any]  # the runner's budget, as it ran (keypoints, threads)
 
 
 def _window(
@@ -125,6 +143,7 @@ def _run_pair(
     out: Path,
     windows: Windows | None = None,
     masks: Masks | None = None,
+    external: ExternalRun | None = None,
 ) -> dict[str, Any]:
     assets = {a.asset_id: a for a in manifest.assets}
     row: dict[str, Any] = {"pair_id": pair.pair_id, "kind": pair.kind, "started_at": _now()}
@@ -137,8 +156,9 @@ def _run_pair(
             checked.ok(assets[pair.target_asset_id]) and checked.ok(assets[pair.reference_asset_id])
         ):
             return {**row, "problem": "arquivo ausente ou com SHA-256 diferente do manifesto"}
+        found = None if external is None else (external.matcher, external.use)
         candidate = pipeline.georeference_pair(
-            _pair_input(pair, assets, root, window, row["window"], mask), profile
+            _pair_input(pair, assets, root, window, row["window"], mask), profile, found
         )
     except (corpus.CorpusError, homography.GeoreferencingError, OSError) as error:
         return {**row, "problem": str(error) or type(error).__name__}
@@ -154,7 +174,7 @@ def _run_pair(
         correspondences=document["correspondences"],
         residuals=document["residuals"],
     )
-    if "levels" in document:  # EPIC-047: the pyramid each candidate went through
+    if document.get("levels"):  # EPIC-047: the pyramid each candidate went through
         row["levels"] = [
             {"gsd_m": lv["gsd_m"], "status": lv["status"]} for lv in document["levels"]
         ]
@@ -177,11 +197,33 @@ def _windows(folder: Path, manifest: Manifest) -> Windows:
     return {t.target_id: list(t.candidates) for t in found.targets}
 
 
+def _runner(
+    profile: homography.MatchingProfile, masked: bool, external: ExternalRun | None
+) -> dict[str, Any]:
+    """The runner manifest (REQ-AI-005): classic, or the AI model that took its place."""
+    runner = homography.classic_runner(profile, None, pipeline.libraries(), masked=masked)
+    if external is None:
+        return runner
+    use = external.use
+    model = {"name": use.pack_id, "version": use.pack_version, "sha256": use.pack_sha256}
+    runner.update(
+        runner_id=use.matcher_id,
+        runner_version=use.matcher_version,
+        kind="model",
+        model={**model, "license": external.license},
+    )
+    params = {"capability": use.capability, "pack_sha256": use.pack_sha256, **external.params}
+    runner["preprocessing"].append({"step": "matcher", "params": params})
+    runner["libraries"][use.runtime] = use.runtime_version
+    return runner
+
+
 def _summary(
     manifest: Manifest,
     profile: homography.MatchingProfile,
     rows: list[dict[str, Any]],
     sources: tuple[Path | None, Path | None],
+    external: ExternalRun | None = None,
 ) -> dict[str, Any]:
     """run.json: the rows and what the run looked with (`sources`: --search, --masks)."""
     search, masks = sources
@@ -199,9 +241,7 @@ def _summary(
         "search_sha256": None if search is None else _file_sha(search / "candidates.json"),
         "target_mask": "border_band" if masks is None else "analysis_mask",
         "masks_sha256": None if masks is None else _file_sha(masks / SUMMARY),
-        "runner": homography.classic_runner(
-            profile, None, pipeline.libraries(), masked=masks is not None
-        ),
+        "runner": _runner(profile, masks is not None, external),
         "pairs": rows,
         "estimated": sum(r.get("status") == "estimated" for r in rows),
         "failed": sum(r.get("status") == "failed" for r in rows),
@@ -218,6 +258,7 @@ def run_file(
     pairs: Iterable[str] = (),
     search: Path | None = None,
     masks: Path | None = None,
+    external: ExternalRun | None = None,
 ) -> tuple[dict[str, Any], int]:
     try:
         document = load(manifest_path, "manifesto")
@@ -236,14 +277,14 @@ def run_file(
         out.mkdir(parents=True, exist_ok=True)
         checked = Checked(LocalCorpusFiles(base))
         rows = [
-            _run_pair(p, manifest, base.resolve(), checked, profile, out, windows, found)
+            _run_pair(p, manifest, base.resolve(), checked, profile, out, windows, found, external)
             for p in chosen
         ]
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
     except OSError as error:
         return {"ok": False, "problems": [f"pasta de saída inutilizável: {error}"]}, UNUSABLE
-    summary = _summary(manifest, profile, rows, (search, masks))
+    summary = _summary(manifest, profile, rows, (search, masks), external)
     problems = summary["problems"]
     (out / "run.json").write_text(
         json.dumps(summary, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"

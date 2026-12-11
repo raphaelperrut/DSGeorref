@@ -52,6 +52,13 @@ A IA é uma instalação à parte: sem ela, tudo funciona com o casador clássic
    menos 50 pares e os cantos a até 2 px. O teste real do pack roda com
    `DSGEOREF_MODELPACK_DIR=PASTA-DO-PACK`.
 
+## Usar a IA num corpus
+
+`ops georef-escalate` roda a IA só nos pares em que o clássico falhou ou o SGV rejeitou.
+Os comandos e as regras ficam em
+`contracts/contexts/ai_recovery/ai/registro-de-casadores/README.md`. Para a IA, um perfil
+de casamento com GSD de trabalho de 8 m é o que o spike #1127 usou.
+
 ## Pinar, promover ou retirar um pack
 
 Publicar uma versão nova de `matcher-registry.json` com o id, a versão e o digest

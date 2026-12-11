@@ -896,6 +896,38 @@
       "en": "CPU threads of the runner (1: the same matches run after run)",
       "pt-BR": "threads de CPU do runner (1: os mesmos pares a cada execução)"
     },
+    "cmd.ops.georef-escalate": {
+      "en": "run the AI matcher over the pairs whose classic candidate failed or was rejected by the SGV, within a budget, every decision explained in escalation.json; the AI candidates go through the same georef-verify",
+      "pt-BR": "roda o casador de IA nos pares cujo candidato clássico falhou ou foi rejeitado pelo SGV, dentro de um orçamento, cada decisão explicada no escalation.json; os candidatos de IA passam pelo mesmo georef-verify"
+    },
+    "arg.esc_classic": {
+      "en": "folder of the classic run (ops georef-run)",
+      "pt-BR": "pasta da rodada clássica (ops georef-run)"
+    },
+    "arg.esc_verdicts": {
+      "en": "folder of the SGV verdicts of that classic run (ops georef-verify)",
+      "pt-BR": "pasta dos vereditos do SGV dessa rodada clássica (ops georef-verify)"
+    },
+    "arg.esc_profile": {
+      "en": "matching profile of the AI run (working GSD, estimation, pyramid)",
+      "pt-BR": "perfil de casamento da rodada com IA (GSD de trabalho, estimação, pirâmide)"
+    },
+    "arg.esc_out": {
+      "en": "new folder for the AI candidates, their run.json and escalation.json",
+      "pt-BR": "pasta nova para os candidatos de IA, o run.json deles e o escalation.json"
+    },
+    "arg.esc_search": {
+      "en": "the same --search folder the classic run used, if it used one",
+      "pt-BR": "a mesma pasta --search que a rodada clássica usou, se usou"
+    },
+    "arg.esc_masks": {
+      "en": "the same --masks folder the classic run used, if it used one",
+      "pt-BR": "a mesma pasta --masks que a rodada clássica usou, se usou"
+    },
+    "arg.esc_max_pairs": {
+      "en": "at most this many eligible pairs run with the AI, in manifest order; the rest are over_budget",
+      "pt-BR": "no máximo estes pares elegíveis rodam com a IA, na ordem do manifesto; o resto fica over_budget"
+    },
     "arg.modelpack_manifest": {
       "en": "the ModelPack manifest (model-pack-manifest 2.0.0)",
       "pt-BR": "o manifesto do ModelPack (model-pack-manifest 2.0.0)"
