@@ -215,10 +215,8 @@ def test_a_calibrated_candidate_is_promoted_with_both_pieces_of_evidence(promoti
         "gate_decision_sha256": sgv.digest(decided),
     }
     listed, _ = reg.list_file(p["official"])
-    assert {r["profile_version"]: r["state"] for r in listed["profiles"]} == {
-        "0.1.0": "candidate",
-        "0.2.0": "official",
-    }
+    states = {r["profile_version"]: r["state"] for r in listed["profiles"]}
+    assert states["0.1.0"] == "candidate" and states["0.2.0"] == "official"
 
 
 @pytest.mark.parametrize(

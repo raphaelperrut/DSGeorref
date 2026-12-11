@@ -235,6 +235,16 @@ O Owner decidiu (11/12/2026):
 `sgv-aerofoto-historica@0.3.0-rascunho.json` e mede a calibração em `development`. Com o
 relatório, o agente escreve a versão 0.3.0 calibrada.
 
+Resultado (11/12/2026, `sgv_0_3_0` no benchmark):
+- **Calibração em `development`:** 14 candidatos bons da IA, com 13 aceitos, 1 revisável e
+  nenhum falso aceite. O relatório tem SHA-256 `8c188e9a…`.
+- **`validation_protected`:** 5 aceitos, 2 revisáveis e nenhum falso aceite.
+- **Clássico:** continua sem aceite, e é por isso que ele escala.
+
+O perfil `sgv-aerofoto-historica@0.3.0` foi registrado no registro oficial como
+candidato, não promovido. A `validation_protected` está contaminada e tem um estrato com
+1 positivo, então o gate 2.0 não decide; a promoção espera um holdout cego maior.
+
 ## Proveniência do EPIC-026
 
 `benchmark-epic-026-proveniencia.json` resume a demonstração do Lote 3 do EPIC-026 nos 22

@@ -25,7 +25,7 @@ oficial, `infra/processing-plan/capability-catalog.json`).
 | Casador | Tipo | Capability | Runtime | Opt-in | Packs pinados |
 |---|---|---|---|---|---|
 | `classico` | classic | `classico@1.0.0` | — | não | nenhum (não usa modelo) |
-| `disk-lightglue` | ai | `ia-lightglue@1.0.0` | `onnxruntime` | sim | `disk-lightglue-onnx` 1.0.0, `provisional` |
+| `disk-lightglue` | ai | `ia-lightglue@1.0.0` | `onnxruntime` | sim | `disk-lightglue-onnx` 1.0.0, `promoted` |
 
 Regras que o domínio confere:
 - ids de casador e capabilities não se repetem;

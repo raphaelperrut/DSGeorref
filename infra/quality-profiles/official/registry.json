@@ -17,6 +17,21 @@
    "evidence": null,
    "seq": 1,
    "chain": "ecab2f842f0a5763970d2084cb18215fff02293dae5b7b2363d0ec15944fc793"
+  },
+  {
+   "at": "2026-12-11",
+   "event": "registered",
+   "profile": {
+    "profile_id": "sgv-aerofoto-historica",
+    "profile_version": "0.3.0",
+    "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+   },
+   "path": "profiles/sgv-aerofoto-historica@0.3.0.json",
+   "by": "raphaelperrut",
+   "reason": "EPIC-050 (#412) Lote 4: versão calibrada no AST-10 (development, tolerância de 200 m) com área útil pela máscara, para os candidatos da cascata clássico + IA; fica candidata: o gate de promoção não decide com o corpus atual (sem holdout cego e com um estrato de 1 positivo em validation_protected)",
+   "evidence": null,
+   "seq": 2,
+   "chain": "ef04667f3eeb8e570692bf374b21791c794691082f23d510bc71c9e7d0604df5"
   }
  ]
 }

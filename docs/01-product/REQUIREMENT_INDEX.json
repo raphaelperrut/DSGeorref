@@ -288,7 +288,7 @@
         "EPIC-050"
       ],
       "evidence_or_test": "test_independent_ai_capability_lifecycle_and_promotion",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AI-013-cada-capability-de-ia-possui-lifecycle-versionamento-promocao-desativacao-e-rollback-indepen.md",
       "owning_context": "BC-009",
@@ -440,7 +440,7 @@
         "EPIC-050"
       ],
       "evidence_or_test": "test_ai_escalation_decision_01",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AIE-001-classificar-falhas-classicas-por-taxonomia-tipada-e-determinar-elegibili.md",
       "owning_context": "BC-001",
@@ -490,7 +490,7 @@
         "EPIC-050"
       ],
       "evidence_or_test": "test_ai_escalation_decision_02",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AIE-002-iniciar-ia-somente-apos-baseline-classica-checkpoint-e-trigger-controlad.md",
       "owning_context": "BC-001",
@@ -690,7 +690,7 @@
         "EPIC-050"
       ],
       "evidence_or_test": "test_ai_escalation_decision_06",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AIE-006-manter-ia-opcional-cpu-classic-baseline-funcional-e-indisponibilidade-ex.md",
       "owning_context": "BC-001",
@@ -740,7 +740,7 @@
         "EPIC-050"
       ],
       "evidence_or_test": "test_ai_escalation_decision_07",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AIE-007-aplicar-sgv-independente-e-consenso-revisao-somente-conforme-risco.md",
       "owning_context": "BC-001",
@@ -840,7 +840,7 @@
         "EPIC-050"
       ],
       "evidence_or_test": "test_ai_escalation_decision_09",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AIE-009-explicar-elegibilidade-modelo-custo-resultado-e-controles-sem-permitir-b.md",
       "owning_context": "BC-001",
@@ -5857,7 +5857,7 @@
         "EPIC-050"
       ],
       "evidence_or_test": "test_hybrid_matcher_escalation_provenance_no_ai_installation",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/AI",
       "file": "REQ-MCH-001-correspondencias-usam-pipeline-hibrido-escalonado-e-auditavel-ia-e-opcio.md",
       "owning_context": "BC-006",

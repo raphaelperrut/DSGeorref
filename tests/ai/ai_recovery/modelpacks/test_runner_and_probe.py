@@ -69,11 +69,11 @@ def _fake_pack(tmp_path: Path) -> tuple[Path, Path, Path]:
     return tmp_path / "m.json", folder, tmp_path / "r.json"
 
 
-def test_the_official_pack_is_pinned_provisional() -> None:
+def test_the_official_pack_is_pinned_promoted() -> None:
     pack = parse_manifest(_json(PACK))
     registry = parse_registry(_json(OFFICIAL))
     pin = registry.matcher("disk-lightglue").pin(pack.pack_id, pack.version)  # type: ignore[union-attr]
-    assert pin is not None and pin.sha256 == pack.sha256 and pin.status == "provisional"
+    assert pin is not None and pin.sha256 == pack.sha256 and pin.status == "promoted"
     assert {f.name for f in pack.files} == {disk_lightglue.EXTRACTOR, disk_lightglue.MATCHER}
     assert pack.license_spdx == "Apache-2.0" and pack.runtime == "onnxruntime"
     assert all(

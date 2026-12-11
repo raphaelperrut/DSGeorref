@@ -837,5 +837,210 @@
    }
   }
  },
- "finding": "Com o SGV 0.2.0 (limiares do EPIC-024) todo candidato da IA é rejeitado pelo resíduo não afim (bons: 104–334 m; desastres do clássico: acima de 780 m). O Owner decidiu em 11/12/2026 tolerância de 200 m e o perfil 0.3.0 (resíduo não afim 350/800 m, escala local aceita até 1,30), medido por epic-050-calibracao.ps1."
+ "finding": "Com o SGV 0.2.0 (limiares do EPIC-024) todo candidato da IA é rejeitado pelo resíduo não afim (bons: 104–334 m; desastres do clássico: acima de 780 m). O Owner decidiu em 11/12/2026 tolerância de 200 m e o perfil 0.3.0 (resíduo não afim 350/800 m, escala local aceita até 1,30), medido por epic-050-calibracao.ps1.",
+ "sgv_0_3_0": {
+  "commands": "infra/benchmarks/corpora/ast10-mi1991/epic-050-calibracao.ps1 (-Tolerancia 200), 11/12/2026",
+  "sgv_profile_measured": {
+   "profile_id": "sgv-aerofoto-historica",
+   "profile_version": "0.3.0",
+   "sha256": "936a9505bcf79dcc932a74b47d65833a383251e10a5c9ec5e7f547861d059c06"
+  },
+  "sgv_profile_official": {
+   "profile_id": "sgv-aerofoto-historica",
+   "profile_version": "0.3.0",
+   "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+  },
+  "note": "o rascunho medido e a versão oficial têm os mesmos limites, limiares e medição; a oficial acrescenta a calibração e provisional false",
+  "calibration_tolerance_200": {
+   "ia": {
+    "sha256": "8c188e9afb25f984c3e610d5e59734236361a44cffaca49037ea24ff321c14be",
+    "candidates": 22,
+    "good": 14,
+    "false_accepts": 0,
+    "within_budget": true,
+    "outcome": {
+     "accepted_good": 13,
+     "accepted_bad": 0,
+     "reviewable_good": 1,
+     "reviewable_bad": 0,
+     "rejected_good": 0,
+     "rejected_bad": 8
+    }
+   },
+   "classico": {
+    "sha256": "f85755a769725f155e28559871b8edee7e0c6e910da66bb330d83237cd50f86e",
+    "candidates": 22,
+    "good": 2,
+    "false_accepts": 0,
+    "within_budget": true,
+    "outcome": {
+     "accepted_good": 0,
+     "accepted_bad": 0,
+     "reviewable_good": 0,
+     "reviewable_bad": 0,
+     "rejected_good": 2,
+     "rejected_bad": 20
+    }
+   }
+  },
+  "partitions": {
+   "development": {
+    "ia": {
+     "summary": {
+      "positives": 15,
+      "positives_estimated": 15,
+      "median_rmse_m": 104.0,
+      "median_floor_rmse_m": 39.5,
+      "negatives": 7,
+      "negatives_estimated": 0,
+      "missing": 0,
+      "positives_accepted": 13,
+      "positives_reviewable": 1,
+      "negatives_accepted": 0,
+      "negatives_reviewable": 0
+     },
+     "verdicts": {
+      "ast10-03702-positivo": "accepted",
+      "ast10-03703-positivo": "accepted",
+      "ast10-03704-positivo": "accepted",
+      "ast10-03705-positivo": "accepted",
+      "ast10-03706-positivo": "accepted",
+      "ast10-03707-positivo": "accepted",
+      "ast10-03708-positivo": "accepted",
+      "ast10-03709-positivo": "accepted",
+      "ast10-03710-positivo": "accepted",
+      "ast10-03711-positivo": "rejected",
+      "ast10-03712-positivo": "accepted",
+      "ast10-03713-positivo": "reviewable",
+      "ast10-8448-positivo": "accepted",
+      "ast10-8449-positivo": "accepted",
+      "ast10-8450-positivo": "accepted",
+      "ast10-03702-negativo-facil-11795": "rejected",
+      "ast10-03710-negativo-facil-8448": "rejected",
+      "ast10-8449-negativo-facil-03710": "rejected",
+      "ast10-03705-negativo-facil-8143": "rejected",
+      "ast10-03704-negativo-dificil": "rejected",
+      "ast10-03709-negativo-dificil": "rejected",
+      "ast10-8450-negativo-dificil": "rejected"
+     },
+     "sha256": {
+      "verify-ia-030.json": "98841d53a7705687fb48c38f4ca43be233434d4a78c3c46e0a05d062cb9c9778",
+      "evaluate-ia-030.json": "bf9d87c24dd7e16938277fa615d470d2558ea217711150689bf50c99d495f8af"
+     }
+    },
+    "classico": {
+     "summary": {
+      "positives": 15,
+      "positives_estimated": 13,
+      "median_rmse_m": 342.2,
+      "median_floor_rmse_m": 39.5,
+      "negatives": 7,
+      "negatives_estimated": 5,
+      "missing": 0,
+      "positives_accepted": 0,
+      "positives_reviewable": 0,
+      "negatives_accepted": 0,
+      "negatives_reviewable": 0
+     },
+     "verdicts": {
+      "ast10-03702-positivo": "rejected",
+      "ast10-03703-positivo": "rejected",
+      "ast10-03704-positivo": "rejected",
+      "ast10-03705-positivo": "rejected",
+      "ast10-03706-positivo": "rejected",
+      "ast10-03707-positivo": "rejected",
+      "ast10-03708-positivo": "rejected",
+      "ast10-03709-positivo": "rejected",
+      "ast10-03710-positivo": "rejected",
+      "ast10-03711-positivo": "rejected",
+      "ast10-03712-positivo": "rejected",
+      "ast10-03713-positivo": "rejected",
+      "ast10-8448-positivo": "rejected",
+      "ast10-8449-positivo": "rejected",
+      "ast10-8450-positivo": "rejected",
+      "ast10-03702-negativo-facil-11795": "rejected",
+      "ast10-03710-negativo-facil-8448": "rejected",
+      "ast10-8449-negativo-facil-03710": "rejected",
+      "ast10-03705-negativo-facil-8143": "rejected",
+      "ast10-03704-negativo-dificil": "rejected",
+      "ast10-03709-negativo-dificil": "rejected",
+      "ast10-8450-negativo-dificil": "rejected"
+     },
+     "sha256": {
+      "verify-classico-030.json": "fba4411b362d1c166fc00ea969b4813906d8c826ded8a0c91485547ac775e298",
+      "evaluate-classico-030.json": "e5647dfa100935b7e4cf842e4fa54891f66f026bf246c927efc5ab0114dce78a"
+     }
+    }
+   },
+   "validation_protected": {
+    "ia": {
+     "summary": {
+      "positives": 8,
+      "positives_estimated": 7,
+      "median_rmse_m": 40.6,
+      "median_floor_rmse_m": 34.8,
+      "negatives": 4,
+      "negatives_estimated": 0,
+      "missing": 0,
+      "positives_accepted": 5,
+      "positives_reviewable": 2,
+      "negatives_accepted": 0,
+      "negatives_reviewable": 0
+     },
+     "verdicts": {
+      "ast10-11789-positivo": "accepted",
+      "ast10-11790-positivo": "reviewable",
+      "ast10-11791-positivo": "rejected",
+      "ast10-11792-positivo": "accepted",
+      "ast10-11793-positivo": "accepted",
+      "ast10-11794-positivo": "accepted",
+      "ast10-11795-positivo": "accepted",
+      "ast10-11797-positivo": "reviewable",
+      "ast10-11789-negativo-facil-03708": "rejected",
+      "ast10-11794-negativo-facil-8137": "rejected",
+      "ast10-11790-negativo-dificil": "rejected",
+      "ast10-11793-negativo-dificil": "rejected"
+     },
+     "sha256": {
+      "verify-ia-030.json": "ba158463d39d7718e61b38c771bc3cfd1dbfa1c6a36b1420b0057adfa01d12ef",
+      "evaluate-ia-030.json": "20f49d2425cc66f1ebd740ee0decc29e6a4ec1627b02d07e7176af73a11fabb7"
+     }
+    },
+    "classico": {
+     "summary": {
+      "positives": 8,
+      "positives_estimated": 6,
+      "median_rmse_m": 11822.9,
+      "median_floor_rmse_m": 34.8,
+      "negatives": 4,
+      "negatives_estimated": 2,
+      "missing": 0,
+      "positives_accepted": 0,
+      "positives_reviewable": 0,
+      "negatives_accepted": 0,
+      "negatives_reviewable": 0
+     },
+     "verdicts": {
+      "ast10-11789-positivo": "rejected",
+      "ast10-11790-positivo": "rejected",
+      "ast10-11791-positivo": "rejected",
+      "ast10-11792-positivo": "rejected",
+      "ast10-11793-positivo": "rejected",
+      "ast10-11794-positivo": "rejected",
+      "ast10-11795-positivo": "rejected",
+      "ast10-11797-positivo": "rejected",
+      "ast10-11789-negativo-facil-03708": "rejected",
+      "ast10-11794-negativo-facil-8137": "rejected",
+      "ast10-11790-negativo-dificil": "rejected",
+      "ast10-11793-negativo-dificil": "rejected"
+     },
+     "sha256": {
+      "verify-classico-030.json": "f1acee822b23dc257f1db883ebf8379e0267e7a277c16b506a20a55db02f0f40",
+      "evaluate-classico-030.json": "1a3fb34994706a28281a208c71c8646be6f719bff90bdcae4f8b6a8c2b5b423d"
+     }
+    }
+   }
+  },
+  "promotion": "não promovido: a partição validation_protected está contaminada (as fotos foram vistas no spike #1127 e os vereditos dela entraram na simulação que apoiou a escolha dos limiares) e o estrato reference_coverage=parcial tem 1 positivo, que falhou; o limite inferior de Wilson desse estrato é 0, então o gate 2.0 não decide PROMOTE com nenhum piso positivo. A promoção espera um holdout cego maior"
+ }
 }

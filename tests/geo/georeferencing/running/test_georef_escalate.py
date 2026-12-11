@@ -14,6 +14,13 @@ from conftest import NEGATIVE, POSITIVE, ROOT, build_corpus, matching_profile, r
 from dsgeorref_ai.contexts.ai_recovery.adapters.escalation import commands as escalation
 from dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.loading import LoadedMatcher
 from dsgeorref_ai.contexts.ai_recovery.domain import RunnerSettings
+from dsgeorref_ai.contexts.ai_recovery.domain.escalation import (
+    ELIGIBLE,
+    ESCALATION_SCHEMA_VERSION,
+    NOT_ELIGIBLE,
+    Classic,
+    judge,
+)
 from dsgeorref_geo.contexts.georeferencing.adapters.vision.features import detect
 from dsgeorref_geo.contexts.georeferencing.adapters.vision.matching import match
 from dsgeorref_geo.contexts.georeferencing.domain.homography import MatcherUse, parse_profile
@@ -199,3 +206,101 @@ def test_a_pair_the_ai_fails_on_never_stops_the_batch(
     assert code == 3 and report["ai_problems"] == 1 and report["ai_estimated"] == 1
     first, second = report["pairs"]
     assert "bad allocation" in first["ai"]["problem"] and second["ai"]["status"] == "estimated"
+
+
+# The canonical evidence of the EPIC-050 requirements (REQUIREMENT_INDEX).
+
+
+def _pair(**change: object) -> Classic:
+    base = {"pair_id": "p", "kind": "positive", "status": "estimated", "failure": None}
+    base |= {"verdict": "accepted", "failure_class": None}
+    return Classic(**{**base, **change})  # type: ignore[arg-type]
+
+
+def test_ai_escalation_decision_01() -> None:
+    """REQ-AIE-001: every classic outcome falls in a typed, closed taxonomy, and the
+    eligibility it gives is versioned in the report schema."""
+    cases = {
+        "classic_failed": _pair(status="failed", failure="too_few_matches", verdict=None),
+        "sgv_rejected": _pair(verdict="rejected", failure_class="implausible_geometry"),
+        "classic_accepted": _pair(),
+        "classic_reviewable": _pair(verdict="reviewable"),
+        "classic_problem": _pair(status=None, verdict=None, problem="imagem ilegível"),
+        "verdict_missing": _pair(verdict=None),
+    }
+    for reason, pair in cases.items():
+        decision = judge(pair)
+        assert decision.reason == reason and decision.eligible == (reason in ELIGIBLE)
+    assert set(cases) == set(ELIGIBLE) | set(NOT_ELIGIBLE)
+    assert SCHEMA["properties"]["schema_version"]["const"] == ESCALATION_SCHEMA_VERSION
+
+
+def test_ai_escalation_decision_02(tmp_path: Path, classic, stand_in) -> None:
+    """REQ-AIE-002: AI starts only after the classic checkpoint (its run and SGV verdicts),
+    by an explicit trigger: no verdict or a classic problem never escalates, an AI run is
+    not a checkpoint, and nothing runs unless `georef-escalate` is called with a pack."""
+    assert not judge(_pair(verdict=None)).eligible
+    assert not judge(_pair(status=None, verdict=None, problem="x")).eligible
+    base = classic[0]
+    done = tmp_path / "ia"
+    assert escalate(classic, "rejeitados", done)[0] == 0
+    args = [str(classic[1]), "--classic", str(done), "--verdicts", str(base / "rejeitados")]
+    args += ["--profile", str(classic[3]), "--out", str(tmp_path / "x"), "--root", str(classic[2])]
+    args += ["--modelpack", str(PACK), "--pack-dir", str(base), "--registry", str(REGISTRY)]
+    assert run(*args, command="georef-escalate")[0] == 1
+
+
+def test_ai_escalation_decision_06(tmp_path: Path, classic) -> None:
+    """REQ-AIE-006: AI is optional; without a usable pack the eligible pairs are
+    `unavailable` with the reason, and the classic run stays as it was."""
+    before = sorted(p.name for p in classic[4].iterdir())
+    code, report = escalate(classic, "rejeitados", tmp_path / "ia", pack_dir=tmp_path)
+    assert code == 3 and not report["available"] and report["unavailable_reason"]
+    assert all(r["decision"] == "unavailable" and r["ai"] is None for r in report["pairs"])
+    assert sorted(p.name for p in classic[4].iterdir()) == before
+
+
+def test_ai_escalation_decision_07(tmp_path: Path, classic, stand_in) -> None:
+    """REQ-AIE-007: AI candidates are judged by the same, independent SGV (the escalation
+    writes no verdict), and a `reviewable` classic verdict goes to a person, not to AI."""
+    assert not judge(_pair(verdict="reviewable")).eligible
+    out = tmp_path / "ia"
+    assert escalate(classic, "rejeitados", out)[0] == 0
+    assert not any("verdict" in p.name for p in out.iterdir())
+    manifest, root = classic[1], classic[2]
+    sgv = str(SGV / "examples/sgv-profile.example.json")
+    verify = [str(manifest), "--candidates", str(out), "--sgv-profile", sgv]
+    code, verdicts = run(
+        *verify, "--out", str(tmp_path / "v"), "--root", str(root), command="georef-verify"
+    )
+    assert code == 0 and verdicts["accepted"] == 2
+
+
+def test_ai_escalation_decision_09(tmp_path: Path, classic, stand_in) -> None:
+    """REQ-AIE-009: the report explains, per pair, the eligibility (reason and words), the
+    model (matcher and pinned pack), the cost (seconds, budget) and the result, and it
+    never carries a verdict: quality gates stay with the SGV."""
+    code, report = escalate(classic, "rejeitados", tmp_path / "ia", "--max-pairs", "1")
+    assert code == 3
+    assert report["matcher"]["pack_id"] == "disk-lightglue-onnx" and report["seconds"] >= 0
+    assert report["over_budget"] == 1
+    for row in report["pairs"]:
+        assert row["reason"] in ELIGIBLE and row["detail"]
+        assert "verdict" not in (row["ai"] or {})
+    assert report["pairs"][0]["ai"]["status"] == "estimated"
+
+
+def test_hybrid_matcher_escalation_provenance_no_ai_installation(
+    tmp_path: Path, classic, stand_in
+) -> None:
+    """REQ-MCH-001: the classic candidates carry no matcher record and need no AI at all;
+    an AI candidate says which matcher, capability, pinned pack and runtime made it."""
+    for path in classic[4].glob("ast*.json"):
+        assert "matcher" not in json.loads(path.read_text(encoding="utf-8"))
+    out = tmp_path / "ia"
+    assert escalate(classic, "rejeitados", out)[0] == 0
+    candidate = json.loads((out / f"{POSITIVE}.json").read_text(encoding="utf-8"))
+    assert candidate["schema_version"] == "1.3.0"
+    record = candidate["matcher"]
+    assert record["capability"] == "ia-lightglue@1.0.0" and record["runtime"] == "onnxruntime"
+    assert record["pack_sha256"] == USE.pack_sha256
