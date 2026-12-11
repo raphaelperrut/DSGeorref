@@ -11,7 +11,7 @@ from .candidate import (
     candidate_document,
     parse_candidate,
 )
-from .errors import GeoreferencingError
+from .errors import ExternalMatcherFailed, GeoreferencingError
 from .matcher import MatcherUse, matcher_use_document, parse_matcher_use
 from .profile import PROFILE_SCHEMA_VERSION, MatchingProfile, parse_profile, profile_digest
 from .runner import CLASSIC_RUNNER_ID, CLASSIC_RUNNER_VERSION, classic_runner
@@ -25,6 +25,7 @@ __all__ = [
     "FAILURES",
     "MATCHER_VERSION",
     "PROFILE_SCHEMA_VERSION",
+    "ExternalMatcherFailed",
     "GeoreferencingError",
     "Homography",
     "HomographyCandidate",

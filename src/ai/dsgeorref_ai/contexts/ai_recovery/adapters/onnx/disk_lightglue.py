@@ -6,12 +6,16 @@ features, fused for CPU). The sessions are built from the very bytes whose SHA-2
 just checked (loading.py), never from a path read again later.
 
 For each pair of working images:
-1. each image goes to DISK as RGB float32 in [0, 1], padded with zeros to a multiple of
-   16 (DISK's own stride), so no buffer is resized;
-2. keypoints outside the image or the mask are dropped, then the strongest
-   `max_keypoints` are kept (stable order: ties keep DISK's order);
+1. each image goes to DISK in tiles (tiling.py), as RGB float32 in [0, 1], each tile
+   padded with zeros to a multiple of 16 (DISK's own stride): memory stays bounded
+   whatever the size of the reference window;
+2. keypoints outside the image or the mask are dropped, and the `max_keypoints` budget
+   is spread over the tiles by their share of the mask, the strongest of each tile kept;
 3. LightGlue gets the keypoints normalised as in LightGlue-ONNX (centred on the image,
    divided by half its longest side) and the descriptors, and returns index pairs.
+
+A failure of the runtime on one pair (out of memory, say) is that pair's problem
+(`ExternalMatcherFailed`), never a crash of the whole batch.
 
 ONNX Runtime is imported only here, and only when a runner is built.
 """
@@ -20,13 +24,14 @@ from importlib import import_module
 from typing import Any
 
 import numpy as np
+from dsgeorref_geo.contexts.georeferencing.domain.homography import ExternalMatcherFailed
 from numpy.typing import NDArray
 
 from ...domain import RunnerSettings, runtime_satisfies
+from .tiling import tiled_features
 
 EXTRACTOR = "disk.onnx"
 MATCHER = "disk_lightglue_fused_cpu.onnx"
-STRIDE = 16
 Points = NDArray[np.float64]
 
 
@@ -72,20 +77,27 @@ class DiskLightGlue:
     def _features(
         self, gray: NDArray[np.uint8], mask: NDArray[np.uint8]
     ) -> tuple[NDArray[np.float32], NDArray[np.float32]]:
-        rows, cols = gray.shape
-        padded = np.zeros((-(-rows // STRIDE) * STRIDE, -(-cols // STRIDE) * STRIDE), np.float32)
-        padded[:rows, :cols] = gray.astype(np.float32) / 255.0
-        image = np.ascontiguousarray(np.repeat(padded[None, None], 3, axis=1))
-        keypoints, scores, descriptors = self._extractor.run(None, {"image": image})
-        xy, score, desc = keypoints[0], scores[0], descriptors[0]
-        x, y = xy[:, 0], xy[:, 1]
-        inside = (x >= 0) & (y >= 0) & (x < cols) & (y < rows)
-        inside[inside] = mask[y[inside], x[inside]] > 0
-        xy, score, desc = xy[inside], score[inside], desc[inside]
-        order = np.argsort(-score, kind="stable")[: self.settings.max_keypoints]
-        return xy[order].astype(np.float32), np.ascontiguousarray(desc[order], np.float32)
+        def extract(image: NDArray[np.float32]) -> Any:
+            keypoints, scores, descriptors = self._extractor.run(None, {"image": image})
+            return keypoints[0], scores[0], descriptors[0]
+
+        return tiled_features(gray, mask, extract, self.settings.max_keypoints)
 
     def match(
+        self,
+        target: NDArray[np.uint8],
+        target_mask: NDArray[np.uint8],
+        reference: NDArray[np.uint8],
+        reference_mask: NDArray[np.uint8],
+    ) -> tuple[Points, Points, int, int]:
+        try:
+            return self._match(target, target_mask, reference, reference_mask)
+        except ExternalMatcherFailed:
+            raise
+        except Exception as error:  # out of memory or the runtime's own failure, one pair
+            raise ExternalMatcherFailed(f"o casador de IA falhou neste par: {error}") from error
+
+    def _match(
         self,
         target: NDArray[np.uint8],
         target_mask: NDArray[np.uint8],

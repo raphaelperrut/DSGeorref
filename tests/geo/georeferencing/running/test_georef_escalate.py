@@ -174,3 +174,28 @@ def test_unusable_inputs_exit_1(tmp_path: Path, classic, stand_in) -> None:
     args += ["--profile", str(classic[3]), "--out", str(tmp_path / "d"), "--root", str(classic[2])]
     args += ["--modelpack", str(PACK), "--pack-dir", str(base), "--registry", str(REGISTRY)]
     assert run(*args, command="georef-escalate")[0] == 1
+
+
+def test_a_pair_the_ai_fails_on_never_stops_the_batch(
+    tmp_path: Path, classic, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Out of memory on one pair (as the first AST-10 run met) is that pair's problem."""
+    from dsgeorref_geo.contexts.georeferencing.domain.homography import ExternalMatcherFailed
+
+    profile = parse_profile(json.loads(classic[3].read_text(encoding="utf-8")))
+
+    class FailsFirst(StandIn):
+        calls = 0
+
+        def match(self, *images):
+            FailsFirst.calls += 1
+            if FailsFirst.calls == 1:
+                raise ExternalMatcherFailed("o casador de IA falhou neste par: bad allocation")
+            return super().match(*images)
+
+    loaded = LoadedMatcher(FailsFirst(profile), USE, {}, "Apache-2.0")  # type: ignore[arg-type]
+    monkeypatch.setattr(escalation, "load_matcher", lambda *_args: loaded)
+    code, report = escalate(classic, "rejeitados", tmp_path / "ia")
+    assert code == 3 and report["ai_problems"] == 1 and report["ai_estimated"] == 1
+    first, second = report["pairs"]
+    assert "bad allocation" in first["ai"]["problem"] and second["ai"]["status"] == "estimated"
