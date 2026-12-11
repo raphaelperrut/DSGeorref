@@ -2,7 +2,7 @@
 
 The external matcher here is a stand-in built from the classic features themselves, so the
 test needs no model: what is checked is the port, not a network. Its correspondences go
-through the same estimation, the candidate names the matcher (schema 1.3.0), and whatever
+through the same estimation, the candidate names the matcher (schema 1.3.0, now 1.4.0), and whatever
 it returns outside the masks is dropped by georeferencing, not trusted to the matcher.
 """
 
@@ -83,13 +83,13 @@ def test_external_correspondences_make_a_named_candidate(pair, profile) -> None:
     candidate = georeference_pair(_input(pair), profile, (StandIn(profile), USE))
     document = candidate_document(candidate)
     jsonschema.validate(document, SCHEMA)
-    assert document["schema_version"] == "1.3.0" and document["levels"] is None
+    assert document["schema_version"] == "1.4.0" and document["levels"] is None
     assert document["matcher"]["pack_sha256"] == "c" * 64
     assert candidate_document(parse_candidate(document)) == document  # lossless
     assert candidate.status == "estimated" and _error_m(candidate, pair) < 6.0
     classic = georeference_pair(_input(pair), profile)
-    assert candidate_document(classic)["schema_version"] == "1.1.0"  # classic unchanged
-    assert "matcher" not in candidate_document(classic)
+    classic_document = candidate_document(classic)
+    assert classic_document["schema_version"] == "1.4.0" and classic_document["matcher"] is None
 
 
 def test_points_outside_the_masks_never_reach_the_estimator(pair, profile) -> None:
@@ -108,6 +108,7 @@ def test_the_candidate_contract_keeps_matcher_and_version_together(pair, profile
     for broken, message in (
         ({**document, "schema_version": "1.2.0"}, "matcher existe só"),
         ({k: v for k, v in document.items() if k != "matcher"}, "matcher existe só"),
+        ({k: v for k, v in document.items() if k != "estimation"}, "estimation existe só"),
         ({**document, "matcher": {**document["matcher"], "pack_sha256": "x"}}, "fora do formato"),
         ({**document, "matcher": {**document["matcher"], "extra": "1"}}, "chaves"),
     ):

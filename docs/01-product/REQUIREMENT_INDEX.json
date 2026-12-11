@@ -4079,7 +4079,7 @@
         "EPIC-051"
       ],
       "evidence_or_test": "test_usac_magsac_default_explicit_ransac_no_silent_switch",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-EST-001-usac-magsac-e-o-estimador-padrao-ransac-exige-selecao-antecipada-configu.md",
       "owning_context": "BC-007",

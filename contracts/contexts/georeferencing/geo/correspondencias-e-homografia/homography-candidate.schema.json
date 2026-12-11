@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/homography-candidate/1.3.0",
+  "$id": "https://dsgeorref.local/georeferencing/homography-candidate/1.4.0",
   "title": "DSGeorref — candidato de homografia de um par alvo × referência",
-  "description": "EPIC-023 Lote 1 (ADR-045, ADR-041, REQ-HOM-001, REQ-SDR-001). A homografia leva pixels da imagem original do alvo (coluna, linha; origem no canto superior esquerdo do primeiro pixel) a coordenadas de mapa da referência (leste, norte, metros, no CRS declarado). É um candidato: aceitar ou rejeitar é do SGV (BC-007, EPIC-024). Quando a estimação falha, o status é `failed`, a homografia é null e o motivo fica em `failure`; não há fallback. 1.1.0 (EPIC-024 Lote 1) acrescenta `inliers`, as correspondências que sustentam a homografia, em pixel original do alvo e coordenadas de mapa (o SGV mede cobertura, resíduos e estabilidade sobre elas; null quando falhou), e `window_origin`, de onde veio a janela da referência: manifest, search (com posição, origem e score) ou direct. A 1.2.0 (EPIC-047 Lote 2, REQ-MAT-001) acrescenta levels, o histórico coarse-to-fine: cada nível da pirâmide com o GSD, as contagens, o resíduo dos inliers em pixels do nível e se substituiu o anterior (accepted) ou não (rejected, failed, com o motivo). O primeiro nível é o grosso. Candidato de perfil sem pirâmide continua 1.1.0, sem levels. A 1.3.0 (EPIC-050 Lote 2) é o candidato de um casador de IA (BC-009): matcher diz qual casador, qual capability do ProcessingPlan, qual ModelPack (id, versão e digest), qual runtime e versão e o nível de determinismo; levels é opcional (array ou null). Candidato clássico continua 1.1.0 ou 1.2.0, sem matcher. O candidato de IA passa pelo mesmo SGV.",
+  "description": "EPIC-023 Lote 1 (ADR-045, ADR-041, REQ-HOM-001, REQ-SDR-001). A homografia leva pixels da imagem original do alvo (coluna, linha; origem no canto superior esquerdo do primeiro pixel) a coordenadas de mapa da referência (leste, norte, metros, no CRS declarado). É um candidato: aceitar ou rejeitar é do SGV (BC-007, EPIC-024). Quando a estimação falha, o status é `failed`, a homografia é null e o motivo fica em `failure`; não há fallback. 1.1.0 (EPIC-024 Lote 1) acrescenta `inliers`, as correspondências que sustentam a homografia, em pixel original do alvo e coordenadas de mapa (o SGV mede cobertura, resíduos e estabilidade sobre elas; null quando falhou), e `window_origin`, de onde veio a janela da referência: manifest, search (com posição, origem e score) ou direct. A 1.2.0 (EPIC-047 Lote 2, REQ-MAT-001) acrescenta levels, o histórico coarse-to-fine: cada nível da pirâmide com o GSD, as contagens, o resíduo dos inliers em pixels do nível e se substituiu o anterior (accepted) ou não (rejected, failed, com o motivo). O primeiro nível é o grosso. Candidato de perfil sem pirâmide continua 1.1.0, sem levels. A 1.3.0 (EPIC-050 Lote 2) é o candidato de um casador de IA (BC-009): matcher diz qual casador, qual capability do ProcessingPlan, qual ModelPack (id, versão e digest), qual runtime e versão e o nível de determinismo; levels é opcional (array ou null). Candidato clássico continua 1.1.0 ou 1.2.0, sem matcher. O candidato de IA passa pelo mesmo SGV. A 1.4.0 (EPIC-051 Lote 1, ADR-045, REQ-EST-001) acrescenta estimation: o estimador robusto que fez o candidato (método, limiar em pixels de trabalho, iterações, confiança, mínimo de correspondências) e a implementação (id, versão, configurações do OpenCV e o SHA-256 delas). Todo candidato escrito a partir dela é 1.4.0, clássico ou de IA: matcher e levels estão sempre presentes, null quando não houve casador de IA ou pirâmide.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -25,7 +25,8 @@
       "enum": [
         "1.1.0",
         "1.2.0",
-        "1.3.0"
+        "1.3.0",
+        "1.4.0"
       ]
     },
     "candidate_id": {
@@ -408,58 +409,136 @@
       ]
     },
     "matcher": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matcher_id",
+            "matcher_version",
+            "capability",
+            "pack_id",
+            "pack_version",
+            "pack_sha256",
+            "runtime",
+            "runtime_version",
+            "determinism_level"
+          ],
+          "properties": {
+            "matcher_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+            },
+            "matcher_version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+            },
+            "capability": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{1,63}@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+            },
+            "pack_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+            },
+            "pack_version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+            },
+            "pack_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "runtime": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_-]{1,63}$"
+            },
+            "runtime_version": {
+              "type": "string",
+              "pattern": "^[0-9][0-9A-Za-z.+-]{0,31}$"
+            },
+            "determinism_level": {
+              "enum": [
+                "DETERMINISTIC",
+                "SEEDED",
+                "BOUNDED_NONDETERMINISTIC"
+              ]
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "estimation": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "matcher_id",
-        "matcher_version",
-        "capability",
-        "pack_id",
-        "pack_version",
-        "pack_sha256",
-        "runtime",
-        "runtime_version",
-        "determinism_level"
+        "method",
+        "threshold_px",
+        "max_iterations",
+        "confidence",
+        "min_correspondences",
+        "implementation"
       ],
       "properties": {
-        "matcher_id": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_-]{1,63}$"
-        },
-        "matcher_version": {
-          "type": "string",
-          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
-        },
-        "capability": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_-]{1,63}@(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
-        },
-        "pack_id": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_-]{1,63}$"
-        },
-        "pack_version": {
-          "type": "string",
-          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
-        },
-        "pack_sha256": {
-          "type": "string",
-          "pattern": "^[a-f0-9]{64}$"
-        },
-        "runtime": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_-]{1,63}$"
-        },
-        "runtime_version": {
-          "type": "string",
-          "pattern": "^[0-9][0-9A-Za-z.+-]{0,31}$"
-        },
-        "determinism_level": {
+        "method": {
           "enum": [
-            "DETERMINISTIC",
-            "SEEDED",
-            "BOUNDED_NONDETERMINISTIC"
+            "USAC_MAGSAC",
+            "RANSAC"
           ]
+        },
+        "threshold_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "max_iterations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "confidence": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "min_correspondences": {
+          "type": "integer",
+          "minimum": 4
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "implementation_id",
+            "version",
+            "settings",
+            "sha256"
+          ],
+          "properties": {
+            "implementation_id": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,63}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+            },
+            "settings": {
+              "type": "object",
+              "minProperties": 1,
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "boolean"
+                ]
+              }
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
         }
       }
     }
@@ -567,9 +646,49 @@
         "required": [
           "matcher",
           "levels"
+        ],
+        "properties": {
+          "matcher": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.4.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "matcher",
+          "levels",
+          "estimation"
         ]
       },
       "else": {
+        "not": {
+          "required": [
+            "estimation"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "enum": [
+              "1.1.0",
+              "1.2.0"
+            ]
+          }
+        }
+      },
+      "then": {
         "not": {
           "required": [
             "matcher"

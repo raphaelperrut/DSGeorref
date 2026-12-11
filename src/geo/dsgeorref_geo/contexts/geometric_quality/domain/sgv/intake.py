@@ -1,4 +1,4 @@
-"""A homography-candidate 1.1.0, 1.2.0 or 1.3.0 document -> SGV Evidence (EPIC-024 Lote 3).
+"""A homography-candidate 1.1.0 to 1.4.0 document -> SGV Evidence (EPIC-024 Lote 3).
 
 The SGV reads the candidate through its published contract only (no BC-006 types, ADR-046
 independence): status, homography, inliers, counts, sizes, CRS and window. The verifier
@@ -7,7 +7,8 @@ the context area (the declared prior, when there is one). A document that is not
 1.1.0 candidate, or an estimated one whose inliers disagree with its own counts, is
 refused; a failed candidate may count inliers it does not list (e.g. a degenerate set).
 A 1.3.0 candidate (an AI matcher made it, EPIC-050) is judged exactly like the others: the
-SGV never reads which matcher made a candidate.
+SGV never reads which matcher made a candidate. A 1.4.0 candidate (EPIC-051) also names
+its estimator; the SGV does not read that either.
 """
 
 from collections.abc import Mapping
@@ -18,7 +19,8 @@ import numpy as np
 from .errors import SgvError
 from .evidence import Box, Evidence
 
-CANDIDATE_VERSIONS = ("1.1.0", "1.2.0", "1.3.0")  # 1.2.0: pyramid (EPIC-047); 1.3.0: AI
+# 1.2.0: pyramid (EPIC-047); 1.3.0: AI (EPIC-050); 1.4.0: estimator named (EPIC-051)
+CANDIDATE_VERSIONS = ("1.1.0", "1.2.0", "1.3.0", "1.4.0")
 
 
 def _array(raw: Any, columns: int, where: str) -> np.ndarray:

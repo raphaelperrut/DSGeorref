@@ -1,7 +1,7 @@
 """EPIC-047 Lote 3: `ops georef-run` with a coarse-to-fine profile (REQ-MAT-001).
 
 The same corpus run once with one level and once with the pyramid: every pair keeps the
-status it had (no negative gains a homography, decision D6), each candidate is 1.2.0 with
+status it had (no negative gains a homography, decision D6), each candidate (now 1.4.0) has
 its levels, the runner names the pyramid, the evaluation on the ground truth is no worse
 and the SGV judges the refined candidates as it judges the others."""
 
@@ -46,7 +46,7 @@ def test_the_pyramid_runs_over_the_corpus(tmp_path: Path, corpus) -> None:
         assert row["levels"][0]["status"] == "accepted"
         document = json.loads((pyramid_out / f"{row['pair_id']}.json").read_text("utf-8"))
         jsonschema.validate(document, CANDIDATE)
-        assert document["schema_version"] == "1.2.0"
+        assert document["schema_version"] == "1.4.0" and document["levels"]
     steps = {s["step"]: s["params"] for s in pyramid["runner"]["preprocessing"]}
     assert steps["pyramid"]["finest"] == "native" and "pyramid" not in {
         s["step"] for s in single["runner"]["preprocessing"]

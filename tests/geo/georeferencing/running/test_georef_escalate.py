@@ -129,7 +129,7 @@ def test_rejected_pairs_escalate_and_go_through_the_same_sgv(
     assert ran["runner"]["libraries"]["onnxruntime"] == "1.32.0"
     candidate = json.loads((out / f"{POSITIVE}.json").read_text(encoding="utf-8"))
     assert (
-        candidate["schema_version"] == "1.3.0"
+        candidate["schema_version"] == "1.4.0"
         and candidate["matcher"]["pack_id"] == "disk-lightglue-onnx"
     )
     assert json.loads((out / "escalation.json").read_text(encoding="utf-8")) == report
@@ -293,14 +293,14 @@ def test_ai_escalation_decision_09(tmp_path: Path, classic, stand_in) -> None:
 def test_hybrid_matcher_escalation_provenance_no_ai_installation(
     tmp_path: Path, classic, stand_in
 ) -> None:
-    """REQ-MCH-001: the classic candidates carry no matcher record and need no AI at all;
+    """REQ-MCH-001: the classic candidates carry no matcher (null) and need no AI at all;
     an AI candidate says which matcher, capability, pinned pack and runtime made it."""
     for path in classic[4].glob("ast*.json"):
-        assert "matcher" not in json.loads(path.read_text(encoding="utf-8"))
+        assert json.loads(path.read_text(encoding="utf-8"))["matcher"] is None
     out = tmp_path / "ia"
     assert escalate(classic, "rejeitados", out)[0] == 0
     candidate = json.loads((out / f"{POSITIVE}.json").read_text(encoding="utf-8"))
-    assert candidate["schema_version"] == "1.3.0"
+    assert candidate["schema_version"] == "1.4.0"
     record = candidate["matcher"]
     assert record["capability"] == "ia-lightglue@1.0.0" and record["runtime"] == "onnxruntime"
     assert record["pack_sha256"] == USE.pack_sha256

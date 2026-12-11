@@ -8,6 +8,10 @@ attempt's seed (REQ-SDR-001): MAGSAC through `UsacParams.randomGeneratorState` (
 Points are normalised by translation to their centroid, so coordinates stay small and
 well conditioned while the threshold keeps its unit (working pixels). A configuration
 whose points lie on a line on either side is degenerate: no homography exists for it.
+
+How OpenCV runs each method is read from the implementation the candidate names
+(`domain.homography.estimator`, EPIC-051): every setting maps to an OpenCV constant here,
+and a setting this adapter does not know stops it, so code and record cannot diverge.
 """
 
 from dataclasses import dataclass
@@ -16,6 +20,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
+from ...domain.homography.estimator import IMPLEMENTATIONS
 from ...domain.homography.profile import Estimation
 
 Points = NDArray[np.float64]
@@ -40,21 +45,51 @@ def _shift(offset: NDArray[np.float64]) -> Matrix:
     return np.array([[1.0, 0.0, offset[0]], [0.0, 1.0, offset[1]], [0.0, 0.0, 1.0]])
 
 
+# What each recorded setting means for OpenCV (a missing value raises KeyError: a setting
+# recorded but not implemented is a programming error, caught by the tests).
+USAC = {
+    "score": {"MAGSAC": cv2.SCORE_METHOD_MAGSAC},
+    "local_optimization": {"SIGMA": cv2.LOCAL_OPTIM_SIGMA},
+    "final_polisher": {"MAGSAC": cv2.MAGSAC},
+    "sampler": {"UNIFORM": cv2.SAMPLING_UNIFORM},
+}
+FIXED = {
+    "USAC_MAGSAC": {"seed": "usac_random_generator_state"},
+    "RANSAC": {"refinement": "levenberg_marquardt_on_inliers", "seed": "opencv_rng"},
+}
+NORMALIZATION = "centroid_translation"
+
+
+def _check(method: str) -> dict[str, str | bool]:
+    settings = dict(IMPLEMENTATIONS[method].settings)
+    known = set(FIXED[method]) | {"normalization"}
+    if method == "USAC_MAGSAC":
+        known |= set(USAC) | {"parallel"}
+    fixed = {k: settings.get(k) for k in FIXED[method]}
+    if set(settings) != known or fixed != FIXED[method]:
+        raise ValueError(f"implementação de {method} fora do que este adaptador executa")
+    if settings["normalization"] != NORMALIZATION:
+        raise ValueError(f"normalização de {method} fora do que este adaptador executa")
+    return settings
+
+
 def _magsac(src: Points, dst: Points, profile: Estimation, seed: int) -> tuple[object, object]:
+    settings = _check("USAC_MAGSAC")
     params = cv2.UsacParams()
     params.threshold = profile.threshold_px
     params.maxIterations = profile.max_iterations
     params.confidence = profile.confidence
-    params.score = cv2.SCORE_METHOD_MAGSAC
-    params.loMethod = cv2.LOCAL_OPTIM_SIGMA
-    params.final_polisher = cv2.MAGSAC
-    params.sampler = cv2.SAMPLING_UNIFORM
-    params.isParallel = False  # a parallel run is not reproducible
+    params.score = USAC["score"][str(settings["score"])]
+    params.loMethod = USAC["local_optimization"][str(settings["local_optimization"])]
+    params.final_polisher = USAC["final_polisher"][str(settings["final_polisher"])]
+    params.sampler = USAC["sampler"][str(settings["sampler"])]
+    params.isParallel = bool(settings["parallel"])  # recorded False: parallel is not reproducible
     params.randomGeneratorState = seed
     return cv2.findHomography(src.astype(np.float32), dst.astype(np.float32), params)
 
 
 def _ransac(src: Points, dst: Points, profile: Estimation, seed: int) -> tuple[object, object]:
+    _check("RANSAC")
     cv2.setRNGSeed(seed)
     return cv2.findHomography(
         src.astype(np.float32),

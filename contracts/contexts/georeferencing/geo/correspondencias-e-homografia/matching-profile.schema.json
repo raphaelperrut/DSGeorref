@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/matching-profile/1.1.0",
+  "$id": "https://dsgeorref.local/georeferencing/matching-profile/1.2.0",
   "title": "DSGeorref — perfil de correspondências e homografia (Application Profile)",
-  "description": "EPIC-023 Lote 1 (ADR-044, ADR-045, REQ-FS1-005, REQ-FS1-006). Todo parâmetro do pipeline clássico fica aqui, nunca no código. RootSIFT float32 é o descritor canônico e FLANN KD-tree o índice; recíproco, ratio, unicidade e cotas espaciais são explícitos (cota null = não aplicada, e isso fica registrado). USAC_MAGSAC é o estimador; RANSAC só por escolha explícita, nunca como fallback. `provisional: true` marca valores ainda não calibrados por benchmark. A 1.1.0 (EPIC-047, REQ-MAT-001) acrescenta pyramid, obrigatório e explicitamente null para um nível só: fator entre níveis a partir do working_gsd_m (o nível grosso), finest native (o mais grosso entre o GSD nativo da foto e o da referência, nunca mais fino que os dados), máximo de níveis, raio da busca guiada, tiles balanceados com sobreposição, e o mínimo de inliers e o resíduo máximo para um nível mais fino substituir o anterior (o refinamento nunca piora o candidato). Perfis 1.0.0 continuam válidos, sem pirâmide.",
+  "description": "EPIC-023 Lote 1 (ADR-044, ADR-045, REQ-FS1-005, REQ-FS1-006). Todo parâmetro do pipeline clássico fica aqui, nunca no código. RootSIFT float32 é o descritor canônico e FLANN KD-tree o índice; recíproco, ratio, unicidade e cotas espaciais são explícitos (cota null = não aplicada, e isso fica registrado). USAC_MAGSAC é o estimador; RANSAC só por escolha explícita, nunca como fallback. `provisional: true` marca valores ainda não calibrados por benchmark. A 1.1.0 (EPIC-047, REQ-MAT-001) acrescenta pyramid, obrigatório e explicitamente null para um nível só: fator entre níveis a partir do working_gsd_m (o nível grosso), finest native (o mais grosso entre o GSD nativo da foto e o da referência, nunca mais fino que os dados), máximo de níveis, raio da busca guiada, tiles balanceados com sobreposição, e o mínimo de inliers e o resíduo máximo para um nível mais fino substituir o anterior (o refinamento nunca piora o candidato). Perfis 1.0.0 continuam válidos, sem pirâmide. A 1.2.0 (EPIC-051 Lote 1, ADR-045, decisão D2 do Owner) acrescenta estimation.benchmark: null, ou o caminho e o SHA-256 do benchmark em que a escolha do estimador se apoia. Um perfil não provisório só pode usar RANSAC com benchmark.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -20,7 +20,8 @@
     "schema_version": {
       "enum": [
         "1.0.0",
-        "1.1.0"
+        "1.1.0",
+        "1.2.0"
       ]
     },
     "profile_id": {
@@ -216,6 +217,31 @@
         "min_correspondences": {
           "type": "integer",
           "minimum": 4
+        },
+        "benchmark": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -298,7 +324,10 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.1.0"
+            "enum": [
+              "1.1.0",
+              "1.2.0"
+            ]
           }
         }
       },
@@ -312,6 +341,69 @@
           "required": [
             "pyramid"
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.2.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "estimation": {
+            "required": [
+              "benchmark"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "estimation": {
+            "not": {
+              "required": [
+                "benchmark"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "provisional",
+          "estimation"
+        ],
+        "properties": {
+          "provisional": {
+            "const": false
+          },
+          "estimation": {
+            "properties": {
+              "method": {
+                "const": "RANSAC"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "estimation": {
+            "required": [
+              "benchmark"
+            ],
+            "properties": {
+              "benchmark": {
+                "type": "object"
+              }
+            }
+          }
         }
       }
     }

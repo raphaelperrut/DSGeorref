@@ -12,6 +12,12 @@ from (the corpus manifest, the probable search with its rank, or a direct call).
 1.3.0 (EPIC-050 Lote 2) is the candidate of an AI matcher: it names the matcher, the
 ModelPack and the runtime (matcher.py); levels are optional in it. A classic candidate
 is written as before, 1.1.0 or 1.2.0, with no matcher.
+
+1.4.0 (EPIC-051 Lote 1, REQ-EST-001) says which estimator made it (estimator.py): the
+method, its numbers and the implementation (id, version, settings and their SHA-256).
+Every candidate written from then on is 1.4.0, classic or AI: `matcher` and `levels` are
+always present, null when there is no AI matcher or no pyramid. 1.1.0 to 1.3.0 are still
+read as they were, with no estimation record.
 """
 
 import re
@@ -21,6 +27,7 @@ from dataclasses import field as default
 from typing import Any
 
 from .errors import GeoreferencingError
+from .estimator import EstimatorUse, estimator_use_document, parse_estimator_use
 from .fields import choice, field, integer, number, optional, section
 from .matcher import MatcherUse, matcher_use_document, parse_matcher_use
 from .spaces import Homography, MapFrame
@@ -28,7 +35,8 @@ from .spaces import Homography, MapFrame
 CANDIDATE_SCHEMA_VERSION = "1.2.0"
 SINGLE_LEVEL_VERSION = "1.1.0"
 MATCHER_VERSION = "1.3.0"  # an AI matcher made it (EPIC-050)
-VERSIONS = (SINGLE_LEVEL_VERSION, CANDIDATE_SCHEMA_VERSION, MATCHER_VERSION)
+ESTIMATION_VERSION = "1.4.0"  # names its estimator (EPIC-051); what is written now
+VERSIONS = (SINGLE_LEVEL_VERSION, CANDIDATE_SCHEMA_VERSION, MATCHER_VERSION, ESTIMATION_VERSION)
 LEVEL_STATUSES = ("accepted", "rejected", "failed")
 SOURCES = ("manifest", "search", "direct")
 ORIGINS = ("coarse_match", "prior_grid")
@@ -85,6 +93,7 @@ class HomographyCandidate:
     window_origin: WindowOrigin = default(default_factory=WindowOrigin)
     levels: tuple[Level, ...] | None = None  # coarse-to-fine history (EPIC-047)
     matcher: MatcherUse | None = None  # the AI matcher that made it (EPIC-050); None: classic
+    estimation: EstimatorUse | None = None  # the estimator (EPIC-051); None: before 1.4.0
 
     @property
     def status(self) -> str:
@@ -194,7 +203,9 @@ def _levels(document: Any, version: str, w: str) -> tuple[Level, ...] | None:
         if "levels" in document:
             raise GeoreferencingError(f"{w}: levels só existe a partir da 1.2.0")
         return None
-    if version == MATCHER_VERSION and document.get("levels") is None:
+    if version in (MATCHER_VERSION, ESTIMATION_VERSION) and document.get("levels") is None:
+        if "levels" not in document:
+            raise GeoreferencingError(f"{w}: levels é obrigatório (lista ou null)")
         return None
     raw = field(document, "levels", list, w)
     if not raw:
@@ -207,8 +218,10 @@ def parse_candidate(document: Any) -> HomographyCandidate:
     version = field(document, "schema_version", str, w)
     if version not in VERSIONS:
         raise GeoreferencingError(f"{w}: schema_version deve ser {', '.join(VERSIONS)}")
-    if (version == MATCHER_VERSION) != ("matcher" in document):
-        raise GeoreferencingError(f"{w}: matcher existe só (e sempre) na {MATCHER_VERSION}")
+    if (version in (MATCHER_VERSION, ESTIMATION_VERSION)) != ("matcher" in document):
+        raise GeoreferencingError(f"{w}: matcher existe só (e sempre) a partir da 1.3.0")
+    if (version == ESTIMATION_VERSION) != ("estimation" in document):
+        raise GeoreferencingError(f"{w}: estimation existe só (e sempre) na {ESTIMATION_VERSION}")
     target, reference = section(document, "target", w), section(document, "reference", w)
     profile, counts = section(document, "profile", w), section(document, "correspondences", w)
     determinism = section(document, "determinism", w)
@@ -242,13 +255,23 @@ def parse_candidate(document: Any) -> HomographyCandidate:
         inliers=_inliers(document, homography is not None, found[3]),
         window_origin=_origin(document),
         levels=_levels(document, version, w),
-        matcher=None
-        if version != MATCHER_VERSION
-        else parse_matcher_use(document["matcher"], f"{w}.matcher"),
+        matcher=_matcher(document, version, w),
+        estimation=None
+        if version != ESTIMATION_VERSION
+        else parse_estimator_use(document["estimation"], f"{w}.estimation"),
     )
 
 
+def _matcher(document: Any, version: str, w: str) -> MatcherUse | None:
+    raw = document.get("matcher")
+    if version == MATCHER_VERSION or (version == ESTIMATION_VERSION and raw is not None):
+        return parse_matcher_use(raw, f"{w}.matcher")
+    return None
+
+
 def _version(candidate: HomographyCandidate) -> str:
+    if candidate.estimation is not None:
+        return ESTIMATION_VERSION
     if candidate.matcher is not None:
         return MATCHER_VERSION
     return SINGLE_LEVEL_VERSION if candidate.levels is None else CANDIDATE_SCHEMA_VERSION
@@ -310,7 +333,15 @@ def candidate_document(candidate: HomographyCandidate) -> dict[str, Any]:
             }
             for level in candidate.levels
         ]
-    if candidate.matcher is not None:
-        document["matcher"] = matcher_use_document(candidate.matcher)
+    return _records(document, candidate)
+
+
+def _records(document: dict[str, Any], candidate: HomographyCandidate) -> dict[str, Any]:
+    """matcher (1.3.0 on) and estimation (1.4.0); levels is then always present."""
+    if candidate.matcher is not None or candidate.estimation is not None:
+        matcher = candidate.matcher
+        document["matcher"] = None if matcher is None else matcher_use_document(matcher)
         document.setdefault("levels", None)
+    if candidate.estimation is not None:
+        document["estimation"] = estimator_use_document(candidate.estimation)
     return document
