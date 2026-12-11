@@ -888,6 +888,18 @@
       "en": "check that a ModelPack runs here and runs the same way twice: verifies the pack, builds its runner (ONNX Runtime, optional install) and matches a synthetic scene with a known warp twice; prints modelpack-probe 1.0.0",
       "pt-BR": "confere se um ModelPack roda aqui e roda igual duas vezes: verifica o pack, monta o runner (ONNX Runtime, instalação opcional) e casa duas vezes uma cena sintética com deformação conhecida; imprime modelpack-probe 1.0.0"
     },
+    "cmd.ops.estimation-probe": {
+      "en": "check that the robust estimator (USAC_MAGSAC and RANSAC) gives here what it gave where the golden was recorded: synthetic scenes from fixed seeds, corners within 0.5 px and inliers within one; prints estimation-probe 1.0.0",
+      "pt-BR": "confere se o estimador robusto (USAC_MAGSAC e RANSAC) dá aqui o mesmo que deu onde o gabarito foi gravado: cenas sintéticas de sementes fixas, cantos a até 0,5 px e inliers a até um; imprime estimation-probe 1.0.0"
+    },
+    "arg.est_golden": {
+      "en": "golden to compare with (default: infra/benchmarks/estimation-probe/golden.json, from the repository root)",
+      "pt-BR": "gabarito a comparar (padrão: infra/benchmarks/estimation-probe/golden.json, a partir da raiz do repositório)"
+    },
+    "arg.est_record": {
+      "en": "write a new golden from this machine instead of comparing (only after an intended change of implementation or OpenCV)",
+      "pt-BR": "grava um gabarito novo desta máquina em vez de comparar (só depois de mudar de propósito a implementação ou o OpenCV)"
+    },
     "arg.max_keypoints": {
       "en": "at most this many keypoints per image (the strongest inside the mask)",
       "pt-BR": "no máximo estes pontos-chave por imagem (os mais fortes dentro da máscara)"

@@ -1,0 +1,286 @@
+{
+ "schema_version": "1.0.0",
+ "recorded_on": {
+  "libraries": {
+   "opencv": "5.1.0",
+   "numpy": "2.5.5"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "python": "3.12.13"
+  }
+ },
+ "runs": [
+  {
+   "scene": "limpa",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "implementation_sha256": "d80d32063018fd519f75068d4033cd318b6d511beffe201eed9018bce5195f2e",
+   "status": "estimated",
+   "inliers": 400,
+   "corners": [
+    [
+     40.1072,
+     -29.887
+    ],
+    [
+     1204.1716,
+     134.3524
+    ],
+    [
+     1070.6087,
+     1312.2675
+    ],
+    [
+     -108.1006,
+     1169.9908
+    ]
+   ],
+   "truth_error_px": 0.1558
+  },
+  {
+   "scene": "limpa",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "implementation_sha256": "ed3c5481328939a8ee7373a5f7e395a398a513eb9a7ba540ea5c6a6ac0fd8649",
+   "status": "estimated",
+   "inliers": 400,
+   "corners": [
+    [
+     40.1075,
+     -29.8871
+    ],
+    [
+     1204.1706,
+     134.3536
+    ],
+    [
+     1070.6085,
+     1312.2672
+    ],
+    [
+     -108.1009,
+     1169.9906
+    ]
+   ],
+   "truth_error_px": 0.1558
+  },
+  {
+   "scene": "ruidosa",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "implementation_sha256": "d80d32063018fd519f75068d4033cd318b6d511beffe201eed9018bce5195f2e",
+   "status": "estimated",
+   "inliers": 364,
+   "corners": [
+    [
+     120.1025,
+     59.928
+    ],
+    [
+     1019.813,
+     -178.4424
+    ],
+    [
+     1234.3925,
+     703.3196
+    ],
+    [
+     346.2273,
+     911.3093
+    ]
+   ],
+   "truth_error_px": 0.2892
+  },
+  {
+   "scene": "ruidosa",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "implementation_sha256": "ed3c5481328939a8ee7373a5f7e395a398a513eb9a7ba540ea5c6a6ac0fd8649",
+   "status": "estimated",
+   "inliers": 363,
+   "corners": [
+    [
+     120.3381,
+     59.6485
+    ],
+    [
+     1019.6715,
+     -178.7856
+    ],
+    [
+     1234.3625,
+     703.537
+    ],
+    [
+     346.2604,
+     911.3904
+    ]
+   ],
+   "truth_error_px": 0.5633
+  },
+  {
+   "scene": "muitos-outliers",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "implementation_sha256": "d80d32063018fd519f75068d4033cd318b6d511beffe201eed9018bce5195f2e",
+   "status": "estimated",
+   "inliers": 143,
+   "corners": [
+    [
+     -80.096,
+     90.1138
+    ],
+    [
+     907.675,
+     549.383
+    ],
+    [
+     413.8939,
+     1521.3505
+    ],
+    [
+     -569.4725,
+     1076.2444
+    ]
+   ],
+   "truth_error_px": 0.2922
+  },
+  {
+   "scene": "muitos-outliers",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "implementation_sha256": "ed3c5481328939a8ee7373a5f7e395a398a513eb9a7ba540ea5c6a6ac0fd8649",
+   "status": "estimated",
+   "inliers": 143,
+   "corners": [
+    [
+     -80.0947,
+     90.1143
+    ],
+    [
+     907.6719,
+     549.3835
+    ],
+    [
+     413.8933,
+     1521.3497
+    ],
+    [
+     -569.4725,
+     1076.2449
+    ]
+   ],
+   "truth_error_px": 0.2923
+  },
+  {
+   "scene": "perspectiva-forte",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "implementation_sha256": "d80d32063018fd519f75068d4033cd318b6d511beffe201eed9018bce5195f2e",
+   "status": "estimated",
+   "inliers": 326,
+   "corners": [
+    [
+     9.9333,
+     9.9886
+    ],
+    [
+     898.4915,
+     86.6771
+    ],
+    [
+     931.7783,
+     1051.2995
+    ],
+    [
+     -29.6029,
+     1093.6416
+    ]
+   ],
+   "truth_error_px": 0.1244
+  },
+  {
+   "scene": "perspectiva-forte",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "implementation_sha256": "ed3c5481328939a8ee7373a5f7e395a398a513eb9a7ba540ea5c6a6ac0fd8649",
+   "status": "estimated",
+   "inliers": 326,
+   "corners": [
+    [
+     9.8438,
+     9.7375
+    ],
+    [
+     898.4537,
+     86.7666
+    ],
+    [
+     931.7391,
+     1051.2892
+    ],
+    [
+     -29.7544,
+     1093.7128
+    ]
+   ],
+   "truth_error_px": 0.3055
+  },
+  {
+   "scene": "poucos-pontos",
+   "method": "USAC_MAGSAC",
+   "implementation": "opencv-usac-magsac@1.0.0",
+   "implementation_sha256": "d80d32063018fd519f75068d4033cd318b6d511beffe201eed9018bce5195f2e",
+   "status": "estimated",
+   "inliers": 32,
+   "corners": [
+    [
+     0.196,
+     -49.792
+    ],
+    [
+     1025.1499,
+     -138.5602
+    ],
+    [
+     1115.5758,
+     886.7646
+    ],
+    [
+     91.7498,
+     996.134
+    ]
+   ],
+   "truth_error_px": 0.3882
+  },
+  {
+   "scene": "poucos-pontos",
+   "method": "RANSAC",
+   "implementation": "opencv-ransac@1.0.0",
+   "implementation_sha256": "ed3c5481328939a8ee7373a5f7e395a398a513eb9a7ba540ea5c6a6ac0fd8649",
+   "status": "estimated",
+   "inliers": 32,
+   "corners": [
+    [
+     0.1932,
+     -49.7922
+    ],
+    [
+     1025.1494,
+     -138.5603
+    ],
+    [
+     1115.573,
+     886.7608
+    ],
+    [
+     91.7523,
+     996.1337
+    ]
+   ],
+   "truth_error_px": 0.3885
+  }
+ ]
+}

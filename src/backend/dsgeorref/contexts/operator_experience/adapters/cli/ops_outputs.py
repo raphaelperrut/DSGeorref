@@ -28,7 +28,8 @@ MARGINAL = "dsgeorref_geo.contexts.georeferencing.adapters.marginal.commands"
 MODELPACKS = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.commands"
 PROBE = "dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.probing"
 ESCALATE = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.commands"
-FAMILIES = ("mask-", "artifactset-", "metadata-", "modelpack-", "georef-escalate")
+ESTIMATION = "dsgeorref_geo.contexts.georeferencing.adapters.vision.estimation_probe"
+FAMILIES = ("mask-", "artifactset-", "metadata-", "modelpack-", "georef-escalate", "estimation-")
 
 
 def _path(value: str | None) -> Path | None:
@@ -81,7 +82,11 @@ def _metadata(module: Any, action: str, args: Any) -> tuple[Any, int]:
 
 
 def _modelpacks(module: Any, action: str, args: Any, env: Mapping[str, str]) -> tuple[Any, int]:
-    """`ops modelpack-verify`, `modelpack-probe` and `georef-escalate` (EPIC-050), BC-009."""
+    """`ops modelpack-verify`, `modelpack-probe` and `georef-escalate` (EPIC-050), BC-009;
+    and `ops estimation-probe` (EPIC-051 Lote 2), BC-006: the other probe of a runtime."""
+    if action == "estimation-probe":
+        found = module.estimation_probe_file(_path(args.golden), _path(args.record))
+        return found[0], int(found[1])
     if action == "georef-escalate":
         sources = (Path(args.classic), Path(args.verdicts), Path(args.profile), Path(args.out))
         pack = (Path(args.modelpack), Path(args.pack_dir), Path(args.registry))
@@ -134,12 +139,13 @@ def output(
     try:
         name = CORPUS_MASKS if corpus else MASKING if action.startswith("mask-") else OUTPUT
         ai = {"modelpack-verify": MODELPACKS, "modelpack-probe": PROBE, "georef-escalate": ESCALATE}
+        ai["estimation-probe"] = ESTIMATION
         name = ai.get(action, name)
         module = import_module(MARGINAL if action.startswith("metadata-") else name)
     except ImportError:  # the geo package is not on this instance's path
         print(m("error.corpus_unavailable"), file=err)
         return 1
-    if action.startswith(("modelpack-", "georef-escalate")):
+    if action.startswith(("modelpack-", "georef-escalate", "estimation-")):
         report, code = _modelpacks(module, action, args, env or {})
     elif action.startswith("mask-"):
         report, code = _masks(module, action, args)

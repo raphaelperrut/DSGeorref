@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/estimation-probe/1.0.0",
+  "title": "DSGeorref — relatório do probe do estimador robusto",
+  "description": "EPIC-051 Lote 2 (ADR-045, REQ-EST-001, decisão D3 do Owner). Cenas sintéticas de sementes fixas passam pelo mesmo estimate do pipeline, com USAC_MAGSAC e com RANSAC, e cada execução é comparada com o gabarito gravado (infra/benchmarks/estimation-probe/golden.json): mesma implementação (SHA-256 das configurações), mesmo status, os quatro cantos projetados a até 0,5 px e os inliers a até um. Toda execução também precisa ficar a até 2 px da deformação verdadeira. compatible: tudo confere; incompatible: problems diz o que mudou e quanto.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ok",
+    "verdict",
+    "tolerance",
+    "golden",
+    "here",
+    "runs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "verdict": {
+      "enum": [
+        "compatible",
+        "incompatible"
+      ]
+    },
+    "tolerance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corner_px",
+        "inliers",
+        "truth_px"
+      ],
+      "properties": {
+        "corner_px": {
+          "type": "number"
+        },
+        "inliers": {
+          "type": "integer"
+        },
+        "truth_px": {
+          "type": "number"
+        }
+      }
+    },
+    "golden": {
+      "type": "object",
+      "required": [
+        "path",
+        "recorded_on"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "recorded_on": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "libraries",
+                "platform"
+              ],
+              "properties": {
+                "libraries": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "platform": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "here": {
+      "type": "object",
+      "required": [
+        "libraries",
+        "platform"
+      ],
+      "properties": {
+        "libraries": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "platform": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scene",
+          "method",
+          "implementation",
+          "implementation_sha256",
+          "status",
+          "inliers",
+          "corners",
+          "truth_error_px",
+          "ok",
+          "problems"
+        ],
+        "properties": {
+          "scene": {
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "USAC_MAGSAC",
+              "RANSAC"
+            ]
+          },
+          "implementation": {
+            "type": "string"
+          },
+          "implementation_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "status": {
+            "enum": [
+              "estimated",
+              "failed"
+            ]
+          },
+          "inliers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "corners": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            ]
+          },
+          "truth_error_px": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "max_corner_shift_px": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}
