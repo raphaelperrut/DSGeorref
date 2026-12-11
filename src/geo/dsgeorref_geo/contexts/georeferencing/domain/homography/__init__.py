@@ -2,6 +2,7 @@
 
 from .candidate import (
     CANDIDATE_SCHEMA_VERSION,
+    ESTIMATION_VERSION,
     FAILURES,
     MATCHER_VERSION,
     HomographyCandidate,
@@ -12,6 +13,7 @@ from .candidate import (
     parse_candidate,
 )
 from .errors import ExternalMatcherFailed, GeoreferencingError
+from .estimator import IMPLEMENTATIONS, EstimatorUse, Implementation, estimator_use
 from .matcher import MatcherUse, matcher_use_document, parse_matcher_use
 from .profile import PROFILE_SCHEMA_VERSION, MatchingProfile, parse_profile, profile_digest
 from .runner import CLASSIC_RUNNER_ID, CLASSIC_RUNNER_VERSION, classic_runner
@@ -22,13 +24,17 @@ __all__ = [
     "CANDIDATE_SCHEMA_VERSION",
     "CLASSIC_RUNNER_ID",
     "CLASSIC_RUNNER_VERSION",
+    "ESTIMATION_VERSION",
     "FAILURES",
+    "IMPLEMENTATIONS",
     "MATCHER_VERSION",
     "PROFILE_SCHEMA_VERSION",
+    "EstimatorUse",
     "ExternalMatcherFailed",
     "GeoreferencingError",
     "Homography",
     "HomographyCandidate",
+    "Implementation",
     "Inlier",
     "Level",
     "MapFrame",
@@ -38,6 +44,7 @@ __all__ = [
     "candidate_document",
     "classic_runner",
     "derive_seed",
+    "estimator_use",
     "matcher_use_document",
     "parse_candidate",
     "parse_matcher_use",

@@ -11,7 +11,8 @@ a mask that is not this photo's raises, as an unreadable input does.
 
 With an external matcher (an AI matcher of BC-009, EPIC-050 Lote 2), its correspondences
 take the place of RootSIFT's at the working level, the candidate names the matcher (schema
-1.3.0) and the rest is the same: estimation, pyramid and, later, the SGV.
+1.3.0) and the rest is the same: estimation, pyramid and, later, the SGV. Since EPIC-051
+every candidate is 1.4.0 and also names the estimator that made it (estimator.py).
 
 With a pyramid in the profile (EPIC-047), the coarse candidate is then refined level by
 level (refining.py); the candidate keeps the finest level that improved it and the
@@ -41,6 +42,7 @@ from ..domain.homography import (
     MatchingProfile,
     WindowOrigin,
     derive_seed,
+    estimator_use,
 )
 from .masking.reading import read_terrain
 from .raster.reading import (
@@ -216,4 +218,5 @@ def georeference_pair(
         window_origin=pair.window_origin,
         levels=levels,
         matcher=None if external is None else external[1],
+        estimation=estimator_use(profile.estimation),
     )

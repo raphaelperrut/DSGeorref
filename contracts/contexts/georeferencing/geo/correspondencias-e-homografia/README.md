@@ -16,7 +16,19 @@ REQ-HOM-001, REQ-SDR-001).
   `provisional: true` marca valores ainda não calibrados. O exemplo
   `examples/matching-profile.example.json` (1.0.0) traz os valores do spike #1127, e
   `examples/matching-profile-piramide.example.json` (1.1.0) os mesmos com a pirâmide.
-- `homography-candidate.schema.json` 1.3.0: o candidato de um par. A 1.3.0 (EPIC-050 Lote 2)
+  A 1.2.0 (EPIC-051, ADR-045) acrescenta `estimation.benchmark`: null, ou o caminho e o
+  SHA-256 do benchmark em que a escolha do estimador se apoia. Um perfil não provisório
+  só usa RANSAC com benchmark (decisão D2 do Owner); perfis provisórios ficam livres.
+- `homography-candidate.schema.json` 1.4.0: o candidato de um par. A 1.4.0 (EPIC-051
+  Lote 1, REQ-EST-001) acrescenta `estimation`: o método, o limiar, as iterações, a
+  confiança e o mínimo de correspondências, e a implementação que rodou (id, versão,
+  configurações do OpenCV e o SHA-256 delas: score, otimização local, polidor,
+  amostrador, sem paralelismo, como entra a seed e a normalização). Essas configurações
+  ficam escritas uma vez, em `domain/homography/estimator.py`, e o adaptador monta a
+  chamada ao OpenCV a partir delas; mudar uma é versão nova da implementação. Todo
+  candidato escrito agora é 1.4.0, clássico ou de IA, com `matcher` e `levels` sempre
+  presentes (null quando não houve casador de IA ou pirâmide). As versões 1.1.0 a 1.3.0
+  continuam legíveis, inclusive pelo SGV. A 1.3.0 (EPIC-050 Lote 2)
   é o candidato de um casador de IA (BC-009): `matcher` diz qual casador, capability,
   ModelPack (id, versão e digest), runtime e versão e nível de determinismo; `levels` é
   opcional (lista ou null). Candidato clássico continua 1.1.0 ou 1.2.0, sem `matcher`, e
@@ -39,7 +51,8 @@ REQ-HOM-001, REQ-SDR-001).
 - **Sem fallback.** Falha de estimação vira `status: failed` com um código
   (`no_overlap`, `too_few_features`, `too_few_correspondences`,
   `degenerate_configuration`, `estimation_failed`, `non_invertible`). RANSAC só roda quando
-  o perfil o escolhe.
+  o perfil o escolhe, e a falha de um estimador nunca vira execução do outro
+  (REQ-EST-001).
 - **Reprodutível.** O candidato traz o SHA-256 do alvo, da referência e do perfil
   (JSON canônico), a seed derivada desses hashes e da seed base (REQ-SDR-001) e as
   versões de OpenCV, NumPy, rasterio, GDAL, pyproj e PROJ.

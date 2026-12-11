@@ -7,23 +7,26 @@ from pathlib import Path
 import cv2
 import jsonschema
 import numpy as np
+import pytest
 import rasterio
 from dsgeorref_geo.contexts.georeferencing.adapters.pipeline import PairInput, georeference_pair
+from dsgeorref_geo.contexts.georeferencing.adapters.vision import estimation as adapter
 from dsgeorref_geo.contexts.georeferencing.adapters.vision.estimation import estimate
 from dsgeorref_geo.contexts.georeferencing.domain.homography import (
+    IMPLEMENTATIONS,
+    GeoreferencingError,
     MapFrame,
     candidate_document,
     parse_candidate,
+    parse_profile,
 )
+from dsgeorref_geo.contexts.georeferencing.domain.homography.estimator import settings_digest
 from rasterio.transform import from_origin
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
-SCHEMA = json.loads(
-    (
-        ROOT / "contracts/contexts/georeferencing/geo/correspondencias-e-homografia/"
-        "homography-candidate.schema.json"
-    ).read_text(encoding="utf-8")
-)
+CONTRACT = ROOT / "contracts/contexts/georeferencing/geo/correspondencias-e-homografia"
+SCHEMA = json.loads((CONTRACT / "homography-candidate.schema.json").read_text(encoding="utf-8"))
+PROFILE_SCHEMA = json.loads((CONTRACT / "matching-profile.schema.json").read_text("utf-8"))
 UTM = MapFrame("EPSG:32723")
 SHA_T, SHA_R = "1" * 64, "2" * 64
 
@@ -75,6 +78,80 @@ def test_ransac_only_when_the_profile_names_it(pair, profile) -> None:
     )
     candidate = georeference_pair(_input(pair), ransac)
     assert candidate.status == "estimated"
+
+
+def _profile_document(**estimation) -> dict:
+    document = json.loads((CONTRACT / "examples/matching-profile.example.json").read_text("utf-8"))
+    document |= {"schema_version": "1.2.0", "pyramid": None}
+    document["estimation"] |= {"benchmark": None, **estimation}
+    return document
+
+
+def test_usac_magsac_default_explicit_ransac_no_silent_switch(
+    pair, profile, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REQ-EST-001 (ADR-045, EPIC-051): USAC_MAGSAC is the default; RANSAC runs only when
+    the profile names it, a non-provisional profile names it only with a benchmark, the
+    candidate says which estimator and implementation made it, and a failure of one
+    estimator never becomes a run of the other."""
+    for path in sorted((CONTRACT / "examples").glob("matching-profile*.json")):
+        assert parse_profile(json.loads(path.read_text("utf-8"))).estimation.method == "USAC_MAGSAC"
+    magsac = _checked(georeference_pair(_input(pair), profile))["estimation"]
+    assert magsac["method"] == "USAC_MAGSAC" and magsac["threshold_px"] == 5.0
+    assert magsac["implementation"]["implementation_id"] == "opencv-usac-magsac"
+    assert magsac["implementation"]["sha256"] == settings_digest(
+        magsac["implementation"]["settings"]
+    )
+    ransac_profile = dataclasses.replace(
+        profile, estimation=dataclasses.replace(profile.estimation, method="RANSAC")
+    )
+    ransac = _checked(georeference_pair(_input(pair), ransac_profile))["estimation"]
+    assert ransac["implementation"] == {
+        "implementation_id": "opencv-ransac",
+        "version": "1.0.0",
+        "settings": dict(IMPLEMENTATIONS["RANSAC"].settings),
+        "sha256": IMPLEMENTATIONS["RANSAC"].sha256,
+    }
+    # no silent switch: MAGSAC finding no model is a coded failure, RANSAC never runs
+    monkeypatch.setattr(adapter, "_magsac", lambda *_args: (None, None))
+    monkeypatch.setattr(adapter, "_ransac", lambda *_args: pytest.fail("RANSAC rodou"))
+    failed = georeference_pair(_input(pair), profile)
+    assert failed.failure == ("estimation_failed", "USAC_MAGSAC não achou modelo")
+    assert failed.estimation is not None and failed.estimation.method == "USAC_MAGSAC"
+    # D2: RANSAC in a profile that is not provisional needs the benchmark it rests on
+    bench = {"path": "infra/benchmarks/x.json", "sha256": "a" * 64}
+    for document, ok in (
+        (_profile_document(method="RANSAC") | {"provisional": False}, False),
+        (_profile_document(method="RANSAC", benchmark=bench) | {"provisional": False}, True),
+        (_profile_document(method="RANSAC") | {"provisional": True}, True),
+        (_profile_document() | {"provisional": False}, True),
+    ):
+        valid = jsonschema.Draft202012Validator(PROFILE_SCHEMA).is_valid(document)
+        assert valid == ok
+        if ok:
+            raw = document["estimation"]["benchmark"]
+            expected = None if raw is None else (raw["path"], raw["sha256"])
+            assert parse_profile(document).estimation.benchmark == expected
+        else:
+            with pytest.raises(GeoreferencingError, match=r"exige estimation\.benchmark"):
+                parse_profile(document)
+
+
+def test_the_candidate_names_exactly_the_implementation_that_ran(pair, profile) -> None:
+    document = _checked(georeference_pair(_input(pair), profile))
+    for change in (
+        lambda e: e["implementation"]["settings"].update(sampler="PROSAC"),
+        lambda e: e["implementation"].update(version="9.9.9"),
+        lambda e: e.update(method="RANSAC"),  # RANSAC with MAGSAC's implementation
+        lambda e: e.pop("threshold_px"),
+    ):
+        broken = json.loads(json.dumps(document))
+        change(broken["estimation"])
+        with pytest.raises(GeoreferencingError):
+            parse_candidate(broken)
+    # every recorded setting is one the adapter executes
+    for method in IMPLEMENTATIONS:
+        assert adapter._check(method) == dict(IMPLEMENTATIONS[method].settings)
 
 
 def test_a_window_outside_the_reference_is_a_coded_failure(pair, profile) -> None:

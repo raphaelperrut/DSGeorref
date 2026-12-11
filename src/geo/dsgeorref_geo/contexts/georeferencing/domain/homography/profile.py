@@ -6,11 +6,15 @@ applied); nothing is defaulted in code. Matching-profile 1.1.0 (EPIC-047) adds t
 coarse-to-fine `pyramid` (explicitly null for one level); a 1.0.0 profile is read as it
 always was, with no pyramid, so its digest and every result made with it stay valid.
 RANSAC is accepted only because the profile names it; the estimator never falls back to it
-on its own (REQ-FS1-006).
+on its own (REQ-FS1-006). Matching-profile 1.2.0 (EPIC-051, ADR-045, decision D2 of the
+Owner) adds `estimation.benchmark` (null, or the path and SHA-256 of the benchmark the
+estimator choice rests on): a profile that is not provisional may name RANSAC only with
+one. Earlier versions read as before; in them a non-provisional RANSAC is refused.
 """
 
 import hashlib
 import json
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -19,8 +23,10 @@ from ..pyramid.settings import Pyramid, parse_pyramid
 from .errors import GeoreferencingError
 from .fields import choice, field, integer, number, optional, section
 
-PROFILE_SCHEMA_VERSION = "1.1.0"
-SCHEMA_VERSIONS = ("1.0.0", PROFILE_SCHEMA_VERSION)
+PROFILE_SCHEMA_VERSION = "1.2.0"
+PYRAMID_VERSIONS = ("1.1.0", PROFILE_SCHEMA_VERSION)  # versions with `pyramid`
+SCHEMA_VERSIONS = ("1.0.0", *PYRAMID_VERSIONS)
+HEX64 = re.compile(r"^[a-f0-9]{64}$")
 ESTIMATORS = ("USAC_MAGSAC", "RANSAC")
 INDEXES = ("flann_kdtree", "brute_force")
 
@@ -58,6 +64,7 @@ class Estimation:
     max_iterations: int
     confidence: float
     min_correspondences: int
+    benchmark: tuple[str, str] | None = None  # path, SHA-256 (matching-profile 1.2.0)
 
 
 @dataclass(frozen=True)
@@ -112,7 +119,19 @@ def _matching(record: Mapping[str, Any]) -> Matching:
     )
 
 
-def _estimation(record: Mapping[str, Any]) -> Estimation:
+def _benchmark(record: Mapping[str, Any], w: str) -> tuple[str, str] | None:
+    if "benchmark" not in record:
+        raise GeoreferencingError(f"{w}: benchmark é obrigatório (null ou path e sha256)")
+    raw = optional(record, "benchmark", w)
+    if raw is None:
+        return None
+    path, sha = field(raw, "path", str, w), field(raw, "sha256", str, w)
+    if set(raw) != {"path", "sha256"} or not path.strip() or not HEX64.match(sha):
+        raise GeoreferencingError(f"{w}: benchmark é null ou tem path e sha256")
+    return path, sha
+
+
+def _estimation(record: Mapping[str, Any], version: str) -> Estimation:
     w = "perfil.estimation"
     confidence = number(record, "confidence", w, 0, 1, open_low=True)
     if confidence >= 1:
@@ -123,6 +142,7 @@ def _estimation(record: Mapping[str, Any]) -> Estimation:
         max_iterations=integer(record, "max_iterations", w, 1),
         confidence=confidence,
         min_correspondences=integer(record, "min_correspondences", w, 4),
+        benchmark=_benchmark(record, w) if version == PROFILE_SCHEMA_VERSION else None,
     )
 
 
@@ -131,9 +151,14 @@ def parse_profile(document: Any) -> MatchingProfile:
     version = field(document, "schema_version", str, w)
     if version not in SCHEMA_VERSIONS:
         raise GeoreferencingError(f"{w}: schema_version deve ser {' ou '.join(SCHEMA_VERSIONS)}")
-    estimation = _estimation(section(document, "estimation", w))
+    estimation = _estimation(section(document, "estimation", w), version)
+    provisional = field(document, "provisional", bool, w)
+    if estimation.method == "RANSAC" and not provisional and estimation.benchmark is None:
+        raise GeoreferencingError(
+            f"{w}: RANSAC num perfil não provisório exige estimation.benchmark (ADR-045)"
+        )
     pyramid = None
-    if version == PROFILE_SCHEMA_VERSION:
+    if version in PYRAMID_VERSIONS:
         raw = optional(document, "pyramid", w)
         pyramid = (
             None
@@ -147,7 +172,7 @@ def parse_profile(document: Any) -> MatchingProfile:
     return MatchingProfile(
         profile_id=field(document, "profile_id", str, w),
         profile_version=field(document, "profile_version", str, w),
-        provisional=field(document, "provisional", bool, w),
+        provisional=provisional,
         preparation=_preparation(section(document, "preparation", w)),
         detection=Detection(tile, overlap, integer(detection, "max_features_per_tile", w, 1)),
         matching=_matching(section(document, "matching", w)),

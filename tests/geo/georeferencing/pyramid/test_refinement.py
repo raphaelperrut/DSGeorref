@@ -54,8 +54,9 @@ def _error_m(h: hg.Homography, pair) -> float:
 def test_the_pyramid_refines_toward_the_truth(pair) -> None:
     coarse = pipeline.georeference_pair(_pair(pair), _profile(EXAMPLE))
     fine = pipeline.georeference_pair(_pair(pair), _profile())
-    assert coarse.levels is None  # matching-profile 1.0.0: one level, candidate 1.1.0
-    assert hg.candidate_document(coarse)["schema_version"] == "1.1.0"
+    assert coarse.levels is None  # matching-profile 1.0.0: one level, levels null
+    coarse_document = hg.candidate_document(coarse)
+    assert coarse_document["schema_version"] == "1.4.0" and coarse_document["levels"] is None
     assert [(lv.gsd_m, lv.status) for lv in fine.levels] == [(4.0, "accepted"), (2.5, "accepted")]
     assert fine.levels[1].counts[3] >= fine.levels[0].counts[3]  # more inliers, finer
     # The synthetic coarse level is already sharp; the fine one stays under half a fine
@@ -64,8 +65,8 @@ def test_the_pyramid_refines_toward_the_truth(pair) -> None:
     document = hg.candidate_document(fine)
     schema = json.loads((CONTRACT / "homography-candidate.schema.json").read_text())
     jsonschema.validate(document, schema)
-    assert document["schema_version"] == "1.2.0" and hg.parse_candidate(document) == fine
-    evidence = evidence_of(document, 2.5, "EPSG:32723", None)  # the SGV reads 1.2.0 too
+    assert document["schema_version"] == "1.4.0" and hg.parse_candidate(document) == fine
+    evidence = evidence_of(document, 2.5, "EPSG:32723", None)  # the SGV reads 1.4.0 too
     assert evidence is not None
 
 
