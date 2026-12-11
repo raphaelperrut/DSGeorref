@@ -24,6 +24,12 @@ $Manifest = "infra\benchmarks\corpora\ast10-mi1991\corpus-manifest.json"
 $SGV = "infra\benchmarks\corpora\ast10-mi1991\sgv-aerofoto-historica@0.3.0-rascunho.json"
 $Mascaras = "$Saida\mascaras"
 
+# A rodada da IA só existe se a cascata escalou algo (há run.json); a clássica, sempre.
+function Existe([string]$Pasta, [string]$Rodada) {
+    if ($Rodada -eq "ia") { return Test-Path "$Pasta\ia\run.json" }
+    return Test-Path "$Pasta\$Rodada" -PathType Container
+}
+
 function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
     Write-Host "== $Comando $Arquivo"
     & $Py -m dsgeorref ops $Comando @Argumentos | Out-File -Encoding utf8 $Arquivo
@@ -35,7 +41,7 @@ function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
 foreach ($Particao in @("development", "validation_protected")) {
     $Dir = "$Saida\$Particao"
     foreach ($Rodada in @("classico", "ia")) {
-        if (-not (Test-Path "$Dir\$Rodada\run.json")) { continue }
+        if (-not (Existe $Dir $Rodada)) { continue }
         Ops "georef-verify" "$Dir\verify-$Rodada-030.json" @($Manifest, "--candidates", "$Dir\$Rodada", "--sgv-profile", $SGV, "--out", "$Dir\vereditos-$Rodada-030", "--masks", $Mascaras)
         Ops "georef-evaluate" "$Dir\evaluate-$Rodada-030.json" @($Manifest, "--candidates", "$Dir\$Rodada", "--verdicts", "$Dir\vereditos-$Rodada-030")
     }
@@ -43,6 +49,7 @@ foreach ($Particao in @("development", "validation_protected")) {
 
 $Dev = "$Saida\development"
 foreach ($Rodada in @("ia", "classico")) {
+    if (-not (Existe $Dev $Rodada)) { continue }
     Ops "sgv-calibrate" "$Dev\calibracao-$Rodada-030-saida.json" @($Manifest, "--candidates", "$Dev\$Rodada", "--verdicts", "$Dev\vereditos-$Rodada-030", "--sgv-profile", $SGV, "--tolerance", "$Tolerancia", "--out", "$Dev\calibracao-$Rodada-030.json")
 }
 
