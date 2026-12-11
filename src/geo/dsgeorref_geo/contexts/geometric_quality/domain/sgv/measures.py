@@ -14,7 +14,7 @@ from . import fit_metrics as fit
 from . import shape_metrics as shape
 from .catalog import REVIEW_GATES
 from .evidence import Evidence
-from .geometry import grid, project, useful_area
+from .geometry import area_of, grid, project
 from .profile import SgvProfile
 
 Matrix = NDArray[np.float64]
@@ -35,7 +35,7 @@ def measure(e: Evidence, profile: SgvProfile) -> Values:
     h = e.homography
     if not e.estimated or h is None or len(e.inliers) < 5:
         return out
-    area = useful_area(e.size, profile.useful_area_border_ratio)
+    area = area_of(e.size, profile.useful_area_border_ratio, profile.useful_area, e.terrain)
     points = grid(area, profile.jacobian_grid)
     _safe(lambda: (fit.inlier_ratio(e),), ("inlier_ratio",), out)
     _safe(

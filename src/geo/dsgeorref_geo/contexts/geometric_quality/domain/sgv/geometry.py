@@ -8,6 +8,9 @@ reflection, and a sign change inside the useful area is a foldover.
 import numpy as np
 from numpy.typing import NDArray
 
+from .errors import SgvError
+from .evidence import Box
+
 Matrix = NDArray[np.float64]
 Points = NDArray[np.float64]
 
@@ -36,6 +39,20 @@ def jacobians(h: Matrix, points: Points) -> NDArray[np.float64]:
         out[:, 1, 0] = (d * w - v * g) / w**2
         out[:, 1, 1] = (e * w - v * k) / w**2
     return out
+
+
+def area_of(size: tuple[int, int], border_ratio: float, mode: str, terrain: Box | None) -> Box:
+    """The useful area the profile asks for: the band rectangle, or the mask's terrain
+    (EPIC-050 Lote 4); with `analysis_mask` and no terrain, refused, never the band."""
+    if mode == "border_band":
+        return useful_area(size, border_ratio)
+    if terrain is None:
+        raise SgvError("o perfil mede a área útil pela máscara analítica: falta a da foto")
+    x0, y0, x1, y1 = terrain
+    w, h = size
+    if not (0 <= x0 < x1 <= w and 0 <= y0 < y1 <= h):
+        raise SgvError("terreno da máscara fora da foto")
+    return terrain
 
 
 def useful_area(size: tuple[int, int], border_ratio: float) -> tuple[float, float, float, float]:

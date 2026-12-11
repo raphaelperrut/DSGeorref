@@ -195,6 +195,28 @@ dsgeorref ops georef-evaluate infra/benchmarks/corpora/ast10-mi1991/corpus-manif
 Os candidatos com janelas da busca vêm do `georef-run --search BUSCA`. A verificação dos
 22 pares leva poucos segundos.
 
+## EPIC-050: a cascata clássico → SGV → IA → SGV (Lote 4)
+
+`epic-050-cascata.ps1` roda tudo no computador do Owner, nas partições `development` e
+`validation_protected`. Os resumos ficam numa pasta fora do repositório, e só eles voltam
+ao agente:
+
+1. `georef-masks` das fotos das duas partições;
+2. por partição:
+   - `georef-run` clássico (perfil `classico-spike-1127`, 4 m, com as máscaras);
+   - `georef-verify` com o perfil do SGV pela máscara (`sgv-profile-mascara.example.json`,
+     2.1.0);
+   - `georef-escalate` com o pack DISK + LightGlue (perfil `ia-disk-lightglue`, 8 m, como
+     no spike #1127), e então `georef-verify` dos candidatos da IA;
+   - `georef-evaluate` das duas rodadas, contra o gabarito;
+3. `sgv-calibrate` em `development`: um relatório por rodada (clássica e IA), porque cada
+   uma tem o seu perfil de casamento.
+
+A tolerância do candidato "bom" (RMSE contra o gabarito) é decisão do Owner, passada em
+`-Tolerancia`. Com os números, o agente escreve a versão calibrada do perfil do SGV e o
+benchmark do EPIC-050, e confere em `validation_protected` que o falso aceite continua
+zero (REQ-SGVCAL-008).
+
 ## Proveniência do EPIC-026
 
 `benchmark-epic-026-proveniencia.json` resume a demonstração do Lote 3 do EPIC-026 nos 22

@@ -74,7 +74,8 @@ def thresholds(profile: SgvProfile) -> dict[str, Any]:
             "jacobian_grid": profile.jacobian_grid,
             "coverage_grid": profile.coverage_grid,
             "useful_area_border_ratio": profile.useful_area_border_ratio,
-        },
+        }
+        | ({} if profile.useful_area == "border_band" else {"useful_area": profile.useful_area}),
     }
 
 

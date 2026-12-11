@@ -19,7 +19,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from .evidence import Evidence
-from .geometry import grid, project, useful_area
+from .geometry import area_of, grid, project
 from .measures import Values
 from .profile import SgvProfile
 from .shape_metrics import determinants
@@ -59,7 +59,8 @@ def _context(e: Evidence) -> tuple[bool, str]:
 
 
 def hard_gates(e: Evidence, metrics: Values, profile: SgvProfile) -> tuple[HardGate, ...]:
-    points = grid(useful_area(e.size, profile.useful_area_border_ratio), profile.jacobian_grid)
+    area = area_of(e.size, profile.useful_area_border_ratio, profile.useful_area, e.terrain)
+    points = grid(area, profile.jacobian_grid)
     valid, why = _model(e, points)
     signs = (
         np.sign(determinants(e.homography, points))

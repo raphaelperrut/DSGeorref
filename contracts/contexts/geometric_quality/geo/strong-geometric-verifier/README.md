@@ -158,6 +158,30 @@ pares, com as janelas do manifesto e as da busca). A linha de base completa est�
   (LightGlue, EPIC-050, ou composição por vizinhas). Aí o lado do aceite se ajusta em
   `development` e se confere em `validation_protected`.
 
+## Área útil pela máscara analítica (EPIC-050 Lote 4)
+
+O perfil 2.1.0 acrescenta `measurement.useful_area`:
+- `border_band`: como na 2.0.0, o retângulo da foto menos a faixa `useful_area_border_ratio`;
+- `analysis_mask`: o terreno da máscara analítica da foto (EPIC-045), mais exatamente o
+  retângulo que o envolve, em pixels originais. A faixa não é usada.
+
+É sobre essa área que o SGV mede a cobertura dos inliers (`coverage_hull`,
+`coverage_cells`) e amostra o Jacobiano (escala local, anisotropia, resíduo não afim,
+reflexão e dobra). Foi decisão do Owner no EPIC-045 fazer essa troca junto com a
+calibração, para não mexer duas vezes nos limiares.
+
+- **Sem fallback:** com `analysis_mask`, uma foto sem a sua máscara é recusada, nunca
+  medida na faixa.
+- **`ops georef-verify --masks PASTA`** (a do `ops georef-masks`) é obrigatório com esse
+  perfil e recusado com qualquer outro. Cada linha cita a máscara pelo SHA-256, o
+  `verify.json` traz `useful_area` e `masks_sha256`, e o terreno entra no
+  `evidence_digest` do veredito.
+- **Perfis 2.0.0 continuam valendo** como `border_band`, com os mesmos vereditos e digests
+  de antes. Um clone não pode mudar a área útil.
+- `examples/sgv-profile-mascara.example.json`: o perfil 0.2.0, com área pela máscara e
+  ainda provisório. Os limiares são os do 0.1.0 até a calibração no AST-10 com os
+  candidatos clássicos e os da IA (`infra/benchmarks/corpora/ast10-mi1991/`).
+
 ## QualityProfile: linhagem, calibração e clones (EPIC-025 Lote 1)
 
 O perfil 2.0.0 carrega, dentro do documento que vai para o hash:

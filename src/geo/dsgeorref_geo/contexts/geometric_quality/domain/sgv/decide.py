@@ -39,8 +39,9 @@ def _digest(
     context: Box | None,
     hard: tuple[HardGate, ...],
     metrics: Mapping[str, float | None],
+    terrain: Box | None = None,
 ) -> str:
-    body = {
+    body: dict[str, Any] = {
         "candidate_sha256": candidate_sha,
         "profile_sha256": profile.sha256,
         "verifier_version": VERIFIER_VERSION,
@@ -48,6 +49,8 @@ def _digest(
         "hard_gates": [[g.name, g.passed, g.value, g.limit] for g in hard],
         "metrics": dict(metrics),
     }
+    if terrain is not None:  # EPIC-050 Lote 4: the mask's terrain the area came from
+        body["terrain"] = list(terrain)
     return digest(json.loads(json.dumps(body)))
 
 
@@ -57,9 +60,11 @@ def verify(
     gsd_m: float,
     reference_crs: str,
     context: Box | None = None,
+    terrain: Box | None = None,
 ) -> Verdict:
-    """The verdict on one homography-candidate 1.1.0 document."""
-    e = evidence_of(candidate, gsd_m, reference_crs, context)
+    """The verdict on one homography-candidate document; `terrain`, the bounding box of
+    the photo's analysis-mask terrain, is the useful area of an analysis_mask profile."""
+    e = evidence_of(candidate, gsd_m, reference_crs, context, terrain)
     raw = measure(e, profile)
     metrics = {name: None if v is None else round(v, DECIMALS) for name, v in raw.items()}
     hard = tuple(
@@ -82,5 +87,5 @@ def verify(
         hard_gates=hard,
         review_gates=review,
         metrics=metrics,
-        evidence_digest=_digest(candidate_sha, profile, context, hard, metrics),
+        evidence_digest=_digest(candidate_sha, profile, context, hard, metrics, terrain),
     )

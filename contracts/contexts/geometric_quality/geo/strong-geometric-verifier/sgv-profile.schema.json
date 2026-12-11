@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/geometric-quality/sgv-profile/2.0.0",
+  "$id": "https://dsgeorref.local/geometric-quality/sgv-profile/2.1.0",
   "title": "DSGeorref — QualityProfile (SGVProfile) do Strong Geometric Verifier",
-  "description": "EPIC-024 Lote 1 (ADR-046, REQ-QUAL-002, REQ-QUAL-004, REQ-SGVCAL-001/009). Imutável e versionado, com hash. Os gates duros são uma lista constante: nenhum perfil os desliga nem os afrouxa além do mínimo de inliers declarado. Cada gate revisável tem dois limiares (accept, reject), e entre eles fica a zona cinzenta, que dá reviewable, nunca accepted. Todos os gates revisáveis do catálogo são obrigatórios. provisional: true marca valores ainda não calibrados (BP-002). EPIC-025 Lote 1 (REQ-QUAL-004, 2.0.0): o perfil carrega a própria linhagem (oficial ou clone, perfil pai, autor, data e justificativa) e a calibração que o sustenta (corpus, digest, partição e SHA-256 do relatório). Um perfil não provisório exige calibração; um clone exige perfil pai, herda dele a calibração e o caráter provisório, e só aperta limiares (conferido contra o documento do pai). O estado no ciclo de vida (candidato, oficial, aposentado) fica no registro, fora do documento imutável.",
+  "description": "EPIC-024 Lote 1 (ADR-046, REQ-QUAL-002, REQ-QUAL-004, REQ-SGVCAL-001/009). Imutável e versionado, com hash. Os gates duros são uma lista constante: nenhum perfil os desliga nem os afrouxa além do mínimo de inliers declarado. Cada gate revisável tem dois limiares (accept, reject), e entre eles fica a zona cinzenta, que dá reviewable, nunca accepted. Todos os gates revisáveis do catálogo são obrigatórios. provisional: true marca valores ainda não calibrados (BP-002). EPIC-025 Lote 1 (REQ-QUAL-004, 2.0.0): o perfil carrega a própria linhagem (oficial ou clone, perfil pai, autor, data e justificativa) e a calibração que o sustenta (corpus, digest, partição e SHA-256 do relatório). Um perfil não provisório exige calibração; um clone exige perfil pai, herda dele a calibração e o caráter provisório, e só aperta limiares (conferido contra o documento do pai). O estado no ciclo de vida (candidato, oficial, aposentado) fica no registro, fora do documento imutável. A 2.1.0 (EPIC-050 Lote 4) acrescenta measurement.useful_area: border_band (como a 2.0.0: o retângulo da foto menos a faixa useful_area_border_ratio) ou analysis_mask (o terreno da máscara analítica da foto, EPIC-045: o retângulo que o envolve, em pixels originais; a faixa não é usada, e uma foto sem a sua máscara é recusada, nunca medida na faixa). Na 2.0.0 o campo não existe e vale border_band.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -20,7 +20,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "2.0.0"
+      "enum": [
+        "2.0.0",
+        "2.1.0"
+      ]
     },
     "profile_id": {
       "type": "string",
@@ -397,6 +400,12 @@
           "type": "number",
           "minimum": 0,
           "maximum": 0.4
+        },
+        "useful_area": {
+          "enum": [
+            "border_band",
+            "analysis_mask"
+          ]
         }
       }
     },
@@ -539,6 +548,35 @@
               "parent": {
                 "type": "object"
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "2.1.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "measurement": {
+            "required": [
+              "useful_area"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "measurement": {
+            "not": {
+              "required": [
+                "useful_area"
+              ]
             }
           }
         }
