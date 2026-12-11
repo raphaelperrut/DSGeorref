@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "registry_version": "1.0.0",
+  "registry_version": "1.1.0",
   "allowed_licenses": [
     "Apache-2.0",
     "BSD-3-Clause",
@@ -25,7 +25,15 @@
       "summary": "DISK + LightGlue em ONNX Runtime; só depois de falha clássica ou rejeição do SGV.",
       "runtime": "onnxruntime",
       "opt_in": true,
-      "packs": []
+      "packs": [
+        {
+          "pack_id": "disk-lightglue-onnx",
+          "pack_version": "1.0.0",
+          "sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4",
+          "status": "provisional",
+          "note": "LightGlue-ONNX v1.0.0: disk.onnx e disk_lightglue_fused_cpu.onnx (DISK e LightGlue, Apache-2.0); provisório até o benchmark do Lote 4"
+        }
+      ]
     }
   ]
 }

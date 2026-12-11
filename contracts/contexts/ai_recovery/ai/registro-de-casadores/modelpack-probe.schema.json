@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/ai-recovery/modelpack-probe/1.0.0",
+  "title": "DSGeorref — prova de execução de um ModelPack",
+  "description": "EPIC-050 Lote 2 (REQ-SDR-003, REQ-AI-005). O relatório do ops modelpack-probe: o pack, já verificado como no modelpack-verify, rodou aqui e rodou igual duas vezes? O runner casa uma cena sintética (textura de ruído suavizado, semente fixa) com ela mesma deformada por uma homografia conhecida, duas vezes. ok é true quando as duas execuções dão os mesmos pares (repeatable), há ao menos limits.min_matches pares e os cantos da cena, pela homografia estimada dos pares (MAGSAC, 3 px), caem a até limits.max_corner_error_px da deformação conhecida. keypoints: pontos-chave do DISK em cada imagem (dentro da máscara, até settings.max_keypoints). Não usa imagem do acervo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ok",
+    "matcher",
+    "settings",
+    "repeatable",
+    "keypoints",
+    "matches",
+    "corner_error_px",
+    "seconds_two_runs",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "matcher": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "matcher_id",
+        "pack_id",
+        "pack_version",
+        "pack_sha256",
+        "runtime",
+        "runtime_version"
+      ],
+      "properties": {
+        "matcher_id": {
+          "type": "string"
+        },
+        "pack_id": {
+          "type": "string"
+        },
+        "pack_version": {
+          "type": "string"
+        },
+        "pack_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "runtime_version": {
+          "type": "string"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_keypoints",
+        "threads"
+      ],
+      "properties": {
+        "max_keypoints": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "repeatable": {
+      "type": "boolean"
+    },
+    "keypoints": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "matches": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "corner_error_px": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "seconds_two_runs": {
+      "type": "number",
+      "minimum": 0
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_matches",
+        "max_corner_error_px"
+      ],
+      "properties": {
+        "min_matches": {
+          "type": "integer"
+        },
+        "max_corner_error_px": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

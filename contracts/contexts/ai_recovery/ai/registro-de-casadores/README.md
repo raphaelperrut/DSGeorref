@@ -10,6 +10,7 @@ REQ-AIE-006, REQ-AIE-008).
   (fica em `contracts/domain` porque é o modelo do ADR-052; a 2.0.0 substitui o esboço
   1.1.0, que não era usado por nenhum código).
 - `modelpack-verification.schema.json` 1.0.0: o relatório do `ops modelpack-verify`.
+- `modelpack-probe.schema.json` 1.0.0 (Lote 2): o relatório do `ops modelpack-probe`.
 - Exemplos em `examples/`. O pack de exemplo é fictício: dois arquivos pequenos de texto,
   só para mostrar o formato.
 - Domínio: `src/ai/dsgeorref_ai/contexts/ai_recovery/domain/`. Comando:
@@ -23,7 +24,7 @@ oficial, `infra/processing-plan/capability-catalog.json`).
 | Casador | Tipo | Capability | Runtime | Opt-in | Packs pinados |
 |---|---|---|---|---|---|
 | `classico` | classic | `classico@1.0.0` | — | não | nenhum (não usa modelo) |
-| `disk-lightglue` | ai | `ia-lightglue@1.0.0` | `onnxruntime` | sim | nenhum ainda (Lote 2) |
+| `disk-lightglue` | ai | `ia-lightglue@1.0.0` | `onnxruntime` | sim | `disk-lightglue-onnx` 1.0.0, `provisional` |
 
 Regras que o domínio confere:
 - ids de casador e capabilities não se repetem;
@@ -67,3 +68,37 @@ Confere, só lendo, se o pack pode rodar:
 Toda verificação aparece no relatório, passando ou não, para que uma recusa sempre diga o
 motivo. Saída: 0 quando o pack pode rodar; 3 quando alguma verificação falha ou o
 manifesto ou o registro não cumprem o contrato; 1 quando um arquivo não pode ser lido.
+
+## O runner DISK + LightGlue (Lote 2)
+
+O contrato do runner (ModelRunner, REQ-AI-005) fica em
+`src/ai/dsgeorref_ai/contexts/ai_recovery/domain/runner.py`:
+
+- entra um par de imagens de trabalho em tons de cinza, cada uma com a sua máscara
+  (terreno da foto, área válida da referência); saem os pontos casados das duas;
+- precisão float32 e device CPU;
+- determinismo `BOUNDED_NONDETERMINISTIC`: os mesmos arquivos e threads dão os mesmos pares
+  na mesma máquina (o probe confere), e outra máquina pode diferir nos últimos bits;
+- orçamento: até `max_keypoints` pontos-chave por imagem (os mais fortes dentro da máscara;
+  4096, como no spike #1127) e `threads` threads de CPU (1 por padrão).
+
+O runner só é montado depois que o pack passa nas mesmas verificações do
+`modelpack-verify`, e as sessões do ONNX Runtime são criadas a partir dos mesmos bytes cujo
+SHA-256 acabou de ser conferido. Os pontos que ele devolve fora das máscaras são
+descartados pelo georreferenciamento, seja o que for que o runner faça.
+
+O candidato de homografia feito por um casador de IA é a versão 1.3.0: ele diz qual
+casador, qual pack (id, versão e digest), qual runtime e versão, e passa pelo mesmo SGV
+que qualquer candidato. Quem decide quando a IA entra é o escalonamento do Lote 3.
+
+## `ops modelpack-probe MANIFEST --dir PASTA --registry ARQUIVO [--keypoints N] [--threads N]`
+
+Monta o runner e casa duas vezes uma cena sintética (textura de ruído suavizado, semente
+fixa) com ela mesma deformada por uma homografia conhecida. Passa quando:
+- as duas execuções dão exatamente os mesmos pares;
+- há pelo menos 50 pares;
+- os cantos, pela homografia estimada dos pares (MAGSAC, 3 px), caem a até 2 px da
+  deformação conhecida.
+
+Saída: 0 passou; 3 pack recusado, modelo ilegível para o runtime ou prova reprovada; 1 ONNX
+Runtime ausente ou mais antigo que o manifesto exige, ou arquivo ilegível.

@@ -16,7 +16,11 @@ REQ-HOM-001, REQ-SDR-001).
   `provisional: true` marca valores ainda não calibrados. O exemplo
   `examples/matching-profile.example.json` (1.0.0) traz os valores do spike #1127, e
   `examples/matching-profile-piramide.example.json` (1.1.0) os mesmos com a pirâmide.
-- `homography-candidate.schema.json` 1.2.0: o candidato de um par. A 1.2.0 (EPIC-047)
+- `homography-candidate.schema.json` 1.3.0: o candidato de um par. A 1.3.0 (EPIC-050 Lote 2)
+  é o candidato de um casador de IA (BC-009): `matcher` diz qual casador, capability,
+  ModelPack (id, versão e digest), runtime e versão e nível de determinismo; `levels` é
+  opcional (lista ou null). Candidato clássico continua 1.1.0 ou 1.2.0, sem `matcher`, e
+  as linhas de base gravadas não mudam. A 1.2.0 (EPIC-047)
   acrescenta `levels`, o histórico coarse-to-fine; um candidato sem pirâmide continua 1.1.0. A 1.1.0 (EPIC-024)
   acrescenta `inliers`, as correspondências em pixel original e coordenadas de mapa, sobre
   as quais o SGV mede cobertura, resíduos e estabilidade, e `window_origin`, que diz se a

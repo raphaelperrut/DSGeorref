@@ -9,6 +9,10 @@ working pixels and composes it into the contract spaces (ADR-041):
 With an analysis mask (EPIC-045 Lote 2), the target's features come only from its terrain;
 a mask that is not this photo's raises, as an unreadable input does.
 
+With an external matcher (an AI matcher of BC-009, EPIC-050 Lote 2), its correspondences
+take the place of RootSIFT's at the working level, the candidate names the matcher (schema
+1.3.0) and the rest is the same: estimation, pyramid and, later, the SGV.
+
 With a pyramid in the profile (EPIC-047), the coarse candidate is then refined level by
 level (refining.py); the candidate keeps the finest level that improved it and the
 history of every level.
@@ -33,6 +37,7 @@ from ..domain.homography import (
     HomographyCandidate,
     Inlier,
     MapFrame,
+    MatcherUse,
     MatchingProfile,
     WindowOrigin,
     derive_seed,
@@ -45,7 +50,12 @@ from .raster.reading import (
     read_reference,
     read_target,
 )
-from .vision.correspondences import MatchSet, correspondences
+from .vision.correspondences import (
+    ExternalMatcher,
+    MatchSet,
+    correspondences,
+    external_correspondences,
+)
 from .vision.estimation import estimate
 
 Matrix = NDArray[np.float64]
@@ -160,8 +170,13 @@ def homography_of(
     )
 
 
-def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCandidate:
-    """The candidate of `pair`; unreadable inputs raise, everything else is coded."""
+def georeference_pair(
+    pair: PairInput,
+    profile: MatchingProfile,
+    external: tuple[ExternalMatcher, MatcherUse] | None = None,
+) -> HomographyCandidate:
+    """The candidate of `pair`; unreadable inputs raise, everything else is coded. With
+    `external`, that matcher finds the correspondences and the candidate names it."""
     seed = derive_seed(profile.seed_base, pair.target_sha256, pair.reference_sha256, profile.sha256)
     gsd = profile.preparation.working_gsd_m
     target = read_target(pair.target_path, pair.target_gsd_m, gsd)
@@ -171,7 +186,11 @@ def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCa
         target = replace(target, terrain=terrain.working)
     try:
         reference = read_reference(pair.reference_path, pair.frame, pair.window, gsd)
-        outcome = homography_of(target, reference, profile, seed)
+        if external is None:
+            outcome = homography_of(target, reference, profile, seed)
+        else:
+            found = external_correspondences(target, reference, profile, external[0])
+            outcome = outcome_of(found, target, reference, profile, seed)
     except NoValidPixels as error:
         outcome = Outcome(None, ("no_overlap", str(error)), (0, 0, 0, 0))
     levels = None
@@ -196,4 +215,5 @@ def georeference_pair(pair: PairInput, profile: MatchingProfile) -> HomographyCa
         inliers=outcome.inliers,
         window_origin=pair.window_origin,
         levels=levels,
+        matcher=None if external is None else external[1],
     )

@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "ok": true,
+  "matcher": {
+    "matcher_id": "disk-lightglue",
+    "pack_id": "disk-lightglue-onnx",
+    "pack_version": "1.0.0",
+    "pack_sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4",
+    "runtime": "onnxruntime",
+    "runtime_version": "1.32.0"
+  },
+  "settings": {
+    "max_keypoints": 4096,
+    "threads": 1
+  },
+  "repeatable": true,
+  "keypoints": [
+    1556,
+    1668
+  ],
+  "matches": 1392,
+  "corner_error_px": 0.255,
+  "seconds_two_runs": 25.948,
+  "limits": {
+    "min_matches": 50,
+    "max_corner_error_px": 2.0
+  }
+}
