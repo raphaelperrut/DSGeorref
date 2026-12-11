@@ -83,3 +83,30 @@ def read_terrain(folder: Path, photo: tuple[str, int, int], shape: tuple[int, in
     working = cv2.resize(terrain, (cols, rows), interpolation=cv2.INTER_AREA) == FULL
     share = float(found["document"]["areas"]["terrain"])
     return Terrain(np.asarray(working, np.bool_), found["sha256"], share)
+
+
+def terrain_box(
+    folder: Path, photo: tuple[str, int, int]
+) -> tuple[tuple[float, float, float, float], str]:
+    """The bounding box of the mask's terrain in original pixels (corner convention:
+    x0, y0, x1, y1) and the mask document's SHA-256 (EPIC-050 Lote 4: the useful area
+    of an SGV profile that measures on the mask)."""
+    found = mask_reference(folder)
+    raster = _check(found["document"], folder, photo)
+    with (
+        warnings.catch_warnings(category=NotGeoreferencedWarning, action="ignore"),
+        rasterio.open(raster) as src,
+    ):
+        classes = src.read(1)
+    rows, cols = np.nonzero(classes == mk.TERRAIN)
+    if rows.size == 0:
+        raise MaskUnusable("a máscara não tem terreno")
+    _sha, width, height = photo
+    sx, sy = width / classes.shape[1], height / classes.shape[0]
+    box = (
+        float(cols.min()) * sx,
+        float(rows.min()) * sy,
+        float(cols.max() + 1) * sx,
+        float(rows.max() + 1) * sy,
+    )
+    return box, str(found["sha256"])

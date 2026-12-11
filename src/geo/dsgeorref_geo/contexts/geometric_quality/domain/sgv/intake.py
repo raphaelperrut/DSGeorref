@@ -32,7 +32,11 @@ def _array(raw: Any, columns: int, where: str) -> np.ndarray:
 
 
 def evidence_of(
-    candidate: Mapping[str, Any], gsd_m: float, reference_crs: str, context: Box | None
+    candidate: Mapping[str, Any],
+    gsd_m: float,
+    reference_crs: str,
+    context: Box | None,
+    terrain: Box | None = None,
 ) -> Evidence:
     if candidate.get("schema_version") not in CANDIDATE_VERSIONS:
         raise SgvError("candidato: o SGV lê homography-candidate 1.1.0, 1.2.0 ou 1.3.0")
@@ -69,6 +73,7 @@ def evidence_of(
             reference_crs=reference_crs,
             window=(window[0], window[1], window[2], window[3]),
             context=context,
+            terrain=terrain,
         )
     except (KeyError, TypeError, IndexError, ValueError) as error:
         if isinstance(error, SgvError):

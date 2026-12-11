@@ -232,7 +232,7 @@ _CORPUS_CALLS: dict[str, Any] = {
         man, Path(a.candidates), _path(a.root), env, _path(a.verdicts), _result(a)
     ),
     "georef-verify": lambda mod, a, man, env: mod.georef_verify_file(
-        man, Path(a.candidates), Path(a.sgv_profile), Path(a.out), _path(a.root), env
+        man, Path(a.candidates), Path(a.sgv_profile), Path(a.out), _path(a.root), env, a.masks
     ),
     "georef-provenance": lambda mod, a, man, env: mod.georef_provenance_file(
         man,

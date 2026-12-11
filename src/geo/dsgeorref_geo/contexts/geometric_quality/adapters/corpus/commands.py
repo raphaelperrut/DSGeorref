@@ -148,8 +148,10 @@ def georef_verify_file(
     out: Path,
     root: Path | None,
     env: Mapping[str, str],
+    masks: Path | str | None = None,
 ) -> tuple[dict[str, Any], int]:
-    return sgv_verify_file(manifest, candidates, sgv_profile, out, root, env)
+    found = None if masks is None else Path(masks)
+    return sgv_verify_file(manifest, candidates, sgv_profile, out, root, env, found)
 
 
 def georef_provenance_file(

@@ -18,6 +18,15 @@ def _stricter(name: str, child: float, parent: float) -> bool:
     return child <= parent if metric.direction == "lower_is_better" else child >= parent
 
 
+def _measurement(profile: SgvProfile) -> tuple[int, int, float, str]:
+    return (
+        profile.jacobian_grid,
+        profile.coverage_grid,
+        profile.useful_area_border_ratio,
+        profile.useful_area,
+    )
+
+
 def clone_violations(child: SgvProfile, parent: SgvProfile) -> list[str]:
     out = []
     if child.lineage.origin != "custom":
@@ -30,8 +39,8 @@ def clone_violations(child: SgvProfile, parent: SgvProfile) -> list[str]:
         "classe de entrada": (child.input_class, parent.input_class),
         "estrato": (dict(child.stratum), dict(parent.stratum)),
         "medição": (
-            (child.jacobian_grid, child.coverage_grid, child.useful_area_border_ratio),
-            (parent.jacobian_grid, parent.coverage_grid, parent.useful_area_border_ratio),
+            _measurement(child),
+            _measurement(parent),
         ),
     }
     out += [f"o clone não pode mudar {what}" for what, (a, b) in kept.items() if a != b]

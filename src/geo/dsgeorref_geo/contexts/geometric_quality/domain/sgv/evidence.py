@@ -28,3 +28,4 @@ class Evidence:
     reference_crs: str
     window: Box  # the reference window the candidate was matched in
     context: Box | None  # the prior area in the reference CRS, when declared
+    terrain: Box | None = None  # terrain bounding box of the photo's mask, original pixels

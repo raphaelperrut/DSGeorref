@@ -928,6 +928,10 @@
       "en": "at most this many eligible pairs run with the AI, in manifest order; the rest are over_budget",
       "pt-BR": "no máximo estes pares elegíveis rodam com a IA, na ordem do manifesto; o resto fica over_budget"
     },
+    "arg.sgv_masks": {
+      "en": "folder of ops georef-masks for this corpus: an SGV profile 2.1.0 with useful_area analysis_mask measures on each photo's terrain (required by such a profile, refused with any other)",
+      "pt-BR": "pasta do ops georef-masks deste corpus: um perfil do SGV 2.1.0 com useful_area analysis_mask mede no terreno de cada foto (exigida por esse perfil, recusada com outro)"
+    },
     "arg.modelpack_manifest": {
       "en": "the ModelPack manifest (model-pack-manifest 2.0.0)",
       "pt-BR": "o manifesto do ModelPack (model-pack-manifest 2.0.0)"
