@@ -39,6 +39,7 @@ class LoadedMatcher:
     runner: DiskLightGlue
     use: MatcherUse
     report: dict[str, Any]
+    license: str  # SPDX of the pack
 
 
 def _read(path: Path) -> tuple[Any, str]:
@@ -83,4 +84,4 @@ def load_matcher(
         runtime_version=runner.version,
         determinism_level=pack.determinism_level,
     )
-    return LoadedMatcher(runner, use, report)
+    return LoadedMatcher(runner, use, report, pack.license_spdx)

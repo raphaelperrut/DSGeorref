@@ -114,7 +114,7 @@ COMMANDS: tuple[str, ...] = (
         *("mask-build", "mask-preview", "mask-correct", "modelpack-probe"),
         *("metadata-regions", "metadata-extract", "metadata-review", "metadata-capture"),
         *("artifactset-verify", "artifactset-publish", "artifactset-recover", "modelpack-verify"),
-        "georef-masks",
+        *("georef-masks", "georef-escalate"),
     ),
     *(
         "quality-profile-init",
@@ -149,7 +149,7 @@ def run(
     if action == "georef-results":
         return results(args, env, out)
     if action in ("output-grid", "cog-validate") or action.startswith(FAMILIES):
-        return output(action, args, out, err, m)
+        return output(action, args, out, err, m, env)
     if action.startswith("plan-"):
         return planning(action, args, out)
     if action.startswith("quality-profile-") or action in ("sgv-calibrate", "source-fetch"):

@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/ai-recovery/escalation/1.0.0",
+  "title": "DSGeorref — escalonamento para o casador de IA",
+  "description": "EPIC-050 Lote 3 (ADR-051, REQ-AIE-001, REQ-AIE-002, REQ-AIE-004, REQ-AIE-006, REQ-AIE-009; decisão D3 do Owner). O escalation.json do ops georef-escalate: cada par da rodada clássica, com o que o checkpoint clássico diz dele (status, falha, veredito do SGV e classe de falha), a decisão e o motivo em palavras. Só escalam classic_failed (o clássico não fez homografia) e sgv_rejected (o SGV rejeitou o candidato clássico); nunca depois de accepted ou reviewable, nem com classic_problem ou verdict_missing. Os elegíveis rodam com a IA até budget.max_pairs, na ordem do manifesto; o resto é over_budget. Sem ONNX Runtime ou com pack recusado, os elegíveis ficam unavailable e unavailable_reason diz por quê. ai é o resultado da IA no par (status, falha, correspondências, resíduos ou problema), presente só em escalated. Os candidatos de IA ficam na mesma pasta, com um run.json cujo runner é o modelo, e passam pelo mesmo georef-verify. ok é true quando nenhum par elegível ficou sem rodar (over_budget, unavailable) e nenhum par da IA teve problema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ok",
+    "corpus_id",
+    "corpus_digest",
+    "classic",
+    "capability",
+    "available",
+    "unavailable_reason",
+    "matcher",
+    "budget",
+    "pairs",
+    "eligible",
+    "escalated",
+    "not_eligible",
+    "over_budget",
+    "unavailable",
+    "ai_estimated",
+    "ai_failed",
+    "ai_problems",
+    "seconds"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "corpus_id": {
+      "type": "string"
+    },
+    "corpus_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "classic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_profile",
+        "run_sha256",
+        "verify_sha256"
+      ],
+      "properties": {
+        "run_profile": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "run_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "verify_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "capability": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "available": {
+      "type": "boolean"
+    },
+    "unavailable_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "matcher": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "o casador que rodou, como no candidato 1.3.0 (matcher)"
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_pairs",
+        "max_keypoints",
+        "threads"
+      ],
+      "properties": {
+        "max_pairs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_keypoints": {
+          "type": "integer",
+          "minimum": 64
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair_id",
+          "kind",
+          "classic",
+          "decision",
+          "reason",
+          "detail",
+          "ai"
+        ],
+        "properties": {
+          "pair_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "positive",
+              "negative"
+            ]
+          },
+          "classic": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "failure",
+              "verdict",
+              "failure_class"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "estimated",
+                  "failed",
+                  null
+                ]
+              },
+              "failure": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verdict": {
+                "enum": [
+                  "accepted",
+                  "reviewable",
+                  "rejected",
+                  null
+                ]
+              },
+              "failure_class": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "decision": {
+            "enum": [
+              "escalated",
+              "not_eligible",
+              "over_budget",
+              "unavailable"
+            ]
+          },
+          "reason": {
+            "enum": [
+              "classic_failed",
+              "sgv_rejected",
+              "classic_accepted",
+              "classic_reviewable",
+              "classic_problem",
+              "verdict_missing"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "ai": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "failure",
+                  "correspondences",
+                  "residuals",
+                  "problem"
+                ],
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "estimated",
+                      "failed",
+                      null
+                    ]
+                  },
+                  "failure": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "correspondences": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "residuals": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "problem": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "decision": {
+                  "const": "escalated"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "ai": {
+                  "type": "object"
+                },
+                "reason": {
+                  "enum": [
+                    "classic_failed",
+                    "sgv_rejected"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "ai": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "decision": {
+                  "const": "not_eligible"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "classic_accepted",
+                    "classic_reviewable",
+                    "classic_problem",
+                    "verdict_missing"
+                  ]
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "reason": {
+                  "enum": [
+                    "classic_failed",
+                    "sgv_rejected"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "eligible": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "escalated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "not_eligible": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "over_budget": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unavailable": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ai_estimated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ai_failed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ai_problems": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0
+    }
+  }
+}

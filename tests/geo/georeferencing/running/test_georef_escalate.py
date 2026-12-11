@@ -1,0 +1,176 @@
+"""EPIC-050 Lote 3: `ops georef-escalate` over the synthetic corpus (ADR-051, decision D3).
+
+The AI matcher here is a stand-in (RootSIFT dressed as the external matcher, as in the
+Lote 2 test of the port), so no model nor ONNX Runtime is needed: what is checked is the
+escalation itself. The real pack is checked by `ops modelpack-probe`."""
+
+import json
+import shutil
+from pathlib import Path
+
+import jsonschema
+import pytest
+from conftest import NEGATIVE, POSITIVE, ROOT, build_corpus, matching_profile, run
+from dsgeorref_ai.contexts.ai_recovery.adapters.escalation import commands as escalation
+from dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.loading import LoadedMatcher
+from dsgeorref_ai.contexts.ai_recovery.domain import RunnerSettings
+from dsgeorref_geo.contexts.georeferencing.adapters.vision.features import detect
+from dsgeorref_geo.contexts.georeferencing.adapters.vision.matching import match
+from dsgeorref_geo.contexts.georeferencing.domain.homography import MatcherUse, parse_profile
+
+SGV = ROOT / "contracts/contexts/geometric_quality/geo/strong-geometric-verifier"
+SCHEMA = json.loads(
+    (
+        ROOT / "contracts/contexts/ai_recovery/ai/registro-de-casadores/escalation.schema.json"
+    ).read_text(encoding="utf-8")
+)
+PACK = ROOT / "infra/ai/model-packs/disk-lightglue-onnx-1.0.0.json"
+REGISTRY = ROOT / "infra/ai/matcher-registry.json"
+USE = MatcherUse(
+    matcher_id="disk-lightglue",
+    matcher_version="1.0.0",
+    capability="ia-lightglue@1.0.0",
+    pack_id="disk-lightglue-onnx",
+    pack_version="1.0.0",
+    pack_sha256="c" * 64,
+    runtime="onnxruntime",
+    runtime_version="1.32.0",
+    determinism_level="BOUNDED_NONDETERMINISTIC",
+)
+
+
+class StandIn:
+    def __init__(self, profile):
+        self.profile, self.settings = profile, RunnerSettings()
+
+    def match(self, target, target_mask, reference, reference_mask):
+        det = self.profile.detection
+        args = (det.tile_px, det.tile_overlap_px, det.max_features_per_tile)
+        a, b = detect(target, target_mask, *args), detect(reference, reference_mask, *args)
+        found = match(a, b, target.shape, self.profile.matching, 7)
+        return a.xy[found.target], b.xy[found.reference], len(a), len(b)
+
+
+@pytest.fixture(scope="module")
+def classic(tmp_path_factory: pytest.TempPathFactory, pair):
+    """The classic run, verified twice: with the example SGV (both accepted) and with a
+    stricter one (both rejected)."""
+    base = tmp_path_factory.mktemp("classica")
+    manifest, root = build_corpus(base, pair)
+    profile = matching_profile(base)
+    out = base / "candidatos"
+    args = [str(manifest), "--profile", str(profile), "--out", str(out), "--root", str(root)]
+    assert run(*args, "--pair", POSITIVE, "--pair", NEGATIVE)[0] == 0
+    strict = json.loads((SGV / "examples/sgv-profile.example.json").read_text(encoding="utf-8"))
+    strict["hard_limits"]["min_inliers"] = 100000
+    (base / "sgv-estrito.json").write_text(json.dumps(strict), encoding="utf-8")
+    for name, sgv in (
+        ("aceitos", SGV / "examples/sgv-profile.example.json"),
+        ("rejeitados", base / "sgv-estrito.json"),
+    ):
+        verify = [str(manifest), "--candidates", str(out), "--sgv-profile", str(sgv)]
+        assert (
+            run(*verify, "--out", str(base / name), "--root", str(root), command="georef-verify")[0]
+            == 0
+        )
+    return base, manifest, root, profile, out
+
+
+@pytest.fixture
+def stand_in(monkeypatch: pytest.MonkeyPatch, classic):
+    profile = parse_profile(json.loads(classic[3].read_text(encoding="utf-8")))
+    loaded = LoadedMatcher(StandIn(profile), USE, {}, "Apache-2.0")  # type: ignore[arg-type]
+    monkeypatch.setattr(escalation, "load_matcher", lambda *_args: loaded)
+
+
+def escalate(classic, verdicts: str, out: Path, *extra: str, pack_dir: Path | None = None):
+    base, manifest, root, profile, candidates = classic
+    args = [str(manifest), "--classic", str(candidates), "--verdicts", str(base / verdicts)]
+    args += ["--profile", str(profile), "--out", str(out), "--root", str(root)]
+    args += [
+        "--modelpack",
+        str(PACK),
+        "--pack-dir",
+        str(pack_dir or base),
+        "--registry",
+        str(REGISTRY),
+    ]
+    return run(*args, *extra, command="georef-escalate")
+
+
+def test_accepted_pairs_never_escalate(tmp_path: Path, classic, stand_in) -> None:
+    code, report = escalate(classic, "aceitos", tmp_path / "ia")
+    jsonschema.validate(report, SCHEMA)
+    assert code == 0 and report["ok"] and report["escalated"] == 0 and report["eligible"] == 0
+    assert {r["reason"] for r in report["pairs"]} == {"classic_accepted"}
+    assert all(r["decision"] == "not_eligible" and r["ai"] is None for r in report["pairs"])
+    assert not (tmp_path / "ia" / "run.json").exists()  # nothing ran with the AI
+
+
+def test_rejected_pairs_escalate_and_go_through_the_same_sgv(
+    tmp_path: Path, classic, stand_in
+) -> None:
+    code, report = escalate(classic, "rejeitados", tmp_path / "ia")
+    jsonschema.validate(report, SCHEMA)
+    assert code == 0 and report["ok"] and report["escalated"] == 2
+    assert {r["reason"] for r in report["pairs"]} == {"sgv_rejected"}
+    assert all("insufficient_evidence" in r["detail"] for r in report["pairs"])
+    assert report["ai_estimated"] == 2 and report["matcher"]["matcher_id"] == "disk-lightglue"
+    out = tmp_path / "ia"
+    ran = json.loads((out / "run.json").read_text(encoding="utf-8"))
+    assert ran["runner"]["kind"] == "model" and ran["runner"]["model"]["license"] == "Apache-2.0"
+    assert ran["runner"]["libraries"]["onnxruntime"] == "1.32.0"
+    candidate = json.loads((out / f"{POSITIVE}.json").read_text(encoding="utf-8"))
+    assert (
+        candidate["schema_version"] == "1.3.0"
+        and candidate["matcher"]["pack_id"] == "disk-lightglue-onnx"
+    )
+    assert json.loads((out / "escalation.json").read_text(encoding="utf-8")) == report
+    # the same georef-verify judges the AI candidates like any other
+    manifest, root = classic[1], classic[2]
+    verify = [
+        str(manifest),
+        "--candidates",
+        str(out),
+        "--sgv-profile",
+        str(SGV / "examples/sgv-profile.example.json"),
+    ]
+    code, verdicts = run(
+        *verify, "--out", str(tmp_path / "v"), "--root", str(root), command="georef-verify"
+    )
+    assert code == 0 and verdicts["accepted"] == 2
+
+
+def test_the_budget_leaves_pairs_over_it_explicitly(tmp_path: Path, classic, stand_in) -> None:
+    code, report = escalate(classic, "rejeitados", tmp_path / "ia", "--max-pairs", "1")
+    assert code == 3 and not report["ok"]
+    assert [r["decision"] for r in report["pairs"]] == ["escalated", "over_budget"]
+    assert report["over_budget"] == 1 and report["pairs"][1]["ai"] is None
+
+
+def test_without_a_usable_pack_the_eligible_are_unavailable(tmp_path: Path, classic) -> None:
+    code, report = escalate(classic, "rejeitados", tmp_path / "ia", pack_dir=tmp_path)
+    jsonschema.validate(report, SCHEMA)
+    assert code == 3 and not report["available"] and report["unavailable"] == 2
+    assert "files" in report["unavailable_reason"] and report["matcher"] is None
+    assert not (tmp_path / "ia" / "run.json").exists()
+
+
+def test_unusable_inputs_exit_1(tmp_path: Path, classic, stand_in) -> None:
+    base = classic[0]
+    masks = tmp_path / "mascaras"
+    masks.mkdir()
+    (masks / "masks.json").write_text("{}", encoding="utf-8")
+    assert escalate(classic, "rejeitados", tmp_path / "a", "--masks", str(masks))[0] == 1
+    assert escalate(classic, "rejeitados", tmp_path / "b", "--max-pairs", "0")[0] == 1
+    assert escalate(classic, "rejeitados", base / "candidatos")[0] == 1  # same folder
+    done = tmp_path / "c"
+    assert escalate(classic, "rejeitados", done)[0] == 0
+    assert escalate(classic, "rejeitados", done)[0] == 1  # never over an earlier escalation
+    # an AI run is not a classic checkpoint
+    fake = tmp_path / "falsa"
+    shutil.copytree(done, fake)
+    args = [str(classic[1]), "--classic", str(fake), "--verdicts", str(base / "rejeitados")]
+    args += ["--profile", str(classic[3]), "--out", str(tmp_path / "d"), "--root", str(classic[2])]
+    args += ["--modelpack", str(PACK), "--pack-dir", str(base), "--registry", str(REGISTRY)]
+    assert run(*args, command="georef-escalate")[0] == 1

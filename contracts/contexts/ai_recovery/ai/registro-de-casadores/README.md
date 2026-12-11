@@ -11,6 +11,7 @@ REQ-AIE-006, REQ-AIE-008).
   1.1.0, que não era usado por nenhum código).
 - `modelpack-verification.schema.json` 1.0.0: o relatório do `ops modelpack-verify`.
 - `modelpack-probe.schema.json` 1.0.0 (Lote 2): o relatório do `ops modelpack-probe`.
+- `escalation.schema.json` 1.0.0 (Lote 3): o `escalation.json` do `ops georef-escalate`.
 - Exemplos em `examples/`. O pack de exemplo é fictício: dois arquivos pequenos de texto,
   só para mostrar o formato.
 - Domínio: `src/ai/dsgeorref_ai/contexts/ai_recovery/domain/`. Comando:
@@ -102,3 +103,41 @@ fixa) com ela mesma deformada por uma homografia conhecida. Passa quando:
 
 Saída: 0 passou; 3 pack recusado, modelo ilegível para o runtime ou prova reprovada; 1 ONNX
 Runtime ausente ou mais antigo que o manifesto exige, ou arquivo ilegível.
+
+## `ops georef-escalate` (Lote 3): quando a IA entra
+
+```bash
+dsgeorref ops georef-run MANIFESTO --profile PERFIL --out classico --root RAIZ
+dsgeorref ops georef-verify MANIFESTO --candidates classico --sgv-profile SGV --out vereditos --root RAIZ
+dsgeorref ops georef-escalate MANIFESTO --classic classico --verdicts vereditos \
+  --profile PERFIL-IA --out ia --root RAIZ \
+  --modelpack infra/ai/model-packs/disk-lightglue-onnx-1.0.0.json --pack-dir PASTA-DO-PACK \
+  --registry infra/ai/matcher-registry.json [--max-pairs N] [--keypoints N] [--threads N]
+dsgeorref ops georef-verify MANIFESTO --candidates ia --sgv-profile SGV --out vereditos-ia --root RAIZ
+```
+
+A rodada clássica e os vereditos dela são o ponto de partida (ADR-051, REQ-AIE-002). Cada
+par da rodada clássica recebe uma decisão, com o motivo em palavras
+(`domain/escalation.py`):
+
+| Motivo | Escala? | Quando |
+|---|---|---|
+| `classic_failed` | sim | o clássico não fez homografia (o código da falha vai junto) |
+| `sgv_rejected` | sim | o SGV rejeitou o candidato clássico (a classe de falha vai junto) |
+| `classic_accepted` | não | o SGV aceitou: a IA nunca entra depois de um aceite |
+| `classic_reviewable` | não | o SGV mandou para revisão: quem decide é a pessoa |
+| `classic_problem` | não | o par não rodou no clássico ou não teve veredito utilizável |
+| `verdict_missing` | não | o candidato clássico não tem veredito do SGV |
+
+- **Orçamento:** os elegíveis rodam na ordem do manifesto, até `--max-pairs` (padrão 100);
+  o resto fica `over_budget`, nunca descartado em silêncio.
+- **Sem ONNX Runtime ou com o pack recusado:** os elegíveis ficam `unavailable`, com o
+  motivo; o resultado clássico não muda.
+- **Mesmas janelas e máscaras:** se a rodada clássica usou `--search` ou `--masks`, as
+  mesmas pastas são exigidas (conferidas pelo SHA-256 do `run.json`).
+- **Os candidatos de IA** vão para `--out`, com um `run.json` cujo runner é o modelo (pack,
+  digest e licença; o ONNX Runtime entre as bibliotecas). Um `georef-verify` dessa pasta os
+  julga como a qualquer candidato: o SGV nunca lê qual casador fez o candidato.
+- Saída: 0 quando todo par elegível rodou com a IA (ou nenhum era elegível); 3 quando algum
+  elegível não rodou (orçamento, IA indisponível ou problema no par), e os outros seguiram;
+  1 para entrada inutilizável.
