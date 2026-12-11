@@ -39,6 +39,22 @@ REQ-HOM-001, REQ-SDR-001).
   janela veio do manifesto, da busca (com posição, origem e score) ou de chamada direta. Exemplos de um
   candidato estimado e de uma falha em `examples/`.
 
+- `estimation-probe.schema.json` 1.0.0 (EPIC-051 Lote 2, decisão D3 do Owner): o relatório
+  de `ops estimation-probe`. Cinco cenas sintéticas de sementes fixas (deformação projetiva
+  conhecida, ruído e outliers; nenhuma imagem) passam pelo mesmo `estimate` do pipeline,
+  com USAC_MAGSAC e com RANSAC. Cada execução é comparada com o gabarito gravado
+  (`infra/benchmarks/estimation-probe/golden.json`):
+  - mesma implementação, conferida pelo SHA-256 das configurações;
+  - mesmo status;
+  - cantos projetados a até 0,5 px;
+  - inliers a até um;
+  - e a até 2 px da deformação verdadeira.
+
+  Serve para pegar uma troca de plataforma ou de OpenCV que mude resultados. Mudar de
+  propósito uma implementação ou o OpenCV exige gravar um gabarito novo
+  (`--record ARQUIVO`) na mesma mudança. Saída 0 compatível, 3 incompatível (diz o que
+  mudou e quanto), 1 gabarito ilegível.
+
 ## Regras
 
 - **Espaços explícitos (ADR-041).** A homografia leva pixels da imagem original do alvo
