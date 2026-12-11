@@ -4,7 +4,7 @@
 - **Categoria:** `AIE`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-051`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Definido pelo épico vinculado`
 
 ## Requisito

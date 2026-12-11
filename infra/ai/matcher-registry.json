@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "registry_version": "1.1.0",
+  "registry_version": "1.2.0",
   "allowed_licenses": [
     "Apache-2.0",
     "BSD-3-Clause",
@@ -30,8 +30,8 @@
           "pack_id": "disk-lightglue-onnx",
           "pack_version": "1.0.0",
           "sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4",
-          "status": "provisional",
-          "note": "LightGlue-ONNX v1.0.0: disk.onnx e disk_lightglue_fused_cpu.onnx (DISK e LightGlue, Apache-2.0); provisório até o benchmark do Lote 4"
+          "status": "promoted",
+          "note": "LightGlue-ONNX v1.0.0: disk.onnx e disk_lightglue_fused_cpu.onnx (DISK e LightGlue, Apache-2.0); promovido pelo benchmark do EPIC-050 Lote 4 no AST-10 (infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-050-cascata.json): 22 de 23 positivos com homografia, nenhum dos 11 negativos casado, nenhum falso aceite com o SGV 0.3.0"
         }
       ]
     }

@@ -1,15 +1,18 @@
 # Registro oficial de casadores e ModelPacks (BC-009, EPIC-050)
 
-- `matcher-registry.json` (1.1.0): os casadores que a instância conhece e os ModelPacks que
+- `matcher-registry.json` (1.2.0): os casadores que a instância conhece e os ModelPacks que
   cada casador de IA pode usar. Contrato e regras:
   `contracts/contexts/ai_recovery/ai/registro-de-casadores/`.
 - `model-packs/disk-lightglue-onnx-1.0.0.json`: o manifesto do pack DISK + LightGlue, pinado
-  no registro como `provisional` até o benchmark do Lote 4.
+  no registro como `promoted` desde o benchmark do EPIC-050 Lote 4 no AST-10
+  (`infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-050-cascata.json`). Para voltar
+  atrás, o pin passa a `disabled` (fica registrado e nunca roda) e o casador clássico
+  segue intacto.
 
 | Casador | Capability | Pack pinado | Status |
 |---|---|---|---|
 | `classico` | `classico@1.0.0` | nenhum (não usa modelo) | — |
-| `disk-lightglue` | `ia-lightglue@1.0.0` | `disk-lightglue-onnx` 1.0.0 | `provisional` |
+| `disk-lightglue` | `ia-lightglue@1.0.0` | `disk-lightglue-onnx` 1.0.0 | `promoted` |
 
 ## Instalar a IA (opcional)
 

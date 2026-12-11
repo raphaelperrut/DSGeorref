@@ -219,3 +219,27 @@ def test_the_cli_verifies_a_pack(tmp_path: Path) -> None:
     out = io.StringIO()
     assert main.main([*argv, "--registry", str(OFFICIAL)], env, out, io.StringIO()) == 3
     assert json.loads(out.getvalue())["status"] is None
+
+
+def test_independent_ai_capability_lifecycle_and_promotion(tmp_path: Path) -> None:
+    """REQ-AI-013: each pin has its own lifecycle (provisional, promoted, disabled), a pack
+    is versioned by id, version and digest, rolling back is disabling the newer pin, and
+    none of it touches the classic matcher, which never has a pack."""
+    manifest = _json(EXAMPLE_MANIFEST)
+    for status in ("provisional", "promoted"):
+        report, code = _verify(tmp_path, manifest, _registry(status=status))
+        assert code == 0 and report["verdict"] == "usable", status
+    report, code = _verify(tmp_path, manifest, _registry(status="disabled"))
+    assert code == 3 and _failed(report) == ["status"]
+    # rollback: a newer pin of the same pack is disabled, the older one keeps running
+    rolled = _registry(status="promoted")
+    newer = {**rolled["matchers"][1]["packs"][0], "pack_version": "1.1.0", "sha256": "e" * 64}
+    rolled["matchers"][1]["packs"].append({**newer, "status": "disabled", "note": "rollback"})
+    parsed = parse_registry(rolled)
+    assert [p.status for p in parsed.matchers[1].packs] == ["promoted", "disabled"]
+    assert _verify(tmp_path, manifest, rolled)[1] == 0
+    classic = parsed.matchers[0]
+    assert classic.kind == "classic" and classic.packs == () and not classic.opt_in
+    # the official registry: the DISK + LightGlue pack was promoted by the EPIC-050 benchmark
+    official = parse_registry(_json(OFFICIAL))
+    assert [p.status for m in official.matchers for p in m.packs] == ["promoted"]
