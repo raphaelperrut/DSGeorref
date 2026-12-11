@@ -217,6 +217,24 @@ A tolerância do candidato "bom" (RMSE contra o gabarito) é decisão do Owner, 
 benchmark do EPIC-050, e confere em `validation_protected` que o falso aceite continua
 zero (REQ-SGVCAL-008).
 
+### Primeira rodada (10–11/12/2026) e calibração do SGV 0.3.0
+
+`benchmark-epic-050-cascata.json` guarda a primeira rodada, só com métricas e hashes.
+- **Clássico:** em `development`, mediana de 342 m e 1 positivo a até 150 m.
+- **IA:** 15 de 15 positivos com homografia em `development` (mediana de 104 m, com piso
+  de ~40 m) e 7 de 8 em `validation_protected`. Nenhum dos 11 negativos virou homografia.
+- **SGV 0.2.0:** rejeitou todos os candidatos da IA pelo resíduo não afim. Nos bons ele vai
+  de 104 a 334 m, pelo relevo e pela câmera; nos desastres do clássico, passa de 780 m.
+
+O Owner decidiu (11/12/2026):
+- tolerância de 200 m;
+- perfil 0.3.0, com resíduo não afim que aceita até 350 m e rejeita a partir de 800 m, e
+  escala local que aceita até 1,30.
+
+`epic-050-calibracao.ps1` julga os mesmos candidatos com o rascunho
+`sgv-aerofoto-historica@0.3.0-rascunho.json` e mede a calibração em `development`. Com o
+relatório, o agente escreve a versão 0.3.0 calibrada.
+
 ## Proveniência do EPIC-026
 
 `benchmark-epic-026-proveniencia.json` resume a demonstração do Lote 3 do EPIC-026 nos 22

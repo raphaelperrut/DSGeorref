@@ -1,0 +1,841 @@
+{
+ "schema": "benchmark-epic-050-cascata",
+ "epic": "EPIC-050 (#412) Lote 4, primeira rodada (Owner, 10–11/12/2026)",
+ "corpus_id": "ast10-mi1991",
+ "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+ "commands": "infra/benchmarks/corpora/ast10-mi1991/epic-050-cascata.ps1 (-Tolerancia 150)",
+ "sgv_profile": {
+  "profile_id": "sgv-aerofoto-historica",
+  "profile_version": "0.2.0",
+  "sha256": "b1e1a968fadfd5506b57a50063b3427e034c2f055693b76f204d5c427819adc3"
+ },
+ "useful_area": "analysis_mask",
+ "matching_profiles": {
+  "classico": {
+   "profile_id": "classico-spike-1127",
+   "profile_version": "0.1.0",
+   "sha256": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003"
+  },
+  "ia": {
+   "profile_id": "ia-disk-lightglue",
+   "profile_version": "0.1.0",
+   "sha256": "8374c8524dae3a1f3a7292ab4a93469a663aa3dcf83e6f59d215613a6e27163e"
+  }
+ },
+ "matcher": {
+  "matcher_id": "disk-lightglue",
+  "matcher_version": "1.0.0",
+  "capability": "ia-lightglue@1.0.0",
+  "pack_id": "disk-lightglue-onnx",
+  "pack_version": "1.0.0",
+  "pack_sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4",
+  "runtime": "onnxruntime",
+  "runtime_version": "1.32.0",
+  "determinism_level": "BOUNDED_NONDETERMINISTIC"
+ },
+ "partitions": {
+  "development": {
+   "classico": {
+    "positives": 15,
+    "positives_estimated": 13,
+    "median_rmse_m": 342.2,
+    "median_floor_rmse_m": 39.5,
+    "negatives": 7,
+    "negatives_estimated": 5,
+    "missing": 0,
+    "positives_accepted": 0,
+    "positives_reviewable": 0,
+    "negatives_accepted": 0,
+    "negatives_reviewable": 0
+   },
+   "ia": {
+    "positives": 15,
+    "positives_estimated": 15,
+    "median_rmse_m": 104.0,
+    "median_floor_rmse_m": 39.5,
+    "negatives": 7,
+    "negatives_estimated": 0,
+    "missing": 0,
+    "positives_accepted": 0,
+    "positives_reviewable": 0,
+    "negatives_accepted": 0,
+    "negatives_reviewable": 0
+   },
+   "escalation": {
+    "eligible": 22,
+    "escalated": 22,
+    "ai_estimated": 15,
+    "ai_failed": 7,
+    "ai_problems": 0,
+    "seconds": 733.7
+   },
+   "pairs": [
+    {
+     "pair_id": "ast10-03702-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 42.3,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 235.9,
+      "inliers": 25,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 71.1,
+      "inliers": 239,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03703-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 31.9,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 64.6,
+      "inliers": 118,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03704-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 39.5,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 46.8,
+      "inliers": 147,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03705-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 47.3,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 59.0,
+      "inliers": 229,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03706-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 57.1,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 808.3,
+      "inliers": 17,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 104.0,
+      "inliers": 261,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03707-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 38.7,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 120.2,
+      "inliers": 9,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 112.4,
+      "inliers": 231,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03708-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 46.7,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 184.7,
+      "inliers": 8,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 101.9,
+      "inliers": 302,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03709-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 34.9,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 158.4,
+      "inliers": 257,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03710-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 38.1,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 20474.0,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 165.2,
+      "inliers": 245,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03711-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 50.1,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 281.3,
+      "inliers": 96,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03712-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 53.3,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 15339.6,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 113.6,
+      "inliers": 171,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03713-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 55.7,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 120.5,
+      "inliers": 148,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-8448-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 17.9,
+     "classico": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     },
+     "escalonamento": "classic_failed",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 88.1,
+      "inliers": 203,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-8449-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 37.5,
+     "classico": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     },
+     "escalonamento": "classic_failed",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 59.7,
+      "inliers": 245,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-8450-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 25.7,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 342.2,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 106.2,
+      "inliers": 182,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-03702-negativo-facil-11795",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-03710-negativo-facil-8448",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-8449-negativo-facil-03710",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     },
+     "escalonamento": "classic_failed",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-03705-negativo-facil-8143",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 6,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-03704-negativo-dificil",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 8,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     },
+     "escalonamento": "classic_failed",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-03709-negativo-dificil",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-8450-negativo-dificil",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    }
+   ],
+   "sha256": {
+    "escalation.json": "bf33195f4f8120ccc60680f42f48ae913228cf9e21620f451d22df7d8d38a48a",
+    "verify-classico.json": "1a2ad6acc4b54cf6eedddb8a0ccdf19728077deccd5080bab562a2760cce537e",
+    "verify-ia.json": "f8cc8c6057bc8ad72238723ba7d50a3b7286ed6c4e0d6bc2b6659351859790d0",
+    "evaluate-classico.json": "e5647dfa100935b7e4cf842e4fa54891f66f026bf246c927efc5ab0114dce78a",
+    "evaluate-ia.json": "40bc62c56fdbfff8d2c645fd782dc00e4ce88d7569facf9eb336f4d1ade91a30",
+    "run-classico.json": "4a542fad96cd86bb53712f6ad6cb8ca3d6bff68317ad691f362bdb7f2a9c7a11"
+   }
+  },
+  "validation_protected": {
+   "classico": {
+    "positives": 8,
+    "positives_estimated": 6,
+    "median_rmse_m": 11822.9,
+    "median_floor_rmse_m": 34.8,
+    "negatives": 4,
+    "negatives_estimated": 2,
+    "missing": 0,
+    "positives_accepted": 0,
+    "positives_reviewable": 0,
+    "negatives_accepted": 0,
+    "negatives_reviewable": 0
+   },
+   "ia": {
+    "positives": 8,
+    "positives_estimated": 7,
+    "median_rmse_m": 40.6,
+    "median_floor_rmse_m": 34.8,
+    "negatives": 4,
+    "negatives_estimated": 0,
+    "missing": 0,
+    "positives_accepted": 0,
+    "positives_reviewable": 0,
+    "negatives_accepted": 0,
+    "negatives_reviewable": 0
+   },
+   "escalation": {
+    "eligible": 12,
+    "escalated": 12,
+    "ai_estimated": 7,
+    "ai_failed": 5,
+    "ai_problems": 0,
+    "seconds": 419.0
+   },
+   "pairs": [
+    {
+     "pair_id": "ast10-11789-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 61.0,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 11822.9,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 195.6,
+      "inliers": 255,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-11790-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 38.2,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 116.7,
+      "inliers": 74,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-11791-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 34.8,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 23484.3,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-11792-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 34.8,
+     "classico": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 6,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     },
+     "escalonamento": "classic_failed",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 40.6,
+      "inliers": 186,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-11793-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 14.2,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 27.0,
+      "inliers": 192,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-11794-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 21.0,
+     "classico": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     },
+     "escalonamento": "classic_failed",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 27.9,
+      "inliers": 312,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-11795-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 41.6,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 43.8,
+      "inliers": 207,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-11797-positivo",
+     "kind": "positive",
+     "floor_rmse_m": 27.5,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": 54.4,
+      "inliers": 8,
+      "verdict": "rejected",
+      "failure_class": "insufficient_evidence"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "estimated",
+      "rmse_m": 40.1,
+      "inliers": 82,
+      "verdict": "rejected",
+      "failure_class": "implausible_geometry"
+     }
+    },
+    {
+     "pair_id": "ast10-11789-negativo-facil-03708",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-11794-negativo-facil-8137",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "estimated",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "incomplete_metrics"
+     },
+     "escalonamento": "sgv_rejected",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-11790-negativo-dificil",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 5,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     },
+     "escalonamento": "classic_failed",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    },
+    {
+     "pair_id": "ast10-11793-negativo-dificil",
+     "kind": "negative",
+     "floor_rmse_m": null,
+     "classico": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 4,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     },
+     "escalonamento": "classic_failed",
+     "ia": {
+      "status": "failed",
+      "rmse_m": null,
+      "inliers": 0,
+      "verdict": "rejected",
+      "failure_class": "no_candidate"
+     }
+    }
+   ],
+   "sha256": {
+    "escalation.json": "675e6da31b558e5eaed82d0beada6686294d1d25d4addacee5645effdcf0496a",
+    "verify-classico.json": "34772e2af92d7d1ecda9bfc1178af569cd2129249678debb2bc4881ac002a2c6",
+    "verify-ia.json": "11716b6fbb587d8debaf7146533598999b20b659102d639407bcbc34b355ef6e",
+    "evaluate-classico.json": "1a3fb34994706a28281a208c71c8646be6f719bff90bdcae4f8b6a8c2b5b423d",
+    "evaluate-ia.json": "4e00425d47b0aa9c50402f5010d44b2c1689875dca3326dc2ab595551a4a8a65",
+    "run-classico.json": "e4a0db85bf39c24b4b6c3ae0bf28e9a4c52ce88b18fef7ede960cd0d322b8144"
+   }
+  }
+ },
+ "calibration_0_2_0_tolerance_150": {
+  "classico": {
+   "sha256": "80a6b6232d1df919b7fe38ef2143d083bc44cc0921a06b9eb37a8608d54794b7",
+   "candidates": 22,
+   "good": 1,
+   "false_accepts": 0,
+   "outcome": {
+    "accepted_good": 0,
+    "accepted_bad": 0,
+    "reviewable_good": 0,
+    "reviewable_bad": 0,
+    "rejected_good": 1,
+    "rejected_bad": 21
+   }
+  },
+  "ia": {
+   "sha256": "05d126a2bf937a7b311b43c405c863cc4d669b715f714df3d2da910f9cdb4149",
+   "candidates": 22,
+   "good": 12,
+   "false_accepts": 0,
+   "outcome": {
+    "accepted_good": 0,
+    "accepted_bad": 0,
+    "reviewable_good": 0,
+    "reviewable_bad": 0,
+    "rejected_good": 12,
+    "rejected_bad": 10
+   }
+  }
+ },
+ "finding": "Com o SGV 0.2.0 (limiares do EPIC-024) todo candidato da IA é rejeitado pelo resíduo não afim (bons: 104–334 m; desastres do clássico: acima de 780 m). O Owner decidiu em 11/12/2026 tolerância de 200 m e o perfil 0.3.0 (resíduo não afim 350/800 m, escala local aceita até 1,30), medido por epic-050-calibracao.ps1."
+}
