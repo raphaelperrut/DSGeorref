@@ -4,7 +4,7 @@
 - **Categoria:** `CRS`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-041`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Providers`
 
 ## Requisito

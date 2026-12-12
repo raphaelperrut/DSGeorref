@@ -2970,7 +2970,7 @@
         "EPIC-096"
       ],
       "evidence_or_test": "test_reference_crs_fail_closed_metadata_area_operation_roundtrip",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Providers",
       "file": "REQ-CRS-005-referencias-com-crs-ausente-ambiguo-incompativel-ou-implausivel-falham-d.md",
       "owning_context": "BC-005",
@@ -7665,7 +7665,7 @@
         "EPIC-061"
       ],
       "evidence_or_test": "test_provider_policy_manifest_asset_license_record_expiry_attribution_and_fail_closed_acquisition",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Providers/Data/Security",
       "file": "REQ-PUB-003-providers-e-assets-externos-devem-carregar-policy-versionada-de-direitos.md",
       "owning_context": "BC-005",

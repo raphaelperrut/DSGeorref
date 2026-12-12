@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "taxonomy_version": "1.0.0",
+  "taxonomy_version": "1.1.0",
   "entries": [
     {
       "code": "input.unavailable",
@@ -288,6 +288,52 @@
       ],
       "probable_causes": [
         "provider não declara a licença da classe"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.rights_unrecorded_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "rights_unrecorded_blocked"
+      },
+      "summary": "A classe do ativo não tem registro de direitos (atribuição, uso, cache, transformação e validade).",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "provider descrito em provider-capabilities 1.0.0, anterior ao registro de direitos"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.license_expired_blocked",
+      "stage": "acquisition",
+      "category": "policy",
+      "source": {
+        "context": "BC-005",
+        "code": "license_expired_blocked"
+      },
+      "summary": "A revisão dos termos de uso da classe do ativo venceu.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "valid_until do registro de direitos já passou; os termos do provider precisam ser revistos"
       ],
       "retryability": "never",
       "actions": [

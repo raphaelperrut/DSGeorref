@@ -8,7 +8,8 @@ and its offers; it has no way to buy, order or pay (D3). For each download the g
 3. fetches with the safe fetcher (Lote 2), limited to the provider's download hosts, to
    the smaller of the policy's byte limit and what the budget has left, and to the SHA-256
    the offer declares;
-4. charges the budget and returns the record, with the audit trail.
+4. charges the budget and returns the record, with the audit trail and the rights record
+   of the offer's asset class (EPIC-058, REQ-PUB-003), which goes on with the asset.
 """
 
 from collections.abc import Iterable
@@ -57,6 +58,7 @@ class Download:
     size: int
     path: Path
     audit: list[dict[str, Any]] = field(default_factory=list)
+    rights: dict[str, Any] = field(default_factory=dict)  # licence, attribution, terms
 
 
 class SourceGateway:
@@ -105,4 +107,7 @@ class SourceGateway:
             expected_sha256=offer.sha256,
         )
         self.budget.spend(result.size)
-        return Download(offer, result.sha256, result.size, result.path, result.audit)
+        asset_class = self.providers[offer.provider_id].capabilities().classes[offer.class_id]
+        rights = asset_class.rights.document() if asset_class.rights else {}
+        rights |= {"license": asset_class.license_id, "redistribution": asset_class.redistribution}
+        return Download(offer, result.sha256, result.size, result.path, result.audit, rights)
