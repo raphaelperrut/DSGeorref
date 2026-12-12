@@ -1,0 +1,122 @@
+{
+  "benchmark": "epic-058-fontes",
+  "epic": "EPIC-058",
+  "issue": 420,
+  "date": "2026-12-12",
+  "machine": "PC do Owner (Windows), DSGeorref na main depois dos PRs #1227 a #1230",
+  "note": "Medições ao vivo no PC do Owner. Nenhuma imagem nem tile entra no repo: só tamanhos, hashes, tempos e estatísticas.",
+  "stac_inpe": {
+    "command": "ops source-stac infra/sources/inpe-bdc/stac-provider.json --policy infra/sources/inpe-bdc/egress-policy.json --bbox -48.3 -14.0 -47.3 -13.0 --datetime 2025-07-01/2025-07-31",
+    "collection": "CB4A-WPM-L4-DN-1",
+    "asset": "BAND0",
+    "pages": 1,
+    "skipped": [],
+    "items": [
+      {
+        "asset_id": "CBERS_4A_WPM_20250717_206_131_L4/BAND0",
+        "datetime": "2025-07-17T13:21:32.000000Z",
+        "bytes": 2382683013,
+        "state": "available"
+      },
+      {
+        "asset_id": "CBERS_4A_WPM_20250717_206_130_L4/BAND0",
+        "datetime": "2025-07-17T13:21:19.000000Z",
+        "bytes": 2448010523,
+        "state": "available"
+      },
+      {
+        "asset_id": "CBERS_4A_WPM_20250717_206_129_L4/BAND0",
+        "datetime": "2025-07-17T13:21:06.000000Z",
+        "bytes": 2449160899,
+        "state": "available"
+      },
+      {
+        "asset_id": "CBERS_4A_WPM_20250712_207_130_L4/BAND0",
+        "datetime": "2025-07-12T13:24:35.000000Z",
+        "bytes": 2407142285,
+        "state": "available"
+      },
+      {
+        "asset_id": "CBERS_4A_WPM_20250712_207_129_L4/BAND0",
+        "datetime": "2025-07-12T13:24:23.000000Z",
+        "bytes": 2391211509,
+        "state": "available"
+      },
+      {
+        "asset_id": "CBERS_4A_WPM_20250707_208_130_L4/BAND0",
+        "datetime": "2025-07-07T13:28:01.000000Z",
+        "bytes": 2414436881,
+        "state": "available"
+      },
+      {
+        "asset_id": "CBERS_4A_WPM_20250707_208_129_L4/BAND0",
+        "datetime": "2025-07-07T13:27:48.000000Z",
+        "bytes": 2393209399,
+        "state": "available"
+      }
+    ],
+    "finding": "7 cenas, todas available; os tamanhos declarados (bdc:size) das duas cenas do corpus batem byte a byte com os arquivos baixados pelo catálogo do INPE."
+  },
+  "stac_download": {
+    "asset_id": "CBERS_4A_WPM_20250712_207_129_L4/BAND0",
+    "bytes_declared": 2391211509,
+    "first_attempt": "código anterior ao Lote 4: o arquivo parcial ficou em 131072 bytes por mais de 1 h (conexão mantida e parada; cada leitura esperava o prazo total de 2 h). Cancelado pelo Owner.",
+    "second_attempt": "com o andamento do Lote 4: ~0,3 MB/s, 'faltam ~2,5 h', acima do prazo de 2 h da política do INPE. Cancelado pelo Owner.",
+    "outcome": "inviável por cena dentro do prazo da política, com uma conexão"
+  },
+  "catalog_download": {
+    "how": "catálogo de download do INPE no navegador (login, carrinho, txt de links), fora do sistema",
+    "folder": "C:/Users/DGEO2CGEO/Documents/cbers_wpm_pan",
+    "files": [
+      {
+        "name": "CBERS_4A_WPM_20250712_207_129_L4_BAND0.tiff",
+        "bytes": 2391211509
+      },
+      {
+        "name": "CBERS_4A_WPM_20250712_207_130_L4_BAND0.tif",
+        "bytes": 2407142285
+      }
+    ],
+    "reported_time": "não medido: com o download em andamento, o Owner informou que faltavam ~2 min para as duas cenas (~4,8 GB)",
+    "finding": "muito mais rápido que o STAC (~0,3 MB/s, ~2,5 h por cena). Sustenta a decisão do Owner para o EPIC-059/060: baixar pelo STAC com andamento, ou apontar uma pasta já baixada a partir de um GPKG das áreas prováveis."
+  },
+  "fathomdem_mirror": {
+    "folder": "E:/fathom",
+    "first_attempt": "falhou: 'nenhum GeoTIFF legível'. O PostGIS 3.6 do PostgreSQL 14 aponta PROJ_LIB para um proj.db antigo, e o rasterio não nomeava o EPSG. Corrigido neste PR (EPSG pelo pyproj) e contornado na sessão com Remove-Item Env:PROJ_LIB.",
+    "index": {
+      "tiles": 1784,
+      "bytes": 28588391717,
+      "crs": "EPSG:4326",
+      "problems": [],
+      "minutes": 4.27,
+      "minutes_source": "Measure-Command do PowerShell no PC do Owner"
+    },
+    "elevation_sheet_mi1991": {
+      "crs": "EPSG:32723",
+      "bbox": [
+        180000.0,
+        8450000.0,
+        260000.0,
+        8560000.0
+      ],
+      "coverage": 1.0,
+      "min_m": 292.5,
+      "max_m": 1637.04,
+      "median_m": 663.07,
+      "relief_p2_p98_m": 1063.1,
+      "seconds": 0.761,
+      "tiles": [
+        {
+          "tile_id": "s14w048",
+          "sha256": "71d7a8796005b32da4d32aafb5b9df732136cd88c4d55ff35c3ed17b82b9b81e"
+        },
+        {
+          "tile_id": "s15w048",
+          "sha256": "b5595a6fc038f458e3cd868b6b264ab060496284fb33600f260327080bd7aac3"
+        }
+      ],
+      "crs_operation": "UTM zone 23S (with axis order normalized for visualization)"
+    },
+    "cross_check": "o SHA-256 de s14w048 no Windows (71d7a879…) é o mesmo calculado no Linux do agente sobre a cópia do tile."
+  }
+}

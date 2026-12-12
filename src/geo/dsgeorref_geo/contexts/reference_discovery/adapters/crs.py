@@ -30,6 +30,18 @@ def _epsg(crs: CRS) -> str | None:
     return None if code is None else f"EPSG:{code}"
 
 
+def epsg_of(wkt: str | None) -> str | None:
+    """The EPSG code of a CRS given as WKT, named by pyproj's own PROJ database, never by
+    GDAL's: on Windows a PostGIS install can point GDAL at an old proj.db (PROJ_LIB), and
+    then rasterio names no EPSG code at all (EPIC-058, seen on the Owner's PC)."""
+    if not wkt:
+        return None
+    try:
+        return _epsg(CRS.from_wkt(wkt))
+    except CRSError:
+        return None
+
+
 def _points(bounds: Bounds) -> tuple[list[float], list[float]]:
     left, bottom, right, top = bounds
     xs = [left, right, right, left, (left + right) / 2]

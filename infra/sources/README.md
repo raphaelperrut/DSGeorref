@@ -26,6 +26,17 @@ $env:PYTHONPATH = "src\backend;src\geo;src\ai"
   --capabilities infra\sources\fathomdem\provider-capabilities.json --class fathomdem-1-arcsec
 ```
 
+**No Windows com PostGIS instalado:** o instalador do PostGIS pode apontar `PROJ_LIB` (ou
+`PROJ_DATA`) para uma base `proj.db` antiga. O sintoma é a mensagem `proj.db contains
+DATABASE.LAYOUT.VERSION.MINOR = 2 whereas a number >= 6 is expected`. O índice identifica
+o EPSG pelo pyproj, que tem a base própria, mas outras operações do GDAL podem sofrer. Na
+sessão do PowerShell, antes dos comandos:
+
+```powershell
+Remove-Item Env:PROJ_LIB -ErrorAction SilentlyContinue
+Remove-Item Env:PROJ_DATA -ErrorAction SilentlyContinue
+```
+
 O índice fica em `E:\fathom\dsgeorref-mirror.json`. Para ler a elevação de uma área (no
 CRS de trabalho):
 
@@ -60,4 +71,13 @@ arquivo.
 
 Para guardar a auditoria de cada requisição (obrigatória no modo `connected`), acrescente
 `--audit ARQUIVO.jsonl`.
+
+## Teste ao vivo (12/12/2026)
+
+`benchmark-epic-058-fontes.json` registra os resultados no PC do Owner:
+- **Busca no STAC do INPE:** encontrou 7 cenas.
+- **Download da BAND0 pelo STAC:** ~0,3 MB/s, inviável dentro das 2 h da política.
+- **Download pelo catálogo do INPE, fora do sistema:** muito mais rápido.
+- **Índice do FathomDEM inteiro:** 1784 tiles, 28,6 GB, ~4 min.
+- **Elevação da folha MI 1991:** 0,8 s.
 
