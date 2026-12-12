@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dsgeorref.local/reference-discovery/static-catalog/1.0.0",
   "title": "DSGeorref — catálogo estático de um provider",
-  "description": "EPIC-027 Lote 3 (ADR-047). Um provider descrito por arquivo, para testes e espelho local: as capacidades (provider-capabilities 1.0.0, conferidas pelo mesmo leitor de qualquer provider) e as ofertas, cada uma com classe de ativo, URL, tipo de mídia e, quando conhecidos, tamanho e SHA-256 (conferido depois do download).",
+  "description": "EPIC-027 Lote 3 (ADR-047). Um provider descrito por arquivo, para testes e espelho local: as capacidades (provider-capabilities 1.1.0 (1.0.0 ainda é lido), conferidas pelo mesmo leitor de qualquer provider) e as ofertas, cada uma com classe de ativo, URL, tipo de mídia e, quando conhecidos, tamanho e SHA-256 (conferido depois do download).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,7 @@
     },
     "capabilities": {
       "type": "object",
-      "description": "um documento provider-capabilities 1.0.0"
+      "description": "um documento provider-capabilities 1.1.0 (ou 1.0.0, cujas classes não têm registro de direitos e nunca são adquiridas)"
     },
     "offers": {
       "type": "array",

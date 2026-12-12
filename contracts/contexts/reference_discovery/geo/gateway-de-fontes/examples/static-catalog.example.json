@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "capabilities": {
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "provider_id": "catalogo-exemplo",
     "provider_version": "1.0.0",
     "name": "Catálogo de exemplo (fictício)",
@@ -31,7 +31,17 @@
           "id": "CC-BY-4.0",
           "url": "https://creativecommons.org/licenses/by/4.0/"
         },
-        "redistribution": "allowed"
+        "redistribution": "allowed",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Catálogo de exemplo (fictício)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": null
       },
       {
         "class_id": "ortho-com-conta",
@@ -41,7 +51,17 @@
           "id": "termos-do-provider",
           "url": "https://catalogo.exemplo.org/termos"
         },
-        "redistribution": "forbidden"
+        "redistribution": "forbidden",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Catálogo de exemplo (fictício)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": null
       },
       {
         "class_id": "alta-resolucao-paga",
@@ -51,14 +71,34 @@
           "id": "comercial",
           "url": "https://catalogo.exemplo.org/comercial"
         },
-        "redistribution": "forbidden"
+        "redistribution": "forbidden",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Catálogo de exemplo (fictício)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": null
       },
       {
         "class_id": "sem-classificacao",
         "cost": "unknown",
         "authorization": "none",
         "license": null,
-        "redistribution": "unknown"
+        "redistribution": "unknown",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Catálogo de exemplo (fictício)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": null
       }
     ],
     "terms_reviewed_at": "2026-12-06"

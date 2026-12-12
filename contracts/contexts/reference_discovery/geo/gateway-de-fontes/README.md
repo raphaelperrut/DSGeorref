@@ -1,4 +1,4 @@
-# Gateway de fontes (BC-005, EPIC-027)
+# Gateway de fontes (BC-005, EPIC-027 e EPIC-058)
 
 Por onde toda fonte de referência remota passa (REQ-SRC-001, REQ-SRC-002, ADR-047).
 
@@ -25,6 +25,28 @@ recusado. Cada classe de ativo declara:
 - `license`: id e URL, ou `null` quando desconhecida;
 - `redistribution`.
 
+### Versão 1.1.0: tipo de dado, direitos e codificação (EPIC-058 Lote 1)
+
+Desde a 1.1.0, cada classe declara também (REQ-PUB-003, decisões D2 e D3):
+- `data_kind`: `imagery` (imagem de referência) ou `elevation` (modelo de terreno);
+- `rights`: o registro versionado dos termos:
+  - `attribution`: texto de atribuição exigido pelo dono;
+  - `commercial_use`: `allowed`, `forbidden` ou `unknown`;
+  - `share_alike`: se os derivados precisam sair com a mesma licença;
+  - `cache` e `transformation`: `allowed` ou `forbidden`;
+  - `valid_until`: até quando esta revisão dos termos vale (não pode ser antes de
+    `terms_reviewed_at`);
+- `encoding`: só para `elevation` (`null` em `imagery`). Diz como o valor guardado vira
+  valor físico: `valor = guardado × scale + offset`, mais `nodata`, `unit` (`m`) e
+  `vertical_datum`. Nenhuma conversão de unidade fica no código: o FathomDEM guarda
+  centímetros e declara `scale` 0,01.
+
+Documentos 1.0.0 ainda são lidos, mas uma classe sem registro de direitos nunca é
+adquirida (`rights_unrecorded_blocked`). O download devolve, junto com o arquivo, a
+licença, a redistribuição e o registro de direitos da classe, para seguirem com o ativo.
+Exemplo novo: `provider-capabilities-elevacao.example.json`, um MDT fictício em
+centímetros, CC BY-NC-SA.
+
 ## Disponibilidade de uma oferta
 
 `decide(oferta, provider, política)` devolve um estado e o motivo. Só `available` baixa:
@@ -39,10 +61,12 @@ recusado. Cada classe de ativo declara:
 | `unknown_cost_blocked` | o custo é desconhecido |
 | `requires_authorization` | exige conta ou acordo (sem credenciais por enquanto) |
 | `unlicensed_blocked` | sem licença conhecida |
+| `rights_unrecorded_blocked` | a classe não tem registro de direitos (documento 1.0.0) |
+| `license_expired_blocked` | a revisão dos termos venceu (`valid_until` passou) |
 | `host_not_allowed` | a URL não é https, traz credenciais ou porta, ou (no modo restrito) o host não é um dos declarados para download. Com redes confiáveis na política, http e porta passam aqui, e o download só os aceita se o nome resolver dentro delas |
 | `content_type_blocked` | o tipo de mídia não é permitido |
 | `too_large_blocked` | o tamanho declarado passa do limite |
-| `available` | gratuito, sem autorização, licenciado e dentro da política |
+| `available` | gratuito, sem autorização, licenciado, com direitos vigentes e dentro da política |
 
 Se o host resolve para um endereço público é conferido na hora de baixar (abaixo).
 
@@ -108,3 +132,25 @@ dsgeorref ops source-fetch CATALOGO.json --policy POLITICA.json --asset ID \
 Saída 0 quando listou ou baixou, 3 quando recusou (sem deixar nada na quarentena), 1 com
 entrada inutilizável. Os providers reais (INPE, USGS e outros) chegam nos épicos de
 providers e passam por este mesmo gateway.
+
+## CRS da referência (EPIC-058 Lote 1, REQ-CRS-005, D6)
+
+`adapters/crs.py`, funções `assess(crs, limites, alvo, declarado)` e
+`assess_raster(arquivo, alvo, declarado)`; as regras ficam em `domain/crs`. Quando o CRS
+da referência é conhecido, o sistema **reprojeta sozinho**: um tile do FathomDEM em
+EPSG:4326 lido sob uma foto em EPSG:32723, uma referência no fuso UTM vizinho ou em
+SIRGAS 2000. Ele recusa só quando reprojetar daria um resultado errado sem aviso:
+
+| Problema | Quando |
+|---|---|
+| `missing` | o arquivo não tem CRS |
+| `ambiguous` | o CRS não tem um código EPSG único |
+| `mismatch` | o provider declarou um EPSG e o arquivo traz outro |
+| `implausible` | a área cai fora de onde aquele CRS vale (margem de 1°) ou nem converte (metros UTM lidos como graus) |
+| `roundtrip` | ir ao CRS de trabalho e voltar desloca um canto mais que 1 cm |
+
+A resposta é `same` (nada a fazer), `reproject` (com a operação que será usada, nomeada
+pelo PROJ, e o erro de ida e volta, para a lineage) ou `crs_blocked` (com o problema). A
+referência recusada fica de fora com o motivo, e o lote segue. O pyproj não baixa grades
+pela rede, então o resultado é reprodutível.
+

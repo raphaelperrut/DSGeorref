@@ -1,4 +1,5 @@
-"""Provider capabilities and asset classes (EPIC-027 Lote 1, REQ-SRC-002, ADR-047, D3).
+"""Provider capabilities and asset classes (EPIC-027 Lote 1, REQ-SRC-002, ADR-047, D3;
+EPIC-058 Lote 1: version 1.1.0 adds data kind, rights record and encoding, see `rights`).
 
 A provider offers only search, metadata and download, each with the hosts it uses; there
 is no purchase, order or billing capability, and a document that declares one is refused.
@@ -13,8 +14,10 @@ from typing import Any
 
 from .errors import SourceError
 from .policy import ID, keys
+from .rights import Encoding, Rights, parse_encoding, parse_kind, parse_rights
 
-CAPABILITIES_VERSION = "1.0.0"
+CAPABILITIES_VERSION = "1.1.0"
+READABLE = ("1.0.0", CAPABILITIES_VERSION)  # 1.0.0 classes carry no rights: never acquired
 KEYS = (
     "schema_version",
     "provider_id",
@@ -26,6 +29,7 @@ KEYS = (
 )
 CAPABILITIES = ("search", "metadata", "download")
 CLASS_KEYS = ("class_id", "cost", "authorization", "license", "redistribution")
+CLASS_KEYS_1_1 = (*CLASS_KEYS, "data_kind", "rights", "encoding")
 COSTS = ("free", "paid", "unknown")
 AUTHORIZATIONS = ("none", "account", "agreement")
 REDISTRIBUTION = ("allowed", "forbidden", "unknown")
@@ -41,6 +45,9 @@ class AssetClass:
     authorization: str
     license_id: str | None
     redistribution: str
+    data_kind: str = "imagery"
+    rights: Rights | None = None  # None only in a 1.0.0 document
+    encoding: Encoding | None = None  # only for elevation
 
 
 @dataclass(frozen=True)
@@ -81,16 +88,21 @@ def _license(record: Any, where: str) -> str | None:
     return license_["id"]
 
 
-def _class(record: Any, where: str) -> AssetClass:
-    c = keys(record, CLASS_KEYS, where)
+def _class(record: Any, top: Mapping[str, Any], where: str) -> AssetClass:
+    modern = top["schema_version"] == CAPABILITIES_VERSION
+    c = keys(record, CLASS_KEYS_1_1 if modern else CLASS_KEYS, where)
     if not isinstance(c["class_id"], str) or not ID.match(c["class_id"]):
         raise SourceError(f"{where}: class_id inválido")
+    kind = parse_kind(c["data_kind"], where) if modern else "imagery"
     return AssetClass(
         c["class_id"],
         _choice(c, "cost", COSTS, where),
         _choice(c, "authorization", AUTHORIZATIONS, where),
         _license(c["license"], where),
         _choice(c, "redistribution", REDISTRIBUTION, where),
+        kind,
+        parse_rights(c["rights"], top["terms_reviewed_at"], where) if modern else None,
+        parse_encoding(c["encoding"], kind, where) if modern else None,
     )
 
 
@@ -109,7 +121,7 @@ def _identity(top: Mapping[str, Any], where: str) -> None:
 def _classes(top: Mapping[str, Any], where: str) -> list[AssetClass]:
     if not isinstance(top["asset_classes"], list) or not top["asset_classes"]:
         raise SourceError(f"{where}: asset_classes deve listar ao menos uma classe")
-    classes = [_class(c, f"{where}.asset_classes") for c in top["asset_classes"]]
+    classes = [_class(c, top, f"{where}.asset_classes") for c in top["asset_classes"]]
     if len({c.class_id for c in classes}) != len(classes):
         raise SourceError(f"{where}: class_id repetido")
     return classes
@@ -118,8 +130,8 @@ def _classes(top: Mapping[str, Any], where: str) -> list[AssetClass]:
 def parse_capabilities(document: Any) -> ProviderCapabilities:
     w = "capacidades do provider"
     top = keys(document, KEYS, w)
-    if top["schema_version"] != CAPABILITIES_VERSION:
-        raise SourceError(f"{w}: schema_version deve ser {CAPABILITIES_VERSION}")
+    if top["schema_version"] not in READABLE:
+        raise SourceError(f"{w}: schema_version deve ser {' ou '.join(READABLE)}")
     capabilities = keys(top["capabilities"], CAPABILITIES, f"{w}.capabilities")  # no purchase
     _identity(top, w)
     classes = _classes(top, w)

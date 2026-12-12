@@ -1,6 +1,6 @@
 """Availability of an offer: may the gateway download it? (EPIC-027 Lote 1, REQ-SRC-002).
 
-`decide(offer, provider, policy)` answers with one state and the reason, checking in this
+`decide(offer, provider, policy, today)` answers with one state and the reason, checking in this
 order and stopping at the first that fails (fail closed: only `available` downloads):
 
 | State | When |
@@ -13,6 +13,8 @@ order and stopping at the first that fails (fail closed: only `available` downlo
 | `unknown_cost_blocked` | the class's cost is unknown |
 | `requires_authorization` | the class needs an account or an agreement (no credentials, D4) |
 | `unlicensed_blocked` | the class has no known licence |
+| `rights_unrecorded_blocked` | the class has no rights record (a 1.0.0 document; EPIC-058) |
+| `license_expired_blocked` | the review of the terms in the rights record expired |
 | `host_not_allowed` | URL not https, with credentials or a port, or (restricted) a host the |
 | | provider does not declare for download; http and a port pass only when the policy |
 | | lists trusted networks, and the fetcher then requires the name to resolve inside them |
@@ -25,6 +27,7 @@ Whether the host resolves to a public address is checked at fetch time (Lote 2).
 """
 
 from dataclasses import dataclass
+from datetime import date
 from urllib.parse import urlsplit
 
 from .capabilities import ProviderCapabilities
@@ -40,6 +43,8 @@ STATES = (
     "unknown_cost_blocked",
     "requires_authorization",
     "unlicensed_blocked",
+    "rights_unrecorded_blocked",
+    "license_expired_blocked",
     "host_not_allowed",
     "content_type_blocked",
     "too_large_blocked",
@@ -93,7 +98,25 @@ def _host_problem(url: str, allowed: frozenset[str], policy: EgressPolicy) -> st
     return None
 
 
-def _class_problem(provider: ProviderCapabilities, class_id: str) -> Availability | None:
+def _rights_problem(
+    provider: ProviderCapabilities, class_id: str, today: str
+) -> Availability | None:
+    rights = provider.classes[class_id].rights
+    if rights is None:
+        return Availability(
+            "rights_unrecorded_blocked", f"classe {class_id} sem registro de direitos"
+        )
+    if rights.valid_until < today:
+        return Availability(
+            "license_expired_blocked",
+            f"revisão dos termos da classe {class_id} venceu em {rights.valid_until}",
+        )
+    return None
+
+
+def _class_problem(
+    provider: ProviderCapabilities, class_id: str, today: str
+) -> Availability | None:
     asset_class = provider.classes.get(class_id)
     if asset_class is None:
         return Availability(
@@ -109,10 +132,13 @@ def _class_problem(provider: ProviderCapabilities, class_id: str) -> Availabilit
         )
     if asset_class.license_id is None:
         return Availability("unlicensed_blocked", f"classe {class_id} sem licença conhecida")
-    return None
+    return _rights_problem(provider, class_id, today)
 
 
-def decide(offer: Offer, provider: ProviderCapabilities, policy: EgressPolicy) -> Availability:
+def decide(
+    offer: Offer, provider: ProviderCapabilities, policy: EgressPolicy, today: date | None = None
+) -> Availability:
+    """`today` defaults to the current date; tests pass it to stay deterministic."""
     if policy.mode == "offline":
         return Availability("offline_blocked", "a política de saída é offline")
     if (
@@ -123,7 +149,8 @@ def decide(offer: Offer, provider: ProviderCapabilities, policy: EgressPolicy) -
     download = provider.hosts.get("download")
     if download is None:
         return Availability("unavailable", "o provider não oferece download")
-    if blocked := _class_problem(provider, offer.class_id):
+    day = (today or date.today()).isoformat()
+    if blocked := _class_problem(provider, offer.class_id, day):
         return blocked
     if problem := _host_problem(offer.url, download, policy):
         return Availability("host_not_allowed", problem)
@@ -131,4 +158,6 @@ def decide(offer: Offer, provider: ProviderCapabilities, policy: EgressPolicy) -
         return Availability("content_type_blocked", f"tipo {offer.media_type} não permitido")
     if offer.size_bytes is not None and offer.size_bytes > policy.limits.max_bytes:
         return Availability("too_large_blocked", "maior que o limite de bytes da política")
-    return Availability("available", "gratuito, autorizado, licenciado e dentro da política")
+    return Availability(
+        "available", "gratuito, sem autorização, licenciado, com direitos vigentes e na política"
+    )

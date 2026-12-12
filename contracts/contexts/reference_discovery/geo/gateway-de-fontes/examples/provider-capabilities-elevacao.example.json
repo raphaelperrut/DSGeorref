@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.1.0",
+  "provider_id": "mdt-exemplo",
+  "provider_version": "1.0.0",
+  "name": "MDT de exemplo (fictício), tiles em centímetros",
+  "capabilities": {
+    "search": null,
+    "metadata": null,
+    "download": {
+      "hosts": [
+        "mdt.exemplo.org"
+      ]
+    }
+  },
+  "asset_classes": [
+    {
+      "class_id": "mdt-1-arcsec",
+      "cost": "free",
+      "authorization": "none",
+      "license": {
+        "id": "CC-BY-NC-SA-4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      },
+      "redistribution": "allowed",
+      "data_kind": "elevation",
+      "rights": {
+        "attribution": "MDT de exemplo (fictício)",
+        "commercial_use": "forbidden",
+        "share_alike": true,
+        "cache": "allowed",
+        "transformation": "allowed",
+        "valid_until": "2030-12-31"
+      },
+      "encoding": {
+        "scale": 0.01,
+        "offset": 0,
+        "nodata": -32768,
+        "unit": "m",
+        "vertical_datum": "EGM2008"
+      }
+    }
+  ],
+  "terms_reviewed_at": "2026-12-12"
+}

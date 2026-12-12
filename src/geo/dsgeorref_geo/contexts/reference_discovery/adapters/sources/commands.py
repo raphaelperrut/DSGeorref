@@ -3,7 +3,8 @@
 
 Without `--asset`, lists every offer of the static catalog with its availability under
 the policy (no network). With `--asset`, downloads that offer through the gateway into
-the quarantine folder, within the run's budget, and prints the record and its audit.
+the quarantine folder, within the run's budget, and prints the record (with the rights
+record of the asset class, EPIC-058) and its audit.
 Exit 0 listed or downloaded; 3 refused (blocked, outside the policy, over budget or
 failed on the network; nothing left in quarantine); 1 unusable catalog, policy or input.
 """
@@ -64,6 +65,7 @@ def source_fetch_file(
         "sha256": download.sha256,
         "bytes": download.size,
         "path": str(download.path),
+        "rights": download.rights,
         "budget_left": {"downloads": budget.downloads, "bytes": budget.bytes},
         "audit": download.audit,
     }, OK

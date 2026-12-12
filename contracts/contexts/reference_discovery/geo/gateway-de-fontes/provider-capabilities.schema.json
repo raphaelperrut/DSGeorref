@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/provider-capabilities/1.0.0",
+  "$id": "https://dsgeorref.local/reference-discovery/provider-capabilities/1.1.0",
   "title": "DSGeorref — capacidades e classes de ativos de um provider de referências",
-  "description": "EPIC-027 Lote 1 (REQ-SRC-002, ADR-047). O que um provider oferece: só busca, metadados e download, cada um com os hosts que usa; não existe capacidade de compra, pedido ou cobrança. Cada classe de ativo declara custo, autorização exigida, licença e redistribuição; só uma classe gratuita, sem autorização e com licença conhecida é baixável. Custo ou licença desconhecidos bloqueiam (fail-closed).",
+  "description": "EPIC-027 Lote 1 (REQ-SRC-002, ADR-047). O que um provider oferece: só busca, metadados e download, cada um com os hosts que usa; não existe capacidade de compra, pedido ou cobrança. Cada classe de ativo declara custo, autorização exigida, licença e redistribuição; só uma classe gratuita, sem autorização e com licença conhecida é baixável. Custo ou licença desconhecidos bloqueiam (fail-closed). EPIC-058 Lote 1 (REQ-PUB-003, D2, D3): a versão 1.1.0 acrescenta a cada classe o tipo de dado (imagery ou elevation), o registro versionado de direitos (atribuição, uso comercial, compartilha-igual, cache, transformação e validade da revisão dos termos) e, só para elevation, a codificação dos valores (escala, offset, nodata, unidade e datum vertical). Documentos 1.0.0 ainda são lidos, mas uma classe sem registro de direitos nunca é adquirida (rights_unrecorded_blocked).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "provider_id": {
       "type": "string",
@@ -184,8 +187,135 @@
               "forbidden",
               "unknown"
             ]
+          },
+          "data_kind": {
+            "enum": [
+              "imagery",
+              "elevation"
+            ]
+          },
+          "rights": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attribution",
+              "commercial_use",
+              "share_alike",
+              "cache",
+              "transformation",
+              "valid_until"
+            ],
+            "properties": {
+              "attribution": {
+                "type": "string",
+                "minLength": 1,
+                "description": "texto de atribuição exigido pelo dono"
+              },
+              "commercial_use": {
+                "enum": [
+                  "allowed",
+                  "forbidden",
+                  "unknown"
+                ]
+              },
+              "share_alike": {
+                "type": "boolean",
+                "description": "derivados precisam sair com a mesma licença"
+              },
+              "cache": {
+                "enum": [
+                  "allowed",
+                  "forbidden"
+                ]
+              },
+              "transformation": {
+                "enum": [
+                  "allowed",
+                  "forbidden"
+                ],
+                "description": "reprojeção, recorte, reamostragem e produtos derivados"
+              },
+              "valid_until": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "description": "até quando esta revisão dos termos vale; depois, license_expired_blocked"
+              }
+            }
+          },
+          "encoding": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "scale",
+                  "offset",
+                  "nodata",
+                  "unit",
+                  "vertical_datum"
+                ],
+                "properties": {
+                  "scale": {
+                    "type": "number",
+                    "not": {
+                      "const": 0
+                    },
+                    "description": "valor físico = armazenado × scale + offset"
+                  },
+                  "offset": {
+                    "type": "number"
+                  },
+                  "nodata": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "unit": {
+                    "enum": [
+                      "m"
+                    ]
+                  },
+                  "vertical_datum": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "data_kind"
+              ],
+              "properties": {
+                "data_kind": {
+                  "const": "elevation"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "encoding": {
+                  "type": "object"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "encoding": {
+                  "type": "null"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "terms_reviewed_at": {
@@ -193,5 +323,56 @@
       "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
       "description": "quando os termos do provider foram conferidos por último"
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "asset_classes": {
+            "items": {
+              "required": [
+                "data_kind",
+                "rights",
+                "encoding"
+              ]
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "asset_classes": {
+            "items": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "data_kind"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "rights"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "encoding"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -4,7 +4,7 @@
 - **Categoria:** `PUB`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-012`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Providers/Data/Security`
 
 ## Requisito
