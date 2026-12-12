@@ -13,9 +13,11 @@ and its offers; it has no way to buy, order or pay (D3). For each download the g
    one, implausible or not accepted is `crs_blocked`, and the file is removed;
 5. charges the budget and returns the record, with the audit trail and the rights record
    of the offer's asset class (EPIC-058, REQ-PUB-003), which goes on with the asset.
+With an `AuditLog` (EPIC-058 Lote 4, REQ-OFF-001), every download decided, done or
+refused, is also appended to that file; the connected mode requires one.
 """
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
@@ -33,7 +35,8 @@ from ...domain.sources import (
 )
 from ..crs import assess, raster_crs
 from .addresses import Refused
-from .fetching import Resolver, fetch, system_resolver
+from .audit import AuditLog, require_audit
+from .fetching import Progress, Resolver, fetch, system_resolver
 
 
 class Provider(Protocol):
@@ -75,13 +78,19 @@ class SourceGateway:
         quarantine: Path,
         budget: Budget,
         resolver: Resolver = system_resolver,
+        audit: AuditLog | None = None,
+        progress: Callable[[Offer], Progress] | None = None,
     ) -> None:
+        """`progress` makes the callback that follows one download (EPIC-058 Lote 4)."""
+        require_audit(policy, audit)
+        self.progress = progress
         self.policy, self.quarantine, self.budget, self.resolver = (
             policy,
             quarantine,
             budget,
             resolver,
         )
+        self.audit = audit
         self.providers = {p.capabilities().provider_id: p for p in providers}
 
     def availability(self, offer: Offer) -> Availability:
@@ -96,6 +105,27 @@ class SourceGateway:
         return [(o, self.availability(o)) for p in self.providers.values() for o in p.offers()]
 
     def download(self, offer: Offer) -> Download:
+        try:
+            download = self._download(offer)
+        except Refused as refused:
+            self._log(offer, refused.code)
+            raise
+        self._log(offer, "done", sha256=download.sha256, bytes=download.size)
+        return download
+
+    def _log(self, offer: Offer, outcome: str, **extra: Any) -> None:
+        if self.audit is not None:
+            self.audit.record(
+                self.policy,
+                provider=offer.provider_id,
+                action="download",
+                asset=offer.asset_id,
+                url=offer.url,
+                outcome=outcome,
+                **extra,
+            )
+
+    def _download(self, offer: Offer) -> Download:
         verdict = self.availability(offer)
         if not verdict.downloadable:
             raise Refused(verdict.state, verdict.reason)
@@ -111,6 +141,7 @@ class SourceGateway:
             self.quarantine,
             resolver=self.resolver,
             expected_sha256=offer.sha256,
+            progress=None if self.progress is None else self.progress(offer),
         )
         self._check_crs(offer, result)
         self.budget.spend(result.size)

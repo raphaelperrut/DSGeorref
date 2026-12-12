@@ -58,3 +58,6 @@ $env:PYTHONPATH = "src\backend;src\geo;src\ai"
 Com `--asset ITEM/BAND0 --quarantine PASTA`, o comando baixa a banda e confere o CRS do
 arquivo.
 
+Para guardar a auditoria de cada requisição (obrigatória no modo `connected`), acrescente
+`--audit ARQUIVO.jsonl`.
+

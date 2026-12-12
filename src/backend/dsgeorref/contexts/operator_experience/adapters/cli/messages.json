@@ -688,6 +688,10 @@
       "en": "byte budget of the run (default: the policy's limit)",
       "pt-BR": "orçamento de bytes da execução (padrão: o limite da política)"
     },
+    "arg.src_audit": {
+      "en": "append every request decided to this JSON-lines audit file (required in connected mode)",
+      "pt-BR": "acrescenta cada requisição decidida a este arquivo de auditoria JSON-lines (obrigatório no modo connected)"
+    },
     "cmd.ops.source-index": {
       "en": "index a local mirror (every GeoTIFF of a folder, with bounds and SHA-256), such as a whole DEM already on disk",
       "pt-BR": "indexa um espelho local (todo GeoTIFF de uma pasta, com limites e SHA-256), como um MDT inteiro já em disco"

@@ -4,7 +4,7 @@
 - **Categoria:** `SRC`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-047`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Providers/Security`
 
 ## Requisito

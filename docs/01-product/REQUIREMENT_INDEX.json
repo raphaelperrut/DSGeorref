@@ -6653,7 +6653,7 @@
         "EPIC-083"
       ],
       "evidence_or_test": "test_offline_zero_egress_restricted_allowlist_connected_audit",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Platform/Security",
       "file": "REQ-OFF-001-o-core-executa-offline-e-toda-conexao-de-saida-e-explicita-governada-e-a.md",
       "owning_context": "BC-005",
@@ -10458,7 +10458,7 @@
         "EPIC-058"
       ],
       "evidence_or_test": "test_provider_capability_contract_allowlist_ssrf_no_purchase",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Providers/Security",
       "file": "REQ-SRC-003-fontes-externas-sao-integradas-por-gateway-de-capacidades-com-adapters-a.md",
       "owning_context": "BC-014",

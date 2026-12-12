@@ -12,7 +12,9 @@
    redirects, each one checked again from step 2 (https never falls back to http);
 5. accepts only a 200 with an allowed content type and no content encoding (no
    decompression bombs), within the byte limit (declared and actual) and the total
-   deadline, streaming to a part file in the quarantine folder;
+   deadline, streaming to a part file in the quarantine folder; a server that sends
+   nothing for `IDLE_S` seconds is a `timeout` (EPIC-058 Lote 4), and a `progress`
+   callback, when given, hears (bytes so far, bytes declared) after each piece;
 6. names the result by its SHA-256 (and checks it when the offer declares one).
 Every step goes to the audit list, with URLs redacted (no credentials, no query
 string). Any refusal raises `Refused` with a code and leaves nothing in quarantine.
@@ -37,6 +39,8 @@ from .addresses import Address, Refused, Target, check_addresses, parse_target, 
 Resolver = Callable[[str, int], list[str]]
 REDIRECTS = (301, 302, 303, 307, 308)
 CHUNK = 64 * 1024
+IDLE_S = 120.0  # a read that waits longer than this for the next byte is a stalled server
+Progress = Callable[[int, int | None], None]
 USER_AGENT = "DSGeorref-source-gateway/1.0"
 
 
@@ -89,6 +93,7 @@ class _Run:
     deadline: float
     clock: Callable[[], float]
     audit: list[dict[str, Any]] = field(default_factory=list)
+    progress: Progress | None = None
 
     def note(self, event: str, **data: Any) -> None:
         self.audit.append(
@@ -136,6 +141,18 @@ def _content_problem(response: http.client.HTTPResponse, policy: EgressPolicy) -
     return None
 
 
+def _socket(
+    connection: http.client.HTTPConnection, response: http.client.HTTPResponse
+) -> socket.socket | None:
+    """The socket the body comes from: the connection's, or, when the response will close
+    the connection (HTTP/1.0, `Connection: close`), the one the response took over."""
+    if connection.sock is not None:
+        return connection.sock
+    raw = getattr(response.fp, "raw", None)
+    sock = getattr(raw, "_sock", None)
+    return sock if isinstance(sock, socket.socket) else None
+
+
 def _receive(
     connection: http.client.HTTPConnection,
     response: http.client.HTTPResponse,
@@ -143,10 +160,12 @@ def _receive(
     part: Path,
 ) -> tuple[str, int]:
     digest, size = hashlib.sha256(), 0
+    declared = response.getheader("Content-Length")
+    total = int(declared) if declared is not None and declared.strip().isdigit() else None
     with part.open("wb") as sink:
         while True:
-            if connection.sock is not None:
-                connection.sock.settimeout(run.remaining())
+            if (sock := _socket(connection, response)) is not None:
+                sock.settimeout(min(run.remaining(), IDLE_S))
             chunk = response.read(CHUNK)
             if not chunk:
                 return digest.hexdigest(), size
@@ -155,6 +174,8 @@ def _receive(
                 raise Refused("too_large", "mais bytes que o limite da política")
             digest.update(chunk)
             sink.write(chunk)
+            if run.progress is not None:
+                run.progress(size, total)
 
 
 def _store(part: Path, quarantine: Path, sha: str, expected: str | None) -> Path:
@@ -228,11 +249,13 @@ def fetch(
     resolver: Resolver = system_resolver,
     expected_sha256: str | None = None,
     clock: Callable[[], float] = time.monotonic,
+    progress: Progress | None = None,
 ) -> FetchResult:
     """`hosts`: the provider's hosts for this capability (required in restricted mode)."""
     if policy.mode == "offline":
         raise Refused("offline_blocked", "a política de saída é offline")
     run = _Run(policy, hosts, resolver, clock() + policy.limits.total_timeout_s, clock)
+    run.progress = progress
     quarantine.mkdir(parents=True, exist_ok=True)
     part = quarantine / f".parte-{os.getpid()}-{time.monotonic_ns()}"
     try:

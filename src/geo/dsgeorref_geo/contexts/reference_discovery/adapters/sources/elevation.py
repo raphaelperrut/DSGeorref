@@ -33,7 +33,15 @@ from pyproj import Transformer
 from rasterio.merge import merge
 
 from ...domain.crs import EPSG
-from ...domain.sources import LocalMirror, SourceError, Tile, held, parse_mirror
+from ...domain.sources import (
+    LocalMirror,
+    Offer,
+    ProviderCapabilities,
+    SourceError,
+    Tile,
+    held,
+    parse_mirror,
+)
 from ..crs import assess
 from .indexing import file_sha256
 
@@ -91,6 +99,20 @@ def _snapped(area: tuple[float, ...], grid: Affine) -> tuple[float, float, float
     top = grid.f - (math.floor((grid.f - area[3]) / size_y) - 1) * size_y
     bottom = grid.f - (math.ceil((grid.f - area[1]) / size_y) + 1) * size_y
     return (left, bottom, right, top)
+
+
+@dataclass(frozen=True)
+class MirrorProvider:
+    """A local mirror seen as a provider (EPIC-058 Lote 4): the same capability contract,
+    and nothing to download, since its data is already here."""
+
+    mirror: LocalMirror
+
+    def capabilities(self) -> ProviderCapabilities:
+        return self.mirror.capabilities
+
+    def offers(self) -> list[Offer]:
+        return []
 
 
 class ElevationReader:
