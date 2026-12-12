@@ -1,21 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/ortho-profile/1.0.0",
+  "$id": "https://dsgeorref.local/georeferencing/ortho-profile/1.1.0",
   "title": "DSGeorref — regra do produto (ortofoto ou homografia)",
-  "description": "EPIC-111 Lote 1 (ADR-062, D2, D5). Os limiares da regra que decide o produto exportado, provisórios e versionados. A ortofoto só sai de uma homografia aceita pelo SGV, com o MDT cobrindo `dem.min_coverage` da área, o relevo (amplitude entre os percentis de `relief.percentiles`) de pelo menos `relief.min_m` e a pose da câmera plausível (altitude, inclinação, mediana do erro de reprojeção e número de pontos). Senão, a homografia, com o motivo.",
+  "description": "EPIC-111 Lote 1 (ADR-062, D2, D5). Os limiares da regra que decide o produto exportado, provisórios e versionados. A ortofoto só sai de uma homografia aceita pelo SGV, com o MDT cobrindo `dem.min_coverage` da área, o relevo (amplitude entre os percentis de `relief.percentiles`) de pelo menos `relief.min_m` e a pose da câmera plausível (altitude, inclinação, mediana do erro de reprojeção e número de pontos). Senão, a homografia, com o motivo. A versão 1.1.0 (EPIC-111 Lote 2, D4) acrescenta `fit`, o ajuste da pose: os pontos usados (`putatives`, todas as correspondências do gcps.json, ou `inliers`, os da homografia), o limiar de reprojeção do PnP com USAC_MAGSAC, a confiança, o máximo de iterações e, para um perfil de câmera estimado, quantas focais testar entre min_px e max_px.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "profile_id",
     "provisional",
+    "fit",
     "relief",
     "camera",
     "dem"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "profile_id": {
       "type": "string",
@@ -23,6 +24,42 @@
     },
     "provisional": {
       "type": "boolean"
+    },
+    "fit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "points",
+        "threshold_px",
+        "confidence",
+        "max_iterations",
+        "focal_steps"
+      ],
+      "properties": {
+        "points": {
+          "enum": [
+            "putatives",
+            "inliers"
+          ]
+        },
+        "threshold_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "confidence": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "max_iterations": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "focal_steps": {
+          "type": "integer",
+          "minimum": 2
+        }
+      }
     },
     "relief": {
       "type": "object",

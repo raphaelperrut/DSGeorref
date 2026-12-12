@@ -16,7 +16,7 @@ from dsgeorref_geo.contexts.georeferencing.domain.homography.errors import Geore
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CONTRACT = ROOT / "contracts/contexts/georeferencing/geo/ortorretificacao"
 AST10 = ROOT / "infra/cameras/ast10-kc1b.json"
-ORTHO = ROOT / "infra/ortho-profiles/ortorretificacao-0.1.0.json"
+ORTHO = ROOT / "infra/ortho-profiles/ortorretificacao-0.2.0.json"
 
 
 def _load(path: Path) -> Any:
@@ -124,6 +124,7 @@ def test_the_rule_of_the_product_in_order() -> None:
     jsonschema.validate(document, _load(CONTRACT / "ortho-profile.schema.json"))
     profile = cam.parse_ortho_profile(document)
     assert profile.provisional and profile.min_relief_m == 200 and profile.percentiles == (2, 98)
+    assert (profile.fit.points, profile.fit.threshold_px) == ("putatives", 10.0)
     good = cam.camera_gates(profile, 9650.0, 1.2, 3.1, 480)
     assert all(g.passed for g in good) and [g.gate for g in good] == [
         "altitude",
@@ -163,6 +164,9 @@ BROKEN_RULES = {
     "coverage": lambda d: d["dem"].update(min_coverage=1.5),
     "extra": lambda d: d["camera"].update(max_roll_deg=3),
     "provisional": lambda d: d.update(provisional="sim"),
+    "fit_points": lambda d: d["fit"].update(points="todos"),
+    "fit_threshold": lambda d: d["fit"].update(threshold_px=0),
+    "fit_steps": lambda d: d["fit"].update(focal_steps=1),
 }
 RULE_SCHEMA_BLIND = {"percentiles"}
 

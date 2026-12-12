@@ -1,7 +1,10 @@
 """Orthophoto or homography: the rule of the product (EPIC-111 Lote 1, ADR-062, D2, D5).
 
-`ortho-profile` 1.0.0 holds every threshold of the rule, provisional and versioned, none in
-code:
+`ortho-profile` 1.1.0 holds every threshold of the rule, provisional and versioned, none in
+code (1.1.0 adds `fit`, how the pose is fitted, EPIC-111 Lote 2):
+- `fit`: the points (`putatives`, every correspondence of the gcps.json, or `inliers`, the
+  homography's), the reprojection threshold, confidence and iterations of the PnP with
+  USAC_MAGSAC, and how many focal lengths to try for an estimated camera profile;
 - `relief`: the amplitude of the terrain model inside the photo's probable area, between two
   percentiles (2 and 98), must reach `min_m`;
 - `camera`: the pose must be plausible, with the altitude of the centre of projection in
@@ -24,10 +27,11 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..homography.errors import GeoreferencingError
-from ..homography.fields import field, integer, number, section
+from ..homography.fields import choice, field, integer, number, section
 
-ORTHO_PROFILE_VERSION = "1.0.0"
-KEYS = {"schema_version", "profile_id", "provisional", "relief", "camera", "dem"}
+ORTHO_PROFILE_VERSION = "1.1.0"
+KEYS = {"schema_version", "profile_id", "provisional", "fit", "relief", "camera", "dem"}
+FIT_KEYS = {"points", "threshold_px", "confidence", "max_iterations", "focal_steps"}
 CAMERA_KEYS = {"altitude_m", "max_tilt_deg", "max_median_reprojection_px", "min_points"}
 REASONS = (
     "homography_not_accepted",
@@ -39,9 +43,19 @@ REASONS = (
 
 
 @dataclass(frozen=True)
+class Fit:
+    points: str  # putatives | inliers
+    threshold_px: float
+    confidence: float
+    max_iterations: int
+    focal_steps: int
+
+
+@dataclass(frozen=True)
 class OrthoProfile:
     profile_id: str
     provisional: bool
+    fit: Fit
     percentiles: tuple[float, float]
     min_relief_m: float
     altitude_m: tuple[float, float]
@@ -72,6 +86,18 @@ def _pair(record: Mapping[str, Any], key: str, where: str, high: float) -> tuple
     return float(numbers[0]), float(numbers[1])
 
 
+def _fit(record: Mapping[str, Any], where: str) -> Fit:
+    if set(record) != FIT_KEYS:
+        raise GeoreferencingError(f"{where}: chaves devem ser {', '.join(sorted(FIT_KEYS))}")
+    return Fit(
+        choice(record, "points", where, ("putatives", "inliers")),
+        number(record, "threshold_px", where, 0.0, 1e4, open_low=True),
+        number(record, "confidence", where, 0.0, 1.0, open_low=True),
+        integer(record, "max_iterations", where, 1),
+        integer(record, "focal_steps", where, 2),
+    )
+
+
 def parse_ortho_profile(document: Any) -> OrthoProfile:
     w = "perfil de ortofoto"
     if not isinstance(document, Mapping) or set(document) != KEYS:
@@ -90,6 +116,7 @@ def parse_ortho_profile(document: Any) -> OrthoProfile:
     return OrthoProfile(
         field(document, "profile_id", str, w),
         field(document, "provisional", bool, w),
+        _fit(section(document, "fit", w), f"{w}.fit"),
         _pair(relief, "percentiles", f"{w}.relief", 100.0),
         number(relief, "min_m", f"{w}.relief", 0.0, 1e4),
         _pair(camera, "altitude_m", f"{w}.camera", 1e5),

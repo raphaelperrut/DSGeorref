@@ -7,7 +7,7 @@ o SGV julga só ela, e ela é a reserva.
 | Contrato | O que é |
 |---|---|
 | `camera-profile.schema.json` 1.0.0 | Como a foto foi tomada. `fixed`: a focal em pixels sai de `focal_mm × scan_dpi / 25,4` (o AST-10, em `infra/cameras/ast10-kc1b.json`, dá 3600 px). `estimated`: outro acervo estima a focal das fotos, dentro de `[min_px, max_px]`. Ponto principal no centro, sem distorção. |
-| `ortho-profile.schema.json` 1.0.0 | Os limiares da regra do produto, provisórios (`infra/ortho-profiles/ortorretificacao-0.1.0.json`): relevo mínimo, altitude, inclinação, reprojeção, pontos e cobertura do MDT. |
+| `ortho-profile.schema.json` 1.1.0 | Os limiares da regra do produto, provisórios (`infra/ortho-profiles/ortorretificacao-0.2.0.json`): relevo mínimo, altitude, inclinação, reprojeção, pontos e cobertura do MDT. |
 | `camera-pose.schema.json` 1.0.0 | A pose ajustada de uma foto, em `<par>.camera.json` ao lado do candidato e ligada a ele por SHA-256 (o exemplo é sintético). |
 
 **A regra**, na ordem em que é aplicada (`domain/camera/rule.py`). A primeira condição que
@@ -27,3 +27,29 @@ Só o produto escolhido é renderizado. A pose e a decisão ficam sempre registr
 - Pixel como área (ADR-041), com o ponto principal na mesma convenção. Nada se desloca meio
   pixel.
 - `to_ground` volta da foto ao terreno pela interseção iterativa do raio com o MDT.
+
+## Ajuste da câmera (EPIC-111 Lote 2, REQ-ORT-002)
+
+```bash
+dsgeorref ops camera-fit EXECUCAO --camera infra/cameras/ast10-kc1b.json \
+  --ortho infra/ortho-profiles/ortorretificacao-0.2.0.json --mirror E:/fathom/dsgeorref-mirror.json
+```
+
+Para cada candidato estimado da pasta de uma execução (`georef-run` ou `georef-escalate`), o comando:
+1. leva uma grade da foto ao terreno pela homografia, que dá a área provável;
+2. lê o MDT nessa área e mede o relevo (entre os percentis do perfil) e a cobertura;
+3. pega os pontos que o perfil manda usar, com a altura de cada um tirada do MDT:
+   - `putatives`: todas as correspondências do `<par>.gcps.json` do EPIC-052;
+   - `inliers`: os inliers do candidato;
+4. ajusta a pose por PnP com USAC_MAGSAC e refina por Levenberg-Marquardt. A focal vem do
+   perfil `fixed`; num perfil `estimated`, ganha a melhor entre `focal_steps` focais;
+5. confere as verificações (altitude, inclinação, reprojeção e número de pontos);
+6. grava `<par>.camera.json`, com a pose ligada ao candidato, ao perfil de câmera e aos
+   tiles por SHA-256, e no fim `camera.json`, com uma linha por par.
+
+O candidato e o SGV não mudam. Um par sem `gcps.json` para `putatives`, sem MDT ou com
+poucos pontos ganha uma pose `failed`, com o motivo.
+
+`ortho-profile` 1.1.0 acrescenta `fit`: os pontos, o limiar do PnP (10 px), a confiança, o
+máximo de iterações e o número de focais testadas.
+
