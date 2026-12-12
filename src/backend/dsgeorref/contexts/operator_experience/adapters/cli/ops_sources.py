@@ -1,12 +1,13 @@
 """The source commands of `dsgeorref ops` (BC-005): `source-fetch` (EPIC-027 Lote 3),
-`source-index` and `source-elevation` (EPIC-058 Lote 2). Each call takes the geo module
-and the parsed arguments and returns (report, exit code)."""
+`source-index` and `source-elevation` (EPIC-058 Lote 2) and `source-stac` (Lote 3). Each
+call takes the geo module and the parsed arguments and returns (report, exit code)."""
 
 from pathlib import Path
 from typing import Any
 
 SOURCES = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.commands"
 MIRRORS = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.mirror_commands"
+STAC = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.stac_commands"
 
 SOURCE_CALLS: dict[str, Any] = {
     "source-fetch": lambda mod, a: mod.source_fetch_file(
@@ -25,13 +26,33 @@ SOURCE_CALLS: dict[str, Any] = {
     "source-elevation": lambda mod, a: mod.source_elevation_file(
         Path(a.mirror), list(a.bbox), a.crs
     ),
+    "source-stac": lambda mod, a: mod.source_stac_file(
+        Path(a.config),
+        Path(a.policy),
+        {
+            "bbox": list(a.bbox),
+            "datetime": a.datetime,
+            "asset": a.asset,
+            "quarantine": a.quarantine,
+            "max_downloads": a.max_downloads,
+            "max_bytes": a.max_bytes,
+        },
+    ),
 }
 SOURCE_MODULES = {"source-fetch": SOURCES, "source-index": MIRRORS, "source-elevation": MIRRORS}
+SOURCE_MODULES["source-stac"] = STAC
 
 
 def source_arguments(leaf: Any, action: str, m: Any) -> None:
-    if action == "source-fetch":  # EPIC-027 Lote 3
-        leaf.add_argument("catalog", help=m("arg.src_catalog"))
+    if action in ("source-fetch", "source-stac"):  # EPIC-027 Lote 3, EPIC-058 Lote 3
+        if action == "source-fetch":
+            leaf.add_argument("catalog", help=m("arg.src_catalog"))
+        else:
+            leaf.add_argument("config", help=m("arg.src_stac_config"))
+            leaf.add_argument(
+                "--bbox", type=float, nargs=4, required=True, help=m("arg.src_degrees")
+            )
+            leaf.add_argument("--datetime", required=True, help=m("arg.src_datetime"))
         leaf.add_argument("--policy", required=True, help=m("arg.src_policy"))
         leaf.add_argument("--asset", help=m("arg.src_asset"))
         leaf.add_argument("--quarantine", help=m("arg.src_quarantine"))

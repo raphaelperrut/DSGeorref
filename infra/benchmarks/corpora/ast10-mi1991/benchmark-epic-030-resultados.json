@@ -11,7 +11,7 @@
  },
  "note": "só os pares positivos: os negativos são controles do benchmark, não imagens do lote. Ficam de fora o SHA-256 do candidato e a evidência completa do diagnóstico, que estão nos arquivos do computador do Owner; o ops georef-results rodado lá grava o resultado completo (ImageResult 1.0.0) e confere de novo cada arquivo de imagem",
  "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
- "taxonomy_version": "1.1.0",
+ "taxonomy_version": "1.2.0",
  "summary": {
   "images": 15,
   "accepted": 0,

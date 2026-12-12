@@ -724,6 +724,22 @@
       "en": "working CRS of the area, as EPSG:<code>",
       "pt-BR": "CRS de trabalho da área, como EPSG:<código>"
     },
+    "cmd.ops.source-stac": {
+      "en": "search a STAC collection (one asset per item) over an area and an interval, or download one asset through the source gateway",
+      "pt-BR": "busca numa coleção STAC (um asset por item) por área e intervalo, ou baixa um asset pelo gateway de fontes"
+    },
+    "arg.src_stac_config": {
+      "en": "STAC provider configuration (stac-provider.schema.json)",
+      "pt-BR": "configuração do provider STAC (stac-provider.schema.json)"
+    },
+    "arg.src_degrees": {
+      "en": "area in degrees: west south east north",
+      "pt-BR": "área em graus: oeste sul leste norte"
+    },
+    "arg.src_datetime": {
+      "en": "interval, RFC 3339: start/end (.. for open)",
+      "pt-BR": "intervalo, RFC 3339: início/fim (.. para aberto)"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

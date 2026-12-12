@@ -1,0 +1,230 @@
+{
+ "type": "FeatureCollection",
+ "stac_version": "1.0.0",
+ "stac_extensions": [
+  "checksum",
+  "context"
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.0.0/schema.json"
+   ],
+   "id": "CBERS_4A_WPM_20250712_208_129_L4",
+   "collection": "CB4A-WPM-L4-DN-1",
+   "bbox": [
+    -48.2,
+    -13.9,
+    -47.4,
+    -13.1
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -48.2,
+       -13.9
+      ],
+      [
+       -47.4,
+       -13.9
+      ],
+      [
+       -47.4,
+       -13.1
+      ],
+      [
+       -48.2,
+       -13.1
+      ],
+      [
+       -48.2,
+       -13.9
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2025-07-12T13:21:44.000000Z",
+    "start_datetime": "2025-07-12T13:21:44.000000Z",
+    "end_datetime": "2025-07-12T13:21:44.000000Z",
+    "created": "2025-07-13T08:31:07.794810Z",
+    "updated": "2025-07-13T08:31:07.794169Z",
+    "row": "129",
+    "path": "208",
+    "eo:cloud_cover": null
+   },
+   "assets": {
+    "BAND0": {
+     "href": "{base}/bdc/data/CB4A-WPM-L4-DN/2025_07/CBERS_4A_WPM_20250712_208_129_L4/CBERS_4A_WPM_20250712_208_129_L4_BAND0.tif",
+     "type": "image/tiff; application=geotiff",
+     "roles": [
+      "data"
+     ],
+     "bdc:size": 1000,
+     "eo:bands": [
+      {
+       "name": "BAND0",
+       "common_name": "pan",
+       "resolution": 2.0,
+       "center_wavelength": 0.675
+      }
+     ],
+     "checksum:multihash": "1114abababababababababababababababababababab",
+     "created": "2025-07-13T08:31:07",
+     "updated": "2025-07-13T08:31:07"
+    },
+    "BAND1": {
+     "href": "{base}/bdc/data/CB4A-WPM-L4-DN/2025_07/CBERS_4A_WPM_20250712_208_129_L4/CBERS_4A_WPM_20250712_208_129_L4_BAND1.tif",
+     "type": "image/tiff",
+     "roles": [
+      "data"
+     ],
+     "bdc:size": 1000,
+     "eo:bands": [
+      {
+       "name": "BAND1",
+       "common_name": "blue",
+       "resolution": 8.0,
+       "center_wavelength": 0.485
+      }
+     ]
+    },
+    "thumbnail": {
+     "href": "{base}/bdc/data/CB4A-WPM-L4-DN/2025_07/CBERS_4A_WPM_20250712_208_129_L4/CBERS_4A_WPM_20250712_208_129_L4.png",
+     "type": "image/png",
+     "roles": [
+      "thumbnail"
+     ],
+     "bdc:size": 78199
+    }
+   },
+   "links": [
+    {
+     "href": "{base}/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1/items/CBERS_4A_WPM_20250712_208_129_L4",
+     "rel": "self"
+    },
+    {
+     "href": "{base}/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1",
+     "rel": "parent"
+    }
+   ]
+  },
+  {
+   "type": "Feature",
+   "stac_version": "1.0.0",
+   "stac_extensions": [
+    "https://stac-extensions.github.io/eo/v1.0.0/schema.json"
+   ],
+   "id": "CBERS_4A_WPM_20250712_208_130_L4",
+   "collection": "CB4A-WPM-L4-DN-1",
+   "bbox": [
+    -48.2,
+    -13.9,
+    -47.4,
+    -13.1
+   ],
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -48.2,
+       -13.9
+      ],
+      [
+       -47.4,
+       -13.9
+      ],
+      [
+       -47.4,
+       -13.1
+      ],
+      [
+       -48.2,
+       -13.1
+      ],
+      [
+       -48.2,
+       -13.9
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "datetime": "2025-07-12T13:21:44.000000Z",
+    "start_datetime": "2025-07-12T13:21:44.000000Z",
+    "end_datetime": "2025-07-12T13:21:44.000000Z",
+    "created": "2025-07-13T08:31:07.794810Z",
+    "updated": "2025-07-13T08:31:07.794169Z",
+    "row": "130",
+    "path": "208",
+    "eo:cloud_cover": null
+   },
+   "assets": {
+    "BAND0": {
+     "href": "{base}/bdc/data/CB4A-WPM-L4-DN/2025_07/CBERS_4A_WPM_20250712_208_130_L4/CBERS_4A_WPM_20250712_208_130_L4_BAND0.tif",
+     "type": "image/tiff; application=geotiff",
+     "roles": [
+      "data"
+     ],
+     "bdc:size": 1000,
+     "eo:bands": [
+      {
+       "name": "BAND0",
+       "common_name": "pan",
+       "resolution": 2.0,
+       "center_wavelength": 0.675
+      }
+     ],
+     "checksum:multihash": "1220cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+     "created": "2025-07-13T08:31:07",
+     "updated": "2025-07-13T08:31:07"
+    },
+    "BAND1": {
+     "href": "{base}/bdc/data/CB4A-WPM-L4-DN/2025_07/CBERS_4A_WPM_20250712_208_130_L4/CBERS_4A_WPM_20250712_208_130_L4_BAND1.tif",
+     "type": "image/tiff",
+     "roles": [
+      "data"
+     ],
+     "bdc:size": 1000,
+     "eo:bands": [
+      {
+       "name": "BAND1",
+       "common_name": "blue",
+       "resolution": 8.0,
+       "center_wavelength": 0.485
+      }
+     ]
+    },
+    "thumbnail": {
+     "href": "{base}/bdc/data/CB4A-WPM-L4-DN/2025_07/CBERS_4A_WPM_20250712_208_130_L4/CBERS_4A_WPM_20250712_208_130_L4.png",
+     "type": "image/png",
+     "roles": [
+      "thumbnail"
+     ],
+     "bdc:size": 78199
+    }
+   },
+   "links": [
+    {
+     "href": "{base}/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1/items/CBERS_4A_WPM_20250712_208_130_L4",
+     "rel": "self"
+    },
+    {
+     "href": "{base}/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1",
+     "rel": "parent"
+    }
+   ]
+  }
+ ],
+ "links": [],
+ "context": {
+  "matched": 6,
+  "returned": 2,
+  "limit": 4
+ }
+}

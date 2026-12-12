@@ -21,6 +21,7 @@ atualizado.
 Indexar a cópia (uma vez; lê todos os bytes para o SHA-256):
 
 ```powershell
+$env:PYTHONPATH = "src\backend;src\geo;src\ai"
 .venv\Scripts\python -m dsgeorref ops source-index E:\fathom `
   --capabilities infra\sources\fathomdem\provider-capabilities.json --class fathomdem-1-arcsec
 ```
@@ -32,3 +33,28 @@ CRS de trabalho):
 .venv\Scripts\python -m dsgeorref ops source-elevation E:\fathom\dsgeorref-mirror.json `
   --bbox 180000 8450000 260000 8560000 --crs EPSG:32723
 ```
+
+## INPE — Brazil Data Cube (`inpe-bdc/`)
+
+`stac-provider.json` aponta para o STAC do INPE (`https://data.inpe.br/bdc/stac/v1`),
+coleção `CB4A-WPM-L4-DN-1` (CBERS-4A WPM nível L4), e toma de cada item só a banda
+pancromática `BAND0` (2 m). Os arquivos vêm em UTM/WGS 84, e o sistema aceita os fusos
+sobre o Brasil (EPSG:32718 a 32725 e 32618 a 32622).
+
+O INPE informa que as imagens são distribuídas sem restrições de uso ou custos. A licença
+fica registrada com esse id e o link do serviço no gov.br, e a atribuição é "CBERS-4A/WPM,
+INPE". A revisão dos termos vale até 2027-12-12.
+
+`egress-policy.json` libera só esse provider, só `data.inpe.br`, até 4 GiB por arquivo
+(uma `BAND0` tem perto de 2,4 GB) e 2 horas por download.
+
+```powershell
+$env:PYTHONPATH = "src\backend;src\geo;src\ai"
+.venv\Scripts\python -m dsgeorref ops source-stac infra\sources\inpe-bdc\stac-provider.json `
+  --policy infra\sources\inpe-bdc\egress-policy.json `
+  --bbox -48.3 -14.0 -47.3 -13.0 --datetime 2025-07-01/2025-07-31
+```
+
+Com `--asset ITEM/BAND0 --quarantine PASTA`, o comando baixa a banda e confere o CRS do
+arquivo.
+

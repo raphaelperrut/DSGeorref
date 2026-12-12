@@ -61,7 +61,7 @@ def test_every_emitted_failure_code_is_in_the_taxonomy_once() -> None:
     jsonschema.Draft202012Validator.check_schema(schema)
     jsonschema.validate(DOCUMENT, schema)
     origins = emitted()
-    assert len(origins) == 49
+    assert len(origins) == 50
     for (context, code), stage in origins.items():
         entry = TAXONOMY.of(context, code)
         assert entry is not None, f"{context}:{code} fora da taxonomia"
@@ -145,14 +145,14 @@ def _version(version: str, change: Any = None) -> tx.Taxonomy:
 
 
 def test_versions_never_drop_a_code_nor_change_its_meaning_silently() -> None:
-    assert tx.version_violations(TAXONOMY, _version("1.1.1")) == []
-    assert "não é posterior" in tx.version_violations(TAXONOMY, _version("1.1.0"))[0]
+    assert tx.version_violations(TAXONOMY, _version("1.2.1")) == []
+    assert "não é posterior" in tx.version_violations(TAXONOMY, _version("1.2.0"))[0]
     gone = _version("2.0.0", lambda d: d["entries"].pop())
     assert any("código removido" in v for v in tx.version_violations(TAXONOMY, gone))
-    retired = _version("1.1.1", lambda d: d["entries"][-1].update(deprecated=True))
+    retired = _version("1.2.1", lambda d: d["entries"][-1].update(deprecated=True))
     assert tx.version_violations(TAXONOMY, retired) == []
     moved = _version(
-        "1.2.0", lambda d: _entry(d, "matching.no_overlap").update(category="reference")
+        "1.3.0", lambda d: _entry(d, "matching.no_overlap").update(category="reference")
     )
     assert any("significado mudou" in v for v in tx.version_violations(TAXONOMY, moved))
     assert (
@@ -171,6 +171,6 @@ def test_versions_never_drop_a_code_nor_change_its_meaning_silently() -> None:
         document["entries"].append(extra)
 
     assert any(
-        "versão minor" in v for v in tx.version_violations(TAXONOMY, _version("1.1.1", added))
+        "versão minor" in v for v in tx.version_violations(TAXONOMY, _version("1.2.1", added))
     )
-    assert tx.version_violations(TAXONOMY, _version("1.2.0", added)) == []
+    assert tx.version_violations(TAXONOMY, _version("1.3.0", added)) == []

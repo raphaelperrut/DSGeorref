@@ -4,7 +4,7 @@
 - **Categoria:** `CRS`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-034`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Definido pelo épico vinculado`
 
 ## Requisito

@@ -78,6 +78,7 @@ class FetchResult:
     final_url: str  # redacted
     redirects: int
     audit: list[dict[str, Any]] = field(default_factory=list)
+    reused: bool = False  # the same content was already in quarantine (same SHA-256 name)
 
 
 @dataclass
@@ -236,6 +237,7 @@ def fetch(
     part = quarantine / f".parte-{os.getpid()}-{time.monotonic_ns()}"
     try:
         final_url, redirects, content_type, sha, size = _download(url, run, part)
+        reused = (quarantine / sha).exists()
         path = _store(part, quarantine, sha, expected_sha256)
     except Refused as refused:
         run.note("refused", code=refused.code)
@@ -244,4 +246,6 @@ def fetch(
     finally:
         part.unlink(missing_ok=True)
     run.note("stored", sha256=sha, bytes=size)
-    return FetchResult(sha, size, path, content_type, redacted(final_url), redirects, run.audit)
+    found = FetchResult(sha, size, path, content_type, redacted(final_url), redirects, run.audit)
+    found.reused = reused
+    return found

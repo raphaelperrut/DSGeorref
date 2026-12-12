@@ -1,0 +1,20 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "restrita-inpe-bdc",
+  "mode": "restricted",
+  "allowed_providers": [
+    "inpe-bdc"
+  ],
+  "limits": {
+    "connect_timeout_s": 20,
+    "total_timeout_s": 7200,
+    "max_bytes": 4294967296,
+    "max_redirects": 3
+  },
+  "allowed_content_types": [
+    "image/tiff",
+    "application/geo+json",
+    "application/json"
+  ],
+  "trusted_networks": []
+}

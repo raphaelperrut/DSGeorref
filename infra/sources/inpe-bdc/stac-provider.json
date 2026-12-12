@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0.0",
+  "capabilities": {
+    "schema_version": "1.1.0",
+    "provider_id": "inpe-bdc",
+    "provider_version": "1.0.0",
+    "name": "INPE — Brazil Data Cube, catálogo STAC",
+    "capabilities": {
+      "search": {
+        "hosts": [
+          "data.inpe.br"
+        ]
+      },
+      "metadata": {
+        "hosts": [
+          "data.inpe.br"
+        ]
+      },
+      "download": {
+        "hosts": [
+          "data.inpe.br"
+        ]
+      }
+    },
+    "asset_classes": [
+      {
+        "class_id": "cbers4a-wpm-l4-pan",
+        "cost": "free",
+        "authorization": "none",
+        "license": {
+          "id": "INPE-distribuicao-sem-restricoes",
+          "url": "https://www.gov.br/pt-br/servicos/obter-imagens-de-sensoriamento-remoto-da-terra-geradas-pelo-satelite-cbers-04a"
+        },
+        "redistribution": "allowed",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "CBERS-4A/WPM, INPE",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2027-12-12"
+        },
+        "encoding": null
+      }
+    ],
+    "terms_reviewed_at": "2026-12-12"
+  },
+  "api_root": "https://data.inpe.br/bdc/stac/v1",
+  "collection": "CB4A-WPM-L4-DN-1",
+  "asset_key": "BAND0",
+  "class_id": "cbers4a-wpm-l4-pan",
+  "supported_crs": [
+    "EPSG:32718",
+    "EPSG:32719",
+    "EPSG:32720",
+    "EPSG:32721",
+    "EPSG:32722",
+    "EPSG:32723",
+    "EPSG:32724",
+    "EPSG:32725",
+    "EPSG:32618",
+    "EPSG:32619",
+    "EPSG:32620",
+    "EPSG:32621",
+    "EPSG:32622"
+  ],
+  "page_limit": 100,
+  "max_pages": 10
+}

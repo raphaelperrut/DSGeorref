@@ -193,3 +193,51 @@ proveniência: provider, classe, licença, atribuição, direitos, codificação
 
 O registro real do FathomDEM está em `infra/sources/fathomdem/provider-capabilities.json`.
 
+## Provider STAC (EPIC-058 Lote 3, D4, D5, REQ-CRS-007)
+
+`stac-provider.schema.json` 1.0.0 configura uma coleção de uma API STAC:
+- as capacidades 1.1.0 do provider, com capacidade de busca;
+- `api_root` (https, sem barra final), `collection` e `asset_key`: o único asset tomado
+  de cada item;
+- `class_id`;
+- `supported_crs`: os CRS aceitos desse provider;
+- `page_limit` e `max_pages`.
+
+O registro real fica em `infra/sources/inpe-bdc/`: o STAC do INPE (Brazil Data Cube),
+coleção `CB4A-WPM-L4-DN-1`, só a pancromática `BAND0` (2 m), nunca o produto fundido.
+Junto vai uma política de saída restrita a esse provider.
+
+`StacProvider` (`adapters/sources/stac.py`) busca com a consulta da coleção
+(`/collections/{id}/items?bbox=&datetime=&limit=`) e segue os links `next`. Cada página
+passa pelo download seguro, só para os hosts de busca do provider e sob a política: em
+modo offline, não busca nada. Cada item vira uma oferta com:
+- URL;
+- tipo de mídia, sem os parâmetros;
+- tamanho (`bdc:size`);
+- SHA-256 (de `checksum:multihash`, quando é SHA2-256);
+- o CRS declarado (`proj:code` ou `proj:epsg`).
+
+Um item que declara um CRS fora da lista, ou que não tem o asset, é pulado com o motivo.
+
+**CRS do que volta.** Para um GeoTIFF cujo provider declara um CRS ou diz quais aceita,
+o gateway lê o CRS do arquivo baixado. Ele recusa com `crs_blocked` quando:
+- o arquivo não tem CRS;
+- o CRS é ambíguo;
+- não é o declarado;
+- é implausível;
+- não está entre os aceitos do provider.
+
+Na recusa, o arquivo sai da quarentena. A exceção é quando o mesmo conteúdo já estava
+lá, de um download anterior. O INPE não declara `proj:`, então todo arquivo dele é
+conferido depois do download.
+
+```bash
+dsgeorref ops source-stac infra/sources/inpe-bdc/stac-provider.json \
+  --policy infra/sources/inpe-bdc/egress-policy.json \
+  --bbox OESTE SUL LESTE NORTE --datetime 2025-07-01/2025-07-31 \
+  [--asset ITEM/BAND0 --quarantine PASTA]
+```
+
+O CI nunca acessa a rede: os testes usam respostas gravadas na forma da resposta do
+INPE (`tests/geo/reference_discovery/sources/fixtures/`).
+

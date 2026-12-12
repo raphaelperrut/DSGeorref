@@ -87,7 +87,7 @@ def test_failure_taxonomy_evidence_remediation_versioning() -> None:
     assert (timeout["retryability"], timeout["remediations"]) == ("auto_retry", ["retry_later"])
     # Versioning: a diagnostic states its taxonomy version, and is read only against it.
     newer = json.loads((ROOT / "infra/diagnostics/failure-taxonomy.json").read_text("utf-8"))
-    newer["taxonomy_version"] = "1.2.0"
+    newer["taxonomy_version"] = "1.3.0"
     with pytest.raises(TaxonomyError, match="outra versão da taxonomia"):
         dx.parse_diagnostic(matching, parse_taxonomy(newer))
     # Safe actions only: a remediation outside the vocabulary is refused, by schema and domain.

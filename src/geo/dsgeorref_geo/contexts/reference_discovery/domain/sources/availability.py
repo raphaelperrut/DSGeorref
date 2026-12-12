@@ -62,6 +62,9 @@ class Offer:
     media_type: str
     size_bytes: int | None = None
     sha256: str | None = None  # checked after download when the provider declares it
+    crs: str | None = (
+        None  # the CRS the provider declares (EPIC-058 Lote 3), checked after download
+    )
 
 
 @dataclass(frozen=True)

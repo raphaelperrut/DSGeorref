@@ -1,0 +1,116 @@
+{
+  "schema_version": "1.0.0",
+  "capabilities": {
+    "schema_version": "1.1.0",
+    "provider_id": "catalogo-exemplo",
+    "provider_version": "1.0.0",
+    "name": "Catálogo de exemplo (fictício)",
+    "capabilities": {
+      "search": {
+        "hosts": [
+          "catalogo.exemplo.org"
+        ]
+      },
+      "metadata": {
+        "hosts": [
+          "catalogo.exemplo.org"
+        ]
+      },
+      "download": {
+        "hosts": [
+          "dados.exemplo.org"
+        ]
+      }
+    },
+    "asset_classes": [
+      {
+        "class_id": "ortho-livre",
+        "cost": "free",
+        "authorization": "none",
+        "license": {
+          "id": "CC-BY-4.0",
+          "url": "https://creativecommons.org/licenses/by/4.0/"
+        },
+        "redistribution": "allowed",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Catálogo de exemplo (fictício)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": null
+      },
+      {
+        "class_id": "ortho-com-conta",
+        "cost": "free",
+        "authorization": "account",
+        "license": {
+          "id": "termos-do-provider",
+          "url": "https://catalogo.exemplo.org/termos"
+        },
+        "redistribution": "forbidden",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Catálogo de exemplo (fictício)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": null
+      },
+      {
+        "class_id": "alta-resolucao-paga",
+        "cost": "paid",
+        "authorization": "agreement",
+        "license": {
+          "id": "comercial",
+          "url": "https://catalogo.exemplo.org/comercial"
+        },
+        "redistribution": "forbidden",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Catálogo de exemplo (fictício)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": null
+      },
+      {
+        "class_id": "sem-classificacao",
+        "cost": "unknown",
+        "authorization": "none",
+        "license": null,
+        "redistribution": "unknown",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Catálogo de exemplo (fictício)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": null
+      }
+    ],
+    "terms_reviewed_at": "2026-12-06"
+  },
+  "api_root": "https://catalogo.exemplo.org/stac/v1",
+  "collection": "ORTHO-EXEMPLO-1",
+  "asset_key": "PAN",
+  "class_id": "ortho-livre",
+  "supported_crs": [
+    "EPSG:32723",
+    "EPSG:32722"
+  ],
+  "page_limit": 50,
+  "max_pages": 4
+}

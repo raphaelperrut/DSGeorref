@@ -23,6 +23,7 @@ FETCH_REFUSALS = (
     "address_blocked",
     "budget_exhausted",
     "checksum_mismatch",
+    "crs_blocked",
     "encoding_blocked",
     "http_error",
     "network_error",

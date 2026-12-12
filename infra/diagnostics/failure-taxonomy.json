@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "taxonomy_version": "1.1.0",
+  "taxonomy_version": "1.2.0",
   "entries": [
     {
       "code": "input.unavailable",
@@ -473,6 +473,30 @@
       "probable_causes": [
         "arquivo corrompido na origem",
         "provider trocou o arquivo"
+      ],
+      "retryability": "never",
+      "actions": [
+        "choose_other_reference",
+        "contact_administrator"
+      ],
+      "deprecated": false
+    },
+    {
+      "code": "acquisition.crs_blocked",
+      "stage": "acquisition",
+      "category": "reference",
+      "source": {
+        "context": "BC-005",
+        "code": "crs_blocked"
+      },
+      "summary": "O arquivo baixado veio sem CRS, com CRS ambíguo, diferente do declarado, implausível ou não aceito do provider; nada ficou na quarentena.",
+      "evidence": [
+        "detail",
+        "audit"
+      ],
+      "probable_causes": [
+        "o provider entregou o arquivo em outro sistema de coordenadas",
+        "arquivo sem georreferenciamento ou com CRS sem código EPSG"
       ],
       "retryability": "never",
       "actions": [

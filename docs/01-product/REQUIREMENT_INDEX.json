@@ -3021,7 +3021,7 @@
         "EPIC-096"
       ],
       "evidence_or_test": "test_web_service_capability_crs_negotiation_and_actual_response_validation",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-CRS-007-servicos-web-negociam-somente-crs-suportados-e-validam-o-crs-efetivament.md",
       "owning_context": "BC-005",
