@@ -220,3 +220,42 @@ def test_an_index_needs_one_crs_and_a_known_class(tmp_path: Path) -> None:
         build_index(folder, CAPS, "mdt-1-arcsec")
     with pytest.raises(src.SourceError, match="não declarada"):
         build_index(folder, CAPS, "outra")
+
+
+WINDOWS_WKT = (  # what rasterio reported for s14w048.tif on the Owner's PC (EPIC-058)
+    'GEOGCS["WGS 84",DATUM["World Geodetic System 1984",SPHEROID["WGS 84",6378137,'
+    '298.257223563]],PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433,'
+    'AUTHORITY["EPSG","9122"]],AXIS["Latitude",NORTH],AXIS["Longitude",EAST]]'
+)
+
+
+def test_the_index_names_epsg_with_pyproj_even_when_gdal_cannot(tmp_path: Path) -> None:
+    """On Windows a PostGIS install can point GDAL at an old proj.db: rasterio then names
+    no EPSG code. The index asks pyproj (never rasterio's `to_epsg`), whose own database
+    names that very WKT as EPSG:4326."""
+    from dsgeorref_geo.contexts.reference_discovery.adapters.crs import epsg_of
+
+    assert epsg_of(WINDOWS_WKT) == "EPSG:4326" and epsg_of(None) is None
+    assert epsg_of("isto não é WKT") is None
+    folder = tmp_path / "fathom"
+    folder.mkdir()
+    _tile(folder / "s14w048.tif", -48.0, -13.0)
+    document, problems = build_index(folder, CAPS, "mdt-1-arcsec")
+    assert document["crs"] == "EPSG:4326" and problems == []
+
+
+def test_an_index_with_nothing_usable_says_why(tmp_path: Path) -> None:
+    folder = tmp_path / "quebrados"
+    folder.mkdir()
+    for name in ("a.tif", "b.tif", "c.tif", "d.tif"):
+        (folder / name).write_bytes(b"not a tiff")
+    with pytest.raises(src.SourceError, match=r"a\.tif: .*\(e mais 1\)"):
+        build_index(folder, CAPS, "mdt-1-arcsec")
+    with pytest.raises(src.SourceError, match=r"nenhum \.tif encontrado"):
+        build_index(_empty(tmp_path), CAPS, "mdt-1-arcsec")
+
+
+def _empty(tmp_path: Path) -> Path:
+    folder = tmp_path / "vazia"
+    folder.mkdir()
+    return folder

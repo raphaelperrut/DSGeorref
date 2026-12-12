@@ -17,6 +17,7 @@ import rasterio
 from rasterio.errors import RasterioError
 
 from ...domain.sources import MIRROR_VERSION, SourceError, parse_capabilities, parse_mirror
+from ..crs import epsg_of
 
 MANIFEST_NAME = "dsgeorref-mirror.json"
 SUFFIXES = (".tif", ".tiff")
@@ -34,9 +35,9 @@ def file_sha256(path: Path) -> tuple[str, int]:
 
 def _describe(path: Path) -> tuple[str | None, list[float]]:
     with rasterio.open(path) as src:
-        code = src.crs.to_epsg() if src.crs else None
+        wkt = src.crs.to_wkt() if src.crs else None
         bounds = [src.bounds.left, src.bounds.bottom, src.bounds.right, src.bounds.top]
-    return (None if code is None else f"EPSG:{code}"), bounds
+    return epsg_of(wkt), bounds
 
 
 def _tile(folder: Path, path: Path) -> tuple[dict[str, Any], str]:
@@ -72,7 +73,10 @@ def build_index(
         tiles.append(tile)
         systems.add(crs)
     if not tiles:
-        raise SourceError("nenhum GeoTIFF legível na pasta")
+        shown = "; ".join(problems[:3]) + (
+            f" (e mais {len(problems) - 3})" if len(problems) > 3 else ""
+        )
+        raise SourceError(f"nenhum GeoTIFF legível na pasta: {shown or 'nenhum .tif encontrado'}")
     if len(systems) != 1:
         raise SourceError(f"tiles em mais de um CRS: {', '.join(sorted(systems))}")
     document = {
