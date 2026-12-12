@@ -8,7 +8,10 @@ and its offers; it has no way to buy, order or pay (D3). For each download the g
 3. fetches with the safe fetcher (Lote 2), limited to the provider's download hosts, to
    the smaller of the policy's byte limit and what the budget has left, and to the SHA-256
    the offer declares;
-4. charges the budget and returns the record, with the audit trail and the rights record
+4. for a GeoTIFF whose provider declares a CRS or says which it accepts (EPIC-058 Lote 3,
+   REQ-CRS-007), reads the CRS of the file it got: missing, ambiguous, not the declared
+   one, implausible or not accepted is `crs_blocked`, and the file is removed;
+5. charges the budget and returns the record, with the audit trail and the rights record
    of the offer's asset class (EPIC-058, REQ-PUB-003), which goes on with the asset.
 """
 
@@ -16,6 +19,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
+
+from rasterio.errors import RasterioError
 
 from ...domain.sources import (
     Availability,
@@ -26,6 +31,7 @@ from ...domain.sources import (
     StaticCatalog,
     decide,
 )
+from ..crs import assess, raster_crs
 from .addresses import Refused
 from .fetching import Resolver, fetch, system_resolver
 
@@ -106,8 +112,32 @@ class SourceGateway:
             resolver=self.resolver,
             expected_sha256=offer.sha256,
         )
+        self._check_crs(offer, result)
         self.budget.spend(result.size)
         asset_class = self.providers[offer.provider_id].capabilities().classes[offer.class_id]
         rights = asset_class.rights.document() if asset_class.rights else {}
         rights |= {"license": asset_class.license_id, "redistribution": asset_class.redistribution}
         return Download(offer, result.sha256, result.size, result.path, result.audit, rights)
+
+    def _check_crs(self, offer: Offer, result: Any) -> None:
+        """REQ-CRS-007: the CRS a provider returns is the one it declared and one it is
+        accepted for; anything else leaves nothing behind."""
+        accepts = getattr(self.providers[offer.provider_id], "accepts_crs", None)
+        if offer.media_type != "image/tiff" or (offer.crs is None and accepts is None):
+            return
+        try:
+            crs, bounds = raster_crs(result.path)
+        except (RasterioError, OSError):
+            crs, bounds = None, (0.0, 0.0, 0.0, 0.0)
+        verdict = assess(crs, bounds, "EPSG:4326", declared=offer.crs)
+        problem = None if verdict.usable else verdict.reason
+        if problem is None and accepts is not None and not accepts(verdict.source):
+            problem = f"CRS {verdict.source} não é aceito deste provider"
+        if problem is None:
+            result.audit.append({"event": "crs_checked", "crs": verdict.source})
+            return
+        if not result.reused:  # identical bytes already there belong to an earlier download
+            result.path.unlink(missing_ok=True)
+        refused = Refused("crs_blocked", problem)
+        refused.audit = [*result.audit, {"event": "crs_blocked", "reason": problem}]
+        raise refused

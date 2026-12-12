@@ -1,0 +1,172 @@
+"""A STAC API provider and the items it answers with (EPIC-058 Lote 3, D4, REQ-CRS-007).
+
+`stac-provider.schema.json` 1.0.0 configures one collection of one STAC API: the
+provider's capabilities (1.1.0), the API root, the collection, the one asset taken from
+each item (for the INPE's CBERS-4A WPM L4, only the panchromatic `BAND0`, never a fused
+product), its asset class, the CRSs the system accepts from it and the paging limits.
+
+`parse_page(page, config)` turns one page of items (a GeoJSON FeatureCollection) into
+`StacItem`s, each with the offer of its asset: URL, media type (parameters dropped), size
+(`bdc:size`, when given) and SHA-256 (from `checksum:multihash`, when it is a SHA2-256).
+The CRS an item declares (`proj:code` or `proj:epsg`, on the asset or the item) must be
+one the configuration accepts, or the item is skipped with the reason; an item that
+declares none is accepted here and its file is checked after download (the INPE declares
+none: the gateway reads the CRS of the file and refuses one it does not accept).
+"""
+
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
+
+from .availability import Offer
+from .capabilities import ProviderCapabilities, parse_capabilities
+from .errors import SourceError
+from .policy import ID, keys
+
+STAC_VERSION = "1.0.0"
+KEYS = (
+    "schema_version",
+    "capabilities",
+    "api_root",
+    "collection",
+    "asset_key",
+    "class_id",
+    "supported_crs",
+    "page_limit",
+    "max_pages",
+)
+EPSG = re.compile(r"^EPSG:[0-9]{4,6}$")
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+SHA2_256 = re.compile(r"^1220([a-f0-9]{64})$")  # multihash: code 0x12, length 0x20
+HEX64 = re.compile(r"^[a-f0-9]{64}$")
+
+
+@dataclass(frozen=True)
+class StacConfig:
+    capabilities: ProviderCapabilities
+    api_root: str
+    collection: str
+    asset_key: str
+    class_id: str
+    supported_crs: frozenset[str]
+    page_limit: int
+    max_pages: int
+
+
+@dataclass(frozen=True)
+class StacItem:
+    item_id: str
+    datetime: str | None
+    bbox: tuple[float, ...]
+    offer: Offer
+
+
+def _count(value: Any, top: int) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= top
+
+
+def _well_formed(c: Mapping[str, Any]) -> bool:
+    root, crs = c["api_root"], c["supported_crs"]
+    checks = (
+        isinstance(root, str) and root.startswith("https://") and not root.endswith("/"),
+        isinstance(c["collection"], str) and bool(NAME.match(c["collection"])),
+        isinstance(c["asset_key"], str) and bool(NAME.match(c["asset_key"])),
+        isinstance(c["class_id"], str) and bool(ID.match(c["class_id"])),
+        isinstance(crs, list) and bool(crs),
+        isinstance(crs, list) and all(isinstance(x, str) and EPSG.match(x) for x in crs),
+        _count(c["page_limit"], 1000) and _count(c["max_pages"], 100),
+    )
+    return all(checks)
+
+
+def parse_stac_config(document: Any) -> StacConfig:
+    w = "provider STAC"
+    c: Mapping[str, Any] = keys(document, KEYS, w)
+    if c["schema_version"] != STAC_VERSION:
+        raise SourceError(f"{w}: schema_version deve ser {STAC_VERSION}")
+    capabilities = parse_capabilities(c["capabilities"])
+    if not _well_formed(c):
+        raise SourceError(f"{w}: configuração malformada")
+    if c["class_id"] not in capabilities.classes or capabilities.hosts["search"] is None:
+        raise SourceError(f"{w}: classe não declarada ou provider sem busca")
+    return StacConfig(
+        capabilities,
+        c["api_root"],
+        c["collection"],
+        c["asset_key"],
+        c["class_id"],
+        frozenset(c["supported_crs"]),
+        c["page_limit"],
+        c["max_pages"],
+    )
+
+
+def _declared_crs(item: Mapping[str, Any], asset: Mapping[str, Any]) -> str | None:
+    for record in (asset, item.get("properties") or {}):
+        if isinstance(record.get("proj:code"), str):
+            return str(record["proj:code"])
+        epsg = record.get("proj:epsg")
+        if isinstance(epsg, int) and not isinstance(epsg, bool):
+            return f"EPSG:{epsg}"
+    return None
+
+
+def _sha256(asset: Mapping[str, Any]) -> str | None:
+    found = SHA2_256.match(str(asset.get("checksum:multihash", "")).lower())
+    return found.group(1) if found else None
+
+
+def _size(asset: Mapping[str, Any]) -> int | None:
+    size = asset.get("bdc:size")
+    return size if isinstance(size, int) and not isinstance(size, bool) and size > 0 else None
+
+
+def _item(feature: Any, config: StacConfig) -> StacItem | str:
+    """The item, or the reason it is skipped."""
+    if not isinstance(feature, Mapping) or not isinstance(feature.get("id"), str):
+        return "item sem id"
+    asset = (feature.get("assets") or {}).get(config.asset_key)
+    if not isinstance(asset, Mapping) or not isinstance(asset.get("href"), str):
+        return f"item sem o asset {config.asset_key}"
+    crs = _declared_crs(feature, asset)
+    if crs is not None and crs not in config.supported_crs:
+        return f"crs_not_supported: {crs}"
+    media = str(asset.get("type") or "").split(";")[0].strip()
+    offer = Offer(
+        config.capabilities.provider_id,
+        config.class_id,
+        f"{feature['id']}/{config.asset_key}",
+        asset["href"],
+        media,
+        _size(asset),
+        _sha256(asset),
+        crs,
+    )
+    when = (feature.get("properties") or {}).get("datetime")
+    bbox = feature.get("bbox")
+    box = tuple(float(v) for v in bbox) if isinstance(bbox, list) else ()
+    return StacItem(feature["id"], when if isinstance(when, str) else None, box, offer)
+
+
+def parse_page(page: Any, config: StacConfig) -> tuple[list[StacItem], list[str], str | None]:
+    """The items of one page, the items skipped (id: reason) and the next page's URL."""
+    if not isinstance(page, Mapping) or not isinstance(page.get("features"), list):
+        raise SourceError("resposta STAC sem features")
+    items, skipped = [], []
+    for feature in page["features"]:
+        found = _item(feature, config)
+        if isinstance(found, StacItem):
+            items.append(found)
+        else:
+            name = feature.get("id") if isinstance(feature, Mapping) else None
+            skipped.append(f"{name or '?'}: {found}")
+    links = page.get("links") or []
+    following = [
+        link["href"]
+        for link in links
+        if isinstance(link, Mapping)
+        and link.get("rel") == "next"
+        and isinstance(link.get("href"), str)
+    ]
+    return items, skipped, following[0] if following else None

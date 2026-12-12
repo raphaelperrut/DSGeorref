@@ -264,6 +264,8 @@ contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/provider-c
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/static-catalog.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/static-catalog.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/local-mirror.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/stac-provider.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/stac-provider.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/gateway-de-fontes/examples/local-mirror.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/README.md,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-provavel/search-request.schema.json,BC-005,contexts,VERSIONED,NO

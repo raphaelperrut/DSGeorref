@@ -113,7 +113,11 @@ def assess(
 
 
 def assess_raster(path: Path, target: str, declared: str | None = None) -> CrsAssessment:
+    return assess(*raster_crs(path), target, declared)
+
+
+def raster_crs(path: Path) -> tuple[str | None, Bounds]:
+    """The CRS (WKT, None when absent) and the bounds of a raster file."""
     with rasterio.open(path) as src:
         crs = src.crs.to_wkt() if src.crs else None
-        bounds = (src.bounds.left, src.bounds.bottom, src.bounds.right, src.bounds.top)
-    return assess(crs, bounds, target, declared)
+        return crs, (src.bounds.left, src.bounds.bottom, src.bounds.right, src.bounds.top)

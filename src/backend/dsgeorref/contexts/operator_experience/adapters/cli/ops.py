@@ -58,7 +58,8 @@ it with its execution snapshot, exit 0 sound, 1 unusable;
 `ops source-fetch CATALOG --policy POLICY [--asset ID --quarantine DIR]` (EPIC-027 Lote 3)
 lists the availability of a static catalog's offers or downloads one through the source
 gateway; exit 0 ok, 3 refused, 1 unusable; `ops source-index` and `ops source-elevation`
-(EPIC-058 Lote 2) index a local mirror and read elevation through it (`ops_sources`);
+(EPIC-058 Lote 2) index a local mirror and read elevation through it, `ops source-stac`
+(Lote 3) searches a STAC collection and downloads one asset (`ops_sources`);
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
 [--root DIR]` (EPIC-030 Lote 3) exports one result per image of a run (results.json and
 results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
@@ -127,7 +128,7 @@ COMMANDS: tuple[str, ...] = (
         "quality-profile-promote",
         "sgv-calibrate",
         "provenance-check",
-        *("source-fetch", "source-index", "source-elevation"),
+        *("source-fetch", "source-index", "source-elevation", "source-stac"),
         "plan-eligibility",
         "plan-create",
         "plan-show",
