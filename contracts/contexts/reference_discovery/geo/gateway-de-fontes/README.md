@@ -271,3 +271,13 @@ O registro é um arquivo JSON-lines que só cresce. Ele recebe cada requisição
 Nos comandos, o registro é ligado com `--audit ARQUIVO` (`ops source-fetch` e
 `ops source-stac`).
 
+**Andamento e servidor parado (decisão do Owner, 12/12).** O download pelos comandos
+mostra o andamento no terminal: uma linha a cada 10 s, no stderr, com o quanto já
+baixou, a parte do tamanho declarado, a velocidade e o tempo restante. Por exemplo:
+`BAND0: 1,23 GB de 2,36 GB (52%) · 3,4 MB/s · faltam ~6 min`. Como vai para o stderr,
+a linha aparece mesmo com o relatório redirecionado para um arquivo.
+
+Um servidor que fica 120 s sem mandar nada vira `timeout`, sem esperar o prazo total
+da política. Antes disso, uma conexão mantida aberta e parada podia segurar o download
+até o fim do prazo (2 h no INPE).
+

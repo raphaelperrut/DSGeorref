@@ -19,7 +19,7 @@ from typing import Any
 
 from ...domain.sources import Budget, SourceError, parse_policy, parse_stac_config
 from .addresses import Refused
-from .audit import AuditLog
+from .commands import extras
 from .gateway import SourceGateway
 from .stac import StacProvider
 
@@ -64,15 +64,14 @@ def source_stac_file(
     resolver, in tests)."""
     try:
         config, policy = _inputs(config_path, policy_path, options)
-        extra: dict[str, Any] = {"resolver": options["resolver"]} if "resolver" in options else {}
-        if options.get("audit"):
-            extra["audit"] = AuditLog(Path(options["audit"]))
         quarantine = Path(options.get("quarantine") or ".")
-        provider = StacProvider(config, policy, quarantine, **extra)
+        provider = StacProvider(config, policy, quarantine, **extras(options))
         budget = Budget(
             options.get("max_downloads") or 1, options.get("max_bytes") or policy.limits.max_bytes
         )
-        gateway = SourceGateway(policy, [provider], quarantine, budget, **extra)
+        gateway = SourceGateway(
+            policy, [provider], quarantine, budget, **extras(options, gateway=True)
+        )
     except (OSError, ValueError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     try:

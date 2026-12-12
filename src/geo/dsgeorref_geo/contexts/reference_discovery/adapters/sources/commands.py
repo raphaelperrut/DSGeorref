@@ -12,6 +12,7 @@ failed on the network; nothing left in quarantine); 1 unusable catalog, policy o
 """
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -19,12 +20,29 @@ from ...domain.sources import Budget, SourceError, parse_catalog, parse_policy
 from .addresses import Refused
 from .audit import AuditLog
 from .gateway import CatalogProvider, SourceGateway
+from .progress import Progress
 
 OK, REFUSED, UNUSABLE = 0, 3, 1
 
 
 def _read(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _progress(offer: Any) -> Progress:
+    return Progress(offer.asset_id, sys.stderr)
+
+
+def extras(options: dict[str, Any], gateway: bool = False) -> dict[str, Any]:
+    """Keyword arguments for a provider or the gateway from a command's options: the
+    resolver (tests), the audit log and, for the gateway of a download, its progress on
+    stderr (EPIC-058 Lote 4)."""
+    found: dict[str, Any] = {"resolver": options["resolver"]} if "resolver" in options else {}
+    if options.get("audit"):
+        found["audit"] = AuditLog(Path(options["audit"]))
+    if gateway and options.get("asset"):
+        found["progress"] = _progress
+    return found
 
 
 def source_fetch_file(
@@ -39,15 +57,12 @@ def source_fetch_file(
         )
         if options.get("asset") and not options.get("quarantine"):
             raise SourceError("--asset exige --quarantine")
-        extra: dict[str, Any] = {"resolver": options["resolver"]} if "resolver" in options else {}
-        if options.get("audit"):
-            extra["audit"] = AuditLog(Path(options["audit"]))
         gateway = SourceGateway(
             policy,
             [CatalogProvider(catalog)],
             Path(options.get("quarantine") or "."),
             budget,
-            **extra,
+            **extras(options, gateway=True),
         )
     except (OSError, ValueError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE

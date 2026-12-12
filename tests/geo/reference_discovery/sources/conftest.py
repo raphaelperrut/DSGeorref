@@ -21,8 +21,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         route = self.routes.get(self.path.split("?")[0], (404, {}, b""))
         status, headers, body = route
+        pause = status == "pause"  # headers and half the body, then silence (EPIC-058)
         if status == "slow":
             time.sleep(1.5)
+        if status in ("slow", "pause"):
             status = 200
         self.send_response(status)
         for key, value in headers.items():
@@ -30,6 +32,10 @@ class Handler(BaseHTTPRequestHandler):
         if "Content-Length" not in headers:
             self.send_header("Content-Length", str(len(body)))
         self.end_headers()
+        if pause:
+            self.wfile.write(body[: len(body) // 2])
+            self.wfile.flush()
+            time.sleep(1.5)
         self.wfile.write(body)
 
 
@@ -48,6 +54,7 @@ def mirror() -> Iterator[str]:
         "/laco": (302, {"Location": "/laco"}, b""),
         "/metadados": (302, {"Location": "http://169.254.169.254/latest/meta-data/"}, b""),
         "/lento": ("slow", tiff, BODY),
+        "/pausa": ("pause", tiff, BODY),
         "/sem-location": (302, {}, b""),
         "/dois-tamanhos": (200, {**tiff, "Content-Length": "10, 20"}, b""),
     }

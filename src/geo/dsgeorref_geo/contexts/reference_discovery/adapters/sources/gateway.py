@@ -17,7 +17,7 @@ With an `AuditLog` (EPIC-058 Lote 4, REQ-OFF-001), every download decided, done 
 refused, is also appended to that file; the connected mode requires one.
 """
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
@@ -36,7 +36,7 @@ from ...domain.sources import (
 from ..crs import assess, raster_crs
 from .addresses import Refused
 from .audit import AuditLog, require_audit
-from .fetching import Resolver, fetch, system_resolver
+from .fetching import Progress, Resolver, fetch, system_resolver
 
 
 class Provider(Protocol):
@@ -79,8 +79,11 @@ class SourceGateway:
         budget: Budget,
         resolver: Resolver = system_resolver,
         audit: AuditLog | None = None,
+        progress: Callable[[Offer], Progress] | None = None,
     ) -> None:
+        """`progress` makes the callback that follows one download (EPIC-058 Lote 4)."""
         require_audit(policy, audit)
+        self.progress = progress
         self.policy, self.quarantine, self.budget, self.resolver = (
             policy,
             quarantine,
@@ -138,6 +141,7 @@ class SourceGateway:
             self.quarantine,
             resolver=self.resolver,
             expected_sha256=offer.sha256,
+            progress=None if self.progress is None else self.progress(offer),
         )
         self._check_crs(offer, result)
         self.budget.spend(result.size)
