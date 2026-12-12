@@ -660,6 +660,12 @@
       "title": "governança contínua do backlog e decomposição de épicos em histórias implementáveis",
       "sprint": "SPRINT-001",
       "domain": "FND"
+    },
+    {
+      "id": "EPIC-111",
+      "title": "ortorretificação por padrão com MDT e modelo de câmera, com a homografia como reserva pelo relevo",
+      "sprint": "SPRINT-006",
+      "domain": "GEO"
     }
   ],
   "edges": [
@@ -1786,6 +1792,21 @@
     {
       "from": "EPIC-063",
       "to": "EPIC-093",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-048",
+      "to": "EPIC-111",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-052",
+      "to": "EPIC-111",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-058",
+      "to": "EPIC-111",
       "type": "blocks"
     }
   ]

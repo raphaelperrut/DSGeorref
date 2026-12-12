@@ -151,3 +151,7 @@
 | `STORY-0395` | `ISSUE-0505` | `TASK-0395` | Geoprocessamento | STORY-0391 |
 | `STORY-0396` | `ISSUE-0506` | `TASK-0396` | QA | STORY-0392, STORY-0393, STORY-0394, STORY-0395 |
 | `STORY-0397` | `ISSUE-0507` | `TASK-0397` | Reviewer | STORY-0396 |
+
+### EPIC-111 — ortorretificação por padrão com MDT e modelo de câmera, com a homografia como reserva pelo relevo
+
+Incluído em 12/12/2026 pelo Owner. As histórias saem da proposta de lotes, que o Owner aprova antes da implementação. Depende do EPIC-058, o gateway por onde o MDT entra.

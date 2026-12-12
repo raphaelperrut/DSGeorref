@@ -2,7 +2,7 @@
 
 - **Estado:** `Planned`
 - **Cadência:** incremento limitado por evidência; WIP controlado pelo Tech Lead
-- **Épicos:** 12
+- **Épicos:** 13
 - **Dependências externas:** EPIC-004, EPIC-012, EPIC-019, EPIC-021, EPIC-022, EPIC-023, EPIC-024, EPIC-025, EPIC-027, EPIC-029, EPIC-030, EPIC-033, EPIC-034, EPIC-037, EPIC-041, EPIC-045, EPIC-047, EPIC-049
 
 ## Objetivo da sprint
@@ -23,6 +23,7 @@ Correspondências, referências, providers e revisão assistida.
 - `EPIC-059` / `ISSUE-0059` — busca espaciotemporal guiada, ranking explicável, incerteza e expansão limitada por orçamento
 - `EPIC-060` / `ISSUE-0060` — policy de aquisição no ProcessingPlan, preview, consentimento e bloqueio fail-closed de ativos pagos/ambíguos
 - `EPIC-063` / `ISSUE-0063` — modelo tipado/versionado de GCPs, lifecycle, proveniência e round-trip dos exports
+- `EPIC-111` / `ISSUE-0111` — ortorretificação por padrão com MDT e modelo de câmera, com a homografia como reserva pelo relevo (incluído em 12/12/2026 pelo Owner, depois do experimento com o FathomDEM)
 
 ## Gate de entrada
 
