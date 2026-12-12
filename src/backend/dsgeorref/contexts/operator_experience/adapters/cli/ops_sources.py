@@ -18,6 +18,7 @@ SOURCE_CALLS: dict[str, Any] = {
             "quarantine": a.quarantine,
             "max_downloads": a.max_downloads,
             "max_bytes": a.max_bytes,
+            "audit": a.audit,
         },
     ),
     "source-index": lambda mod, a: mod.source_index_file(
@@ -36,6 +37,7 @@ SOURCE_CALLS: dict[str, Any] = {
             "quarantine": a.quarantine,
             "max_downloads": a.max_downloads,
             "max_bytes": a.max_bytes,
+            "audit": a.audit,
         },
     ),
 }
@@ -58,6 +60,7 @@ def source_arguments(leaf: Any, action: str, m: Any) -> None:
         leaf.add_argument("--quarantine", help=m("arg.src_quarantine"))
         leaf.add_argument("--max-downloads", type=int, help=m("arg.src_max_downloads"))
         leaf.add_argument("--max-bytes", type=int, help=m("arg.src_max_bytes"))
+        leaf.add_argument("--audit", help=m("arg.src_audit"))
     elif action == "source-index":  # EPIC-058 Lote 2
         leaf.add_argument("folder", help=m("arg.src_mirror_folder"))
         leaf.add_argument("--capabilities", required=True, help=m("arg.src_capabilities"))

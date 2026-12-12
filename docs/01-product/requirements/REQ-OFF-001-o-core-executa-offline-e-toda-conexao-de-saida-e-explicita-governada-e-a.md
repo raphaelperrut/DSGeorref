@@ -4,7 +4,7 @@
 - **Categoria:** `OFF`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-052`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Platform/Security`
 
 ## Requisito

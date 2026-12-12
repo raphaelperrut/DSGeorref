@@ -241,3 +241,33 @@ dsgeorref ops source-stac infra/sources/inpe-bdc/stac-provider.json \
 O CI nunca acessa a rede: os testes usam respostas gravadas na forma da resposta do
 INPE (`tests/geo/reference_discovery/sources/fixtures/`).
 
+## Um contrato para todo provider; offline, restrito e conectado (EPIC-058 Lote 4)
+
+**O contrato de provider (REQ-SRC-003)** vale igual para os três tipos: o catálogo
+estático, o provider STAC e o espelho local (`MirrorProvider`). Todo provider:
+- oferece só `search`, `metadata` e `download`, cada um com os seus hosts;
+- não tem nenhum método nem estado de compra, pedido ou pagamento;
+- nunca deixa adquirir uma classe sem licença ou sem registro de direitos;
+- não alcança, por nenhuma oferta, um host que não declarou nem um endereço interno.
+
+O espelho local não oferece nada para baixar: os dados já estão aqui.
+
+**Os modos de saída (REQ-OFF-001)** funcionam assim:
+- `offline`, o padrão, não abre conexão nem resolve nome para nenhum provider, e o
+  espelho local continua respondendo;
+- `restricted` alcança só os hosts que o provider declara, e uma página seguinte em
+  outro host é recusada;
+- `connected` só é aceito com um registro de auditoria (`AuditLog`,
+  `adapters/sources/audit.py`).
+
+O registro é um arquivo JSON-lines que só cresce. Ele recebe cada requisição decidida
+(página de busca ou download, feita ou recusada) com estes campos:
+- quando, a política e o modo;
+- o provider e a ação;
+- a URL mascarada (sem credenciais nem query string);
+- o resultado (`done` ou o código da recusa);
+- para download, o SHA-256 e o tamanho.
+
+Nos comandos, o registro é ligado com `--audit ARQUIVO` (`ops source-fetch` e
+`ops source-stac`).
+

@@ -1,12 +1,14 @@
 """`dsgeorref ops source-stac CONFIG --policy POLICY --bbox W S E N --datetime INTERVAL
-[--asset ID --quarantine DIR] [--max-downloads N] [--max-bytes N]` (EPIC-058 Lote 3).
+[--asset ID --quarantine DIR] [--max-downloads N] [--max-bytes N] [--audit FILE]`
+(EPIC-058 Lotes 3 and 4).
 
 Searches the STAC collection the configuration names (stac-provider 1.0.0) over the area
 (degrees) and the interval (RFC 3339, `start/end`), and lists each item with the
 availability of its asset under the policy and the items skipped (an asset missing, a
 CRS not accepted). With `--asset ID` (as listed: item/asset) downloads it through the
 gateway, which also checks the CRS of the file. Search and download use the network only
-as the policy allows: offline searches nothing.
+as the policy allows: offline searches nothing. `--audit` appends every page and download
+decided to a JSON-lines file; the connected mode requires it.
 Exit 0 listed or downloaded; 3 refused (blocked, outside the policy, over budget, CRS,
 failed on the network); 1 unusable configuration, policy or input.
 """
@@ -17,6 +19,7 @@ from typing import Any
 
 from ...domain.sources import Budget, SourceError, parse_policy, parse_stac_config
 from .addresses import Refused
+from .audit import AuditLog
 from .gateway import SourceGateway
 from .stac import StacProvider
 
@@ -37,22 +40,41 @@ def _inputs(config_path: Path, policy_path: Path, options: dict[str, Any]) -> An
     return config, policy
 
 
+def _listing(found: Any, gateway: SourceGateway) -> dict[str, Any]:
+    listed = []
+    for item in found.items:
+        verdict = gateway.availability(item.offer)
+        listed.append(
+            {
+                "asset_id": item.offer.asset_id,
+                "datetime": item.datetime,
+                "bbox": list(item.bbox),
+                "bytes": item.offer.size_bytes,
+                "state": verdict.state,
+                "reason": verdict.reason,
+            }
+        )
+    return {"ok": True, "pages": found.pages, "items": listed, "skipped": found.skipped}
+
+
 def source_stac_file(
     config_path: Path, policy_path: Path, options: dict[str, Any]
 ) -> tuple[dict[str, Any], int]:
-    """`options`: bbox, datetime, asset, quarantine, max_downloads, max_bytes (and
+    """`options`: bbox, datetime, asset, quarantine, max_downloads, max_bytes, audit (and
     resolver, in tests)."""
     try:
         config, policy = _inputs(config_path, policy_path, options)
+        extra: dict[str, Any] = {"resolver": options["resolver"]} if "resolver" in options else {}
+        if options.get("audit"):
+            extra["audit"] = AuditLog(Path(options["audit"]))
+        quarantine = Path(options.get("quarantine") or ".")
+        provider = StacProvider(config, policy, quarantine, **extra)
+        budget = Budget(
+            options.get("max_downloads") or 1, options.get("max_bytes") or policy.limits.max_bytes
+        )
+        gateway = SourceGateway(policy, [provider], quarantine, budget, **extra)
     except (OSError, ValueError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
-    extra = {"resolver": options["resolver"]} if "resolver" in options else {}
-    quarantine = Path(options.get("quarantine") or ".")
-    provider = StacProvider(config, policy, quarantine, **extra)
-    budget = Budget(
-        options.get("max_downloads") or 1, options.get("max_bytes") or policy.limits.max_bytes
-    )
-    gateway = SourceGateway(policy, [provider], quarantine, budget, **extra)
     try:
         found = provider.search(tuple(options["bbox"]), options["datetime"])
     except Refused as refused:
@@ -60,21 +82,7 @@ def source_stac_file(
     except ValueError as error:
         return {"ok": False, "problems": [f"resposta STAC inutilizável: {error}"]}, UNUSABLE
     if not options.get("asset"):
-        listed = []
-        for item in found.items:
-            verdict = gateway.availability(item.offer)
-            listed.append(
-                {
-                    "asset_id": item.offer.asset_id,
-                    "datetime": item.datetime,
-                    "bbox": list(item.bbox),
-                    "bytes": item.offer.size_bytes,
-                    "state": verdict.state,
-                    "reason": verdict.reason,
-                }
-            )
-        report = {"ok": True, "pages": found.pages, "items": listed, "skipped": found.skipped}
-        return report, OK
+        return _listing(found, gateway), OK
     offer = next((i.offer for i in found.items if i.offer.asset_id == options["asset"]), None)
     if offer is None:
         return {"ok": False, "problems": [f"asset não encontrado: {options['asset']}"]}, UNUSABLE
