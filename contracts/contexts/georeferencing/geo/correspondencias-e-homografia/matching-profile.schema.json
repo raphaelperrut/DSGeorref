@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/matching-profile/1.2.0",
+  "$id": "https://dsgeorref.local/georeferencing/matching-profile/1.3.0",
   "title": "DSGeorref — perfil de correspondências e homografia (Application Profile)",
-  "description": "EPIC-023 Lote 1 (ADR-044, ADR-045, REQ-FS1-005, REQ-FS1-006). Todo parâmetro do pipeline clássico fica aqui, nunca no código. RootSIFT float32 é o descritor canônico e FLANN KD-tree o índice; recíproco, ratio, unicidade e cotas espaciais são explícitos (cota null = não aplicada, e isso fica registrado). USAC_MAGSAC é o estimador; RANSAC só por escolha explícita, nunca como fallback. `provisional: true` marca valores ainda não calibrados por benchmark. A 1.1.0 (EPIC-047, REQ-MAT-001) acrescenta pyramid, obrigatório e explicitamente null para um nível só: fator entre níveis a partir do working_gsd_m (o nível grosso), finest native (o mais grosso entre o GSD nativo da foto e o da referência, nunca mais fino que os dados), máximo de níveis, raio da busca guiada, tiles balanceados com sobreposição, e o mínimo de inliers e o resíduo máximo para um nível mais fino substituir o anterior (o refinamento nunca piora o candidato). Perfis 1.0.0 continuam válidos, sem pirâmide. A 1.2.0 (EPIC-051 Lote 1, ADR-045, decisão D2 do Owner) acrescenta estimation.benchmark: null, ou o caminho e o SHA-256 do benchmark em que a escolha do estimador se apoia. Um perfil não provisório só pode usar RANSAC com benchmark.",
+  "description": "EPIC-023 Lote 1 (ADR-044, ADR-045, REQ-FS1-005, REQ-FS1-006). Todo parâmetro do pipeline clássico fica aqui, nunca no código. RootSIFT float32 é o descritor canônico e FLANN KD-tree o índice; recíproco, ratio, unicidade e cotas espaciais são explícitos (cota null = não aplicada, e isso fica registrado). USAC_MAGSAC é o estimador; RANSAC só por escolha explícita, nunca como fallback. `provisional: true` marca valores ainda não calibrados por benchmark. A 1.1.0 (EPIC-047, REQ-MAT-001) acrescenta pyramid, obrigatório e explicitamente null para um nível só: fator entre níveis a partir do working_gsd_m (o nível grosso), finest native (o mais grosso entre o GSD nativo da foto e o da referência, nunca mais fino que os dados), máximo de níveis, raio da busca guiada, tiles balanceados com sobreposição, e o mínimo de inliers e o resíduo máximo para um nível mais fino substituir o anterior (o refinamento nunca piora o candidato). Perfis 1.0.0 continuam válidos, sem pirâmide. A 1.2.0 (EPIC-051 Lote 1, ADR-045, decisão D2 do Owner) acrescenta estimation.benchmark: null, ou o caminho e o SHA-256 do benchmark em que a escolha do estimador se apoia. Um perfil não provisório só pode usar RANSAC com benchmark. A 1.3.0 (EPIC-052, ADR-045, REQ-GCP-001, decisão D3 do Owner) acrescenta gcp_selection: null, ou como os GCPs finais são escolhidos entre as correspondências (grade de cobertura, cota por célula, espaçamento mínimo como fração da diagonal do alvo, fator de resíduo sobre a mediana e condicionamento máximo). A seleção nunca muda a homografia.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -21,7 +21,8 @@
       "enum": [
         "1.0.0",
         "1.1.0",
-        "1.2.0"
+        "1.2.0",
+        "1.3.0"
       ]
     },
     "profile_id": {
@@ -317,6 +318,51 @@
           }
         }
       ]
+    },
+    "gcp_selection": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "grid",
+            "per_cell",
+            "min_spacing",
+            "max_residual_factor",
+            "max_condition"
+          ],
+          "properties": {
+            "grid": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            },
+            "per_cell": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "min_spacing": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.25
+            },
+            "max_residual_factor": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "max_condition": {
+              "type": "number",
+              "exclusiveMinimum": 1,
+              "maximum": 1000000000000.0
+            }
+          }
+        }
+      ]
     }
   },
   "allOf": [
@@ -326,7 +372,8 @@
           "schema_version": {
             "enum": [
               "1.1.0",
-              "1.2.0"
+              "1.2.0",
+              "1.3.0"
             ]
           }
         }
@@ -348,7 +395,10 @@
       "if": {
         "properties": {
           "schema_version": {
-            "const": "1.2.0"
+            "enum": [
+              "1.2.0",
+              "1.3.0"
+            ]
           }
         }
       },
@@ -404,6 +454,27 @@
               }
             }
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.3.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "gcp_selection"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "gcp_selection"
+          ]
         }
       }
     }

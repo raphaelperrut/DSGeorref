@@ -10,6 +10,8 @@ on its own (REQ-FS1-006). Matching-profile 1.2.0 (EPIC-051, ADR-045, decision D2
 Owner) adds `estimation.benchmark` (null, or the path and SHA-256 of the benchmark the
 estimator choice rests on): a profile that is not provisional may name RANSAC only with
 one. Earlier versions read as before; in them a non-provisional RANSAC is refused.
+Matching-profile 1.3.0 (EPIC-052, ADR-045, REQ-GCP-001) adds `gcp_selection` (null, or how
+the final GCPs are chosen: gcps/settings.py); it never changes the homography.
 """
 
 import hashlib
@@ -19,12 +21,14 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from ..gcps.settings import GcpSelectionSettings, parse_gcp_selection
 from ..pyramid.settings import Pyramid, parse_pyramid
 from .errors import GeoreferencingError
 from .fields import choice, field, integer, number, optional, section
 
-PROFILE_SCHEMA_VERSION = "1.2.0"
-PYRAMID_VERSIONS = ("1.1.0", PROFILE_SCHEMA_VERSION)  # versions with `pyramid`
+PROFILE_SCHEMA_VERSION = "1.3.0"
+BENCHMARK_VERSIONS = ("1.2.0", PROFILE_SCHEMA_VERSION)  # versions with estimation.benchmark
+PYRAMID_VERSIONS = ("1.1.0", *BENCHMARK_VERSIONS)  # versions with `pyramid`
 SCHEMA_VERSIONS = ("1.0.0", *PYRAMID_VERSIONS)
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 ESTIMATORS = ("USAC_MAGSAC", "RANSAC")
@@ -79,6 +83,7 @@ class MatchingProfile:
     seed_base: int
     pyramid: Pyramid | None
     sha256: str
+    gcp_selection: GcpSelectionSettings | None = None  # matching-profile 1.3.0 (EPIC-052)
 
 
 def profile_digest(document: Mapping[str, Any]) -> str:
@@ -142,7 +147,7 @@ def _estimation(record: Mapping[str, Any], version: str) -> Estimation:
         max_iterations=integer(record, "max_iterations", w, 1),
         confidence=confidence,
         min_correspondences=integer(record, "min_correspondences", w, 4),
-        benchmark=_benchmark(record, w) if version == PROFILE_SCHEMA_VERSION else None,
+        benchmark=_benchmark(record, w) if version in BENCHMARK_VERSIONS else None,
     )
 
 
@@ -180,4 +185,12 @@ def parse_profile(document: Any) -> MatchingProfile:
         seed_base=integer(section(document, "seed", w), "base", f"{w}.seed", 0),
         pyramid=pyramid,
         sha256=profile_digest(document),
+        gcp_selection=_gcp_selection(document, version, w),
     )
+
+
+def _gcp_selection(document: Any, version: str, w: str) -> GcpSelectionSettings | None:
+    if version != PROFILE_SCHEMA_VERSION:
+        return None
+    raw = optional(document, "gcp_selection", w)
+    return None if raw is None else parse_gcp_selection(raw, f"{w}.gcp_selection")

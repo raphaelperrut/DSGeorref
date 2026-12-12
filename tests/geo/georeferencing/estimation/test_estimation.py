@@ -243,4 +243,4 @@ def test_a_cited_benchmark_is_the_file_in_the_repository() -> None:
         data = (ROOT / benchmark[0]).read_bytes()
         assert hashlib.sha256(data).hexdigest() == benchmark[1], path.name
         assert json.loads(data)["decision"]["owner"].startswith("manter USAC_MAGSAC a 5 px")
-    assert cited == 1  # matching-profile-ia-0.2.0 (EPIC-051)
+    assert cited == 2  # matching-profile-ia-0.2.0 (EPIC-051) and 0.3.0 (EPIC-052)

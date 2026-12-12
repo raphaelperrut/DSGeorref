@@ -43,6 +43,29 @@ REQ-HOM-001, REQ-SDR-001).
   janela veio do manifesto, da busca (com posição, origem e score) ou de chamada direta. Exemplos de um
   candidato estimado e de uma falha em `examples/`.
 
+- Perfil de matching 1.3.0 (EPIC-052, ADR-045, REQ-GCP-001, decisão D3 do Owner): acrescenta
+  `gcp_selection`, que é null (sem seleção) ou um objeto com cinco parâmetros:
+  - `grid`: grade de cobertura do alvo;
+  - `per_cell`: cota por célula;
+  - `min_spacing`: fração da diagonal do alvo;
+  - `max_residual_factor`: fator sobre a mediana dos resíduos dos inliers;
+  - `max_condition`: condicionamento máximo.
+
+  `examples/matching-profile-ia-0.3.0.example.json` é o perfil da IA com a seleção do D3
+  (grade 4, 8 por célula, 2% da diagonal, 3× a mediana, condição 100), ainda provisório.
+- `gcp-selection.schema.json` 1.0.0 (EPIC-052 Lote 1, decisões D1 e D2 do Owner): os GCPs
+  finais de um par, em `<par>.gcps.json` ao lado do candidato, que ele nomeia pelo SHA-256.
+  - Entre as correspondências que o estimador viu, a seleção (`domain/gcps/selection.py`)
+    vai do menor resíduo para o maior e equilibra quatro critérios:
+    - qualidade: resíduo em metros sob a homografia do candidato;
+    - cobertura: cota por célula;
+    - diversidade: espaçamento mínimo;
+    - condicionamento: número de condição do DLT normalizado, sinalizado acima do máximo.
+  - Toda correspondência fica usada ou descartada com um motivo (`estimator_outlier`,
+    `high_residual`, `cell_quota` ou `too_close`).
+  - **A seleção não muda a homografia** (D1). O candidato continua na 1.4.0 (D2).
+  - `examples/gcp-selection.example.json` é sintético, sem pontos do corpus.
+
 - `estimation-probe.schema.json` 1.0.0 (EPIC-051 Lote 2, decisão D3 do Owner): o relatório
   de `ops estimation-probe`. Cinco cenas sintéticas de sementes fixas (deformação projetiva
   conhecida, ruído e outliers; nenhuma imagem) passam pelo mesmo `estimate` do pipeline,
