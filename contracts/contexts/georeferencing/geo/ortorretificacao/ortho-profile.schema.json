@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/ortho-profile/1.0.0",
+  "title": "DSGeorref — regra do produto (ortofoto ou homografia)",
+  "description": "EPIC-111 Lote 1 (ADR-062, D2, D5). Os limiares da regra que decide o produto exportado, provisórios e versionados. A ortofoto só sai de uma homografia aceita pelo SGV, com o MDT cobrindo `dem.min_coverage` da área, o relevo (amplitude entre os percentis de `relief.percentiles`) de pelo menos `relief.min_m` e a pose da câmera plausível (altitude, inclinação, mediana do erro de reprojeção e número de pontos). Senão, a homografia, com o motivo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "provisional",
+    "relief",
+    "camera",
+    "dem"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "relief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "percentiles",
+        "min_m"
+      ],
+      "properties": {
+        "percentiles": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "min_m": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "altitude_m",
+        "max_tilt_deg",
+        "max_median_reprojection_px",
+        "min_points"
+      ],
+      "properties": {
+        "altitude_m": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "max_tilt_deg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 90
+        },
+        "max_median_reprojection_px": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "min_points": {
+          "type": "integer",
+          "minimum": 4
+        }
+      }
+    },
+    "dem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_coverage"
+      ],
+      "properties": {
+        "min_coverage": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

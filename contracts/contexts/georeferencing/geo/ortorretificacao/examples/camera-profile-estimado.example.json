@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "acervo-estimado",
+  "name": "Acervo sem dados de câmera: focal estimada das fotos",
+  "focal": {
+    "mode": "estimated",
+    "min_px": 1500,
+    "max_px": 8000
+  },
+  "principal_point": "center",
+  "distortion": null
+}

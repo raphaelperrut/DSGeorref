@@ -1,0 +1,100 @@
+# ADR-062 — Ortorretificação por câmera e MDT como produto padrão
+
+- **Status:** `Accepted`
+- **Baseline:** `EPIC-111 Lote 1 (#1225)`
+- **Aprovador:** `Project Owner`
+- **Owner normativo:** `ADR-062`
+- **Boundary independente:** `SIM`
+- **Decisões em aberto:** `Nenhuma`
+- **Bounded Contexts:** `BC-006` — Georreferenciamento, `BC-005` — Descoberta e Aquisição de Referências (MDT)
+
+## Contexto
+
+A homografia supõe terreno plano. No corpus AST-10, as fotos têm relevo mediano de 444 m
+(development) e 260 m (validation), e o erro mediano da homografia nos pontos de verificação é
+de 104 m e 40,6 m. Em 12/12/2026, um experimento com a câmera do levantamento e o FathomDEM
+deu outro resultado: com a pose ajustada sobre as mesmas correspondências da IA e a focal fixa
+da câmera, o erro caiu para 16,2 m e 26,6 m. Ele melhora em 21 de 22 fotos. Nas três fotos
+planas, a câmera empata com a homografia. O Owner decidiu que a ortorretificação passa a ser o
+produto padrão (#1225).
+
+## Decisão
+
+- **A homografia projetiva continua sendo o modelo canônico de estimação e verificação.** Ela
+  é sempre estimada. O SGV continua julgando só ela (ADR-045 e ADR-046), sem mudança nem
+  recalibração. A homografia dá a área provável da foto e é a reserva.
+- **A ortofoto (câmera e MDT) é o produto padrão de exportação, sob uma regra explícita.**
+  Ela sai só de uma homografia aceita pelo SGV e só quando três condições se cumprem:
+  - o relevo medido no MDT dentro da área provável (amplitude entre os percentis 2 e 98)
+    atinge o limiar do perfil;
+  - a pose da câmera passa nas suas verificações de plausibilidade (altitude, inclinação,
+    erro de reprojeção, número e distribuição de pontos);
+  - o MDT cobre a área.
+
+  Se uma delas falhar, o produto é a homografia. O motivo fica registrado.
+- **Só o produto escolhido é renderizado.** A pose da câmera e a decisão, com o motivo, ficam
+  sempre registradas, e a outra versão pode ser renderizada sob demanda.
+- **A pose da câmera fica num documento próprio** (`camera-pose`), ao lado do candidato e
+  ligado a ele por SHA-256, como o `gcp-selection` do EPIC-052. O candidato de homografia e o
+  SGV não mudam.
+- **A geometria interna vem de um perfil de câmera versionado.**
+  - O projeto AST-10 usa o perfil `ast10-kc1b`: Fairchild KC-1B, lente Planigon, focal de
+    152,4 mm e varredura a 600 dpi, o que dá uma focal de 3600 px; ponto principal no centro,
+    sem distorção.
+  - Um projeto de outro acervo não herda esses valores. A focal é estimada das próprias
+    imagens, dentro dos limites que o perfil declara.
+  - A medição das marcas fiduciais (orientação interna exata) fica para outro épico.
+- **A pose é ajustada por PnP robusto (USAC_MAGSAC)** sobre as correspondências, com a
+  altitude de cada ponto de referência tirada do MDT. O conjunto de pontos (correspondências
+  completas ou inliers da homografia) é escolhido por benchmark.
+- **A ortofoto herda a licença e a atribuição do MDT.** Com o FathomDEM (CC BY-NC-SA 4.0), elas
+  vão na proveniência e nas tags do COG de entrega. Trocar o MDT troca a licença.
+- Os limiares (relevo, altitude, inclinação, reprojeção, pontos) ficam num perfil provisório e
+  versionado, nunca no código.
+
+## Invariantes
+
+- o SGV continua sendo a única autoridade de aceitação geométrica; nenhuma ortofoto sai de uma
+  homografia que o SGV não aceitou;
+- a escolha entre ortofoto e homografia é determinística, registrada e explicada;
+- a pose da câmera e a ortofoto preservam a semântica de pixel como área e de coordenadas da
+  ADR-041;
+- nenhum MDT, imagem do corpus ou gabarito entra no repositório;
+- detalhes locais e reversíveis pertencem a perfis, contratos e issues.
+
+## Alternativas consideradas
+
+- manter a homografia como produto e a ortofoto como opcional: rejeitada pelo Owner, porque o
+  ganho medido é grande na maior parte das fotos;
+- ortofoto em tudo, sem regra: rejeitada, porque nas fotos planas não há ganho e o modelo de
+  câmera não teria uma salvaguarda explícita;
+- escolher foto a foto pela validação cruzada interna dos casamentos: rejeitada, porque os
+  inliers já vêm filtrados pela homografia (acertou 18 de 22 e errou caro na foto 8450);
+- estender o SGV para julgar a câmera: adiada, porque exigiria recalibrar o SGV, e a
+  homografia aceita continua sendo a salvaguarda.
+
+## Consequências e trade-offs
+
+- o produto padrão depende de um MDT e de um perfil de câmera; sem eles, sai a homografia;
+- cada foto ganha uns segundos de processamento (~1 a 1,5 s medidos: leitura do MDT e
+  renderização);
+- a ortofoto carrega a licença do MDT, que hoje restringe o uso comercial;
+- a ADR-045 continua vigente: esta ADR acrescenta a regra do produto, sem tirar da homografia
+  o papel de modelo canônico de estimação e verificação.
+
+## Dependências arquiteturais
+
+`ADR-041`, `ADR-042`, `ADR-045`, `ADR-046`, `ADR-047`, `ADR-056`
+
+## Gate de mudança
+
+Mudar quem decide o produto (por exemplo, o SGV passar a julgar a câmera), o formato público
+da pose ou da decisão, ou a relação com o SGV exige uma ADR substituta. Limiares, perfis de
+câmera e o MDT usado seguem perfis, contratos e issues.
+
+## Verificação de conformidade
+
+- os testes canônicos dos requisitos REQ-ORT-001 a REQ-ORT-004 passam no commit candidato;
+- o benchmark do EPIC-111 compara ortofoto, homografia e produto escolhido em development e
+  validation_protected;
+- contratos, perfis, testes e evidências vão versionados no mesmo commit candidato.

@@ -207,6 +207,10 @@ REQ-NFR-001,NAO_FUNCIONAL,P1,ADR-040,EPIC-040,STORY-0239,test_req_nfr_001,PENDIN
 REQ-OBS-001,NAO_FUNCIONAL,P1,ADR-054,EPIC-039,STORY-0234,telemetry_contract,PENDING
 REQ-OBS-002,NAO_FUNCIONAL,P1,ADR-054,EPIC-005/EPIC-039,STORY-0706/STORY-0232,test_opentelemetry_context_propagation_exporter_outage,PENDING
 REQ-OFF-001,NAO_FUNCIONAL,P0,ADR-052,EPIC-058/EPIC-083,STORY-0359/STORY-0517,test_offline_zero_egress_restricted_allowlist_connected_audit,ACCEPTED
+REQ-ORT-001,FUNCIONAL,P1,ADR-062,EPIC-111,-,test_camera_profile_fixed_preset_or_bounded_estimation,ACCEPTED
+REQ-ORT-002,FUNCIONAL,P1,ADR-062,EPIC-111,-,test_camera_pose_pnp_dem_heights_plausibility_gates_linked_document,PENDING
+REQ-ORT-003,FUNCIONAL,P1,ADR-062,EPIC-111,-,test_orthophoto_default_by_relief_gate_with_homography_fallback_and_reason,PENDING
+REQ-ORT-004,FUNCIONAL,P1,ADR-062,EPIC-111,-,test_orthophoto_provenance_carries_dem_license_and_attribution,PENDING
 REQ-OSS-001,GOVERNANCA,P0,ADR-056,EPIC-007/EPIC-042/EPIC-109,STORY-0032/STORY-0251/STORY-0678,license_and_dependency_inventory,PENDING
 REQ-OUT-001,FUNCIONAL,P0,ADR-042,EPIC-040/EPIC-044,STORY-0238/STORY-0261,test_native_resolution_policy_resampling_ratio,ACCEPTED
 REQ-PLN-001,FUNCIONAL,P1,ADR-016,EPIC-002/EPIC-110,STORY-0755,test_roadmap_horizons_outcomes_gates_and_date_exception,PENDING

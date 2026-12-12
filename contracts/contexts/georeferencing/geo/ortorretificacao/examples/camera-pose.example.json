@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0.0",
+  "pair_id": "exemplo-03708",
+  "candidate_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "camera_profile": {
+    "profile_id": "ast10-kc1b",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "crs": "EPSG:32723",
+  "image": {
+    "width": 5400,
+    "height": 5280
+  },
+  "status": "estimated",
+  "failure": null,
+  "focal_px": 3600.0,
+  "principal_point": [
+    2700.0,
+    2640.0
+  ],
+  "rotation": [
+    [
+      1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      -1.0
+    ]
+  ],
+  "centre": [
+    220000.0,
+    8500000.0,
+    9600.0
+  ],
+  "fit": {
+    "method": "pnp-usac-magsac",
+    "points": "putatives",
+    "used": 480,
+    "total": 1250,
+    "reprojection_px": {
+      "median": 2.4,
+      "p90": 6.1
+    }
+  },
+  "dem": {
+    "provider_id": "fathomdem",
+    "class_id": "fathomdem-1-arcsec",
+    "mirror_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "license": "CC-BY-NC-SA-4.0",
+    "attribution": "FathomDEM v1.0 (exemplo sintético)",
+    "coverage": 1.0,
+    "tiles": [
+      {
+        "tile_id": "s14w048",
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    ]
+  },
+  "relief_m": 520.0,
+  "gates": [
+    {
+      "gate": "altitude",
+      "value": 9600.0,
+      "passed": true
+    },
+    {
+      "gate": "tilt",
+      "value": 0.0,
+      "passed": true
+    },
+    {
+      "gate": "reprojection",
+      "value": 2.4,
+      "passed": true
+    },
+    {
+      "gate": "points",
+      "value": 480.0,
+      "passed": true
+    }
+  ],
+  "plausible": true
+}

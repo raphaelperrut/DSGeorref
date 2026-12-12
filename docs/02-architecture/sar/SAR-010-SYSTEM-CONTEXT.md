@@ -24,5 +24,5 @@ DSGeorref é uma aplicação greenfield, single-instance e unificada para georre
 
 - PostgreSQL é autoritativo para estado; broker, logs, cache e frontend não são.
 - ArtifactSet só se torna vigente após publicação atômica e validação.
-- Homografia projetiva é o modelo final canônico; SGV é fail-closed.
+- Homografia projetiva é o modelo canônico de estimação e verificação; SGV é fail-closed. A ortofoto (câmera e MDT) é o produto padrão quando a regra da ADR-062 permite.
 - IA é opcional, classic-first e não contorna o SGV.
