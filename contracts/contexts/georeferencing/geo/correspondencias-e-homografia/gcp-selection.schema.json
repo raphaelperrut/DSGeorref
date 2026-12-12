@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/gcp-selection/1.0.0",
+  "title": "DSGeorref — GCPs finais de um par",
+  "description": "EPIC-052 (ADR-045, REQ-GCP-001; decisões D1 e D2 do Owner). Gravado ao lado do candidato (<par>.gcps.json), que ele nomeia pelo SHA-256. Entre as correspondências que o estimador viu, os GCPs finais equilibram qualidade (resíduo, em metros da referência, sob a homografia do candidato), cobertura (cota por célula de uma grade do alvo), diversidade (espaçamento mínimo) e condicionamento (número de condição do sistema DLT normalizado). Toda correspondência fica usada ou descartada com um motivo: estimator_outlier, high_residual, cell_quota ou too_close. A seleção não muda a homografia. As listas são em colunas, como os inliers do candidato.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pair_id",
+    "candidate_sha256",
+    "settings",
+    "target",
+    "summary",
+    "used",
+    "discarded"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "pair_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grid",
+        "per_cell",
+        "min_spacing",
+        "max_residual_factor",
+        "max_condition"
+      ],
+      "properties": {
+        "grid": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "per_cell": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "min_spacing": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.25
+        },
+        "max_residual_factor": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "max_condition": {
+          "type": "number",
+          "exclusiveMinimum": 1,
+          "maximum": 1000000000000.0
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "correspondences",
+        "used",
+        "discarded",
+        "cells_covered",
+        "cells_total",
+        "coverage",
+        "median_residual_m",
+        "condition_number",
+        "well_conditioned"
+      ],
+      "properties": {
+        "correspondences": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "discarded": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estimator_outlier",
+            "high_residual",
+            "cell_quota",
+            "too_close"
+          ],
+          "properties": {
+            "estimator_outlier": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "high_residual": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cell_quota": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "too_close": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "cells_covered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cells_total": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "coverage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "median_residual_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "condition_number": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "well_conditioned": {
+          "type": "boolean"
+        }
+      }
+    },
+    "used": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_px",
+        "reference_xy",
+        "residual_m",
+        "cell"
+      ],
+      "properties": {
+        "target_px": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "reference_xy": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "residual_m": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "cell": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "discarded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_px",
+        "reference_xy",
+        "residual_m",
+        "reason"
+      ],
+      "properties": {
+        "target_px": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "reference_xy": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "residual_m": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "reason": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "estimator_outlier",
+              "high_residual",
+              "cell_quota",
+              "too_close"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

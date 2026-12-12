@@ -226,6 +226,8 @@ contracts/contexts/georeferencing/geo/correspondencias-e-homografia/README.md,BC
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/matching-profile.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/homography-candidate.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/estimation-probe.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/correspondencias-e-homografia/gcp-selection.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/gcp-selection.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-piramide.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/homography-candidate.example.json,BC-006,contexts,VERSIONED,NO
@@ -306,3 +308,4 @@ contracts/contexts/ai_recovery/ai/registro-de-casadores/escalation.schema.json,B
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/examples/sgv-profile-mascara.example.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-0.2.0.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-0.3.0.example.json,BC-006,contexts,VERSIONED,NO
