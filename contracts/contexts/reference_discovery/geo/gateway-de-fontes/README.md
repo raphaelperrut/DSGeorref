@@ -154,3 +154,42 @@ pelo PROJ, e o erro de ida e volta, para a lineage) ou `crs_blocked` (com o prob
 referência recusada fica de fora com o motivo, e o lote segue. O pyproj não baixa grades
 pela rede, então o resultado é reprodutível.
 
+## Espelho local e elevação (EPIC-058 Lote 2, D1 e D2)
+
+Um **espelho local** (`local-mirror.schema.json` 1.0.0) é o índice de uma classe de ativo
+já guardada numa pasta, como o FathomDEM inteiro. Ele traz as capacidades do provider
+(1.1.0), a classe, o CRS comum dos tiles e, por tile, o caminho relativo à pasta, os
+limites, o tamanho e o SHA-256. O índice é gerado uma vez e fica na própria pasta
+(`dsgeorref-mirror.json`), nunca no repositório:
+
+```bash
+dsgeorref ops source-index PASTA --capabilities CAPACIDADES.json --class ID [--out ARQUIVO]
+```
+
+Um arquivo que não abre, ou sem código EPSG, fica de fora e é listado (saída 3); o resto é
+indexado. Todos os tiles precisam estar no mesmo CRS.
+
+A leitura não usa rede, então a política de saída não se aplica. Os direitos, sim: a
+classe precisa ter licença conhecida e registro de direitos vigente (`held`, os mesmos
+estados de antes). Custo e autorização já foram resolvidos quando a cópia foi obtida.
+`ElevationReader` (`adapters/sources/elevation.py`) e o comando
+
+```bash
+dsgeorref ops source-elevation ESPELHO --bbox ESQ BAIXO DIR CIMA --crs EPSG:N
+```
+
+recebem uma área no CRS de trabalho e fazem quatro coisas:
+1. escolhem os tiles que a área toca;
+2. avaliam o CRS (Lote 1), reprojetando o que é conhecido;
+3. conferem o SHA-256 de cada tile;
+4. montam o mosaico alinhado à grade dos tiles, sem reamostrar, e convertem os valores
+   para metros com a codificação declarada (nodata vira NaN).
+
+A janela responde `sample(leste, norte)` (bilinear), mais a cobertura da área e a
+proveniência: provider, classe, licença, atribuição, direitos, codificação, o SHA-256 do
+índice e de cada tile, e a operação de CRS. Toda recusa tem um código:
+`not_elevation`, os estados de direitos, `no_coverage`, `crs_blocked`, `tile_missing` e
+`tile_changed`. Quem chama segue sem elevação.
+
+O registro real do FathomDEM está em `infra/sources/fathomdem/provider-capabilities.json`.
+

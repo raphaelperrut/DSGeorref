@@ -135,6 +135,21 @@ def _class_problem(
     return _rights_problem(provider, class_id, today)
 
 
+def held(provider: ProviderCapabilities, class_id: str, today: date | None = None) -> Availability:
+    """May a copy already held (a local mirror, EPIC-058 Lote 2) be used? Cost and
+    authorization were settled when it was acquired; a known licence and a rights record
+    still in force are required, as for any acquisition."""
+    asset_class = provider.classes.get(class_id)
+    if asset_class is None:
+        return Availability("unclassified_blocked", f"classe {class_id} não declarada")
+    if asset_class.license_id is None:
+        return Availability("unlicensed_blocked", f"classe {class_id} sem licença conhecida")
+    day = (today or date.today()).isoformat()
+    if blocked := _rights_problem(provider, class_id, day):
+        return blocked
+    return Availability("available", "licenciado, com direitos vigentes")
+
+
 def decide(
     offer: Offer, provider: ProviderCapabilities, policy: EgressPolicy, today: date | None = None
 ) -> Availability:

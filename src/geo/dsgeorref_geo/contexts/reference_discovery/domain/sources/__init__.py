@@ -2,11 +2,12 @@
 provider capabilities (with rights and encoding since EPIC-058) and the availability of
 each offer."""
 
-from .availability import STATES, Availability, Offer, decide
+from .availability import STATES, Availability, Offer, decide, held
 from .budget import Budget
 from .capabilities import CAPABILITIES_VERSION, AssetClass, ProviderCapabilities, parse_capabilities
 from .catalog import CATALOG_VERSION, StaticCatalog, parse_catalog
 from .errors import SourceError
+from .mirror import MIRROR_VERSION, LocalMirror, Tile, parse_mirror
 from .policy import POLICY_VERSION, EgressPolicy, Limits, parse_policy
 from .rights import DATA_KINDS, Encoding, Rights
 
@@ -14,6 +15,7 @@ __all__ = [
     "CAPABILITIES_VERSION",
     "CATALOG_VERSION",
     "DATA_KINDS",
+    "MIRROR_VERSION",
     "POLICY_VERSION",
     "STATES",
     "AssetClass",
@@ -22,13 +24,17 @@ __all__ = [
     "EgressPolicy",
     "Encoding",
     "Limits",
+    "LocalMirror",
     "Offer",
     "ProviderCapabilities",
     "Rights",
     "SourceError",
     "StaticCatalog",
+    "Tile",
     "decide",
+    "held",
     "parse_capabilities",
     "parse_catalog",
+    "parse_mirror",
     "parse_policy",
 ]

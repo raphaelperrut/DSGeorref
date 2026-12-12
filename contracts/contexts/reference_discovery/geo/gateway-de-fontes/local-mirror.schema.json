@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/local-mirror/1.0.0",
+  "title": "DSGeorref — índice de um espelho local de fonte",
+  "description": "EPIC-058 Lote 2 (D1). Os dados de uma classe de ativo já guardados numa pasta (por exemplo, o FathomDEM inteiro): as capacidades do provider (provider-capabilities 1.1.0, com registro de direitos e codificação), a classe, o CRS dos tiles e, por tile, o caminho relativo à pasta, os limites, o tamanho e o SHA-256. Gerado uma vez por `ops source-index` e guardado na própria pasta, nunca no repositório. A leitura não usa rede; os direitos valem (licença conhecida e registro vigente) e cada tile é conferido pelo SHA-256 antes do uso.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "created_at",
+    "capabilities",
+    "class_id",
+    "crs",
+    "tiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1,
+      "description": "quando o índice foi gerado (ISO 8601, UTC)"
+    },
+    "capabilities": {
+      "type": "object",
+      "description": "um documento provider-capabilities 1.1.0"
+    },
+    "class_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$",
+      "description": "a classe indexada; precisa estar nas capacidades"
+    },
+    "crs": {
+      "type": "string",
+      "pattern": "^EPSG:[0-9]{4,6}$",
+      "description": "o CRS comum a todos os tiles"
+    },
+    "tiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tile_id",
+          "path",
+          "bounds",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "tile_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^(?![/])(?!.*\\\\)(?!.*:)(?!(.*/)?\\.\\.(/|$)).+$",
+            "description": "relativo à pasta do espelho, com barras normais"
+          },
+          "bounds": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            },
+            "description": "esquerda, baixo, direita, cima, no CRS do espelho"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    }
+  }
+}
