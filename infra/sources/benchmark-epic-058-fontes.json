@@ -88,8 +88,8 @@
       "bytes": 28588391717,
       "crs": "EPSG:4326",
       "problems": [],
-      "minutes": 4.3,
-      "minutes_source": "datas de modificação do arquivo de saída"
+      "minutes": 4.27,
+      "minutes_source": "Measure-Command do PowerShell no PC do Owner"
     },
     "elevation_sheet_mi1991": {
       "crs": "EPSG:32723",
