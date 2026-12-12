@@ -59,7 +59,8 @@ it with its execution snapshot, exit 0 sound, 1 unusable;
 lists the availability of a static catalog's offers or downloads one through the source
 gateway; exit 0 ok, 3 refused, 1 unusable; `ops source-index` and `ops source-elevation`
 (EPIC-058 Lote 2) index a local mirror and read elevation through it, `ops source-stac`
-(Lote 3) searches a STAC collection and downloads one asset (`ops_sources`);
+(Lote 3) searches a STAC collection and downloads one asset (`ops_sources`); `ops camera-fit`
+(EPIC-111 Lote 2) fits the camera of a run over a terrain model (`ops_ortho`);
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
 [--root DIR]` (EPIC-030 Lote 3) exports one result per image of a run (results.json and
 results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
@@ -87,6 +88,7 @@ from pathlib import Path
 from typing import IO, Any
 
 from .language import Messages
+from .ops_ortho import ORTHO_CALLS, ORTHO_MODULES
 from .ops_outputs import FAMILIES, output, results
 from .ops_sources import SOURCE_CALLS, SOURCE_MODULES
 
@@ -128,7 +130,7 @@ COMMANDS: tuple[str, ...] = (
         "quality-profile-promote",
         "sgv-calibrate",
         "provenance-check",
-        *("source-fetch", "source-index", "source-elevation", "source-stac"),
+        *("source-fetch", "source-index", "source-elevation", "source-stac", "camera-fit"),
         "plan-eligibility",
         "plan-create",
         "plan-show",
@@ -154,7 +156,7 @@ def run(
         return output(action, args, out, err, m, env)
     if action.startswith("plan-"):
         return planning(action, args, out)
-    if action.startswith(("quality-profile-", "source-")) or action == "sgv-calibrate":
+    if action.startswith(("quality-profile-", "source-", "camera-")) or action == "sgv-calibrate":
         return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):
         return corpus(action, args, env, out, err, m)
@@ -304,6 +306,7 @@ _PROFILE_CALLS: dict[str, Any] = {
         Path(a.registry), a.ref, (Path(a.report), Path(a.decision)), a.by, a.reason
     ),
     **SOURCE_CALLS,
+    **ORTHO_CALLS,
     "sgv-calibrate": lambda mod, a: mod.calibrate_file(
         Path(a.manifest), _runs(a), Path(a.sgv_profile), _calibration_options(a), a.env
     ),
@@ -313,6 +316,7 @@ _MODULES = {
     "quality-profile-promote": PROMOTION,
     "sgv-calibrate": CALIBRATION,
     **SOURCE_MODULES,
+    **ORTHO_MODULES,
 }
 
 

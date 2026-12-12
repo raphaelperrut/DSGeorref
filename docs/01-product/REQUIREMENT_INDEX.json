@@ -6709,7 +6709,7 @@
         "EPIC-111"
       ],
       "evidence_or_test": "test_camera_pose_pnp_dem_heights_plausibility_gates_linked_document",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-ORT-002-a-pose-da-camera-e-ajustada-por-pnp-robusto-com-alturas-do-mdt-passa-por-verific.md",
       "owning_context": "BC-006",

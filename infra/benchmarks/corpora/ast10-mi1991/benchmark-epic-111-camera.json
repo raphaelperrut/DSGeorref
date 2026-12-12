@@ -1,0 +1,375 @@
+{
+ "benchmark": "epic-111-camera",
+ "epic": "EPIC-111",
+ "issue": 1225,
+ "lot": 2,
+ "date": "2026-12-12",
+ "note": "Só na sessão do agente: candidatos da IA da varredura do EPIC-051 (USAC_MAGSAC 5 px), os 4 tiles do FathomDEM do AST-10 e os gabaritos do Owner, lidos e nunca commitados. Entram só métricas por par. Os candidatos da varredura são anteriores ao gcps.json (EPIC-052), então aqui os pontos são os inliers; as correspondências completas (putatives) serão medidas no Lote 5, no PC do Owner.",
+ "command": "ops camera-fit RUN --camera infra/cameras/ast10-kc1b.json --ortho <ortorretificacao-0.2.0 com fit.points=inliers> --mirror <4 tiles do FathomDEM>",
+ "camera": {
+  "profile": "ast10-kc1b",
+  "focal_px": 3600.0
+ },
+ "fit": {
+  "method": "pnp-usac-magsac",
+  "points": "inliers",
+  "threshold_px": 10
+ },
+ "truth": "RMSE dos pontos do gabarito de cada foto: homografia (o candidato) contra câmera (raio de cada ponto da foto até o MDT)",
+ "summary": {
+  "development": {
+   "pairs": 15,
+   "plausible": 15,
+   "median_rmse_m": {
+    "homography": 104.0,
+    "camera": 19.1,
+    "chosen_by_rule": 19.1
+   },
+   "camera_better": 15,
+   "orthophoto_by_rule": 15
+  },
+  "validation_protected": {
+   "pairs": 7,
+   "plausible": 7,
+   "median_rmse_m": {
+    "homography": 40.6,
+    "camera": 27.6,
+    "chosen_by_rule": 27.6
+   },
+   "camera_better": 5,
+   "orthophoto_by_rule": 4
+  }
+ },
+ "pairs": [
+  {
+   "pair_id": "ast10-03702-positivo",
+   "partition": "development",
+   "relief_m": 484.4,
+   "used": 199,
+   "total": 239,
+   "reprojection_median_px": 3.819,
+   "altitude_m": 9712.8,
+   "tilt_deg": 0.787,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 71.1,
+    "camera": 19.1
+   }
+  },
+  {
+   "pair_id": "ast10-03703-positivo",
+   "partition": "development",
+   "relief_m": 578.1,
+   "used": 87,
+   "total": 118,
+   "reprojection_median_px": 3.229,
+   "altitude_m": 9701.5,
+   "tilt_deg": 0.27,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 64.6,
+    "camera": 24.2
+   }
+  },
+  {
+   "pair_id": "ast10-03704-positivo",
+   "partition": "development",
+   "relief_m": 521.8,
+   "used": 116,
+   "total": 147,
+   "reprojection_median_px": 4.152,
+   "altitude_m": 9720.3,
+   "tilt_deg": 0.478,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 46.8,
+    "camera": 13.1
+   }
+  },
+  {
+   "pair_id": "ast10-03705-positivo",
+   "partition": "development",
+   "relief_m": 532.0,
+   "used": 194,
+   "total": 229,
+   "reprojection_median_px": 3.439,
+   "altitude_m": 9710.5,
+   "tilt_deg": 0.446,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 59.0,
+    "camera": 16.7
+   }
+  },
+  {
+   "pair_id": "ast10-03706-positivo",
+   "partition": "development",
+   "relief_m": 414.0,
+   "used": 219,
+   "total": 261,
+   "reprojection_median_px": 3.404,
+   "altitude_m": 9709.8,
+   "tilt_deg": 0.262,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 104.0,
+    "camera": 14.2
+   }
+  },
+  {
+   "pair_id": "ast10-03707-positivo",
+   "partition": "development",
+   "relief_m": 512.9,
+   "used": 191,
+   "total": 231,
+   "reprojection_median_px": 3.378,
+   "altitude_m": 9708.2,
+   "tilt_deg": 0.265,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 112.4,
+    "camera": 16.9
+   }
+  },
+  {
+   "pair_id": "ast10-03708-positivo",
+   "partition": "development",
+   "relief_m": 667.0,
+   "used": 260,
+   "total": 302,
+   "reprojection_median_px": 2.884,
+   "altitude_m": 9692.8,
+   "tilt_deg": 0.277,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 101.9,
+    "camera": 11.5
+   }
+  },
+  {
+   "pair_id": "ast10-03709-positivo",
+   "partition": "development",
+   "relief_m": 695.3,
+   "used": 202,
+   "total": 257,
+   "reprojection_median_px": 2.92,
+   "altitude_m": 9717.6,
+   "tilt_deg": 0.478,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 158.4,
+    "camera": 24.1
+   }
+  },
+  {
+   "pair_id": "ast10-03710-positivo",
+   "partition": "development",
+   "relief_m": 703.8,
+   "used": 191,
+   "total": 245,
+   "reprojection_median_px": 3.414,
+   "altitude_m": 9718.3,
+   "tilt_deg": 0.288,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 165.2,
+    "camera": 17.2
+   }
+  },
+  {
+   "pair_id": "ast10-03711-positivo",
+   "partition": "development",
+   "relief_m": 670.4,
+   "used": 77,
+   "total": 96,
+   "reprojection_median_px": 3.54,
+   "altitude_m": 9728.8,
+   "tilt_deg": 0.438,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 281.3,
+    "camera": 37.3
+   }
+  },
+  {
+   "pair_id": "ast10-03712-positivo",
+   "partition": "development",
+   "relief_m": 680.9,
+   "used": 129,
+   "total": 171,
+   "reprojection_median_px": 3.691,
+   "altitude_m": 9741.3,
+   "tilt_deg": 0.313,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 113.6,
+    "camera": 23.6
+   }
+  },
+  {
+   "pair_id": "ast10-03713-positivo",
+   "partition": "development",
+   "relief_m": 673.9,
+   "used": 119,
+   "total": 148,
+   "reprojection_median_px": 3.581,
+   "altitude_m": 9655.5,
+   "tilt_deg": 0.948,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 120.5,
+    "camera": 42.1
+   }
+  },
+  {
+   "pair_id": "ast10-8448-positivo",
+   "partition": "development",
+   "relief_m": 476.9,
+   "used": 162,
+   "total": 203,
+   "reprojection_median_px": 3.396,
+   "altitude_m": 9411.4,
+   "tilt_deg": 0.192,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 88.1,
+    "camera": 15.3
+   }
+  },
+  {
+   "pair_id": "ast10-8449-positivo",
+   "partition": "development",
+   "relief_m": 356.8,
+   "used": 190,
+   "total": 245,
+   "reprojection_median_px": 3.758,
+   "altitude_m": 9407.7,
+   "tilt_deg": 0.498,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 59.7,
+    "camera": 19.1
+   }
+  },
+  {
+   "pair_id": "ast10-8450-positivo",
+   "partition": "development",
+   "relief_m": 499.8,
+   "used": 106,
+   "total": 182,
+   "reprojection_median_px": 4.354,
+   "altitude_m": 9408.8,
+   "tilt_deg": 1.052,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 106.2,
+    "camera": 60.7
+   }
+  },
+  {
+   "pair_id": "ast10-11789-positivo",
+   "partition": "validation_protected",
+   "relief_m": 732.1,
+   "used": 187,
+   "total": 255,
+   "reprojection_median_px": 3.678,
+   "altitude_m": 9590.2,
+   "tilt_deg": 0.909,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 195.6,
+    "camera": 27.6
+   }
+  },
+  {
+   "pair_id": "ast10-11790-positivo",
+   "partition": "validation_protected",
+   "relief_m": 717.3,
+   "used": 53,
+   "total": 74,
+   "reprojection_median_px": 2.858,
+   "altitude_m": 9574.6,
+   "tilt_deg": 1.029,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 116.7,
+    "camera": 20.8
+   }
+  },
+  {
+   "pair_id": "ast10-11792-positivo",
+   "partition": "validation_protected",
+   "relief_m": 510.6,
+   "used": 159,
+   "total": 186,
+   "reprojection_median_px": 3.753,
+   "altitude_m": 9582.2,
+   "tilt_deg": 0.971,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 40.6,
+    "camera": 20.1
+   }
+  },
+  {
+   "pair_id": "ast10-11793-positivo",
+   "partition": "validation_protected",
+   "relief_m": 349.9,
+   "used": 140,
+   "total": 192,
+   "reprojection_median_px": 3.198,
+   "altitude_m": 9593.8,
+   "tilt_deg": 0.76,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 27.0,
+    "camera": 18.9
+   }
+  },
+  {
+   "pair_id": "ast10-11794-positivo",
+   "partition": "validation_protected",
+   "relief_m": 92.1,
+   "used": 228,
+   "total": 312,
+   "reprojection_median_px": 3.616,
+   "altitude_m": 9588.0,
+   "tilt_deg": 0.612,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 27.9,
+    "camera": 28.4
+   }
+  },
+  {
+   "pair_id": "ast10-11795-positivo",
+   "partition": "validation_protected",
+   "relief_m": 106.4,
+   "used": 166,
+   "total": 207,
+   "reprojection_median_px": 3.712,
+   "altitude_m": 9592.4,
+   "tilt_deg": 0.94,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 43.8,
+    "camera": 43.2
+   }
+  },
+  {
+   "pair_id": "ast10-11797-positivo",
+   "partition": "validation_protected",
+   "relief_m": 104.6,
+   "used": 62,
+   "total": 82,
+   "reprojection_median_px": 2.312,
+   "altitude_m": 9537.4,
+   "tilt_deg": 0.724,
+   "plausible": true,
+   "truth_rmse_m": {
+    "homography": 40.1,
+    "camera": 52.9
+   }
+  }
+ ]
+}

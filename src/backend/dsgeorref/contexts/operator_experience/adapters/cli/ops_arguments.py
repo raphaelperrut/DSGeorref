@@ -135,7 +135,7 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--capture", help=m("arg.out_capture"))
     elif action in ("georef-render", "cog-validate", "georef-render-demo"):  # EPIC-044
         render_arguments(leaf, action, m)
-    elif action.startswith("source-"):  # EPIC-027 Lote 3, EPIC-058 Lote 2
+    elif action.startswith(("source-", "camera-")):  # EPIC-027, EPIC-058, EPIC-111
         source_arguments(leaf, action, m)
     elif action.startswith("plan-"):  # EPIC-029 Lotes 2 and 3
         leaf.add_argument("document", help=m(f"arg.{action.replace('-', '_')}"))

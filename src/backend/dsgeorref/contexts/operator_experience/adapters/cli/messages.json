@@ -692,6 +692,30 @@
       "en": "append every request decided to this JSON-lines audit file (required in connected mode)",
       "pt-BR": "acrescenta cada requisição decidida a este arquivo de auditoria JSON-lines (obrigatório no modo connected)"
     },
+    "cmd.ops.camera-fit": {
+      "en": "fit the camera of every estimated candidate of a run over a terrain model (PnP with USAC_MAGSAC) and write <pair>.camera.json",
+      "pt-BR": "ajusta a câmera de cada candidato estimado de uma execução sobre um MDT (PnP com USAC_MAGSAC) e grava <par>.camera.json"
+    },
+    "arg.cam_run": {
+      "en": "run folder: the candidates (and gcps.json) of georef-run or georef-escalate",
+      "pt-BR": "pasta da execução: os candidatos (e gcps.json) do georef-run ou do georef-escalate"
+    },
+    "arg.cam_profile": {
+      "en": "camera profile (camera-profile 1.0.0), such as infra/cameras/ast10-kc1b.json",
+      "pt-BR": "perfil de câmera (camera-profile 1.0.0), como infra/cameras/ast10-kc1b.json"
+    },
+    "arg.cam_ortho": {
+      "en": "rule of the product (ortho-profile 1.1.0)",
+      "pt-BR": "regra do produto (ortho-profile 1.1.0)"
+    },
+    "arg.cam_mirror": {
+      "en": "terrain model: index of a local mirror (local-mirror 1.0.0)",
+      "pt-BR": "MDT: índice de um espelho local (local-mirror 1.0.0)"
+    },
+    "arg.cam_out": {
+      "en": "where to write the poses (default: the run folder)",
+      "pt-BR": "onde gravar as poses (padrão: a pasta da execução)"
+    },
     "cmd.ops.source-index": {
       "en": "index a local mirror (every GeoTIFF of a folder, with bounds and SHA-256), such as a whole DEM already on disk",
       "pt-BR": "indexa um espelho local (todo GeoTIFF de uma pasta, com limites e SHA-256), como um MDT inteiro já em disco"
