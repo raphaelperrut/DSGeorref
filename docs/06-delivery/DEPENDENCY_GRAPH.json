@@ -663,7 +663,7 @@
     },
     {
       "id": "EPIC-111",
-      "title": "ortorretificação opcional com MDT e modelo de câmera, mantendo a homografia como candidato canônico",
+      "title": "ortorretificação por padrão com MDT e modelo de câmera, com a homografia como reserva pelo relevo",
       "sprint": "SPRINT-006",
       "domain": "GEO"
     }

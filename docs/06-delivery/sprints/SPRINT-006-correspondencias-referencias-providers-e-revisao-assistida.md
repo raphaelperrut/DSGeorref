@@ -23,7 +23,7 @@ Correspondências, referências, providers e revisão assistida.
 - `EPIC-059` / `ISSUE-0059` — busca espaciotemporal guiada, ranking explicável, incerteza e expansão limitada por orçamento
 - `EPIC-060` / `ISSUE-0060` — policy de aquisição no ProcessingPlan, preview, consentimento e bloqueio fail-closed de ativos pagos/ambíguos
 - `EPIC-063` / `ISSUE-0063` — modelo tipado/versionado de GCPs, lifecycle, proveniência e round-trip dos exports
-- `EPIC-111` / `ISSUE-0111` — ortorretificação opcional com MDT e modelo de câmera, mantendo a homografia como candidato canônico (incluído em 12/12/2026 pelo Owner, depois do experimento com o FathomDEM)
+- `EPIC-111` / `ISSUE-0111` — ortorretificação por padrão com MDT e modelo de câmera, com a homografia como reserva pelo relevo (incluído em 12/12/2026 pelo Owner, depois do experimento com o FathomDEM)
 
 ## Gate de entrada
 
