@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1.0",
-  "taxonomy_version": "1.0.0",
+  "taxonomy_version": "1.1.0",
   "execution": {
     "corpus_id": "teste",
     "corpus_digest": "13f6c2dd3192edefd381c3a95dd5efe897dc11477b4a501c36605c465750330c",
@@ -39,7 +39,7 @@
       "status": "failed",
       "diagnostic": {
         "schema_version": "2.0.0",
-        "taxonomy_version": "1.0.0",
+        "taxonomy_version": "1.1.0",
         "code": "matching.too_few_correspondences",
         "stage": "matching",
         "category": "geometry",
@@ -88,7 +88,7 @@
       "status": "rejected",
       "diagnostic": {
         "schema_version": "2.0.0",
-        "taxonomy_version": "1.0.0",
+        "taxonomy_version": "1.1.0",
         "code": "verification.insufficient_evidence",
         "stage": "verification",
         "category": "quality",
@@ -402,7 +402,7 @@
       "status": "failed",
       "diagnostic": {
         "schema_version": "2.0.0",
-        "taxonomy_version": "1.0.0",
+        "taxonomy_version": "1.1.0",
         "code": "input.unavailable",
         "stage": "input",
         "category": "input",
@@ -442,7 +442,7 @@
       "status": "failed",
       "diagnostic": {
         "schema_version": "2.0.0",
-        "taxonomy_version": "1.0.0",
+        "taxonomy_version": "1.1.0",
         "code": "input.unavailable",
         "stage": "input",
         "category": "input",
