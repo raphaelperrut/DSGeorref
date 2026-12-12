@@ -14,7 +14,7 @@ Esta ADR isola uma decisão arquitetural de alto impacto e alto custo de revers�
 
 ## Decisão
 
-- Homografia projetiva é o modelo geométrico final canônico.
+- Homografia projetiva é o modelo geométrico final canônico de estimação e verificação. O produto padrão de exportação segue a ADR-062 (ortofoto por câmera e MDT, com a homografia de reserva), que complementa esta ADR sem substituí-la.
 - USAC_MAGSAC é o estimador primário; RANSAC alternativo exige seleção explícita e benchmark.
 - Correspondências são normalizadas, robustamente filtradas e avaliadas em múltiplos espaços.
 - GCPs finais equilibram qualidade, cobertura, diversidade e conditioning.

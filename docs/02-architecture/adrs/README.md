@@ -53,7 +53,7 @@ A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../G
 | [ADR-042](ADR-042-raster-validity-output-grid-resampling-e-cog.md) | Raster validity, output grid, resampling e COG | Vigente |  |
 | [ADR-043](ADR-043-stack-geoespacial-nativa-abi-e-isolamento.md) | Stack geoespacial nativa, ABI e isolamento | Vigente |  |
 | [ADR-044](ADR-044-pipeline-classico-matching-coarse-to-fine.md) | Pipeline clássico de matching coarse-to-fine | Vigente |  |
-| [ADR-045](ADR-045-estimacao-geometrica-homografia-e-selecao-de-gcps.md) | Estimação geométrica, homografia e seleção de GCPs | Vigente |  |
+| [ADR-045](ADR-045-estimacao-geometrica-homografia-e-selecao-de-gcps.md) | Estimação geométrica, homografia e seleção de GCPs | Vigente | Complementada pela ADR-062 (produto padrão) |
 | [ADR-046](ADR-046-sgv-quality-profiles-e-aceitacao-fail-closed.md) | SGV, Quality Profiles e aceitação fail-closed | Vigente |  |
 | [ADR-047](ADR-047-referencias-providers-aquisicao-e-cache-governado.md) | Referências, providers, aquisição e cache governado | Vigente |  |
 | [ADR-048](ADR-048-edit-bundles-correctionset-anchorset-e-revisao-humana.md) | Edit Bundles: CorrectionSet, AnchorSet e revisão humana | Vigente |  |
@@ -70,5 +70,6 @@ A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../G
 | [ADR-059](ADR-059-delivery-approval-authority-em-desenvolvimento-solo.md) | Delivery Approval Authority em desenvolvimento solo | Vigente em parte | Disposições de DAA V1/V2, trust por tarefa e attestations substituídas pela decisão da #1047 (merge do Owner com CI verde é a aprovação) |
 | [ADR-060](ADR-060-governanca-operacional-solo-e-recuperacao-excepcional-de-bootstrap.md) | Governança operacional solo e recuperação excepcional de bootstrap | Vigente em parte | Vigente, exceto as disposições operacionais substituídas pela decisão da #1047 (ver GOVERNANCE.md) |
 | [ADR-061](ADR-061-assinatura-dos-bundles-do-scheduler.md) | Assinatura dos bundles do scheduler | Vigente | EPIC-104 (#234): chave Ed25519 do Owner, lida de um caminho configurado |
+| [ADR-062](ADR-062-ortorretificacao-por-camera-e-mdt-como-produto-padrao.md) | Ortorretificação por câmera e MDT como produto padrão | Vigente | EPIC-111 (#1225): ortofoto padrão sob regra de relevo e câmera; homografia continua canônica para estimação e SGV |
 
 Ao aceitar, superar ou restringir uma ADR, atualize a linha dela aqui no mesmo PR. O teste `tests/fnd/ci/test_adr_index.py` confere que toda ADR do diretório está no índice, com o estado coerente com o arquivo.

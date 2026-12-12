@@ -6663,6 +6663,118 @@
       ]
     },
     {
+      "requirement_id": "REQ-ORT-001",
+      "type": "FUNCIONAL",
+      "category": "ORT",
+      "priority": "P1",
+      "statement": "Perfil de câmera versionado: o projeto AST-10 fixa a focal pela câmera e pela resolução da varredura; outro acervo estima a focal das fotos dentro de limites declarados",
+      "owner": "ADR-062",
+      "governing_adrs": [
+        "ADR-062",
+        "ADR-045",
+        "ADR-041",
+        "ADR-042",
+        "ADR-047",
+        "ADR-056"
+      ],
+      "linked_epics": [
+        "EPIC-111"
+      ],
+      "evidence_or_test": "test_camera_profile_fixed_preset_or_bounded_estimation",
+      "status": "ACCEPTED",
+      "gate": "Geo/Quality",
+      "file": "REQ-ORT-001-perfil-de-camera-versionado-o-projeto-ast-10-fixa-a-focal-pela-camera-e-pela-res.md",
+      "owning_context": "BC-006",
+      "consumer_contexts": [
+        "BC-006",
+        "BC-005"
+      ]
+    },
+    {
+      "requirement_id": "REQ-ORT-002",
+      "type": "FUNCIONAL",
+      "category": "ORT",
+      "priority": "P1",
+      "statement": "A pose da câmera é ajustada por PnP robusto com alturas do MDT, passa por verificações de plausibilidade e fica num documento ligado ao candidato por SHA-256",
+      "owner": "ADR-062",
+      "governing_adrs": [
+        "ADR-062",
+        "ADR-045",
+        "ADR-041",
+        "ADR-042",
+        "ADR-047",
+        "ADR-056"
+      ],
+      "linked_epics": [
+        "EPIC-111"
+      ],
+      "evidence_or_test": "test_camera_pose_pnp_dem_heights_plausibility_gates_linked_document",
+      "status": "PENDING",
+      "gate": "Geo/Quality",
+      "file": "REQ-ORT-002-a-pose-da-camera-e-ajustada-por-pnp-robusto-com-alturas-do-mdt-passa-por-verific.md",
+      "owning_context": "BC-006",
+      "consumer_contexts": [
+        "BC-006",
+        "BC-005"
+      ]
+    },
+    {
+      "requirement_id": "REQ-ORT-003",
+      "type": "FUNCIONAL",
+      "category": "ORT",
+      "priority": "P1",
+      "statement": "A ortofoto é o produto padrão quando o SGV aceitou a homografia, o MDT cobre a área, o relevo atinge o limiar e a câmera é plausível; senão, a homografia, com o motivo registrado, e só o produto escolhido é renderizado",
+      "owner": "ADR-062",
+      "governing_adrs": [
+        "ADR-062",
+        "ADR-045",
+        "ADR-041",
+        "ADR-042",
+        "ADR-047",
+        "ADR-056"
+      ],
+      "linked_epics": [
+        "EPIC-111"
+      ],
+      "evidence_or_test": "test_orthophoto_default_by_relief_gate_with_homography_fallback_and_reason",
+      "status": "PENDING",
+      "gate": "Geo/Quality",
+      "file": "REQ-ORT-003-a-ortofoto-e-o-produto-padrao-quando-o-sgv-aceitou-a-homografia-o-mdt-cobre-a-ar.md",
+      "owning_context": "BC-006",
+      "consumer_contexts": [
+        "BC-006",
+        "BC-005"
+      ]
+    },
+    {
+      "requirement_id": "REQ-ORT-004",
+      "type": "FUNCIONAL",
+      "category": "ORT",
+      "priority": "P1",
+      "statement": "A ortofoto herda a licença e a atribuição do MDT na proveniência e nas tags do COG de entrega",
+      "owner": "ADR-062",
+      "governing_adrs": [
+        "ADR-062",
+        "ADR-045",
+        "ADR-041",
+        "ADR-042",
+        "ADR-047",
+        "ADR-056"
+      ],
+      "linked_epics": [
+        "EPIC-111"
+      ],
+      "evidence_or_test": "test_orthophoto_provenance_carries_dem_license_and_attribution",
+      "status": "PENDING",
+      "gate": "Geo/Quality",
+      "file": "REQ-ORT-004-a-ortofoto-herda-a-licenca-e-a-atribuicao-do-mdt-na-proveniencia-e-nas-tags-do-c.md",
+      "owning_context": "BC-006",
+      "consumer_contexts": [
+        "BC-006",
+        "BC-005"
+      ]
+    },
+    {
       "requirement_id": "REQ-OSS-001",
       "type": "GOVERNANCA",
       "category": "OSS",

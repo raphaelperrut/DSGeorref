@@ -51,7 +51,7 @@ O DSGeorref deve oferecer um processo que seja:
 - Manter PostgreSQL/PostGIS como estado autoritativo e filesystem gerenciado como armazenamento autoritativo de binários.
 - Garantir imutabilidade de originais, attempts, correction sets, snapshots de resultado e publicações de artifacts.
 - Tornar explícitos CRS, datum, ordem de eixos, nodata, pixel semantics, transforms, hashes e lineage.
-- Adotar homografia projetiva como modelo geométrico final canônico e SGV como autoridade independente de aceitação.
+- Adotar homografia projetiva como modelo geométrico canônico de estimação e verificação e SGV como autoridade independente de aceitação; exportar a ortofoto (câmera e MDT) como produto padrão quando o relevo e a câmera permitirem (ADR-062).
 - Suportar retry técnico classificado, checkpoints compatíveis, cancelamento cooperativo, quarantine, fairness e isolamento de recursos.
 - Suportar aquisição externa guiada, limitada, gratuita e governada por licença, inclusive em operação offline/restricted.
 - Permitir escalonamento de IA apenas após elegibilidade determinística e checkpoint classic-first.

@@ -1,8 +1,8 @@
 # Baseline integral de requisitos
 
 - **Versão:** `2.6.0`
-- **Total:** `376` requisitos únicos
-- **Funcionais/contratuais:** `250`
+- **Total:** `380` requisitos únicos
+- **Funcionais/contratuais:** `254`
 - **Não funcionais:** `93`
 - **Governança:** `33`
 
@@ -149,6 +149,10 @@
 | `REQ-NATIVE-009` | FUNCIONAL | P1 | stack nativa é promovida como unidade OCI/ABI coerente | `ADR-041` | ADR-051, ADR-002, ADR-018, ADR-046, ADR-044, ADR-047, ADR-027, ADR-041 |
 | `REQ-NATIVE-010` | FUNCIONAL | P1 | drivers/VSI são allowlisted e handles são isolados por work unit | `ADR-041` | ADR-051, ADR-002, ADR-018, ADR-046, ADR-044, ADR-047, ADR-027, ADR-041 |
 | `REQ-NET-001` | FUNCIONAL | P0 | A instalação publica somente ingress controlado; banco, broker e workers permanecem privados e acesso remoto exige TLS | `ADR-034` | ADR-002, ADR-018, ADR-028, ADR-034, ADR-047 |
+| `REQ-ORT-001` | FUNCIONAL | P1 | Perfil de câmera versionado: o projeto AST-10 fixa a focal pela câmera e pela resolução da varredura; outro acervo estima a focal das fotos dentro de limites declarados | `ADR-062` | ADR-062, ADR-045, ADR-041, ADR-042, ADR-047, ADR-056 |
+| `REQ-ORT-002` | FUNCIONAL | P1 | A pose da câmera é ajustada por PnP robusto com alturas do MDT, passa por verificações de plausibilidade e fica num documento ligado ao candidato por SHA-256 | `ADR-062` | ADR-062, ADR-045, ADR-041, ADR-042, ADR-047, ADR-056 |
+| `REQ-ORT-003` | FUNCIONAL | P1 | A ortofoto é o produto padrão quando o SGV aceitou a homografia, o MDT cobre a área, o relevo atinge o limiar e a câmera é plausível; senão, a homografia, com o motivo registrado, e só o produto escolhido é renderizado | `ADR-062` | ADR-062, ADR-045, ADR-041, ADR-042, ADR-047, ADR-056 |
+| `REQ-ORT-004` | FUNCIONAL | P1 | A ortofoto herda a licença e a atribuição do MDT na proveniência e nas tags do COG de entrega | `ADR-062` | ADR-062, ADR-045, ADR-041, ADR-042, ADR-047, ADR-056 |
 | `REQ-OUT-001` | FUNCIONAL | P0 | O OutputProfile é versionado e preserva ao máximo a resolução efetiva da entrada, sem redução ou superamostragem injustificada | `ADR-041` | ADR-018, ADR-039, ADR-041, ADR-050 |
 | `REQ-PLN-001` | FUNCIONAL | P1 | representar roadmap por horizontes, outcomes e gates, usando datas somente quando justificadas por compromisso real | `DELIVERY_PLAN` | ADR-002, ADR-044, ADR-054, ADR-041, ADR-053, ADR-026 |
 | `REQ-PLN-002` | FUNCIONAL | P1 | separar milestones de outcome/gate, releases e iterações | `DELIVERY_PLAN` | ADR-002, ADR-044, ADR-054, ADR-041, ADR-053, ADR-026 |

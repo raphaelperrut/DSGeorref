@@ -40,7 +40,7 @@ DSGeorref é uma aplicação greenfield, single-instance e unificada. CLI, API, 
 
 ## Invariantes
 
-- homografia projetiva é o modelo final canônico;
+- homografia projetiva é o modelo canônico de estimação e verificação; a ortofoto (câmera e MDT) é o produto padrão de exportação quando a regra da ADR-062 permite;
 - SGV é fail-closed e não admite override de hard gate;
 - original, attempt, CorrectionSet, ArtifactSet e snapshots são imutáveis;
 - broker, logs e frontend nunca substituem PostgreSQL como estado autoritativo;

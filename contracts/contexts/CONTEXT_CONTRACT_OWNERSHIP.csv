@@ -228,6 +228,11 @@ contracts/contexts/georeferencing/geo/correspondencias-e-homografia/homography-c
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/estimation-probe.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/gcp-selection.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/gcp-selection.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/ortorretificacao/camera-profile.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/ortorretificacao/camera-pose.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/ortorretificacao/ortho-profile.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/ortorretificacao/examples/camera-profile-estimado.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/ortorretificacao/examples/camera-pose.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-piramide.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/homography-candidate.example.json,BC-006,contexts,VERSIONED,NO

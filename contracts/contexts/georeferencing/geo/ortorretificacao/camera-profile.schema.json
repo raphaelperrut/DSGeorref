@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/camera-profile/1.0.0",
+  "title": "DSGeorref — perfil de câmera",
+  "description": "EPIC-111 Lote 1 (ADR-062, REQ-ORT-001, D3). Como a foto escaneada foi tomada. Em `fixed`, a focal em pixels sai da focal em milímetros e da resolução da varredura (focal_mm × scan_dpi / 25,4), sem estimar nada; o projeto AST-10 usa `ast10-kc1b` (152,4 mm a 600 dpi = 3600 px). Em `estimated`, de outro acervo, a focal é estimada das próprias fotos dentro de [min_px, max_px]. O ponto principal é o centro da imagem (pixel como área, ADR-041), sem distorção; as fiduciais ficam para outro épico.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "name",
+    "focal",
+    "principal_point",
+    "distortion"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "focal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "focal_mm",
+            "scan_dpi"
+          ],
+          "properties": {
+            "mode": {
+              "const": "fixed"
+            },
+            "focal_mm": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "scan_dpi": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "min_px",
+            "max_px"
+          ],
+          "properties": {
+            "mode": {
+              "const": "estimated"
+            },
+            "min_px": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "max_px": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "principal_point": {
+      "const": "center"
+    },
+    "distortion": {
+      "type": "null"
+    }
+  }
+}

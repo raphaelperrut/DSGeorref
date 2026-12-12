@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/camera-pose/1.0.0",
+  "title": "DSGeorref — pose da câmera de uma foto",
+  "description": "EPIC-111 (ADR-062, D6). Gravada como `<par>.camera.json` ao lado do candidato de homografia e ligada a ele pelo SHA-256 do arquivo do candidato; o candidato e o SGV não mudam. Mundo: (leste, norte, altura) no CRS do mapa da homografia, em metros. Câmera: x para a direita da foto, y para baixo, z no eixo óptico; `rotation` leva do mundo à câmera e `centre` é o centro de projeção. Pixel como área (ADR-041). `fit` diz como a pose foi ajustada; `dem`, de onde vieram as alturas; `gates`, as verificações de plausibilidade da regra do produto. Um ajuste que falhou tem `status` failed, motivo em `failure` e rotação, centro e ajuste nulos.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pair_id",
+    "candidate_sha256",
+    "camera_profile",
+    "crs",
+    "image",
+    "status",
+    "failure",
+    "focal_px",
+    "principal_point",
+    "rotation",
+    "centre",
+    "fit",
+    "dem",
+    "relief_m",
+    "gates",
+    "plausible"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "pair_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "camera_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "crs": {
+      "type": "string",
+      "pattern": "^EPSG:[0-9]{4,6}$"
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "estimated",
+        "failed"
+      ]
+    },
+    "failure": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "focal_px": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "principal_point": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      }
+    },
+    "rotation": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "centre": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "number"
+          }
+        }
+      ]
+    },
+    "fit": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "points",
+            "used",
+            "total",
+            "reprojection_px"
+          ],
+          "properties": {
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "points": {
+              "enum": [
+                "putatives",
+                "inliers"
+              ]
+            },
+            "used": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reprojection_px": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "median",
+                "p90"
+              ],
+              "properties": {
+                "median": {
+                  "type": "number"
+                },
+                "p90": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "dem": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "provider_id",
+            "class_id",
+            "mirror_sha256",
+            "license",
+            "attribution",
+            "tiles",
+            "coverage"
+          ],
+          "properties": {
+            "provider_id": {
+              "type": "string"
+            },
+            "class_id": {
+              "type": "string"
+            },
+            "mirror_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "license": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attribution": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "coverage": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "tiles": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "tile_id",
+                  "sha256"
+                ],
+                "properties": {
+                  "tile_id": {
+                    "type": "string"
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "relief_m": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate",
+          "value",
+          "passed"
+        ],
+        "properties": {
+          "gate": {
+            "enum": [
+              "altitude",
+              "tilt",
+              "reprojection",
+              "points"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "plausible": {
+      "type": "boolean"
+    }
+  }
+}

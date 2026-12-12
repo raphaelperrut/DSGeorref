@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "ast10-kc1b",
+  "name": "AST-10 (USAF, 1964–1967): Fairchild KC-1B, lente Planigon de 6 polegadas, escaneada a 600 dpi",
+  "focal": {
+    "mode": "fixed",
+    "focal_mm": 152.4,
+    "scan_dpi": 600
+  },
+  "principal_point": "center",
+  "distortion": null
+}
