@@ -345,3 +345,18 @@ Resultado da varredura (11/12/2026, `benchmark-epic-051-varredura.json`):
 Conclusão: o limiar do estimador não é a alavanca da distância ao piso (~40 m). Ela vem da
 distribuição dos pontos (EPIC-052) e do relevo. O Owner decidiu manter USAC_MAGSAC a 5 px.
 `matching-profile-ia-0.2.0.example.json` registra essa escolha citando o benchmark.
+
+## EPIC-052: GCPs finais
+
+`benchmark-epic-052-gcps.json` foi calculado na sessão do agente, sem rodada nova (decisão D4).
+Ele aplica a seleção de `matching-profile-ia-0.3.0.example.json` aos candidatos USAC_MAGSAC
+5 px da varredura do EPIC-051:
+- **GCPs por par:** de 31 a 102 (mediana de 77 em development e 78 em validation_protected).
+- **Condicionamento:** todos bem condicionados (número de condição até 4,5).
+- **Cobertura:** a mesma das células dos inliers.
+- **Reajuste (D1):** reajustar a homografia só nos GCPs não muda o RMSE (development
+  104,0 → 103,6 m; validation_protected 40,6 → 42,1 m), o que confirma o D1.
+- **Distância ao plano do gabarito:** os inliers ficam a 61 m dele em development, contra
+  28 m em validation_protected. A distância ao piso vem do relevo.
+
+Os gabaritos foram lidos só na sessão; no repositório entram apenas métricas e hashes.

@@ -32,6 +32,11 @@ finds the correspondences of the pairs asked for: every candidate names it (sche
 1.3.0) and run.json's runner is a model runner (pack id, version, digest and licence;
 the runtime among the libraries), so georef-verify, georef-evaluate and georef-provenance
 read the folder as any other run.
+
+With a matching profile 1.3.0 that has `gcp_selection` (EPIC-052 Lote 2, REQ-GCP-001),
+each estimated candidate gets `<pair>.gcps.json` next to it (gcp-selection 1.0.0, naming
+the candidate file by SHA-256): the final GCPs and every other correspondence with the
+reason it was left out; the row summarises it. The homography is never changed by it.
 """
 
 import hashlib
@@ -46,6 +51,7 @@ from dsgeorref_geo.contexts.georeferencing.adapters import pipeline
 from dsgeorref_geo.contexts.georeferencing.adapters.masking.reading import mask_reference
 from dsgeorref_geo.contexts.georeferencing.adapters.vision.correspondences import ExternalMatcher
 from dsgeorref_geo.contexts.georeferencing.domain import homography
+from dsgeorref_geo.contexts.georeferencing.domain.gcps import GcpSelection, gcp_selection_document
 from dsgeorref_geo.contexts.reference_discovery.domain import search as rd
 
 from ...domain import corpus
@@ -157,15 +163,16 @@ def _run_pair(
         ):
             return {**row, "problem": "arquivo ausente ou com SHA-256 diferente do manifesto"}
         found = None if external is None else (external.matcher, external.use)
-        candidate = pipeline.georeference_pair(
+        candidate, gcps = pipeline.georeference_with_gcps(
             _pair_input(pair, assets, root, window, row["window"], mask), profile, found
         )
     except (corpus.CorpusError, homography.GeoreferencingError, OSError) as error:
         return {**row, "problem": str(error) or type(error).__name__}
     document = homography.candidate_document(candidate)
-    (out / f"{pair.pair_id}.json").write_text(
-        json.dumps(document, indent=1) + "\n", encoding="utf-8"
-    )
+    path = out / f"{pair.pair_id}.json"
+    path.write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
+    if gcps is not None:  # EPIC-052: the final GCPs, next to the candidate they name
+        row["gcps"] = _gcps(gcps, pair.pair_id, _file_sha(path), out)
     failure = document["failure"]
     row.update(
         ended_at=_now(),
@@ -179,6 +186,16 @@ def _run_pair(
             {"gsd_m": lv["gsd_m"], "status": lv["status"]} for lv in document["levels"]
         ]
     return row
+
+
+def _gcps(selection: GcpSelection, pair_id: str, candidate_sha: str, out: Path) -> dict[str, Any]:
+    document = gcp_selection_document(selection, pair_id, candidate_sha)
+    (out / f"{pair_id}.gcps.json").write_text(
+        json.dumps(document, indent=1) + "\n", encoding="utf-8"
+    )
+    summary = document["summary"]
+    keys = ("used", "coverage", "condition_number", "well_conditioned")
+    return {k: summary[k] for k in keys}
 
 
 def _file_sha(path: Path) -> str:

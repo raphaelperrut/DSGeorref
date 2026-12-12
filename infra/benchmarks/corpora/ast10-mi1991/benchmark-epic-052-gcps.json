@@ -1,0 +1,513 @@
+{
+ "schema": "benchmark-epic-052-gcps",
+ "epic": "EPIC-052 (#414) Lote 2, calculado na sessão do agente em 12/12/2026 (decisão D4 do Owner)",
+ "corpus_id": "ast10-mi1991",
+ "source": "candidatos USAC_MAGSAC 5 px da varredura do EPIC-051 (rodada do Owner em 11/12/2026), um por par, citados pelo SHA-256; gabaritos lidos só na sessão, nunca no repositório",
+ "matching_profile": {
+  "path": "contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-0.3.0.example.json",
+  "gcp_selection": {
+   "grid": 4,
+   "per_cell": 8,
+   "min_spacing": 0.02,
+   "max_residual_factor": 3.0,
+   "max_condition": 100.0
+  }
+ },
+ "note": "os candidatos guardam só os inliers, então aqui estimator_outlier é sempre 0; no georef-run as putativas entram e os outliers do estimador aparecem com esse motivo",
+ "summary": {
+  "development": {
+   "estimated": 15,
+   "median_used": 77,
+   "median_coverage_used": 0.875,
+   "all_well_conditioned": true,
+   "max_condition_number": 4.5,
+   "median_rmse_candidate_m": 104.0,
+   "median_rmse_refit_on_used_m": 103.6,
+   "median_floor_rmse_m": 39.5,
+   "median_inliers_rmse_under_truth_plane_m": 61.0
+  },
+  "validation_protected": {
+   "estimated": 7,
+   "median_used": 78,
+   "median_coverage_used": 0.875,
+   "all_well_conditioned": true,
+   "max_condition_number": 4.4,
+   "median_rmse_candidate_m": 40.6,
+   "median_rmse_refit_on_used_m": 42.1,
+   "median_floor_rmse_m": 34.8,
+   "median_inliers_rmse_under_truth_plane_m": 28.3
+  }
+ },
+ "pairs": {
+  "development": {
+   "03702": {
+    "status": "estimated",
+    "candidate_sha256": "a16bec49cd1c7c534b3a4f777dcda637a8c43d18d6709ebdca21870ca058dafa",
+    "inliers": 239,
+    "used": 95,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 59,
+     "too_close": 85
+    },
+    "coverage_inliers": 1.0,
+    "coverage_used": 1.0,
+    "condition_number": 3.0,
+    "well_conditioned": true,
+    "median_residual_m": 14.172,
+    "rmse_candidate_m": 71.1,
+    "rmse_refit_on_used_m": 72.8,
+    "floor_rmse_m": 42.3,
+    "inliers_rmse_under_truth_plane_m": 54.0
+   },
+   "03703": {
+    "status": "estimated",
+    "candidate_sha256": "eb6fcd94027e6c03ee8addfa5455e9262879f9b73c2164158060851d7c94b38d",
+    "inliers": 118,
+    "used": 59,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 17,
+     "too_close": 42
+    },
+    "coverage_inliers": 0.875,
+    "coverage_used": 0.875,
+    "condition_number": 3.4,
+    "well_conditioned": true,
+    "median_residual_m": 14.961,
+    "rmse_candidate_m": 64.6,
+    "rmse_refit_on_used_m": 63.2,
+    "floor_rmse_m": 31.9,
+    "inliers_rmse_under_truth_plane_m": 61.0
+   },
+   "03704": {
+    "status": "estimated",
+    "candidate_sha256": "6fea9fc81e7da8e2eebbddc275f2c8f24ce8a0cc659cfcf50562b3d688c4a531",
+    "inliers": 147,
+    "used": 60,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 43,
+     "too_close": 44
+    },
+    "coverage_inliers": 0.6875,
+    "coverage_used": 0.6875,
+    "condition_number": 3.6,
+    "well_conditioned": true,
+    "median_residual_m": 14.393,
+    "rmse_candidate_m": 46.8,
+    "rmse_refit_on_used_m": 48.7,
+    "floor_rmse_m": 39.5,
+    "inliers_rmse_under_truth_plane_m": 32.2
+   },
+   "03705": {
+    "status": "estimated",
+    "candidate_sha256": "23b431be848cbabe356d233e3c5e4fcfb929e28dad622f5e326daceecb808581",
+    "inliers": 229,
+    "used": 94,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 70,
+     "too_close": 65
+    },
+    "coverage_inliers": 0.9375,
+    "coverage_used": 0.9375,
+    "condition_number": 3.1,
+    "well_conditioned": true,
+    "median_residual_m": 17.487,
+    "rmse_candidate_m": 59.0,
+    "rmse_refit_on_used_m": 59.9,
+    "floor_rmse_m": 47.3,
+    "inliers_rmse_under_truth_plane_m": 36.5
+   },
+   "03706": {
+    "status": "estimated",
+    "candidate_sha256": "6c50dee28c65afc59bb8a33bdc01c318ccee06a5efab9bd42d1316d2049cf5fd",
+    "inliers": 261,
+    "used": 94,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 112,
+     "too_close": 55
+    },
+    "coverage_inliers": 0.9375,
+    "coverage_used": 0.9375,
+    "condition_number": 3.0,
+    "well_conditioned": true,
+    "median_residual_m": 10.327,
+    "rmse_candidate_m": 104.0,
+    "rmse_refit_on_used_m": 103.6,
+    "floor_rmse_m": 57.1,
+    "inliers_rmse_under_truth_plane_m": 60.9
+   },
+   "03707": {
+    "status": "estimated",
+    "candidate_sha256": "ac7bf533cca9481b70d8c55cb34ec25503fb316c4db493afd2d78437bb154945",
+    "inliers": 231,
+    "used": 89,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 71,
+     "too_close": 71
+    },
+    "coverage_inliers": 0.9375,
+    "coverage_used": 0.9375,
+    "condition_number": 3.4,
+    "well_conditioned": true,
+    "median_residual_m": 17.693,
+    "rmse_candidate_m": 112.4,
+    "rmse_refit_on_used_m": 112.8,
+    "floor_rmse_m": 38.7,
+    "inliers_rmse_under_truth_plane_m": 87.8
+   },
+   "03708": {
+    "status": "estimated",
+    "candidate_sha256": "10a57bd53d89e4a17fe6079095b53d94bf42c1badb6545d7b09ce0e7d9fad196",
+    "inliers": 302,
+    "used": 96,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 130,
+     "too_close": 76
+    },
+    "coverage_inliers": 0.9375,
+    "coverage_used": 0.9375,
+    "condition_number": 3.6,
+    "well_conditioned": true,
+    "median_residual_m": 12.947,
+    "rmse_candidate_m": 101.9,
+    "rmse_refit_on_used_m": 100.2,
+    "floor_rmse_m": 46.7,
+    "inliers_rmse_under_truth_plane_m": 77.5
+   },
+   "03709": {
+    "status": "estimated",
+    "candidate_sha256": "dd3e6a19bec01f42a3e67ccb07911fb8e2eaa07900114493d1f05fbf5dc10213",
+    "inliers": 257,
+    "used": 86,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 103,
+     "too_close": 68
+    },
+    "coverage_inliers": 0.75,
+    "coverage_used": 0.75,
+    "condition_number": 3.8,
+    "well_conditioned": true,
+    "median_residual_m": 12.385,
+    "rmse_candidate_m": 158.4,
+    "rmse_refit_on_used_m": 168.0,
+    "floor_rmse_m": 34.9,
+    "inliers_rmse_under_truth_plane_m": 84.2
+   },
+   "03710": {
+    "status": "estimated",
+    "candidate_sha256": "313d32fd545290d6f8d362d39aef1ef6920cca0ca099839153f158cac52a0437",
+    "inliers": 245,
+    "used": 77,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 107,
+     "too_close": 61
+    },
+    "coverage_inliers": 0.875,
+    "coverage_used": 0.875,
+    "condition_number": 3.4,
+    "well_conditioned": true,
+    "median_residual_m": 10.429,
+    "rmse_candidate_m": 165.2,
+    "rmse_refit_on_used_m": 169.0,
+    "floor_rmse_m": 38.1,
+    "inliers_rmse_under_truth_plane_m": 98.0
+   },
+   "03711": {
+    "status": "estimated",
+    "candidate_sha256": "24a8fa0c44d3757a956a17746037c2724962d26fb716092491739610042031e1",
+    "inliers": 96,
+    "used": 50,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 13,
+     "too_close": 33
+    },
+    "coverage_inliers": 0.625,
+    "coverage_used": 0.625,
+    "condition_number": 4.5,
+    "well_conditioned": true,
+    "median_residual_m": 16.742,
+    "rmse_candidate_m": 281.3,
+    "rmse_refit_on_used_m": 279.9,
+    "floor_rmse_m": 50.1,
+    "inliers_rmse_under_truth_plane_m": 111.3
+   },
+   "03712": {
+    "status": "estimated",
+    "candidate_sha256": "814ffcae78801dd84eaaa0bcf39f6d75906a216edec747f4c12499c8b9e93ac5",
+    "inliers": 171,
+    "used": 60,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 65,
+     "too_close": 46
+    },
+    "coverage_inliers": 0.6875,
+    "coverage_used": 0.6875,
+    "condition_number": 3.8,
+    "well_conditioned": true,
+    "median_residual_m": 13.58,
+    "rmse_candidate_m": 113.6,
+    "rmse_refit_on_used_m": 113.8,
+    "floor_rmse_m": 53.3,
+    "inliers_rmse_under_truth_plane_m": 74.2
+   },
+   "03713": {
+    "status": "estimated",
+    "candidate_sha256": "1d5da1d83269e07888fc40837fc8fb4d2c267751a4da440f764bdd8048765e4e",
+    "inliers": 148,
+    "used": 33,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 85,
+     "too_close": 30
+    },
+    "coverage_inliers": 0.3125,
+    "coverage_used": 0.3125,
+    "condition_number": 4.4,
+    "well_conditioned": true,
+    "median_residual_m": 8.959,
+    "rmse_candidate_m": 120.5,
+    "rmse_refit_on_used_m": 127.1,
+    "floor_rmse_m": 55.7,
+    "inliers_rmse_under_truth_plane_m": 48.7
+   },
+   "8448": {
+    "status": "estimated",
+    "candidate_sha256": "34d26297baa659bb15fba629599f31a5d524a122cdbd1a4360a9f9a3299cda23",
+    "inliers": 203,
+    "used": 77,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 62,
+     "too_close": 64
+    },
+    "coverage_inliers": 0.9375,
+    "coverage_used": 0.9375,
+    "condition_number": 2.9,
+    "well_conditioned": true,
+    "median_residual_m": 13.774,
+    "rmse_candidate_m": 88.1,
+    "rmse_refit_on_used_m": 85.4,
+    "floor_rmse_m": 17.9,
+    "inliers_rmse_under_truth_plane_m": 54.1
+   },
+   "8449": {
+    "status": "estimated",
+    "candidate_sha256": "4cfbc84d495295b4187c9c9545c3987e2ae8c4275a832ac922f3f87cc3e5b1c2",
+    "inliers": 245,
+    "used": 85,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 94,
+     "too_close": 66
+    },
+    "coverage_inliers": 0.9375,
+    "coverage_used": 0.9375,
+    "condition_number": 3.3,
+    "well_conditioned": true,
+    "median_residual_m": 12.271,
+    "rmse_candidate_m": 59.7,
+    "rmse_refit_on_used_m": 59.2,
+    "floor_rmse_m": 37.5,
+    "inliers_rmse_under_truth_plane_m": 54.5
+   },
+   "8450": {
+    "status": "estimated",
+    "candidate_sha256": "d16544e700b4b2db3e2bf3239a4936b71e8f01ebd41af7675074dab80d1fa46c",
+    "inliers": 182,
+    "used": 71,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 61,
+     "too_close": 50
+    },
+    "coverage_inliers": 0.8125,
+    "coverage_used": 0.8125,
+    "condition_number": 3.6,
+    "well_conditioned": true,
+    "median_residual_m": 12.371,
+    "rmse_candidate_m": 106.2,
+    "rmse_refit_on_used_m": 108.0,
+    "floor_rmse_m": 25.7,
+    "inliers_rmse_under_truth_plane_m": 64.6
+   }
+  },
+  "validation_protected": {
+   "11789": {
+    "status": "estimated",
+    "candidate_sha256": "fd82fef015127e9d125ee84706c7d996467b7fe045419188b425589b91d41e6e",
+    "inliers": 255,
+    "used": 92,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 90,
+     "too_close": 73
+    },
+    "coverage_inliers": 0.875,
+    "coverage_used": 0.875,
+    "condition_number": 3.3,
+    "well_conditioned": true,
+    "median_residual_m": 14.339,
+    "rmse_candidate_m": 195.6,
+    "rmse_refit_on_used_m": 202.4,
+    "floor_rmse_m": 61.0,
+    "inliers_rmse_under_truth_plane_m": 113.0
+   },
+   "11790": {
+    "status": "estimated",
+    "candidate_sha256": "91d6e69a84bfe04064510076656acbdbe076ea124cc36708515b508f0c6bafe2",
+    "inliers": 74,
+    "used": 31,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 25,
+     "too_close": 18
+    },
+    "coverage_inliers": 0.5625,
+    "coverage_used": 0.5625,
+    "condition_number": 3.6,
+    "well_conditioned": true,
+    "median_residual_m": 14.624,
+    "rmse_candidate_m": 116.7,
+    "rmse_refit_on_used_m": 114.4,
+    "floor_rmse_m": 38.2,
+    "inliers_rmse_under_truth_plane_m": 50.8
+   },
+   "11791": {
+    "status": "failed"
+   },
+   "11792": {
+    "status": "estimated",
+    "candidate_sha256": "0da6e7cabdcfe2e20a1506fc8b265568675bc0b17dd99e5fcdab350961a7c866",
+    "inliers": 186,
+    "used": 76,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 48,
+     "too_close": 62
+    },
+    "coverage_inliers": 0.875,
+    "coverage_used": 0.875,
+    "condition_number": 4.0,
+    "well_conditioned": true,
+    "median_residual_m": 8.738,
+    "rmse_candidate_m": 40.6,
+    "rmse_refit_on_used_m": 42.1,
+    "floor_rmse_m": 34.8,
+    "inliers_rmse_under_truth_plane_m": 26.7
+   },
+   "11793": {
+    "status": "estimated",
+    "candidate_sha256": "d2cc482f7d15088244d421eb2560481197d7bfd49d462ca2cda13d4e58ee3fea",
+    "inliers": 192,
+    "used": 78,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 59,
+     "too_close": 55
+    },
+    "coverage_inliers": 0.875,
+    "coverage_used": 0.875,
+    "condition_number": 3.6,
+    "well_conditioned": true,
+    "median_residual_m": 10.084,
+    "rmse_candidate_m": 27.0,
+    "rmse_refit_on_used_m": 20.4,
+    "floor_rmse_m": 14.2,
+    "inliers_rmse_under_truth_plane_m": 21.6
+   },
+   "11794": {
+    "status": "estimated",
+    "candidate_sha256": "59973712a088b4ce5f602fe59177110503805fb2e530d26874e6bb29e1c6b740",
+    "inliers": 312,
+    "used": 102,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 13,
+     "cell_quota": 91,
+     "too_close": 106
+    },
+    "coverage_inliers": 1.0,
+    "coverage_used": 1.0,
+    "condition_number": 3.1,
+    "well_conditioned": true,
+    "median_residual_m": 7.828,
+    "rmse_candidate_m": 27.9,
+    "rmse_refit_on_used_m": 27.5,
+    "floor_rmse_m": 21.0,
+    "inliers_rmse_under_truth_plane_m": 28.3
+   },
+   "11795": {
+    "status": "estimated",
+    "candidate_sha256": "5920b154b443599556b7f9c8fda2aea86a4551de59c5682b36e137f02296189d",
+    "inliers": 207,
+    "used": 89,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 0,
+     "cell_quota": 43,
+     "too_close": 75
+    },
+    "coverage_inliers": 1.0,
+    "coverage_used": 1.0,
+    "condition_number": 2.9,
+    "well_conditioned": true,
+    "median_residual_m": 8.751,
+    "rmse_candidate_m": 43.8,
+    "rmse_refit_on_used_m": 43.3,
+    "floor_rmse_m": 41.6,
+    "inliers_rmse_under_truth_plane_m": 28.5
+   },
+   "11797": {
+    "status": "estimated",
+    "candidate_sha256": "c4004041e0954bfd7e9f6bbfbd824103725dd2a93da27f75bddc624846ea1107",
+    "inliers": 82,
+    "used": 36,
+    "discarded": {
+     "estimator_outlier": 0,
+     "high_residual": 4,
+     "cell_quota": 17,
+     "too_close": 25
+    },
+    "coverage_inliers": 0.625,
+    "coverage_used": 0.625,
+    "condition_number": 4.4,
+    "well_conditioned": true,
+    "median_residual_m": 6.877,
+    "rmse_candidate_m": 40.1,
+    "rmse_refit_on_used_m": 32.8,
+    "floor_rmse_m": 27.5,
+    "inliers_rmse_under_truth_plane_m": 25.1
+   }
+  }
+ },
+ "finding": "A seleção deixa de 31 a 102 GCPs por par (mediana de 77 em development e 78 em validation_protected), todos bem condicionados (número de condição até 4,5) e com a mesma cobertura de células dos inliers. Reajustar a homografia só nos GCPs não mudaria o RMSE (mediana de development 104,0 → 103,6 m; validation_protected 40,6 → 42,1 m), o que confirma a decisão D1. Os inliers ficam a ~22 m do próprio plano, mas a 61 m (mediana) do plano do gabarito em development, contra 28 m em validation_protected: a distância ao piso vem do relevo, não da seleção."
+}

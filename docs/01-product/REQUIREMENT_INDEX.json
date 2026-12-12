@@ -4808,7 +4808,7 @@
         "EPIC-052"
       ],
       "evidence_or_test": "test_spatial_gcp_balance_discard_reasons_conditioning",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-GCP-001-gcps-finais-equilibram-qualidade-cobertura-e-diversidade-espacial-pontos.md",
       "owning_context": "BC-007",
