@@ -57,7 +57,8 @@ planned, 3 blocked, 1 unusable; `ops plan-show PLAN --catalog DIR` checks a plan
 it with its execution snapshot, exit 0 sound, 1 unusable;
 `ops source-fetch CATALOG --policy POLICY [--asset ID --quarantine DIR]` (EPIC-027 Lote 3)
 lists the availability of a static catalog's offers or downloads one through the source
-gateway; exit 0 ok, 3 refused, 1 unusable;
+gateway; exit 0 ok, 3 refused, 1 unusable; `ops source-index` and `ops source-elevation`
+(EPIC-058 Lote 2) index a local mirror and read elevation through it (`ops_sources`);
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
 [--root DIR]` (EPIC-030 Lote 3) exports one result per image of a run (results.json and
 results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
@@ -86,6 +87,7 @@ from typing import IO, Any
 
 from .language import Messages
 from .ops_outputs import FAMILIES, output, results
+from .ops_sources import SOURCE_CALLS, SOURCE_MODULES
 
 JOBS = "dsgeorref.contexts.job_orchestration.adapters.messaging.commands"
 HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware.cli"
@@ -95,7 +97,6 @@ PROFILES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.commands"
 CLONES = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.cloning"
 PROMOTION = "dsgeorref_geo.contexts.geometric_quality.adapters.profiles.promoting"
 CALIBRATION = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.calibrating"
-SOURCES = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.commands"
 COMMANDS: tuple[str, ...] = (
     *("supervise", "worker", "direct", "ready", "reconcile", "preflight", "replay"),
     *(
@@ -126,7 +127,7 @@ COMMANDS: tuple[str, ...] = (
         "quality-profile-promote",
         "sgv-calibrate",
         "provenance-check",
-        "source-fetch",
+        *("source-fetch", "source-index", "source-elevation"),
         "plan-eligibility",
         "plan-create",
         "plan-show",
@@ -152,7 +153,7 @@ def run(
         return output(action, args, out, err, m, env)
     if action.startswith("plan-"):
         return planning(action, args, out)
-    if action.startswith("quality-profile-") or action in ("sgv-calibrate", "source-fetch"):
+    if action.startswith(("quality-profile-", "source-")) or action == "sgv-calibrate":
         return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):
         return corpus(action, args, env, out, err, m)
@@ -301,16 +302,7 @@ _PROFILE_CALLS: dict[str, Any] = {
     "quality-profile-promote": lambda mod, a: mod.promote_file(
         Path(a.registry), a.ref, (Path(a.report), Path(a.decision)), a.by, a.reason
     ),
-    "source-fetch": lambda mod, a: mod.source_fetch_file(
-        Path(a.catalog),
-        Path(a.policy),
-        {
-            "asset": a.asset,
-            "quarantine": a.quarantine,
-            "max_downloads": a.max_downloads,
-            "max_bytes": a.max_bytes,
-        },
-    ),
+    **SOURCE_CALLS,
     "sgv-calibrate": lambda mod, a: mod.calibrate_file(
         Path(a.manifest), _runs(a), Path(a.sgv_profile), _calibration_options(a), a.env
     ),
@@ -319,7 +311,7 @@ _MODULES = {
     "quality-profile-clone": CLONES,
     "quality-profile-promote": PROMOTION,
     "sgv-calibrate": CALIBRATION,
-    "source-fetch": SOURCES,
+    **SOURCE_MODULES,
 }
 
 

@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "created_at": "2026-12-12T16:00:00+00:00",
+  "capabilities": {
+    "schema_version": "1.1.0",
+    "provider_id": "mdt-exemplo",
+    "provider_version": "1.0.0",
+    "name": "MDT de exemplo (fictício), tiles em centímetros",
+    "capabilities": {
+      "search": null,
+      "metadata": null,
+      "download": {
+        "hosts": [
+          "mdt.exemplo.org"
+        ]
+      }
+    },
+    "asset_classes": [
+      {
+        "class_id": "mdt-1-arcsec",
+        "cost": "free",
+        "authorization": "none",
+        "license": {
+          "id": "CC-BY-NC-SA-4.0",
+          "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+        },
+        "redistribution": "allowed",
+        "data_kind": "elevation",
+        "rights": {
+          "attribution": "MDT de exemplo (fictício)",
+          "commercial_use": "forbidden",
+          "share_alike": true,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2030-12-31"
+        },
+        "encoding": {
+          "scale": 0.01,
+          "offset": 0,
+          "nodata": -32768,
+          "unit": "m",
+          "vertical_datum": "EGM2008"
+        }
+      }
+    ],
+    "terms_reviewed_at": "2026-12-12"
+  },
+  "class_id": "mdt-1-arcsec",
+  "crs": "EPSG:4326",
+  "tiles": [
+    {
+      "tile_id": "s14w048",
+      "path": "tiles/s14w048.tif",
+      "bounds": [
+        -48.0,
+        -14.0,
+        -47.0,
+        -13.0
+      ],
+      "size_bytes": 22590409,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "tile_id": "s14w049",
+      "path": "tiles/s14w049.tif",
+      "bounds": [
+        -49.0,
+        -14.0,
+        -48.0,
+        -13.0
+      ],
+      "size_bytes": 21457519,
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000002"
+    }
+  ]
+}

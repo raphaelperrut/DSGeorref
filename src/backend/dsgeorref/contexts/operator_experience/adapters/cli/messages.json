@@ -688,6 +688,42 @@
       "en": "byte budget of the run (default: the policy's limit)",
       "pt-BR": "orçamento de bytes da execução (padrão: o limite da política)"
     },
+    "cmd.ops.source-index": {
+      "en": "index a local mirror (every GeoTIFF of a folder, with bounds and SHA-256), such as a whole DEM already on disk",
+      "pt-BR": "indexa um espelho local (todo GeoTIFF de uma pasta, com limites e SHA-256), como um MDT inteiro já em disco"
+    },
+    "cmd.ops.source-elevation": {
+      "en": "read the elevation of an area through a local mirror, in metres, with coverage, relief and provenance",
+      "pt-BR": "lê a elevação de uma área por um espelho local, em metros, com cobertura, relevo e proveniência"
+    },
+    "arg.src_mirror_folder": {
+      "en": "folder of the mirror (its GeoTIFFs, in any subfolder)",
+      "pt-BR": "pasta do espelho (os GeoTIFFs, em qualquer subpasta)"
+    },
+    "arg.src_capabilities": {
+      "en": "provider capabilities 1.1.0 (licence, rights and encoding)",
+      "pt-BR": "capacidades do provider 1.1.0 (licença, direitos e codificação)"
+    },
+    "arg.src_class": {
+      "en": "asset class of the files, as declared in the capabilities",
+      "pt-BR": "classe de ativo dos arquivos, como declarada nas capacidades"
+    },
+    "arg.src_mirror_out": {
+      "en": "where to write the index (default: FOLDER/dsgeorref-mirror.json)",
+      "pt-BR": "onde gravar o índice (padrão: PASTA/dsgeorref-mirror.json)"
+    },
+    "arg.src_mirror": {
+      "en": "index of the local mirror (local-mirror 1.0.0)",
+      "pt-BR": "índice do espelho local (local-mirror 1.0.0)"
+    },
+    "arg.src_bbox": {
+      "en": "area: left bottom right top, in --crs",
+      "pt-BR": "área: esquerda baixo direita cima, no --crs"
+    },
+    "arg.src_crs": {
+      "en": "working CRS of the area, as EPSG:<code>",
+      "pt-BR": "CRS de trabalho da área, como EPSG:<código>"
+    },
     "error.corpus_unavailable": {
       "en": "the corpus tools are not installed in this instance",
       "pt-BR": "as ferramentas de corpus não estão instaladas nesta instância"

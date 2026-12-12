@@ -4,6 +4,7 @@
 import argparse
 
 from .language import Messages
+from .ops_sources import source_arguments
 
 
 def _mask_arguments(action: str, leaf: argparse.ArgumentParser, m: Messages) -> None:
@@ -134,13 +135,8 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         leaf.add_argument("--capture", help=m("arg.out_capture"))
     elif action in ("georef-render", "cog-validate", "georef-render-demo"):  # EPIC-044
         render_arguments(leaf, action, m)
-    elif action == "source-fetch":  # EPIC-027 Lote 3
-        leaf.add_argument("catalog", help=m("arg.src_catalog"))
-        leaf.add_argument("--policy", required=True, help=m("arg.src_policy"))
-        leaf.add_argument("--asset", help=m("arg.src_asset"))
-        leaf.add_argument("--quarantine", help=m("arg.src_quarantine"))
-        leaf.add_argument("--max-downloads", type=int, help=m("arg.src_max_downloads"))
-        leaf.add_argument("--max-bytes", type=int, help=m("arg.src_max_bytes"))
+    elif action.startswith("source-"):  # EPIC-027 Lote 3, EPIC-058 Lote 2
+        source_arguments(leaf, action, m)
     elif action.startswith("plan-"):  # EPIC-029 Lotes 2 and 3
         leaf.add_argument("document", help=m(f"arg.{action.replace('-', '_')}"))
         leaf.add_argument("--catalog", required=True, help=m("arg.plan_catalog"))
