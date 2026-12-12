@@ -35,6 +35,7 @@ import pyproj
 import rasterio
 from numpy.typing import NDArray
 
+from ..domain.gcps import GcpSelection, select_gcps
 from ..domain.homography import (
     GeoreferencingError,
     Homography,
@@ -99,6 +100,9 @@ class Outcome:
     counts: tuple[int, int, int, int]
     residuals: tuple[float, float] | None = None
     inliers: tuple[Inlier, ...] | None = None
+    # every correspondence the estimator looked at and which it kept (EPIC-052)
+    putatives: tuple[Inlier, ...] | None = None
+    kept: tuple[bool, ...] | None = None
 
 
 def to_contract_spaces(found: Matrix, target: TargetImage, reference: ReferenceWindow) -> Matrix:
@@ -163,7 +167,10 @@ def outcome_of(
         found.target_pixels[result.inliers], found.reference_map[result.inliers], strict=True
     )
     points = tuple((float(t[0]), float(t[1]), float(r[0]), float(r[1])) for t, r in kept)
-    return Outcome(h, None, counts, residuals, points)
+    every = zip(found.target_pixels, found.reference_map, strict=True)
+    putatives = tuple((float(t[0]), float(t[1]), float(r[0]), float(r[1])) for t, r in every)
+    mask = tuple(bool(v) for v in result.inliers)
+    return Outcome(h, None, counts, residuals, points, putatives, mask)
 
 
 def homography_of(
@@ -183,6 +190,32 @@ def georeference_pair(
 ) -> HomographyCandidate:
     """The candidate of `pair`; unreadable inputs raise, everything else is coded. With
     `external`, that matcher finds the correspondences and the candidate names it."""
+    return georeference_with_gcps(pair, profile, external)[0]
+
+
+def georeference_with_gcps(
+    pair: PairInput,
+    profile: MatchingProfile,
+    external: tuple[ExternalMatcher, MatcherUse] | None = None,
+) -> tuple[HomographyCandidate, GcpSelection | None]:
+    """The candidate and, when the profile has `gcp_selection` (EPIC-052) and the pair was
+    estimated, its final GCPs among every correspondence the estimator looked at. The
+    selection never changes the homography (decision D1 of the Owner)."""
+    candidate, outcome = _georeference(pair, profile, external)
+    settings, h = profile.gcp_selection, outcome.homography
+    if settings is None or h is None or outcome.putatives is None or outcome.kept is None:
+        return candidate, None
+    target = [p[:2] for p in outcome.putatives]
+    reference = [p[2:] for p in outcome.putatives]
+    size = candidate.target_size
+    return candidate, select_gcps(target, reference, outcome.kept, h.matrix, size, settings)
+
+
+def _georeference(
+    pair: PairInput,
+    profile: MatchingProfile,
+    external: tuple[ExternalMatcher, MatcherUse] | None,
+) -> tuple[HomographyCandidate, Outcome]:
     seed = derive_seed(profile.seed_base, pair.target_sha256, pair.reference_sha256, profile.sha256)
     gsd = profile.preparation.working_gsd_m
     target = read_target(pair.target_path, pair.target_gsd_m, gsd)
@@ -211,7 +244,7 @@ def georeference_pair(
         from .refining import refine
 
         outcome, levels = refine(pair, profile, seed, outcome)
-    return HomographyCandidate(
+    candidate = HomographyCandidate(
         candidate_id=pair.candidate_id,
         target_sha256=pair.target_sha256,
         target_size=(target.width, target.height),
@@ -231,3 +264,4 @@ def georeference_pair(
         matcher=None if external is None else external[1],
         estimation=estimator_use(profile.estimation),
     )
+    return candidate, outcome
