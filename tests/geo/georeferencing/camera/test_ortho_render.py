@@ -1,0 +1,281 @@
+"""EPIC-111 Lote 4: the orthophoto in the renderer, only the chosen product, with the terrain
+model's licence (ADR-062, D7, D8, REQ-ORT-003, REQ-ORT-004).
+
+The photo is the synthetic one of the camera tests at a tenth of the size (focal 360 px), so
+the COGs stay small; the terrain model is the same synthetic mirror (hills of ±300 m)."""
+
+import hashlib
+import json
+import math
+import shutil
+from pathlib import Path
+from typing import Any
+
+import cv2
+import jsonschema
+import numpy as np
+import pytest
+import rasterio
+from dsgeorref_geo.contexts.georeferencing.adapters.camera.choosing import ProductChooser
+from dsgeorref_geo.contexts.georeferencing.adapters.camera.command import camera_fit_file
+from dsgeorref_geo.contexts.georeferencing.adapters.camera.setup import (
+    no_terminal,
+    project_setup_file,
+)
+from dsgeorref_geo.contexts.georeferencing.adapters.output.ortho import Product, locator
+from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
+from dsgeorref_geo.contexts.georeferencing.domain import camera as cam
+from dsgeorref_geo.contexts.georeferencing.domain import output as out
+from dsgeorref_geo.contexts.georeferencing.domain.homography.errors import GeoreferencingError
+from dsgeorref_geo.contexts.reference_discovery.adapters.sources.elevation import ElevationReader
+from test_camera_fit import (
+    CENTRE,
+    ROOT,
+    WORK,
+    mirror,  # noqa: F401  (the synthetic terrain fixture)
+    write_run,
+)
+
+GEO = ROOT / "contracts/contexts/georeferencing/geo"
+CANDIDATE = GEO / "correspondencias-e-homografia/examples/homography-candidate.example.json"
+OUTPUT = GEO / "saida-cog/examples/output-profile.example.json"
+PROVENANCE = (
+    ROOT / "contracts/contexts/artifact_provenance/dat/proveniencia-e-lineage-de-artefatos"
+    "/provenance.schema.json"
+)
+SIZE, FOCAL, FLAT_M = (540, 528), 360.0, 700.0
+KINDS = ("technical", "delivery")
+
+
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def small_pose(tilt_deg: float = 0.6) -> cam.Pose:
+    down = np.array([[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]])
+    t = math.radians(tilt_deg)
+    tilt = np.array([[1, 0, 0], [0, math.cos(t), -math.sin(t)], [0, math.sin(t), math.cos(t)]])
+    return cam.pose_of(tilt @ down, CENTRE, FOCAL, (SIZE[0] / 2, SIZE[1] / 2))
+
+
+class Flat:
+    """A terrain model window of a plane, with the provenance of a real one."""
+
+    def __init__(self, provenance: dict[str, Any]) -> None:
+        self.provenance = provenance
+
+    def sample(self, east: Any, north: Any) -> Any:
+        return np.full(np.shape(east), FLAT_M)
+
+
+@pytest.fixture(scope="module")
+def scene(mirror: Path, tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:  # noqa: F811
+    """A textured photo, and the homography the pose gives the flat plane at 700 m."""
+    base = tmp_path_factory.mktemp("orto")
+    rng = np.random.default_rng(3)
+    texture = cv2.GaussianBlur(rng.integers(0, 255, (SIZE[1], SIZE[0]), np.uint8), (0, 0), 3)
+    texture = cv2.normalize(texture, None, 0, 255, cv2.NORM_MINMAX)
+    photo = base / "foto.tif"
+    options = {"driver": "GTiff", "width": SIZE[0], "height": SIZE[1], "count": 1}
+    with rasterio.open(photo, "w", dtype="uint8", **options) as dst:
+        dst.write(texture[None])
+    pose = small_pose()
+    corners = np.array([[0.0, 0.0], [SIZE[0], 0.0], [SIZE[0], SIZE[1]], [0.0, SIZE[1]]])
+    east, north = pose.to_ground(corners[:, 0], corners[:, 1], lambda e, n: np.full_like(e, FLAT_M))
+    homography = cv2.getPerspectiveTransform(
+        corners.astype(np.float32), np.c_[east, north].astype(np.float32)
+    )
+    document = _load(CANDIDATE)
+    document["homography"] = (homography / homography[2, 2]).tolist()
+    document["target"].update(
+        width=SIZE[0], height=SIZE[1], sha256=hashlib.sha256(photo.read_bytes()).hexdigest()
+    )
+    profile = _load(OUTPUT)
+    profile["cog"].update(block_px=256, overview_min_px=128)
+    reader = ElevationReader(mirror)
+    return {
+        "base": base,
+        "photo": photo,
+        "candidate": document,
+        "profile": out.parse_output_profile(profile),
+        "pose": pose,
+        "reader": reader,
+        "mirror": mirror,
+    }
+
+
+def lineage(photo: Path) -> dict[str, Any]:
+    return {
+        "artifact_set": "render-teste-orto",
+        "project": "corpus:teste",
+        "retention": "project",
+        "inputs": [
+            {
+                "role": "target",
+                "name": photo.name,
+                "sha256": hashlib.sha256(photo.read_bytes()).hexdigest(),
+                "origin": {"kind": "asset", "id": "foto"},
+            }
+        ],
+        "policies": [],
+        "verdict": {"verdict": "accepted", "failure_class": None, "evidence_sha256": "e" * 64},
+    }
+
+
+def _render(scene: dict[str, Any], name: str, product: Product | None) -> Path:
+    target = scene["base"] / name
+    render_photo(
+        scene["photo"],
+        scene["candidate"],
+        scene["profile"],
+        None,
+        target,
+        lineage(scene["photo"]),
+        None,
+        product,
+    )
+    return target
+
+
+def _bands(path: Path) -> tuple[Any, Any, dict[str, str]]:
+    with rasterio.open(path) as src:
+        return src.read(1), src.read_masks(1), src.tags()
+
+
+def test_flat_terrain_orthophoto_equals_the_homography(scene: dict[str, Any]) -> None:
+    """Over a flat terrain the camera is a homography: the orthophoto, sampled through the
+    pose and the plane's heights, is the homography's output pixel for pixel (same grid,
+    one resampling, pixel as area)."""
+    flat = Flat(scene["reader"].window((215000, 8495000, 225000, 8505000), WORK).provenance)
+    ortho = Product("orthophoto", "orthophoto", scene["pose"], "a" * 64, lambda b, c: flat)
+    homography = _render(scene, "plano-homografia", None)
+    orthophoto = _render(scene, "plano-orto", ortho)
+    for kind in KINDS:
+        h, h_mask, h_tags = _bands(homography / f"{kind}.tif")
+        o, o_mask, o_tags = _bands(orthophoto / f"{kind}.tif")
+        assert h.shape == o.shape and np.mean(h_mask == o_mask) > 0.999
+        both = (h_mask > 0) & (o_mask > 0)
+        assert np.abs(h[both].astype(int) - o[both].astype(int)).max() <= 2
+        assert h_tags["DSGEOREF_PRODUCT"] == "homography" and "DSGEOREF_DEM_LICENSE" not in h_tags
+        assert o_tags["DSGEOREF_PRODUCT"] == "orthophoto"
+
+
+def test_orthophoto_pixels_come_from_the_ground_through_the_camera(scene: dict[str, Any]) -> None:
+    """Over hills, each output pixel's centre, at the terrain model's height, goes to the
+    photo point whose ray meets the terrain right there (to a metre)."""
+    window = scene["reader"].window((214000, 8494000, 226000, 8506000), WORK)
+    grid = out.Grid(WORK, 216000.0, 8504000.0, 25.0, 25.0, 320, 320)
+    locate = locator(grid, scene["pose"], window)
+    columns, rows = np.meshgrid(np.arange(0, 320, 40.0), np.arange(0, 320, 40.0))
+    x, y = locate(columns, rows)
+    assert x.shape == columns.shape and np.isfinite(x).all()
+    east, north = grid.centres(columns, rows)
+    back_e, back_n = scene["pose"].to_ground(
+        x.ravel(), y.ravel(), window.sample, iterations=40, start_m=700.0
+    )
+    assert np.abs(back_e - east.ravel()).max() < 1.0
+    assert np.abs(back_n - north.ravel()).max() < 1.0
+    heights = window.sample(east.ravel(), north.ravel())
+    assert np.ptp(heights) > 200  # the hills move pixels: not a homography
+
+
+def test_orthophoto_provenance_carries_dem_license_and_attribution(
+    scene: dict[str, Any],
+) -> None:
+    """REQ-ORT-004: the orthophoto inherits the terrain model's licence and attribution in
+    the tags of both COGs (the delivery one included), in render.json and in the
+    provenance, with the tiles read as inputs, the licence as a policy and the camera over
+    the terrain model as the runner's step."""
+    folder = _render(
+        scene,
+        "orto-relevo",
+        Product("orthophoto", "orthophoto", scene["pose"], "b" * 64, scene["reader"].window),
+    )
+    for kind in KINDS:
+        tags = _bands(folder / f"{kind}.tif")[2]
+        assert tags["DSGEOREF_DEM_LICENSE"] == "CC-BY-NC-SA-4.0"
+        assert tags["DSGEOREF_DEM_ATTRIBUTION"] == "MDT de exemplo (fictício)"
+        assert tags["DSGEOREF_CAMERA_POSE_SHA256"] == "b" * 64
+        assert tags["DSGEOREF_PRODUCT_REASON"] == "orthophoto"
+    report = _load(folder / "render.json")
+    assert report["schema_version"] == "1.1.0"
+    product = report["product"]
+    assert (product["product"], product["camera_pose"]) == ("orthophoto", "b" * 64)
+    assert product["dem"]["license"] == "CC-BY-NC-SA-4.0"
+    assert product["dem"]["tiles"][0]["tile_id"] == "s14w048"
+    document = _load(folder / "provenance.json")
+    jsonschema.validate(document, _load(PROVENANCE))
+    assert any(
+        p["kind"] == "dem_license" and p["id"] == "CC-BY-NC-SA-4.0" for p in document["policies"]
+    )
+    tiles = [i for i in document["inputs"] if i["role"] == "dem_tile"]
+    assert tiles and tiles[0]["sha256"] == product["dem"]["tiles"][0]["sha256"]
+    steps = document["activity"]["runner"]["preprocessing"]
+    assert steps[0]["step"] == "camera_dem_remap"
+
+
+def _project(scene: dict[str, Any], base: Path) -> tuple[Path, Path]:
+    """A project over a copy of the synthetic terrain model, and a run fitted on it."""
+    folder = base / "mdt"
+    folder.mkdir()
+    shutil.copy(scene["mirror"].parent / "s14w048.tif", folder / "s14w048.tif")
+    given = {"name": "Teste", "kind": "ast10", "dem": str(folder), "dem_preset": "fathomdem"}
+    project = base / "projeto.json"
+    assert project_setup_file(project, given, no_terminal, ROOT)[1] == 0
+    write_run(base / "run", folder / "dsgeorref-mirror.json")
+    assert camera_fit_file(base / "run", None, None, None, project=project)[1] == 0
+    return project, base / "run"
+
+
+def test_orthophoto_default_by_relief_gate_with_homography_fallback_and_reason(
+    scene: dict[str, Any], tmp_path: Path
+) -> None:
+    """REQ-ORT-003: with a plausible pose, coverage and relief over the threshold, the
+    project's rule chooses the orthophoto; otherwise the homography, each with its reason
+    (no pose, relief, coverage, a camera gate); a pose of another candidate is refused.
+    Only the chosen product is rendered (no terrain tags on the homography)."""
+    project, run = _project(scene, tmp_path)
+    chooser = ProductChooser(project)
+    pair = "sintetico-positivo"
+    chosen = chooser.choose(run, pair)
+    assert (chosen.product, chosen.reason) == ("orthophoto", "orthophoto")
+    assert chosen.pose is not None and chosen.window is not None
+    pose_path = run / f"{pair}.camera.json"
+    good = _load(pose_path)
+    cases = {
+        "relief_below_threshold": {"relief_m": 50.0},
+        "dem_missing": {"dem": {**good["dem"], "coverage": 0.5}},
+        "camera_implausible": {
+            "gates": [{**g, "passed": g["gate"] != "tilt"} for g in good["gates"]],
+            "plausible": False,
+        },
+    }
+    for reason, change in cases.items():
+        pose_path.write_text(json.dumps(good | change), encoding="utf-8")
+        found = chooser.choose(run, pair)
+        assert (found.product, found.reason, found.pose) == ("homography", reason, None)
+    pose_path.unlink()
+    assert chooser.choose(run, pair).reason == "camera_implausible"  # no pose at all
+    pose_path.write_text(json.dumps(good | {"candidate_sha256": "0" * 64}), encoding="utf-8")
+    with pytest.raises(GeoreferencingError, match="outro candidato"):
+        chooser.choose(run, pair)
+    folder = _render(scene, "so-homografia", Product("homography", "relief_below_threshold"))
+    tags = _bands(folder / "delivery.tif")[2]
+    assert tags["DSGEOREF_PRODUCT"] == "homography" and "DSGEOREF_DEM" not in tags
+    assert _load(folder / "render.json")["product"]["reason"] == "relief_below_threshold"
+    assert sorted(p.name for p in folder.glob("*.tif")) == [
+        "delivery.tif",
+        "delivery.validity.tif",
+        "technical.tif",
+        "technical.validity.tif",
+    ]
+
+
+def test_a_project_whose_terrain_index_changed_is_refused(
+    scene: dict[str, Any], tmp_path: Path
+) -> None:
+    project, _ = _project(scene, tmp_path)
+    index = tmp_path / "mdt" / "dsgeorref-mirror.json"
+    index.write_text(index.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    with pytest.raises(GeoreferencingError, match="project-setup"):
+        ProductChooser(project)

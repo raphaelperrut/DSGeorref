@@ -4,7 +4,7 @@
 - **Categoria:** `ORT`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-062`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Quality`
 
 ## Requisito

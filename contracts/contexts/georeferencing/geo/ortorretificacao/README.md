@@ -72,3 +72,21 @@ O projeto embute o perfil de câmera e a regra do produto e aponta o índice do 
 SHA-256. `ops camera-fit EXECUCAO --project PROJETO` substitui `--camera`, `--ortho` e
 `--mirror`; se o índice mudou depois do `project-setup`, o comando recusa e pede para rodá-lo
 de novo. Banco, API e tela vêm quando o georreferenciamento rodar como job (E3).
+
+## Ortofoto no `georef-render` (EPIC-111 Lote 4, REQ-ORT-003, REQ-ORT-004)
+
+`ops georef-render ... --project PROJETO` aplica a regra do projeto a cada foto aceita pelo
+SGV, a partir do `<par>.camera.json` que o `camera-fit` deixou na pasta dos candidatos:
+- ortofoto, quando o MDT cobre a área, o relevo atinge o limiar e a pose passa nas
+  verificações. Cada pixel de saída, na altura do MDT, vai à foto pela câmera, numa só
+  reamostragem e na mesma grade da homografia;
+- senão, homografia, com o motivo (`dem_missing`, `relief_below_threshold`,
+  `camera_implausible`; sem `camera.json` conta como `camera_implausible`).
+
+Só o produto escolhido é renderizado. `render.json` 1.1.0 traz `product` (produto, motivo,
+SHA-256 da pose e, na ortofoto, o MDT: provedor, classe, licença, atribuição, índice e
+tiles). A ortofoto leva a licença e a atribuição do MDT nas tags dos dois COGs
+(`DSGEOREF_DEM_LICENSE`, `DSGEOREF_DEM_ATTRIBUTION`) e na proveniência (tiles como entradas
+`dem_tile`, licença como política `dem_license`, passo `camera_dem_remap`). Uma pose de outro
+candidato, de outra câmera ou de outro MDT tira a foto do lote, com o motivo. Sem
+`--project`, tudo sai pela homografia (`not_requested`).

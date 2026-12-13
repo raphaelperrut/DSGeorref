@@ -5,7 +5,8 @@ document 1.0.0 that ties the published outputs of a photo to what made them.
   output grid and render.json), by the SHA-256 of their bytes;
 - inputs: what the caller names (the photo as a corpus asset, the candidate and the
   verdict as members of the georeference artifact set);
-- activity `render`: start and end, and the runner (the inverse homography sampled by
+- activity `render`: start and end, and the runner (the inverse homography, or for the
+  orthophoto the camera over the terrain model (`camera_dem_remap`, EPIC-111), sampled by
   cv2.remap with the profile's resampling, the edge margin and the library versions);
 - policies: the output profile, plus what the caller names (the SGV profile that
   accepted the photo);
@@ -42,7 +43,7 @@ def provenance_digest(document: Mapping[str, Any]) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def runner(profile: out.OutputProfile) -> dict[str, Any]:
+def runner(profile: out.OutputProfile, method: str = "inverse_homography_remap") -> dict[str, Any]:
     return {
         "runner_id": RUNNER_ID,
         "runner_version": RUNNER_VERSION,
@@ -52,7 +53,7 @@ def runner(profile: out.OutputProfile) -> dict[str, Any]:
         "precision": "fp32",
         "preprocessing": [
             {
-                "step": "inverse_homography_remap",
+                "step": method,
                 "params": {"imagery": profile.imagery_resampling, "edge_margin_px": EDGE},
             }
         ],
@@ -92,7 +93,7 @@ def render_provenance(
             "operation": "render",
             "started_at": times[0],
             "ended_at": times[1],
-            "runner": runner(profile),
+            "runner": runner(profile, lineage.get("method", "inverse_homography_remap")),
             "job": None,
         },
         "policies": [policy, *(dict(p) for p in lineage["policies"])],

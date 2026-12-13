@@ -18,8 +18,10 @@ imagery resampling). No polynomial approximation, no raster reprojected twice.
 
 import hashlib
 import warnings
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -30,6 +32,8 @@ from rasterio.windows import Window
 
 from ...domain import homography as hg
 from ...domain import output as out
+
+Locate = Callable[[NDArray[np.float64], NDArray[np.float64]], tuple[Any, Any]]
 
 CHUNK = 1 << 20
 STRIP_PIXELS = 2_000_000
@@ -94,13 +98,18 @@ def sample(
     rows: tuple[int, int],
     resampling: str,
     to_technical: out.Transform | None = None,
+    locate: Locate | None = None,
 ) -> tuple[NDArray[np.generic], NDArray[np.uint8]]:
-    """The bands and the validity mask (255/0) of output rows [rows[0], rows[1])."""
+    """The bands and the validity mask (255/0) of output rows [rows[0], rows[1]);
+    `locate` (the orthophoto, EPIC-111 Lote 4) replaces the inverse homography."""
     columns = np.arange(grid.width, dtype=float)[None, :]
     lines = np.arange(rows[0], rows[1], dtype=float)[:, None]
     columns, lines = np.broadcast_arrays(columns, lines)
-    x, y = out.source_positions(grid, homography, columns, lines, to_technical)
-    valid = out.inside(x, y, photo.size)
+    if locate is None:
+        x, y = out.source_positions(grid, homography, columns, lines, to_technical)
+    else:
+        x, y = locate(columns, lines)
+    valid = out.inside(x, y, photo.size) & np.isfinite(x) & np.isfinite(y)
     # cv2.remap samples at pixel centres (0, 0); the photo's space has corner origin.
     map_x = np.where(valid, x - 0.5, -1.0).astype(np.float32)
     map_y = np.where(valid, y - 0.5, -1.0).astype(np.float32)
@@ -127,6 +136,7 @@ def write_intermediate(
     homography: hg.Homography,
     profile: out.OutputProfile,
     to_technical: out.Transform | None = None,
+    locate: Locate | None = None,
 ) -> int:
     """A tiled GeoTIFF with the internal mask (the COG's source); returns valid pixels."""
     block = profile.cog.block_px
@@ -152,7 +162,13 @@ def write_intermediate(
         dst.colorinterp = photo.colorinterp
         for first, last in strips(grid):
             bands, mask = sample(
-                photo, grid, homography, (first, last), profile.imagery_resampling, to_technical
+                photo,
+                grid,
+                homography,
+                (first, last),
+                profile.imagery_resampling,
+                to_technical,
+                locate,
             )
             window = Window(0, first, grid.width, last - first)
             dst.write(bands, window=window)
