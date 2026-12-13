@@ -1,0 +1,379 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-graph/1.0.0",
+  "title": "DSGeorref — grafo de referências verificadas",
+  "description": "EPIC-053 (ADR-063, REQ-REF-001). Um documento por execução, imutável: as fotos (nós), as arestas seed (foto → referência externa, aceita pelo SGV ou revisável aprovada por uma pessoa) e intra (dependente → seed, com evidência direta: o candidato próprio da dependente casado contra o render da seed e o veredito do SGV dela, com as métricas que comparam as tentativas por vizinhas diferentes), os componentes e o que cada foto resolve. Componentes e resolução são derivados das arestas e o leitor os recalcula (fail-closed). Um salto só (max_depth 1). Uma nova tentativa grava um grafo novo, com previous apontando o anterior.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "graph_id",
+    "created_at",
+    "run",
+    "previous",
+    "profile",
+    "nodes",
+    "edges",
+    "diagnostics",
+    "components",
+    "resolution"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "graph_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpus_digest",
+        "run_profile_sha256",
+        "sgv_profile"
+      ],
+      "properties": {
+        "corpus_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "run_profile_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "sgv_profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "profile_id",
+            "profile_version",
+            "sha256"
+          ],
+          "properties": {
+            "profile_id": {
+              "type": "string"
+            },
+            "profile_version": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "previous": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "graph_id",
+            "sha256"
+          ],
+          "properties": {
+            "graph_id": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_depth",
+        "choice"
+      ],
+      "properties": {
+        "max_depth": {
+          "const": 1
+        },
+        "choice": {
+          "const": "transfer_error_then_coverage"
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "target_asset_id",
+          "candidate_sha256",
+          "verdict_sha256",
+          "verdict",
+          "approval"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_asset_id": {
+            "type": "string"
+          },
+          "candidate_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "verdict_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "verdict": {
+            "enum": [
+              "accepted",
+              "reviewable",
+              "rejected",
+              null
+            ]
+          },
+          "approval": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "by",
+                  "reason",
+                  "at",
+                  "verdict_sha256"
+                ],
+                "properties": {
+                  "by": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "at": {
+                    "type": "string"
+                  },
+                  "verdict_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "edge_id",
+          "kind",
+          "source",
+          "target",
+          "state",
+          "reason",
+          "origin",
+          "evidence",
+          "chosen"
+        ],
+        "properties": {
+          "edge_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "seed",
+              "intra"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "verified",
+              "refused",
+              "invalidated"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "sgv_accepted",
+              "owner_approved",
+              null
+            ]
+          },
+          "chosen": {
+            "type": "boolean"
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "candidate_sha256",
+                  "verdict_sha256",
+                  "verdict",
+                  "transfer_error_p50_m",
+                  "coverage_cells",
+                  "inlier_ratio"
+                ],
+                "properties": {
+                  "candidate_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "verdict_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "accepted",
+                      "reviewable",
+                      "rejected"
+                    ]
+                  },
+                  "transfer_error_p50_m": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "coverage_cells": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "inlier_ratio": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component_id",
+          "nodes",
+          "seeds",
+          "status"
+        ],
+        "properties": {
+          "component_id": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "seeds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "enum": [
+              "anchored",
+              "unanchored",
+              "isolated"
+            ]
+          }
+        }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "status",
+          "via",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "seed",
+              "dependent",
+              "unresolved"
+            ]
+          },
+          "via": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

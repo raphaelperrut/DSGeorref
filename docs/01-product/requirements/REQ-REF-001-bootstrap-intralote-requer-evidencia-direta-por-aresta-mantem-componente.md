@@ -4,7 +4,7 @@
 - **Categoria:** `REF`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-040`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Quality`
 
 ## Requisito

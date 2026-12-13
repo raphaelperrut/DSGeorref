@@ -8116,7 +8116,7 @@
         "EPIC-053"
       ],
       "evidence_or_test": "test_disjoint_components_no_forced_edge_per_image_sgv",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-REF-001-bootstrap-intralote-requer-evidencia-direta-por-aresta-mantem-componente.md",
       "owning_context": "BC-007",
