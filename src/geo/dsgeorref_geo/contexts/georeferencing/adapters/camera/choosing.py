@@ -13,6 +13,7 @@ Only the chosen product is rendered; the decision and its reason go in `render.j
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 from dsgeorref_geo.contexts.reference_discovery.adapters.sources.elevation import (
     ElevationReader,
@@ -53,22 +54,38 @@ class ProductChooser:
         if isinstance(dem, dict) and dem.get("mirror_sha256") != self.project.mirror_sha256:
             raise GeoreferencingError("pose ajustada sobre outro MDT que o do projeto")
 
-    def choose(self, candidates: Path, pair_id: str) -> Product:
-        path = candidates / f"{pair_id}.camera.json"
+    def pose(
+        self, candidates: Path, pair_id: str, poses: Path | None = None
+    ) -> tuple[dict[str, Any], cam.Pose | None, str] | None:
+        """The checked pose document of a pair (None when there is none), its pose and the
+        SHA-256 of its file; `poses`: where `camera-fit --out` wrote it (default: next to
+        the candidate)."""
+        path = (poses or candidates) / f"{pair_id}.camera.json"
         if not path.is_file():
-            return Product("homography", "camera_implausible")
-        document = json.loads(path.read_text(encoding="utf-8"))
-        document, pose = cam.parse_camera_pose(document)
+            return None
+        document, pose = cam.parse_camera_pose(json.loads(path.read_text(encoding="utf-8")))
         self._checked(dict(document), candidates / f"{pair_id}.json")
+        return dict(document), pose, _sha(path)
+
+    def choose(
+        self, candidates: Path, pair_id: str, poses: Path | None = None, accepted: bool = True
+    ) -> Product:
+        """`accepted`: the SGV's verdict (the renderer only asks for accepted photos)."""
+        found = self.pose(candidates, pair_id, poses)
+        if found is None:
+            if not accepted:
+                return Product("homography", "homography_not_accepted")
+            return Product("homography", "camera_implausible")
+        document, pose, sha = found
         dem = document["dem"]
         gates = [cam.Gate(g["gate"], g["value"], g["passed"]) for g in document["gates"]]
         decision = cam.choose(
             self.project.ortho,
-            True,  # the caller renders only what the SGV accepted
+            accepted,
             None if dem is None else float(dem["coverage"]),
             document["relief_m"],
             gates if pose is not None else None,
         )
         if decision.product != "orthophoto":
-            return Product(decision.product, decision.reason, pose_sha256=_sha(path))
-        return Product(decision.product, decision.reason, pose, _sha(path), self.reader.window)
+            return Product(decision.product, decision.reason, pose_sha256=sha)
+        return Product(decision.product, decision.reason, pose, sha, self.reader.window)

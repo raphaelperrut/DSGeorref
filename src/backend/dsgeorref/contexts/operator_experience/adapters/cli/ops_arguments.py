@@ -208,6 +208,8 @@ def corpus_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         leaf.add_argument("--verdicts", help=m("arg.sgv_verdicts"))
         leaf.add_argument("--result", help=m("arg.sgv_result"))
         leaf.add_argument("--split", help=m("arg.sgv_split"))
+        leaf.add_argument("--project", help=m("arg.eval_project"))  # EPIC-111 Lote 5
+        leaf.add_argument("--poses", help=m("arg.eval_poses"))
     if action == "georef-verify":  # EPIC-024 Lote 4
         leaf.add_argument("--sgv-profile", required=True, help=m("arg.sgv_profile"))
         leaf.add_argument("--out", required=True, help=m("arg.sgv_out"))

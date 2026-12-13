@@ -90,3 +90,20 @@ tiles). A ortofoto leva a licença e a atribuição do MDT nas tags dos dois COG
 `dem_tile`, licença como política `dem_license`, passo `camera_dem_remap`). Uma pose de outro
 candidato, de outra câmera ou de outro MDT tira a foto do lote, com o motivo. Sem
 `--project`, tudo sai pela homografia (`not_requested`).
+
+## Avaliação contra o gabarito (EPIC-111 Lote 5)
+
+`ops georef-evaluate MANIFEST --candidates DIR [--verdicts DIR] --project PROJETO [--poses DIR]`
+acrescenta, a cada par positivo estimado com gabarito:
+- `camera`: o erro da câmera do `camera-fit` (cada ponto da foto desce pelo raio até o MDT do
+  projeto) contra os pontos do Owner (RMSE, mediana e máximo, em metros);
+- `camera_plausible`;
+- `product`: o produto que a regra escolhe, com o motivo. Com `--verdicts`, um veredito que
+  não seja `accepted` dá `homography_not_accepted`;
+- `product_rmse_m`: o erro do produto escolhido.
+
+O resumo de cada partição ganha `ortho`: pares, poses plausíveis, a mediana do RMSE da
+homografia, da câmera e do escolhido pela regra (`chosen_by_rule`), em quantos pares a câmera
+ganha e quantos recebem a ortofoto. `--poses` aponta a pasta do `camera-fit --out` (padrão: a
+dos candidatos). O roteiro `infra/benchmarks/corpora/ast10-mi1991/epic-111-orto.ps1` roda
+tudo no AST-10, com putatives e com inliers (D4).
