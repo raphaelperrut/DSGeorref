@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/georef-project/1.0.0",
+  "title": "DSGeorref — configuração de georreferenciamento de um projeto",
+  "description": "EPIC-111 Lote 3 (ADR-062, D3, E1–E3). O que `ops project-setup` pergunta na primeira interação e o que os comandos de ortorretificação leem com `--project`. `kind` ast10 usa o perfil de câmera do AST-10 (fixed); other estima a focal das fotos (estimated). `camera` e `ortho` vêm embutidos (camera-profile 1.0.0 e ortho-profile 1.1.0; o SHA-256 de cada um é o do JSON canônico, chaves ordenadas e sem espaços). `dem` aponta o índice do espelho local e o seu SHA-256, que precisa conferir quando um comando roda, e resume para quem lê o nome, a licença, a atribuição e a codificação do MDT. Banco, API e tela vêm quando o georreferenciamento rodar como job de um projeto (E3).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "name",
+    "created_at",
+    "kind",
+    "camera",
+    "dem",
+    "ortho"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "ast10",
+        "other"
+      ]
+    },
+    "camera": {
+      "type": "object",
+      "description": "camera-profile 1.0.0"
+    },
+    "ortho": {
+      "type": "object",
+      "description": "ortho-profile 1.1.0"
+    },
+    "dem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "folder",
+        "mirror",
+        "mirror_sha256",
+        "provider_id",
+        "class_id",
+        "name",
+        "license",
+        "attribution",
+        "scale",
+        "offset",
+        "nodata",
+        "vertical_datum"
+      ],
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "mirror": {
+          "type": "string"
+        },
+        "mirror_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "provider_id": {
+          "type": "string"
+        },
+        "class_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "license": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attribution": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        },
+        "nodata": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "vertical_datum": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

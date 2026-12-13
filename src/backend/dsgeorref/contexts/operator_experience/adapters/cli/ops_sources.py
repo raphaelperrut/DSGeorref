@@ -48,7 +48,7 @@ SOURCE_MODULES["source-stac"] = STAC
 
 
 def source_arguments(leaf: Any, action: str, m: Any) -> None:
-    if action.startswith("camera-"):  # EPIC-111: shares this branch of ops_arguments
+    if action.startswith(("camera-", "project-")):  # EPIC-111: shares this branch
         ortho_arguments(leaf, action, m)
         return
     if action in ("source-fetch", "source-stac"):  # EPIC-027 Lote 3, EPIC-058 Lote 3

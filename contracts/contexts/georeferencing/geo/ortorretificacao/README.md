@@ -53,3 +53,22 @@ poucos pontos ganha uma pose `failed`, com o motivo.
 `ortho-profile` 1.1.0 acrescenta `fit`: os pontos, o limiar do PnP (10 px), a confiança, o
 máximo de iterações e o número de focais testadas.
 
+
+## Projeto de georreferenciamento (`georef-project` 1.0.0, EPIC-111 Lote 3)
+
+`dsgeorref ops project-setup SAIDA` é a primeira interação de um projeto. O que não vier
+como opção é perguntado no terminal (sem terminal, uma pergunta sem padrão encerra com 1):
+1. o nome do projeto;
+2. o tipo: `ast10` usa o perfil da câmera do AST-10 (KC-1B, 152,4 mm a 600 dpi = 3600 px,
+   nada estimado); `other` estima a focal das fotos entre dois limites (padrão 1500–8000 px);
+3. a pasta do MDT e os dados dele. O FathomDEM vem pré-preenchido; outro MDT (FABDEM,
+   ANADEM, ...) recebe nome, licença, atribuição, fator para metros (`/100` divide, `*0.5`
+   multiplica), nodata, datum vertical, validade da revisão dos termos, uso comercial e
+   compartilhamento pela mesma licença. O registro fica na pasta, em `dsgeorref-dem.json`;
+4. a pasta é indexada como espelho local (EPIC-058), a não ser que o índice que já está lá
+   tenha sido feito para o mesmo registro (`--reindex` força).
+
+O projeto embute o perfil de câmera e a regra do produto e aponta o índice do MDT pelo
+SHA-256. `ops camera-fit EXECUCAO --project PROJETO` substitui `--camera`, `--ortho` e
+`--mirror`; se o índice mudou depois do `project-setup`, o comando recusa e pede para rodá-lo
+de novo. Banco, API e tela vêm quando o georreferenciamento rodar como job (E3).

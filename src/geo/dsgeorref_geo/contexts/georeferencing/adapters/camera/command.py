@@ -1,5 +1,6 @@
-"""`dsgeorref ops camera-fit RUN --camera FILE --ortho FILE --mirror FILE [--out DIR]`
-(EPIC-111 Lote 2, ADR-062, D2, D4, D5, D6, REQ-ORT-002).
+"""`dsgeorref ops camera-fit RUN (--project FILE | --camera FILE --ortho FILE --mirror FILE)
+[--out DIR]` (EPIC-111 Lotes 2 and 3, ADR-062, D2, D4, D5, D6, REQ-ORT-002). With
+`--project`, the camera, the rule and the terrain model come from `ops project-setup`.
 
 For every estimated homography candidate of a run folder (what `ops georef-run` or
 `ops georef-escalate` wrote), it:
@@ -99,10 +100,10 @@ def _relief(
 
 
 class CameraRun:
-    def __init__(self, camera: Path, ortho: Path, mirror: Path) -> None:
-        self.profile = cam.parse_camera_profile(json.loads(camera.read_text("utf-8")))
-        self.profile_sha = _sha(camera)
-        self.ortho = cam.parse_ortho_profile(json.loads(ortho.read_text("utf-8")))
+    def __init__(
+        self, profile: cam.CameraProfile, profile_sha: str, ortho: cam.OrthoProfile, mirror: Path
+    ) -> None:
+        self.profile, self.profile_sha, self.ortho = profile, profile_sha, ortho
         self.reader: ElevationReader | None = None
         self.dem_problem: str | None = None
         try:
@@ -219,14 +220,36 @@ def _row(record: cam.PoseRecord) -> dict[str, Any]:
     }
 
 
+def session_of(
+    project: Path | None, camera: Path | None, ortho: Path | None, mirror: Path | None
+) -> CameraRun:
+    """From a project (EPIC-111 Lote 3: its mirror must still be the one it indexed) or
+    from the three files given one by one."""
+    if project is not None:
+        found = cam.parse_georef_project(json.loads(project.read_text("utf-8")))
+        if not found.mirror.is_file() or _sha(found.mirror) != found.mirror_sha256:
+            raise GeoreferencingError("o índice do MDT mudou desde o project-setup: rode-o de novo")
+        return CameraRun(found.camera, found.camera_sha256, found.ortho, found.mirror)
+    if camera is None or ortho is None or mirror is None:
+        raise GeoreferencingError("informe --project ou --camera, --ortho e --mirror")
+    profile = cam.parse_camera_profile(json.loads(camera.read_text("utf-8")))
+    rule = cam.parse_ortho_profile(json.loads(ortho.read_text("utf-8")))
+    return CameraRun(profile, _sha(camera), rule, mirror)
+
+
 def camera_fit_file(
-    run: Path, camera: Path, ortho: Path, mirror: Path, out: Path | None = None
+    run: Path,
+    camera: Path | None,
+    ortho: Path | None,
+    mirror: Path | None,
+    out: Path | None = None,
+    project: Path | None = None,
 ) -> tuple[dict[str, Any], int]:
     target = out or run
     try:
         if not run.is_dir():
             raise GeoreferencingError(f"pasta da execução inexistente: {run}")
-        session = CameraRun(camera, ortho, mirror)
+        session = session_of(project, camera, ortho, mirror)
         target.mkdir(parents=True, exist_ok=True)
     except (OSError, ValueError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
