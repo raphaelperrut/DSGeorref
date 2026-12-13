@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "folha-mi-1991",
+  "name": "Folha MI 1991",
+  "created_at": "2026-12-12T12:00:00+00:00",
+  "kind": "ast10",
+  "camera": {
+    "schema_version": "1.0.0",
+    "profile_id": "ast10-kc1b",
+    "name": "AST-10 (USAF, 1964–1967): Fairchild KC-1B, lente Planigon de 6 polegadas, escaneada a 600 dpi",
+    "focal": {
+      "mode": "fixed",
+      "focal_mm": 152.4,
+      "scan_dpi": 600
+    },
+    "principal_point": "center",
+    "distortion": null
+  },
+  "dem": {
+    "folder": "E:/fathom",
+    "mirror": "E:/fathom/dsgeorref-mirror.json",
+    "mirror_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "provider_id": "fathomdem",
+    "class_id": "fathomdem-1-arcsec",
+    "name": "FathomDEM",
+    "license": "CC-BY-NC-SA-4.0",
+    "attribution": "FathomDEM v1.0, Uhe et al. (2025), doi:10.5281/zenodo.14511570; produzido a partir do Copernicus WorldDEM-30 (© DLR e.V. 2010–2014 e © Airbus Defence and Space GmbH 2014–2018, fornecido no âmbito do COPERNICUS pela União Europeia e pela ESA)",
+    "scale": 0.01,
+    "offset": 0,
+    "nodata": -32768,
+    "vertical_datum": "EGM2008 (EPSG:3855)"
+  },
+  "ortho": {
+    "schema_version": "1.1.0",
+    "profile_id": "ortorretificacao-0.2.0",
+    "provisional": true,
+    "fit": {
+      "points": "putatives",
+      "threshold_px": 10,
+      "confidence": 0.999,
+      "max_iterations": 10000,
+      "focal_steps": 25
+    },
+    "relief": {
+      "percentiles": [
+        2,
+        98
+      ],
+      "min_m": 200
+    },
+    "camera": {
+      "altitude_m": [
+        8000,
+        11000
+      ],
+      "max_tilt_deg": 5,
+      "max_median_reprojection_px": 10,
+      "min_points": 20
+    },
+    "dem": {
+      "min_coverage": 0.99
+    }
+  }
+}

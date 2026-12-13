@@ -716,6 +716,94 @@
       "en": "where to write the poses (default: the run folder)",
       "pt-BR": "onde gravar as poses (padrão: a pasta da execução)"
     },
+    "cmd.ops.project-setup": {
+      "en": "first interaction of a georeferencing project: which camera (AST-10 or estimated) and which terrain model with its data; asks what is not given",
+      "pt-BR": "primeira interação de um projeto de georreferenciamento: qual câmera (AST-10 ou estimada) e qual MDT com seus dados; pergunta o que não vier como opção"
+    },
+    "arg.cam_project": {
+      "en": "project made by project-setup (georef-project 1.0.0): camera, rule and terrain model",
+      "pt-BR": "projeto feito pelo project-setup (georef-project 1.0.0): câmera, regra e MDT"
+    },
+    "arg.prj_out": {
+      "en": "where to write the project (georef-project 1.0.0)",
+      "pt-BR": "onde gravar o projeto (georef-project 1.0.0)"
+    },
+    "arg.prj_root": {
+      "en": "repository folder with infra/ (presets), default the current folder",
+      "pt-BR": "pasta do repositório com infra/ (predefinições); padrão, a pasta atual"
+    },
+    "arg.prj_reindex": {
+      "en": "index the terrain model again even if its index matches",
+      "pt-BR": "indexa o MDT de novo mesmo que o índice já confira"
+    },
+    "arg.prj_name": {
+      "en": "project name",
+      "pt-BR": "nome do projeto"
+    },
+    "arg.prj_kind": {
+      "en": "ast10 (KC-1B camera, fixed focal) or other (focal estimated from the photos)",
+      "pt-BR": "ast10 (câmera KC-1B, focal fixa) ou other (focal estimada das fotos)"
+    },
+    "arg.prj_focal_min": {
+      "en": "other: lowest focal length to try, in pixels",
+      "pt-BR": "other: menor focal a testar, em pixels"
+    },
+    "arg.prj_focal_max": {
+      "en": "other: highest focal length to try, in pixels",
+      "pt-BR": "other: maior focal a testar, em pixels"
+    },
+    "arg.prj_dem": {
+      "en": "folder of the terrain model (GeoTIFF tiles)",
+      "pt-BR": "pasta do MDT (tiles GeoTIFF)"
+    },
+    "arg.prj_dem_preset": {
+      "en": "fathomdem (filled in) or other",
+      "pt-BR": "fathomdem (pré-preenchido) ou other"
+    },
+    "arg.prj_dem_name": {
+      "en": "other terrain model: its name",
+      "pt-BR": "outro MDT: o nome"
+    },
+    "arg.prj_dem_license_id": {
+      "en": "other terrain model: licence id, such as CC-BY-4.0",
+      "pt-BR": "outro MDT: id da licença, como CC-BY-4.0"
+    },
+    "arg.prj_dem_license_url": {
+      "en": "other terrain model: https link of the licence",
+      "pt-BR": "outro MDT: link https da licença"
+    },
+    "arg.prj_dem_attribution": {
+      "en": "other terrain model: attribution text",
+      "pt-BR": "outro MDT: texto de atribuição"
+    },
+    "arg.prj_dem_factor": {
+      "en": "other terrain model: factor to metres, /100 divides, *0.5 multiplies",
+      "pt-BR": "outro MDT: fator para metros, /100 divide, *0.5 multiplica"
+    },
+    "arg.prj_dem_nodata": {
+      "en": "other terrain model: nodata value or none",
+      "pt-BR": "outro MDT: valor de nodata ou nenhum"
+    },
+    "arg.prj_dem_datum": {
+      "en": "other terrain model: vertical datum, such as EGM2008",
+      "pt-BR": "outro MDT: datum vertical, como EGM2008"
+    },
+    "arg.prj_dem_valid_until": {
+      "en": "other terrain model: date until which the review of its terms holds",
+      "pt-BR": "outro MDT: data até quando vale a revisão dos termos"
+    },
+    "arg.prj_dem_commercial": {
+      "en": "other terrain model: commercial use allowed, forbidden or unknown",
+      "pt-BR": "outro MDT: uso comercial allowed, forbidden ou unknown"
+    },
+    "arg.prj_dem_share_alike": {
+      "en": "other terrain model: derivatives under the same licence (s/n)",
+      "pt-BR": "outro MDT: derivados com a mesma licença (s/n)"
+    },
+    "arg.prj_ortho": {
+      "en": "rule of the product (ortho-profile 1.1.0), default the provisional one in infra/",
+      "pt-BR": "regra do produto (ortho-profile 1.1.0); padrão, a provisória em infra/"
+    },
     "cmd.ops.source-index": {
       "en": "index a local mirror (every GeoTIFF of a folder, with bounds and SHA-256), such as a whole DEM already on disk",
       "pt-BR": "indexa um espelho local (todo GeoTIFF de uma pasta, com limites e SHA-256), como um MDT inteiro já em disco"

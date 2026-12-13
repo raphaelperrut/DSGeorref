@@ -1,28 +1,81 @@
 """The orthorectification commands of `dsgeorref ops` (BC-006, EPIC-111): `camera-fit`
-(Lote 2) fits the camera of every candidate of a run over a terrain model. Each call takes
-the geo module and the parsed arguments and returns (report, exit code)."""
+(Lote 2) fits the camera of every candidate of a run over a terrain model; `project-setup`
+(Lote 3) is the first interaction of a project: which camera, which terrain model and its
+data, asked on the terminal when not given as options. Each call takes the geo module and
+the parsed arguments and returns (report, exit code)."""
 
+import sys
 from pathlib import Path
 from typing import Any
 
 CAMERA = "dsgeorref_geo.contexts.georeferencing.adapters.camera.command"
+SETUP = "dsgeorref_geo.contexts.georeferencing.adapters.camera.setup"
+ANSWERS = (
+    "name",
+    "kind",
+    "focal_min",
+    "focal_max",
+    "dem",
+    "dem_preset",
+    "dem_name",
+    "dem_license_id",
+    "dem_license_url",
+    "dem_attribution",
+    "dem_factor",
+    "dem_nodata",
+    "dem_datum",
+    "dem_valid_until",
+    "dem_commercial",
+    "dem_share_alike",
+    "ortho",
+    "reindex",
+)
+
+
+def _path(value: str | None) -> Path | None:
+    return None if value is None else Path(value)
+
+
+def terminal(question: str, default: str | None) -> str:
+    """Asks on the terminal (prompt on stderr: the report stays alone on stdout)."""
+    hint = f" [{default}]" if default is not None else ""
+    print(f"{question}{hint}: ", end="", file=sys.stderr, flush=True)
+    answer = sys.stdin.readline().strip()
+    return answer or (default or "")
+
+
+def _setup(mod: Any, a: Any) -> Any:
+    ask = terminal if sys.stdin.isatty() else mod.no_terminal
+    given = {key: getattr(a, key) for key in ANSWERS}
+    return mod.project_setup_file(Path(a.out), given, ask, Path(a.root))
+
 
 ORTHO_CALLS: dict[str, Any] = {
     "camera-fit": lambda mod, a: mod.camera_fit_file(
         Path(a.run),
-        Path(a.camera),
-        Path(a.ortho),
-        Path(a.mirror),
-        None if a.out is None else Path(a.out),
+        _path(a.camera),
+        _path(a.ortho),
+        _path(a.mirror),
+        _path(a.out),
+        _path(a.project),
     ),
+    "project-setup": _setup,
 }
-ORTHO_MODULES = {"camera-fit": CAMERA}
+ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP}
 
 
 def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
-    """camera-fit (EPIC-111 Lote 2)."""
-    leaf.add_argument("run", help=m("arg.cam_run"))
-    leaf.add_argument("--camera", required=True, help=m("arg.cam_profile"))
-    leaf.add_argument("--ortho", required=True, help=m("arg.cam_ortho"))
-    leaf.add_argument("--mirror", required=True, help=m("arg.cam_mirror"))
-    leaf.add_argument("--out", help=m("arg.cam_out"))
+    """camera-fit (EPIC-111 Lote 2) and project-setup (Lote 3)."""
+    if action == "camera-fit":
+        leaf.add_argument("run", help=m("arg.cam_run"))
+        leaf.add_argument("--project", help=m("arg.cam_project"))
+        leaf.add_argument("--camera", help=m("arg.cam_profile"))
+        leaf.add_argument("--ortho", help=m("arg.cam_ortho"))
+        leaf.add_argument("--mirror", help=m("arg.cam_mirror"))
+        leaf.add_argument("--out", help=m("arg.cam_out"))
+        return
+    leaf.add_argument("out", help=m("arg.prj_out"))
+    leaf.add_argument("--root", default=".", help=m("arg.prj_root"))
+    leaf.add_argument("--reindex", action="store_true", help=m("arg.prj_reindex"))
+    for key in ANSWERS[:-1]:
+        leaf.add_argument("--" + key.replace("_", "-"), dest=key, help=m("arg.prj_" + key))
