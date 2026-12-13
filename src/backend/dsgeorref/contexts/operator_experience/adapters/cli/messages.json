@@ -524,6 +524,14 @@
       "en": "split of the benchmark-result: development, validation_protected or holdout_blind",
       "pt-BR": "partição do benchmark-result: development, validation_protected ou holdout_blind"
     },
+    "arg.eval_project": {
+      "en": "georef project (project-setup): adds the camera's error on the ground truth and the product the rule chooses",
+      "pt-BR": "projeto de georreferenciamento (project-setup): acrescenta o erro da câmera no gabarito e o produto que a regra escolhe"
+    },
+    "arg.eval_poses": {
+      "en": "folder of the camera.json written by camera-fit --out (default: the candidates folder)",
+      "pt-BR": "pasta dos camera.json gravados pelo camera-fit --out (padrão: a pasta dos candidatos)"
+    },
     "cmd.ops.quality-profile-init": {
       "en": "create an empty QualityProfile registry (official or custom)",
       "pt-BR": "cria um registro de QualityProfiles vazio (oficial ou customizado)"

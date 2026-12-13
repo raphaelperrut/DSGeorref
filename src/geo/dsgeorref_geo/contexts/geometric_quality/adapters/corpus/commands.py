@@ -137,8 +137,10 @@ def georef_evaluate_file(
     env: Mapping[str, str],
     verdicts: Path | None = None,
     result: tuple[Path, str] | None = None,
+    camera: tuple[Path | None, Path | None] = (None, None),
 ) -> tuple[dict[str, Any], int]:
-    return evaluate_file(manifest, candidates, root, env, verdicts, result)
+    """`camera`: the georef project and the folder of the poses (EPIC-111 Lote 5)."""
+    return evaluate_file(manifest, candidates, root, env, verdicts, result, camera)
 
 
 def georef_verify_file(

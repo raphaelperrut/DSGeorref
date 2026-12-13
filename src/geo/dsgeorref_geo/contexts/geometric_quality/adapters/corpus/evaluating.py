@@ -1,5 +1,6 @@
 """`dsgeorref ops georef-evaluate MANIFEST --candidates DIR [--root DIR] [--verdicts DIR
-[--result FILE --split NAME]]` (EPIC-023 Lote 5, EPIC-024 Lote 4).
+[--result FILE --split NAME]] [--project FILE [--poses DIR]]` (EPIC-023 Lote 5, EPIC-024
+Lote 4, EPIC-111 Lote 5).
 
 Reads the folder `ops georef-run` wrote (its run.json says which pairs ran), checks each
 candidate against its contract and against the manifest (same pair, same target and
@@ -12,12 +13,18 @@ With `--verdicts DIR` (the folder `ops georef-verify` wrote for this very run), 
 carries the SGV verdict, each verdict checked against the SHA-256 of its candidate; with
 `--result FILE --split NAME` too, the benchmark-result of that split is written for
 `ops corpus-gate` (domain/corpus/benchmark.py), only when the report is complete.
+
+With `--project FILE [--poses DIR]` (EPIC-111 Lote 5), the camera of `ops camera-fit` is
+measured on the same ground truth and the rule of the project names each pair's product
+(ortho_evaluating.py). A project that cannot be opened makes the input unusable.
 """
 
 import json
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
+
+from dsgeorref_geo.contexts.georeferencing.adapters.camera.choosing import ProductChooser
 
 from ...domain import corpus
 from ...domain.corpus.benchmark import benchmark_result, candidate_identity
@@ -26,6 +33,7 @@ from ...domain.corpus.gcp import GcpFile, gcp_violations, parse_gcp_set
 from ...domain.corpus.records import Manifest
 from .checking import candidate_document, corpus_root
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .ortho_evaluating import add_ortho
 from .verifying import read_verdicts
 
 OK, PROBLEMS, UNUSABLE = 0, 3, 1
@@ -118,9 +126,11 @@ def evaluate_file(
     env: Mapping[str, str],
     verdicts: Path | None = None,
     result: tuple[Path, str] | None = None,
+    camera: tuple[Path | None, Path | None] = (None, None),
 ) -> tuple[dict[str, Any], int]:
     try:
         manifest, run, ran = _open(manifest_path, folder, result is not None and verdicts is None)
+        chooser = None if camera[0] is None else ProductChooser(camera[0])
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     base = corpus_root(manifest, root, env)
@@ -136,6 +146,8 @@ def evaluate_file(
         return {"ok": False, "problems": [f"vereditos inutilizáveis: {error}"]}, UNUSABLE
     problems += unread
     report = evaluate(manifest, candidates, gcps, ran, decisions)
+    if chooser is not None:
+        problems += add_ortho(report, manifest, gcps, (folder, camera[1]), chooser)
     if result is not None and summary is not None:
         problems += _written(manifest, report, summary, run, result, problems)
     report = {"ok": not problems, "profile": run.get("profile"), **report, "problems": problems}

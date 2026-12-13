@@ -431,3 +431,16 @@ def test_georef_render_project_must_be_readable(ran: dict[str, Path], tmp_path: 
     )
     assert code == 1 and "projeto ilegível" in report["problems"][0]
     assert not (tmp_path / "saida").exists()
+
+
+def test_georef_evaluate_project_must_be_readable(ran: dict[str, Path], tmp_path: Path) -> None:
+    """EPIC-111 Lote 5: `georef-evaluate --project` reaches the evaluation."""
+    args = [
+        str(ran["manifest"]),
+        "--candidates",
+        str(ran["candidates"]),
+        "--root",
+        str(ran["root"]),
+    ]
+    code, report = run(*args, "--project", str(tmp_path / "nao.json"), command="georef-evaluate")
+    assert code == 1 and "projeto ilegível" in report["problems"][0]
