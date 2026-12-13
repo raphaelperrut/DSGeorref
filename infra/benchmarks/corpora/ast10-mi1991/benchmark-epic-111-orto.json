@@ -1,0 +1,644 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark": "epic-111-orto",
+  "epic": "EPIC-111",
+  "issue": 1225,
+  "description": "Ortofoto (câmera KC-1B e FathomDEM) contra o gabarito do AST-10, nas partições development e validation_protected, rodada no PC do Owner em 13/12/2026 com o roteiro epic-111-orto.ps1. Compara a pose ajustada com todas as correspondências (putatives, gcps.json) e só com os inliers da homografia (D4), e o produto que a regra da ADR-062 escolhe. Erros em metros (RMSE nos pontos do gabarito). Só tabelas e hashes: nenhuma imagem, ponto marcado ou peso entra no repositório.",
+  "commands": "infra/benchmarks/corpora/ast10-mi1991/epic-111-orto.ps1",
+  "commands_sha256": "0b8e1da6cd1458f36b67081af8ae162dacb9d23d4e16ba87783063396254f1c0",
+  "corpus": {
+    "corpus_id": "ast10-mi1991",
+    "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e"
+  },
+  "matching": {
+    "profile": "ia-disk-lightglue@0.3.0",
+    "profile_sha256": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f",
+    "estimation": "USAC_MAGSAC 5 px",
+    "pack": "disk-lightglue-onnx@1.0.0",
+    "pack_sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4",
+    "runtime": "onnxruntime 1.32.0",
+    "seconds": {
+      "development": 1225,
+      "validation_protected": 701
+    }
+  },
+  "sgv": {
+    "profile": "sgv-aerofoto-historica@0.3.0",
+    "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95",
+    "masks_sha256": "da03fabb4c10facb15810180366a482fa66c04ff4cceb3697f9a5951c68a2499"
+  },
+  "camera": {
+    "profile_id": "ast10-kc1b",
+    "sha256": "35425028a0c51eaa5154b9974e5170f6cb96739c420527e22b7d90c4765be6b7",
+    "focal_px": 3600
+  },
+  "ortho_profiles": {
+    "putatives": {
+      "profile_id": "ortorretificacao-0.2.0",
+      "file": "infra/ortho-profiles/ortorretificacao-0.2.0.json",
+      "file_sha256": "af75b20e1671b85d99fa940e2136916a749f57b0ffb2eb525dde8ab3d6b07bb0"
+    },
+    "inliers": {
+      "profile_id": "ortorretificacao-0.2.0-inliers",
+      "note": "cópia feita pelo roteiro, só com fit.points = inliers"
+    }
+  },
+  "dem": {
+    "provider_id": "fathomdem",
+    "class_id": "fathomdem-1-arcsec",
+    "license": "CC-BY-NC-SA-4.0",
+    "mirror_sha256": "f1676f06b50a6a063613bb07cc7295a5dfe088277d2d595f63bca772723c7c9a",
+    "tiles": 1784
+  },
+  "splits": {
+    "development": {
+      "sgv": {
+        "accepted": 11,
+        "reviewable": 4,
+        "rejected": 7,
+        "negatives_accepted": 0
+      },
+      "points": {
+        "putatives": {
+          "camera_fit": {
+            "plausible": 15,
+            "failed": 0
+          },
+          "summary": {
+            "pairs": 15,
+            "plausible": 15,
+            "median_rmse_m": {
+              "homography": 107.0,
+              "camera": 17.7,
+              "chosen_by_rule": 20.9
+            },
+            "camera_better": 15,
+            "orthophoto_by_rule": 11
+          },
+          "pairs": [
+            {
+              "pair_id": "ast10-03702-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 71.2,
+              "camera_rmse_m": 16.1,
+              "camera_median_m": 14.9,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 16.1
+            },
+            {
+              "pair_id": "ast10-03703-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 63.4,
+              "camera_rmse_m": 20.9,
+              "camera_median_m": 19.2,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 20.9
+            },
+            {
+              "pair_id": "ast10-03704-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 47.9,
+              "camera_rmse_m": 17.9,
+              "camera_median_m": 14.5,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 17.9
+            },
+            {
+              "pair_id": "ast10-03705-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 60.4,
+              "camera_rmse_m": 23.0,
+              "camera_median_m": 11.2,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 23.0
+            },
+            {
+              "pair_id": "ast10-03706-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 107.8,
+              "camera_rmse_m": 16.5,
+              "camera_median_m": 8.3,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 16.5
+            },
+            {
+              "pair_id": "ast10-03707-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 107.5,
+              "camera_rmse_m": 16.0,
+              "camera_median_m": 12.4,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 16.0
+            },
+            {
+              "pair_id": "ast10-03708-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 107.0,
+              "camera_rmse_m": 11.8,
+              "camera_median_m": 8.6,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 11.8
+            },
+            {
+              "pair_id": "ast10-03709-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 97.5,
+              "camera_rmse_m": 11.4,
+              "camera_median_m": 8.8,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 97.5
+            },
+            {
+              "pair_id": "ast10-03710-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 101.1,
+              "camera_rmse_m": 17.7,
+              "camera_median_m": 11.6,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 101.1
+            },
+            {
+              "pair_id": "ast10-03711-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 155.5,
+              "camera_rmse_m": 31.7,
+              "camera_median_m": 11.1,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 155.5
+            },
+            {
+              "pair_id": "ast10-03712-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 114.8,
+              "camera_rmse_m": 21.0,
+              "camera_median_m": 16.5,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 21.0
+            },
+            {
+              "pair_id": "ast10-03713-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 126.9,
+              "camera_rmse_m": 34.8,
+              "camera_median_m": 28.2,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 126.9
+            },
+            {
+              "pair_id": "ast10-8448-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 125.9,
+              "camera_rmse_m": 14.7,
+              "camera_median_m": 10.8,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 14.7
+            },
+            {
+              "pair_id": "ast10-8449-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 60.0,
+              "camera_rmse_m": 16.7,
+              "camera_median_m": 10.1,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 16.7
+            },
+            {
+              "pair_id": "ast10-8450-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 111.3,
+              "camera_rmse_m": 64.6,
+              "camera_median_m": 37.9,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 64.6
+            }
+          ]
+        },
+        "inliers": {
+          "camera_fit": {
+            "plausible": 15,
+            "failed": 0
+          },
+          "summary": {
+            "pairs": 15,
+            "plausible": 15,
+            "median_rmse_m": {
+              "homography": 107.0,
+              "camera": 19.6,
+              "chosen_by_rule": 20.9
+            },
+            "camera_better": 14,
+            "orthophoto_by_rule": 11
+          },
+          "pairs": [
+            {
+              "pair_id": "ast10-03702-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 71.2,
+              "camera_rmse_m": 20.1,
+              "camera_median_m": 16.8,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 20.1
+            },
+            {
+              "pair_id": "ast10-03703-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 63.4,
+              "camera_rmse_m": 20.9,
+              "camera_median_m": 17.0,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 20.9
+            },
+            {
+              "pair_id": "ast10-03704-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 47.9,
+              "camera_rmse_m": 57.6,
+              "camera_median_m": 11.3,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 57.6
+            },
+            {
+              "pair_id": "ast10-03705-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 60.4,
+              "camera_rmse_m": 16.7,
+              "camera_median_m": 15.7,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 16.7
+            },
+            {
+              "pair_id": "ast10-03706-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 107.8,
+              "camera_rmse_m": 17.0,
+              "camera_median_m": 8.9,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 17.0
+            },
+            {
+              "pair_id": "ast10-03707-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 107.5,
+              "camera_rmse_m": 19.6,
+              "camera_median_m": 13.2,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 19.6
+            },
+            {
+              "pair_id": "ast10-03708-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 107.0,
+              "camera_rmse_m": 11.8,
+              "camera_median_m": 9.4,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 11.8
+            },
+            {
+              "pair_id": "ast10-03709-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 97.5,
+              "camera_rmse_m": 11.8,
+              "camera_median_m": 9.1,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 97.5
+            },
+            {
+              "pair_id": "ast10-03710-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 101.1,
+              "camera_rmse_m": 18.2,
+              "camera_median_m": 11.5,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 101.1
+            },
+            {
+              "pair_id": "ast10-03711-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 155.5,
+              "camera_rmse_m": 29.5,
+              "camera_median_m": 14.2,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 155.5
+            },
+            {
+              "pair_id": "ast10-03712-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 114.8,
+              "camera_rmse_m": 27.7,
+              "camera_median_m": 19.5,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 27.7
+            },
+            {
+              "pair_id": "ast10-03713-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 126.9,
+              "camera_rmse_m": 24.7,
+              "camera_median_m": 24.6,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 126.9
+            },
+            {
+              "pair_id": "ast10-8448-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 125.9,
+              "camera_rmse_m": 13.0,
+              "camera_median_m": 9.2,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 13.0
+            },
+            {
+              "pair_id": "ast10-8449-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 60.0,
+              "camera_rmse_m": 14.8,
+              "camera_median_m": 11.6,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 14.8
+            },
+            {
+              "pair_id": "ast10-8450-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 111.3,
+              "camera_rmse_m": 36.6,
+              "camera_median_m": 28.4,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 36.6
+            }
+          ]
+        }
+      }
+    },
+    "validation_protected": {
+      "sgv": {
+        "accepted": 5,
+        "reviewable": 2,
+        "rejected": 5,
+        "negatives_accepted": 0
+      },
+      "points": {
+        "putatives": {
+          "camera_fit": {
+            "plausible": 7,
+            "failed": 0
+          },
+          "summary": {
+            "pairs": 7,
+            "plausible": 7,
+            "median_rmse_m": {
+              "homography": 40.0,
+              "camera": 22.5,
+              "chosen_by_rule": 27.9
+            },
+            "camera_better": 6,
+            "orthophoto_by_rule": 3
+          },
+          "pairs": [
+            {
+              "pair_id": "ast10-11789-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 187.8,
+              "camera_rmse_m": 22.5,
+              "camera_median_m": 15.9,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 22.5
+            },
+            {
+              "pair_id": "ast10-11790-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 158.6,
+              "camera_rmse_m": 16.8,
+              "camera_median_m": 13.0,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 158.6
+            },
+            {
+              "pair_id": "ast10-11792-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 40.0,
+              "camera_rmse_m": 20.2,
+              "camera_median_m": 15.6,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 20.2
+            },
+            {
+              "pair_id": "ast10-11793-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 24.8,
+              "camera_rmse_m": 20.4,
+              "camera_median_m": 12.0,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 20.4
+            },
+            {
+              "pair_id": "ast10-11794-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 27.9,
+              "camera_rmse_m": 26.1,
+              "camera_median_m": 17.7,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "relief_below_threshold",
+              "product_rmse_m": 27.9
+            },
+            {
+              "pair_id": "ast10-11795-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 43.7,
+              "camera_rmse_m": 43.5,
+              "camera_median_m": 12.0,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "relief_below_threshold",
+              "product_rmse_m": 43.7
+            },
+            {
+              "pair_id": "ast10-11797-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 37.7,
+              "camera_rmse_m": 51.1,
+              "camera_median_m": 27.2,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 37.7
+            }
+          ]
+        },
+        "inliers": {
+          "camera_fit": {
+            "plausible": 7,
+            "failed": 0
+          },
+          "summary": {
+            "pairs": 7,
+            "plausible": 7,
+            "median_rmse_m": {
+              "homography": 40.0,
+              "camera": 32.5,
+              "chosen_by_rule": 32.5
+            },
+            "camera_better": 4,
+            "orthophoto_by_rule": 3
+          },
+          "pairs": [
+            {
+              "pair_id": "ast10-11789-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 187.8,
+              "camera_rmse_m": 32.5,
+              "camera_median_m": 24.7,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 32.5
+            },
+            {
+              "pair_id": "ast10-11790-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 158.6,
+              "camera_rmse_m": 32.7,
+              "camera_median_m": 16.0,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 158.6
+            },
+            {
+              "pair_id": "ast10-11792-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 40.0,
+              "camera_rmse_m": 19.7,
+              "camera_median_m": 14.4,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 19.7
+            },
+            {
+              "pair_id": "ast10-11793-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 24.8,
+              "camera_rmse_m": 21.8,
+              "camera_median_m": 11.3,
+              "camera_plausible": true,
+              "product": "orthophoto",
+              "reason": "orthophoto",
+              "product_rmse_m": 21.8
+            },
+            {
+              "pair_id": "ast10-11794-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 27.9,
+              "camera_rmse_m": 28.4,
+              "camera_median_m": 18.7,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "relief_below_threshold",
+              "product_rmse_m": 27.9
+            },
+            {
+              "pair_id": "ast10-11795-positivo",
+              "verdict": "accepted",
+              "homography_rmse_m": 43.7,
+              "camera_rmse_m": 44.0,
+              "camera_median_m": 21.4,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "relief_below_threshold",
+              "product_rmse_m": 43.7
+            },
+            {
+              "pair_id": "ast10-11797-positivo",
+              "verdict": "reviewable",
+              "homography_rmse_m": 37.7,
+              "camera_rmse_m": 43.7,
+              "camera_median_m": 26.2,
+              "camera_plausible": true,
+              "product": "homography",
+              "reason": "homography_not_accepted",
+              "product_rmse_m": 37.7
+            }
+          ]
+        }
+      },
+      "note": "ast10-11791-positivo sem candidato estimado pela IA (como no EPIC-050): fica fora da medição."
+    }
+  },
+  "findings": [
+    "D4: putatives vencem. A câmera ajustada com todas as correspondências dá mediana de 17,7 m em development e 22,5 m em validation_protected; só com inliers, 19,6 m e 32,5 m. O perfil ortorretificacao-0.2.0 (putatives) fica como está.",
+    "A câmera ganha da homografia em 15 de 15 pares de development e 6 de 7 de validation_protected (putatives): mediana 107,0 → 17,7 m e 40,0 → 22,5 m. Mesma ordem do Lote 2 (dev 104,0 → 19,1 m; val 40,6 → 27,6 m, com inliers).",
+    "Todas as 22 poses são plausíveis pelas verificações do perfil.",
+    "Pela regra, 11 de 15 pares de development e 3 de 7 de validation_protected recebem a ortofoto; a mediana do produto escolhido é 20,9 m e 27,9 m. Os demais ficam na homografia porque o SGV não aceitou (4 revisáveis em development e 2 em validation, com a câmera entre 11 e 51 m) ou porque o relevo está abaixo de 200 m (11794 e 11795, onde a câmera empata com a homografia: 26,1 × 27,9 m e 43,5 × 43,7 m). A regra se comportou como a ADR-062 pede.",
+    "Pior caso da ortofoto: ast10-8450-positivo com 64,6 m (homografia 111,3 m); com inliers, 36,6 m.",
+    "Benchmark de desenvolvimento, não veredito: o SGV não muda e o limiar de relevo (200 m) segue provisório."
+  ]
+}

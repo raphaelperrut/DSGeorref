@@ -77,3 +77,28 @@ def test_poses_written_elsewhere_are_found(scene, tmp_path: Path) -> None:  # no
     chooser = ProductChooser(project)
     assert chooser.choose(run, "sintetico-positivo").reason == "camera_implausible"
     assert chooser.choose(run, "sintetico-positivo", poses).product == "orthophoto"
+
+
+def test_the_ast10_benchmark_summaries_follow_from_its_pairs() -> None:
+    """The recorded benchmark (Owner's run, 13/12/2026) is consistent: each summary is what
+    ortho_summary gives its pairs, and the putatives beat the inliers (D4)."""
+    root = Path(__file__).resolve().parents[4]
+    path = root / "infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-111-orto.json"
+    benchmark = json.loads(path.read_text(encoding="utf-8"))
+    medians = {}
+    for split in ("development", "validation_protected"):
+        for points, found in benchmark["splits"][split]["points"].items():
+            rows = [
+                {
+                    "rmse_m": p["homography_rmse_m"],
+                    "camera": {"rmse_m": p["camera_rmse_m"]},
+                    "camera_plausible": p["camera_plausible"],
+                    "product": {"product": p["product"]},
+                    "product_rmse_m": p["product_rmse_m"],
+                }
+                for p in found["pairs"]
+            ]
+            assert ortho_summary(rows) == found["summary"]
+            medians[split, points] = found["summary"]["median_rmse_m"]["camera"]
+    for split in ("development", "validation_protected"):
+        assert medians[split, "putatives"] < medians[split, "inliers"]

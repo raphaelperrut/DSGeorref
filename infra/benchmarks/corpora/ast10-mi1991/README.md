@@ -360,3 +360,20 @@ Ele aplica a seleção de `matching-profile-ia-0.3.0.example.json` aos candidato
   28 m em validation_protected. A distância ao piso vem do relevo.
 
 Os gabaritos foram lidos só na sessão; no repositório entram apenas métricas e hashes.
+
+## EPIC-111: ortofoto por câmera e MDT
+
+`benchmark-epic-111-orto.json` veio da rodada do Owner em 13/12/2026, com `epic-111-orto.ps1`.
+O roteiro usa a IA 0.3.0 (USAC_MAGSAC a 5 px), o SGV 0.3.0, a câmera KC-1B a 3600 px e o
+FathomDEM, e ajusta a pose de dois jeitos (D4):
+- **Câmera, mediana do RMSE:**
+  - com putatives: development 107,0 → 17,7 m e validation_protected 40,0 → 22,5 m;
+  - com inliers: 19,6 m e 32,5 m. As putatives ficam no perfil `ortorretificacao-0.2.0`.
+- **Câmera × homografia:** a câmera ganha em 15/15 pares de development e 6/7 de validation.
+  As 22 poses são plausíveis.
+- **Regra da ADR-062:** a ortofoto sai em 11/15 e 3/7 pares, e a mediana do produto escolhido
+  é 20,9 m e 27,9 m. Os outros pares ficam na homografia por dois motivos:
+  - veredito revisável do SGV;
+  - relevo abaixo de 200 m (11794 e 11795, onde câmera e homografia empatam).
+
+Só entram tabelas e hashes; imagens, pontos e poses ficaram no PC do Owner.
