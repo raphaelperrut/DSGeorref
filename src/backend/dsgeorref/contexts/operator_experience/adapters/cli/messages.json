@@ -964,6 +964,10 @@
       "en": "folder for one subfolder per rendered photo (existing ones are never overwritten)",
       "pt-BR": "pasta com uma subpasta por foto renderizada (as que já existem nunca são sobrescritas)"
     },
+    "arg.render_project": {
+      "en": "georef project (project-setup): the rule chooses orthophoto or homography per photo from its camera.json, rendering only the chosen",
+      "pt-BR": "projeto de georreferenciamento (project-setup): a regra escolhe ortofoto ou homografia por foto pelo camera.json e renderiza só o escolhido"
+    },
     "cmd.ops.mask-build": {
       "en": "build the analysis mask of a photo from its own tones: border without terrain and marginal marks out of the analysis, the photo untouched",
       "pt-BR": "gera a máscara analítica de uma foto pelos próprios tons: borda sem terreno e marcas marginais fora da análise, a foto intacta"

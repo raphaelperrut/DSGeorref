@@ -7,10 +7,8 @@ codes of the command they start.
 
 `ops replay FILE [--profile FILE] [--public-key FILE]` (EPIC-104 Lotes 3 and 4) checks the
 bundle's SHA-256 (and, with --public-key, its Ed25519 signature, ADR-061), replays the
-recorded scheduler decisions offline and prints the scheduler-replay/1 report: exit 0
-when every decision is equivalent, 3 when any diverges or cannot be computed again, 1
-when the file is unusable or does not verify.
-It needs neither configuration nor database.
+recorded scheduler decisions offline and prints the scheduler-replay/1 report (exit 0
+equivalent, 3 diverges, 1 unusable); it needs neither configuration nor database.
 
 `ops corpus-verify MANIFEST [--root DIR]` and `ops corpus-report MANIFEST` (EPIC-021 Lote 2)
 check a scientific corpus against its files and print its stratification report; exit 0
@@ -69,8 +67,9 @@ results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
 prints the output grids of an estimated homography, in the reference CRS and in EPSG:4674,
 with the native resolution; exit 0 the grid, 3 refused, 1 unusable;
 `ops georef-render MANIFEST --candidates DIR --verdicts DIR --output-profile FILE --out DIR
-[--root DIR] [--capture FILE] [--pair ID ...]` (Lote 2) renders the technical and the
-EPSG:4674 COGs of every accepted photo, exit 0 all rendered, 3 some photo apart, 1
+[--root DIR] [--capture FILE] [--pair ID ...] [--project FILE]` (Lote 2; --project, the
+orthophoto by the rule of EPIC-111 Lote 4) renders the technical and EPSG:4674 COGs of every
+accepted photo, exit 0 all rendered, 3 some photo apart, 1
 unusable; `ops cog-validate FILE --output-profile FILE [--grid FILE --kind K]
 [--validity FILE]` validates a COG independently, exit 0 valid, 3 invalid, 1 unusable;
 `ops georef-render-demo MANIFEST --output-profile FILE --out DIR [--root DIR]
@@ -254,7 +253,8 @@ _CORPUS_CALLS: dict[str, Any] = {
         (Path(a.candidates), Path(a.verdicts)),
         Path(a.output_profile),
         Path(a.out),
-        {"root": _path(a.root), "env": env, "capture": _path(a.capture), "pairs": a.pair or ()},
+        {"root": _path(a.root), "env": env, "capture": _path(a.capture), "pairs": a.pair or ()}
+        | {"project": _path(a.project)},
     ),
     "georef-render-demo": lambda mod, a, man, env: mod.georef_render_demo_file(
         man,

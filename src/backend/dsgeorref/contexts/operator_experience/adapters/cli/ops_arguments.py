@@ -162,6 +162,7 @@ def render_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
     if action == "georef-render":
         leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
         leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
+        leaf.add_argument("--project", help=m("arg.render_project"))  # EPIC-111 Lote 4
     leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))
     leaf.add_argument("--out", required=True, help=m("arg.render_out"))
     leaf.add_argument("--root", help=m("arg.corpus_root"))

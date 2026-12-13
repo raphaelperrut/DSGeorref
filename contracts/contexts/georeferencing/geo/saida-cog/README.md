@@ -182,3 +182,8 @@ dsgeorref ops georef-render-demo MANIFESTO --output-profile PERFIL.json --out DE
 - `cog-validate`: saída 0 válido; 3 inválido, com os problemas; 1 entrada inutilizável.
 - `georef-render-demo`: saída 0 toda foto renderizada; 3 alguma foto à parte; 1 entrada
   inutilizável.
+
+`render.json` 1.1.0 (EPIC-111 Lote 4) acrescenta `product`: `orthophoto` ou `homography`, o
+motivo da regra da ADR-062 (`not_requested` quando o render roda sem `--project`), o SHA-256
+da pose da câmera e, na ortofoto, o MDT com licença e atribuição. As tags `DSGEOREF_PRODUCT`
+e `DSGEOREF_PRODUCT_REASON` dizem o mesmo em cada COG. Ver `../ortorretificacao/README.md`.

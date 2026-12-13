@@ -421,3 +421,13 @@ def test_the_demonstration_is_published_as_support_never_as_a_result(ran, tmp_pa
     assert request["producer"]["component"].endswith("demonstration")
     report = _publish(folder, tmp_path / "sets")
     assert report["ok"] and report["artifacts"] == 6
+
+
+def test_georef_render_project_must_be_readable(ran: dict[str, Path], tmp_path: Path) -> None:
+    """EPIC-111 Lote 4: `--project` reaches the renderer; a project that cannot be read
+    stops the command before anything is rendered."""
+    code, report = render(
+        ran, tmp_path / "saida", _profile(tmp_path), "--project", str(tmp_path / "nao.json")
+    )
+    assert code == 1 and "projeto ilegível" in report["problems"][0]
+    assert not (tmp_path / "saida").exists()

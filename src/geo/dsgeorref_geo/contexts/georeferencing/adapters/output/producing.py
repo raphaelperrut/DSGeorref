@@ -33,6 +33,8 @@ from ...domain import output as out
 from ..publication import write_request
 from .cog import write_cog, write_validity
 from .crs import transforms
+from .ortho import Product, area, dem_summary, lineage_of, locator
+from .ortho import tags as product_tags
 from .provenancing import now, provenance_digest, render_provenance
 from .rendering import InputChanged, Photo, file_sha256, read_photo, write_intermediate
 from .requesting import render_request
@@ -40,7 +42,8 @@ from .validating import validate_cog, validate_validity
 
 KINDS = ("technical", "delivery")
 ROLES = {"technical": "canonical", "delivery": "derivative"}
-RENDER_SCHEMA_VERSION = "1.0.0"
+RENDER_SCHEMA_VERSION = "1.1.0"  # 1.1.0: product (EPIC-111 Lote 4)
+HOMOGRAPHY = Product("homography", "not_requested")  # rendered without a georef project
 
 
 class OutputInvalid(hg.GeoreferencingError):
@@ -56,14 +59,17 @@ class Source:
     operational: bool = True
     verdict: Mapping[str, Any] | None = None  # the SGV's verdict on this candidate
     project: str = "dsgeorref"  # what the publication request names the project by
+    product: Product = HOMOGRAPHY  # the rule's answer (ADR-062)
 
 
 def _write(path: Path, document: Mapping[str, Any]) -> None:
     path.write_text(json.dumps(document, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _tags(kind: str, source: Source, profile: out.OutputProfile) -> dict[str, str]:
-    return {
+def _tags(
+    kind: str, source: Source, profile: out.OutputProfile, dem: Mapping[str, Any] | None
+) -> dict[str, str]:
+    return product_tags(dem, source.product) | {
         "DSGEOREF_GRID": kind,
         "DSGEOREF_ROLE": ROLES[kind],
         "DSGEOREF_OPERATIONAL": "yes" if source.operational else "no (demonstração)",
@@ -81,7 +87,9 @@ def _kind(
     document: Mapping[str, Any],
     profile: out.OutputProfile,
     staging: Path,
+    terrain: Any = None,
 ) -> dict[str, Any]:
+    """`terrain`: the terrain model window when the orthophoto was chosen."""
     homography = source.renderable.homography
     if homography is None:
         raise out.OutputRefused("candidato sem homografia: nada a renderizar")
@@ -89,9 +97,13 @@ def _kind(
     crs = transforms(homography.frame.crs, profile.delivery_crs)
     to_technical = crs.to_technical if kind == "delivery" else None
     raw, mask_raw = staging / f"{kind}.raw.tif", staging / f"{kind}.mask.raw.tif"
-    valid = write_intermediate(raw, photo, grid, homography, profile, to_technical)
+    pose, dem = source.product.pose, None
+    locate = None
+    if terrain is not None and pose is not None:
+        locate, dem = locator(grid, pose, terrain, to_technical), dem_summary(terrain.provenance)
+    valid = write_intermediate(raw, photo, grid, homography, profile, to_technical, locate)
     raster, validity = staging / f"{kind}.tif", staging / f"{kind}.validity.tif"
-    write_cog(raw, raster, profile, _tags(kind, source, profile))
+    write_cog(raw, raster, profile, _tags(kind, source, profile, dem))
     write_validity(raw, mask_raw, validity, profile)
     raw.unlink()
     mask_raw.unlink()
@@ -125,6 +137,15 @@ def _publish(
         report["provenance_sha256"] = provenance_digest(document)
 
 
+def _terrain(product: Product, document: Mapping[str, Any]) -> tuple[Any, Any]:
+    """The terrain model over the technical grid, read once, when the orthophoto was chosen."""
+    if product.product != "orthophoto" or product.window is None or product.pose is None:
+        return None, None
+    grid = out.grid_from(document["technical"])
+    terrain = product.window(area(grid), grid.crs)
+    return terrain, dem_summary(terrain.provenance)
+
+
 def render_source(
     photo_path: Path,
     source: Source,
@@ -141,6 +162,15 @@ def render_source(
         raise out.OutputRefused("candidato sem homografia: nada a renderizar")
     crs = transforms(renderable.homography.frame.crs, profile.delivery_crs)
     document = out.output_grid(renderable, source.sha256, profile, capture, crs)
+    terrain, dem = _terrain(source.product, document)
+    if dem is not None and lineage is not None:
+        inputs, policy = lineage_of(dem)
+        lineage = {
+            **lineage,
+            "inputs": [*lineage["inputs"], *inputs],
+            "policies": [*lineage["policies"], policy],
+            "method": "camera_dem_remap",
+        }
     photo = read_photo(photo_path, renderable.target_sha256, profile)
     if photo.size != renderable.target_size:
         raise InputChanged("a foto não tem o tamanho do candidato")
@@ -148,7 +178,7 @@ def render_source(
     shutil.rmtree(staging, ignore_errors=True)
     staging.mkdir(parents=True)
     try:
-        made = [_kind(k, photo, source, document, profile, staging) for k in KINDS]
+        made = [_kind(k, photo, source, document, profile, staging, terrain) for k in KINDS]
         if file_sha256(photo_path) != renderable.target_sha256:
             raise InputChanged("a foto mudou durante a renderização")
         _write(staging / "output-grid.json", document)
@@ -160,6 +190,7 @@ def render_source(
             "profile": profile.reference(),
             "output_grid_sha256": out.canonical_digest(document),
             "outputs": made,
+            "product": {**source.product.document(), "dem": dem},
             "warnings": list(document["resolution"]["warnings"]),
         }
         _publish(staging, report, profile, lineage, started)
@@ -182,13 +213,16 @@ def render_photo(
     destination: Path,
     lineage: Mapping[str, Any] | None = None,
     verdict: tuple[Mapping[str, Any], str] | None = None,
+    product: Product | None = None,
 ) -> dict[str, Any]:
     """The outputs of an accepted candidate's photo (the caller checked the verdict).
-    `verdict`: the SGV's verdict and the project (corpus) it is published under."""
+    `verdict`: the SGV's verdict and the project (corpus) it is published under;
+    `product`: the rule's answer (EPIC-111 Lote 4), the homography when not given."""
     candidate = hg.parse_candidate(candidate_document)
     digest = out.canonical_digest(candidate_document)
+    chosen = product or HOMOGRAPHY
     if verdict is None:
-        source = Source(candidate, digest)
+        source = Source(candidate, digest, product=chosen)
     else:
-        source = Source(candidate, digest, verdict=verdict[0], project=verdict[1])
+        source = Source(candidate, digest, verdict=verdict[0], project=verdict[1], product=chosen)
     return render_source(photo_path, source, profile, capture, destination, lineage)

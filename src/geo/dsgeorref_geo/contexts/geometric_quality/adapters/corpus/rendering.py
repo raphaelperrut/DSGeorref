@@ -1,5 +1,6 @@
 """`dsgeorref ops georef-render MANIFEST --candidates DIR --verdicts DIR --output-profile FILE
---out DIR [--root DIR] [--capture FILE] [--pair ID ...]` (EPIC-044 Lote 2, ADR-042).
+--out DIR [--root DIR] [--capture FILE] [--pair ID ...] [--project FILE]` (EPIC-044 Lote 2,
+ADR-042; --project, EPIC-111 Lote 4).
 
 Renders the georeferenced outputs of every photo the SGV accepted in a run: for each
 positive pair (or each one named by --pair) whose verdict is `accepted` and judges that
@@ -13,6 +14,12 @@ OUT/<pair>/publication-request.json --root ROOT` makes it an ArtifactSet, the SG
 reading that verdict. Only accepted photos become COGs: a rejected or
 reviewable one is listed in `not_rendered` with its verdict, never rendered.
 
+With `--project FILE` (EPIC-111 Lote 4, ADR-062), the rule of the project chooses the
+product of each accepted photo from the `<pair>.camera.json` of `ops camera-fit`: the
+orthophoto (camera and terrain model, carrying the model's licence and attribution) or
+the homography, with the reason; only the chosen one is rendered (camera/choosing.py).
+Without it, every photo gets the homography, as before.
+
 A photo that cannot be rendered (file missing or changed, refused by the output profile,
 invalid output, destination already there) is told apart with its problem and never
 holds back the rest of the run. Exit 0 every accepted photo rendered; 3 some photo apart;
@@ -25,6 +32,7 @@ from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
+from dsgeorref_geo.contexts.georeferencing.adapters.camera.choosing import ProductChooser
 from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 from dsgeorref_geo.contexts.georeferencing.domain import output as out
@@ -126,9 +134,11 @@ def _render_all(
     manifest: Manifest,
     run: Mapping[str, Any],
     folders: tuple[Path, Path],
-    settings: tuple[out.OutputProfile, out.CaptureMetadata | None, Path, LocalCorpusFiles],
+    settings: tuple[
+        out.OutputProfile, out.CaptureMetadata | None, Path, LocalCorpusFiles, ProductChooser | None
+    ],
 ) -> tuple[dict[str, Any], dict[str, str], list[str]]:
-    profile, capture, target, files = settings
+    profile, capture, target, files, chooser = settings
     assets = {a.asset_id: a for a in manifest.assets}
     pairs = {p.pair_id: p for p in manifest.pairs}
     rendered, skipped, apart = {}, {}, []
@@ -144,9 +154,10 @@ def _render_all(
                 continue
             photo = files.locate(assets[pairs[pair_id].target_asset_id].path)
             lineage = _lineage(manifest, run, folders, pair_id)
+            product = None if chooser is None else chooser.choose(folders[0], pair_id)
             rendered[pair_id] = render_photo(
                 photo, candidate, profile, capture, target / pair_id, lineage,
-                (verdict, f"corpus:{manifest.corpus_id}"),
+                (verdict, f"corpus:{manifest.corpus_id}"), product,
             )  # fmt: skip
         except OutsideRoot:
             raise
@@ -173,7 +184,8 @@ def render_file(
     target: Path,
     options: Mapping[str, Any],
 ) -> tuple[dict[str, Any], int]:
-    """`options`: root, env, capture (path or None), pairs (ids, empty for all)."""
+    """`options`: root, env, capture (path or None), pairs (ids, empty for all), project
+    (path or None: the georef project of `ops project-setup`, EPIC-111 Lote 4)."""
     try:
         manifest, run, profile, capture = _inputs(
             manifest_path, folders, profile_path, options.get("capture")
@@ -184,8 +196,10 @@ def render_file(
                 f"raiz do corpus indisponível: use --root ou {manifest.root_env}"
             )
         rows = _chosen(run, options.get("pairs") or ())
+        project = options.get("project")
+        chooser = None if project is None else ProductChooser(Path(project))
         target.mkdir(parents=True, exist_ok=True)
-        settings = (profile, capture, target, LocalCorpusFiles(base))
+        settings = (profile, capture, target, LocalCorpusFiles(base), chooser)
         rendered, skipped, apart = _render_all(manifest, {**run, "chosen": rows}, folders, settings)
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
@@ -196,6 +210,10 @@ def render_file(
         "profile": profile.reference(),
         "rendered": {k: [o["file"]["name"] for o in v["outputs"]] for k, v in rendered.items()},
         "provenance": {k: v["provenance_sha256"] for k, v in rendered.items()},
+        "products": {
+            k: {"product": v["product"]["product"], "reason": v["product"]["reason"]}
+            for k, v in rendered.items()
+        },
         "warnings": {k: v["warnings"] for k, v in rendered.items() if v["warnings"]},
         "not_rendered": skipped,
         "problems": apart,
