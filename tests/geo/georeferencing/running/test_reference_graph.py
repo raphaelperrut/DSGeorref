@@ -334,3 +334,26 @@ def test_the_evaluation_measures_the_recovered_photo(strip: dict[str, Path], bui
     assert summary["median_rmse_m"]["recovered_through_graph"] == row["graph_rmse_m"]
     code, report = run(*args[:5], "--graph", str(built), command="georef-evaluate")
     assert code == 1 and "--verdicts" in report["problems"][0]
+
+
+def test_the_ast10_graph_benchmark_summaries_follow_from_its_photos() -> None:
+    """The recorded benchmark (Owner's run, 14/12/2026) is consistent: each split's summary
+    is what graph_summary gives its photos, and no negative pair is in the graph."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_evaluating import (
+        graph_summary,
+    )
+
+    path = ROOT / "infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-053-grafo.json"
+    benchmark = json.loads(path.read_text(encoding="utf-8"))
+    for split in benchmark["splits"].values():
+        rows = [
+            {
+                "verdict": p["verdict"],
+                "rmse_m": p["direct_rmse_m"],
+                "graph_rmse_m": p["graph_rmse_m"],
+                "graph": {k: p[k] for k in ("status", "via", "reason", "approved")},
+            }
+            for p in split["photos"]
+        ]
+        assert graph_summary(rows) == split["summary"]
+        assert all("negativo" not in p["pair_id"] for p in split["photos"])

@@ -1,0 +1,418 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark": "epic-053-grafo",
+  "epic": "EPIC-053",
+  "issue": 415,
+  "description": "Grafo de referências verificadas (ADR-063) no AST-10, development e validation_protected, rodado no PC do Owner em 14/12/2026 com epic-053-grafo.ps1, sobre a rodada do EPIC-111 (candidatos da IA 0.3.0, USAC_MAGSAC 5 px, e vereditos do SGV 0.3.0 com máscaras), sem refazer a varredura. As fotos aceitas pelo SGV são seeds; cada foto não aceita com candidato foi tentada contra toda seed sobreposta (render técnico da seed como referência, mesmo casador e perfil, SGV da própria foto). Erros em metros contra o gabarito. Só tabelas e hashes.",
+  "commands": "infra/benchmarks/corpora/ast10-mi1991/epic-053-grafo.ps1",
+  "commands_sha256": "93f70f94415fa9300e1ff6cc64897cea396da5f2c33a8c382855bc96c4e400d6",
+  "corpus": {
+    "corpus_id": "ast10-mi1991",
+    "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e"
+  },
+  "run": "benchmark-epic-111-orto.json (mesmos candidatos e vereditos)",
+  "pack": {
+    "pack": "disk-lightglue-onnx@1.0.0",
+    "pack_sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4"
+  },
+  "sgv": {
+    "profile": "sgv-aerofoto-historica@0.3.0",
+    "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+  },
+  "seconds": {
+    "development": {
+      "reference_graph": 473,
+      "render": 878
+    },
+    "validation_protected": {
+      "reference_graph": 319,
+      "render": 328
+    }
+  },
+  "splits": {
+    "development": {
+      "graph_id": "grafo-ast10-mi1991-20261214T153122Z",
+      "graph_sha256": "b2043d68b7c2177071556da57fd6210091db60d2ae7a6c758dfe73b986ea2f13",
+      "summary": {
+        "photos": 15,
+        "usable_before": 11,
+        "usable_after": 13,
+        "seeds": 11,
+        "approved": 0,
+        "recovered": 2,
+        "unresolved": 2,
+        "unresolved_reasons": {
+          "all_neighbours_refused": 2
+        },
+        "median_rmse_m": {
+          "seeds": 107.0,
+          "recovered_through_graph": 123.4,
+          "recovered_direct": 112.2
+        }
+      },
+      "attempts": [
+        {
+          "dependent": "ast10-03709-positivo",
+          "seed": "ast10-03707-positivo",
+          "state": "refused",
+          "reason": "sgv_rejected:insufficient_evidence",
+          "chosen": false,
+          "transfer_error_p50_m": 12.9,
+          "coverage_cells": 0.1875
+        },
+        {
+          "dependent": "ast10-03709-positivo",
+          "seed": "ast10-03708-positivo",
+          "state": "verified",
+          "reason": "sgv_accepted",
+          "chosen": true,
+          "transfer_error_p50_m": 12.4,
+          "coverage_cells": 0.75
+        },
+        {
+          "dependent": "ast10-03710-positivo",
+          "seed": "ast10-03708-positivo",
+          "state": "refused",
+          "reason": "sgv_rejected:insufficient_evidence",
+          "chosen": false,
+          "transfer_error_p50_m": 18.2,
+          "coverage_cells": 0.125
+        },
+        {
+          "dependent": "ast10-03710-positivo",
+          "seed": "ast10-03712-positivo",
+          "state": "refused",
+          "reason": "sgv_rejected:insufficient_evidence",
+          "chosen": false,
+          "transfer_error_p50_m": 16.7,
+          "coverage_cells": 0.1875
+        },
+        {
+          "dependent": "ast10-03711-positivo",
+          "seed": "ast10-03712-positivo",
+          "state": "refused",
+          "reason": "sgv_reviewable:review",
+          "chosen": false,
+          "transfer_error_p50_m": 14.1,
+          "coverage_cells": 0.5
+        },
+        {
+          "dependent": "ast10-03713-positivo",
+          "seed": "ast10-03712-positivo",
+          "state": "verified",
+          "reason": "sgv_accepted",
+          "chosen": true,
+          "transfer_error_p50_m": 18.3,
+          "coverage_cells": 0.625
+        }
+      ],
+      "photos": [
+        {
+          "pair_id": "ast10-03702-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 71.2,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03703-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 63.4,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03704-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 47.9,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03705-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 60.4,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03706-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 107.8,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03707-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 107.5,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03708-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 107.0,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03709-positivo",
+          "verdict": "reviewable",
+          "status": "dependent",
+          "via": "ast10-03708-positivo",
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 97.5,
+          "graph_rmse_m": 158.7
+        },
+        {
+          "pair_id": "ast10-03710-positivo",
+          "verdict": "reviewable",
+          "status": "unresolved",
+          "via": null,
+          "reason": "all_neighbours_refused",
+          "approved": false,
+          "direct_rmse_m": 101.1,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03711-positivo",
+          "verdict": "reviewable",
+          "status": "unresolved",
+          "via": null,
+          "reason": "all_neighbours_refused",
+          "approved": false,
+          "direct_rmse_m": 155.5,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03712-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 114.8,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-03713-positivo",
+          "verdict": "reviewable",
+          "status": "dependent",
+          "via": "ast10-03712-positivo",
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 126.9,
+          "graph_rmse_m": 88.2
+        },
+        {
+          "pair_id": "ast10-8448-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 125.9,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-8449-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 60.0,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-8450-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 111.3,
+          "graph_rmse_m": null
+        }
+      ],
+      "negatives_excluded": 7,
+      "rendered": 13,
+      "not_rendered": {
+        "ast10-03710-positivo": "grafo: all_neighbours_refused",
+        "ast10-03711-positivo": "grafo: all_neighbours_refused"
+      }
+    },
+    "validation_protected": {
+      "graph_id": "grafo-ast10-mi1991-20261214T155120Z",
+      "graph_sha256": "6f1d675a27f9db3ac966ebd43ab178aa6aa64898ca1f06d38982c7b70895524a",
+      "summary": {
+        "photos": 8,
+        "usable_before": 5,
+        "usable_after": 5,
+        "seeds": 5,
+        "approved": 0,
+        "recovered": 0,
+        "unresolved": 3,
+        "unresolved_reasons": {
+          "all_neighbours_refused": 2,
+          "no_candidate": 1
+        },
+        "median_rmse_m": {
+          "seeds": 40.0,
+          "recovered_through_graph": null,
+          "recovered_direct": null
+        }
+      },
+      "attempts": [
+        {
+          "dependent": "ast10-11790-positivo",
+          "seed": "ast10-11789-positivo",
+          "state": "refused",
+          "reason": "sgv_reviewable:review",
+          "chosen": false,
+          "transfer_error_p50_m": 19.1,
+          "coverage_cells": 0.5625
+        },
+        {
+          "dependent": "ast10-11790-positivo",
+          "seed": "ast10-11792-positivo",
+          "state": "refused",
+          "reason": "sgv_rejected:insufficient_evidence",
+          "chosen": false,
+          "transfer_error_p50_m": 8.9,
+          "coverage_cells": 0.1875
+        },
+        {
+          "dependent": "ast10-11797-positivo",
+          "seed": "ast10-11795-positivo",
+          "state": "refused",
+          "reason": "sgv_rejected:insufficient_evidence",
+          "chosen": false,
+          "transfer_error_p50_m": 9.2,
+          "coverage_cells": 0.25
+        }
+      ],
+      "photos": [
+        {
+          "pair_id": "ast10-11789-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 187.8,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-11790-positivo",
+          "verdict": "reviewable",
+          "status": "unresolved",
+          "via": null,
+          "reason": "all_neighbours_refused",
+          "approved": false,
+          "direct_rmse_m": 158.6,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-11791-positivo",
+          "verdict": "rejected",
+          "status": "unresolved",
+          "via": null,
+          "reason": "no_candidate",
+          "approved": false,
+          "direct_rmse_m": null,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-11792-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 40.0,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-11793-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 24.8,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-11794-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 27.9,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-11795-positivo",
+          "verdict": "accepted",
+          "status": "seed",
+          "via": null,
+          "reason": null,
+          "approved": false,
+          "direct_rmse_m": 43.7,
+          "graph_rmse_m": null
+        },
+        {
+          "pair_id": "ast10-11797-positivo",
+          "verdict": "reviewable",
+          "status": "unresolved",
+          "via": null,
+          "reason": "all_neighbours_refused",
+          "approved": false,
+          "direct_rmse_m": 37.7,
+          "graph_rmse_m": null
+        }
+      ],
+      "negatives_excluded": 4,
+      "rendered": 5,
+      "not_rendered": {
+        "ast10-11790-positivo": "grafo: all_neighbours_refused",
+        "ast10-11791-positivo": "grafo: no_candidate",
+        "ast10-11797-positivo": "grafo: all_neighbours_refused"
+      }
+    }
+  },
+  "matching_profile_sha256": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f",
+  "findings": [
+    "Development: utilizáveis 11 → 13. 6 tentativas, 2 verificadas. 03713 recuperada pela 03712 com 88,2 m (direto revisável: 126,9 m); 03709 recuperada pela 03708 com 158,7 m (direto revisável: 97,5 m). 03710 e 03711 sem resultado (todas as tentativas recusadas).",
+    "Validation_protected: nenhuma recuperada; 11790 e 11797 com as tentativas recusadas, 11791 sem candidato.",
+    "Nenhum par negativo entra no grafo (7 em development, 4 em validation_protected); o render pelo grafo gera seeds e recuperadas e recusa as demais com o motivo.",
+    "A cobertura é o gargalo: a sobreposição com uma única seed cobre de 12% a 75% da dependente; 6 das 9 tentativas foram recusadas por cobertura (insufficient_evidence) ou ficaram revisáveis.",
+    "O erro da seed passa para a dependente e o SGV da aresta não o mede: as seeds são homografias com mediana de 107 m (development) por causa do relevo, e o SGV julga a consistência com o render da seed. A 03709 foi aceita com 158,7 m no gabarito.",
+    "Achados levados ao EPIC-055 (#417), a pedido do Owner: referência combinada (mosaico das seeds vizinhas) para subir a cobertura, e seeds renderizadas como ortofoto (EPIC-111) com camera-fit na dependente, para não herdar o erro do relevo."
+  ]
+}
