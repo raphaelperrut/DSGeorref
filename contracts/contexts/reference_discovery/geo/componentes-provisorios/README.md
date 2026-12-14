@@ -39,3 +39,33 @@ O leitor recalcula score, junção e componentes e recusa o documento se não co
 
 O documento não tem arestas, seeds nem vereditos. O grafo de referências recusa qualquer
 aresta com tipo, origem ou motivo `provisional`.
+
+## Construção (`ops provisional-components`, EPIC-054 Lote 2)
+
+`ops provisional-components MANIFESTO --profile PERFIL --out DIR [--run DIR] [--metadata DIR]
+[--root DIR]`. O perfil provisório está em `infra/discovery-profiles/componentes-provisorios-0.1.0.json`.
+
+- **Fotos:** os alvos dos pares positivos, da execução com `--run` (do mesmo corpus) ou do
+  manifesto. O nó é o asset da foto.
+- **Sequência:** nomes iguais a não ser pelo último número, com salto de 1 (valor 1) até
+  `sequence.max_gap` (valor 1/max_gap). Salto 0, prefixo ou extensão diferentes não são pista.
+- **Metadados** (`--metadata`): os documentos `marginal-metadata` 1.0.0 da pasta, ligados à
+  foto pelo SHA-256. Vale a versão mais nova de cada foto, a que nenhuma outra cita como mãe.
+  Contam os campos não rejeitados, com valor e confiança de pelo menos `metadata.min_confidence`.
+  - Os identificadores se comparam pelo número (`FX 07` é `FAIXA 7`).
+  - Rolo, faixa, projeto ou data diferentes são **conflito**.
+  - Sem conflito, vale a proximidade dos números das fotos ou, sem eles, 0,5 pela mesma faixa,
+    vezes a menor confiança das leituras usadas.
+- **Áreas prováveis** (com `--run`): a caixa do candidato estimado de cada foto. O valor é a
+  parte da menor caixa coberta pela outra, no mesmo CRS.
+- **Miniaturas** (com raiz do corpus e `visual.budget_pairs` > 0): cinza, com
+  `visual.thumbnail_px` no lado maior, sem 12% de margem em cada lado (a moldura e as anotações
+  se parecem em todas as fotos). ORB, teste de razão e homografia RANSAC; o valor é a parte de
+  40 inliers alcançada. Só se examinam os pares que as outras fontes já apontam, do maior
+  score para o menor, até o orçamento; o resto fica contado como não examinado.
+
+Saída: o novo `provisional-components.json` em `--out` (nunca sobre um) e o resumo (fotos,
+ligações, junções, conflitos, pistas por fonte, tamanhos dos componentes, orçamento e
+problemas). Saída 0; 3 com um arquivo de metadados ou uma miniatura posta à parte (o resto
+segue); 1 entrada inutilizável. Todos os pares são comparados entre si; a busca progressiva e
+orçada de vizinhos é do EPIC-055.

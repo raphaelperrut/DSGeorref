@@ -2,6 +2,7 @@
 several sources, a versioned score, components a person can correct, and never proof of
 overlap or acceptance: nothing here becomes an edge of the reference graph (ADR-063)."""
 
+from .clues import Reading, comparable
 from .document import (
     COMPONENTS_VERSION,
     ProvisionalComponents,
@@ -9,6 +10,7 @@ from .document import (
     parse_components,
 )
 from .errors import ComponentsError
+from .gathering import Known, gather
 from .grouping import Group, group, joined
 from .model import CORRECTIONS, SOURCES, Clue, Correction, Link, Photo
 from .profile import PROFILE_VERSION, ComponentsProfile, parse_profile
@@ -23,10 +25,14 @@ __all__ = [
     "ComponentsProfile",
     "Correction",
     "Group",
+    "Known",
     "Link",
     "Photo",
     "ProvisionalComponents",
+    "Reading",
+    "comparable",
     "components_document",
+    "gather",
     "group",
     "joined",
     "parse_components",

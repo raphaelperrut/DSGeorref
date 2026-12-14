@@ -3,7 +3,8 @@
 trying the photos the SGV did not accept against the accepted ones that overlap them; with
 --approve, reviewable photos a person approves are references too, and --previous with
 --component tries one component again (Lote 3). `reference-graph-check` (Lote 3) says what
-changed since a graph and what that invalidates. With
+changed since a graph and what that invalidates. `provisional-components` (EPIC-054 Lote 2)
+groups the photos that are probably neighbours, from clues, never proof. With
 --modelpack the attempts use the AI matcher (built by BC-009), as the run did."""
 
 from importlib import import_module
@@ -12,6 +13,7 @@ from typing import Any
 
 BOOTSTRAP = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.bootstrapping"
 MAINTENANCE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_maintenance"
+PROVISIONAL = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisioning"
 BOOTSTRAP_AI = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.graphing"
 
 
@@ -37,18 +39,35 @@ def _graph(mod: Any, a: Any) -> Any:
     )
 
 
+def _provisional(mod: Any, a: Any) -> Any:
+    options = {"run": _path(a.run), "metadata": _path(a.metadata), "root": _path(a.root)}
+    return mod.provisional_components_file(
+        Path(a.manifest), Path(a.profile), Path(a.out), options | {"env": a.env}
+    )
+
+
 GRAPH_CALLS: dict[str, Any] = {
     "reference-graph": _graph,
     "reference-graph-check": lambda mod, a: mod.check_file(
         Path(a.graph), (Path(a.candidates), Path(a.verdicts)), _path(a.out)
     ),
+    "provisional-components": _provisional,
 }
 GRAPH_MODULES = {"reference-graph": BOOTSTRAP, "reference-graph-check": MAINTENANCE}
+GRAPH_MODULES["provisional-components"] = PROVISIONAL  # EPIC-054
 
 
 def graph_arguments(leaf: Any, action: str, m: Any) -> None:
     """reference-graph (EPIC-053 Lote 2; approvals and retries, Lote 3) and
-    reference-graph-check (Lote 3)."""
+    reference-graph-check (Lote 3); provisional-components (EPIC-054 Lote 2)."""
+    if action == "provisional-components":
+        leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+        leaf.add_argument("--profile", required=True, help=m("arg.pc_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.pc_out"))
+        leaf.add_argument("--run", help=m("arg.pc_run"))
+        leaf.add_argument("--metadata", help=m("arg.pc_metadata"))
+        leaf.add_argument("--root", help=m("arg.corpus_root"))
+        return
     if action == "reference-graph-check":
         leaf.add_argument("graph", help=m("arg.graph_dir"))
         leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))

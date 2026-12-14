@@ -63,13 +63,14 @@ ORTHO_CALLS: dict[str, Any] = {
     ),
     "project-setup": _setup,
 }
+ORTHO_FAMILIES = ("camera-", "project-", "reference-", "provisional-")  # 111, 053, 054
 ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP, **GRAPH_MODULES}
 ORTHO_CALLS |= GRAPH_CALLS  # EPIC-053: the reference graph shares this family
 
 
 def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
     """camera-fit (EPIC-111 Lote 2), project-setup (Lote 3) and reference-graph (EPIC-053)."""
-    if action.startswith("reference-"):
+    if action.startswith(("reference-", "provisional-")):
         graph_arguments(leaf, action, m)
         return
     if action == "camera-fit":
