@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/provisional-components/1.0.0",
+  "title": "DSGeorref — componentes espaciais provisórios",
+  "description": "EPIC-054 (ADR-064, REQ-DIS-001). Um documento por versão, imutável: as fotos, as ligações com as pistas de cada fonte, o score e se juntam, as correções de uma pessoa e os componentes. Score, junção e componentes são derivados e o leitor os recalcula (fail-closed). Sempre provisório: não tem arestas, seeds nem vereditos e nunca vira aresta do grafo de referências verificadas (ADR-063). Uma correção grava uma versão nova, com previous apontando a anterior.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "components_id",
+    "created_at",
+    "provisional",
+    "input",
+    "previous",
+    "profile",
+    "photos",
+    "links",
+    "corrections",
+    "budget",
+    "components"
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "clue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "value",
+        "conflict",
+        "detail"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "sequence",
+            "metadata",
+            "footprint",
+            "visual"
+          ]
+        },
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "conflict": {
+          "type": "boolean",
+          "description": "As fontes dizem que as fotos não são vizinhas (por exemplo, outro voo nos metadados): a ligação não junta, qualquer que seja o score."
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "components_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "const": true
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "sha256"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "run",
+            "manifest"
+          ],
+          "description": "D1: a execução (georef-run) ou o manifesto do corpus."
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "previous": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "components_id",
+            "sha256"
+          ],
+          "properties": {
+            "components_id": {
+              "type": "string"
+            },
+            "sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256",
+        "weights",
+        "threshold"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string"
+        },
+        "profile_version": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sequence",
+            "metadata",
+            "footprint",
+            "visual"
+          ],
+          "properties": {
+            "sequence": {
+              "type": "number"
+            },
+            "metadata": {
+              "type": "number"
+            },
+            "footprint": {
+              "type": "number"
+            },
+            "visual": {
+              "type": "number"
+            }
+          }
+        },
+        "threshold": {
+          "type": "number"
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "asset_id",
+          "name"
+        ],
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "asset_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a",
+          "b",
+          "clues",
+          "score",
+          "joins"
+        ],
+        "properties": {
+          "a": {
+            "type": "string"
+          },
+          "b": {
+            "type": "string"
+          },
+          "clues": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/clue"
+            }
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "joins": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "corrections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "nodes",
+          "to",
+          "by",
+          "at",
+          "reason"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "merge",
+              "split",
+              "move",
+              "not_neighbours"
+            ]
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "visual_examined",
+        "visual_not_examined"
+      ],
+      "properties": {
+        "visual_examined": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "visual_not_examined": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "component_id",
+          "nodes"
+        ],
+        "properties": {
+          "component_id": {
+            "type": "string"
+          },
+          "nodes": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

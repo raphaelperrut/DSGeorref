@@ -72,5 +72,6 @@ A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../G
 | [ADR-061](ADR-061-assinatura-dos-bundles-do-scheduler.md) | Assinatura dos bundles do scheduler | Vigente | EPIC-104 (#234): chave Ed25519 do Owner, lida de um caminho configurado |
 | [ADR-062](ADR-062-ortorretificacao-por-camera-e-mdt-como-produto-padrao.md) | Ortorretificação por câmera e MDT como produto padrão | Vigente | EPIC-111 (#1225): ortofoto padrão sob regra de relevo e câmera; homografia continua canônica para estimação e SGV |
 | [ADR-063](ADR-063-grafo-de-referencias-verificadas-e-bootstrap-intralote.md) | Grafo de referências verificadas e bootstrap intralote | Vigente | EPIC-053 (#415): seeds aceitas ou aprovadas, arestas intra com evidência direta e SGV da dependente, um salto, componentes e invalidação |
+| [ADR-064](ADR-064-componentes-espaciais-provisorios.md) | Componentes espaciais provisórios | Vigente | EPIC-054 (#416): pistas de várias fontes, score por perfil versionado, correção humana; nunca prova nem aresta do grafo |
 
 Ao aceitar, superar ou restringir uma ADR, atualize a linha dela aqui no mesmo PR. O teste `tests/fnd/ci/test_adr_index.py` confere que toda ADR do diretório está no índice, com o estado coerente com o arquivo.

@@ -4,7 +4,7 @@
 - **Categoria:** `DIS`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-047`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Discovery`
 
 ## Requisito

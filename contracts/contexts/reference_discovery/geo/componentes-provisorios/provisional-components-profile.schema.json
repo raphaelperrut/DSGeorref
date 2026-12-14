@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/provisional-components-profile/1.0.0",
+  "title": "DSGeorref — perfil dos componentes provisórios",
+  "description": "EPIC-054 (ADR-064, REQ-DIS-001). Pesos de cada fonte de pista (sequência do nome, metadados marginais, áreas prováveis, semelhança visual), somando 1; o limiar do score que junta duas fotos; os limites de cada fonte. Pista não examinada conta zero. Nenhum peso sozinho alcança o limiar: só duas fontes concordando juntam duas fotos. Sempre provisório.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_version",
+    "provisional",
+    "weights",
+    "threshold",
+    "sequence",
+    "metadata",
+    "visual"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "const": true
+    },
+    "weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "metadata",
+        "footprint",
+        "visual"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "metadata": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "footprint": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "visual": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "threshold": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "sequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_gap"
+      ],
+      "properties": {
+        "max_gap": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maior distância na numeração do nome do arquivo que ainda é pista (D2: ±1 e ±2)."
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_confidence"
+      ],
+      "properties": {
+        "min_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Campo marginal lido com confiança menor que esta não conta como pista nem como conflito."
+        }
+      }
+    },
+    "visual": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budget_pairs",
+        "thumbnail_px"
+      ],
+      "properties": {
+        "budget_pairs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Quantos pares no máximo são comparados por miniatura; os que sobram são contados como não examinados."
+        },
+        "thumbnail_px": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 1024
+        }
+      }
+    }
+  }
+}

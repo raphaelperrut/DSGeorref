@@ -102,7 +102,7 @@ REQ-DBSCHEMA-010,NAO_FUNCIONAL,P1,ADR-026,EPIC-013/EPIC-107,STORY-0062/STORY-066
 REQ-DEL-001,FUNCIONAL,P1,ADR-014,EPIC-003/EPIC-086,STORY-0012/STORY-0752,test_walking_skeleton_end_to_end_and_vertical_slice_definition_of_done,PENDING
 REQ-DEL-002,FUNCIONAL,P1,ADR-057,EPIC-086/EPIC-087,STORY-0752/STORY-0540,test_private_operational_baseline_scope_cpu_only_clean_install,PENDING
 REQ-DEV-001,FUNCIONAL,P0,ADR-001,EPIC-003/EPIC-092,STORY-0012/STORY-0566,test_host_container_ci_contract_and_no_implicit_downloads,PENDING
-REQ-DIS-001,FUNCIONAL,P0,ADR-047,EPIC-054,STORY-0330,test_provisional_components_never_create_operational_edge,PENDING
+REQ-DIS-001,FUNCIONAL,P0,ADR-047,EPIC-054,STORY-0330,test_provisional_components_never_create_operational_edge,ACCEPTED
 REQ-DIS-002,FUNCIONAL,P0,ADR-047,EPIC-019/EPIC-055,STORY-0105/STORY-0338,test_budgeted_neighbor_retrieval_recall_and_unexamined_state,PENDING
 REQ-EPIC-001,NAO_FUNCIONAL,P0,ADR-002,EPIC-086/EPIC-092,STORY-0534/STORY-0565,test_executable_foundation_gate_clean_room_end_to_end,PENDING
 REQ-EPIC-012,FUNCIONAL,P0,ADR-026,EPIC-005,STORY-0706,migration_upgrade_rollback,PENDING

@@ -1,0 +1,209 @@
+{
+  "schema_version": "1.0.0",
+  "components_id": "componentes-exemplo-v2",
+  "created_at": "2026-12-14T15:00:00-03:00",
+  "input": {
+    "kind": "run",
+    "sha256": "6f6c9c533d357b703bb2635709c69e3220af91d2dbebf3a762fbd01ff6246113"
+  },
+  "previous": {
+    "components_id": "componentes-exemplo-v1",
+    "sha256": "3bfc269594ef649228e9a74bab00f042efc91d5acc6fbee31a382e80d42388fe"
+  },
+  "provisional": true,
+  "profile": {
+    "profile_id": "componentes-provisorios",
+    "profile_version": "0.1.0",
+    "sha256": "637e9475c0bee021074c12eed2021a1ce86b4f8d1fcf31ace36e865c74eb161a",
+    "weights": {
+      "sequence": 0.3,
+      "metadata": 0.3,
+      "footprint": 0.3,
+      "visual": 0.1
+    },
+    "threshold": 0.5
+  },
+  "photos": [
+    {
+      "node_id": "f-001",
+      "asset_id": "asset-f-001",
+      "name": "foto-001.tif"
+    },
+    {
+      "node_id": "f-002",
+      "asset_id": "asset-f-002",
+      "name": "foto-002.tif"
+    },
+    {
+      "node_id": "f-003",
+      "asset_id": "asset-f-003",
+      "name": "foto-003.tif"
+    },
+    {
+      "node_id": "f-004",
+      "asset_id": "asset-f-004",
+      "name": "foto-004.tif"
+    },
+    {
+      "node_id": "f-005",
+      "asset_id": "asset-f-005",
+      "name": "foto-005.tif"
+    },
+    {
+      "node_id": "f-006",
+      "asset_id": "asset-f-006",
+      "name": "foto-006.tif"
+    }
+  ],
+  "links": [
+    {
+      "a": "f-001",
+      "b": "f-002",
+      "clues": [
+        {
+          "source": "sequence",
+          "value": 1.0,
+          "conflict": false,
+          "detail": "números 001 e 002, salto 1"
+        },
+        {
+          "source": "footprint",
+          "value": 0.8,
+          "conflict": false,
+          "detail": "áreas prováveis se cruzam (IoU 0,41)"
+        }
+      ],
+      "score": 0.54,
+      "joins": true
+    },
+    {
+      "a": "f-001",
+      "b": "f-003",
+      "clues": [
+        {
+          "source": "sequence",
+          "value": 0.5,
+          "conflict": false,
+          "detail": "salto 2"
+        }
+      ],
+      "score": 0.15,
+      "joins": false
+    },
+    {
+      "a": "f-002",
+      "b": "f-003",
+      "clues": [
+        {
+          "source": "sequence",
+          "value": 1.0,
+          "conflict": false,
+          "detail": "salto 1"
+        },
+        {
+          "source": "metadata",
+          "value": 1.0,
+          "conflict": false,
+          "detail": "mesmo rolo e mesma faixa, fotos 002 e 003"
+        }
+      ],
+      "score": 0.6,
+      "joins": true
+    },
+    {
+      "a": "f-003",
+      "b": "f-004",
+      "clues": [
+        {
+          "source": "sequence",
+          "value": 1.0,
+          "conflict": false,
+          "detail": "salto 1"
+        },
+        {
+          "source": "metadata",
+          "value": 0.0,
+          "conflict": true,
+          "detail": "faixa 7 e faixa 8 (confiança 0,9)"
+        }
+      ],
+      "score": 0.3,
+      "joins": false
+    },
+    {
+      "a": "f-004",
+      "b": "f-005",
+      "clues": [
+        {
+          "source": "sequence",
+          "value": 1.0,
+          "conflict": false,
+          "detail": "salto 1"
+        },
+        {
+          "source": "metadata",
+          "value": 1.0,
+          "conflict": false,
+          "detail": "mesma faixa"
+        },
+        {
+          "source": "visual",
+          "value": 0.6,
+          "conflict": false,
+          "detail": "miniaturas parecidas"
+        }
+      ],
+      "score": 0.66,
+      "joins": true
+    },
+    {
+      "a": "f-005",
+      "b": "f-006",
+      "clues": [
+        {
+          "source": "sequence",
+          "value": 1.0,
+          "conflict": false,
+          "detail": "salto 1"
+        }
+      ],
+      "score": 0.3,
+      "joins": false
+    }
+  ],
+  "corrections": [
+    {
+      "kind": "merge",
+      "nodes": [
+        "f-005",
+        "f-006"
+      ],
+      "to": null,
+      "by": "raphaelperrut",
+      "at": "2026-12-14T15:00:00-03:00",
+      "reason": "mesma faixa; a 006 tem nuvem e os metadados não foram lidos"
+    }
+  ],
+  "budget": {
+    "visual_examined": 1,
+    "visual_not_examined": 14
+  },
+  "components": [
+    {
+      "component_id": "componente-f-001",
+      "nodes": [
+        "f-001",
+        "f-002",
+        "f-003"
+      ]
+    },
+    {
+      "component_id": "componente-f-004",
+      "nodes": [
+        "f-004",
+        "f-005",
+        "f-006"
+      ]
+    }
+  ]
+}
