@@ -35,6 +35,9 @@ def read(**fields: tuple[str, float]) -> dict[str, pc.Reading]:
         ("Voo-usaf-03709 (2).tif", "Voo-usaf-03710 (3).tif", 1.0),  # copies' marks
         ("Voo-usaf-03709 (2).tif", "Voo-usaf-03710.tif", 1.0),
         ("Voo-usaf-11795 (3).tif", "Voo-usaf-11797.tif", 0.5),
+        ("Voo-usaf-03709.tif", "Voo-usaf-03709 (2).tif", 1.0),  # the photo and its copy
+        ("Voo-usaf-03709 (2).tif", "Voo-usaf-03709 (3).tif", 1.0),
+        ("Voo-usaf-03709 (2).tif", "Voo-usaf-03709 (2).tif", None),  # one name: no pair
     ],
 )
 def test_the_sequence_of_file_names(a: str, b: str, value: float | None) -> None:

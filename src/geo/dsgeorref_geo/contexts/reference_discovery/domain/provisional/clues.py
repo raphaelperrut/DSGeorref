@@ -2,8 +2,10 @@
 adapters read files and images. A source with nothing to say about a pair gives no clue.
 
 - `sequence`: two file names alike but for their last number, `gap` apart: 1 at gap 1,
-  falling to 1/max_gap at the largest gap still a clue; none beyond it or at gap 0. A copy's
-  mark before the extension (`Voo-usaf-03709 (2).tif`) is not the photo's number.
+  falling to 1/max_gap at the largest gap still a clue; none beyond it. A copy's mark
+  before the extension (`Voo-usaf-03709 (2).tif`) is not the photo's number: the plain
+  photo and its copy (the same area, other annotations) are a clue of value 1, never the
+  same photo.
 - `metadata` (the marginal fields read with at least the profile's confidence, EPIC-048):
   a conflict when both photos read a different roll, flight line, project or date; else
   the photo numbers closeness as above, or 0.5 for the same flight line alone, times the
@@ -39,21 +41,28 @@ def closeness(gap: int, max_gap: int) -> float:
     return round((max_gap - gap + 1) / max_gap, 6)
 
 
-def _split(name: str) -> tuple[str, int, str] | None:
+def _split(name: str) -> tuple[str, int, str, str] | None:
+    """Prefix, photo number, suffix and the copy's mark (empty for the plain photo)."""
     stem, dot, extension = name.rpartition(".")
     stem, extension = (stem, dot + extension) if dot else (name, "")
+    mark = _COPY.search(stem)
     found = _LAST_NUMBER.match(_COPY.sub("", stem) + extension)
     if found is None:
         return None
-    return found.group(1).casefold(), int(found.group(2)), found.group(3).casefold()
+    copy = "" if mark is None else mark.group(0).strip()
+    return found.group(1).casefold(), int(found.group(2)), found.group(3).casefold(), copy
 
 
 def sequence_clue(a: str, b: str, max_gap: int) -> Clue | None:
-    """`a`, `b`: the file names without folders."""
+    """`a`, `b`: the file names without folders. A photo and its copy (same number, another
+    mark: the same area with other annotations) are a clue of value 1; two photos stay two
+    photos whatever their names."""
     first, second = _split(a), _split(b)
     if first is None or second is None or (first[0], first[2]) != (second[0], second[2]):
         return None
     gap = abs(first[1] - second[1])
+    if gap == 0 and first[3] != second[3]:
+        return Clue("sequence", 1.0, False, "mesmo número, outra cópia")
     value = closeness(gap, max_gap)
     return None if value == 0.0 else Clue("sequence", value, False, f"numeração a {gap}")
 
