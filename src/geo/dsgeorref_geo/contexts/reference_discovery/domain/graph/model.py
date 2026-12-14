@@ -3,8 +3,9 @@ the graph's profile are.
 
 Nodes are the photos of a run. A `seed` edge goes from a photo to the external reference
 (the SGV accepted it, or a person approved a reviewable one: `owner_approved`); an `intra`
-edge goes from a dependent photo to a seed photo, with direct evidence: the dependent's own
-candidate, matched against the seed's rendering, and its own SGV verdict. Only `verified`
+edge goes from a dependent photo to a seed photo (or, at hop 2, to a photo recovered at hop
+1; ADR-065), with direct evidence: the dependent's own candidate, matched against the
+rendering it leans on, and its own SGV verdict. Only `verified`
 edges connect; `refused` keeps an attempt that failed, `invalidated` one whose inputs
 changed since the graph was made.
 """
@@ -77,6 +78,13 @@ class Edge:
     origin: str | None = None  # seed: sgv_accepted | owner_approved
     evidence: Evidence | None = None  # intra
     chosen: bool = False  # intra: the one the dependent keeps
+    hop: int = 1  # intra: 1 leans on a seed, 2 on a photo recovered at hop 1 (ADR-065)
+    mosaic: tuple[str, ...] = ()  # intra: other photos whose renders join the reference
+
+    @property
+    def leans_on(self) -> tuple[str, ...]:
+        """The photos whose renders made the reference of an intra edge."""
+        return (self.target, *self.mosaic)
 
     @property
     def verified(self) -> bool:
@@ -85,11 +93,48 @@ class Edge:
 
 @dataclass(frozen=True)
 class GraphProfile:
+    """How far and how much to search (ADR-063, ADR-065): hops (1 or 2), the choice among a
+    dependent's attempts, the attempts per photo and in all (None: no limit), and whether a
+    mosaic of neighbours may be tried as one reference."""
+
     max_depth: int = 1
     choice: str = "transfer_error_then_coverage"
+    attempts_per_photo: int = 3
+    attempts_total: int | None = None
+    mosaic: bool = False
 
     def __post_init__(self) -> None:
-        if self.max_depth != 1:
-            raise GraphError("perfil do grafo: max_depth 1 é o único aceito (ADR-063)")
+        if self.max_depth not in (1, 2):
+            raise GraphError("perfil do grafo: max_depth 1 ou 2 (ADR-065)")
         if self.choice not in CHOICES:
             raise GraphError(f"perfil do grafo: escolha desconhecida {self.choice!r}")
+        if self.attempts_per_photo < 1 or (self.attempts_total or 0) < 0:
+            raise GraphError("perfil do grafo: orçamento de tentativas inválido")
+
+
+SOURCES = ("overlap", "provisional")
+SEARCH_STATES = ("tried", "incompatible", "not_examined")
+
+
+@dataclass(frozen=True)
+class Candidate:
+    """A neighbour considered for a dependent (ADR-065, REQ-DIS-002): where it came from
+    (its probable area overlaps the dependent's; the provisional components link them),
+    the provisional score and the overlap, and what was done: `tried` (an intra edge says
+    how it went), `incompatible` (with why: never to be tried) or `not_examined` (the
+    budget ran out first: it may be tried by a widened retry)."""
+
+    node: str
+    sources: tuple[str, ...]
+    score: float | None
+    overlap: float | None
+    state: str
+    reason: str | None = None
+
+    def __post_init__(self) -> None:
+        if not self.sources or not set(self.sources) <= set(SOURCES):
+            raise GraphError(f"candidata {self.node}: fonte desconhecida ou ausente")
+        if self.state not in SEARCH_STATES:
+            raise GraphError(f"candidata {self.node}: estado desconhecido {self.state!r}")
+        if (self.state == "tried") != (self.reason is None):
+            raise GraphError(f"candidata {self.node}: só a tentada fica sem motivo")

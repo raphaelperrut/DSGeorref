@@ -1,6 +1,6 @@
 # ADR-063 — Grafo de referências verificadas e bootstrap intralote
 
-- **Status:** `Accepted`
+- **Status:** `Accepted` (emendada pela ADR-065: busca orçada, até dois saltos, mosaico)
 - **Baseline:** `EPIC-053 Lote 1 (#415)`
 - **Aprovador:** `Project Owner`
 - **Owner normativo:** `ADR-063`

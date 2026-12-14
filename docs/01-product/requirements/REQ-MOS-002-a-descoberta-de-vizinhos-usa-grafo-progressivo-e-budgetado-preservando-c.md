@@ -4,7 +4,7 @@
 - **Categoria:** `MOS`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-040`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Quality`
 
 ## Requisito

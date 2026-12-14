@@ -1,6 +1,7 @@
 # Grafo de referências verificadas (EPIC-053, ADR-063)
 
-`reference-graph.schema.json` 1.0.0 descreve um grafo por execução, imutável.
+`reference-graph.schema.json` 1.1.0 (EPIC-055, ADR-065) descreve um grafo por execução, imutável.
+O leitor ainda aceita a 1.0.0 do EPIC-053: sem busca, um salto, orçamento padrão.
 
 - **Nós:** as fotos da execução, com os SHA-256 do candidato e do veredito, e a aprovação
   humana quando uma foto revisável foi aprovada como referência (ADR-048).
@@ -55,3 +56,26 @@ Saída em `--out`: `reference-graph.json`, `seeds/<par>/technical.tif` e
   renderiza as seeds (as aprovadas também) e as fotos recuperadas, pelo candidato da tentativa
   escolhida. Foto sem resultado ou invalidada não é renderizada, com o motivo. A proveniência
   cita o grafo e, na foto recuperada, o candidato da seed.
+
+## Busca orçada, saltos e mosaico (EPIC-055, ADR-065)
+
+- **Perfil:**
+  - `max_depth`: 1 ou 2;
+  - `attempts_per_photo`: tentativas por dependente, padrão 3;
+  - `attempts_total`: tentativas na rodada; `null` é sem limite;
+  - `mosaic`: se uma tentativa pode usar várias fotos como referência.
+- **Arestas intra:**
+  - `hop`: 1, apoiada numa seed; 2, apoiada numa foto recuperada no salto 1. Só com
+    `max_depth` 2;
+  - `mosaic`: as outras fotos cujos renders se juntam ao do `target` numa referência só. O
+    componente junta a dependente a todas elas.
+- **`search`:** por dependente, as candidatas com `sources` (`overlap`, `provisional`),
+  `score`, `overlap` e o estado:
+  - `tried`: há uma aresta que se apoia nela;
+  - `incompatible`: com o motivo;
+  - `not_examined`: com `budget_photo` ou `budget_total`. Só vale quando esse orçamento foi
+    mesmo gasto.
+
+  A ordem das candidatas é: score provisional, depois sobreposição, depois nome.
+- **Resolução:** a foto sem resultado que ficou com candidatas não examinadas diz
+  `budget_exhausted`, para que uma nova tentativa ampliada saiba o que falta.

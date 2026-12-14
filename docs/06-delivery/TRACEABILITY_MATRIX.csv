@@ -103,7 +103,7 @@ REQ-DEL-001,FUNCIONAL,P1,ADR-014,EPIC-003/EPIC-086,STORY-0012/STORY-0752,test_wa
 REQ-DEL-002,FUNCIONAL,P1,ADR-057,EPIC-086/EPIC-087,STORY-0752/STORY-0540,test_private_operational_baseline_scope_cpu_only_clean_install,PENDING
 REQ-DEV-001,FUNCIONAL,P0,ADR-001,EPIC-003/EPIC-092,STORY-0012/STORY-0566,test_host_container_ci_contract_and_no_implicit_downloads,PENDING
 REQ-DIS-001,FUNCIONAL,P0,ADR-047,EPIC-054,STORY-0330,test_provisional_components_never_create_operational_edge,ACCEPTED
-REQ-DIS-002,FUNCIONAL,P0,ADR-047,EPIC-019/EPIC-055,STORY-0105/STORY-0338,test_budgeted_neighbor_retrieval_recall_and_unexamined_state,PENDING
+REQ-DIS-002,FUNCIONAL,P0,ADR-047,EPIC-019/EPIC-055,STORY-0105/STORY-0338,test_budgeted_neighbor_retrieval_recall_and_unexamined_state,ACCEPTED
 REQ-EPIC-001,NAO_FUNCIONAL,P0,ADR-002,EPIC-086/EPIC-092,STORY-0534/STORY-0565,test_executable_foundation_gate_clean_room_end_to_end,PENDING
 REQ-EPIC-012,FUNCIONAL,P0,ADR-026,EPIC-005,STORY-0706,migration_upgrade_rollback,PENDING
 REQ-EPIC-014,FUNCIONAL,P0,ADR-016,EPIC-014/EPIC-016,STORY-0070/STORY-0084,job_state_idempotency_cancel_resume,PENDING
@@ -183,7 +183,7 @@ REQ-MAT-001,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-047,STORY-0104/STORY-0284,test_py
 REQ-MCH-001,FUNCIONAL,P0,ADR-055,EPIC-023/EPIC-050,STORY-0134/STORY-0307,test_hybrid_matcher_escalation_provenance_no_ai_installation,ACCEPTED
 REQ-MET-001,NAO_FUNCIONAL,P1,ADR-054,EPIC-039/EPIC-077,STORY-0746/STORY-0482,test_metric_cardinality_budget_and_signal_retention,PENDING
 REQ-MOS-001,FUNCIONAL,P1,ADR-049,EPIC-018/EPIC-098,STORY-0097/STORY-0607,test_relative_mosaic_is_optional_post_batch_and_non_blocking,PENDING
-REQ-MOS-002,FUNCIONAL,P1,ADR-040,EPIC-055/EPIC-098,STORY-0338/STORY-0606,test_budgeted_neighbor_graph_disconnected_components_and_singletons,PENDING
+REQ-MOS-002,FUNCIONAL,P1,ADR-040,EPIC-055/EPIC-098,STORY-0338/STORY-0606,test_budgeted_neighbor_graph_disconnected_components_and_singletons,ACCEPTED
 REQ-MOS-003,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0138/STORY-0607,test_global_relative_alignment_cycle_drift_foldover_and_weak_bridge_split,PENDING
 REQ-MOS-004,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-098,STORY-0104/STORY-0606,test_out_of_core_pair_tile_rendering_ram_disk_quotas_and_resume,PENDING
 REQ-MOS-005,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0141/STORY-0610,test_leave_one_out_non_circular_reference_and_independent_sgv,PENDING

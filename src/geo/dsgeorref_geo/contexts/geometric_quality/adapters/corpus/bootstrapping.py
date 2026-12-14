@@ -12,7 +12,7 @@ transfer error, then most coverage); the rest stay as alternatives. A photo with
 candidate, or with no seed overlapping it, is left unresolved with the reason. One hop:
 a recovered photo is no seed for another.
 The matching profile must be the run's (same SHA-256) and the SGV profile the one of the
-verdicts. Writes `reference-graph.json` (reference-graph 1.0.0), the seeds' COGs and every
+verdicts. Writes `reference-graph.json` (reference-graph 1.1.0), the seeds' COGs and every
 attempt; prints the summary. Exit 0 every attempt ran; 3 some attempt could not be made
 (that photo's reason says so); 1 unusable inputs.
 Lote 3: `--approve PAIR --by NAME --reason TEXT` makes reviewable photos a person approved

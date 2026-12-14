@@ -1,0 +1,89 @@
+# ADR-065 — Busca progressiva e orçada de vizinhos
+
+- **Status:** `Accepted`
+- **Baseline:** `EPIC-055 Lote 1 (#417)`
+- **Aprovador:** `Project Owner`
+- **Owner normativo:** `ADR-065`
+- **Boundary independente:** `NÃO` (emenda a ADR-063)
+- **Decisões em aberto:** `Nenhuma`
+- **Bounded Contexts:** `BC-005` — Descoberta e Aquisição de Referências; `BC-007` (SGV da dependente); `BC-006` (câmera e ortofoto, Lote 4)
+
+## Contexto
+
+O grafo de referências verificadas (ADR-063) foi medido no AST-10 (EPIC-053). Ele só tenta
+as seeds cuja área cruza a área provável da dependente, e isso deixa três gargalos:
+- **foto sem candidato:** nunca é tentada, como a 11791, embora a 11792 (seed) cubra 58%
+  dela;
+- **vizinha certa que não é seed:** a 03710 foi tentada contra fotos a duas de distância
+  (12% e 19% de cobertura), e as vizinhas certas, 03709 e 03711, não eram seeds;
+- **erro herdado:** a seed passa seu erro para a dependente, e o SGV da aresta não o mede.
+  A 03709 piorou de 97 para 159 m, e há seed aceita com 188 m.
+
+Os componentes provisórios (ADR-064) já dão pistas de vizinhança, até sem candidato. O Owner
+aprovou as decisões D1 a D9 do #417 em 14/12/2026.
+
+## Decisão
+
+- **Candidatas** (D1): as fotos cuja área provável cruza a da dependente e as fotos que os
+  componentes provisórios ligam a ela (`--components`). A ordem segue o score provisório, a
+  sobreposição e o nome. Uma foto sem candidato próprio é tentada pelas candidatas dos
+  componentes.
+- **Orçamento e estados** (D2, REQ-DIS-002): o perfil do grafo traz `attempts_per_photo`
+  (padrão 3) e `attempts_total` (sem limite por padrão). Cada candidata é:
+  - `tried`: uma aresta intra diz como foi;
+  - `incompatible`: com o motivo, nunca será tentada;
+  - `not_examined`: com o orçamento que acabou (`budget_photo` ou `budget_total`).
+
+  Uma foto sem resultado e com candidatas não examinadas diz `budget_exhausted`, nunca que as
+  vizinhas foram recusadas.
+- **Ondas** (D3): `max_depth` 1 ou 2, com padrão 1. No salto 2, a dependente se apoia numa
+  foto recuperada no salto 1. Cada aresta registra seu salto, e a invalidação desce pelos
+  dois saltos. O benchmark compara 1 e 2, e o Owner escolhe.
+- **Mosaico** (D4, Lote 3): com `mosaic` no perfil, uma tentativa pode usar os renders de
+  várias fotos como uma referência só. A aresta nomeia todas, e o componente as junta.
+- **Seeds como ortofoto** (D5, Lote 4): com o projeto, a seed é renderizada pelo produto que
+  a regra da ADR-062 escolhe, e a dependente recebe `camera-fit` com os pontos da tentativa.
+- **Nova tentativa ampliada, só explícita** (D6, Lote 3): `--previous` com `--widen`
+  examina as candidatas `not_examined`, com mais orçamento. Grava um grafo novo; nunca
+  acontece sozinha.
+- **Telemetria** (D7): a busca de cada dependente fica no grafo, com um resumo. A
+  avaliação mede o recall das vizinhas verdadeiras entre as achadas e as tentadas.
+- **Contrato** (D8): `reference-graph` 1.1.0. O leitor ainda aceita a 1.0.0, sem busca,
+  com um salto e o orçamento padrão. Banco, API e tela ficam para depois.
+
+## Invariantes
+
+- toda foto continua precisando de uma homografia própria aceita pelo SGV dela; a busca
+  só escolhe o que tentar;
+- `tried` corresponde exatamente às arestas; `not_examined` só existe com o orçamento gasto;
+- o salto 2 só se apoia em foto recuperada no salto 1, e só com `max_depth` 2;
+- componentes disjuntos continuam separados, e fotos isoladas continuam sozinhas
+  (REQ-MOS-002).
+
+## Alternativas consideradas
+
+- **Saltos ilimitados:** rejeitada, porque o erro se acumula. Dois saltos, medidos.
+- **Gastar o orçamento sem registro:** rejeitada; o REQ-DIS-002 exige distinguir o que não
+  foi examinado.
+- **Tentar a nova ampliação automaticamente:** rejeitada; o custo tem de ser pedido.
+
+## Consequências e trade-offs
+
+- tentar a foto sem candidato custa casamentos a mais, limitados pelo orçamento;
+- o salto 2 pode recuperar mais fotos com mais erro; o benchmark decide.
+
+## Dependências arquiteturais
+
+`ADR-062`, `ADR-063`, `ADR-064`
+
+## Gate de mudança
+
+Permitir mais de dois saltos, aceitar dependente sem SGV próprio ou mudar o formato público do
+grafo exige uma ADR substituta. Orçamento, saltos (1 ou 2) e mosaico seguem o perfil.
+
+## Verificação de conformidade
+
+- os testes canônicos `test_budgeted_neighbor_retrieval_recall_and_unexamined_state`
+  (REQ-DIS-002) e `test_budgeted_neighbor_graph_disconnected_components_and_singletons`
+  (REQ-MOS-002) passam no commit candidato;
+- o benchmark do EPIC-055 mede as fotos recuperadas, o erro delas, o recall e as tentativas.
