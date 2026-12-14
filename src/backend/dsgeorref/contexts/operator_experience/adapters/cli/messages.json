@@ -548,6 +548,42 @@
       "en": "folder of ops georef-masks, when the run and the SGV profile used it",
       "pt-BR": "pasta do ops georef-masks, quando a rodada e o perfil do SGV a usaram"
     },
+    "cmd.ops.reference-graph-check": {
+      "en": "what changed since a reference graph (candidates and verdicts by SHA-256) and what that invalidates; with --out, the graph again",
+      "pt-BR": "o que mudou desde um grafo de referências (candidatos e vereditos por SHA-256) e o que isso invalida; com --out, o grafo de novo"
+    },
+    "arg.graph_dir": {
+      "en": "folder of ops reference-graph (reference-graph.json and tentativas/)",
+      "pt-BR": "pasta do ops reference-graph (reference-graph.json e tentativas/)"
+    },
+    "arg.graph_check_out": {
+      "en": "where to write the graph again when something changed",
+      "pt-BR": "onde gravar o grafo de novo quando algo mudou"
+    },
+    "arg.graph_approve": {
+      "en": "a reviewable photo (pair id) a person approves as a reference; repeat for more",
+      "pt-BR": "foto revisável (id do par) que uma pessoa aprova como referência; repita para mais"
+    },
+    "arg.graph_by": {
+      "en": "who approves",
+      "pt-BR": "quem aprova"
+    },
+    "arg.graph_reason": {
+      "en": "why the reviewable photos are approved",
+      "pt-BR": "por que as fotos revisáveis são aprovadas"
+    },
+    "arg.graph_previous": {
+      "en": "folder of an earlier graph: its approvals are kept while their verdicts stand",
+      "pt-BR": "pasta de um grafo anterior: as aprovações dele valem enquanto os vereditos não mudam"
+    },
+    "arg.graph_component": {
+      "en": "with --previous: try only this component of the earlier graph again",
+      "pt-BR": "com --previous: tenta de novo só este componente do grafo anterior"
+    },
+    "arg.render_graph": {
+      "en": "folder of ops reference-graph: renders seeds and recovered photos, refuses invalidated ones",
+      "pt-BR": "pasta do ops reference-graph: renderiza as seeds e as fotos recuperadas e recusa as invalidadas"
+    },
     "cmd.ops.quality-profile-init": {
       "en": "create an empty QualityProfile registry (official or custom)",
       "pt-BR": "cria um registro de QualityProfiles vazio (oficial ou customizado)"

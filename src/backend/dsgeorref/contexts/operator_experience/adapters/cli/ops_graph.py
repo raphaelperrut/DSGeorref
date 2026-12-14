@@ -1,6 +1,9 @@
 """The reference graph commands of `dsgeorref ops` (BC-005, EPIC-053, ADR-063):
 `reference-graph` (Lote 2) builds the verified reference graph of a run already verified,
-trying the photos the SGV did not accept against the accepted ones that overlap them. With
+trying the photos the SGV did not accept against the accepted ones that overlap them; with
+--approve, reviewable photos a person approves are references too, and --previous with
+--component tries one component again (Lote 3). `reference-graph-check` (Lote 3) says what
+changed since a graph and what that invalidates. With
 --modelpack the attempts use the AI matcher (built by BC-009), as the run did."""
 
 from importlib import import_module
@@ -8,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 BOOTSTRAP = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.bootstrapping"
+MAINTENANCE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_maintenance"
 BOOTSTRAP_AI = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.graphing"
 
 
@@ -19,6 +23,8 @@ def _graph(mod: Any, a: Any) -> Any:
     folders = (Path(a.candidates), Path(a.verdicts))
     profiles = (Path(a.profile), Path(a.sgv_profile), Path(a.output_profile))
     options = {"root": _path(a.root), "env": a.env, "masks": _path(a.masks)}
+    options |= {"approve": a.approve or (), "by": a.by, "reason": a.reason}
+    options |= {"previous": _path(a.previous), "component": a.component}
     if a.modelpack is None:
         return mod.reference_graph_file(Path(a.manifest), folders, profiles, Path(a.out), options)
     if a.pack_dir is None or a.registry is None:
@@ -31,12 +37,24 @@ def _graph(mod: Any, a: Any) -> Any:
     )
 
 
-GRAPH_CALLS: dict[str, Any] = {"reference-graph": _graph}
-GRAPH_MODULES = {"reference-graph": BOOTSTRAP}
+GRAPH_CALLS: dict[str, Any] = {
+    "reference-graph": _graph,
+    "reference-graph-check": lambda mod, a: mod.check_file(
+        Path(a.graph), (Path(a.candidates), Path(a.verdicts)), _path(a.out)
+    ),
+}
+GRAPH_MODULES = {"reference-graph": BOOTSTRAP, "reference-graph-check": MAINTENANCE}
 
 
 def graph_arguments(leaf: Any, action: str, m: Any) -> None:
-    """reference-graph (EPIC-053 Lote 2)."""
+    """reference-graph (EPIC-053 Lote 2; approvals and retries, Lote 3) and
+    reference-graph-check (Lote 3)."""
+    if action == "reference-graph-check":
+        leaf.add_argument("graph", help=m("arg.graph_dir"))
+        leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+        leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
+        leaf.add_argument("--out", help=m("arg.graph_check_out"))
+        return
     leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
     leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
     leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
@@ -51,3 +69,8 @@ def graph_arguments(leaf: Any, action: str, m: Any) -> None:
     leaf.add_argument("--registry", help=m("arg.matcher_registry"))
     leaf.add_argument("--keypoints", type=int, default=4096, help=m("arg.max_keypoints"))
     leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
+    leaf.add_argument("--approve", action="append", help=m("arg.graph_approve"))
+    leaf.add_argument("--by", help=m("arg.graph_by"))
+    leaf.add_argument("--reason", help=m("arg.graph_reason"))
+    leaf.add_argument("--previous", help=m("arg.graph_previous"))
+    leaf.add_argument("--component", help=m("arg.graph_component"))

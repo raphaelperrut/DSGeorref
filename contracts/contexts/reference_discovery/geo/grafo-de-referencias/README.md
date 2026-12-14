@@ -37,3 +37,21 @@ uma rodada já verificada:
 
 Saída em `--out`: `reference-graph.json`, `seeds/<par>/technical.tif` e
 `tentativas/<dependente>--<seed>.json`, `.gcps.json` e `.verdict.json`.
+
+## Aprovação, invalidação, nova tentativa e render (EPIC-053 Lote 3)
+
+- **Aprovação humana (ADR-048):** `ops reference-graph ... --approve PAR --by NOME --reason TEXTO`
+  (repetível) torna referências as fotos **revisáveis** que uma pessoa aprovou. Viram seeds
+  `owner_approved`, e o veredito não muda: a aprovação fica no nó, com o SHA-256 do veredito.
+  Uma foto aceita ou rejeitada não pode ser aprovada.
+- **Conferência:** `ops reference-graph-check PASTA_DO_GRAFO --candidates DIR --verdicts DIR
+  [--out DIR]` compara candidatos e vereditos atuais com os SHA-256 do grafo. Quando um deles
+  mudou, as arestas da foto e as que se apoiavam nela ficam `invalidated`. Com `--out`, grava o
+  grafo de novo, com `previous` apontando o anterior. Saída 0 sem mudança, 3 com invalidação.
+- **Nova tentativa:** `--previous PASTA` leva as aprovações do grafo anterior (enquanto o
+  veredito delas não muda). Com `--component ID`, só aquele componente é refeito, e o resto vem
+  do grafo anterior, conferido.
+- **Render:** `ops georef-render ... --graph PASTA` confere o grafo com os arquivos atuais e
+  renderiza as seeds (as aprovadas também) e as fotos recuperadas, pelo candidato da tentativa
+  escolhida. Foto sem resultado ou invalidada não é renderizada, com o motivo. A proveniência
+  cita o grafo e, na foto recuperada, o candidato da seed.
