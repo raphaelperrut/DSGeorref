@@ -3447,7 +3447,7 @@
         "EPIC-054"
       ],
       "evidence_or_test": "test_provisional_components_never_create_operational_edge",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Discovery",
       "file": "REQ-DIS-001-componentes-espaciais-provisorios-usam-evidencias-multimodais-versionada.md",
       "owning_context": "BC-005",

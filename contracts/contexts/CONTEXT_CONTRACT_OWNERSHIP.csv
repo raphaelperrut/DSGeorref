@@ -234,6 +234,10 @@ contracts/contexts/georeferencing/geo/ortorretificacao/ortho-profile.schema.json
 contracts/contexts/georeferencing/geo/ortorretificacao/georef-project.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/grafo-de-referencias/reference-graph.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/grafo-de-referencias/examples/reference-graph.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/componentes-provisorios/provisional-components-profile.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/componentes-provisorios/provisional-components.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/componentes-provisorios/examples/provisional-components-profile.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/componentes-provisorios/examples/provisional-components.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/ortorretificacao/examples/camera-profile-estimado.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/ortorretificacao/examples/camera-pose.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/ortorretificacao/examples/georef-project.example.json,BC-006,contexts,VERSIONED,NO

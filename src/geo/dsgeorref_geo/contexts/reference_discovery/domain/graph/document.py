@@ -85,6 +85,8 @@ def _evidence(raw: Any) -> Evidence | None:
 
 
 def _edge(raw: Mapping[str, Any]) -> Edge:
+    if "provisional" in (raw["kind"], raw.get("origin"), raw.get("reason")):
+        raise GraphError(f"aresta {raw['edge_id']}: componente provisório nunca é aresta")
     if raw["kind"] not in KINDS or raw["state"] not in STATES:
         raise GraphError(f"aresta {raw['edge_id']}: tipo ou estado desconhecido")
     return Edge(
@@ -126,7 +128,14 @@ def _intra_problem(edge: Edge, nodes: Mapping[str, Node], seeds: set[str]) -> st
     return None
 
 
+def _no_provisional(edges: Sequence[Edge]) -> None:
+    """REQ-DIS-001: a provisional component (EPIC-054) is never an edge of the graph."""
+    if any(e.kind not in KINDS or "provisional" in (e.origin, e.reason) for e in edges):
+        raise GraphError("componente provisório nunca é aresta do grafo (REQ-DIS-001)")
+
+
 def _check(nodes: Mapping[str, Node], edges: Sequence[Edge]) -> None:
+    _no_provisional(edges)
     seeds = {e.source for e in edges if e.kind == "seed" and e.verified}
     ids: set[str] = set()
     chosen: set[str] = set()
