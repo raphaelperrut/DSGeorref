@@ -377,3 +377,17 @@ FathomDEM, e ajusta a pose de dois jeitos (D4):
   - relevo abaixo de 200 m (11794 e 11795, onde câmera e homografia empatam).
 
 Só entram tabelas e hashes; imagens, pontos e poses ficaram no PC do Owner.
+
+## EPIC-053: grafo de referências verificadas
+
+`benchmark-epic-053-grafo.json` veio da rodada do Owner em 14/12/2026, com
+`epic-053-grafo.ps1`, sobre os candidatos e vereditos do EPIC-111 (IA 0.3.0, SGV 0.3.0).
+- **Development:** fotos utilizáveis 11 → 13. A 03713 foi recuperada pela 03712 com 88,2 m
+  (o candidato direto, revisável, dava 126,9 m). A 03709 foi recuperada pela 03708 com
+  158,7 m (direto: 97,5 m). A 03710 e a 03711 ficaram sem resultado.
+- **Validation_protected:** nenhuma recuperada.
+- **Negativos:** nenhum entra no grafo.
+- **Limites:** a sobreposição com uma só seed cobre de 12% a 75% da foto, e o erro da seed
+  (homografia, cerca de 100 m pelo relevo) passa para a dependente sem que o SGV da aresta o
+  meça. Os dois caminhos de melhoria (mosaico das seeds vizinhas; seeds como ortofoto com
+  camera-fit na dependente) ficaram registrados no EPIC-055 (#417).
