@@ -476,3 +476,23 @@ def test_the_outputs_carry_the_photos_original_name(rendered: dict[str, Path]) -
         "faixa-a-alvo-1_georref_epsg_4674.validity.tif",
     ]
     assert not list(rendered["folder"].glob(".staging-*"))
+
+
+def test_a_photo_and_its_annotated_copy_keep_their_own_names(tmp_path: Path) -> None:
+    """Owner (14/12/2026): `Voo-usaf-03709.tif` and `Voo-usaf-03709 (2).tif` are the same
+    area with other annotations and may share a lot; the parentheses stay in the outputs'
+    names, so neither is ever taken for the other."""
+    from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import Names, _free
+
+    plain = Names("Voo-usaf-03709").bound("EPSG:32723", "EPSG:4674")
+    copy = Names("Voo-usaf-03709 (2)").bound("EPSG:32723", "EPSG:4674")
+    assert plain.file("technical.tif") == "Voo-usaf-03709_georref_epsg_32723.tif"
+    assert copy.file("technical.tif") == "Voo-usaf-03709 (2)_georref_epsg_32723.tif"
+    assert copy.file("render.json") == "Voo-usaf-03709 (2)_georref.render.json"
+    (tmp_path / copy.file("technical.tif")).write_bytes(b"")
+    _free(tmp_path, plain)  # the copy's outputs do not block the plain photo
+    (tmp_path / copy.file("technical.tif")).unlink()
+    (tmp_path / plain.file("delivery.tif")).write_bytes(b"")
+    _free(tmp_path, copy)  # nor the other way round
+    with pytest.raises(Exception, match="já existem"):
+        _free(tmp_path, plain)

@@ -287,3 +287,19 @@ def test_a_correction_makes_a_new_version(lot, tmp_path: Path) -> None:
         command="provisional-components-correct",
     )
     assert code == 1 and "desconhecida" in refused["problems"][0]
+
+
+def test_the_components_against_the_ground_truth(lot, tmp_path: Path) -> None:
+    """Lote 4 (D9): every synthetic photo has the same true footprint, so true neighbours
+    are the pairs of each strip; a-1/a-2 were joined, b and c were not."""
+    components, _ = _made(lot, tmp_path, with_run=False)
+    args = [str(components), "--manifest", str(lot["manifest"]), "--root", str(lot["root"])]
+    code, report = run(*args, command="provisional-components-evaluate")
+    assert code == 0, report
+    assert report["photos_with_truth"] == 6 and report["true_neighbours"] == 3
+    assert report["links"] == {"joined": 1, "precision": 1.0, "recall": 0.3333}
+    assert report["different_strips_together"] == [] and report["overlaps_across_strips"] == 12
+    assert report["components"]["purity"] == 1.0
+    assert "points" not in json.dumps(report)
+    code, refused = run(*args[:3], command="provisional-components-evaluate")
+    assert code == 1 and "raiz do corpus" in refused["problems"][0]
