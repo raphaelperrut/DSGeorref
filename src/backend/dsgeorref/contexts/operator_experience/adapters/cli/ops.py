@@ -54,8 +54,8 @@ stage has an eligible capability, 3 some stage is blocked, 1 unusable;
 `ops plan-create REQUEST --catalog DIR` (Lote 3) plans a ProcessingPlan 2.0.0, exit 0
 planned, 3 blocked, 1 unusable; `ops plan-show PLAN --catalog DIR` checks a plan and prints
 it with its execution snapshot, exit 0 sound, 1 unusable;
-`ops source-*` (EPIC-027, EPIC-058: sources, mirrors, STAC) are in `ops_sources`;
-`ops camera-fit`, `project-setup` (EPIC-111) and `reference-graph` (EPIC-053) in `ops_ortho`;
+`ops source-*` (EPIC-027/058) in `ops_sources`; camera-, project-, reference- and provisional-
+(EPIC-111/053/054) in `ops_ortho`;
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
 [--root DIR]` (EPIC-030 Lote 3) exports one result per image of a run (results.json and
 results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
@@ -84,7 +84,7 @@ from pathlib import Path
 from typing import IO, Any
 
 from .language import Messages
-from .ops_ortho import ORTHO_CALLS, ORTHO_MODULES
+from .ops_ortho import ORTHO_CALLS, ORTHO_FAMILIES, ORTHO_MODULES
 from .ops_outputs import FAMILIES, output, results
 from .ops_sources import SOURCE_CALLS, SOURCE_MODULES
 
@@ -128,11 +128,12 @@ COMMANDS: tuple[str, ...] = (
         "provenance-check",
         *("source-fetch", "source-index", "source-elevation", "source-stac"),
         *("camera-fit", "project-setup", "reference-graph", "reference-graph-check"),
-        "plan-eligibility",
-        "plan-create",
-        "plan-show",
+        *("provisional-components", "plan-eligibility", "plan-create", "plan-show"),
     ),
 )
+
+
+PROFILE_FAMILIES = ("quality-profile-", "source-", *ORTHO_FAMILIES)
 
 
 def run(
@@ -153,10 +154,7 @@ def run(
         return output(action, args, out, err, m, env)
     if action.startswith("plan-"):
         return planning(action, args, out)
-    if (
-        action.startswith(("quality-profile-", "source-", "camera-", "project-", "reference-"))
-        or action == "sgv-calibrate"
-    ):
+    if action.startswith(PROFILE_FAMILIES) or action == "sgv-calibrate":
         return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):
         return corpus(action, args, env, out, err, m)

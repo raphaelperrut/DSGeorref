@@ -19,7 +19,7 @@ CORRECTIONS = ("merge", "split", "move", "not_neighbours")
 
 @dataclass(frozen=True)
 class Photo:
-    node_id: str  # the pair id of the run, or the asset id when built from the manifest
+    node_id: str  # the asset id of the photo in the corpus manifest
     asset_id: str
     name: str  # the photo's file name, for people
 

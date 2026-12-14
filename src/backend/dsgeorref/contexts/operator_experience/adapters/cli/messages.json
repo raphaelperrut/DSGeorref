@@ -584,6 +584,26 @@
       "en": "with --previous: try only this component of the earlier graph again",
       "pt-BR": "com --previous: tenta de novo só este componente do grafo anterior"
     },
+    "cmd.ops.provisional-components": {
+      "en": "provisional spatial components of a lot: clues from file names, marginal metadata, probable areas and thumbnails; never a proof of overlap",
+      "pt-BR": "componentes espaciais provisórios de um lote: pistas dos nomes, dos metadados marginais, das áreas prováveis e das miniaturas; nunca prova de sobreposição"
+    },
+    "arg.pc_profile": {
+      "en": "provisional-components-profile 1.0.0 (weights, threshold, budgets)",
+      "pt-BR": "provisional-components-profile 1.0.0 (pesos, limiar, orçamentos)"
+    },
+    "arg.pc_out": {
+      "en": "folder for the new provisional-components.json (never over one)",
+      "pt-BR": "pasta para o novo provisional-components.json (nunca sobre um)"
+    },
+    "arg.pc_run": {
+      "en": "folder of ops georef-run: its photos, and the probable area of each from its candidate",
+      "pt-BR": "pasta do ops georef-run: as fotos dela e a área provável de cada uma pelo candidato"
+    },
+    "arg.pc_metadata": {
+      "en": "folder of marginal-metadata documents (ops metadata-extract or metadata-review), matched to photos by SHA-256",
+      "pt-BR": "pasta de documentos marginal-metadata (ops metadata-extract ou metadata-review), ligados às fotos pelo SHA-256"
+    },
     "arg.render_graph": {
       "en": "folder of ops reference-graph: renders seeds and recovered photos, refuses invalidated ones",
       "pt-BR": "pasta do ops reference-graph: renderiza as seeds e as fotos recuperadas e recusa as invalidadas"
