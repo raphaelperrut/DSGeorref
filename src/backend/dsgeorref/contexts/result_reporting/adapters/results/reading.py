@@ -127,8 +127,14 @@ def attempt_documents(
 
 def render_lineage(renders: Path, pair_id: str, image_sha256: str, candidates: Path) -> str | None:
     """The provenance SHA-256 of the render of an accepted image (georef-render, EPIC-044
-    Lote 3), bound to this image and this candidate; None when it was not rendered."""
+    Lote 3), bound to this image and this candidate; None when it was not rendered. The
+    render's summary names each pair's provenance file (the photo's original name); an
+    older render has a folder per pair."""
     path = renders / pair_id / "provenance.json"
+    summary = renders / "render.json"
+    if summary.is_file():
+        named = load(summary, "resumo da renderização").get("provenance_files", {})
+        path = renders / named[pair_id] if pair_id in named else path
     if not path.is_file():
         return None
     try:

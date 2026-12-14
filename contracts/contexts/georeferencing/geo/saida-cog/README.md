@@ -99,10 +99,29 @@ foto. Na entrega, o centro do pixel em graus vai para UTM e, pela homografia, pa
 - **Uma foto com problema fica à parte** (arquivo ausente ou alterado, recusa do perfil,
   saída inválida, destino existente), com a mensagem, e o resto da rodada segue.
 
-Por foto, em `SAIDA/<par>/`: `output-grid.json`, `technical.tif`,
-`technical.validity.tif`, `delivery.tif`, `delivery.validity.tif`, `render.json` (o
-que foi feito, por SHA-256) e `provenance.json` (Lote 3). Os COGs levam as tags `DSGEOREF_*` com o perfil, o
-candidato, a foto e a grade.
+Todas as fotos ficam numa pasta só, `SAIDA/`, com o nome original da foto (decisão do
+Owner, 14/12/2026). Para a foto `Voo-usaf-03709.tif`, com referência em UTM 23S:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `Voo-usaf-03709_georref_epsg_32723.tif` | COG técnico, no CRS da referência (o código UTM vem dela) |
+| `Voo-usaf-03709_georref_epsg_4674.tif` | COG de entrega, em EPSG:4674 |
+| `..._epsg_<código>.validity.tif` | a máscara de validade de cada COG |
+| `Voo-usaf-03709_georref.output-grid.json` | a grade de saída |
+| `Voo-usaf-03709_georref.render.json` | o que foi feito, por SHA-256 |
+| `Voo-usaf-03709_georref.provenance.json` | a proveniência (Lote 3) |
+| `Voo-usaf-03709_georref.sgv-verdict.json` | o veredito do SGV |
+| `Voo-usaf-03709_georref.publication-request.json` | o pedido de publicação |
+
+Um CRS de saída sem código EPSG recusa a foto. Se já houver na pasta algum
+`<nome>_georref*`, a foto fica à parte (as saídas são imutáveis). O `render.json` da pasta
+resume a rodada e, em `provenance_files`, diz o arquivo de proveniência de cada par, que
+o `georef-results --renders` lê. Os nomes lógicos no pedido de publicação continuam
+`technical`, `delivery`, etc.; só os arquivos mudam. Publicar:
+`ops artifactset-publish SAIDA --request SAIDA/<nome>_georref.publication-request.json`.
+A demonstração (`georef-render-demo`) e os renders internos (sementes do grafo) seguem com
+uma pasta por par e os nomes fixos (`technical.tif`, ...). Os COGs levam as tags
+`DSGEOREF_*` com o perfil, o candidato, a foto e a grade.
 
 **Sem meio pixel, medido:** renderizada com a homografia verdadeira do par sintético,
 a foto cai sobre a referência com deslocamento de 0,016 px (correlação de fase), no UTM

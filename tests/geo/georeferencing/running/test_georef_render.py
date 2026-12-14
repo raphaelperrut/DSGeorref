@@ -62,6 +62,19 @@ def ran(tmp_path_factory: pytest.TempPathFactory, pair) -> dict[str, Path]:
     return {"manifest": manifest, "root": root, "candidates": candidates, "verdicts": verdicts}
 
 
+STEM = "faixa-a-alvo-1"  # the photo of POSITIVE: alvos/faixa-a-alvo-1.tif
+EPSG = {"technical": "32723", "delivery": "4674"}
+
+
+def N(name: str) -> str:
+    """The name `ops georef-render` gives a render file in the shared output folder: the
+    photo's original name, `_georref_epsg_<code>` for the COGs and their masks."""
+    kind, _, rest = name.partition(".")
+    if kind in EPSG and rest in ("tif", "validity.tif"):
+        return f"{STEM}_georref_epsg_{EPSG[kind]}.{rest}"
+    return f"{STEM}_georref.{name}"
+
+
 def render(ran: dict[str, Path], out: Path, profile: Path, *extra: str) -> tuple[int, dict]:
     args = [
         str(ran["manifest"]),
@@ -90,7 +103,7 @@ def rendered(ran: dict[str, Path], tmp_path_factory: pytest.TempPathFactory) -> 
     assert code == 0 and report["ok"], report
     assert _sha(photo) == before  # the original never changes
     folder = base / "saida"
-    return {"folder": folder / POSITIVE, "profile": profile, "report": folder, **ran}
+    return {"folder": folder, "profile": profile, "report": folder, **ran}
 
 
 def test_original_immutable_cog_validation(rendered: dict[str, Path]) -> None:
@@ -99,10 +112,10 @@ def test_original_immutable_cog_validation(rendered: dict[str, Path]) -> None:
     folder, profile = rendered["folder"], rendered["profile"]
     summary = json.loads((rendered["report"] / "render.json").read_text("utf-8"))
     assert list(summary["rendered"]) == [POSITIVE]  # only accepted photos become COGs
-    report = json.loads((folder / "render.json").read_text("utf-8"))
-    grid = folder / "output-grid.json"
+    report = json.loads((folder / N("render.json")).read_text("utf-8"))
+    grid = folder / N("output-grid.json")
     for kind, output in zip(KINDS, report["outputs"], strict=True):
-        raster, validity = folder / f"{kind}.tif", folder / f"{kind}.validity.tif"
+        raster, validity = folder / N(f"{kind}.tif"), folder / N(f"{kind}.validity.tif")
         assert output["file"]["sha256"] == _sha(raster)
         assert output["validity"]["sha256"] == _sha(validity)
         checked, code = cog_validate_file(raster, profile, grid, kind, validity)
@@ -112,15 +125,15 @@ def test_original_immutable_cog_validation(rendered: dict[str, Path]) -> None:
             assert src.tags(ns="IMAGE_STRUCTURE")["LAYOUT"] == "COG"
             assert src.tags()["DSGEOREF_PHOTO_SHA256"] == report["photo_sha256"]
             assert src.overviews(1) and src.block_shapes[0] == (256, 256)
-    with rasterio.open(folder / "technical.tif") as src:
+    with rasterio.open(folder / N("technical.tif")) as src:
         assert src.crs.to_string() == "EPSG:32723"
-    with rasterio.open(folder / "delivery.tif") as src:
+    with rasterio.open(folder / N("delivery.tif")) as src:
         assert src.crs.to_string() == "EPSG:4674"
     # A COG checked against the other grid, or a stripped GeoTIFF, does not pass.
-    wrong, code = cog_validate_file(folder / "technical.tif", profile, grid, "delivery")
+    wrong, code = cog_validate_file(folder / N("technical.tif"), profile, grid, "delivery")
     assert code == 3 and any("CRS" in p for p in wrong["problems"])
     plain = rendered["report"] / "plano.tif"
-    with rasterio.open(folder / "technical.tif") as src:
+    with rasterio.open(folder / N("technical.tif")) as src:
         profile_doc = src.profile | {"driver": "GTiff", "tiled": False}
         with rasterio.open(plain, "w", **profile_doc) as dst:
             dst.write(src.read())
@@ -132,11 +145,11 @@ def test_nodata_alpha_coverage_analysis_mask_separation(rendered: dict[str, Path
     inside the COG and in its own file, on the same grid; the coverage is counted; the
     analysis mask is not part of the output (EPIC-045); the photo's margins are kept."""
     folder = rendered["folder"]
-    report = json.loads((folder / "render.json").read_text("utf-8"))
+    report = json.loads((folder / N("render.json")).read_text("utf-8"))
     for kind, output in zip(KINDS, report["outputs"], strict=True):
         with (
-            rasterio.open(folder / f"{kind}.tif") as src,
-            rasterio.open(folder / f"{kind}.validity.tif") as mask_file,
+            rasterio.open(folder / N(f"{kind}.tif")) as src,
+            rasterio.open(folder / N(f"{kind}.validity.tif")) as mask_file,
         ):
             assert src.nodata is None and ColorInterp.alpha not in src.colorinterp
             internal, separate = src.read_masks(1), mask_file.read(1)
@@ -148,7 +161,7 @@ def test_nodata_alpha_coverage_analysis_mask_separation(rendered: dict[str, Path
             # 0 is a valid grey: a valid pixel may be dark, it is never confused with outside
             assert "analysis" not in " ".join(src.tags()).lower()
     # Margins: every pixel along the photo's edges lands on a valid output pixel.
-    grid = json.loads((folder / "output-grid.json").read_text("utf-8"))
+    grid = json.loads((folder / N("output-grid.json")).read_text("utf-8"))
     width, height = grid["photo"]["width"], grid["photo"]["height"]
     candidate = json.loads((rendered["candidates"] / f"{POSITIVE}.json").read_text("utf-8"))[
         "homography"
@@ -162,7 +175,7 @@ def test_nodata_alpha_coverage_analysis_mask_separation(rendered: dict[str, Path
         ]
     )
     ground = cv2.perspectiveTransform(edge.reshape(-1, 1, 2), np.array(candidate)).reshape(-1, 2)
-    with rasterio.open(folder / "technical.tif") as src:
+    with rasterio.open(folder / N("technical.tif")) as src:
         mask = src.read_masks(1)
         rows, cols = rasterio.transform.rowcol(src.transform, ground[:, 0], ground[:, 1])
     assert (mask[np.array(rows), np.array(cols)] == 255).all()  # no edge pixel dropped
@@ -220,7 +233,7 @@ def test_rendered_with_the_true_homography_there_is_no_shift(ran, pair, tmp_path
 
 def test_the_estimated_homography_lands_within_a_pixel(rendered: dict[str, Path], pair) -> None:
     """With the homography the run estimated, the residual is the estimation's own."""
-    dx, dy = _shift(rendered["folder"] / "technical.tif", pair.reference)
+    dx, dy = _shift(rendered["folder"] / N("technical.tif"), pair.reference)
     assert abs(dx) < 1.0 and abs(dy) < 1.0
 
 
@@ -228,18 +241,20 @@ def test_jpeg_is_an_option_and_outputs_are_immutable(ran, rendered, tmp_path: Pa
     jpeg = _profile(tmp_path, compression="JPEG", jpeg_quality=85)
     code, report = render(ran, tmp_path / "jpeg", jpeg, "--pair", POSITIVE)
     assert code == 0, report
-    folder = tmp_path / "jpeg" / POSITIVE
-    assert cog_validate_file(folder / "technical.tif", jpeg, folder / "output-grid.json")[1] == 0
-    with rasterio.open(folder / "technical.tif") as src:
+    folder = tmp_path / "jpeg"
+    assert (
+        cog_validate_file(folder / N("technical.tif"), jpeg, folder / N("output-grid.json"))[1] == 0
+    )
+    with rasterio.open(folder / N("technical.tif")) as src:
         assert src.compression.value.lower() == "jpeg"
-    assert (folder / "technical.tif").stat().st_size < (
-        rendered["folder"] / "technical.tif"
+    assert (folder / N("technical.tif")).stat().st_size < (
+        rendered["folder"] / N("technical.tif")
     ).stat().st_size
     # Again into the same folder: the photo is told apart, nothing is overwritten.
-    before = _sha(folder / "technical.tif")
+    before = _sha(folder / N("technical.tif"))
     code, report = render(ran, tmp_path / "jpeg", jpeg, "--pair", POSITIVE)
     assert code == 3 and "imutáveis" in report["problems"][0]
-    assert _sha(folder / "technical.tif") == before
+    assert _sha(folder / N("technical.tif")) == before
     assert not list((tmp_path / "jpeg").glob(".staging-*"))
 
 
@@ -251,7 +266,7 @@ def test_a_changed_photo_is_apart_and_the_run_goes_on(ran, tmp_path: Path) -> No
     profile = _profile(tmp_path)
     code, report = render({**ran, "root": root}, tmp_path / "saida", profile)
     assert code == 3 and "SHA-256" in report["problems"][0]
-    assert not (tmp_path / "saida" / POSITIVE).exists()
+    assert not list((tmp_path / "saida").glob(f"{STEM}_georref*"))
     assert not list((tmp_path / "saida").glob(".staging-*"))
 
 
@@ -274,31 +289,28 @@ def test_technical_canonical_output_and_optional_web_derivative_lineage(
     replaces it: without the derivative, the canonical output stands on its own."""
     folder = rendered["folder"]
     candidate = json.loads((rendered["candidates"] / f"{POSITIVE}.json").read_text("utf-8"))
-    report = json.loads((folder / "render.json").read_text("utf-8"))
+    report = json.loads((folder / N("render.json")).read_text("utf-8"))
     roles = {o["grid"]: (o["role"], o["crs"]) for o in report["outputs"]}
     assert roles == {
         "technical": ("canonical", candidate["reference"]["crs"]),
         "delivery": ("derivative", "EPSG:4674"),
     }
     for kind, role in (("technical", "canonical"), ("delivery", "derivative")):
-        with rasterio.open(folder / f"{kind}.tif") as src:
+        with rasterio.open(folder / N(f"{kind}.tif")) as src:
             assert src.tags()["DSGEOREF_ROLE"] == role
             assert src.tags()["DSGEOREF_CANDIDATE_SHA256"] == report["candidate_sha256"]
     # One provenance, BC-013, for both, from the same photo, candidate and verdict.
-    document = json.loads((folder / "provenance.json").read_text("utf-8"))
+    document = json.loads((folder / N("provenance.json")).read_text("utf-8"))
     record = prov.parse_provenance(document)
     summary = json.loads((rendered["report"] / "render.json").read_text("utf-8"))
     assert summary["provenance"][POSITIVE] == record.sha256 == provenance_digest(document)
     items = {i.name: i.sha256 for i in record.items}
     # The verdict and the publication request (EPIC-046 Lote 3) are for the publication:
     # the verdict is an input of the render, never one of its outputs.
-    expected = {f.name for f in folder.iterdir()} - {
-        "provenance.json",
-        "sgv-verdict.json",
-        "publication-request.json",
-    }
+    mine = {f.name for f in folder.iterdir() if f.name.startswith(f"{STEM}_georref")}
+    expected = mine - {N("provenance.json"), N("sgv-verdict.json"), N("publication-request.json")}
     verdict = json.loads((rendered["verdicts"] / f"{POSITIVE}.json").read_text("utf-8"))
-    assert json.loads((folder / "sgv-verdict.json").read_text("utf-8")) == verdict
+    assert json.loads((folder / N("sgv-verdict.json")).read_text("utf-8")) == verdict
     assert set(items) == expected and all(items[n] == _sha(folder / n) for n in items)
     roles_in = {i.role: i.sha256 for i in record.inputs}
     assert roles_in["target"] == report["photo_sha256"]
@@ -310,7 +322,7 @@ def test_technical_canonical_output_and_optional_web_derivative_lineage(
     alone = tmp_path / "so-tecnico"
     alone.mkdir()
     for name in ("technical.tif", "technical.validity.tif", "output-grid.json"):
-        shutil.copy(folder / name, alone / name)
+        shutil.copy(folder / N(name), alone / name)
     checked, code = cog_validate_file(
         alone / "technical.tif",
         rendered["profile"],
@@ -356,7 +368,7 @@ def test_the_demonstration_renders_with_the_ground_truth_and_says_so(
     )
 
 
-def _publish(folder: Path, root: Path, change=None) -> dict:
+def _publish(folder: Path, root: Path, change=None, name: str = "publication-request.json") -> dict:
     """EPIC-046 Lote 3: publish a render folder with BC-013's own publisher."""
     from dsgeorref.contexts.artifact_provenance.adapters.artifactset import publishing
     from dsgeorref.contexts.artifact_provenance.adapters.artifactset.loading import (
@@ -365,7 +377,7 @@ def _publish(folder: Path, root: Path, change=None) -> dict:
     )
     from dsgeorref.contexts.artifact_provenance.adapters.artifactset.ports import load_ports
 
-    request = json.loads((folder / "publication-request.json").read_text("utf-8"))
+    request = json.loads((folder / name).read_text("utf-8"))
     if change is not None:
         change(request)
     kinds = load_registry()
@@ -384,17 +396,17 @@ def test_an_accepted_render_is_published_as_a_result_artifactset(
     from dsgeorref_geo.contexts.georeferencing.adapters.output.describing import describe
 
     folder = rendered["folder"]
-    request = json.loads((folder / "publication-request.json").read_text("utf-8"))
+    request = json.loads((folder / N("publication-request.json")).read_text("utf-8"))
     kinds = {a["logical_name"]: (a["artifact_kind"], a["role"]) for a in request["artifacts"]}
     assert kinds["technical"] == ("COG_RASTER", "PRIMARY")
     assert kinds["sgv-verdict"] == ("SGV_REPORT", "EVIDENCE")
     assert kinds["provenance"] == ("PROVENANCE_MANIFEST", "MANIFEST")
-    report = _publish(folder, tmp_path / "sets")
+    report = _publish(folder, tmp_path / "sets", name=N("publication-request.json"))
     published = tmp_path / "sets" / report["artifact_set_id"]
     assert artifactset_verify_file(published, describe)[1] == 0
     manifest = json.loads((published / "manifest.json").read_text("utf-8"))
     technical = next(a for a in manifest["artifacts"] if a["logical_name"] == "technical")
-    with rasterio.open(folder / "technical.tif") as src:
+    with rasterio.open(folder / N("technical.tif")) as src:
         assert technical["geospatial"]["shape"] == [src.height, src.width]
     # Without its verdict the same render is no result that may be published.
     with pytest.raises(ast.ArtifactSetError) as caught:
@@ -404,6 +416,7 @@ def test_an_accepted_render_is_published_as_a_result_artifactset(
             lambda r: r.update(
                 artifacts=[a for a in r["artifacts"] if a["logical_name"] != "sgv-verdict"]
             ),
+            N("publication-request.json"),
         )
     assert caught.value.code == "ARTIFACT_NOT_AUTHORIZED"
 
@@ -444,3 +457,22 @@ def test_georef_evaluate_project_must_be_readable(ran: dict[str, Path], tmp_path
     ]
     code, report = run(*args, "--project", str(tmp_path / "nao.json"), command="georef-evaluate")
     assert code == 1 and "projeto ilegível" in report["problems"][0]
+
+
+def test_the_outputs_carry_the_photos_original_name(rendered: dict[str, Path]) -> None:
+    """The Owner's naming (14/12/2026): every photo's files share the output folder and
+    carry its original file name; each COG says its EPSG code (the reference's UTM for
+    the technical one, 4674 for the delivery one)."""
+    names = sorted(f.name for f in rendered["folder"].iterdir() if f.name.startswith(STEM))
+    assert names == [
+        "faixa-a-alvo-1_georref.output-grid.json",
+        "faixa-a-alvo-1_georref.provenance.json",
+        "faixa-a-alvo-1_georref.publication-request.json",
+        "faixa-a-alvo-1_georref.render.json",
+        "faixa-a-alvo-1_georref.sgv-verdict.json",
+        "faixa-a-alvo-1_georref_epsg_32723.tif",
+        "faixa-a-alvo-1_georref_epsg_32723.validity.tif",
+        "faixa-a-alvo-1_georref_epsg_4674.tif",
+        "faixa-a-alvo-1_georref_epsg_4674.validity.tif",
+    ]
+    assert not list(rendered["folder"].glob(".staging-*"))
