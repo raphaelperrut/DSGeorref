@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .ops_graph import GRAPH_CALLS, GRAPH_MODULES, graph_arguments
+
 CAMERA = "dsgeorref_geo.contexts.georeferencing.adapters.camera.command"
 SETUP = "dsgeorref_geo.contexts.georeferencing.adapters.camera.setup"
 ANSWERS = (
@@ -61,11 +63,15 @@ ORTHO_CALLS: dict[str, Any] = {
     ),
     "project-setup": _setup,
 }
-ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP}
+ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP, **GRAPH_MODULES}
+ORTHO_CALLS |= GRAPH_CALLS  # EPIC-053: the reference graph shares this family
 
 
 def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
-    """camera-fit (EPIC-111 Lote 2) and project-setup (Lote 3)."""
+    """camera-fit (EPIC-111 Lote 2), project-setup (Lote 3) and reference-graph (EPIC-053)."""
+    if action.startswith("reference-"):
+        graph_arguments(leaf, action, m)
+        return
     if action == "camera-fit":
         leaf.add_argument("run", help=m("arg.cam_run"))
         leaf.add_argument("--project", help=m("arg.cam_project"))

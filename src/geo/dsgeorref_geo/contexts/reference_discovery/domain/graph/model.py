@@ -55,8 +55,8 @@ class Node:
 @dataclass(frozen=True)
 class Evidence:
     """What an intra edge rests on: the dependent's own candidate and SGV verdict, with the
-    SGV's measurements of the dependent's result (against the external reference): what the
-    attempts through different neighbours are compared by."""
+    SGV's measurements of the dependent's result (on its matches with the seed's
+    rendering), by which attempts through different neighbours are compared."""
 
     candidate_sha256: str
     verdict_sha256: str

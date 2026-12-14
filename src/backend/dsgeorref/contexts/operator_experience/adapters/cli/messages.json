@@ -532,6 +532,22 @@
       "en": "folder of the camera.json written by camera-fit --out (default: the candidates folder)",
       "pt-BR": "pasta dos camera.json gravados pelo camera-fit --out (padrão: a pasta dos candidatos)"
     },
+    "cmd.ops.reference-graph": {
+      "en": "verified reference graph of a verified run: tries every photo the SGV did not accept against the accepted photos that overlap it, each attempt judged by the photo's own SGV",
+      "pt-BR": "grafo de referências verificadas de uma rodada já verificada: tenta cada foto que o SGV não aceitou contra as aceitas que se sobrepõem a ela, cada tentativa julgada pelo SGV da própria foto"
+    },
+    "arg.graph_profile": {
+      "en": "matching profile of the run (same SHA-256), used in every attempt",
+      "pt-BR": "perfil de casamento da rodada (mesmo SHA-256), usado em cada tentativa"
+    },
+    "arg.graph_out": {
+      "en": "folder for reference-graph.json, the seeds' COGs and every attempt",
+      "pt-BR": "pasta para o reference-graph.json, os COGs das seeds e cada tentativa"
+    },
+    "arg.graph_masks": {
+      "en": "folder of ops georef-masks, when the run and the SGV profile used it",
+      "pt-BR": "pasta do ops georef-masks, quando a rodada e o perfil do SGV a usaram"
+    },
     "cmd.ops.quality-profile-init": {
       "en": "create an empty QualityProfile registry (official or custom)",
       "pt-BR": "cria um registro de QualityProfiles vazio (oficial ou customizado)"
