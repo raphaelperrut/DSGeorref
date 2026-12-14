@@ -49,7 +49,8 @@ def _footprints(
             continue
         h = fit_homography([(x, y, e, n) for _, x, y, e, n in gcp.points])
         corners = np.array([[0, 0], [gcp.width, 0], [gcp.width, gcp.height], [0, gcp.height]])
-        found[photo.node_id] = (gcp.crs, [tuple(p) for p in project(h, corners.astype(float))])
+        quad = [(float(x), float(y)) for x, y in project(h, corners.astype(float))]
+        found[photo.node_id] = (gcp.crs, quad)  # plain floats: the report is JSON
     return found, problems
 
 

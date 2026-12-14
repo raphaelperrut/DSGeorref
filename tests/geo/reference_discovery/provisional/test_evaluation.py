@@ -68,3 +68,31 @@ def test_links_components_and_strips_against_the_truth() -> None:
         "conflicts": 1,
         "conflicts_truly_apart": 1,
     }
+
+
+def test_the_report_is_plain_json_with_numpy_footprints() -> None:
+    """Footprints come from numpy (the ground truth's homography); pairs under the overlap
+    used to leak numpy integers into the report (AST-10 run of 14/12/2026)."""
+    import json
+
+    import numpy as np
+
+    photos = tuple(p.Photo(n, n, f"{n}.tif") for n in ("a1", "a2", "a3"))
+    weights = (("sequence", 0.3), ("metadata", 0.3), ("footprint", 0.3), ("visual", 0.1))
+    profile = p.ComponentsProfile("t", "0", weights, 0.4)
+    head = {
+        "components_id": "t",
+        "created_at": "x",
+        "input": {"kind": "manifest", "sha256": "a" * 64},
+        "previous": None,
+        "profile_sha256": "b" * 64,
+        "budget": {"visual_examined": 0, "visual_not_examined": 0},
+    }
+    read = p.parse_components(p.components_document(head, profile, photos, (), ()))
+    footprints = {
+        n: [tuple(c) for c in np.array(moved(dx))] for n, dx in (("a1", 0), ("a2", 5), ("a3", 9))
+    }
+    strips = {"a1": "A", "a2": "A", "a3": "B"}
+    report = evaluate(read, footprints, strips, 0.2)
+    # a3 (another strip) overlaps a1 by 10%: under the share, the case that leaked.
+    assert json.loads(json.dumps(report))["true_neighbours"] == 1
