@@ -2,7 +2,8 @@
 adapters read files and images. A source with nothing to say about a pair gives no clue.
 
 - `sequence`: two file names alike but for their last number, `gap` apart: 1 at gap 1,
-  falling to 1/max_gap at the largest gap still a clue; none beyond it or at gap 0.
+  falling to 1/max_gap at the largest gap still a clue; none beyond it or at gap 0. A copy's
+  mark before the extension (`Voo-usaf-03709 (2).tif`) is not the photo's number.
 - `metadata` (the marginal fields read with at least the profile's confidence, EPIC-048):
   a conflict when both photos read a different roll, flight line, project or date; else
   the photo numbers closeness as above, or 0.5 for the same flight line alone, times the
@@ -20,6 +21,7 @@ from .model import Clue
 
 Box = tuple[float, float, float, float]
 _LAST_NUMBER = re.compile(r"^(.*?)(\d+)(\D*)$")
+_COPY = re.compile(r"\s*\(\d+\)$")  # "photo (2).tif": a copy's mark, not its number
 CONFLICTING = ("roll", "flight_line", "project", "date")
 
 
@@ -38,7 +40,9 @@ def closeness(gap: int, max_gap: int) -> float:
 
 
 def _split(name: str) -> tuple[str, int, str] | None:
-    found = _LAST_NUMBER.match(name)
+    stem, dot, extension = name.rpartition(".")
+    stem, extension = (stem, dot + extension) if dot else (name, "")
+    found = _LAST_NUMBER.match(_COPY.sub("", stem) + extension)
     if found is None:
         return None
     return found.group(1).casefold(), int(found.group(2)), found.group(3).casefold()

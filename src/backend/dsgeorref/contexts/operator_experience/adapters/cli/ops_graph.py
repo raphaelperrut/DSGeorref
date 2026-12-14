@@ -15,6 +15,7 @@ BOOTSTRAP = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.bootstrapp
 MAINTENANCE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_maintenance"
 PROVISIONAL = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisioning"
 PREVIEW = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisional_preview"
+EVALUATE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisional_evaluating"
 BOOTSTRAP_AI = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.graphing"
 
 
@@ -59,6 +60,11 @@ GRAPH_CALLS: dict[str, Any] = {
         Path(a.out),
         {"run": _path(a.run), "root": _path(a.root), "env": a.env},
     ),
+    "provisional-components-evaluate": lambda mod, a: mod.evaluate_file(
+        Path(a.components),
+        Path(a.manifest),
+        {"root": _path(a.root), "env": a.env, "min_overlap": a.min_overlap},
+    ),
     "provisional-components-correct": lambda mod, a: mod.correct_file(
         Path(a.components), Path(a.correct), Path(a.out)
     ),
@@ -67,12 +73,19 @@ GRAPH_MODULES = {"reference-graph": BOOTSTRAP, "reference-graph-check": MAINTENA
 GRAPH_MODULES["provisional-components"] = PROVISIONAL  # EPIC-054
 GRAPH_MODULES["provisional-components-preview"] = PREVIEW
 GRAPH_MODULES["provisional-components-correct"] = PREVIEW
+GRAPH_MODULES["provisional-components-evaluate"] = EVALUATE
 
 
 def graph_arguments(leaf: Any, action: str, m: Any) -> None:
     """reference-graph (EPIC-053 Lote 2; approvals and retries, Lote 3) and
     reference-graph-check (Lote 3); provisional-components (EPIC-054 Lote 2), its preview
     and correction (Lote 3)."""
+    if action == "provisional-components-evaluate":  # EPIC-054 Lote 4
+        leaf.add_argument("components", help=m("arg.pc_components"))
+        leaf.add_argument("--manifest", required=True, help=m("arg.corpus_manifest"))
+        leaf.add_argument("--root", help=m("arg.corpus_root"))
+        leaf.add_argument("--min-overlap", type=float, default=0.2, help=m("arg.pc_overlap"))
+        return
     if action in ("provisional-components-preview", "provisional-components-correct"):
         leaf.add_argument("components", help=m("arg.pc_components"))
         leaf.add_argument("--out", required=True, help=m("arg.pc_new_out"))

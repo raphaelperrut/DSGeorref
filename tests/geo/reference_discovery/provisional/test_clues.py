@@ -32,6 +32,9 @@ def read(**fields: tuple[str, float]) -> dict[str, pc.Reading]:
         ("Voo-usaf-03709.tif", "Voo-rc10-03710.tif", None),  # another prefix
         ("faixa-a-alvo-1.tif", "faixa-a-alvo-2.jpg", None),  # another suffix
         ("sem-numero.tif", "sem-numero.tif", None),
+        ("Voo-usaf-03709 (2).tif", "Voo-usaf-03710 (3).tif", 1.0),  # copies' marks
+        ("Voo-usaf-03709 (2).tif", "Voo-usaf-03710.tif", 1.0),
+        ("Voo-usaf-11795 (3).tif", "Voo-usaf-11797.tif", 0.5),
     ],
 )
 def test_the_sequence_of_file_names(a: str, b: str, value: float | None) -> None:

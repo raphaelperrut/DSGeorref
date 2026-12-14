@@ -624,6 +624,14 @@
       "en": "provisional-corrections 1.0.0 file: who, why and the corrections in order",
       "pt-BR": "arquivo provisional-corrections 1.0.0: quem, por quê e as correções em ordem"
     },
+    "cmd.ops.provisional-components-evaluate": {
+      "en": "provisional components against the ground truth: links and components versus the true footprints, strips never joined",
+      "pt-BR": "componentes provisórios contra o gabarito: ligações e componentes versus as áreas verdadeiras, faixas nunca juntas"
+    },
+    "arg.pc_overlap": {
+      "en": "share of the smaller true footprint two photos of a strip must overlap to be neighbours (default 0.2)",
+      "pt-BR": "parte da menor área verdadeira que duas fotos da faixa precisam sobrepor para serem vizinhas (padrão 0,2)"
+    },
     "arg.render_graph": {
       "en": "folder of ops reference-graph: renders seeds and recovered photos, refuses invalidated ones",
       "pt-BR": "pasta do ops reference-graph: renderiza as seeds e as fotos recuperadas e recusa as invalidadas"

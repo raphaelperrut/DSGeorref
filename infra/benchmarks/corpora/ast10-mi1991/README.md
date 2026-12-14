@@ -391,3 +391,19 @@ Só entram tabelas e hashes; imagens, pontos e poses ficaram no PC do Owner.
   (homografia, cerca de 100 m pelo relevo) passa para a dependente sem que o SGV da aresta o
   meça. Os dois caminhos de melhoria (mosaico das seeds vizinhas; seeds como ortofoto com
   camera-fit na dependente) ficaram registrados no EPIC-055 (#417).
+
+## EPIC-054: componentes espaciais provisórios
+
+`epic-054-componentes.ps1` (Lote 4) monta os componentes de duas formas, cada uma com
+preview e avaliação contra o gabarito (`ops provisional-components-evaluate`):
+- **Lote:** as 33 fotos do manifesto, com a sequência dos nomes e as miniaturas.
+- **Por partição:** as fotos da rodada do EPIC-111, com as áreas prováveis dos candidatos.
+
+São vizinhas verdadeiras as fotos da mesma faixa (o `leakage_group`) cujas áreas no
+gabarito se sobrepõem em pelo menos 20% da menor. A avaliação mede:
+- precisão e revocação das ligações;
+- revocação e pureza dos componentes;
+- a precisão de cada fonte;
+- fotos de faixas diferentes juntas, que devem ser nenhuma.
+
+Os resultados entram em `benchmark-epic-054-componentes.json` no Lote 4b.
