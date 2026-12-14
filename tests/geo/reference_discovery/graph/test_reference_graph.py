@@ -169,7 +169,7 @@ def _broken(change: Any) -> dict[str, Any]:
         (lambda d: d["edges"][0].update(target="a2"), "seed aponta"),
         (lambda d: d["components"].pop(), "não conferem"),
         (lambda d: d.update(schema_version="2.0.0"), "versão"),
-        (lambda d: d["profile"].update(max_depth=2), "max_depth"),
+        (lambda d: d["profile"].update(max_depth=3), "max_depth"),
     ],
 )
 def test_a_graph_that_does_not_hold_together_is_refused(change: Any, message: str) -> None:

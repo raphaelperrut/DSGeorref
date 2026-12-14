@@ -1,31 +1,29 @@
-"""The `reference-graph` 1.0.0 document (EPIC-053, ADR-063): made by `graph_document` from the
-nodes and edges, read back by `parse_graph`, which fails closed when the graph does not hold
-together: an edge to nowhere, a seed that may not seed, an intra edge without evidence or not
-accepted by the dependent's own SGV, a dependent leaning on something that is not a seed (one
-hop only), two chosen edges for one photo, or components and resolution that are not what
-the edges give."""
+"""The `reference-graph` 1.1.0 document (EPIC-053, ADR-063; EPIC-055, ADR-065): made by
+`graph_document` from the nodes, the edges and the dependents' searches, read back by
+`parse_graph` (a 1.0.0 graph too), which fails closed when the graph does not hold together
+(checking.py) or when its components and resolution are not what the edges give."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
+from .checking import check_graph as _check
 from .components import Component, components, resolve
 from .errors import GraphError
 from .model import (
-    EXTERNAL,
     KINDS,
-    SEED_ORIGINS,
     STATES,
     VERDICTS,
     Approval,
+    Candidate,
     Edge,
     Evidence,
     GraphProfile,
     Node,
 )
 
-GRAPH_VERSION = "1.0.0"
-KEYS = {
+GRAPH_VERSION = "1.1.0"  # 1.0.0 is still read: no search, one hop, the default budget
+KEYS_1_0 = {
     "schema_version",
     "graph_id",
     "created_at",
@@ -38,6 +36,7 @@ KEYS = {
     "components",
     "resolution",
 }
+KEYS = KEYS_1_0 | {"search"}
 
 
 @dataclass(frozen=True)
@@ -49,6 +48,7 @@ class ReferenceGraph:
     diagnostics: dict[str, str]
     components: tuple[Component, ...]
     resolution: dict[str, dict[str, str | None]]
+    searches: dict[str, tuple[Candidate, ...]] = field(default_factory=dict)
 
 
 def _approval(raw: Any) -> Approval | None:
@@ -99,60 +99,9 @@ def _edge(raw: Mapping[str, Any]) -> Edge:
         raw.get("origin"),
         _evidence(raw.get("evidence")),
         bool(raw.get("chosen", False)),
+        int(raw.get("hop", 1)),
+        tuple(str(n) for n in raw.get("mosaic", ())),
     )
-
-
-def _seed_problem(edge: Edge, node: Node) -> str | None:
-    if not edge.target.startswith(EXTERNAL):
-        return "seed aponta para outra foto"
-    if edge.origin not in SEED_ORIGINS or edge.chosen or edge.evidence is not None:
-        return "seed malformada"
-    if edge.verified and not node.may_seed():
-        return "seed de foto que não pode ser referência (só aceita ou aprovada)"
-    if edge.verified and (edge.origin == "owner_approved") != (node.approval is not None):
-        return "origem da seed não confere com a aprovação"
-    return None
-
-
-def _intra_problem(edge: Edge, nodes: Mapping[str, Node], seeds: set[str]) -> str | None:
-    if edge.target not in nodes or edge.target == edge.source:
-        return "aresta intra para foto desconhecida"
-    if edge.evidence is None or edge.origin is not None:
-        return "aresta intra sem evidência direta"
-    if edge.verified and edge.evidence.verdict != "accepted":
-        return "aresta verificada sem aceite do SGV da dependente"
-    if edge.verified and edge.target not in seeds:
-        return "dependente apoiada em foto que não é seed (um salto só)"
-    if edge.chosen and edge.state == "refused":  # invalidated keeps the choice it had
-        return "aresta escolhida sem estar verificada"
-    return None
-
-
-def _no_provisional(edges: Sequence[Edge]) -> None:
-    """REQ-DIS-001: a provisional component (EPIC-054) is never an edge of the graph."""
-    if any(e.kind not in KINDS or "provisional" in (e.origin, e.reason) for e in edges):
-        raise GraphError("componente provisório nunca é aresta do grafo (REQ-DIS-001)")
-
-
-def _check(nodes: Mapping[str, Node], edges: Sequence[Edge]) -> None:
-    _no_provisional(edges)
-    seeds = {e.source for e in edges if e.kind == "seed" and e.verified}
-    ids: set[str] = set()
-    chosen: set[str] = set()
-    for edge in edges:
-        if edge.edge_id in ids or edge.source not in nodes:
-            raise GraphError(f"aresta {edge.edge_id}: repetida ou de foto desconhecida")
-        ids.add(edge.edge_id)
-        if edge.kind == "seed":
-            problem = _seed_problem(edge, nodes[edge.source])
-        else:
-            problem = _intra_problem(edge, nodes, seeds)
-        if problem is None and edge.chosen and (edge.source in chosen or edge.source in seeds):
-            problem = "mais de uma escolha para a mesma foto"
-        if problem is not None:
-            raise GraphError(f"aresta {edge.edge_id}: {problem}")
-        if edge.chosen:
-            chosen.add(edge.source)
 
 
 def _components(found: Sequence[Component]) -> list[dict[str, Any]]:
@@ -167,24 +116,45 @@ def _components(found: Sequence[Component]) -> list[dict[str, Any]]:
     ]
 
 
+def _profile_document(profile: GraphProfile) -> dict[str, Any]:
+    return {
+        "max_depth": profile.max_depth,
+        "choice": profile.choice,
+        "attempts_per_photo": profile.attempts_per_photo,
+        "attempts_total": profile.attempts_total,
+        "mosaic": profile.mosaic,
+    }
+
+
+def _search_document(searches: Mapping[str, Sequence[Candidate]]) -> dict[str, Any]:
+    return {
+        dependent: [{**c.__dict__, "sources": list(c.sources)} for c in candidates]
+        for dependent, candidates in sorted(searches.items())
+    }
+
+
 def graph_document(
     head: Mapping[str, Any],
     profile: GraphProfile,
     nodes: Sequence[Node],
     edges: Sequence[Edge],
     diagnostics: Mapping[str, str],
+    searches: Mapping[str, Sequence[Candidate]] | None = None,
 ) -> dict[str, Any]:
-    """`head`: graph_id, created_at, run and previous (the graph a retry starts from)."""
-    _check({n.node_id: n for n in nodes}, edges)
+    """`head`: graph_id, created_at, run and previous (the graph a retry starts from);
+    `searches`: the candidates of each dependent (ADR-065), when a search was made."""
+    found = dict(searches or {})
+    _check({n.node_id: n for n in nodes}, edges, profile, found)
     return {
         "schema_version": GRAPH_VERSION,
         **{k: head[k] for k in ("graph_id", "created_at", "run", "previous")},
-        "profile": {"max_depth": profile.max_depth, "choice": profile.choice},
+        "profile": _profile_document(profile),
         "nodes": [_node_document(n) for n in nodes],
         "edges": [_edge_document(e) for e in edges],
         "diagnostics": dict(sorted(diagnostics.items())),
+        "search": _search_document(found),
         "components": _components(components(nodes, edges)),
-        "resolution": resolve(nodes, edges, diagnostics),
+        "resolution": resolve(nodes, edges, diagnostics, found),
     }
 
 
@@ -212,28 +182,63 @@ def _edge_document(edge: Edge) -> dict[str, Any]:
         "origin": edge.origin,
         "evidence": None if evidence is None else dict(evidence.__dict__),
         "chosen": edge.chosen,
+        "hop": edge.hop,
+        "mosaic": list(edge.mosaic),
     }
 
 
+def _read(
+    document: Mapping[str, Any],
+) -> tuple[GraphProfile, tuple[Node, ...], tuple[Edge, ...], dict[str, tuple[Candidate, ...]]]:
+    raw = document["profile"]
+    profile = GraphProfile(
+        int(raw["max_depth"]),
+        str(raw["choice"]),
+        int(raw.get("attempts_per_photo", 3)),
+        raw.get("attempts_total"),
+        bool(raw.get("mosaic", False)),
+    )
+    nodes = tuple(_node(n) for n in document["nodes"])
+    edges = tuple(_edge(e) for e in document["edges"])
+    searches = {
+        str(d): tuple(
+            Candidate(
+                str(c["node"]),
+                tuple(c["sources"]),
+                c["score"],
+                c["overlap"],
+                str(c["state"]),
+                c["reason"],
+            )
+            for c in cs
+        )
+        for d, cs in document.get("search", {}).items()
+    }
+    return profile, nodes, edges, searches
+
+
 def parse_graph(document: Mapping[str, Any]) -> ReferenceGraph:
-    if set(document) != KEYS or document["schema_version"] != GRAPH_VERSION:
+    """A 1.1.0 graph, or a 1.0.0 one (EPIC-053: no search, one hop, the default budget)."""
+    version = document.get("schema_version")
+    expected = KEYS if version == GRAPH_VERSION else KEYS_1_0 if version == "1.0.0" else None
+    if expected is None or set(document) != expected:
         raise GraphError("grafo: campos ou versão inesperados")
     try:
-        raw = document["profile"]
-        profile = GraphProfile(int(raw["max_depth"]), str(raw["choice"]))
-        nodes = tuple(_node(n) for n in document["nodes"])
-        edges = tuple(_edge(e) for e in document["edges"])
-    except (KeyError, TypeError) as error:
+        profile, nodes, edges, searches = _read(document)
+    except (KeyError, TypeError, ValueError) as error:
+        if isinstance(error, GraphError):
+            raise
         raise GraphError(f"grafo malformado: {error}") from error
     by_id = {n.node_id: n for n in nodes}
     if len(by_id) != len(nodes):
         raise GraphError("grafo: nó repetido")
-    _check(by_id, edges)
+    _check(by_id, edges, profile, searches)
     diagnostics = dict(document["diagnostics"])
     found = components(nodes, edges)
-    resolution = resolve(nodes, edges, diagnostics)
+    resolution = resolve(nodes, edges, diagnostics, searches)
     if document["components"] != _components(found) or document["resolution"] != resolution:
         raise GraphError("grafo: componentes ou resolução não conferem com as arestas")
     return ReferenceGraph(
-        str(document["graph_id"]), profile, nodes, edges, diagnostics, tuple(found), resolution
-    )
+        str(document["graph_id"]), profile, nodes, edges, diagnostics, tuple(found), resolution,
+        searches,
+    )  # fmt: skip

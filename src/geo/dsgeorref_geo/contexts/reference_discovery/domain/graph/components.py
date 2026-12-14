@@ -13,7 +13,7 @@ all is isolated. A photo resolves to:
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
-from .model import Edge, Node
+from .model import Candidate, Edge, Node
 
 
 @dataclass(frozen=True)
@@ -62,8 +62,9 @@ def components(nodes: Sequence[Node], edges: Sequence[Edge]) -> list[Component]:
     parent = {n.node_id: n.node_id for n in nodes}
     for edge in edges:
         if edge.kind == "intra" and edge.verified:
-            a, b = _find(parent, edge.source), _find(parent, edge.target)
-            parent[max(a, b)] = min(a, b)
+            for other in edge.leans_on:  # a mosaic joins the dependent to all its photos
+                a, b = _find(parent, edge.source), _find(parent, other)
+                parent[max(a, b)] = min(a, b)
     seeds = {e.source for e in edges if e.kind == "seed" and e.verified}
     groups: dict[str, list[str]] = {}
     for node in nodes:
@@ -80,34 +81,58 @@ def components(nodes: Sequence[Node], edges: Sequence[Edge]) -> list[Component]:
     return found
 
 
+def _first_hop(edges: Sequence[Edge], seeds: set[str]) -> set[str]:
+    """The photos recovered at hop 1: their chosen, verified edge leans on seeds only."""
+    return {
+        e.source
+        for e in edges
+        if e.kind == "intra" and e.hop == 1 and e.chosen and e.verified and set(e.leans_on) <= seeds
+    }
+
+
+def _via(mine: Sequence[Edge], seeds: set[str], first: set[str]) -> str | None:
+    chosen = next((e for e in mine if e.chosen and e.verified), None)
+    if chosen is None:
+        return None
+    return chosen.target if set(chosen.leans_on) <= (seeds if chosen.hop == 1 else first) else None
+
+
 def resolve(
-    nodes: Sequence[Node], edges: Sequence[Edge], diagnostics: Mapping[str, str] | None = None
+    nodes: Sequence[Node],
+    edges: Sequence[Edge],
+    diagnostics: Mapping[str, str] | None = None,
+    searches: Mapping[str, Sequence[Candidate]] | None = None,
 ) -> dict[str, dict[str, str | None]]:
     """What each photo resolves to: {status, via, reason}; `diagnostics`: why a photo had
-    nothing to try (no candidate, no overlapping seed), from whoever built the graph."""
+    nothing to try (no candidate, no overlapping seed), from whoever built the graph. An
+    unresolved photo whose search left neighbours unexamined says the budget ran out
+    (`budget_exhausted`), never that its neighbours were refused (REQ-DIS-002)."""
     told = diagnostics or {}
+    left = {d for d, cs in (searches or {}).items() if any(c.state == "not_examined" for c in cs)}
     seeds = {e.source for e in edges if e.kind == "seed" and e.verified}
+    first = _first_hop(edges, seeds)
     by_source: dict[str, list[Edge]] = {}
     for edge in edges:
         by_source.setdefault(edge.source, []).append(edge)
     found: dict[str, dict[str, str | None]] = {}
     for node in nodes:
         mine = by_source.get(node.node_id, [])
+        via = _via(mine, seeds, first)
         if node.node_id in seeds:
             found[node.node_id] = {"status": "seed", "via": None, "reason": None}
-            continue
-        chosen = next((e for e in mine if e.chosen and e.verified), None)
-        if chosen is not None and chosen.target in seeds:
-            found[node.node_id] = {"status": "dependent", "via": chosen.target, "reason": None}
+        elif via is not None:
+            found[node.node_id] = {"status": "dependent", "via": via, "reason": None}
         else:
-            reason = told.get(node.node_id) or _why(mine)
+            reason = told.get(node.node_id) or _why(mine, node.node_id in left)
             found[node.node_id] = {"status": "unresolved", "via": None, "reason": reason}
     return found
 
 
-def _why(edges: Sequence[Edge]) -> str:
+def _why(edges: Sequence[Edge], budget_left: bool = False) -> str:
     if any(e.state == "invalidated" for e in edges):
         return "invalidated"
+    if budget_left:
+        return "budget_exhausted"
     if any(e.kind == "intra" for e in edges):
         return "all_neighbours_refused"
     return "no_seed_neighbour"

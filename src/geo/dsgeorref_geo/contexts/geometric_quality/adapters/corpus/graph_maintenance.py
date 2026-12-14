@@ -108,7 +108,9 @@ def _document(
         "run": document["run"],
         "previous": {"graph_id": graph.graph_id, "sha256": sha},
     }
-    return g.graph_document(head, graph.profile, graph.nodes, edges, graph.diagnostics)
+    return g.graph_document(
+        head, graph.profile, graph.nodes, edges, graph.diagnostics, graph.searches
+    )
 
 
 def check_file(

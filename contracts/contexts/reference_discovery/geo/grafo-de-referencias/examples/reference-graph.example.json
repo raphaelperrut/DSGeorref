@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "graph_id": "grafo-teste-1",
   "created_at": "2026-12-13T18:00:00+00:00",
   "run": {
@@ -14,7 +14,10 @@
   "previous": null,
   "profile": {
     "max_depth": 1,
-    "choice": "transfer_error_then_coverage"
+    "choice": "transfer_error_then_coverage",
+    "attempts_per_photo": 3,
+    "attempts_total": null,
+    "mosaic": false
   },
   "nodes": [
     {
@@ -105,7 +108,9 @@
       "reason": "sgv_accepted",
       "origin": "sgv_accepted",
       "evidence": null,
-      "chosen": false
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
     },
     {
       "edge_id": "a2->ref",
@@ -116,7 +121,9 @@
       "reason": "sgv_accepted",
       "origin": "sgv_accepted",
       "evidence": null,
-      "chosen": false
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
     },
     {
       "edge_id": "a3->a1",
@@ -134,7 +141,9 @@
         "coverage_cells": 0.6,
         "inlier_ratio": 0.5
       },
-      "chosen": true
+      "chosen": true,
+      "hop": 1,
+      "mosaic": []
     },
     {
       "edge_id": "a3->a2",
@@ -152,7 +161,9 @@
         "coverage_cells": 0.9,
         "inlier_ratio": 0.5
       },
-      "chosen": false
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
     },
     {
       "edge_id": "a4->a2",
@@ -170,7 +181,9 @@
         "coverage_cells": 0.3,
         "inlier_ratio": 0.5
       },
-      "chosen": false
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
     },
     {
       "edge_id": "b1->ref",
@@ -181,7 +194,9 @@
       "reason": "owner_approved",
       "origin": "owner_approved",
       "evidence": null,
-      "chosen": false
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
     },
     {
       "edge_id": "b2->b1",
@@ -199,7 +214,9 @@
         "coverage_cells": 0.7,
         "inlier_ratio": 0.5
       },
-      "chosen": true
+      "chosen": true,
+      "hop": 1,
+      "mosaic": []
     }
   ],
   "diagnostics": {
@@ -207,6 +224,7 @@
     "c1": "no_seed_neighbour",
     "c2": "no_seed_neighbour"
   },
+  "search": {},
   "components": [
     {
       "component_id": "c001",

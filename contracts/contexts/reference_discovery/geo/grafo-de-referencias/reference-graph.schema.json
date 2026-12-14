@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/reference-graph/1.0.0",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-graph/1.1.0",
   "title": "DSGeorref — grafo de referências verificadas",
-  "description": "EPIC-053 (ADR-063, REQ-REF-001). Um documento por execução, imutável: as fotos (nós), as arestas seed (foto → referência externa, aceita pelo SGV ou revisável aprovada por uma pessoa) e intra (dependente → seed, com evidência direta: o candidato próprio da dependente casado contra o render da seed e o veredito do SGV dela, com as métricas que comparam as tentativas por vizinhas diferentes), os componentes e o que cada foto resolve. Componentes e resolução são derivados das arestas e o leitor os recalcula (fail-closed). Um salto só (max_depth 1). Uma nova tentativa grava um grafo novo, com previous apontando o anterior.",
+  "description": "EPIC-053 (ADR-063, REQ-REF-001) e EPIC-055 (ADR-065, REQ-DIS-002, REQ-MOS-002). Um documento por execução, imutável: as fotos (nós), as arestas seed (foto → referência externa, aceita pelo SGV ou revisável aprovada por uma pessoa) e intra (dependente → foto em que se apoia, com evidência direta: o candidato próprio da dependente casado contra o render daquela foto, ou do mosaico de várias, e o veredito do SGV dela, com as métricas que comparam as tentativas), a busca de cada dependente (as candidatas, de onde vieram e o que se fez com elas: tentada, incompatível com o motivo, ou não examinada porque o orçamento acabou), os componentes e o que cada foto resolve. Salto 1: apoio numa seed; salto 2 (só com max_depth 2): numa foto recuperada no salto 1. Componentes e resolução são derivados e o leitor os recalcula (fail-closed). Uma nova tentativa grava um grafo novo, com previous apontando o anterior. O leitor ainda aceita a 1.0.0 (sem busca, um salto, orçamento padrão).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,13 +14,14 @@
     "profile",
     "nodes",
     "edges",
+    "search",
     "diagnostics",
     "components",
     "resolution"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "graph_id": {
       "type": "string",
@@ -99,14 +100,37 @@
       "additionalProperties": false,
       "required": [
         "max_depth",
-        "choice"
+        "choice",
+        "attempts_per_photo",
+        "attempts_total",
+        "mosaic"
       ],
       "properties": {
         "max_depth": {
-          "const": 1
+          "enum": [
+            1,
+            2
+          ]
         },
         "choice": {
           "const": "transfer_error_then_coverage"
+        },
+        "attempts_per_photo": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Tentativas no máximo por dependente; as candidatas compatíveis além disso ficam not_examined (budget_photo)."
+        },
+        "attempts_total": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Tentativas no máximo na rodada; null, sem limite. As que sobram ficam not_examined (budget_total)."
+        },
+        "mosaic": {
+          "type": "boolean",
+          "description": "Se uma tentativa pode usar o mosaico de várias fotos como uma referência (EPIC-055 Lote 3)."
         }
       }
     },
@@ -204,7 +228,9 @@
           "reason",
           "origin",
           "evidence",
-          "chosen"
+          "chosen",
+          "hop",
+          "mosaic"
         ],
         "properties": {
           "edge_id": {
@@ -295,6 +321,20 @@
                 }
               }
             ]
+          },
+          "hop": {
+            "enum": [
+              1,
+              2
+            ],
+            "description": "Intra: 1 apoiada numa seed, 2 numa foto recuperada no salto 1. Seed: sempre 1."
+          },
+          "mosaic": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Intra: as outras fotos cujos renders se juntam ao do target numa referência só; vazio quando é uma foto só."
           }
         }
       }
@@ -371,6 +411,68 @@
               "string",
               "null"
             ]
+          }
+        }
+      }
+    },
+    "search": {
+      "type": "object",
+      "description": "Por dependente, as candidatas na ordem em que foram consideradas.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "node",
+            "sources",
+            "score",
+            "overlap",
+            "state",
+            "reason"
+          ],
+          "properties": {
+            "node": {
+              "type": "string"
+            },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "enum": [
+                  "overlap",
+                  "provisional"
+                ]
+              }
+            },
+            "score": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Score da ligação nos componentes provisórios (EPIC-054)."
+            },
+            "overlap": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "description": "Parte da área provável da dependente coberta pela da candidata."
+            },
+            "state": {
+              "enum": [
+                "tried",
+                "incompatible",
+                "not_examined"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Nulo só na tentada; budget_photo ou budget_total na não examinada; o motivo na incompatível."
+            }
           }
         }
       }
