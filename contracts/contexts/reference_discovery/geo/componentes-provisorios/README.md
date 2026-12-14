@@ -46,7 +46,9 @@ aresta com tipo, origem ou motivo `provisional`.
 ## Construção (`ops provisional-components`, EPIC-054 Lote 2)
 
 `ops provisional-components MANIFESTO --profile PERFIL --out DIR [--run DIR] [--metadata DIR]
-[--root DIR]`. O perfil provisório está em `infra/discovery-profiles/componentes-provisorios-0.1.0.json`.
+[--root DIR]`. O perfil provisório em uso é `infra/discovery-profiles/componentes-provisorios-0.2.0.json`:
+pesos 0,3/0,3/0,3/0,1 e limiar 0,40, escolhido pelo Owner com o benchmark do AST-10
+(`benchmark-epic-054-componentes.json`). O 0.1.0 (limiar 0,50) fica como registro.
 
 - **Fotos:** os alvos dos pares positivos, da execução com `--run` (do mesmo corpus) ou do
   manifesto. O nó é o asset da foto.

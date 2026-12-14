@@ -101,3 +101,27 @@ def test_the_visual_budget_goes_to_the_best_pairs_first() -> None:
 def test_the_profile_in_infra_is_the_example() -> None:
     infra = ROOT / "infra/discovery-profiles/componentes-provisorios-0.1.0.json"
     assert pc.parse_profile(json.loads(infra.read_text("utf-8"))) == PROFILE
+
+
+def test_profile_0_2_0_is_the_one_the_benchmark_measured() -> None:
+    """EPIC-054 Lote 4b: the Owner's threshold of 0.40 (14/12/2026), measured on the AST-10;
+    the benchmark cites both profiles by SHA-256."""
+    import hashlib
+
+    path = ROOT / "infra/discovery-profiles/componentes-provisorios-0.2.0.json"
+    profile = pc.parse_profile(json.loads(path.read_text("utf-8")))
+    assert profile.threshold == 0.4 and profile.weights == PROFILE.weights
+    benchmark = json.loads(
+        (
+            ROOT / "infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-054-componentes.json"
+        ).read_text("utf-8")
+    )
+    for version, cited in benchmark["profiles"].items():
+        data = (ROOT / cited["path"]).read_bytes()
+        assert cited["sha256"] == hashlib.sha256(data).hexdigest(), version
+    measured = benchmark["partitions"]["development"]["profile_0_2_0_same_clues"]
+    assert measured["components"]["purity"] == 1.0
+    assert all(
+        not p["profile_0_2_0_same_clues"]["different_strips_together"]
+        for p in benchmark["partitions"].values()
+    )

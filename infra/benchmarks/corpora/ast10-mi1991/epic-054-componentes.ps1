@@ -29,7 +29,7 @@ $env:DSGEOREF_CORPUS_ROOT = $Corpus
 $Py = ".venv\Scripts\python"
 
 $Manifesto = "infra\benchmarks\corpora\ast10-mi1991\corpus-manifest.json"
-$PerfilComponentes = "infra\discovery-profiles\componentes-provisorios-0.1.0.json"
+$PerfilComponentes = "infra\discovery-profiles\componentes-provisorios-0.2.0.json"
 
 function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
     Write-Host "== $Comando $Arquivo"
