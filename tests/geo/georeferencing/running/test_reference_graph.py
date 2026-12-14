@@ -213,3 +213,107 @@ def test_the_ai_matcher_needs_its_pack(strip: dict[str, Path], tmp_path: Path) -
     """With --modelpack the attempts use the run's AI matcher (BC-009 builds it)."""
     code, report = graph(strip, tmp_path / "g", "--modelpack", str(tmp_path / "pack.json"))
     assert code == 1 and "--pack-dir" in report["problems"][0]
+
+
+@pytest.fixture(scope="module")
+def built(strip: dict[str, Path]) -> Path:
+    out = strip["base"] / "grafo-base"
+    assert graph(strip, out)[0] == 0
+    return out
+
+
+def render(strip: dict[str, Path], out: Path, *extra: str, folders=None) -> tuple[int, dict]:
+    candidates, verdicts = folders or (strip["candidates"], strip["verdicts"])
+    args = [str(strip["manifest"]), "--candidates", str(candidates), "--verdicts", str(verdicts)]
+    args += ["--output-profile", str(strip["output"]), "--out", str(out)]
+    args += ["--root", str(strip["root"]), "--pair", A, "--pair", B, *extra]
+    return run(*args, command="georef-render")
+
+
+def test_the_render_takes_the_recovered_photo_through_the_graph(
+    strip: dict[str, Path], built: Path, tmp_path: Path
+) -> None:
+    """Lote 3: without the graph only A becomes a COG; with it, B too, from its chosen
+    attempt, and its provenance names the graph and A's candidate."""
+    code, alone = render(strip, tmp_path / "sem")
+    assert code == 0 and list(alone["rendered"]) == [A] and B in alone["not_rendered"]
+    code, report = render(strip, tmp_path / "com", "--graph", str(built))
+    assert code == 0 and sorted(report["rendered"]) == sorted([A, B]), report
+    assert report["graph"]["dependents"] == {B: A} and report["graph"]["approved"] == []
+    provenance = json.loads((tmp_path / "com" / B / "provenance.json").read_text("utf-8"))
+    roles = {i["role"]: i["name"] for i in provenance["inputs"]}
+    assert roles["reference_graph"] == "reference-graph.json"
+    assert roles["seed_candidate"] == f"candidatos/{A}.json"
+    assert roles["candidate"] == f"tentativas/{B}--{A}.json"
+
+
+def _copy(strip: dict[str, Path], tmp_path: Path) -> tuple[Path, Path]:
+    import shutil
+
+    candidates = shutil.copytree(strip["candidates"], tmp_path / "candidatos")
+    verdicts = shutil.copytree(strip["verdicts"], tmp_path / "vereditos")
+    return Path(candidates), Path(verdicts)
+
+
+def test_a_changed_seed_invalidates_what_leaned_on_it(
+    strip: dict[str, Path], built: Path, tmp_path: Path
+) -> None:
+    """ADR-063 (D7): A's verdict is not the one the graph recorded any more: A's seed and
+    B's edge through A are invalidated, the graph is written again naming the old one, and
+    the render refuses both photos."""
+    check = ["--candidates", str(strip["candidates"]), "--verdicts", str(strip["verdicts"])]
+    code, report = run(str(built), *check, command="reference-graph-check")
+    assert code == 0 and report["changed"] == {} and report["invalidated"] == []
+    folders = _copy(strip, tmp_path)
+    path = folders[1] / f"{A}.json"
+    verdict = json.loads(path.read_text("utf-8"))
+    verdict["evidence_digest"] = "0" * 64
+    path.write_text(json.dumps(verdict), encoding="utf-8")
+    args = ["--candidates", str(folders[0]), "--verdicts", str(folders[1])]
+    code, report = run(
+        str(built), *args, "--out", str(tmp_path / "novo"), command="reference-graph-check"
+    )
+    assert code == 3 and report["changed"] == {A: "verdict_changed"}
+    assert sorted(report["invalidated"]) == sorted([f"{A}->ref", f"{B}--{A}"])
+    assert report["resolution"][B] == {"status": "unresolved", "via": None, "reason": "invalidated"}
+    fresh = g.parse_graph(json.loads((tmp_path / "novo/reference-graph.json").read_text("utf-8")))
+    old = json.loads((built / "reference-graph.json").read_text("utf-8"))
+    assert fresh.resolution[B]["reason"] == "invalidated" and fresh.graph_id != old["graph_id"]
+    code, rendered = render(strip, tmp_path / "r", "--graph", str(built), folders=folders)
+    assert rendered["rendered"] == {} and rendered["not_rendered"] == {
+        A: "grafo: invalidated",
+        B: "grafo: invalidated",
+    }
+
+
+def test_a_person_approves_a_reviewable_photo_as_a_reference(
+    strip: dict[str, Path], tmp_path: Path
+) -> None:
+    """D2 (Owner's note): B is reviewable; a person approves it as a reference. It becomes
+    an owner_approved seed, the verdict untouched; an accepted photo cannot be approved."""
+    approve = ["--approve", B, "--by", "raphaelperrut", "--reason", "preciosismo na borda"]
+    code, report = graph(strip, tmp_path / "aprovado", *approve)
+    assert code == 0 and report["seeds"] == 2 and report["attempts"] == 0
+    document = json.loads((tmp_path / "aprovado/reference-graph.json").read_text("utf-8"))
+    node = next(n for n in document["nodes"] if n["node_id"] == B)
+    assert node["verdict"] == "reviewable" and node["approval"]["by"] == "raphaelperrut"
+    seed = next(e for e in document["edges"] if e["source"] == B)
+    assert seed["kind"] == "seed" and seed["origin"] == "owner_approved"
+    code, again = graph(strip, tmp_path / "depois", "--previous", str(tmp_path / "aprovado"))
+    assert code == 0 and again["resolution"][B]["status"] == "seed"  # the approval carries
+    code, report = graph(strip, tmp_path / "x", "--approve", A, "--by", "r", "--reason", "x")
+    assert code == 1 and "só foto revisável" in report["problems"][0]
+
+
+def test_one_component_is_tried_again(strip: dict[str, Path], built: Path, tmp_path: Path) -> None:
+    """D8: --previous with --component redoes only that component; the new graph names the
+    earlier one."""
+    first = json.loads((built / "reference-graph.json").read_text("utf-8"))
+    component = next(c["component_id"] for c in first["components"] if B in c["nodes"])
+    out = tmp_path / "de-novo"
+    code, report = graph(strip, out, "--previous", str(built), "--component", component)
+    assert code == 0 and report["resolution"][B]["status"] == "dependent"
+    document = json.loads((out / "reference-graph.json").read_text("utf-8"))
+    assert document["previous"]["graph_id"] == first["graph_id"]
+    code, report = graph(strip, tmp_path / "y", "--component", component)
+    assert code == 1 and "--previous" in report["problems"][0]

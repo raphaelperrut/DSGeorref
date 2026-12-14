@@ -63,9 +63,9 @@ results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
 prints the output grids of an estimated homography, in the reference CRS and in EPSG:4674,
 with the native resolution; exit 0 the grid, 3 refused, 1 unusable;
 `ops georef-render MANIFEST --candidates DIR --verdicts DIR --output-profile FILE --out DIR
-[--root DIR] [--capture FILE] [--pair ID ...] [--project FILE]` (Lote 2; --project, the
-orthophoto by the rule of EPIC-111 Lote 4) renders the technical and EPSG:4674 COGs of every
-accepted photo, exit 0 all rendered, 3 some photo apart, 1 unusable; `ops cog-validate
+[--root DIR] [--capture FILE] [--pair ID ...] [--project FILE] [--graph DIR]` renders the
+COGs of every accepted photo (--project: EPIC-111 orthophoto; --graph: EPIC-053 recovered
+photos), exit 0 all rendered, 3 some photo apart, 1 unusable; `ops cog-validate
 FILE --output-profile FILE [--grid FILE --kind K] [--validity FILE]` validates a COG
 independently, exit 0 valid, 3 invalid, 1 unusable;
 `ops georef-render-demo MANIFEST --output-profile FILE --out DIR [--root DIR]
@@ -127,7 +127,7 @@ COMMANDS: tuple[str, ...] = (
         "sgv-calibrate",
         "provenance-check",
         *("source-fetch", "source-index", "source-elevation", "source-stac"),
-        *("camera-fit", "project-setup", "reference-graph"),
+        *("camera-fit", "project-setup", "reference-graph", "reference-graph-check"),
         "plan-eligibility",
         "plan-create",
         "plan-show",
@@ -254,7 +254,7 @@ _CORPUS_CALLS: dict[str, Any] = {
         Path(a.output_profile),
         Path(a.out),
         {"root": _path(a.root), "env": env, "capture": _path(a.capture), "pairs": a.pair or ()}
-        | {"project": _path(a.project)},
+        | {"project": _path(a.project), "graph": _path(a.graph)},
     ),
     "georef-render-demo": lambda mod, a, man, env: mod.georef_render_demo_file(
         man,

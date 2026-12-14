@@ -41,6 +41,7 @@ from ...domain import corpus, sgv
 from ...domain.corpus.records import Manifest
 from .checking import corpus_root, load
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .graph_rendering import GraphSources, Source, own, sources_of
 
 OK, PROBLEMS, UNUSABLE = 0, 3, 1
 
@@ -63,10 +64,10 @@ def _inputs(
     return manifest, run, parsed, metadata
 
 
-def _accepted(folders: tuple[Path, Path], pair_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
+def _accepted(files: Source, pair_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """The candidate and its verdict, bound together."""
-    candidate = load(folders[0] / f"{pair_id}.json", "candidato")
-    document = load(folders[1] / f"{pair_id}.json", "veredito")
+    candidate = load(files.candidate, "candidato")
+    document = load(files.verdict, "veredito")
     verdict = sgv.parse_verdict(document, candidate.get("status") == "estimated")
     if verdict.candidate_sha256 != sgv.digest(candidate) or verdict.candidate_id != pair_id:
         raise corpus.CorpusError("o veredito é de outro candidato")
@@ -78,7 +79,7 @@ def _sha(path: Path) -> str:
 
 
 def _lineage(
-    manifest: Manifest, run: Mapping[str, Any], folders: tuple[Path, Path], pair_id: str
+    manifest: Manifest, run: Mapping[str, Any], files: Source, pair_id: str
 ) -> dict[str, Any]:
     """The lineage of a render (EPIC-044 Lote 3): the photo as a corpus asset, the
     candidate and the verdict as members of the georeference artifact set, and the SGV
@@ -87,7 +88,7 @@ def _lineage(
     asset = next(a for a in manifest.assets if a.asset_id == pair.target_asset_id)
     window = run["window_source"]
     georef = f"georef-{window}-{pair_id}"
-    verdict = load(folders[1] / f"{pair_id}.json", "veredito")
+    verdict = load(files.verdict, "veredito")
     inputs = [
         {
             "role": "target",
@@ -96,18 +97,16 @@ def _lineage(
             "origin": {"kind": "asset", "id": asset.asset_id},
         }
     ]
-    for role, folder, name in (
-        ("candidate", folders[0], "candidatos"),
-        ("verdict", folders[1], "vereditos"),
-    ):
+    for role, path in (("candidate", files.candidate), ("verdict", files.verdict)):
         inputs.append(
             {
                 "role": role,
-                "name": f"{name}/{pair_id}.json",
-                "sha256": _sha(folder / f"{pair_id}.json"),
+                "name": f"{path.parent.name}/{path.name}",
+                "sha256": _sha(path),
                 "origin": {"kind": "artifact_set", "id": georef},
             }
         )
+    inputs += [dict(e) for e in files.extra]  # EPIC-053: the graph and the seed
     sgv_profile = verdict["profile"]
     return {
         "artifact_set": f"render-{window}-{pair_id}",
@@ -137,6 +136,7 @@ def _render_all(
     settings: tuple[
         out.OutputProfile, out.CaptureMetadata | None, Path, LocalCorpusFiles, ProductChooser | None
     ],
+    graph: GraphSources | None = None,
 ) -> tuple[dict[str, Any], dict[str, str], list[str]]:
     profile, capture, target, files, chooser = settings
     assets = {a.asset_id: a for a in manifest.assets}
@@ -147,13 +147,17 @@ def _render_all(
         try:
             if "problem" in row:
                 raise corpus.CorpusError(f"a rodada não estimou este par: {row['problem']}")
-            candidate, verdict = _accepted(folders, pair_id)
-            if verdict["verdict"] != "accepted":
+            found = own(folders, pair_id) if graph is None else graph.source(pair_id)
+            if isinstance(found, str):
+                skipped[pair_id] = found
+                continue
+            candidate, verdict = _accepted(found, pair_id)
+            if verdict["verdict"] != "accepted" and not found.approved:
                 reason = f"veredito {verdict['verdict']}: só foto aceita pelo SGV vira COG"
                 skipped[pair_id] = reason
                 continue
             photo = files.locate(assets[pairs[pair_id].target_asset_id].path)
-            lineage = _lineage(manifest, run, folders, pair_id)
+            lineage = _lineage(manifest, run, found, pair_id)
             product = None if chooser is None else chooser.choose(folders[0], pair_id)
             rendered[pair_id] = render_photo(
                 photo, candidate, profile, capture, target / pair_id, lineage,
@@ -185,7 +189,8 @@ def render_file(
     options: Mapping[str, Any],
 ) -> tuple[dict[str, Any], int]:
     """`options`: root, env, capture (path or None), pairs (ids, empty for all), project
-    (path or None: the georef project of `ops project-setup`, EPIC-111 Lote 4)."""
+    (path or None: the georef project of `ops project-setup`, EPIC-111 Lote 4), graph
+    (path or None: the folder of `ops reference-graph`, EPIC-053 Lote 3)."""
     try:
         manifest, run, profile, capture = _inputs(
             manifest_path, folders, profile_path, options.get("capture")
@@ -198,12 +203,14 @@ def render_file(
         rows = _chosen(run, options.get("pairs") or ())
         project = options.get("project")
         chooser = None if project is None else ProductChooser(Path(project))
+        graph = sources_of(options, folders)
         target.mkdir(parents=True, exist_ok=True)
         settings = (profile, capture, target, LocalCorpusFiles(base), chooser)
-        rendered, skipped, apart = _render_all(manifest, {**run, "chosen": rows}, folders, settings)
+        chosen = {**run, "chosen": rows}
+        rendered, skipped, apart = _render_all(manifest, chosen, folders, settings, graph)
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
-    except (homography.GeoreferencingError, corpus.CorpusError, OSError) as error:
+    except (homography.GeoreferencingError, corpus.CorpusError, ValueError, OSError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     report = {
         "ok": not apart,
@@ -218,6 +225,8 @@ def render_file(
         "not_rendered": skipped,
         "problems": apart,
     }
+    if graph is not None:  # EPIC-053: which photos came through the graph
+        report["graph"] = graph.summary(rendered)
     (target / "render.json").write_text(
         json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
     )

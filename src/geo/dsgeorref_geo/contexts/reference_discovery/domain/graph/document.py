@@ -121,7 +121,7 @@ def _intra_problem(edge: Edge, nodes: Mapping[str, Node], seeds: set[str]) -> st
         return "aresta verificada sem aceite do SGV da dependente"
     if edge.verified and edge.target not in seeds:
         return "dependente apoiada em foto que não é seed (um salto só)"
-    if edge.chosen and not edge.verified:
+    if edge.chosen and edge.state == "refused":  # invalidated keeps the choice it had
         return "aresta escolhida sem estar verificada"
     return None
 
