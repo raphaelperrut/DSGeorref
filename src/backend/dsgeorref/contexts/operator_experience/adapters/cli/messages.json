@@ -532,6 +532,10 @@
       "en": "folder of the camera.json written by camera-fit --out (default: the candidates folder)",
       "pt-BR": "pasta dos camera.json gravados pelo camera-fit --out (padrão: a pasta dos candidatos)"
     },
+    "arg.eval_graph": {
+      "en": "folder of ops reference-graph (needs --verdicts): what the graph made of each photo and the error of the recovered ones",
+      "pt-BR": "pasta do ops reference-graph (exige --verdicts): o que o grafo fez de cada foto e o erro das recuperadas"
+    },
     "cmd.ops.reference-graph": {
       "en": "verified reference graph of a verified run: tries every photo the SGV did not accept against the accepted photos that overlap it, each attempt judged by the photo's own SGV",
       "pt-BR": "grafo de referências verificadas de uma rodada já verificada: tenta cada foto que o SGV não aceitou contra as aceitas que se sobrepõem a ela, cada tentativa julgada pelo SGV da própria foto"

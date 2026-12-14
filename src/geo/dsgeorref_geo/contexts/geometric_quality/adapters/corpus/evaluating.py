@@ -17,6 +17,8 @@ carries the SGV verdict, each verdict checked against the SHA-256 of its candida
 With `--project FILE [--poses DIR]` (EPIC-111 Lote 5), the camera of `ops camera-fit` is
 measured on the same ground truth and the rule of the project names each pair's product
 (ortho_evaluating.py). A project that cannot be opened makes the input unusable.
+With `--graph DIR` (EPIC-053 Lote 4, needs --verdicts), what the reference graph made of each
+photo and the error of the recovered ones (graph_evaluating.py).
 """
 
 import json
@@ -33,6 +35,7 @@ from ...domain.corpus.gcp import GcpFile, gcp_violations, parse_gcp_set
 from ...domain.corpus.records import Manifest
 from .checking import candidate_document, corpus_root
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .graph_evaluating import add_graph
 from .ortho_evaluating import add_ortho
 from .verifying import read_verdicts
 
@@ -119,6 +122,28 @@ def _written(
     return [f"benchmark-result não gravado: {why}"] if why else []
 
 
+def _graph_needs(graph: Path | None, verdicts: Path | None) -> None:
+    if graph is not None and verdicts is None:
+        raise corpus.CorpusError("--graph exige --verdicts")
+
+
+def _graph(
+    report: dict[str, Any],
+    manifest: Manifest,
+    gcps: Any,
+    folders: tuple[Path, Path | None, Path | None],
+) -> list[str] | str:
+    """EPIC-053 Lote 4: the graph's problems (none without --graph), or why it cannot be
+    read."""
+    candidates, verdicts, graph = folders
+    if graph is None or verdicts is None:
+        return []
+    try:
+        return add_graph(report, manifest, gcps, (candidates, verdicts, graph))
+    except (OSError, ValueError) as error:
+        return f"grafo inutilizável: {error}"
+
+
 def evaluate_file(
     manifest_path: Path,
     folder: Path,
@@ -126,9 +151,13 @@ def evaluate_file(
     env: Mapping[str, str],
     verdicts: Path | None = None,
     result: tuple[Path, str] | None = None,
-    camera: tuple[Path | None, Path | None] = (None, None),
+    camera: tuple[Path | None, ...] = (None, None),
 ) -> tuple[dict[str, Any], int]:
+    """`camera`: the georef project and the folder of the poses (EPIC-111 Lote 5) and,
+    third, the folder of a reference graph (EPIC-053 Lote 4), which needs `verdicts`."""
+    graph = (*camera, None)[2]
     try:
+        _graph_needs(graph, verdicts)
         manifest, run, ran = _open(manifest_path, folder, result is not None and verdicts is None)
         chooser = None if camera[0] is None else ProductChooser(camera[0])
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -148,6 +177,10 @@ def evaluate_file(
     report = evaluate(manifest, candidates, gcps, ran, decisions)
     if chooser is not None:
         problems += add_ortho(report, manifest, gcps, (folder, camera[1]), chooser)
+    found = _graph(report, manifest, gcps, (folder, verdicts, graph))
+    if isinstance(found, str):
+        return {"ok": False, "problems": [found]}, UNUSABLE
+    problems += found
     if result is not None and summary is not None:
         problems += _written(manifest, report, summary, run, result, problems)
     report = {"ok": not problems, "profile": run.get("profile"), **report, "problems": problems}
