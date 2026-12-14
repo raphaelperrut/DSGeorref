@@ -584,6 +584,22 @@
       "en": "with --previous: try only this component of the earlier graph again",
       "pt-BR": "com --previous: tenta de novo só este componente do grafo anterior"
     },
+    "arg.graph_components": {
+      "en": "provisional components (file or folder of ops provisional-components): their photos become candidates of the dependents beside them",
+      "pt-BR": "componentes provisórios (arquivo ou pasta do ops provisional-components): as fotos de cada componente viram candidatas das dependentes dele"
+    },
+    "arg.graph_max_depth": {
+      "en": "hops of the search: 1 (seeds only) or 2 (also photos recovered at hop 1); default 1",
+      "pt-BR": "saltos da busca: 1 (só seeds) ou 2 (também fotos recuperadas no salto 1); padrão 1"
+    },
+    "arg.graph_attempts_photo": {
+      "en": "attempts per dependent photo, across both hops; default 3",
+      "pt-BR": "tentativas por foto dependente, somando os dois saltos; padrão 3"
+    },
+    "arg.graph_attempts_total": {
+      "en": "attempts in all; default no limit",
+      "pt-BR": "tentativas no total; padrão sem limite"
+    },
     "cmd.ops.provisional-components": {
       "en": "provisional spatial components of a lot: clues from file names, marginal metadata, probable areas and thumbnails; never a proof of overlap",
       "pt-BR": "componentes espaciais provisórios de um lote: pistas dos nomes, dos metadados marginais, das áreas prováveis e das miniaturas; nunca prova de sobreposição"

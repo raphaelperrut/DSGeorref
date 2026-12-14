@@ -51,6 +51,7 @@ class Photo:
     candidate: Mapping[str, Any]
     mask: Path | None = None  # the folder of its analysis mask (the run's --masks)
     terrain: Box | None = None  # the mask's terrain box, the SGV's useful area then
+    support: bool = False  # a photo recovered at hop 1, a reference at hop 2 (ADR-065)
 
 
 @dataclass(frozen=True)
@@ -97,8 +98,9 @@ def _write(path: Path, document: Mapping[str, Any]) -> None:
 
 
 def seed_reference(seed: Photo, settings: Settings) -> Path:
-    """The seed's technical COG, rendered once."""
-    folder = settings.out / "seeds" / seed.pair_id
+    """The seed's technical COG, rendered once; a photo recovered at hop 1 is rendered from
+    the attempt that recovered it, in `apoios/` (EPIC-055)."""
+    folder = settings.out / ("apoios" if seed.support else "seeds") / seed.pair_id
     raster = folder / "technical.tif"
     if not raster.is_file():
         render_photo(seed.path, seed.candidate, settings.output, None, folder)
@@ -111,8 +113,12 @@ def _metric(verdict: Mapping[str, Any], name: str) -> float | None:
 
 
 def attempt(dependent: Photo, seed: Photo, settings: Settings) -> g.Edge:
-    """The intra edge of `dependent` through `seed`: verified or refused, with evidence."""
-    crs, box = footprint(dependent.candidate) or ("", (0.0, 0.0, 0.0, 0.0))
+    """The intra edge of `dependent` through `seed`: verified or refused, with evidence.
+    A dependent with no candidate of its own (EPIC-055, ADR-065) is matched in the seed's
+    whole area: its rendering is all the reference there is."""
+    own = footprint(dependent.candidate)
+    crs, box = own or footprint(seed.candidate) or ("", (0.0, 0.0, 0.0, 0.0))
+    window = box if own is None else _grown(box)
     reference = seed_reference(seed, settings)
     pair = pipeline.PairInput(
         candidate_id=dependent.pair_id,
@@ -122,7 +128,7 @@ def attempt(dependent: Photo, seed: Photo, settings: Settings) -> g.Edge:
         reference_path=reference,
         reference_sha256=_sha(reference),
         frame=homography.MapFrame(crs),
-        window=_grown(box),
+        window=window,
         mask=dependent.mask,
     )
     candidate, gcps = pipeline.georeference_with_gcps(pair, settings.matching, settings.external)

@@ -38,7 +38,9 @@ class GraphSources:
         self.folder, self.folders = folder, folders
         self.graph, _, self.sha = load_graph(folder)
         edges, _ = refreshed(self.graph, folders)
-        self.resolution = g.resolve(self.graph.nodes, edges, self.graph.diagnostics)
+        self.resolution = g.resolve(
+            self.graph.nodes, edges, self.graph.diagnostics, self.graph.searches
+        )
         self.chosen = {e.source: e for e in edges if e.kind == "intra" and e.chosen}
         self.nodes = {n.node_id: n for n in self.graph.nodes}
 
@@ -83,17 +85,27 @@ class GraphSources:
             or sgv.digest(load(verdict, "veredito da tentativa")) != evidence.verdict_sha256
         ):
             raise corpus.CorpusError("a tentativa escolhida não é a que o grafo registrou")
-        seed = self.folders[0] / f"{edge.target}.json"
-        extra = (
-            self._graph_input(),
-            {
-                "role": "seed_candidate",
-                "name": f"candidatos/{edge.target}.json",
-                "sha256": sgv.digest(load(seed, "candidato da seed")),
-                "origin": {"kind": "artifact_set", "id": f"georef-seed-{edge.target}"},
-            },
-        )
-        return Source(candidate, verdict, extra)
+        return Source(candidate, verdict, (self._graph_input(), self._leaned(edge)))
+
+    def _leaned(self, edge: g.Edge) -> dict[str, Any]:
+        """What the chosen attempt leaned on: the seed's candidate (hop 1) or, at hop 2, the
+        candidate of the attempt that recovered the supporting photo (ADR-065)."""
+        if edge.hop == 1:
+            path, name = self.folders[0] / f"{edge.target}.json", f"candidatos/{edge.target}.json"
+            role, origin = "seed_candidate", f"georef-seed-{edge.target}"
+        else:
+            support = self.chosen[edge.target].edge_id
+            path, name = (
+                self.folder / "tentativas" / f"{support}.json",
+                f"tentativas/{support}.json",
+            )
+            role, origin = "support_candidate", self.graph.graph_id
+        return {
+            "role": role,
+            "name": name,
+            "sha256": sgv.digest(load(path, "candidato em que a tentativa se apoiou")),
+            "origin": {"kind": "artifact_set", "id": origin},
+        }
 
 
 def own(folders: tuple[Path, Path], pair_id: str) -> Source:

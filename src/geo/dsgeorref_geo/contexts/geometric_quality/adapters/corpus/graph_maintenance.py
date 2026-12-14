@@ -127,7 +127,7 @@ def check_file(
         "graph_id": graph.graph_id,
         "changed": reasons,
         "invalidated": invalidated,
-        "resolution": g.resolve(graph.nodes, edges, graph.diagnostics),
+        "resolution": g.resolve(graph.nodes, edges, graph.diagnostics, graph.searches),
         "graph": None,
     }
     if out is not None and reasons:

@@ -2,8 +2,9 @@
 `reference-graph` (Lote 2) builds the verified reference graph of a run already verified,
 trying the photos the SGV did not accept against the accepted ones that overlap them; with
 --approve, reviewable photos a person approves are references too, and --previous with
---component tries one component again (Lote 3). `reference-graph-check` (Lote 3) says what
-changed since a graph and what that invalidates. `provisional-components` (EPIC-054 Lote 2)
+--component tries one component again (Lote 3); --components, --max-depth and the attempt
+budgets drive its neighbour search (EPIC-055 Lote 2). `reference-graph-check` (Lote 3) says
+what changed since a graph and what that invalidates. `provisional-components` (EPIC-054 Lote 2)
 groups the photos that are probably neighbours, from clues, never proof. With
 --modelpack the attempts use the AI matcher (built by BC-009), as the run did."""
 
@@ -29,6 +30,8 @@ def _graph(mod: Any, a: Any) -> Any:
     options = {"root": _path(a.root), "env": a.env, "masks": _path(a.masks)}
     options |= {"approve": a.approve or (), "by": a.by, "reason": a.reason}
     options |= {"previous": _path(a.previous), "component": a.component}
+    options |= {"components": _path(a.components), "max_depth": a.max_depth}
+    options |= {"attempts_per_photo": a.attempts_per_photo, "attempts_total": a.attempts_total}
     if a.modelpack is None:
         return mod.reference_graph_file(Path(a.manifest), folders, profiles, Path(a.out), options)
     if a.pack_dir is None or a.registry is None:
@@ -129,3 +132,7 @@ def graph_arguments(leaf: Any, action: str, m: Any) -> None:
     leaf.add_argument("--reason", help=m("arg.graph_reason"))
     leaf.add_argument("--previous", help=m("arg.graph_previous"))
     leaf.add_argument("--component", help=m("arg.graph_component"))
+    leaf.add_argument("--components", help=m("arg.graph_components"))  # EPIC-055 Lote 2
+    leaf.add_argument("--max-depth", type=int, choices=(1, 2), help=m("arg.graph_max_depth"))
+    leaf.add_argument("--attempts-per-photo", type=int, help=m("arg.graph_attempts_photo"))
+    leaf.add_argument("--attempts-total", type=int, help=m("arg.graph_attempts_total"))
