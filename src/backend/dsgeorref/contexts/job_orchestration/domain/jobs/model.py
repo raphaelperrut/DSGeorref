@@ -310,8 +310,8 @@ def _well_formed(envelope: Mapping[str, Any]) -> bool:
     if not all(isinstance(value, str) and value.isprintable() for value in envelope.values()):
         return False
     try:
-        for field in ENVELOPE_IDS:
-            UUID(envelope[field])
+        for key in ENVELOPE_IDS:
+            UUID(envelope[key])
     except ValueError:
         return False
     return (
