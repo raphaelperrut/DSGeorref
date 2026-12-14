@@ -21,7 +21,8 @@ LICENSE_INVENTORY_PATH = FOUNDATION_ROOT / "license-inventory.json"
 DEPENDENCY_INVENTORY_PATH = FOUNDATION_ROOT / "dependency-inventory.json"
 
 # TASK-0773 authority: historical cb198c9 + approved HTTP supplement de58c48.
-# Exact inputs include the controlled dependency remediations sourced from PRs #1071 and #1101.
+# Exact inputs include the controlled dependency remediations sourced from PRs #1071, #1101,
+# #1189 and #1242.
 # Validation performs no resolution or network access.
 PYTHON_GRAPH = "docs/02-architecture/design-reviews/python-workspace-dependency-graph"
 PYTHON_INPUTS = "evidence/architecture/python-workspace-dependency-graph"
@@ -29,7 +30,7 @@ PYTHON_SUPPLEMENT = f"{PYTHON_GRAPH}/supplement-http-runtime-v1/supplement.json"
 APPROVED_PYTHON_DIGESTS = {
     f"{PYTHON_GRAPH}/approved-dependency-graph.yaml":
         "3a935da374f08cd79c4707577d699120c1fcf5fa31614ff978226e20661d756f",
-    PYTHON_SUPPLEMENT: "cf7d645f63cd2ef7231a5bb80669707fc5ed9e0b498815d027752c9b1c808cfc",
+    PYTHON_SUPPLEMENT: "483032281257f0a7623ffaa46eabae0128964ea926ddb2d94dee9f91312f4f08",
     f"{PYTHON_INPUTS}/resolution-inputs.json":
         "9d2718f7d3d3838a2d0297003ca84289e4d1ac8a957c9cb2c3a12b30b4fc3326",
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/resolution-delta.json":
@@ -41,8 +42,10 @@ APPROVED_PYTHON_DIGESTS = {
     # 2026-12-07 (Dependabot #1185, #1186): fastapi 0.165.1, uvicorn 0.55.0 and cryptography
     # 51.0.1, same dependencies on Python 3.12; their lock entries take the PyPI files and
     # metadata of the new versions, same wheel kinds as before.
-    "pyproject.toml": "b909e94afb5e12a47ad929e6e8a34397c5fe706cb095d1dbd399ab101d9fbb62",
-    "uv.lock": "8a33a2cf357071156d2d5be04fc2a906fae056a3ae84a599bb8911639112fc40",
+    # 2026-12-14 (Dependabot #1242): fastapi 0.167.0, psycopg 3.3.10, sqlalchemy 2.1.10,
+    # uvicorn 0.56.0 and ruff 0.17.7, same dependencies on Python 3.12; same procedure.
+    "pyproject.toml": "8efb2de28be558f7854b48d4e21003bd0dd84fa768934f6da3ceac311a8ee7a6",
+    "uv.lock": "d51ed0602cf848153806a71664148cb30cde5eafb2ea671047d89b3854eff6ab",
 }
 
 EXPECTED_REQUIREMENTS = [
