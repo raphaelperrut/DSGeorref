@@ -194,8 +194,8 @@ def _result(args: Any) -> tuple[Path, str] | None:
     return None if args.result is None else (Path(args.result), str(args.split))
 
 
-def _camera(args: Any) -> tuple[Path | None, Path | None]:  # georef-evaluate, EPIC-111
-    return _path(args.project), _path(args.poses)
+def _camera(args: Any) -> tuple[Path | None, ...]:  # georef-evaluate, EPIC-111 and 053
+    return _path(args.project), _path(args.poses), _path(args.graph)
 
 
 # Each corpus command: (geo module, parsed args, manifest, environment) -> (report, exit code).

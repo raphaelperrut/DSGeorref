@@ -317,3 +317,20 @@ def test_one_component_is_tried_again(strip: dict[str, Path], built: Path, tmp_p
     assert document["previous"]["graph_id"] == first["graph_id"]
     code, report = graph(strip, tmp_path / "y", "--component", component)
     assert code == 1 and "--previous" in report["problems"][0]
+
+
+def test_the_evaluation_measures_the_recovered_photo(strip: dict[str, Path], built: Path) -> None:
+    """Lote 4: georef-evaluate --graph says what the graph made of each photo and measures
+    the recovered one's own homography on the ground truth."""
+    args = [str(strip["manifest"]), "--candidates", str(strip["candidates"])]
+    args += ["--root", str(strip["root"]), "--verdicts", str(strip["verdicts"])]
+    code, report = run(*args, "--graph", str(built), command="georef-evaluate")
+    assert code == 0, report
+    row = next(r for r in report["pairs"] if r["pair_id"] == B)
+    assert row["graph"]["status"] == "dependent" and row["graph"]["via"] == A
+    assert row["graph_rmse_m"] < 10.0
+    summary = report["splits"]["development"]["summary"]["graph"]
+    assert (summary["usable_before"], summary["usable_after"], summary["recovered"]) == (1, 2, 1)
+    assert summary["median_rmse_m"]["recovered_through_graph"] == row["graph_rmse_m"]
+    code, report = run(*args[:5], "--graph", str(built), command="georef-evaluate")
+    assert code == 1 and "--verdicts" in report["problems"][0]
