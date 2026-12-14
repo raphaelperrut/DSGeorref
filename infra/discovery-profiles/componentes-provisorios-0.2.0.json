@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "componentes-provisorios",
+  "profile_version": "0.2.0",
+  "provisional": true,
+  "weights": {
+    "sequence": 0.3,
+    "metadata": 0.3,
+    "footprint": 0.3,
+    "visual": 0.1
+  },
+  "threshold": 0.4,
+  "sequence": {
+    "max_gap": 2
+  },
+  "metadata": {
+    "min_confidence": 0.2
+  },
+  "visual": {
+    "budget_pairs": 200,
+    "thumbnail_px": 256
+  }
+}

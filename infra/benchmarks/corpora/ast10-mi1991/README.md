@@ -406,4 +406,14 @@ gabarito se sobrepõem em pelo menos 20% da menor. A avaliação mede:
 - a precisão de cada fonte;
 - fotos de faixas diferentes juntas, que devem ser nenhuma.
 
-Os resultados entram em `benchmark-epic-054-componentes.json` no Lote 4b.
+`benchmark-epic-054-componentes.json` veio da rodada do Owner em 14/12/2026, com o perfil
+0.1.0, e mede o 0.2.0 sobre as mesmas pistas:
+- **Perfil 0.1.0 (limiar 0,50):** quase nada se juntou (revocação de 0% a 7%). Fotos seguidas
+  com área provável somam de 0,46 a 0,50, e os outros pares, no máximo cerca de 0,22.
+- **Perfil 0.2.0 (limiar 0,40, decisão do Owner):**
+  - development forma as duas faixas inteiras (12 e 3 fotos), com revocação e pureza 1,0;
+  - validation_protected fica com 4 + 2 + 2 fotos sozinhas (revocação 0,67, pureza 1,0). A
+    11791 não tem candidato, e a pista do nome sozinha não junta.
+- **Faixas diferentes:** nenhuma foto de faixas diferentes ficou junta, com nenhum perfil.
+- **Sem áreas prováveis nem metadados (o "lote"):** nada se junta. A numeração acerta todos
+  os pares seguidos, mas é uma fonte só, e as miniaturas quase não separam vizinhas.

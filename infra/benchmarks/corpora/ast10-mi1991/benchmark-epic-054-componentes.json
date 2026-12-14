@@ -1,0 +1,534 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark": "epic-054-componentes",
+  "epic": "EPIC-054",
+  "issue": 416,
+  "description": "Componentes espaciais provisórios (ADR-064) no AST-10, rodados no PC do Owner em 14/12/2026 com epic-054-componentes.ps1 e o perfil 0.1.0: 'lote' (as 33 fotos do manifesto, nomes e miniaturas) e as partições development e validation_protected (fotos da rodada do EPIC-111, com as áreas prováveis dos candidatos da IA 0.3.0). Vizinhas verdadeiras: mesma faixa (leakage_group) e áreas do gabarito sobrepostas em pelo menos 20% da menor. O perfil 0.2.0 (limiar 0,40, decisão do Owner em 14/12) foi medido sobre as mesmas pistas gravadas, com o mesmo código de agrupamento. Só ids, contagens, scores e hashes.",
+  "commands": "infra/benchmarks/corpora/ast10-mi1991/epic-054-componentes.ps1",
+  "commands_sha256_as_run": "20b56f3b35dbb8f37649604eba453cfdb37c2fb9be3efcd3534548bf0f5e51b1",
+  "corpus": {
+    "corpus_id": "ast10-mi1991",
+    "manifest_sha256": "cb2375cde8fcfa24369621aa1a2054261537051e9bbe0cc8d26a403f40ac2e25"
+  },
+  "profiles": {
+    "0.1.0": {
+      "path": "infra/discovery-profiles/componentes-provisorios-0.1.0.json",
+      "sha256": "637e9475c0bee021074c12eed2021a1ce86b4f8d1fcf31ace36e865c74eb161a",
+      "threshold": 0.5
+    },
+    "0.2.0": {
+      "path": "infra/discovery-profiles/componentes-provisorios-0.2.0.json",
+      "sha256": "b00bdcfb63d7fabaedf5a51571378457220719ee18d68ecf3c6f9c0f67523506",
+      "threshold": 0.4
+    }
+  },
+  "min_overlap": 0.2,
+  "partitions": {
+    "lote": {
+      "input": "manifest",
+      "photos": 33,
+      "true_neighbours": 28,
+      "overlaps_across_strips": 15,
+      "components_sha256": "9e4da2f434e1bb541f4673d4a59137b1df00a5cf6c54e18f17401ea731ee7390",
+      "clues_by_source": {
+        "sequence": 52,
+        "metadata": 0,
+        "footprint": 0,
+        "visual": 24
+      },
+      "visual_budget": {
+        "visual_examined": 52,
+        "visual_not_examined": 0
+      },
+      "profile_0_1_0_run": {
+        "links": {
+          "joined": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "components": {
+          "count": 33,
+          "sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "recall": 0.0,
+          "purity": null
+        },
+        "different_strips_together": [],
+        "sources": {
+          "sequence": {
+            "pairs": 52,
+            "precision": 0.5385,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "metadata": {
+            "pairs": 0,
+            "precision": null,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "footprint": {
+            "pairs": 0,
+            "precision": null,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "visual": {
+            "pairs": 24,
+            "precision": 0.75,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          }
+        }
+      },
+      "profile_0_2_0_same_clues": {
+        "links": {
+          "joined": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "components": {
+          "count": 33,
+          "sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "recall": 0.0,
+          "purity": null
+        },
+        "different_strips_together": [],
+        "missed": [
+          [
+            "ast10-03702",
+            "ast10-03703"
+          ],
+          [
+            "ast10-03703",
+            "ast10-03704"
+          ],
+          [
+            "ast10-03704",
+            "ast10-03705"
+          ],
+          [
+            "ast10-03705",
+            "ast10-03706"
+          ],
+          [
+            "ast10-03706",
+            "ast10-03707"
+          ],
+          [
+            "ast10-03707",
+            "ast10-03708"
+          ],
+          [
+            "ast10-03708",
+            "ast10-03709"
+          ],
+          [
+            "ast10-03709",
+            "ast10-03710"
+          ],
+          [
+            "ast10-03710",
+            "ast10-03711"
+          ],
+          [
+            "ast10-03711",
+            "ast10-03712"
+          ],
+          [
+            "ast10-03711",
+            "ast10-03713"
+          ],
+          [
+            "ast10-03712",
+            "ast10-03713"
+          ],
+          [
+            "ast10-11789",
+            "ast10-11790"
+          ],
+          [
+            "ast10-11790",
+            "ast10-11791"
+          ],
+          [
+            "ast10-11791",
+            "ast10-11792"
+          ],
+          [
+            "ast10-11792",
+            "ast10-11793"
+          ],
+          [
+            "ast10-11793",
+            "ast10-11794"
+          ],
+          [
+            "ast10-11794",
+            "ast10-11795"
+          ],
+          [
+            "ast10-8137",
+            "ast10-8138"
+          ],
+          [
+            "ast10-8138",
+            "ast10-8139"
+          ],
+          [
+            "ast10-8139",
+            "ast10-8140"
+          ],
+          [
+            "ast10-8140",
+            "ast10-8141"
+          ],
+          [
+            "ast10-8141",
+            "ast10-8142"
+          ],
+          [
+            "ast10-8142",
+            "ast10-8143"
+          ],
+          [
+            "ast10-8143",
+            "ast10-8144"
+          ],
+          [
+            "ast10-8144",
+            "ast10-8145"
+          ],
+          [
+            "ast10-8448",
+            "ast10-8449"
+          ],
+          [
+            "ast10-8449",
+            "ast10-8450"
+          ]
+        ]
+      },
+      "scores": {
+        "true_pairs": [
+          0.1625,
+          0.3325
+        ],
+        "other_pairs": [
+          0.15,
+          0.1625
+        ]
+      },
+      "visual_values": {
+        "true_pairs": [
+          0.1,
+          0.325
+        ],
+        "other_pairs": [
+          0.075,
+          0.125
+        ]
+      }
+    },
+    "development": {
+      "input": "run",
+      "photos": 15,
+      "true_neighbours": 14,
+      "overlaps_across_strips": 0,
+      "components_sha256": "a346ec9036997ddf65529a26efa27494e89dbb089839b499b5e59b55326aff49",
+      "clues_by_source": {
+        "sequence": 24,
+        "metadata": 0,
+        "footprint": 24,
+        "visual": 11
+      },
+      "visual_budget": {
+        "visual_examined": 24,
+        "visual_not_examined": 0
+      },
+      "profile_0_1_0_run": {
+        "links": {
+          "joined": 1,
+          "precision": 1.0,
+          "recall": 0.0714
+        },
+        "components": {
+          "count": 14,
+          "sizes": [
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "recall": 0.0714,
+          "purity": 1.0
+        },
+        "different_strips_together": [],
+        "sources": {
+          "sequence": {
+            "pairs": 24,
+            "precision": 0.5833,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "metadata": {
+            "pairs": 0,
+            "precision": null,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "footprint": {
+            "pairs": 24,
+            "precision": 0.5833,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "visual": {
+            "pairs": 11,
+            "precision": 0.9091,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          }
+        }
+      },
+      "profile_0_2_0_same_clues": {
+        "links": {
+          "joined": 13,
+          "precision": 1.0,
+          "recall": 0.9286
+        },
+        "components": {
+          "count": 2,
+          "sizes": [
+            12,
+            3
+          ],
+          "recall": 1.0,
+          "purity": 1.0
+        },
+        "different_strips_together": [],
+        "missed": []
+      },
+      "scores": {
+        "true_pairs": [
+          0.226841,
+          0.502763
+        ],
+        "other_pairs": [
+          0.185105,
+          0.217945
+        ]
+      },
+      "visual_values": {
+        "true_pairs": [
+          0.125,
+          0.275
+        ],
+        "other_pairs": [
+          0.075,
+          0.075
+        ]
+      }
+    },
+    "validation_protected": {
+      "input": "run",
+      "photos": 8,
+      "true_neighbours": 6,
+      "overlaps_across_strips": 0,
+      "components_sha256": "fa7c6fc12381ad4cf4f3bc3bac5e1d2045ed8e966e33df87c04ba561e9acb000",
+      "clues_by_source": {
+        "sequence": 12,
+        "metadata": 0,
+        "footprint": 8,
+        "visual": 8
+      },
+      "visual_budget": {
+        "visual_examined": 12,
+        "visual_not_examined": 0
+      },
+      "profile_0_1_0_run": {
+        "links": {
+          "joined": 0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "components": {
+          "count": 8,
+          "sizes": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "recall": 0.0,
+          "purity": null
+        },
+        "different_strips_together": [],
+        "sources": {
+          "sequence": {
+            "pairs": 12,
+            "precision": 0.5,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "metadata": {
+            "pairs": 0,
+            "precision": null,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "footprint": {
+            "pairs": 8,
+            "precision": 0.5,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          },
+          "visual": {
+            "pairs": 8,
+            "precision": 0.5,
+            "conflicts": 0,
+            "conflicts_truly_apart": 0
+          }
+        }
+      },
+      "profile_0_2_0_same_clues": {
+        "links": {
+          "joined": 4,
+          "precision": 1.0,
+          "recall": 0.6667
+        },
+        "components": {
+          "count": 4,
+          "sizes": [
+            4,
+            2,
+            1,
+            1
+          ],
+          "recall": 0.6667,
+          "purity": 1.0
+        },
+        "different_strips_together": [],
+        "missed": [
+          [
+            "ast10-11790",
+            "ast10-11791"
+          ],
+          [
+            "ast10-11791",
+            "ast10-11792"
+          ]
+        ]
+      },
+      "scores": {
+        "true_pairs": [
+          0.3,
+          0.480957
+        ],
+        "other_pairs": [
+          0.15,
+          0.218914
+        ]
+      },
+      "visual_values": {
+        "true_pairs": [
+          0.1,
+          0.125
+        ],
+        "other_pairs": [
+          0.125,
+          0.125
+        ]
+      }
+    }
+  },
+  "findings": [
+    "Com o 0.1.0, o limiar 0,5 ficou em cima dos pares verdadeiros: fotos seguidas com área provável somam 0,46 a 0,50 e os outros pares no máximo 0,23; só 03712-03713 se juntaram.",
+    "Qualquer limiar entre 0,35 e 0,45 dá o mesmo resultado; o Owner escolheu 0,40, no meio da folga.",
+    "Com o 0.2.0, development forma as duas faixas inteiras (12 e 3 fotos), com pureza e revocação de componentes 1,0; validation_protected fica com 4 + 2 + 2 sozinhas (revocação 0,67, pureza 1,0): a 11791 não tem candidato e só tem a pista do nome, que sozinha não junta.",
+    "Nenhuma foto de faixas diferentes ficou junta, com nenhum dos perfis.",
+    "Sem áreas prováveis nem metadados (o 'lote'), nada se junta: a numeração acerta todos os pares seguidos, mas é uma fonte só, e as miniaturas quase não separam vizinhas (0,10 a 0,33 nos pares verdadeiros, 0,07 a 0,12 nos outros).",
+    "Nenhum metadado marginal foi usado nesta rodada (a leitura do AST-10 do EPIC-048 ainda é pendência do Owner)."
+  ]
+}
