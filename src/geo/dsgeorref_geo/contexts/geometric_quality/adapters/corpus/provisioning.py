@@ -37,7 +37,7 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _targets(manifest: Manifest, run_dir: Path | None) -> tuple[list[str], dict[str, Any]]:
+def targets(manifest: Manifest, run_dir: Path | None) -> tuple[list[str], dict[str, Any]]:
     """The positive pairs (of the run, or of the manifest) and the input's reference."""
     positive = {p.pair_id for p in manifest.pairs if p.kind == "positive"}
     if run_dir is None:
@@ -49,7 +49,7 @@ def _targets(manifest: Manifest, run_dir: Path | None) -> tuple[list[str], dict[
     return pairs, {"kind": "run", "sha256": _sha(run_dir / "run.json")}
 
 
-def _photos(
+def photos_of(
     manifest: Manifest, pairs: list[str], run_dir: Path | None
 ) -> tuple[list[pc.Photo], dict[str, tuple[str, pc.clues.Box]]]:
     assets = {a.asset_id: a for a in manifest.assets}
@@ -76,9 +76,9 @@ def provisional_components_file(
     try:
         manifest = corpus.validate(corpus.parse(load(manifest_path, "manifesto")))
         profile = pc.parse_profile(load(profile_path, "perfil dos componentes"))
-        pairs, source = _targets(manifest, options.get("run"))
+        pairs, source = targets(manifest, options.get("run"))
         source.setdefault("sha256", _sha(manifest_path))
-        photos, areas = _photos(manifest, pairs, options.get("run"))
+        photos, areas = photos_of(manifest, pairs, options.get("run"))
         if (out_dir / DOCUMENT).exists():
             raise corpus.CorpusError(f"{DOCUMENT} já existe em --out (versões são imutáveis)")
     except (ValueError, KeyError, TypeError, OSError) as error:

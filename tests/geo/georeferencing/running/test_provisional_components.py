@@ -8,9 +8,11 @@ conflict. With a run, the probable areas of b-1 and b-2 overlap and they join to
 
 import hashlib
 import json
+import sqlite3
 from pathlib import Path
 from typing import Any
 
+import cv2
 import jsonschema
 import pytest
 import rasterio
@@ -134,3 +136,154 @@ def test_the_run_adds_the_probable_areas(lot, tmp_path: Path) -> None:
         *args[:-1], str(tmp_path / "outra"), "--run", str(folder), command="provisional-components"
     )
     assert code == 1 and "outro corpus" in report["problems"][0]
+
+
+def _made(lot, tmp_path: Path, with_run: bool = True) -> tuple[Path, Path]:
+    """The components of the lot with the metadata (and the run's areas)."""
+    folder = tmp_path / "execucao"
+    folder.mkdir()
+    digest = corpus.validate(corpus.parse(lot["document"])).digest
+    pairs = [{"pair_id": p["pair_id"]} for p in lot["document"]["pairs"]]
+    (folder / "run.json").write_text(json.dumps({"corpus_digest": digest, "pairs": pairs}))
+    for i, pair_id in enumerate(p["pair_id"] for p in lot["document"]["pairs"]):
+        candidate = {
+            "status": "estimated",
+            "homography": [[2.5, 0.0, 600.0 * i], [0.0, -2.5, 9000.0], [0.0, 0.0, 1.0]],
+            "target": {"width": 1200, "height": 1100},
+            "reference": {"crs": "EPSG:32723"},
+        }
+        (folder / f"{pair_id}.json").write_text(json.dumps(candidate), "utf-8")
+    out = tmp_path / "componentes"
+    args = [str(lot["manifest"]), "--profile", str(_profile(tmp_path, 0)), "--out", str(out)]
+    extra = ["--metadata", str(tmp_path / "metadados")] + (
+        ["--run", str(folder)] if with_run else []
+    )
+    code, _ = run(*args, *extra, command="provisional-components")
+    assert code == 3  # the stray metadata file
+    return out, folder
+
+
+def test_the_preview_draws_components_and_sheets(lot, tmp_path: Path) -> None:
+    """Lote 3 (D6): the GPKG of the probable areas coloured by component, the lines between
+    linked pairs, a contact sheet per component and the report."""
+    components, folder = _made(lot, tmp_path)
+    out = tmp_path / "preview"
+    args = [str(components), "--manifest", str(lot["manifest"]), "--out", str(out)]
+    code, report = run(
+        *args,
+        "--run",
+        str(folder),
+        "--root",
+        str(lot["root"]),
+        command="provisional-components-preview",
+    )
+    assert code == 0, report
+    assert report["gpkg"] == "componentes.gpkg" and report["crs"] == "EPSG:32723"
+    shared = [c for c in report["components"] if c["size"] > 1]
+    assert shared and all(c["color"] != "#9e9e9e" and c["weakest_join"] for c in shared)
+    assert {c["a"] + c["b"] for c in report["conflicts"]} >= {"faixa-a-alvo-1faixa-b-alvo-1"}
+    sheets = sorted(p.name for p in (out / "folhas").iterdir())
+    assert sheets == sorted(f"{c['component_id']}.png" for c in shared)  # nobody alone here
+    assert cv2.imread(str(out / "folhas" / sheets[0])) is not None
+    db = sqlite3.connect(out / "componentes.gpkg")
+    assert db.execute("PRAGMA application_id").fetchone()[0] == 0x47504B47
+    rows = db.execute("SELECT geom, node_id, component_id, color FROM componentes").fetchall()
+    assert len(rows) == 6 and all(r[0][:2] == b"GP" for r in rows)
+    lines = db.execute("SELECT estado FROM ligacoes").fetchall()
+    assert {"junta", "conflito"} <= {r[0] for r in lines}
+    assert db.execute("SELECT count(*) FROM layer_styles WHERE useAsDefault").fetchone()[0] == 2
+    srs = db.execute("SELECT srs_id FROM gpkg_geometry_columns").fetchall()
+    assert {r[0] for r in srs} == {32723}
+    db.close()
+    again, _ = run(*args, command="provisional-components-preview")
+    assert again == 1  # a preview is never written over
+
+
+def test_without_run_and_root_the_preview_is_the_report(lot, tmp_path: Path) -> None:
+    components, _ = _made(lot, tmp_path, with_run=False)
+    out = tmp_path / "preview"
+    args = [str(components), "--manifest", str(lot["manifest"]), "--out", str(out)]
+    code, report = run(*args, command="provisional-components-preview")
+    assert code == 0 and report["gpkg"] is None and report["sheets"] == []
+    assert not (out / "componentes.gpkg").exists() and (out / "preview.json").is_file()
+
+
+def test_a_correction_makes_a_new_version(lot, tmp_path: Path) -> None:
+    """Lote 3 (D7): who, when and why; the earlier version untouched; `previous` names it."""
+    components, _ = _made(lot, tmp_path, with_run=False)
+    first = (components / "provisional-components.json").read_bytes()
+    asked = tmp_path / "correcoes.json"
+    asked.write_text(json.dumps({
+        "schema_version": "1.0.0",
+        "by": "raphaelperrut",
+        "reason": "vi nas folhas de contato",
+        "corrections": [
+            {"kind": "merge", "nodes": ["faixa-b-alvo-1", "faixa-b-alvo-2"]},
+            {"kind": "move", "nodes": ["faixa-a-alvo-2"], "to": "cena-c-alvo-1", "reason": "teste"},
+        ],
+    }), "utf-8")  # fmt: skip
+    jsonschema.validate(
+        json.loads(asked.read_text()),
+        json.loads((CONTRACT / "provisional-corrections.schema.json").read_text()),
+    )
+    out = tmp_path / "corrigido"
+    code, report = run(
+        str(components),
+        "--correct",
+        str(asked),
+        "--out",
+        str(out),
+        command="provisional-components-correct",
+    )
+    assert code == 0, report
+    document, groups = _components(out)
+    assert (components / "provisional-components.json").read_bytes() == first
+    assert document["previous"]["sha256"] == hashlib.sha256(first).hexdigest()
+    assert ["faixa-b-alvo-1", "faixa-b-alvo-2"] in groups
+    assert ["cena-c-alvo-1", "faixa-a-alvo-2"] in groups and ["faixa-a-alvo-1"] in groups
+    fixes = document["corrections"]
+    assert [f["by"] for f in fixes] == ["raphaelperrut"] * 2
+    assert [f["reason"] for f in fixes] == ["vi nas folhas de contato", "teste"]
+    assert report["changed"]["after"] and report["corrections"] == 2
+    # Corrected again, the earlier corrections stay and the id keeps one base.
+    again = tmp_path / "corrigido-2"
+    asked.write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0.0",
+                "by": "x",
+                "reason": "y",
+                "corrections": [{"kind": "split", "nodes": ["faixa-b-alvo-2"]}],
+            }
+        )
+    )
+    code, second = run(
+        str(out),
+        "--correct",
+        str(asked),
+        "--out",
+        str(again),
+        command="provisional-components-correct",
+    )
+    assert code == 0 and second["components_id"].count("-corrigido-") == 1
+    assert len(_components(again)[0]["corrections"]) == 3
+    # A correction naming a photo the components do not have is refused.
+    asked.write_text(
+        json.dumps(
+            {
+                "schema_version": "1.0.0",
+                "by": "x",
+                "reason": "y",
+                "corrections": [{"kind": "merge", "nodes": ["faixa-a-alvo-1", "nada"]}],
+            }
+        )
+    )
+    code, refused = run(
+        str(out),
+        "--correct",
+        str(asked),
+        "--out",
+        str(tmp_path / "x"),
+        command="provisional-components-correct",
+    )
+    assert code == 1 and "desconhecida" in refused["problems"][0]

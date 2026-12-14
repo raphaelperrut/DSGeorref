@@ -30,13 +30,17 @@ pelo Owner em 14/12/2026).
   Pista não examinada conta zero. Nenhum peso sozinho alcança o limiar, então duas fotos só
   se juntam com duas fontes concordando. Uma pista de conflito (por exemplo, outro voo) impede
   a junção.
-- **Componentes** são as partes ligadas por score no limiar (D4).
+- **Componentes** são as partes ligadas por score no limiar (D4). Fotos em conflito, ou que
+  uma pessoa disse não serem vizinhas, nunca ficam no mesmo componente, nem por outras fotos.
+  As junções da pessoa entram primeiro; depois as automáticas, da mais forte para a mais
+  fraca, e uma junção que juntaria fotos separadas não é feita (Lote 3).
 - **Documento** `provisional-components` 1.0.0, separado do grafo (D5). Sempre
   `provisional: true`, sem arestas, seeds nem vereditos. O grafo de referências recusa
   qualquer aresta provisória (teste canônico
   `test_provisional_components_never_create_operational_edge`).
 - **Preview:** GPKG das áreas coloridas por componente, folhas de contato em PNG por
-  componente e relatório JSON (D6).
+  componente e relatório JSON (D6). O GPKG é gravado em SQLite pela norma OGC, sem GDAL no
+  produto, com estilo padrão para o QGIS.
 - **Correção humana** por `--correct ARQUIVO` (D7): juntar, separar, mover e "não são
   vizinhas". Grava quem, quando e o motivo, numa versão nova e imutável com `previous`.
 - **Onde fica** (D8): BC-005 (`reference_discovery/domain/provisional`), comando

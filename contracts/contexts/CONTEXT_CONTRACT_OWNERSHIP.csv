@@ -238,6 +238,8 @@ contracts/contexts/reference_discovery/geo/componentes-provisorios/provisional-c
 contracts/contexts/reference_discovery/geo/componentes-provisorios/provisional-components.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/componentes-provisorios/examples/provisional-components-profile.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/componentes-provisorios/examples/provisional-components.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/componentes-provisorios/provisional-corrections.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/componentes-provisorios/examples/provisional-corrections.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/ortorretificacao/examples/camera-profile-estimado.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/ortorretificacao/examples/camera-pose.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/ortorretificacao/examples/georef-project.example.json,BC-006,contexts,VERSIONED,NO

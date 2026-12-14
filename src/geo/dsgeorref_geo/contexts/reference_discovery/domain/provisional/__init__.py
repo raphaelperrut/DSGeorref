@@ -3,6 +3,7 @@ several sources, a versioned score, components a person can correct, and never p
 overlap or acceptance: nothing here becomes an edge of the reference graph (ADR-063)."""
 
 from .clues import Reading, comparable
+from .correcting import CORRECTIONS_VERSION, corrected_document, parse_corrections
 from .document import (
     COMPONENTS_VERSION,
     ProvisionalComponents,
@@ -18,6 +19,7 @@ from .profile import PROFILE_VERSION, ComponentsProfile, parse_profile
 __all__ = [
     "COMPONENTS_VERSION",
     "CORRECTIONS",
+    "CORRECTIONS_VERSION",
     "PROFILE_VERSION",
     "SOURCES",
     "Clue",
@@ -32,9 +34,11 @@ __all__ = [
     "Reading",
     "comparable",
     "components_document",
+    "corrected_document",
     "gather",
     "group",
     "joined",
     "parse_components",
+    "parse_corrections",
     "parse_profile",
 ]
