@@ -88,7 +88,7 @@ def add_graph(
 ) -> list[str]:
     graph, _, _ = load_graph(folders[2])
     edges, _ = refreshed(graph, (folders[0], folders[1]))
-    resolution = g.resolve(graph.nodes, edges, graph.diagnostics)
+    resolution = g.resolve(graph.nodes, edges, graph.diagnostics, graph.searches)
     chosen = {e.source: e for e in edges if e.kind == "intra" and e.chosen and e.verified}
     approved = {n.node_id for n in graph.nodes if n.approval is not None}
     pairs = {p.pair_id: p for p in manifest.pairs}

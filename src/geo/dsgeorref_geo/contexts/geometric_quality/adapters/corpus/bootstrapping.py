@@ -4,21 +4,24 @@ Lote 2, ADR-063, REQ-REF-001): the verified reference graph of a run already ver
 
 The nodes are the photos of the run's positive pairs (a negative pair tests the direct
 matching against a wrong reference: it is no photo of the batch and stays out). A photo
-the SGV accepted is a seed. Every other photo with an estimated candidate (rejected or
-reviewable) is tried against every seed whose area overlaps its probable area: one attempt
-per seed (bootstrap_attempt.py), each giving the photo its own homography and its own SGV
-verdict. Among the accepted attempts the photo keeps the best by its own result (least
-transfer error, then most coverage); the rest stay as alternatives. A photo without a
-candidate, or with no seed overlapping it, is left unresolved with the reason. One hop:
-a recovered photo is no seed for another.
+the SGV accepted is a seed. Every other photo is a dependent, tried against its neighbours
+by the budgeted search (graph_search.py, EPIC-055, ADR-065): one attempt per neighbour
+(bootstrap_attempt.py), each giving the photo its own homography and its own SGV verdict.
+Among the accepted attempts the photo keeps the best by its own result (least transfer
+error, then most coverage); the rest stay as alternatives. A photo with nothing to try is
+left unresolved with the reason; one whose budget ran out says `budget_exhausted`.
 The matching profile must be the run's (same SHA-256) and the SGV profile the one of the
-verdicts. Writes `reference-graph.json` (reference-graph 1.1.0), the seeds' COGs and every
-attempt; prints the summary. Exit 0 every attempt ran; 3 some attempt could not be made
-(that photo's reason says so); 1 unusable inputs.
+verdicts. Writes `reference-graph.json` (reference-graph 1.1.0), the seeds' COGs (and, at
+hop 2, the supporting photos' in `apoios/`) and every attempt; prints the summary, with
+the search's telemetry. Exit 0 every attempt ran; 3 some attempt could not be made (that
+photo's reason says so); 1 unusable inputs.
 Lote 3: `--approve PAIR --by NAME --reason TEXT` makes reviewable photos a person approved
 references (`owner_approved` seeds, ADR-048); `--previous DIR` carries the approvals of an
 earlier graph (while the verdict they name stands), and with `--component ID` only that
 component is tried again, the rest kept from the earlier graph, refreshed.
+EPIC-055 Lote 2: `--components FILE|DIR` adds the provisional components' neighbours (a
+photo with no candidate is tried through them); `--max-depth 1|2`, `--attempts-per-photo
+N` and `--attempts-total N` set the search's profile (defaults 1, 3, no limit).
 """
 
 import json
@@ -34,10 +37,12 @@ from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 
 from ...domain import corpus, sgv
 from ...domain.corpus.records import Manifest
-from .bootstrap_attempt import Photo, Settings, attempt, footprint, overlaps
+from . import graph_search as gs
+from .bootstrap_attempt import Photo, Settings
 from .checking import corpus_root, load
 from .filesystem import LocalCorpusFiles, OutsideRoot
 from .graph_maintenance import approve, carried, load_graph, refreshed
+from .graph_search import Hints
 from .masking import masks_of
 from .verifying import _terrain, read_verdicts
 
@@ -94,20 +99,6 @@ def _nodes(
     return nodes
 
 
-def _neighbours(dependent: Photo, seeds: list[Photo]) -> list[Photo]:
-    own = footprint(dependent.candidate)
-    if own is None:
-        return []
-    return [
-        s
-        for s in seeds
-        if s.asset_id != dependent.asset_id
-        and (area := footprint(s.candidate)) is not None
-        and area[0] == own[0]
-        and overlaps(own[1], area[1]) > 0
-    ]
-
-
 def _seed(node: g.Node, photo: Photo) -> g.Edge:
     origin = "sgv_accepted" if node.approval is None else "owner_approved"
     return g.Edge(
@@ -119,38 +110,35 @@ def _seed(node: g.Node, photo: Photo) -> g.Edge:
 def _bootstrap(
     nodes: list[g.Node],
     photos: Mapping[str, Photo],
-    settings: Settings,
-    only: set[str] | None = None,
-) -> tuple[list[g.Edge], dict[str, str], list[str]]:
-    """Seeds for every photo that may seed; attempts for the others (in `only`, a retry)."""
-    seeds = [photos[n.node_id] for n in nodes if n.may_seed()]
+    settings: tuple[Settings, g.GraphProfile, Hints],
+    retry: tuple[set[str] | None, list[g.Edge], list[Path]],
+) -> tuple[list[g.Edge], gs.Found]:
+    """Seeds for every photo that may seed; the search for the others (in `only`, a retry,
+    which keeps `kept`, whose attempts are in the folders given)."""
+    only, kept, folders = retry
+    seeds = [n.node_id for n in nodes if n.may_seed()]
     edges = [_seed(n, photos[n.node_id]) for n in nodes if n.may_seed()]
-    diagnostics, problems = {}, []
-    for node in nodes:
-        if node.may_seed() or (only is not None and node.node_id not in only):
-            continue
-        dependent = photos[node.node_id]
-        if footprint(dependent.candidate) is None:
-            diagnostics[node.node_id] = "no_candidate"
-            continue
-        tried = []
-        for seed in _neighbours(dependent, seeds):
-            try:
-                tried.append(attempt(dependent, seed, settings))
-            except (OSError, ValueError) as error:  # GeoreferencingError and SgvError too
-                problems.append(f"{node.node_id} por {seed.pair_id}: {error}")
-        if not tried:
-            diagnostics[node.node_id] = "no_seed_neighbour"
-        best = g.choose(tried)
-        edges += [e if e is not best else _chosen(e) for e in tried]
-    return edges, diagnostics, problems
+    dependents = [
+        n.node_id for n in nodes if not n.may_seed() and (only is None or n.node_id in only)
+    ]
+    found = gs.search(photos, seeds, dependents, settings, (kept, folders))
+    return edges + found.edges, found
 
 
-def _chosen(edge: g.Edge) -> g.Edge:
-    return g.Edge(
-        edge.edge_id, edge.kind, edge.source, edge.target, edge.state, edge.reason,
-        edge.origin, edge.evidence, chosen=True,
-    )  # fmt: skip
+def graph_profile(options: Mapping[str, Any], previous: Any) -> g.GraphProfile:
+    """The search's profile (ADR-065): the defaults, or a retry's previous graph's, with
+    what the options say over them. A retry of one component keeps the previous profile."""
+    base = g.GraphProfile() if previous is None else previous[0].profile
+    wanted = {
+        "max_depth": options.get("max_depth"),
+        "attempts_per_photo": options.get("attempts_per_photo"),
+        "attempts_total": options.get("attempts_total"),
+    }
+    profile = replace(base, **{k: v for k, v in wanted.items() if v is not None})
+    retry = options.get("component") is not None and previous is not None
+    if retry and profile != previous[0].profile:
+        raise corpus.CorpusError("--component usa o perfil de busca do grafo anterior")
+    return profile
 
 
 def _inputs(
@@ -173,15 +161,16 @@ def _inputs(
 
 def _retry(
     previous: Any, component: str | None, nodes: list[g.Node], folders: tuple[Path, Path]
-) -> tuple[set[str] | None, list[g.Edge], dict[str, str]]:
+) -> tuple[set[str] | None, list[g.Edge], dict[str, str], dict[str, tuple[g.Candidate, ...]]]:
     """What a retry keeps of the previous graph: everything outside `component`, refreshed
-    (invalidated where its inputs changed, or where its seed is no seed any more)."""
+    (invalidated where its inputs changed, or where its seed is no seed any more), with the
+    searches of the photos outside it (ADR-065)."""
     if previous is None:
         if component is not None:
             raise corpus.CorpusError("--component exige --previous")
-        return None, [], {}
+        return None, [], {}, {}
     if component is None:
-        return None, [], {}  # a full new attempt, carrying the approvals
+        return None, [], {}, {}  # a full new attempt, carrying the approvals
     graph = previous[0]
     members = next((c.nodes for c in graph.components if c.component_id == component), None)
     if members is None:
@@ -195,8 +184,48 @@ def _retry(
         if edge.verified and edge.target not in seeds:
             edge = replace(edge, state="invalidated", reason=f"seed_lost:{edge.target}")
         kept.append(edge)
+    return set(members), kept, *_outside(graph, set(members))
+
+
+def _outside(
+    graph: g.ReferenceGraph, members: set[str]
+) -> tuple[dict[str, str], dict[str, tuple[g.Candidate, ...]]]:
+    """The diagnostics and searches a component retry keeps: those of the other photos."""
     told = {k: v for k, v in graph.diagnostics.items() if k not in members}
-    return set(members), kept, told
+    return told, {k: v for k, v in graph.searches.items() if k not in members}
+
+
+def _prepare(
+    manifest_path: Path,
+    folders: tuple[Path, Path],
+    profiles: tuple[Path, Path, Path],
+    options: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Everything the graph is made from, read and checked (raises on unusable input)."""
+    manifest, run, matching, judge, output = _inputs(manifest_path, folders, profiles)
+    base = corpus_root(manifest, options.get("root"), options.get("env", {}))
+    if base is None:
+        raise corpus.CorpusError(f"raiz do corpus indisponível: use --root ou {manifest.root_env}")
+    masks = None if options.get("masks") is None else masks_of(options["masks"], manifest)
+    photos = _photos(manifest, run, folders[0], base, masks)
+    documents = {k: p.candidate for k, p in photos.items()}
+    verdicts, _, problems = read_verdicts(folders[1], run, documents)
+    previous = None if options.get("previous") is None else load_graph(options["previous"])
+    nodes = carried(_nodes(photos, verdicts, folders[1]), previous and previous[0])
+    nodes = approve(nodes, options.get("approve") or (), options.get("by"), options.get("reason"))
+    assets = {a.asset_id for a in manifest.assets}
+    return {
+        "manifest": manifest,
+        "run": run,
+        "profiles": (matching, judge, output),
+        "photos": photos,
+        "problems": problems,
+        "previous": previous,
+        "nodes": nodes,
+        "retry": _retry(previous, options.get("component"), nodes, folders),
+        "graph_profile": graph_profile(options, previous),
+        "hints": gs.hints(options.get("components"), photos, assets),
+    }
 
 
 def reference_graph_file(
@@ -209,31 +238,24 @@ def reference_graph_file(
     """`options`: root, env, masks; external (the run's AI matcher, built by BC-009);
     approve, by, reason (reviewable photos a person approves as references, Lote 3);
     previous (the folder of an earlier graph: its approvals are kept) and component (retry
-    only that component of it)."""
+    only that component of it); components (the provisional components, EPIC-054),
+    max_depth, attempts_per_photo and attempts_total (the search, EPIC-055 Lote 2)."""
     try:
-        manifest, run, matching, judge, output = _inputs(manifest_path, folders, profiles)
-        base = corpus_root(manifest, options.get("root"), options.get("env", {}))
-        if base is None:
-            raise corpus.CorpusError(
-                f"raiz do corpus indisponível: use --root ou {manifest.root_env}"
-            )
-        masks = None if options.get("masks") is None else masks_of(options["masks"], manifest)
-        photos = _photos(manifest, run, folders[0], base, masks)
-        documents = {k: p.candidate for k, p in photos.items()}
-        verdicts, _, problems = read_verdicts(folders[1], run, documents)
-        previous = None if options.get("previous") is None else load_graph(options["previous"])
-        nodes = carried(_nodes(photos, verdicts, folders[1]), previous and previous[0])
-        nodes = approve(
-            nodes, options.get("approve") or (), options.get("by"), options.get("reason")
-        )
-        only, kept, told = _retry(previous, options.get("component"), nodes, folders)
+        made = _prepare(manifest_path, folders, profiles, options)
         out_dir.mkdir(parents=True, exist_ok=True)
     except (ValueError, KeyError, TypeError, OSError, OutsideRoot) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     external = options.get("external")  # running.ExternalRun, from BC-009
-    found = None if external is None else (external.matcher, external.use)
-    settings = Settings(matching, judge, output, out_dir, found)
-    edges, diagnostics, failed = _bootstrap(nodes, photos, settings, only)
+    matcher = None if external is None else (external.matcher, external.use)
+    matching, judge, output = made["profiles"]
+    settings = Settings(matching, judge, output, out_dir, matcher)
+    only, kept, told, kept_searches = made["retry"]
+    earlier = [] if options.get("previous") is None else [Path(options["previous"])]
+    profile = made["graph_profile"]
+    edges, found = _bootstrap(
+        made["nodes"], made["photos"], (settings, profile, made["hints"]), (only, kept, earlier)
+    )
+    previous, manifest = made["previous"], made["manifest"]
     head = {
         "graph_id": f"grafo-{manifest.corpus_id}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}",
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -251,10 +273,12 @@ def reference_graph_file(
         else {"graph_id": previous[0].graph_id, "sha256": previous[2]},
     }
     document = g.graph_document(
-        head, g.GraphProfile(), nodes, edges + kept, {**told, **diagnostics}
-    )
+        head, profile, made["nodes"], edges + kept, {**told, **found.diagnostics},
+        {**kept_searches, **found.searches},
+    )  # fmt: skip
     (out_dir / GRAPH).write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
-    report = _summary(document, run, problems + failed)
+    report = _summary(document, made["run"], made["problems"] + found.problems)
+    report["search"] = {**g.summary(found.searches), "waves": found.waves}
     return report, PROBLEMS if report["problems"] else OK
 
 
@@ -272,12 +296,14 @@ def _summary(
         "ok": not problems,
         "graph_id": document["graph_id"],
         "graph": GRAPH,
+        "profile": document["profile"],
         "seeds": statuses.count("seed"),
         "dependents": statuses.count("dependent"),
         "unresolved": statuses.count("unresolved"),
         "unresolved_reasons": reasons,
         "attempts": len(edges),
         "verified": sum(e["state"] == "verified" for e in edges),
+        "by_hop": _by_hop(edges),
         "negatives_excluded": sum(r.get("kind") == "negative" for r in run["pairs"]),
         "components": [
             {"component_id": c["component_id"], "status": c["status"], "nodes": c["nodes"]}
@@ -285,4 +311,17 @@ def _summary(
         ],
         "resolution": resolution,
         "problems": problems,
+    }
+
+
+def _by_hop(edges: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """Attempts and photos recovered at each hop (ADR-065)."""
+    return {
+        str(hop): {
+            "attempts": sum(e["hop"] == hop for e in edges),
+            "recovered": sum(
+                e["hop"] == hop and e["chosen"] and e["state"] == "verified" for e in edges
+            ),
+        }
+        for hop in sorted({e["hop"] for e in edges})
     }
