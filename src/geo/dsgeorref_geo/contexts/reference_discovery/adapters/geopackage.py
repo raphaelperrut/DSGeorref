@@ -1,0 +1,147 @@
+"""A small GeoPackage 1.3 writer (EPIC-054 Lote 3, D6) on the standard library's SQLite:
+polygon and line layers in one CRS, with text, integer and real attributes, and a QGIS
+style per layer (table `layer_styles`) that colours features by one attribute. No GDAL in
+the product: the file is written by the rules of the OGC standard (12-128r18)."""
+
+import re
+import sqlite3
+import struct
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from html import escape
+from pathlib import Path
+
+import pyproj
+
+Point = tuple[float, float]
+APPLICATION_ID, USER_VERSION = 0x47504B47, 10300
+NAME = re.compile(r"^[a-z_][a-z0-9_]*$")  # layer and field names: never from outside
+TYPES = {str: "TEXT", int: "INTEGER", float: "REAL", bool: "BOOLEAN"}
+OUTLINE = '<prop k="outline_color" v="40,40,40,255"/><prop k="style" v="solid"/>'
+WIDTH = '<prop k="line_width" v="0.6"/>'
+
+
+@dataclass(frozen=True)
+class Layer:
+    name: str
+    kind: str  # POLYGON or LINESTRING
+    fields: tuple[tuple[str, type], ...]
+    features: tuple[tuple[tuple[Point, ...], Mapping[str, object]], ...]
+    style: tuple[str, Mapping[str, str]] | None = None  # attribute, colour by value
+
+
+def _blob(srs_id: int, kind: str, points: Sequence[Point]) -> bytes:
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    envelope = (min(xs), max(xs), min(ys), max(ys))
+    header = b"GP" + bytes((0, 0b011)) + struct.pack("<i4d", srs_id, *envelope)
+    coords = b"".join(struct.pack("<2d", *p) for p in points)
+    if kind == "POLYGON":
+        return header + struct.pack("<BIII", 1, 3, 1, len(points)) + coords
+    return header + struct.pack("<BII", 1, 2, len(points)) + coords
+
+
+def _base(db: sqlite3.Connection, srs_id: int) -> None:
+    db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
+    db.execute(f"PRAGMA user_version = {USER_VERSION}")
+    db.executescript(
+        """
+        CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL, srs_id INTEGER PRIMARY KEY,
+          organization TEXT NOT NULL, organization_coordsys_id INTEGER NOT NULL,
+          definition TEXT NOT NULL, description TEXT);
+        CREATE TABLE gpkg_contents (table_name TEXT PRIMARY KEY, data_type TEXT NOT NULL,
+          identifier TEXT UNIQUE, description TEXT DEFAULT '', last_change DATETIME NOT NULL
+          DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), min_x DOUBLE, min_y DOUBLE,
+          max_x DOUBLE, max_y DOUBLE, srs_id INTEGER);
+        CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT NOT NULL,
+          geometry_type_name TEXT NOT NULL, srs_id INTEGER NOT NULL, z TINYINT NOT NULL,
+          m TINYINT NOT NULL, PRIMARY KEY (table_name, column_name));
+        CREATE TABLE layer_styles (id INTEGER PRIMARY KEY AUTOINCREMENT, f_table_catalog TEXT,
+          f_table_schema TEXT, f_table_name TEXT, f_geometry_column TEXT, styleName TEXT,
+          styleQML TEXT, styleSLD TEXT, useAsDefault BOOLEAN, description TEXT, owner TEXT,
+          ui TEXT, update_time DATETIME DEFAULT CURRENT_TIMESTAMP);
+        """
+    )
+    wgs84 = pyproj.CRS.from_epsg(4326).to_wkt("WKT1_GDAL")
+    crs = pyproj.CRS.from_epsg(srs_id)
+    rows = [
+        ("Undefined cartesian SRS", -1, "NONE", -1, "undefined"),
+        ("Undefined geographic SRS", 0, "NONE", 0, "undefined"),
+        ("WGS 84 geodetic", 4326, "EPSG", 4326, wgs84),
+    ]
+    if srs_id != 4326:
+        rows.append((crs.name, srs_id, "EPSG", srs_id, crs.to_wkt("WKT1_GDAL")))
+    db.executemany("INSERT INTO gpkg_spatial_ref_sys VALUES (?, ?, ?, ?, ?, NULL)", rows)
+
+
+def _qml(attribute: str, colours: Mapping[str, str], kind: str) -> str:
+    symbol = "fill" if kind == "POLYGON" else "line"
+    layer = "SimpleFill" if kind == "POLYGON" else "SimpleLine"
+    key = "color" if kind == "POLYGON" else "line_color"
+    categories, symbols = [], []
+    for i, (value, colour) in enumerate(sorted(colours.items())):
+        rgb = ",".join(str(int(colour[k : k + 2], 16)) for k in (1, 3, 5))
+        named = f'"{escape(value)}"'
+        categories.append(f'<category render="true" symbol="{i}" value={named} label={named}/>')
+        extra = OUTLINE if kind == "POLYGON" else WIDTH
+        symbols.append(
+            f'<symbol type="{symbol}" name="{i}" alpha="0.45"><layer class="{layer}">'
+            f'<prop k="{key}" v="{rgb},255"/>{extra}</layer></symbol>'
+        )
+    return (
+        '<!DOCTYPE qgis><qgis version="3.28"><renderer-v2 type="categorizedSymbol" '
+        f'attr="{escape(attribute)}"><categories>{"".join(categories)}</categories>'
+        f"<symbols>{''.join(symbols)}</symbols></renderer-v2></qgis>"
+    )
+
+
+def _layer(db: sqlite3.Connection, srs_id: int, layer: Layer) -> None:
+    if not all(NAME.match(n) for n in (layer.name, *(f for f, _ in layer.fields))):
+        raise ValueError(f"nome de camada ou campo inválido: {layer.name}")
+    columns = "".join(f', "{n}" {TYPES[t]}' for n, t in layer.fields)
+    db.execute(
+        f'CREATE TABLE "{layer.name}" '
+        f"(fid INTEGER PRIMARY KEY AUTOINCREMENT, geom {layer.kind}{columns})"
+    )
+    names = [n for n, _ in layer.fields]
+    marks = ", ".join("?" for _ in range(len(names) + 1))
+    quoted = ", ".join(f'"{n}"' for n in names)
+    insert = f'INSERT INTO "{layer.name}" (geom, {quoted}) VALUES ({marks})'  # nosec B608
+    for points, values in layer.features:  # the names above passed NAME; values are bound
+        db.execute(insert, [_blob(srs_id, layer.kind, points), *(values[n] for n in names)])
+    _register(db, srs_id, layer)
+
+
+def _register(db: sqlite3.Connection, srs_id: int, layer: Layer) -> None:
+    every = [p for points, _ in layer.features for p in points] or [(0.0, 0.0)]
+    xs, ys = [p[0] for p in every], [p[1] for p in every]
+    box = (min(xs), min(ys), max(xs), max(ys))
+    db.execute(
+        "INSERT INTO gpkg_contents (table_name, data_type, identifier, min_x, min_y, max_x,"
+        " max_y, srs_id) VALUES (?, 'features', ?, ?, ?, ?, ?, ?)",
+        (layer.name, layer.name, *box, srs_id),
+    )
+    db.execute(
+        "INSERT INTO gpkg_geometry_columns VALUES (?, 'geom', ?, ?, 0, 0)",
+        (layer.name, layer.kind, srs_id),
+    )
+    if layer.style is not None:
+        qml = _qml(layer.style[0], layer.style[1], layer.kind)
+        db.execute(
+            "INSERT INTO layer_styles (f_table_name, f_geometry_column, styleName, styleQML,"
+            " useAsDefault) VALUES (?, 'geom', ?, ?, 1)",
+            (layer.name, layer.name, qml),
+        )
+
+
+def write_geopackage(path: Path, srs_id: int, layers: Sequence[Layer]) -> None:
+    """A new file (never over one), every layer in the CRS EPSG:`srs_id`."""
+    if path.exists():
+        raise FileExistsError(path)
+    db = sqlite3.connect(path)
+    try:
+        _base(db, srs_id)
+        for layer in layers:
+            _layer(db, srs_id, layer)
+        db.commit()
+    finally:
+        db.close()

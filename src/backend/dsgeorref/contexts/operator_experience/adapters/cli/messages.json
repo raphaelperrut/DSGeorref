@@ -604,6 +604,26 @@
       "en": "folder of marginal-metadata documents (ops metadata-extract or metadata-review), matched to photos by SHA-256",
       "pt-BR": "pasta de documentos marginal-metadata (ops metadata-extract ou metadata-review), ligados às fotos pelo SHA-256"
     },
+    "cmd.ops.provisional-components-preview": {
+      "en": "preview of provisional components: GPKG of the probable areas by component, contact sheets and a report",
+      "pt-BR": "preview dos componentes provisórios: GPKG das áreas prováveis por componente, folhas de contato e relatório"
+    },
+    "cmd.ops.provisional-components-correct": {
+      "en": "a new version of provisional components with a person's corrections (merge, split, move, not neighbours)",
+      "pt-BR": "uma versão nova dos componentes provisórios com as correções de uma pessoa (juntar, separar, mover, não vizinhas)"
+    },
+    "arg.pc_components": {
+      "en": "folder of a version of provisional components (provisional-components.json)",
+      "pt-BR": "pasta de uma versão dos componentes provisórios (provisional-components.json)"
+    },
+    "arg.pc_new_out": {
+      "en": "folder for what is written (never over an earlier one)",
+      "pt-BR": "pasta para o que é gravado (nunca sobre algo anterior)"
+    },
+    "arg.pc_correct": {
+      "en": "provisional-corrections 1.0.0 file: who, why and the corrections in order",
+      "pt-BR": "arquivo provisional-corrections 1.0.0: quem, por quê e as correções em ordem"
+    },
     "arg.render_graph": {
       "en": "folder of ops reference-graph: renders seeds and recovered photos, refuses invalidated ones",
       "pt-BR": "pasta do ops reference-graph: renderiza as seeds e as fotos recuperadas e recusa as invalidadas"

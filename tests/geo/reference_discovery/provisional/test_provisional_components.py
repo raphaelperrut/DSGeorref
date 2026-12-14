@@ -220,3 +220,45 @@ def test_the_reader_fails_closed(change: Any, message: str) -> None:
     change(document)
     with pytest.raises(p.ComponentsError, match=message):
         p.parse_components(document)
+
+
+def test_photos_kept_apart_never_meet_through_others() -> None:
+    """Lote 3: a conflict (or a person's `not_neighbours`) holds for the whole component:
+    x-y and y-z join, x-z are in conflict; the stronger join wins and the other is not
+    made. A person's merges are always made, even across a conflict."""
+    photos = tuple(p.Photo(n, n, f"{n}.tif") for n in ("x", "y", "z"))
+    links = (
+        p.Link("x", "y", (clue("sequence"), clue("footprint", 0.9))),
+        p.Link("y", "z", (clue("sequence"), clue("footprint", 0.8))),
+        p.Link("x", "z", (clue("metadata", 0.0, True),)),
+    )
+    groups = p.group(photos, p.joined(PROFILE, links, ()))
+    assert [g.nodes for g in groups] == [("x", "y"), ("z",)]
+    apart = (fix("not_neighbours", ("x", "z")),)
+    assert [g.nodes for g in p.group(photos, p.joined(PROFILE, links[:2], apart))] == [
+        ("x", "y"),
+        ("z",),
+    ]
+    # The person joins y and z: done; x-z stays a conflict, so x-y is not made then.
+    merged = p.group(photos, p.joined(PROFILE, links, (fix("merge", ("y", "z")),)))
+    assert [g.nodes for g in merged] == [("x",), ("y", "z")]
+    both = (fix("merge", ("y", "z")), fix("merge", ("x", "y")))
+    assert [g.nodes for g in p.group(photos, p.joined(PROFILE, links, both))] == [("x", "y", "z")]
+
+
+def test_the_corrections_example_applies_to_the_components_example() -> None:
+    asked = load("examples/provisional-corrections.example.json")
+    jsonschema.validate(asked, load("provisional-corrections.schema.json"))
+    fixes = p.parse_corrections(asked, "2026-12-14T17:00:00Z")
+    assert [f.reason for f in fixes][1] == "conferido nas folhas de contato"
+    previous = json.loads(EXAMPLE.read_text("utf-8"))
+    made = p.corrected_document(
+        previous, "c" * 64, fixes, {"components_id": "v3", "created_at": "x"}
+    )
+    assert made["previous"] == {"components_id": previous["components_id"], "sha256": "c" * 64}
+    assert [c["nodes"] for c in made["components"]] == [
+        ["f-001", "f-002"],
+        ["f-003", "f-004", "f-005", "f-006"],
+    ]
+    with pytest.raises(p.ComponentsError, match="campos"):
+        p.parse_corrections({**asked, "extra": 1}, "x")

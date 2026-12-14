@@ -14,6 +14,7 @@ from typing import Any
 BOOTSTRAP = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.bootstrapping"
 MAINTENANCE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_maintenance"
 PROVISIONAL = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisioning"
+PREVIEW = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisional_preview"
 BOOTSTRAP_AI = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.graphing"
 
 
@@ -52,14 +53,36 @@ GRAPH_CALLS: dict[str, Any] = {
         Path(a.graph), (Path(a.candidates), Path(a.verdicts)), _path(a.out)
     ),
     "provisional-components": _provisional,
+    "provisional-components-preview": lambda mod, a: mod.preview_file(
+        Path(a.components),
+        Path(a.manifest),
+        Path(a.out),
+        {"run": _path(a.run), "root": _path(a.root), "env": a.env},
+    ),
+    "provisional-components-correct": lambda mod, a: mod.correct_file(
+        Path(a.components), Path(a.correct), Path(a.out)
+    ),
 }
 GRAPH_MODULES = {"reference-graph": BOOTSTRAP, "reference-graph-check": MAINTENANCE}
 GRAPH_MODULES["provisional-components"] = PROVISIONAL  # EPIC-054
+GRAPH_MODULES["provisional-components-preview"] = PREVIEW
+GRAPH_MODULES["provisional-components-correct"] = PREVIEW
 
 
 def graph_arguments(leaf: Any, action: str, m: Any) -> None:
     """reference-graph (EPIC-053 Lote 2; approvals and retries, Lote 3) and
-    reference-graph-check (Lote 3); provisional-components (EPIC-054 Lote 2)."""
+    reference-graph-check (Lote 3); provisional-components (EPIC-054 Lote 2), its preview
+    and correction (Lote 3)."""
+    if action in ("provisional-components-preview", "provisional-components-correct"):
+        leaf.add_argument("components", help=m("arg.pc_components"))
+        leaf.add_argument("--out", required=True, help=m("arg.pc_new_out"))
+        if action.endswith("-correct"):
+            leaf.add_argument("--correct", required=True, help=m("arg.pc_correct"))
+            return
+        leaf.add_argument("--manifest", required=True, help=m("arg.corpus_manifest"))
+        leaf.add_argument("--run", help=m("arg.pc_run"))
+        leaf.add_argument("--root", help=m("arg.corpus_root"))
+        return
     if action == "provisional-components":
         leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
         leaf.add_argument("--profile", required=True, help=m("arg.pc_profile"))

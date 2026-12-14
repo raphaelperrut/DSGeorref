@@ -33,7 +33,10 @@ prova: um componente provisório não vira aresta do grafo de referências verif
   As correções são aplicadas em ordem, depois das ligações. Cada correção grava uma versão
   nova, imutável, com `previous` apontando a anterior.
 - `budget`: pares comparados por miniatura e os que ficaram sem exame.
-- `components`: as partes conectadas. Uma foto sem par fica sozinha.
+- `components`: as partes conectadas. Uma foto sem par fica sozinha. Fotos em conflito, ou
+  marcadas como não vizinhas, nunca ficam no mesmo componente, nem passando por outras
+  fotos. As junções da pessoa entram primeiro; depois as automáticas, da mais forte para a
+  mais fraca, e a que juntaria fotos separadas não é feita.
 
 O leitor recalcula score, junção e componentes e recusa o documento se não conferirem.
 
@@ -69,3 +72,24 @@ ligações, junções, conflitos, pistas por fonte, tamanhos dos componentes, or
 problemas). Saída 0; 3 com um arquivo de metadados ou uma miniatura posta à parte (o resto
 segue); 1 entrada inutilizável. Todos os pares são comparados entre si; a busca progressiva e
 orçada de vizinhos é do EPIC-055.
+
+## Preview e correção (EPIC-054 Lote 3)
+
+`ops provisional-components-preview PASTA --manifest MANIFESTO --out DIR [--run DIR] [--root DIR]`:
+- **`componentes.gpkg`** (com `--run`), no CRS mais comum das áreas prováveis:
+  - camada `componentes`: a área provável de cada foto, com `component_id`, tamanho e cor;
+  - camada `ligacoes`: uma linha entre as áreas de cada par com pista, com score, `estado`
+    (junta, não junta, conflito) e fontes.
+
+  As duas vêm com estilo padrão do QGIS (tabela `layer_styles`). O arquivo é gravado em
+  SQLite pela norma GeoPackage 1.3, sem GDAL no produto.
+- **`folhas/`** (com a raiz do corpus): uma folha de contato PNG por componente de duas ou
+  mais fotos. As fotos sozinhas vão em `sozinhas`. Até 36 fotos por folha, na ordem dos nomes.
+- **`preview.json`**: os componentes com fotos, cor e junção mais fraca; os conflitos com o
+  detalhe; as fotos não desenhadas; as folhas; os problemas.
+
+`ops provisional-components-correct PASTA --correct ARQUIVO --out DIR` aplica um
+`provisional-corrections.schema.json` 1.0.0. O arquivo traz `by`, `reason` e as correções em
+ordem; cada correção pode ter um motivo próprio. O comando grava uma versão nova em `--out`,
+com as correções anteriores mais estas (com a hora em que foram aplicadas) e `previous`
+apontando a versão corrigida. As ligações não são recalculadas, e a versão anterior não muda.

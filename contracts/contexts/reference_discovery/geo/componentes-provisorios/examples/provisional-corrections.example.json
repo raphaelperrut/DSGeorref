@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "by": "raphaelperrut",
+  "reason": "conferido nas folhas de contato",
+  "corrections": [
+    {
+      "kind": "not_neighbours",
+      "nodes": [
+        "f-002",
+        "f-003"
+      ],
+      "reason": "a 003 é de outra faixa, a numeração pulou"
+    },
+    {
+      "kind": "move",
+      "nodes": [
+        "f-003"
+      ],
+      "to": "f-004"
+    }
+  ]
+}

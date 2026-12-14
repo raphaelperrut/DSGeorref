@@ -16,6 +16,22 @@ from rasterio.errors import NotGeoreferencedWarning
 MARGIN, RATIO, FULL, FEATURES = 0.12, 0.8, 40, 500
 
 
+def read_grey(path: Path, size: int) -> np.ndarray:
+    """The whole photo in grey, `size` pixels on its long side, stretched between its 1st
+    and 99th percentiles."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", NotGeoreferencedWarning)  # a photo: no map yet
+        with rasterio.open(path) as src:
+            scale = size / max(src.width, src.height)
+            shape = (max(1, round(src.height * scale)), max(1, round(src.width * scale)))
+            data = src.read(out_shape=(src.count, *shape), resampling=Resampling.average)
+    grey = data.mean(axis=0) if data.shape[0] > 1 else data[0]
+    low, high = np.percentile(grey, (1, 99))
+    image = np.clip((grey - low) * 255.0 / max(float(high - low), 1e-6), 0, 255)
+    result: np.ndarray = np.asarray(image, np.uint8)
+    return result
+
+
 class Thumbnails:
     def __init__(self, files: dict[str, Path], size: int) -> None:
         self.files, self.size = files, size
@@ -23,17 +39,11 @@ class Thumbnails:
         self.orb = cv2.ORB.create(nfeatures=FEATURES)
 
     def _grey(self, node: str) -> np.ndarray:
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", NotGeoreferencedWarning)  # a photo: no map yet
-            with rasterio.open(self.files[node]) as src:
-                scale = self.size / max(src.width, src.height)
-                shape = (max(1, round(src.height * scale)), max(1, round(src.width * scale)))
-                data = src.read(out_shape=(src.count, *shape), resampling=Resampling.average)
-        grey = data.mean(axis=0) if data.shape[0] > 1 else data[0]
-        low, high = np.percentile(grey, (1, 99))
-        image = np.clip((grey - low) * 255.0 / max(float(high - low), 1e-6), 0, 255)
-        dy, dx = round(shape[0] * MARGIN), round(shape[1] * MARGIN)
-        return np.ascontiguousarray(image.astype(np.uint8)[dy : shape[0] - dy, dx : shape[1] - dx])
+        grey = read_grey(self.files[node], self.size)
+        height, width = grey.shape
+        dy, dx = round(height * MARGIN), round(width * MARGIN)
+        cropped: np.ndarray = np.ascontiguousarray(grey[dy : height - dy, dx : width - dx])
+        return cropped
 
     def _features(self, node: str) -> tuple[object, np.ndarray | None]:
         if node not in self.cache:
