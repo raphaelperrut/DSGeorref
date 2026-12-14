@@ -73,7 +73,7 @@ def overlap(a: Quad, b: Quad) -> float:
             return 0.0
         clipped = _clip(clipped, (b[i], b[(i + 1) % len(b)]), sign)
     smaller = min(_area(a), _area(b))
-    return 0.0 if len(clipped) < 3 or smaller <= 0 else min(1.0, _area(clipped) / smaller)
+    return 0.0 if len(clipped) < 3 or smaller <= 0 else float(min(1.0, _area(clipped) / smaller))
 
 
 def _connected(nodes: Iterable[str], pairs: set[frozenset[str]]) -> dict[str, int]:
@@ -136,7 +136,7 @@ def _truth(
     }
     same = {p for p in overlaps if strips.get(min(p)) == strips.get(max(p))}
     truth = {pair for pair, found in overlaps.items() if found >= share and pair in same}
-    across = sum(found >= share and pair not in same for pair, found in overlaps.items())
+    across = sum(1 for pair, found in overlaps.items() if found >= share and pair not in same)
     return overlaps, truth, across
 
 
