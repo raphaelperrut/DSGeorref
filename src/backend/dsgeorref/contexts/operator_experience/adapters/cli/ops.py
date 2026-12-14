@@ -55,7 +55,7 @@ stage has an eligible capability, 3 some stage is blocked, 1 unusable;
 planned, 3 blocked, 1 unusable; `ops plan-show PLAN --catalog DIR` checks a plan and prints
 it with its execution snapshot, exit 0 sound, 1 unusable;
 `ops source-*` (EPIC-027, EPIC-058: sources, mirrors, STAC) are in `ops_sources`;
-`ops camera-fit` and `ops project-setup` (EPIC-111: camera and terrain model) in `ops_ortho`;
+`ops camera-fit`, `project-setup` (EPIC-111) and `reference-graph` (EPIC-053) in `ops_ortho`;
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
 [--root DIR]` (EPIC-030 Lote 3) exports one result per image of a run (results.json and
 results.csv); exit 0 written, 3 written with some image apart, 1 unusable;
@@ -127,7 +127,7 @@ COMMANDS: tuple[str, ...] = (
         "sgv-calibrate",
         "provenance-check",
         *("source-fetch", "source-index", "source-elevation", "source-stac"),
-        *("camera-fit", "project-setup"),
+        *("camera-fit", "project-setup", "reference-graph"),
         "plan-eligibility",
         "plan-create",
         "plan-show",
@@ -154,7 +154,7 @@ def run(
     if action.startswith("plan-"):
         return planning(action, args, out)
     if (
-        action.startswith(("quality-profile-", "source-", "camera-", "project-"))
+        action.startswith(("quality-profile-", "source-", "camera-", "project-", "reference-"))
         or action == "sgv-calibrate"
     ):
         return profiles(action, args, out, err, m, env)

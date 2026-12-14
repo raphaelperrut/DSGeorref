@@ -34,8 +34,10 @@ relativo (BC-008), outra etapa.
   direta**: o COG técnico da vizinha (renderizado pela homografia verificada dela) faz o papel
   de referência, e o mesmo pipeline de casamento do perfil (clássico ou com IA) dá à
   dependente uma homografia própria, em coordenadas de mapa. Essa homografia passa pelo SGV
-  da dependente, contra a referência externa e com o perfil de sempre. A aresta só é
-  `verified` se esse SGV aceitar; o veredito da dependente é o que vale para ela.
+  da dependente, com o perfil de sempre, sobre as correspondências com o render da seed, que
+  está no mapa pela homografia verificada da seed. A aresta só é `verified` se esse SGV
+  aceitar; o veredito da dependente é o que vale para ela. O erro da seed passa para a
+  dependente; o benchmark mede o erro final no gabarito.
 - **Vizinhas tentadas:** as seeds cuja área verificada cruza a área provável da dependente
   (do candidato dela, mesmo rejeitado ou revisável). Uma foto sem candidato fica sem
   resultado, com diagnóstico; a busca progressiva de vizinhos é do EPIC-055.
@@ -43,7 +45,7 @@ relativo (BC-008), outra etapa.
   um georreferenciamento próprio da dependente, e todas as tentativas ficam registradas. A
   qualidade da vizinha no SGV dela não pré-seleciona nada: uma vizinha um pouco pior pode
   sobrepor mais e dar o melhor resultado. Entre as tentativas que o SGV da dependente aceitou,
-  vale a de menor erro de transferência na referência externa (`transfer_error_p50_m`) e, no
+  vale a de menor erro de transferência medido pelo SGV dela (`transfer_error_p50_m`) e, no
   empate, a de maior cobertura (`coverage_cells`); as outras ficam como alternativas.
 - **Profundidade de um salto** (`max_depth: 1` no perfil do grafo): a dependente só se apoia
   numa seed, nunca em outra dependente, porque o erro se acumula a cada salto.
