@@ -4,13 +4,15 @@ ADR-042; --project, EPIC-111 Lote 4).
 
 Renders the georeferenced outputs of every photo the SGV accepted in a run: for each
 positive pair (or each one named by --pair) whose verdict is `accepted` and judges that
-very candidate, `OUT/<pair>/` gets the output grid, the technical COG (reference CRS), the
+very candidate, `OUT/` gets, named after the photo's original file name (producing.Names:
+`<name>_georref_epsg_<code>.tif`, `<name>_georref.render.json`, ...), the output grid, the
+technical COG (reference CRS), the
 delivery COG (EPSG:4674), their validity masks, `render.json` and `provenance.json` (Lote
 3: BC-013 artifact set `render-<window source>-<pair>`, from the photo asset and the
 candidate and verdict of `georef-<window source>-<pair>`), each COG validated before it
 is published (producing.py), the verdict itself (`sgv-verdict.json`) and the publication
-request (EPIC-046 Lote 3): `ops artifactset-publish OUT/<pair> --request
-OUT/<pair>/publication-request.json --root ROOT` makes it an ArtifactSet, the SGV gate
+request (EPIC-046 Lote 3): `ops artifactset-publish OUT --request
+OUT/<name>_georref.publication-request.json --root ROOT` makes it an ArtifactSet, the SGV gate
 reading that verdict. Only accepted photos become COGs: a rejected or
 reviewable one is listed in `not_rendered` with its verdict, never rendered.
 
@@ -29,11 +31,11 @@ holds back the rest of the run. Exit 0 every accepted photo rendered; 3 some pho
 import hashlib
 import json
 from collections.abc import Iterable, Mapping
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from dsgeorref_geo.contexts.georeferencing.adapters.camera.choosing import ProductChooser
-from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
+from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import Names, render_photo
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 from dsgeorref_geo.contexts.georeferencing.domain import output as out
 
@@ -159,10 +161,12 @@ def _render_all(
             photo = files.locate(assets[pairs[pair_id].target_asset_id].path)
             lineage = _lineage(manifest, run, found, pair_id)
             product = None if chooser is None else chooser.choose(folders[0], pair_id)
-            rendered[pair_id] = render_photo(
-                photo, candidate, profile, capture, target / pair_id, lineage,
-                (verdict, f"corpus:{manifest.corpus_id}"), product,
+            stem = PurePosixPath(assets[pairs[pair_id].target_asset_id].path).stem
+            made = render_photo(
+                photo, candidate, profile, capture, target, lineage,
+                (verdict, f"corpus:{manifest.corpus_id}"), product, Names(stem),
             )  # fmt: skip
+            rendered[pair_id] = {**made, "stem": stem}
         except OutsideRoot:
             raise
         except (ValueError, OSError, KeyError) as error:  # GeoreferencingError, CorpusError...
@@ -212,11 +216,26 @@ def render_file(
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE
     except (homography.GeoreferencingError, corpus.CorpusError, ValueError, OSError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
-    report = {
+    report = _summary(profile.reference(), rendered, skipped, apart)
+    if graph is not None:  # EPIC-053: which photos came through the graph
+        report["graph"] = graph.summary(rendered)
+    (target / "render.json").write_text(
+        json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    return report, OK if not apart else PROBLEMS
+
+
+def _summary(reference: Any, rendered: dict[str, Any], skipped: Any, apart: Any) -> dict[str, Any]:
+    """The run's render.json; `provenance_files` names each pair's provenance file, which
+    carries the photo's original name (georef-results --renders reads it)."""
+    return {
         "ok": not apart,
-        "profile": profile.reference(),
+        "profile": reference,
         "rendered": {k: [o["file"]["name"] for o in v["outputs"]] for k, v in rendered.items()},
         "provenance": {k: v["provenance_sha256"] for k, v in rendered.items()},
+        "provenance_files": {
+            k: Names(v["stem"]).file("provenance.json") for k, v in rendered.items()
+        },
         "products": {
             k: {"product": v["product"]["product"], "reason": v["product"]["reason"]}
             for k, v in rendered.items()
@@ -225,9 +244,3 @@ def render_file(
         "not_rendered": skipped,
         "problems": apart,
     }
-    if graph is not None:  # EPIC-053: which photos came through the graph
-        report["graph"] = graph.summary(rendered)
-    (target / "render.json").write_text(
-        json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-    return report, OK if not apart else PROBLEMS

@@ -240,7 +240,9 @@ def test_the_render_takes_the_recovered_photo_through_the_graph(
     code, report = render(strip, tmp_path / "com", "--graph", str(built))
     assert code == 0 and sorted(report["rendered"]) == sorted([A, B]), report
     assert report["graph"]["dependents"] == {B: A} and report["graph"]["approved"] == []
-    provenance = json.loads((tmp_path / "com" / B / "provenance.json").read_text("utf-8"))
+    provenance = json.loads(
+        (tmp_path / "com" / "faixa-a-alvo-2_georref.provenance.json").read_text("utf-8")
+    )
     roles = {i["role"]: i["name"] for i in provenance["inputs"]}
     assert roles["reference_graph"] == "reference-graph.json"
     assert roles["seed_candidate"] == f"candidatos/{A}.json"

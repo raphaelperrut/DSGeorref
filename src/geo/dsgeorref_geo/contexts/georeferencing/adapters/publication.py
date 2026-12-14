@@ -81,6 +81,6 @@ def item(
     }  # fmt: skip
 
 
-def write_request(folder: Path, document: Mapping[str, Any]) -> None:
+def write_request(folder: Path, document: Mapping[str, Any], name: str = REQUEST) -> None:
     text = json.dumps(document, indent=1, ensure_ascii=False) + "\n"
-    (folder / REQUEST).write_text(text, encoding="utf-8")
+    (folder / name).write_text(text, encoding="utf-8")
