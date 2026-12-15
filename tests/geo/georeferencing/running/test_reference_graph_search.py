@@ -542,3 +542,48 @@ def test_the_project_renders_the_references_by_its_rule_and_poses_every_attempt(
 
 def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def test_the_evaluation_measures_the_search(
+    lot: dict[str, Path], two_hops: tuple[Path, dict]
+) -> None:
+    """Lote 5 (D7, D9): georef-evaluate --graph says at which hop each photo was recovered
+    and the recall of the true neighbours (same strip, true footprints overlapping by 20%
+    of the smaller) among the candidates found and tried."""
+    args = [str(lot["manifest"]), "--candidates", str(lot["candidates"])]
+    args += ["--root", str(lot["root"]), "--verdicts", str(lot["verdicts"])]
+    code, report = run(*args, "--graph", str(two_hops[0]), command="georef-evaluate")
+    assert code == 0, report
+    rows = {r["pair_id"]: r for r in report["pairs"]}
+    assert (rows[C]["graph"]["via_hop"], rows[C]["graph"]["mosaic"]) == (2, [])
+    assert rows[C]["graph_rmse_m"] < 10.0 and rows[D]["graph"]["via_hop"] == 1
+    summaries = [s["summary"]["graph"] for s in report["splits"].values()]
+    recovered = [s["recovered_by"] for s in summaries]
+    assert sum(r["hop_1"] for r in recovered) == 2 and sum(r["hop_2"] for r in recovered) == 1
+    search = [s["search"] for s in summaries if s["search"]["true_neighbours"]]
+    # only A-B are true neighbours: B and C overlap, but strips a and b are told apart
+    assert [(s["true_neighbours"], s["found"], s["tried"]) for s in search] == [(1, 1, 1)]
+    assert search[0]["recall_found"] == search[0]["recall_tried"] == 1.0
+
+
+def test_the_evaluation_with_the_project_measures_the_rendered_product(
+    lot: dict[str, Path], project: Path, tmp_path: Path
+) -> None:
+    """With --project, a recovered photo's product comes from its chosen attempt's pose,
+    and the summary gives the median error of the usable photos as rendered."""
+    out = tmp_path / "g"
+    assert graph(lot, out, "--project", str(project))[0] == 0
+    args = [str(lot["manifest"]), "--candidates", str(lot["candidates"])]
+    args += ["--root", str(lot["root"]), "--verdicts", str(lot["verdicts"])]
+    code, report = run(
+        *args, "--graph", str(out), "--project", str(project), command="georef-evaluate"
+    )
+    assert code == 0, report
+    row = next(r for r in report["pairs"] if r["pair_id"] == B)
+    expected = ProductChooser(project).choose(out / "tentativas", f"{B}--{A}")
+    assert row["graph_product"] == {"product": expected.product, "reason": expected.reason}
+    assert row["graph_product_rmse_m"] == row["graph_rmse_m"]  # the homography, here
+    usable = [
+        s["summary"]["graph"]["median_rmse_m_usable_as_rendered"] for s in report["splits"].values()
+    ]
+    assert any(u is not None for u in usable)

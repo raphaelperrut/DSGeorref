@@ -357,5 +357,6 @@ def test_the_ast10_graph_benchmark_summaries_follow_from_its_photos() -> None:
             }
             for p in split["photos"]
         ]
-        assert graph_summary(rows) == split["summary"]
+        found = graph_summary(rows)  # EPIC-055 Lote 5 added keys the 053 run did not record
+        assert {k: found[k] for k in split["summary"]} == split["summary"]
         assert all("negativo" not in p["pair_id"] for p in split["photos"])
