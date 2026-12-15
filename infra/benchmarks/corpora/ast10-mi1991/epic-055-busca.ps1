@@ -17,6 +17,9 @@
 # recuperadas por salto e por mosaico, erro no gabarito, recall das vizinhas verdadeiras.
 # Com -Render, o grafo 4 é renderizado, para conferir no QGIS.
 #
+# Com -Particoes e -Variantes, roda só as partições e variantes dadas (o padrão é tudo); a
+# -Saida deve ser nova. Ex.: -Particoes development -Variantes dois-saltos-mosaico,orto.
+#
 # Roda na raiz do repositório, no PowerShell. Nada daqui entra no repositório: só os JSON de
 # resumo voltam para o agente.
 #
@@ -37,6 +40,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Projeto,
     [Parameter(Mandatory = $true)][string]$Saida,
     [int]$Threads = 4,
+    [string[]]$Particoes = @("development", "validation_protected"),
+    [string[]]$Variantes = @(),
     [switch]$Render
 )
 
@@ -66,15 +71,18 @@ function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
     if ($codigo -eq 1) { throw "${Comando}: entrada inutilizável (veja $Arquivo)" }
 }
 
-$Variantes = [ordered]@{
+$Todas = [ordered]@{
     "um-salto"            = @("--max-depth", "1")
     "dois-saltos"         = @("--max-depth", "2")
     "dois-saltos-mosaico" = @("--max-depth", "2", "--mosaic")
     "orto"                = @("--max-depth", "2", "--mosaic", "--project", $Projeto)
 }
 
+foreach ($Nome in $Variantes) { if (-not $Todas.Contains($Nome)) { throw "variante desconhecida: $Nome" } }
+$Escolhidas = if ($Variantes.Count -gt 0) { $Variantes } else { @($Todas.Keys) }
+
 New-Item -ItemType Directory -Force $Saida | Out-Null
-foreach ($Particao in @("development", "validation_protected")) {
+foreach ($Particao in $Particoes) {
     $Rodada = "$Orto\$Particao"
     $Origem = "$Rodada\ia\usac_magsac-5px"
     $Perfil = "$Rodada\ia\perfis\usac_magsac-5px.json"
@@ -88,13 +96,13 @@ foreach ($Particao in @("development", "validation_protected")) {
     Copy-Item -Recurse $Origem $Cand
     Ops "camera-fit" "$Dir\camera-seeds.json" @($Cand, "--project", $Projeto)
     $Comum = @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--profile", $Perfil, "--sgv-profile", $SGV, "--output-profile", $PerfilSaida, "--masks", $Mascaras, "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads", "--components", $Versao)
-    foreach ($Nome in $Variantes.Keys) {
-        Ops "reference-graph" "$Dir\$Nome.json" ($Comum + @("--out", "$Dir\$Nome") + $Variantes[$Nome])
+    foreach ($Nome in $Escolhidas) {
+        Ops "reference-graph" "$Dir\$Nome.json" ($Comum + @("--out", "$Dir\$Nome") + $Todas[$Nome])
         $Avaliar = @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--graph", "$Dir\$Nome")
         if ($Nome -eq "orto") { $Avaliar += @("--project", $Projeto) }
         Ops "georef-evaluate" "$Dir\evaluate-$Nome.json" $Avaliar
     }
-    if ($Render) {
+    if ($Render -and $Escolhidas -contains "orto") {
         Ops "georef-render" "$Dir\render-orto.json" @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--output-profile", $PerfilSaida, "--out", "$Dir\render-orto", "--graph", "$Dir\orto", "--project", $Projeto)
     }
 }
