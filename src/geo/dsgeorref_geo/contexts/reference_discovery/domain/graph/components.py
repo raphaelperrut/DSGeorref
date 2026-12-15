@@ -91,10 +91,17 @@ def _first_hop(edges: Sequence[Edge], seeds: set[str]) -> set[str]:
 
 
 def _via(mine: Sequence[Edge], seeds: set[str], first: set[str]) -> str | None:
+    """The photo a dependent's chosen edge names, when what it leans on still holds: seeds
+    at hop 1; at hop 2, photos recovered at hop 1, to which a mosaic (the last resort) may
+    join seeds (the same rule as checking.py)."""
     chosen = next((e for e in mine if e.chosen and e.verified), None)
     if chosen is None:
         return None
-    return chosen.target if set(chosen.leans_on) <= (seeds if chosen.hop == 1 else first) else None
+    leaned = set(chosen.leans_on)
+    if chosen.hop == 1:
+        return chosen.target if leaned <= seeds else None
+    allowed = first | seeds if chosen.mosaic else first
+    return chosen.target if leaned <= allowed and leaned & first else None
 
 
 def resolve(

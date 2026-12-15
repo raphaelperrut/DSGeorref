@@ -227,3 +227,19 @@ def test_the_1_1_0_document_follows_its_contract_and_a_1_0_0_graph_is_still_read
     assert read.profile.attempts_per_photo == 3 and read.searches == {}
     with pytest.raises(g.GraphError, match="versão"):
         g.parse_graph({**old, "search": {}})  # 1.0.0 has no search
+
+
+def test_a_second_hop_mosaic_joining_seeds_resolves_its_photo() -> None:
+    """EPIC-055 Lote 5b (the AST-10 run of 15/12/2026): a mosaic at hop 2, the last
+    resort, joins a photo recovered at hop 1 (r1) to seeds (s1, s2). The graph accepts it
+    (checking.py), and the resolution must count its photo as recovered through it; it did
+    not, so 03710 and 03711 stayed unresolved with a verified mosaic. A hop-2 mosaic of
+    seeds only still resolves nothing: hop 2 leans on hop 1."""
+    nodes = [node("s1", "accepted"), node("s2", "accepted"), node("r1", "rejected")]
+    nodes += [node("d", "rejected")]
+    edges = [seed("s1"), seed("s2"), intra("r1", "s1", "accepted", chosen=True)]
+    mosaic = intra("d", "r1", "accepted", hop=2, mosaic=("s1", "s2"), chosen=True)
+    found = g.resolve(nodes, [*edges, mosaic])
+    assert found["d"] == {"status": "dependent", "via": "r1", "reason": None}
+    seeds_only = intra("d", "s2", "accepted", hop=2, mosaic=("s1",), chosen=True)
+    assert g.resolve(nodes, [*edges, seeds_only])["d"]["status"] == "unresolved"
