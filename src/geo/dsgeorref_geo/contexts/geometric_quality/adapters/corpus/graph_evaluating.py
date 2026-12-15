@@ -10,9 +10,9 @@ for a recovered photo, the error of its own homography from the chosen attempt
 recovered photos (through the graph and as their direct candidate was).
 EPIC-055 Lote 5 (ADR-065, D7, D9): a recovered photo's row says at which hop and whether
 through a mosaic; each split's `graph` adds the recovered by hop and by mosaic, and
-`search`: what the dependents' searches did with their candidates and the recall of the
-true neighbours (same strip, true footprints overlapping by at least 20% of the smaller,
-as in EPIC-054) among the candidates found and among those tried. With `--project`, a
+`search`: what the dependents' searches did with their candidates and, in `recall`, the
+recall of the true neighbours (same strip, true footprints overlapping by at least 20% of
+the smaller, as in EPIC-054) among the candidates found and among those tried. With `--project`, a
 recovered photo's product is chosen by the rule from the camera pose of its chosen
 attempt, and its error measured: `graph_product` and `graph_product_rmse_m`; the summary
 adds the orthophotos among the recovered and the median error of the usable photos as
@@ -159,10 +159,8 @@ def _splits(
         split["summary"]["graph"] = graph_summary(mine)
         ids = {r["pair_id"] for r in mine}
         theirs = {d: cs for d, cs in searches.items() if d in ids}
-        split["summary"]["graph"]["search"] = {
-            **g.summary(theirs),
-            **g.retrieval_recall(theirs, {t for t in truth if t <= ids}),
-        }
+        recall = g.retrieval_recall(theirs, {t for t in truth if t <= ids})
+        split["summary"]["graph"]["search"] = {**g.summary(theirs), "recall": recall}
 
 
 def _row(

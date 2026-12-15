@@ -560,10 +560,12 @@ def test_the_evaluation_measures_the_search(
     summaries = [s["summary"]["graph"] for s in report["splits"].values()]
     recovered = [s["recovered_by"] for s in summaries]
     assert sum(r["hop_1"] for r in recovered) == 2 and sum(r["hop_2"] for r in recovered) == 1
-    search = [s["search"] for s in summaries if s["search"]["true_neighbours"]]
+    search = [s["search"]["recall"] for s in summaries if s["search"]["recall"]["true_neighbours"]]
     # only A-B are true neighbours: B and C overlap, but strips a and b are told apart
     assert [(s["true_neighbours"], s["found"], s["tried"]) for s in search] == [(1, 1, 1)]
     assert search[0]["recall_found"] == search[0]["recall_tried"] == 1.0
+    tried = sum(s["search"]["tried"] for s in summaries)  # candidates tried, not neighbours
+    assert tried == two_hops[1]["attempts"]  # one candidate for each attempt alone
 
 
 def test_the_evaluation_with_the_project_measures_the_rendered_product(
@@ -587,3 +589,54 @@ def test_the_evaluation_with_the_project_measures_the_rendered_product(
         s["summary"]["graph"]["median_rmse_m_usable_as_rendered"] for s in report["splits"].values()
     ]
     assert any(u is not None for u in usable)
+
+
+def test_the_ast10_search_benchmark_follows_from_its_photos_and_searches() -> None:
+    """The recorded benchmark (Owner's runs, 15/12/2026) is consistent: in each split and
+    variant, the graph summary is what graph_summary gives its photos, the search summary
+    and the recall are what its searches give, the attempts agree with the hops, the
+    orthophoto only comes with the project, and no negative pair is in a graph."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_evaluating import (
+        graph_summary,
+    )
+
+    path = ROOT / "infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-055-busca.json"
+    benchmark = json.loads(path.read_text(encoding="utf-8"))
+    assert benchmark["commands_sha256"] == _sha(ROOT / benchmark["commands"])
+    for variants in benchmark["splits"].values():
+        assert list(variants) == ["um-salto", "dois-saltos", "dois-saltos-mosaico", "orto"]
+        for name, found in variants.items():
+            rows = []
+            for p in found["photos"]:
+                row = {k: v for k, v in p.items() if k.endswith("_rmse_m") and v is not None}
+                row |= {"verdict": p["verdict"], "rmse_m": p["direct_rmse_m"]}
+                row["graph"] = {k: p[k] for k in ("status", "via", "reason", "approved")}
+                row["graph"] |= {"via_hop": p["via_hop"], "mosaic": p["mosaic"]}
+                if p.get("graph_product"):
+                    row["graph_product"] = {"product": p["graph_product"]}
+                rows.append(row)
+            summary = found["summary"]
+            expected = {k: v for k, v in summary.items() if k != "search"}
+            assert graph_summary(rows) == expected, name
+            searches = {
+                d: tuple(
+                    g.Candidate(
+                        c["node"],
+                        tuple(c["sources"]),
+                        c["score"],
+                        c["overlap"],
+                        c["state"],
+                        c["reason"],
+                    )
+                    for c in cs
+                )
+                for d, cs in found["search"].items()
+            }
+            recall = summary["search"]["recall"]
+            assert summary["search"] == {**g.summary(searches), "recall": recall}, name
+            assert recall["recall_found"] == round(recall["found"] / recall["true_neighbours"], 4)
+            hops = {str(h): sum(a["hop"] == h for a in found["attempts"]) for h in (1, 2)}
+            assert all(found["by_hop"][h]["attempts"] == n for h, n in hops.items() if n)
+            ortho = (found["project_sha256"] is not None) == (name == "orto")
+            assert ortho and found["profile"]["mosaic"] == ("mosaico" in name or name == "orto")
+            assert all("negativo" not in p["pair_id"] for p in found["photos"])

@@ -437,3 +437,23 @@ grafos, todos com `--components`:
 - o erro no gabarito, com a mediana das utilizáveis como seriam renderizadas;
 - o recall das vizinhas verdadeiras (mesma faixa, sobreposição de pelo menos 20% da menor)
   entre as candidatas achadas e as tentadas.
+
+`benchmark-epic-055-busca.json` veio das rodadas do Owner em 15/12/2026. Os grafos com mosaico
+de development foram refeitos depois da correção do PR #1257.
+
+| development (15 fotos, 11 seeds) | utilizáveis | recuperadas | mediana como renderizadas |
+|---|---|---|---|
+| um-salto | 13 | 2 (salto 1) | 107,0 m |
+| dois-saltos | 13 | 2 (salto 1) | 107,0 m |
+| dois-saltos-mosaico | 15 | 4 (2 por mosaico no salto 2) | 107,5 m |
+| orto | 14 | 3 (1 por mosaico), todas na ortofoto | **19,4 m** |
+
+- **Com a homografia,** 3 das 4 recuperadas ficam piores que a própria homografia direta
+  (até 158,7 m): o erro da seed passa para a dependente, e o SGV da aresta não mede isso.
+- **Com as seeds no produto da regra e câmera na dependente,** as recuperadas ficam entre
+  25,2 e 52,4 m, e as seeds de 11,8 a 23,0 m (8450: 64,6 m).
+- **validation_protected:** nenhuma recuperada em variante nenhuma. A 11791 ficou sem
+  candidato, porque o componente provisório dela está sozinho. No orto, as seeds em ortofoto
+  levam a mediana de 40,0 para 22,5 m.
+- **Recall das vizinhas verdadeiras:** em development, 1,0 entre as achadas; entre as
+  tentadas, 0,50 com um salto e 0,83 com dois. Em validation_protected, 0,33.
