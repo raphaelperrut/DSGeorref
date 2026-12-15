@@ -49,9 +49,26 @@ aprovou as decisões D1 a D9 do #417 em 14/12/2026.
      por foto, fora do orçamento por foto (que conta só as tentativas sozinhas) e dentro do
      total. No salto 2, o mosaico pode juntar seeds às fotos recuperadas no salto 1.
 
+  Emenda do Owner (15/12, depois do benchmark): `mosaic` e `max_depth` 2 só andam juntos.
+  Nenhum dos dois rendeu sozinho no AST-10; juntos, com a ortofoto, recuperaram a 03710
+  (de 101 m na homografia direta para 45 m).
+
   Fica para depois: o mosaico **não** georreferenciado do lote, georreferenciado como um todo
   e guardado (mosaico relativo, EPIC-098), e a posição do mosaico em relação às fontes
   alternativas (SPOT, Landsat), a decidir na análise do EPIC-059.
+- **Nenhuma recuperação pior que a da própria foto** (decisão do Owner, 15/12/2026, sobre o
+  benchmark do AST-10, em que 2 de 4 fotos recuperadas por referências em homografia
+  ficaram piores que a homografia direta delas):
+  - o grafo exige o projeto (`--project`);
+  - só serve de referência a seed ou a foto de apoio que a regra da ADR-062 renderiza em
+    ortofoto; as outras ficam de fora, com o motivo (`not_orthophoto:<motivo da regra>`);
+  - uma tentativa aceita pelo SGV só recupera a foto se a pose da própria tentativa der a
+    ortofoto; senão é recusada (`not_orthophoto:<motivo>`);
+  - a avaliação conta as recuperadas piores que a direta (`recovered_worse_than_direct`),
+    que tem de ser zero.
+
+  A garantia vem da regra, apoiada no AST-10 (3 de 3 melhores com ortofoto); não é uma
+  prova. Onde a regra deixa as seeds na homografia (relevo baixo), o grafo não atua.
 - **Seeds como ortofoto** (D5, Lote 4): com o projeto, a seed é renderizada pelo produto que
   a regra da ADR-062 escolhe, e a dependente recebe `camera-fit` com os pontos da tentativa.
   A pose da seed é a que o `camera-fit --project` deixou ao lado do candidato dela; a da foto

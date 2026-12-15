@@ -53,6 +53,7 @@ class Search:
     problems: list[str] = field(default_factory=list)
     waves: list[dict[str, Any]] = field(default_factory=list)
     mosaics: set[str] = field(default_factory=set)  # dependents a kept mosaic already tried
+    excluded: dict[str, str] = field(default_factory=dict)  # no reference, and why (Owner)
 
     def decide(self, dependent: str, candidate: g.Candidate) -> None:
         self.pending[dependent].pop(candidate.node, None)
@@ -261,7 +262,7 @@ def search(
         pending = {d: gather(d, photos, hints_) for d in dependents}
         state = Search(profile, pending, sum(e.kind == "intra" for e in kept[0]))
     state.mosaics |= {e.source for e in kept[0] if e.kind == "intra" and e.mosaic}
-    references = {s: photos[s] for s in seeds}
+    references = _orthophotos(state, run, {s: photos[s] for s in seeds})
     _wave(state, photos, references, (run, 1))
     if profile.max_depth == 2:
         references |= _hop_two(state, photos, kept, run)
@@ -285,9 +286,28 @@ def _hop_two(
         if e.chosen and e.verified
     )
     recovered = {node: photo for node, photo in found if photo is not None}
+    recovered = _orthophotos(state, run, recovered)
     _second(state, photos, recovered)
     _wave(state, photos, recovered, (run, 2))
     return recovered
+
+
+def _orthophotos(
+    state: Search, run: Settings | None, photos: Mapping[str, Photo]
+) -> dict[str, Photo]:
+    """The photos that may be references: with the project, only those the rule renders as
+    an orthophoto (decision of the Owner, 15/12/2026: no recovery worse than the photo's
+    own); the others are remembered with why, for their candidates."""
+    if run is None or run.project is None:  # no project: tests of the search alone
+        return dict(photos)
+    usable = {}
+    for node, photo in sorted(photos.items()):
+        why = run.project.refuses(photo.pose)
+        if why is None:
+            usable[node] = photo
+        else:
+            state.excluded[node] = why
+    return usable
 
 
 def _found(
@@ -299,7 +319,8 @@ def _found(
         why = "already_resolved" if dependent in resolved else "not_a_reference"
         for candidate in list(state.pending[dependent].values()):
             if candidate.state != "incompatible":
-                candidate = replace(candidate, state="incompatible", reason=why)
+                reason = state.excluded.get(candidate.node, why)
+                candidate = replace(candidate, state="incompatible", reason=reason)
             state.decide(dependent, candidate)
         mine = tuple(sorted(state.decided.get(dependent, {}).values(), key=lambda c: c.node))
         searches[dependent] = mine

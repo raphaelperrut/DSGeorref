@@ -16,7 +16,7 @@ import cv2
 import numpy as np
 import pytest
 import rasterio
-from conftest import CORPUS, matching_profile, run
+from conftest import CORPUS, graph_run, make_project, matching_profile, run
 from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 from rasterio.errors import NotGeoreferencedWarning
 from rasterio.transform import from_origin
@@ -158,6 +158,7 @@ def strip(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
         "profile": profile,
         "sgv": sgv,
         "output": base / "saida.json",
+        "project": make_project(base, candidates),
     }
 
 
@@ -166,7 +167,7 @@ def graph(strip: dict[str, Path], out: Path, *extra: str) -> tuple[int, dict]:
     args += ["--verdicts", str(strip["verdicts"]), "--profile", str(strip["profile"])]
     args += ["--sgv-profile", str(strip["sgv"]), "--output-profile", str(strip["output"])]
     args += ["--out", str(out), "--root", str(strip["root"]), *extra]
-    return run(*args, command="reference-graph")
+    return graph_run(args, strip["project"], rule=False)
 
 
 def _verdict(strip: dict[str, Path], pair: str) -> str:

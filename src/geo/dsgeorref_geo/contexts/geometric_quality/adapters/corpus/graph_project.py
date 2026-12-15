@@ -11,6 +11,12 @@ with the georeferencing project of `ops project-setup`.
   orthophoto for the dependent too, its error no longer the homography's.
 The candidates and the SGV are never touched; the graph records the project in
 `run.project` (reference-graph 1.2.0).
+
+No recovery worse than the photo's own (decision of the Owner, 15/12/2026, after the
+EPIC-055 benchmark): a reference rendered as a homography carries its ~100 m into the
+dependent, and the SGV of the edge cannot see it. So the graph always needs the project;
+only a reference the rule renders as an orthophoto serves (`refuses`), and a dependent
+counts as recovered only when its own attempt's pose gives it the orthophoto (`judge`).
 """
 
 import hashlib
@@ -39,6 +45,22 @@ class Projected:
         """The product a reference is rendered as: by the rule, from the pose next to its
         candidate (folder, name); none known, the homography."""
         return None if pose is None else self.chooser.choose(*pose)
+
+    def refuses(self, pose: tuple[Path, str] | None) -> str | None:
+        """Why a photo may not be a reference: the rule does not render it as an
+        orthophoto (`not_orthophoto:<the rule's reason>`); None when it may."""
+        return self._not_orthophoto(pose)
+
+    def judge(self, candidate: Path) -> str | None:
+        """Why an attempt the SGV accepted still recovers nothing: its own pose does not give
+        the dependent an orthophoto (refused, `not_orthophoto:<reason>`); None when it does."""
+        return self._not_orthophoto((candidate.parent, candidate.name[: -len(".json")]))
+
+    def _not_orthophoto(self, pose: tuple[Path, str] | None) -> str | None:
+        product = self.product(pose)
+        if product is None:
+            return "not_orthophoto:no_pose"
+        return None if product.product == "orthophoto" else f"not_orthophoto:{product.reason}"
 
     def fit(self, candidate: Path) -> None:
         """The camera pose of an attempt, next to it (an attempt that estimated nothing

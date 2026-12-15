@@ -3213,12 +3213,13 @@
  },
  "findings": [
   "Development, homografia: com um salto, utilizáveis 11 → 13 (03709 pela 03708 com 158,7 m, pior que a direta de 97,5 m; 03713 pela 03712 com 88,2 m). Dois saltos sem mosaico não recuperam nada a mais (3 tentativas no salto 2, nenhuma aceita).",
-  "Development, mosaico como último recurso: 03710 e 03711 recuperadas por mosaico no salto 2 (utilizáveis 11 → 15), mas com 156,1 m e 145,3 m. Na homografia, 3 das 4 recuperadas ficam piores que a homografia direta: o erro da seed passa para a dependente, e o SGV da aresta não mede isso (o mesmo limite do EPIC-053).",
+  "Development, mosaico como último recurso: 03710 e 03711 recuperadas por mosaico no salto 2 (utilizáveis 11 → 15), mas com 156,1 m e 145,3 m. Na homografia, 2 das 4 recuperadas ficam piores que a homografia direta (03709 e 03710; 03711 e 03713 melhoram): o erro da seed passa para a dependente, e o SGV da aresta não mede isso (o mesmo limite do EPIC-053).",
   "Development, orto (seeds no produto da regra, câmera em cada tentativa): seeds em ortofoto de 11,8 a 23,0 m (8450: 64,6 m); 03713 com 25,2 m e 03711 com 52,4 m no salto 1, 03710 com 45,1 m por mosaico no salto 2, todas na ortofoto. 03709 recusada contra a seed em ortofoto. Utilizáveis 11 → 14; mediana das utilizáveis como renderizadas 107,0 → 19,4 m.",
   "Validation_protected: nenhuma recuperada em nenhuma variante. 11791 sem candidato (o componente provisório dela ficou sozinho no EPIC-054); 11790 e 11797 recusadas por todas as vizinhas tentadas. Recall das vizinhas verdadeiras entre as achadas: 0,33 (as que faltam envolvem a 11791). Orto: mediana das utilizáveis 40,0 → 22,5 m, só pelas seeds em ortofoto.",
   "Recall em development: todas as 6 vizinhas verdadeiras foram achadas; tentadas 0,50 (um salto), 0,83 (dois saltos) e 0,67 (orto, menos tentativas porque a dependente se resolve antes).",
   "Tempo por grafo em development: 255 s (um salto), 546 s (dois saltos), 623 s (mosaico) e 495 s (orto); em validation_protected, de 249 a 383 s.",
-  "Decisões pendentes do Owner (D3 e mosaico): a profundidade padrão e se o mosaico fica ligado. O ganho real veio da ortofoto nas seeds com câmera na dependente; sem ela, o grafo recupera fotos com erro maior que o da homografia direta."
+  "Decisões pendentes do Owner (D3 e mosaico): a profundidade padrão e se o mosaico fica ligado. O ganho real veio da ortofoto nas seeds com câmera na dependente; sem ela, o grafo recupera fotos com erro maior que o da homografia direta.",
+  "Decisão do Owner (15/12/2026), sobre estes números: nenhuma recuperação pior que a da própria foto. O grafo passa a exigir --project; só referências e fotos recuperadas em ortofoto contam; --mosaic e --max-depth 2 só andam juntos. A avaliação conta recovered_worse_than_direct, que é 0 na variante orto e 1–2 nas de homografia em development."
  ],
  "notes": [
   "A avaliação do Lote 5a juntava o recall às contagens da busca e o `tried` do recall (vizinhas verdadeiras tentadas) sobrescrevia o das candidatas tentadas; corrigido no Lote 5c (`search.recall`). Aqui, as contagens vêm das buscas gravadas nos grafos, e o recall, das avaliações da rodada."

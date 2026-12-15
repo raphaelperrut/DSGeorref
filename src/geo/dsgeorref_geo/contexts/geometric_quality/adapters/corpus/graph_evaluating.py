@@ -79,15 +79,23 @@ def graph_summary(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
 def _search_lanes(
     seeds: list[Mapping[str, Any]], recovered: list[Mapping[str, Any]]
 ) -> dict[str, Any]:
-    """EPIC-055 Lote 5: the recovered by hop and by mosaic, the orthophotos among them and
-    the median error of the usable photos as the rule would render them."""
+    """EPIC-055 Lote 5: the recovered by hop and by mosaic, the orthophotos among them, the
+    median error of the usable photos as the rule would render them, and the recovered
+    photos rendered worse than their own direct homography (decision of the Owner,
+    15/12/2026: there must be none)."""
     by = [r["graph"].get("via_hop") for r in recovered]
     mosaic = sum(bool(r["graph"].get("mosaic")) for r in recovered)
     ortho = [(r.get("graph_product") or {}).get("product") for r in recovered]
     usable = [r.get("product_rmse_m", r.get("rmse_m")) for r in seeds]
-    usable += [r.get("graph_product_rmse_m", r.get("graph_rmse_m")) for r in recovered]
+    rendered = [r.get("graph_product_rmse_m", r.get("graph_rmse_m")) for r in recovered]
+    usable += rendered
+    worse = sum(
+        e is not None and r.get("rmse_m") is not None and e > r["rmse_m"]
+        for e, r in zip(rendered, recovered, strict=True)
+    )
     return {
         "recovered_by": {"hop_1": by.count(1), "hop_2": by.count(2), "mosaic": mosaic},
+        "recovered_worse_than_direct": worse,
         "orthophoto_recovered": ortho.count("orthophoto"),
         "median_rmse_m_usable_as_rendered": _median(usable),
     }

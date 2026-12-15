@@ -1,3 +1,7 @@
+# ATENÇÃO (15/12/2026): este roteiro registra a rodada do EPIC-053 e não roda mais como está.
+# Desde a decisão do Owner de 15/12, `ops reference-graph` exige --project (só ortofotos
+# como referência e como foto recuperada). Use epic-055-busca.ps1.
+#
 # EPIC-053 Lote 4: o grafo de referências verificadas no AST-10, contra o gabarito (ADR-063).
 #
 # Usa a rodada do EPIC-111 (epic-111-orto.ps1): candidatos da IA 0.3.0 (USAC_MAGSAC a 5 px)

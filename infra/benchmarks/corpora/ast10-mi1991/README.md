@@ -448,8 +448,9 @@ de development foram refeitos depois da correção do PR #1257.
 | dois-saltos-mosaico | 15 | 4 (2 por mosaico no salto 2) | 107,5 m |
 | orto | 14 | 3 (1 por mosaico), todas na ortofoto | **19,4 m** |
 
-- **Com a homografia,** 3 das 4 recuperadas ficam piores que a própria homografia direta
-  (até 158,7 m): o erro da seed passa para a dependente, e o SGV da aresta não mede isso.
+- **Com a homografia,** 2 das 4 recuperadas ficam piores que a própria homografia direta
+  (03709 com 158,7 m e 03710 com 156,1 m): o erro da seed passa para a dependente, e o SGV
+  da aresta não mede isso.
 - **Com as seeds no produto da regra e câmera na dependente,** as recuperadas ficam entre
   25,2 e 52,4 m, e as seeds de 11,8 a 23,0 m (8450: 64,6 m).
 - **validation_protected:** nenhuma recuperada em variante nenhuma. A 11791 ficou sem

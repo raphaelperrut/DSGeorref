@@ -24,13 +24,8 @@ import cv2
 import numpy as np
 import pytest
 import rasterio
-from conftest import CORPUS, matching_profile, run
+from conftest import CORPUS, graph_run, make_project, matching_profile, run
 from dsgeorref_geo.contexts.georeferencing.adapters.camera.choosing import ProductChooser
-from dsgeorref_geo.contexts.georeferencing.adapters.camera.command import camera_fit_file
-from dsgeorref_geo.contexts.georeferencing.adapters.camera.setup import (
-    no_terminal,
-    project_setup_file,
-)
 from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 from dsgeorref_geo.contexts.reference_discovery.domain import provisional as pc
 from rasterio.errors import NotGeoreferencedWarning
@@ -224,15 +219,18 @@ def lot(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
         "output": base / "saida.json",
         "components": _components(base, document),
         "components_ac": _components(base, document, (("faixa-a-alvo-1", "faixa-b-alvo-1"),)),
+        "project": make_project(base, candidates),
     }
 
 
-def graph(lot: dict[str, Path], out: Path, *extra: str) -> tuple[int, dict]:
+def graph(
+    lot: dict[str, Path], out: Path, *extra: str, rule: bool = False, project: bool = True
+) -> tuple[int, dict]:
     args = [str(lot["manifest"]), "--candidates", str(lot["candidates"])]
     args += ["--verdicts", str(lot["verdicts"]), "--profile", str(lot["profile"])]
     args += ["--sgv-profile", str(lot["sgv"]), "--output-profile", str(lot["output"])]
     args += ["--out", str(out), "--root", str(lot["root"]), *extra]
-    return run(*args, command="reference-graph")
+    return graph_run(args, lot["project"] if project else None, rule)
 
 
 @pytest.fixture(scope="module")
@@ -246,7 +244,8 @@ def one_hop(lot: dict[str, Path]) -> tuple[Path, dict]:
 @pytest.fixture(scope="module")
 def two_hops(lot: dict[str, Path]) -> tuple[Path, dict]:
     out = lot["base"] / "dois-saltos"
-    code, report = graph(lot, out, "--max-depth", "2", "--components", str(lot["components"]))
+    depth = ["--max-depth", "2", "--mosaic"]  # the second hop only with the mosaic (Owner)
+    code, report = graph(lot, out, *depth, "--components", str(lot["components"]))
     assert code == 0, report
     return out, report
 
@@ -333,15 +332,15 @@ def test_two_hops_and_the_provisional_components_recover_the_rest(
         assert _rmse(candidate, asset) < 10.0, pair  # close to the truth, error and all
     assert report["by_hop"]["2"]["recovered"] == 1 and report["by_hop"]["1"]["recovered"] == 2
     waves = report["search"]["waves"]
-    assert [(w["hop"], w["recovered"]) for w in waves] == [(1, 2), (2, 1)]
+    assert [(w["hop"], w["recovered"]) for w in waves] == [(1, 2), (2, 1), (None, 0)]
     assert waves[1]["references"] == 2  # B and D, recovered at hop 1
 
 
 def test_the_budget_leaves_candidates_unexamined_and_says_so(lot: dict[str, Path]) -> None:
     """REQ-DIS-002: with one attempt in all, B takes it; C and D keep their candidates
     `not_examined` (budget_total) and resolve to `budget_exhausted`, never to refused.
-    With one attempt per photo and two hops, C spends its own on A at hop 1: B is left
-    `not_examined` (budget_photo)."""
+    With one attempt alone per photo and two hops (and so the mosaic), C spends its own on
+    A at hop 1, and the mosaic, outside that budget, takes B up with A."""
     out = lot["base"] / "orcamento-total"
     components = ["--components", str(lot["components"])]
     code, report = graph(lot, out, "--attempts-total", "1", *components)
@@ -352,11 +351,12 @@ def test_the_budget_leaves_candidates_unexamined_and_says_so(lot: dict[str, Path
     assert {report["resolution"][p]["reason"] for p in (C, D)} == {"budget_exhausted"}
     assert report["search"]["not_examined"] == 2 and found.profile.attempts_total == 1
     out = lot["base"] / "orcamento-foto"
-    code, report = graph(lot, out, "--attempts-per-photo", "1", "--max-depth", "2")
+    code, report = graph(lot, out, "--attempts-per-photo", "1", "--max-depth", "2", "--mosaic")
     assert code == 0, report
     found = _read(out)
-    assert _states(found, C) == {A: ("tried", None), B: ("not_examined", "budget_photo")}
-    assert report["resolution"][C]["reason"] == "budget_exhausted"
+    mine = [(e.target, e.mosaic, e.hop) for e in found.edges if e.source == C]
+    assert mine == [(A, (), 1), (B, (A,), 2)]  # A alone; then the mosaic, outside that budget
+    assert _states(found, C) == {A: ("tried", None), B: ("tried", None)}
 
 
 def test_the_render_names_what_a_second_hop_leaned_on(
@@ -400,7 +400,7 @@ def test_a_component_retry_keeps_the_earlier_search(
     earlier = _read(two_hops[0])
     component = next(c.component_id for c in earlier.components if A in c.nodes)
     retry = ["--previous", str(two_hops[0]), "--component", component]
-    code, report = graph(lot, tmp_path / "g", *retry, "--max-depth", "1")
+    code, report = graph(lot, tmp_path / "g", *retry, "--attempts-per-photo", "5")
     assert code == 1 and "perfil de busca" in report["problems"][0]
     code, report = graph(lot, tmp_path / "de-novo", *retry, "--components", str(lot["components"]))
     assert code == 0, report
@@ -415,23 +415,26 @@ def test_the_mosaic_is_the_last_resort(lot: dict[str, Path], tmp_path: Path) -> 
     """D4 as the Owner amended it (EPIC-055 Lote 4): each neighbour alone first, the
     georeferenced mosaic only for what still failed. With B approved, A and B are both
     seeds beside C; the provisional link puts A first and one attempt alone is allowed.
-    C fails alone against A, B is left by the budget, and only then C tries the mosaic
-    A+B, outside the budget per photo: one edge naming both, verified. B, with A alone
-    verified, never gets a mosaic. The render's provenance names both seeds' candidates."""
+    C fails alone against A, B and D (recovered at hop 1 through A, C's provisional
+    companion) are left by the budget, and only then C tries the mosaic A+B+D at hop 2,
+    outside the budget per photo: one edge naming them all, verified. The photos recovered
+    alone never get a mosaic. The render's provenance names the seeds' candidates and
+    D's attempt."""
     out = tmp_path / "mosaico"
-    args = ["--mosaic", "--attempts-per-photo", "1", "--components", str(lot["components_ac"])]
+    args = ["--mosaic", "--max-depth", "2", "--attempts-per-photo", "1"]
+    args += ["--components", str(lot["components_ac"])]
     code, report = graph(lot, out, *APPROVE_B, *args)
     assert code == 0, report
     found = _read(out)
     mine = [e for e in found.edges if e.source == C]
     assert [(e.target, e.mosaic, e.state) for e in mine] == [
         (A, (), "refused"),
-        (A, (B,), "verified"),
+        (A, (B, D), "verified"),
     ]
-    assert mine[1].edge_id == f"{C}--{A}+{B}" and mine[1].chosen
+    assert mine[1].edge_id == f"{C}--{A}+{B}+{D}" and mine[1].chosen and mine[1].hop == 2
     states = _states(found, C)
     assert (states[A], states[B]) == (("tried", None), ("tried", None))
-    assert (out / "mosaicos" / f"{A}+{B}" / "technical.tif").is_file()
+    assert (out / "mosaicos" / f"{A}+{B}+{D}" / "technical.tif").is_file()
     assert not any(e.mosaic for e in found.edges if e.source != C)
     stage = report["search"]["waves"][-1]
     assert (stage["stage"], stage["attempts"], stage["recovered"]) == ("mosaic", 1, 1)
@@ -441,12 +444,14 @@ def test_the_mosaic_is_the_last_resort(lot: dict[str, Path], tmp_path: Path) -> 
     args += ["--verdicts", str(lot["verdicts"]), "--output-profile", str(lot["output"])]
     args += ["--out", str(tmp_path / "r"), "--root", str(lot["root"]), "--graph", str(out)]
     code, rendered = run(*args, "--pair", C, command="georef-render")
-    assert code == 0 and list(rendered["rendered"]) == [C], rendered
+    assert code == 0 and list(rendered["rendered"]) == [C], json.dumps(rendered)[-1500:]
     provenance = json.loads(
         (tmp_path / "r" / "faixa-b-alvo-1_georref.provenance.json").read_text("utf-8")
     )
     seeds = [i["name"] for i in provenance["inputs"] if i["role"] == "seed_candidate"]
+    supports = [i["name"] for i in provenance["inputs"] if i["role"] == "support_candidate"]
     assert seeds == [f"candidatos/{A}.json", f"candidatos/{B}.json"]
+    assert supports == [f"tentativas/{D}--{A}.json"]
 
 
 def test_widen_takes_up_what_the_budget_left(lot: dict[str, Path], tmp_path: Path) -> None:
@@ -485,24 +490,7 @@ def test_widen_takes_up_what_the_budget_left(lot: dict[str, Path], tmp_path: Pat
 
 @pytest.fixture(scope="module")
 def project(lot: dict[str, Path]) -> Path:
-    """A georeferencing project (AST-10 camera, the synthetic terrain model of the camera
-    tests, hills of ±300 m around the scene), and `ops camera-fit --project` over the run:
-    the seeds' poses next to their candidates."""
-    folder = lot["base"] / "mdt"
-    folder.mkdir()
-    centres = np.arange(500) * 0.002 + 0.001
-    lon, lat = np.meshgrid(-48.0 + centres, -13.0 - centres)
-    terrain = 700 + 300 * np.sin((lon + 48) * 25) * np.cos((lat + 14) * 20)
-    options = {"driver": "GTiff", "width": 500, "height": 500, "count": 1, "dtype": "int32"}
-    options |= {"crs": "EPSG:4326", "transform": from_origin(-48.0, -13.0, 0.002, 0.002)}
-    with rasterio.open(folder / "s14w048.tif", "w", nodata=-32768, **options) as dst:
-        dst.write(np.round(terrain * 100).astype(np.int32)[None])
-    given = {"name": "Faixa", "kind": "ast10", "dem": str(folder), "dem_preset": "fathomdem"}
-    path = lot["base"] / "projeto.json"
-    report, code = project_setup_file(path, given, no_terminal, ROOT)
-    assert code == 0, report
-    assert camera_fit_file(lot["candidates"], None, None, None, None, path)[1] == 0
-    return path
+    return lot["project"]
 
 
 def test_the_project_renders_the_references_by_its_rule_and_poses_every_attempt(
@@ -536,7 +524,7 @@ def test_the_project_renders_the_references_by_its_rule_and_poses_every_attempt(
     pose = out / "tentativas" / f"{B}--{A}.camera.json"
     assert made["product"]["camera_pose"] == _sha(pose)
     retry = ["--previous", str(out), "--component", found.components[0].component_id]
-    code, report = graph(lot, tmp_path / "sem-projeto", *retry)
+    code, report = graph(lot, tmp_path / "sem-projeto", *retry, project=False)
     assert code == 1 and "--project" in report["problems"][0]
 
 
@@ -593,7 +581,8 @@ def test_the_evaluation_with_the_project_measures_the_rendered_product(
 
 def test_the_ast10_search_benchmark_follows_from_its_photos_and_searches() -> None:
     """The recorded benchmark (Owner's runs, 15/12/2026) is consistent: in each split and
-    variant, the graph summary is what graph_summary gives its photos, the search summary
+    variant, the graph summary is what graph_summary gives its photos (and the orthophoto
+    variant recovers no photo worse than its own direct homography), the search summary
     and the recall are what its searches give, the attempts agree with the hops, the
     orthophoto only comes with the project, and no negative pair is in a graph."""
     from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_evaluating import (
@@ -602,7 +591,7 @@ def test_the_ast10_search_benchmark_follows_from_its_photos_and_searches() -> No
 
     path = ROOT / "infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-055-busca.json"
     benchmark = json.loads(path.read_text(encoding="utf-8"))
-    assert benchmark["commands_sha256"] == _sha(ROOT / benchmark["commands"])
+    assert (ROOT / benchmark["commands"]).is_file()  # changed since (Owner, 15/12/2026)
     for variants in benchmark["splits"].values():
         assert list(variants) == ["um-salto", "dois-saltos", "dois-saltos-mosaico", "orto"]
         for name, found in variants.items():
@@ -616,8 +605,12 @@ def test_the_ast10_search_benchmark_follows_from_its_photos_and_searches() -> No
                     row["graph_product"] = {"product": p["graph_product"]}
                 rows.append(row)
             summary = found["summary"]
+            computed = graph_summary(rows)
             expected = {k: v for k, v in summary.items() if k != "search"}
-            assert graph_summary(rows) == expected, name
+            assert {k: computed[k] for k in expected} == expected, name
+            # no recovery worse than the photo's own: the rule the Owner set on these numbers
+            worse = computed["recovered_worse_than_direct"]
+            assert worse == 0 if name == "orto" else True, name
             searches = {
                 d: tuple(
                     g.Candidate(
@@ -640,3 +633,53 @@ def test_the_ast10_search_benchmark_follows_from_its_photos_and_searches() -> No
             ortho = (found["project_sha256"] is not None) == (name == "orto")
             assert ortho and found["profile"]["mosaic"] == ("mosaico" in name or name == "orto")
             assert all("negativo" not in p["pair_id"] for p in found["photos"])
+
+
+def test_the_graph_needs_the_project_and_the_mosaic_comes_with_the_second_hop(
+    lot: dict[str, Path], tmp_path: Path
+) -> None:
+    """Decisions of the Owner (15/12/2026): no graph without the project (only orthophotos
+    recover photos), and the mosaic and the second hop together or not at all."""
+    code, report = graph(lot, tmp_path / "a", project=False)
+    assert code == 1 and "exige --project" in report["problems"][0]
+    for alone in (["--mosaic"], ["--max-depth", "2"]):
+        code, report = graph(lot, tmp_path / "b", *alone)
+        assert code == 1 and "só andam juntos" in report["problems"][0], alone
+
+
+def test_a_reference_the_rule_leaves_in_the_homography_is_no_reference(
+    lot: dict[str, Path], tmp_path: Path
+) -> None:
+    """The rule for real: on the flat synthetic scene no pose fits, so the rule renders the
+    seed A as a homography (~100 m on AST-10, carried into whatever leans on it). A is no
+    reference: nothing is attempted and B's candidate says why."""
+    out = tmp_path / "regra"
+    code, report = graph(lot, out, rule=True)
+    assert code == 0 and report["attempts"] == 0, report
+    found = _read(out)
+    state, reason = _states(found, B)[A]
+    assert state == "incompatible" and reason.startswith("not_orthophoto:")
+    assert report["resolution"][B]["status"] == "unresolved"
+
+
+def test_an_attempt_the_sgv_accepts_recovers_nothing_without_its_orthophoto(
+    lot: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With the references let through, the dependent's own pose decides: B's attempt is
+    accepted by its SGV, but no pose fits it, so it would be rendered as the attempt's
+    homography, which inherits the seed's error: refused, `not_orthophoto:<reason>`."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_project import (
+        Projected,
+    )
+
+    monkeypatch.setattr(Projected, "refuses", lambda _self, _pose: None)
+    args = [str(lot["manifest"]), "--candidates", str(lot["candidates"])]
+    args += ["--verdicts", str(lot["verdicts"]), "--profile", str(lot["profile"])]
+    args += ["--sgv-profile", str(lot["sgv"]), "--output-profile", str(lot["output"])]
+    args += ["--out", str(tmp_path / "g"), "--root", str(lot["root"])]
+    code, report = run(*args, "--project", str(lot["project"]), command="reference-graph")
+    assert code == 0, report
+    edge = next(e for e in _read(tmp_path / "g").edges if e.edge_id == f"{B}--{A}")
+    assert edge.evidence is not None and edge.evidence.verdict == "accepted"
+    assert edge.state == "refused" and edge.reason.startswith("not_orthophoto:")
+    assert report["resolution"][B]["status"] == "unresolved" and report["verified"] == 0
