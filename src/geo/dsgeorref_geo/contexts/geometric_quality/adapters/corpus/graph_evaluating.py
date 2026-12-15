@@ -17,6 +17,11 @@ recovered photo's product is chosen by the rule from the camera pose of its chos
 attempt, and its error measured: `graph_product` and `graph_product_rmse_m`; the summary
 adds the orthophotos among the recovered and the median error of the usable photos as
 the rule renders them (seeds by their own pose, recovered by their attempt's).
+EPIC-056 Lote 4 (ADR-066 D5, D8): a dependent with two or more verified attempts gets
+`graph_alternatives`, the error of each attempt on the ground truth (its homography and,
+with the project, its product), and each split's `graph.alternatives` the true spread of
+those errors per dependent, against which the divergence `reference-graph-sensitivity`
+measures without ground truth is calibrated.
 A benchmark for development, not a verdict.
 """
 
@@ -68,6 +73,7 @@ def graph_summary(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
         "recovered": status.count("dependent"),
         "unresolved": status.count("unresolved"),
         "unresolved_reasons": reasons,
+        "alternatives": _alternatives_summary(mine),
         "median_rmse_m": {
             "seeds": _median([r.get("rmse_m") for r in seeds]),
             "recovered_through_graph": _median([r.get("graph_rmse_m") for r in recovered]),
@@ -99,6 +105,37 @@ def _search_lanes(
         "orthophoto_recovered": ortho.count("orthophoto"),
         "median_rmse_m_usable_as_rendered": _median(usable),
     }
+
+
+def _alternatives_summary(rows: list[Mapping[str, Any]]) -> dict[str, Any]:
+    """Per dependent with alternatives, the spread of their true errors as rendered."""
+    spread = {}
+    for row in (r for r in rows if "graph_alternatives" in r):
+        errors = [a.get("product_rmse_m", a.get("rmse_m")) for a in row["graph_alternatives"]]
+        finite = [e for e in errors if e is not None and math.isfinite(e)]
+        spread[row["pair_id"]] = round(max(finite) - min(finite), 1) if len(finite) > 1 else None
+    return {"dependents": len(spread), "true_spread_m": dict(sorted(spread.items()))}
+
+
+def _alternatives(
+    row: dict[str, Any], attempts: Sequence[g.Edge], gcp: GcpFile | None, where: tuple[Path, Any]
+) -> list[str]:
+    """EPIC-056 Lote 4: each verified attempt of a dependent that has two or more, measured
+    on the ground truth as a recovered photo is."""
+    found: list[dict[str, Any]] = []
+    problems: list[str] = []
+    if gcp is None or len(attempts) < 2:
+        return problems
+    for edge in sorted(attempts, key=lambda e: e.edge_id):
+        mine: dict[str, Any] = {"pair_id": row["pair_id"]}
+        problems += _recovered(mine, gcp, (where[0] / "tentativas", edge.edge_id), where[1])
+        entry = {"edge_id": edge.edge_id, "chosen": edge.chosen, "rmse_m": mine.get("graph_rmse_m")}
+        if "graph_product" in mine:
+            entry["product"] = mine["graph_product"]["product"]
+            entry["product_rmse_m"] = mine["graph_product_rmse_m"]
+        found.append(entry)
+    row["graph_alternatives"] = found
+    return problems
 
 
 def _recovered(
@@ -198,7 +235,10 @@ def add_graph(
     graph, _, _ = load_graph(folders[2])
     edges, _ = refreshed(graph, (folders[0], folders[1]), audited=folders[2])
     resolution = g.resolve(graph.nodes, edges, graph.diagnostics, graph.searches)
-    chosen = {e.source: e for e in edges if e.kind == "intra" and e.chosen and e.verified}
+    verified: dict[str, list[g.Edge]] = {}
+    for edge in (e for e in edges if e.kind == "intra" and e.verified):
+        verified.setdefault(edge.source, []).append(edge)
+    chosen = {s: e for s, es in verified.items() for e in es if e.chosen}
     approved = {n.node_id for n in graph.nodes if n.approval is not None}
     pairs = {p.pair_id: p for p in manifest.pairs}
     problems = []
@@ -210,6 +250,7 @@ def add_graph(
         found = (resolution[pair_id], chosen.get(pair_id), pair_id in approved)
         gcp = gcps.get(pair.gcp_set_id or "")
         problems += _row(row, found, gcp, (folders[2], chooser))
+        problems += _alternatives(row, verified.get(pair_id, []), gcp, (folders[2], chooser))
     nodes = {n.node_id: n.target_asset_id for n in graph.nodes}
     _splits(report, manifest, graph.searches, true_neighbours(nodes, manifest, gcps))
     return problems
