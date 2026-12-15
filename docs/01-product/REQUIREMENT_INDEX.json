@@ -8146,7 +8146,7 @@
         "EPIC-056"
       ],
       "evidence_or_test": "test_direct_edge_evidence_and_independent_dependent_sgv",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-REF-002-toda-aresta-operacional-requer-evidencia-geometrica-direta-e-aprovacao-i.md",
       "owning_context": "BC-007",

@@ -2,16 +2,19 @@
 
 - `load_graph(folder)`: the graph `ops reference-graph` wrote, read fail-closed, with the
   SHA-256 of its file (a new graph names it as `previous`).
-- `current(graph, folders)`: the candidate and verdict each photo has now, by SHA-256.
-- `refreshed(graph, folders)`: the edges again, invalidated where a photo's candidate or
-  verdict is no longer the one the graph recorded, and down to what depended on it.
+- `current(graph, folders)`: the candidate, verdict and camera pose each photo has now.
+- `refreshed(graph, folders, audited)`: the edges again, invalidated where a photo's
+  candidate, verdict or pose is no longer the one the graph recorded, or (with the graph's
+  folder) where its direct evidence on disk does not hold (graph_audit.py, EPIC-056), and
+  down to what depended on it.
 - `approve(nodes, wanted, by, reason)`: a person's approval of reviewable photos as
   references. Only a reviewable photo can be approved; the verdict stays as it is and the
   approval names it by SHA-256, so a new verdict drops the approval.
 - `check_file`: `ops reference-graph-check GRAPH_DIR --candidates DIR --verdicts DIR [--out
-  DIR]`: what changed since the graph, what that invalidates, and what each photo resolves
-  to now; with --out, the graph again (a new one, `previous` pointing at the old). Exit 0
-  nothing changed, 3 something was invalidated, 1 unusable.
+  DIR]`: what changed since the graph (candidates, verdicts, poses, and the audit of the
+  direct evidence), what that invalidates, and what each photo resolves to now; with
+  --out, the graph again (a new one, `previous` pointing at the old). Exit 0 nothing
+  changed, 3 something was invalidated, 1 unusable.
 """
 
 import hashlib
@@ -25,7 +28,9 @@ from typing import Any
 from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 
 from ...domain import sgv
+from .bootstrap_attempt import pose_digest
 from .checking import load
+from .graph_audit import audit
 
 GRAPH = "reference-graph.json"
 OK, CHANGED, UNUSABLE = 0, 3, 1
@@ -45,20 +50,28 @@ def _digest(path: Path, what: str) -> str | None:
 
 def current(
     graph: g.ReferenceGraph, folders: tuple[Path, Path]
-) -> dict[str, tuple[str | None, str | None]]:
+) -> dict[str, tuple[str | None, str | None, str | None]]:
+    """The candidate, verdict and camera pose (`<pair>.camera.json` next to the candidate,
+    EPIC-056) each photo has now, by digest."""
     return {
         n.node_id: (
             _digest(folders[0] / f"{n.node_id}.json", "candidato"),
             _digest(folders[1] / f"{n.node_id}.json", "veredito"),
+            pose_digest((folders[0], n.node_id)),
         )
         for n in graph.nodes
     }
 
 
 def refreshed(
-    graph: g.ReferenceGraph, folders: tuple[Path, Path]
+    graph: g.ReferenceGraph, folders: tuple[Path, Path], audited: Path | None = None
 ) -> tuple[tuple[g.Edge, ...], dict[str, str]]:
+    """The edges again, invalidated where an input changed; with `audited` (the graph's
+    folder), also where the direct evidence on disk does not hold (EPIC-056, ADR-066 D3)."""
     reasons = g.changed(graph.nodes, current(graph, folders))
+    if audited is not None:
+        found = audit(graph, audited, folders[0])
+        reasons |= {k: v for k, v in found.items() if k not in reasons}
     return g.invalidate(graph.edges, reasons), reasons
 
 
@@ -118,7 +131,7 @@ def check_file(
 ) -> tuple[dict[str, Any], int]:
     try:
         graph, document, sha = load_graph(folder)
-        edges, reasons = refreshed(graph, folders)
+        edges, reasons = refreshed(graph, folders, audited=folder)
     except (ValueError, OSError, KeyError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     invalidated = [e.edge_id for e in edges if e.state == "invalidated"]

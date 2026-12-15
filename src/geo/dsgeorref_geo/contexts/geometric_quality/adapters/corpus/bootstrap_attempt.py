@@ -41,6 +41,7 @@ from dsgeorref_geo.contexts.georeferencing.domain.gcps import gcp_selection_docu
 from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 
 from ...domain import sgv
+from .checking import load
 from .graph_project import Projected
 
 GROW = 0.25
@@ -208,6 +209,8 @@ def attempt(dependent: Photo, references: Sequence[Photo], settings: Settings) -
         _metric(verdict, "transfer_error_p50_m"),
         _metric(verdict, "coverage_cells"),
         _metric(verdict, "inlier_ratio"),
+        pose_digest((folder, name)),  # the lineage of 1.3.0 (EPIC-056, ADR-066)
+        pair.reference_sha256,
     )
     state = "verified" if accepted else "refused"
     first, *rest = (r.pair_id for r in references)
@@ -215,6 +218,15 @@ def attempt(dependent: Photo, references: Sequence[Photo], settings: Settings) -
         name, "intra", dependent.pair_id, first, state, reason, None, evidence,
         mosaic=tuple(rest),
     )  # fmt: skip
+
+
+def pose_digest(pose: tuple[Path, str] | None) -> str | None:
+    """The digest of a camera pose (`<name>.camera.json` in the folder), as the graph's
+    lineage records it (EPIC-056, ADR-066); None where there is none."""
+    if pose is None:
+        return None
+    path = pose[0] / f"{pose[1]}.camera.json"
+    return sgv.digest(load(path, "pose de câmera")) if path.is_file() else None
 
 
 def _refusal(candidate: Mapping[str, Any], verdict: Mapping[str, Any]) -> str:
