@@ -417,3 +417,23 @@ gabarito se sobrepõem em pelo menos 20% da menor. A avaliação mede:
 - **Faixas diferentes:** nenhuma foto de faixas diferentes ficou junta, com nenhum perfil.
 - **Sem áreas prováveis nem metadados (o "lote"):** nada se junta. A numeração acerta todos
   os pares seguidos, mas é uma fonte só, e as miniaturas quase não separam vizinhas.
+
+## EPIC-055: busca progressiva e orçada de vizinhos
+
+`epic-055-busca.ps1` (Lote 5) parte da rodada do EPIC-111 e dos componentes provisórios do
+EPIC-054 (perfil 0.2.0). Ele copia os candidatos para a saída e roda o `camera-fit
+--project` na cópia, para que as seeds tenham pose. Depois monta, por partição, quatro
+grafos, todos com `--components`:
+- **um-salto:** `--max-depth 1`;
+- **dois-saltos:** `--max-depth 2`;
+- **dois-saltos-mosaico:** o anterior com `--mosaic`. O mosaico é o último recurso, só para a
+  foto que nenhuma vizinha sozinha recuperou (decisão do Owner, 14/12/2026);
+- **orto:** o anterior com `--project`. Seeds e apoios saem na ortofoto quando a regra da
+  ADR-062 deixa, e cada tentativa ganha a sua pose de câmera.
+
+`ops georef-evaluate --graph` (com `--project` no último) mede:
+- as fotos utilizáveis antes e depois do grafo;
+- as recuperadas por salto e por mosaico;
+- o erro no gabarito, com a mediana das utilizáveis como seriam renderizadas;
+- o recall das vizinhas verdadeiras (mesma faixa, sobreposição de pelo menos 20% da menor)
+  entre as candidatas achadas e as tentadas.

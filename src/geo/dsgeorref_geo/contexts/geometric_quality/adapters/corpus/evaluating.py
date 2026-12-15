@@ -18,7 +18,8 @@ With `--project FILE [--poses DIR]` (EPIC-111 Lote 5), the camera of `ops camera
 measured on the same ground truth and the rule of the project names each pair's product
 (ortho_evaluating.py). A project that cannot be opened makes the input unusable.
 With `--graph DIR` (EPIC-053 Lote 4, needs --verdicts), what the reference graph made of each
-photo and the error of the recovered ones (graph_evaluating.py).
+photo and the error of the recovered ones (graph_evaluating.py); with `--project` too
+(EPIC-055 Lote 5), the recovered photos' product from their attempts' camera poses.
 """
 
 import json
@@ -132,6 +133,7 @@ def _graph(
     manifest: Manifest,
     gcps: Any,
     folders: tuple[Path, Path | None, Path | None],
+    chooser: ProductChooser | None = None,
 ) -> list[str] | str:
     """EPIC-053 Lote 4: the graph's problems (none without --graph), or why it cannot be
     read."""
@@ -139,7 +141,7 @@ def _graph(
     if graph is None or verdicts is None:
         return []
     try:
-        return add_graph(report, manifest, gcps, (candidates, verdicts, graph))
+        return add_graph(report, manifest, gcps, (candidates, verdicts, graph), chooser)
     except (OSError, ValueError) as error:
         return f"grafo inutilizável: {error}"
 
@@ -177,7 +179,7 @@ def evaluate_file(
     report = evaluate(manifest, candidates, gcps, ran, decisions)
     if chooser is not None:
         problems += add_ortho(report, manifest, gcps, (folder, camera[1]), chooser)
-    found = _graph(report, manifest, gcps, (folder, verdicts, graph))
+    found = _graph(report, manifest, gcps, (folder, verdicts, graph), chooser)
     if isinstance(found, str):
         return {"ok": False, "problems": [found]}, UNUSABLE
     problems += found
