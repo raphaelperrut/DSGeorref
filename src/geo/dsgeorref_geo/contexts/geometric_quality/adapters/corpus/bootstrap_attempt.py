@@ -14,16 +14,22 @@ against a seed photo.
 
 Candidate, GCPs and verdict of every attempt stay in `tentativas/`, named
 `<dependent>--<seed>`, so the graph's SHA-256 point at files one can open.
+
+EPIC-055 Lote 3 (ADR-065, D4): the reference may be a mosaic of several neighbours'
+renders, in rank order (the first valid pixel wins), in `mosaicos/<a>+<b>/`; the attempt
+is then `<dependent>--<a>+<b>` and its edge names them all.
 """
 
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import rasterio
+from rasterio.merge import merge
 
 from dsgeorref_geo.contexts.georeferencing.adapters import pipeline
 from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
@@ -112,14 +118,53 @@ def _metric(verdict: Mapping[str, Any], name: str) -> float | None:
     return None if found is None or found.get("value") is None else float(found["value"])
 
 
-def attempt(dependent: Photo, seed: Photo, settings: Settings) -> g.Edge:
-    """The intra edge of `dependent` through `seed`: verified or refused, with evidence.
-    A dependent with no candidate of its own (EPIC-055, ADR-065) is matched in the seed's
-    whole area: its rendering is all the reference there is."""
+def mosaic_reference(references: Sequence[Photo], settings: Settings) -> Path:
+    """The renders of several neighbours as one reference (EPIC-055 Lote 3, ADR-065): on
+    the first one's grid, the first valid pixel wins (they are in rank order); outside
+    every render is nodata 0, which the reference reader leaves out."""
+    name = "+".join(r.pair_id for r in references)
+    raster = settings.out / "mosaicos" / name / "technical.tif"
+    if raster.is_file():
+        return raster
+    sources = [seed_reference(r, settings) for r in references]
+    data, transform = merge(sources, nodata=0, method="first")
+    with rasterio.open(sources[0]) as first:
+        profile = {"crs": first.crs, "dtype": first.dtypes[0], "count": first.count}
+    raster.parent.mkdir(parents=True, exist_ok=True)
+    profile |= {"driver": "GTiff", "width": data.shape[2], "height": data.shape[1]}
+    profile |= {"transform": transform, "nodata": 0, "tiled": True, "compress": "deflate"}
+    with rasterio.open(raster, "w", **profile) as out:
+        out.write(data)
+    return raster
+
+
+def _area(dependent: Photo, references: Sequence[Photo]) -> tuple[str, Box]:
+    """The CRS and the window of the attempt: the dependent's own probable area, grown;
+    with no candidate of its own (ADR-065), the references' whole area."""
     own = footprint(dependent.candidate)
-    crs, box = own or footprint(seed.candidate) or ("", (0.0, 0.0, 0.0, 0.0))
-    window = box if own is None else _grown(box)
-    reference = seed_reference(seed, settings)
+    if own is not None:
+        return own[0], _grown(own[1])
+    areas = [a for a in (footprint(r.candidate) for r in references) if a is not None]
+    if not areas:
+        return "", (0.0, 0.0, 0.0, 0.0)
+    boxes = [a[1] for a in areas]
+    union = (
+        min(b[0] for b in boxes), min(b[1] for b in boxes),
+        max(b[2] for b in boxes), max(b[3] for b in boxes),
+    )  # fmt: skip
+    return areas[0][0], union
+
+
+def attempt(dependent: Photo, references: Sequence[Photo], settings: Settings) -> g.Edge:
+    """The intra edge of `dependent` through one neighbour, or a mosaic of several (the
+    first is the edge's target, the rest its `mosaic`): verified or refused, with
+    evidence. A dependent with no candidate of its own (EPIC-055, ADR-065) is matched in
+    its neighbours' whole area: their renderings are all the reference there is."""
+    crs, window = _area(dependent, references)
+    if len(references) == 1:
+        reference = seed_reference(references[0], settings)
+    else:
+        reference = mosaic_reference(references, settings)
     pair = pipeline.PairInput(
         candidate_id=dependent.pair_id,
         target_path=dependent.path,
@@ -133,7 +178,7 @@ def attempt(dependent: Photo, seed: Photo, settings: Settings) -> g.Edge:
     )
     candidate, gcps = pipeline.georeference_with_gcps(pair, settings.matching, settings.external)
     document = homography.candidate_document(candidate)
-    name = f"{dependent.pair_id}--{seed.pair_id}"
+    name = f"{dependent.pair_id}--{'+'.join(r.pair_id for r in references)}"
     folder = settings.out / "tentativas"
     folder.mkdir(parents=True, exist_ok=True)
     _write(folder / f"{name}.json", document)
@@ -155,7 +200,11 @@ def attempt(dependent: Photo, seed: Photo, settings: Settings) -> g.Edge:
     )
     reason = "sgv_accepted" if accepted else _refusal(document, verdict)
     state = "verified" if accepted else "refused"
-    return g.Edge(name, "intra", dependent.pair_id, seed.pair_id, state, reason, None, evidence)
+    first, *rest = (r.pair_id for r in references)
+    return g.Edge(
+        name, "intra", dependent.pair_id, first, state, reason, None, evidence,
+        mosaic=tuple(rest),
+    )  # fmt: skip
 
 
 def _refusal(candidate: Mapping[str, Any], verdict: Mapping[str, Any]) -> str:

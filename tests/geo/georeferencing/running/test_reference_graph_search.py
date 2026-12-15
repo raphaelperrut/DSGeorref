@@ -398,3 +398,70 @@ def test_a_component_retry_keeps_the_earlier_search(
     assert code == 0, report
     again = _read(tmp_path / "de-novo")
     assert again.profile == earlier.profile and set(again.searches) == set(earlier.searches)
+
+
+APPROVE_B = ["--approve", B, "--by", "raphaelperrut", "--reason", "borda revisável, ok"]
+
+
+def test_a_mosaic_of_two_seeds_is_one_reference(lot: dict[str, Path], tmp_path: Path) -> None:
+    """Lote 3 (D4): with B approved, A and B are both seeds beside C. With --mosaic, C
+    tries them together first (B leads: it overlaps C more), as one reference, in one
+    attempt; the edge names both and the component joins all three. The render's
+    provenance names both seeds' candidates."""
+    out = tmp_path / "mosaico"
+    code, report = graph(lot, out, *APPROVE_B, "--mosaic")
+    assert code == 0, report
+    found = _read(out)
+    assert found.profile.mosaic
+    edge = next(e for e in found.edges if e.source == C)
+    assert (edge.target, edge.mosaic, edge.chosen, edge.verified) == (B, (A,), True, True)
+    assert edge.edge_id == f"{C}--{B}+{A}" and [e.source for e in found.edges].count(C) == 1
+    assert _states(found, C) == {A: ("tried", None), B: ("tried", None)}
+    assert (out / "mosaicos" / f"{B}+{A}" / "technical.tif").is_file()
+    assert any({A, B, C} <= set(c.nodes) for c in found.components)
+    candidate = json.loads((out / "tentativas" / f"{edge.edge_id}.json").read_text("utf-8"))
+    assert _rmse(candidate, "faixa-b-alvo-1") < 10.0
+    args = [str(lot["manifest"]), "--candidates", str(lot["candidates"])]
+    args += ["--verdicts", str(lot["verdicts"]), "--output-profile", str(lot["output"])]
+    args += ["--out", str(tmp_path / "r"), "--root", str(lot["root"]), "--graph", str(out)]
+    code, rendered = run(*args, "--pair", C, command="georef-render")
+    assert code == 0 and list(rendered["rendered"]) == [C], rendered
+    provenance = json.loads(
+        (tmp_path / "r" / "faixa-b-alvo-1_georref.provenance.json").read_text("utf-8")
+    )
+    seeds = [i["name"] for i in provenance["inputs"] if i["role"] == "seed_candidate"]
+    assert seeds == [f"candidatos/{B}.json", f"candidatos/{A}.json"]
+
+
+def test_widen_takes_up_what_the_budget_left(lot: dict[str, Path], tmp_path: Path) -> None:
+    """Lote 3 (D6): an earlier graph with one attempt in all left C and D unexamined.
+    --previous --widen with a larger budget tries them, in a new graph that names the
+    earlier one; B's attempt is kept (and copied beside the new graph). Without a larger
+    budget, or with nothing left unexamined, --widen is refused."""
+    first = tmp_path / "pouco"
+    components = ["--components", str(lot["components"])]
+    assert graph(lot, first, "--attempts-total", "1", *components)[0] == 0
+    code, report = graph(lot, tmp_path / "x", "--previous", str(first), "--widen")
+    assert code == 1 and "mais orçamento" in report["problems"][0]
+    out = tmp_path / "ampliado"
+    code, report = graph(lot, out, "--previous", str(first), "--widen", "--attempts-total", "9")
+    assert code == 0, report
+    assert report["resolution"][B]["status"] == "dependent"
+    assert report["resolution"][D] == {"status": "dependent", "via": A, "reason": None}
+    assert report["resolution"][C]["reason"] == "all_neighbours_refused"  # one hop: A only
+    found = _read(out)
+    old = json.loads((first / "reference-graph.json").read_text("utf-8"))
+    assert found.profile.attempts_total == 9
+    assert (
+        json.loads((out / "reference-graph.json").read_text("utf-8"))["previous"]["graph_id"]
+        == old["graph_id"]
+    )
+    assert _states(found, C)[A] == ("tried", None) and _states(found, D) == {A: ("tried", None)}
+    assert (out / "tentativas" / f"{B}--{A}.json").is_file()  # kept, carried
+    assert report["search"]["dependents"] == 2  # C and D only: B was not searched again
+    code, report = graph(
+        lot, tmp_path / "y", "--previous", str(out), "--widen", "--attempts-total", "20"
+    )
+    assert code == 1 and "não examinada" in report["problems"][0]
+    code, report = graph(lot, tmp_path / "z", "--widen")
+    assert code == 1 and "--previous" in report["problems"][0]

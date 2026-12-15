@@ -29,6 +29,7 @@ from .bootstrap_attempt import Photo, Settings, attempt, footprint, overlaps
 from .checking import load
 
 COMPONENTS = "provisional-components.json"
+MOSAIC_MEMBERS = 4  # neighbours in one mosaic attempt, at most
 Pair = frozenset[str]
 
 
@@ -117,40 +118,83 @@ class Search:
 
 
 def _try(
-    search: Search, dependent: Photo, reference: Photo, settings: Settings, hop: int
+    search: Search, dependent: Photo, references: Sequence[Photo], wave: tuple[Settings, int]
 ) -> g.Edge | None:
+    settings, hop = wave
     try:
-        edge = attempt(dependent, reference, settings)
+        edge = attempt(dependent, references, settings)
     except (OSError, ValueError) as error:  # GeoreferencingError and SgvError too
-        search.problems.append(f"{dependent.pair_id} por {reference.pair_id}: {error}")
+        names = "+".join(r.pair_id for r in references)
+        search.problems.append(f"{dependent.pair_id} por {names}: {error}")
         return None
     search.tried[dependent.pair_id] = search.tried.get(dependent.pair_id, 0) + 1
     search.used += 1
     return replace(edge, hop=hop)
 
 
+def _mosaic(
+    search: Search, dependent: Photo, usable: Sequence[g.Candidate], references: Mapping[str, Photo]
+) -> list[g.Candidate]:
+    """The neighbours of a mosaic attempt (ADR-065, D4): with the profile's `mosaic`, the
+    first usable ones in rank order, up to MOSAIC_MEMBERS, in the first one's CRS; none
+    when fewer than two, or when the budget leaves no attempt."""
+    if not search.profile.mosaic or search.budget(dependent.pair_id) is not None:
+        return []
+    crs = [footprint(references[c.node].candidate) for c in usable]
+    first = next((area[0] for area in crs if area is not None), None)
+    members = [
+        c for c, area in zip(usable, crs, strict=True) if area is not None and area[0] == first
+    ][:MOSAIC_MEMBERS]
+    return members if len(members) >= 2 else []
+
+
 def _turn(
     search: Search, dependent: Photo, references: Mapping[str, Photo], wave: tuple[Settings, int]
 ) -> list[g.Edge]:
-    """One dependent's turn in a wave: its usable candidates, in rank order, while the
-    budget lasts."""
-    settings, hop = wave
+    """One dependent's turn in a wave: with the profile's `mosaic`, first one attempt with
+    its usable neighbours together; if that is not verified, each usable candidate alone,
+    in rank order, while the budget lasts (a neighbour of the mosaic stays `tried` when
+    the budget leaves no attempt of its own)."""
+    pending = search.pending[dependent.pair_id]
+    usable = g.ranked(
+        c for c in pending.values() if c.node in references and c.state != "incompatible"
+    )
+    members = _mosaic(search, dependent, usable, references)
     mine = []
-    usable = [c for c in search.pending[dependent.pair_id].values() if c.node in references]
-    for candidate in g.ranked(usable):
-        if candidate.state == "incompatible":
-            continue
+    if members:
+        edge = _try(search, dependent, [references[c.node] for c in members], wave)
+        for candidate in members:
+            search.decide(dependent.pair_id, candidate)
+        mine += [] if edge is None else [edge]
+        if edge is not None and edge.verified:
+            return mine
+    joined = {c.node for c in members}
+    return mine + _alone(search, dependent, (usable, joined), references, wave)
+
+
+def _alone(
+    search: Search,
+    dependent: Photo,
+    usable: tuple[Sequence[g.Candidate], set[str]],
+    references: Mapping[str, Photo],
+    wave: tuple[Settings, int],
+) -> list[g.Edge]:
+    """Each usable candidate alone, in rank order, while the budget lasts; one already in
+    a mosaic attempt (`joined`) is tried whatever happens here."""
+    candidates, joined = usable
+    mine = []
+    for candidate in candidates:
         spent = search.budget(dependent.pair_id)
         if spent is not None:
-            search.decide(dependent.pair_id, replace(candidate, state="not_examined", reason=spent))
+            if candidate.node not in joined:
+                found = replace(candidate, state="not_examined", reason=spent)
+                search.decide(dependent.pair_id, found)
             continue
-        edge = _try(search, dependent, references[candidate.node], settings, hop)
-        if edge is None:
+        edge = _try(search, dependent, [references[candidate.node]], wave)
+        if candidate.node not in joined:
             failed = replace(candidate, state="incompatible", reason="attempt_failed")
-            search.decide(dependent.pair_id, failed)
-            continue
-        search.decide(dependent.pair_id, candidate)
-        mine.append(edge)
+            search.decide(dependent.pair_id, candidate if edge is not None else failed)
+        mine += [] if edge is None else [edge]
     return mine
 
 
@@ -221,19 +265,42 @@ class Found:
     waves: list[dict[str, Any]]
 
 
+def widened(
+    previous: Mapping[str, Sequence[g.Candidate]], kept: Sequence[g.Edge], profile: g.GraphProfile
+) -> Search:
+    """The start of a widened retry (`--widen`, ADR-065, D6): the dependents whose earlier
+    search left candidates `not_examined` take them up again, with what they already
+    tried counted against the (larger) budget; the rest of their search stands."""
+    pending: dict[str, dict[str, g.Candidate]] = {}
+    decided: dict[str, dict[str, g.Candidate]] = {}
+    for dependent, candidates in sorted(previous.items()):
+        pending[dependent] = {
+            c.node: replace(c, state="tried", reason=None)
+            for c in candidates
+            if c.state == "not_examined"
+        }
+        decided[dependent] = {c.node: c for c in candidates if c.state != "not_examined"}
+    intra = [e for e in kept if e.kind == "intra"]
+    tried = {d: sum(e.source == d for e in intra) for d in pending}
+    return Search(profile, pending, len(intra), decided, tried=tried)
+
+
 def search(
     photos: Mapping[str, Photo],
     seeds: Sequence[str],
     dependents: Sequence[str],
     settings: tuple[Settings, g.GraphProfile, Hints],
-    kept: tuple[Sequence[g.Edge], Sequence[Path]] = ((), ()),
+    kept: tuple[Sequence[g.Edge], Sequence[Path], Search | None] = ((), (), None),
 ) -> Found:
     """The waves over `dependents` (the photos to try now); `kept`: the intra edges a
     retry keeps (they count in the total budget, and a photo they recovered at hop 1 may
-    be a reference at hop 2) and the folders their attempts are in."""
+    be a reference at hop 2), the folders their attempts are in and, for a widened retry,
+    where its search starts (`widened`)."""
     run, profile, hints_ = settings
-    pending = {d: gather(d, photos, hints_) for d in dependents}
-    state = Search(profile, pending, sum(e.kind == "intra" for e in kept[0]))
+    state = kept[2]
+    if state is None:
+        pending = {d: gather(d, photos, hints_) for d in dependents}
+        state = Search(profile, pending, sum(e.kind == "intra" for e in kept[0]))
     _wave(state, photos, {s: photos[s] for s in seeds}, (run, 1))
     if profile.max_depth == 2:
         chosen = [e for e in (*kept[0], *state.edges) if e.kind == "intra" and e.hop == 1]
@@ -245,10 +312,13 @@ def search(
         recovered = {node: photo for node, photo in found if photo is not None}
         _second(state, photos, recovered)
         _wave(state, photos, recovered, (run, 2))
-    return _found(state, photos, dependents)
+    attempted = {e.source for e in (*kept[0], *state.edges) if e.kind == "intra"}
+    return _found(state, photos, sorted(state.pending), attempted)
 
 
-def _found(state: Search, photos: Mapping[str, Photo], dependents: Sequence[str]) -> Found:
+def _found(
+    state: Search, photos: Mapping[str, Photo], dependents: Sequence[str], attempted: set[str]
+) -> Found:
     resolved = _resolved(state.edges)
     searches, diagnostics = {}, {}
     for dependent in dependents:
@@ -259,10 +329,9 @@ def _found(state: Search, photos: Mapping[str, Photo], dependents: Sequence[str]
             state.decide(dependent, candidate)
         mine = tuple(sorted(state.decided.get(dependent, {}).values(), key=lambda c: c.node))
         searches[dependent] = mine
-        attempted = any(e.source == dependent for e in state.edges)
-        if not attempted and not any(c.state == "not_examined" for c in mine):
+        if dependent not in attempted and not any(c.state == "not_examined" for c in mine):
             own = footprint(photos[dependent].candidate)
             diagnostics[dependent] = (
-                "no_candidate" if own is None and not mine else ("no_seed_neighbour")
+                "no_candidate" if own is None and not mine else "no_seed_neighbour"
             )
     return Found(state.edges, searches, diagnostics, state.problems, state.waves)

@@ -85,16 +85,17 @@ class GraphSources:
             or sgv.digest(load(verdict, "veredito da tentativa")) != evidence.verdict_sha256
         ):
             raise corpus.CorpusError("a tentativa escolhida não é a que o grafo registrou")
-        return Source(candidate, verdict, (self._graph_input(), self._leaned(edge)))
+        leaned = tuple(self._leaned(edge.hop, node) for node in edge.leans_on)
+        return Source(candidate, verdict, (self._graph_input(), *leaned))
 
-    def _leaned(self, edge: g.Edge) -> dict[str, Any]:
-        """What the chosen attempt leaned on: the seed's candidate (hop 1) or, at hop 2, the
-        candidate of the attempt that recovered the supporting photo (ADR-065)."""
-        if edge.hop == 1:
-            path, name = self.folders[0] / f"{edge.target}.json", f"candidatos/{edge.target}.json"
-            role, origin = "seed_candidate", f"georef-seed-{edge.target}"
+    def _leaned(self, hop: int, node: str) -> dict[str, Any]:
+        """A photo the chosen attempt leaned on (each one of a mosaic): the seed's candidate
+        (hop 1) or, at hop 2, the candidate of the attempt that recovered it (ADR-065)."""
+        if hop == 1:
+            path, name = self.folders[0] / f"{node}.json", f"candidatos/{node}.json"
+            role, origin = "seed_candidate", f"georef-seed-{node}"
         else:
-            support = self.chosen[edge.target].edge_id
+            support = self.chosen[node].edge_id
             path, name = (
                 self.folder / "tentativas" / f"{support}.json",
                 f"tentativas/{support}.json",
