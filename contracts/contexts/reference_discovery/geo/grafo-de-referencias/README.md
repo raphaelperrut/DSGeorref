@@ -1,8 +1,8 @@
 # Grafo de referências verificadas (EPIC-053, ADR-063)
 
-`reference-graph.schema.json` 1.2.0 (EPIC-055, ADR-065) descreve um grafo por execução, imutável.
-O leitor ainda aceita a 1.1.0 (os mesmos campos, sem `run.project`) e a 1.0.0 do EPIC-053: sem
-busca, um salto, orçamento padrão.
+`reference-graph.schema.json` 1.3.0 (EPIC-056, ADR-066) descreve um grafo por execução, imutável.
+O leitor ainda aceita a 1.2.0 (sem a lineage das poses e da referência), a 1.1.0 (sem
+`run.project`) e a 1.0.0 do EPIC-053: sem busca, um salto, orçamento padrão.
 
 - **Nós:** as fotos da execução, com os SHA-256 do candidato e do veredito, e a aprovação
   humana quando uma foto revisável foi aprovada como referência (ADR-048).
@@ -85,6 +85,14 @@ Saída em `--out`: `reference-graph.json`, `seeds/<par>/technical.tif` e
 - **Só ortofotos** (decisão do Owner, 15/12/2026): o comando exige o projeto; a candidata cuja
   foto a regra deixa na homografia fica `incompatible` (`not_orthophoto:<motivo>`), e a aresta
   aceita pelo SGV sem ortofoto na dependente fica `refused` (`not_orthophoto:<motivo>`).
+- **Lineage** (1.3.0, EPIC-056, ADR-066): cada nó grava `pose_sha256`, a pose de câmera da
+  foto quando há projeto; a evidência de cada aresta intra grava `pose_sha256` (a pose da
+  tentativa) e `reference_sha256` (o raster contra o qual a dependente foi casada). Mudança
+  da pose de uma foto invalida as arestas que se apoiam nela (`pose_changed`), em cadeia, e
+  a invalidação segue todas as fotos de um mosaico.
+- **Máquina de estados** (1.3.0, ADR-066): entre um grafo e o seguinte (`previous`), uma aresta
+  de foto não refeita só fica igual (mesma evidência, estado e escolha) ou vai de `verified`
+  ou `refused` para `invalidated`; tudo o mais só para foto refeita pela nova tentativa.
 - **`run.project`** (1.2.0, EPIC-055 Lote 4, ADR-062): o projeto de georreferenciamento
   (`ops project-setup`) com que as referências foram renderizadas: SHA-256 do projeto, do perfil
   de câmera e do índice do MDT, e o perfil de ortorretificação. Seeds e apoios saem no produto

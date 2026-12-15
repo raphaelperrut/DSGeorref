@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/reference-graph/1.2.0",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-graph/1.3.0",
   "title": "DSGeorref — grafo de referências verificadas",
   "description": "EPIC-053 (ADR-063, REQ-REF-001) e EPIC-055 (ADR-065, REQ-DIS-002, REQ-MOS-002). Um documento por execução, imutável: as fotos (nós), as arestas seed (foto → referência externa, aceita pelo SGV ou revisável aprovada por uma pessoa) e intra (dependente → foto em que se apoia, com evidência direta: o candidato próprio da dependente casado contra o render daquela foto, ou do mosaico de várias, e o veredito do SGV dela, com as métricas que comparam as tentativas), a busca de cada dependente (as candidatas, de onde vieram e o que se fez com elas: tentada, incompatível com o motivo, ou não examinada porque o orçamento acabou), os componentes e o que cada foto resolve. Salto 1: apoio numa seed; salto 2 (só com max_depth 2): numa foto recuperada no salto 1. Componentes e resolução são derivados e o leitor os recalcula (fail-closed). Uma nova tentativa grava um grafo novo, com previous apontando o anterior. O leitor ainda aceita a 1.0.0 (sem busca, um salto, orçamento padrão).",
   "type": "object",
@@ -21,7 +21,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.2.0"
+      "const": "1.3.0"
     },
     "graph_id": {
       "type": "string",
@@ -174,7 +174,8 @@
           "candidate_sha256",
           "verdict_sha256",
           "verdict",
-          "approval"
+          "approval",
+          "pose_sha256"
         ],
         "properties": {
           "node_id": {
@@ -239,6 +240,14 @@
                 }
               }
             ]
+          },
+          "pose_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "EPIC-056 (ADR-066): SHA-256 da pose de câmera da foto (<par>.camera.json ao lado do candidato), quando o grafo foi feito com o projeto; nulo sem ela. Mudança invalida como a do candidato (pose_changed)."
           }
         }
       }
@@ -311,7 +320,9 @@
                   "verdict",
                   "transfer_error_p50_m",
                   "coverage_cells",
-                  "inlier_ratio"
+                  "inlier_ratio",
+                  "pose_sha256",
+                  "reference_sha256"
                 ],
                 "properties": {
                   "candidate_sha256": {
@@ -346,6 +357,22 @@
                       "number",
                       "null"
                     ]
+                  },
+                  "pose_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[a-f0-9]{64}$",
+                    "description": "EPIC-056 (ADR-066): SHA-256 da pose de câmera da tentativa (tentativas/<tentativa>.camera.json); nulo sem pose."
+                  },
+                  "reference_sha256": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[a-f0-9]{64}$",
+                    "description": "EPIC-056 (ADR-066): SHA-256 do raster contra o qual a dependente foi casada (render da seed ou do apoio, ou o mosaico)."
                   }
                 }
               }

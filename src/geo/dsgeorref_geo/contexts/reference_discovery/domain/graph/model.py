@@ -41,6 +41,7 @@ class Node:
     verdict_sha256: str | None
     verdict: str | None
     approval: Approval | None = None
+    pose_sha256: str | None = None  # its camera pose (with the project; EPIC-056, ADR-066)
 
     def may_seed(self) -> bool:
         """Accepted, or reviewable with a person's approval of this very verdict."""
@@ -57,7 +58,9 @@ class Node:
 class Evidence:
     """What an intra edge rests on: the dependent's own candidate and SGV verdict, with the
     SGV's measurements of the dependent's result (on its matches with the seed's
-    rendering), by which attempts through different neighbours are compared."""
+    rendering), by which attempts through different neighbours are compared; from
+    reference-graph 1.3.0 (EPIC-056, ADR-066), also the attempt's camera pose and the
+    raster the dependent was matched against, so the lineage reaches every input."""
 
     candidate_sha256: str
     verdict_sha256: str
@@ -65,6 +68,8 @@ class Evidence:
     transfer_error_p50_m: float | None
     coverage_cells: float | None
     inlier_ratio: float | None
+    pose_sha256: str | None = None  # the attempt's camera pose (EPIC-056, ADR-066)
+    reference_sha256: str | None = None  # the raster it was matched against (render, mosaic)
 
 
 @dataclass(frozen=True)
