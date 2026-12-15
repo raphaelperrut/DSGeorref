@@ -458,3 +458,19 @@ de development foram refeitos depois da correção do PR #1257.
   levam a mediana de 40,0 para 22,5 m.
 - **Recall das vizinhas verdadeiras:** em development, 1,0 entre as achadas; entre as
   tentadas, 0,50 com um salto e 0,83 com dois. Em validation_protected, 0,33.
+
+## EPIC-056: check, sensibilidade e divisão do grafo
+
+`epic-056-sensibilidade.ps1` (Lote 4a, ADR-066 D8) monta os grafos com o roteiro do EPIC-055
+(por padrão só `dois-saltos-mosaico`, com `--project`) e, em cada partição:
+- avalia o grafo com `georef-evaluate --graph --project`, que agora dá, para cada dependente
+  com duas ou mais tentativas verificadas, o erro verdadeiro de cada uma
+  (`graph_alternatives`) e a diferença entre elas (`graph.alternatives.true_spread_m`);
+- roda `reference-graph-check` (a auditoria da evidência no disco deve voltar limpa);
+- roda `reference-graph-sensitivity` com o perfil provisório
+  (`infra/discovery-profiles/sensibilidade-do-grafo-0.1.0.json`, 50 m): articulações,
+  pontes, alternativas e a divergência medida sem gabarito. Havendo inconsistentes, grava o
+  grafo dividido em `<variante>-dividido` e o avalia.
+
+O limite do perfil é calibrado no Lote 4b, comparando a divergência da sensibilidade com o
+`true_spread_m` da avaliação.

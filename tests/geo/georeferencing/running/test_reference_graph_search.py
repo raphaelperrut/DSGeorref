@@ -850,3 +850,82 @@ def test_the_divergence_of_two_attempts_is_measured_on_the_map(
     assert gs.divergence(tmp_path, [edge, edge], 5) == 0.0
     assert gs.divergence(tmp_path, [edge, moved], 5) == pytest.approx(120.0, abs=0.1)
     assert gs.divergence(tmp_path, [edge, replace(edge, edge_id="nenhuma")], 5) is None
+
+
+@pytest.fixture(scope="module")
+def alternatives(lot: dict[str, Path]) -> Path:
+    """With B approved, C is verified against B (chosen) and refused against A. The attempt
+    against A is forged into a verified alternative 120 m east of the one against B,
+    consistently (candidate, verdict, graph), so only the contradiction is left."""
+    from dsgeorref_geo.contexts.geometric_quality.domain import sgv
+
+    out = lot["base"] / "alternativas"
+    assert graph(lot, out, *APPROVE_B)[0] == 0
+    good = json.loads((out / "tentativas" / f"{C}--{B}.json").read_text("utf-8"))
+    shift = np.array([[1, 0, 120], [0, 1, 0], [0, 0, 1]], float)
+
+    def east(candidate: dict) -> None:
+        candidate["homography"] = (shift @ np.asarray(good["homography"], float)).tolist()
+
+    _forge(out, f"{C}--{A}", east)
+    path = out / "tentativas" / f"{C}--{A}.verdict.json"
+    verdict = json.loads(path.read_text("utf-8"))
+    verdict |= {"verdict": "accepted", "failure_class": None}
+    path.write_text(json.dumps(verdict), "utf-8")
+    document = json.loads((out / "reference-graph.json").read_text("utf-8"))
+    found = g.parse_graph(document)
+    accepted = {"state": "verified", "reason": "sgv_accepted"}
+    edges = [
+        replace(e, **accepted, evidence=replace(e.evidence, verdict="accepted",
+                                                verdict_sha256=sgv.digest(verdict)))
+        if e.edge_id == f"{C}--{A}" and e.evidence is not None else e
+        for e in found.edges
+    ]  # fmt: skip
+    head = {k: document[k] for k in ("graph_id", "created_at", "run", "previous")}
+    fresh = g.graph_document(head, found.profile, found.nodes, edges, found.diagnostics,
+                             found.searches)  # fmt: skip
+    (out / "reference-graph.json").write_text(json.dumps(fresh), "utf-8")
+    return out
+
+
+def _evaluate(lot: dict[str, Path], folder: Path) -> dict:
+    args = [str(lot["manifest"]), "--candidates", str(lot["candidates"])]
+    args += ["--root", str(lot["root"]), "--verdicts", str(lot["verdicts"])]
+    code, report = run(*args, "--graph", str(folder), command="georef-evaluate")
+    assert code == 0, report
+    return report
+
+
+def test_contradicting_alternatives_are_measured_split_and_evaluated(
+    lot: dict[str, Path], alternatives: Path, tmp_path: Path
+) -> None:
+    """EPIC-056 Lote 4 (ADR-066 D5, D6, D8): the evaluation gives each verified attempt of C
+    its error on the ground truth and their true spread (about 120 m); the sensitivity
+    measures the same divergence without ground truth, finds C inconsistent and, with --out,
+    splits it off; evaluated, the split graph leaves C unresolved and keeps the rest."""
+    report = _evaluate(lot, alternatives)
+    row = next(r for r in report["pairs"] if r["pair_id"] == C)
+    attempts = {a["edge_id"]: a for a in row["graph_alternatives"]}
+    assert set(attempts) == {f"{C}--{A}", f"{C}--{B}"} and attempts[f"{C}--{B}"]["chosen"]
+    assert row["graph_rmse_m"] == attempts[f"{C}--{B}"]["rmse_m"]
+    spreads = [s["summary"]["graph"]["alternatives"] for s in report["splits"].values()]
+    (mine,) = [s for s in spreads if s["dependents"]]
+    assert list(mine["true_spread_m"]) == [C]  # only the dependents with alternatives
+    assert mine["true_spread_m"][C] == pytest.approx(120.0, abs=15.0)
+
+    profile = ROOT / "infra/discovery-profiles/sensibilidade-do-grafo-0.1.0.json"
+    code, found = _sensitivity(lot, alternatives, profile, "--out", str(tmp_path / "dividido"))
+    assert code == 3 and found["inconsistent"] == [C] and found["changed"] == {}, found
+    (mine,) = [c for c in found["components"].values() if c["alternatives"]]
+    assert mine["alternatives"] == [
+        {"dependent": C, "attempts": 2, "divergence_m": pytest.approx(120.0, abs=0.5)}
+    ]
+    split = _read(tmp_path / "dividido")
+    assert split.resolution[C] == {"status": "unresolved", "via": None,
+                                   "reason": g.INCONSISTENT}  # fmt: skip
+    after = _evaluate(lot, tmp_path / "dividido")
+    row = next(r for r in after["pairs"] if r["pair_id"] == C)
+    assert row["graph"]["status"] == "unresolved" and "graph_alternatives" not in row
+    before = {r["pair_id"]: r["graph"]["status"] for r in report["pairs"] if "graph" in r}
+    now = {r["pair_id"]: r["graph"]["status"] for r in after["pairs"] if "graph" in r}
+    assert now == {**before, C: "unresolved"}
