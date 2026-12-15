@@ -8571,7 +8571,7 @@
         "EPIC-101"
       ],
       "evidence_or_test": "test_bridge_articulation_leverage_removal_sensitivity_and_component_split",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-RMV-003-bridges-articulation-points-e-arestas-de-leverage-elevado-devem-passar-p.md",
       "owning_context": "BC-005",

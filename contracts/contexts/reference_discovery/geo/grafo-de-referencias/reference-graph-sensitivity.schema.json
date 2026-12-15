@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-graph-sensitivity/1.0.0",
+  "title": "DSGeorref — sensibilidade de um grafo de referências",
+  "description": "EPIC-056 Lote 3 (ADR-066 D5 e D6, REQ-RMV-003). O relatório de ops reference-graph-sensitivity, medido por remoção no grafo atualizado e auditado: por componente, as articulações (fotos cuja saída tira o resultado de outras), as pontes (a aresta escolhida de uma dependente cuja saída tira resultados; single_support quando é a única verificada) e as alternativas (dependentes com duas ou mais tentativas verificadas e a divergência entre elas em metros, null quando não se pôde medir); inconsistent: as dependentes acima do limite do perfil; graph: o grafo novo da divisão, com --out.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "ok", "graph_id", "graph_sha256", "profile", "changed", "components", "inconsistent", "graph"],
+  "$defs": {
+    "losers": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["articulations", "bridges", "alternatives"],
+      "properties": {
+        "articulations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["node", "leverage", "losers"],
+            "properties": {
+              "node": {"type": "string"},
+              "leverage": {"type": "integer", "minimum": 1},
+              "losers": {"$ref": "#/$defs/losers"}
+            }
+          }
+        },
+        "bridges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["edge_id", "dependent", "leverage", "losers", "single_support"],
+            "properties": {
+              "edge_id": {"type": "string"},
+              "dependent": {"type": "string"},
+              "leverage": {"type": "integer", "minimum": 1},
+              "losers": {"$ref": "#/$defs/losers"},
+              "single_support": {"type": "boolean"}
+            }
+          }
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dependent", "attempts", "divergence_m"],
+            "properties": {
+              "dependent": {"type": "string"},
+              "attempts": {"type": "integer", "minimum": 2},
+              "divergence_m": {"type": ["number", "null"], "minimum": 0}
+            }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "ok": {"type": "boolean"},
+    "graph_id": {"type": "string"},
+    "graph_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["profile_id", "profile_version", "sha256", "provisional"],
+      "properties": {
+        "profile_id": {"type": "string"},
+        "profile_version": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "provisional": {"type": "boolean"}
+      }
+    },
+    "changed": {"type": "object", "additionalProperties": {"type": "string"}},
+    "components": {"type": "object", "additionalProperties": {"$ref": "#/$defs/component"}},
+    "inconsistent": {"type": "array", "items": {"type": "string"}},
+    "graph": {"type": ["string", "null"]}
+  }
+}

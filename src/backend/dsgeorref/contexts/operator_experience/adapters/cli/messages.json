@@ -564,6 +564,18 @@
       "en": "where to write the graph again when something changed",
       "pt-BR": "onde gravar o grafo de novo quando algo mudou"
     },
+    "cmd.ops.reference-graph-sensitivity": {
+      "en": "the sensitivity of a reference graph: articulations, bridges and alternatives by removal, and the dependents whose verified attempts contradict each other; with --out, the graph split",
+      "pt-BR": "a sensibilidade de um grafo de referências: articulações, pontes e alternativas por remoção, e as dependentes cujas tentativas verificadas se contradizem; com --out, o grafo dividido"
+    },
+    "arg.graph_sensitivity_profile": {
+      "en": "sensitivity profile (graph-sensitivity-profile 1.0.0)",
+      "pt-BR": "perfil de sensibilidade (graph-sensitivity-profile 1.0.0)"
+    },
+    "arg.graph_sensitivity_out": {
+      "en": "where to write the split graph when some dependent's attempts contradict each other",
+      "pt-BR": "onde gravar o grafo dividido quando as tentativas de alguma dependente se contradizem"
+    },
     "arg.graph_approve": {
       "en": "a reviewable photo (pair id) a person approves as a reference; repeat for more",
       "pt-BR": "foto revisável (id do par) que uma pessoa aprova como referência; repita para mais"

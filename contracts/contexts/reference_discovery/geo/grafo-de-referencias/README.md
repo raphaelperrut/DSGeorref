@@ -99,3 +99,24 @@ Saída em `--out`: `reference-graph.json`, `seeds/<par>/technical.tif` e
   que a regra escolhe; cada tentativa tem a sua pose (`tentativas/<tentativa>.camera.json`).
 - **Resolução:** a foto sem resultado que ficou com candidatas não examinadas diz
   `budget_exhausted`, para que uma nova tentativa ampliada saiba o que falta.
+
+## Sensibilidade (`ops reference-graph-sensitivity`, EPIC-056 Lote 3, ADR-066 D5 e D6)
+
+`ops reference-graph-sensitivity GRAFO --candidates DIR --verdicts DIR --profile PERFIL
+[--out DIR]` lê o grafo, atualiza e audita como o `reference-graph-check` e mede, por remoção,
+o que sustenta os resultados de cada componente:
+- **articulações:** fotos cuja saída tira o resultado de outras (a seed de que tudo depende, a
+  foto de apoio do salto 2, a foto de um mosaico), com a alavancagem e as fotos perdidas;
+- **pontes:** a aresta escolhida de uma dependente cuja saída tira resultados. Sem ela, a
+  dependente escolhe de novo entre as outras tentativas verificadas, como numa nova rodada.
+  `single_support` marca a que é a única verificada; ela mantém o resultado;
+- **alternativas:** dependentes com duas ou mais tentativas verificadas. A divergência é a
+  maior mediana, em metros no mapa, da distância entre onde duas tentativas põem uma grade de
+  pontos da foto (sem gabarito; `null` quando uma tentativa não pode ser lida).
+
+Acima de `max_divergence_m` do perfil (`graph-sensitivity-profile.schema.json` 1.0.0; o
+provisório é `infra/discovery-profiles/sensibilidade-do-grafo-0.1.0.json`), a dependente é
+inconsistente. Com `--out`, um grafo novo (`previous` nomeando o antigo) invalida as arestas
+dela e de quem se apoiava nela (`inconsistent_alternatives`), e o componente se divide. O
+relatório segue `reference-graph-sensitivity.schema.json` 1.0.0. Saída 0 sem inconsistentes,
+3 com alguma, 1 entrada inutilizável.
