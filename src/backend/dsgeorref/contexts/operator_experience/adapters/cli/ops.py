@@ -128,9 +128,9 @@ COMMANDS: tuple[str, ...] = (
         "provenance-check",
         *("source-fetch", "source-index", "source-elevation", "source-stac"),
         *("camera-fit", "project-setup", "reference-graph", "reference-graph-check"),
-        *("provisional-components", "provisional-components-preview"),
-        *("provisional-components-correct", "provisional-components-evaluate"),
-        *("plan-eligibility", "plan-create", "plan-show"),
+        *("reference-graph-sensitivity", "provisional-components"),
+        *("provisional-components-preview", "provisional-components-correct"),
+        *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
     ),
 )
 

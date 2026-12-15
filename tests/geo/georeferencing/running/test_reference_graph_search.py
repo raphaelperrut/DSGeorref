@@ -19,6 +19,7 @@ import hashlib
 import json
 import shutil
 import warnings
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -794,3 +795,58 @@ def test_a_retry_follows_the_state_machine(
     assert code == 0, report
     code, report = graph(lot, tmp_path / "t", *previous, *common)
     assert code == 0, report
+
+
+def _sensitivity(
+    lot: dict[str, Path], folder: Path, profile: Path, *extra: str
+) -> tuple[int, dict]:
+    args = [str(folder), "--candidates", str(lot["candidates"]), "--verdicts", str(lot["verdicts"])]
+    return run(*args, "--profile", str(profile), *extra, command="reference-graph-sensitivity")
+
+
+def test_the_sensitivity_command_finds_what_the_strip_rests_on(
+    lot: dict[str, Path], two_hops: tuple[Path, dict], tmp_path: Path
+) -> None:
+    """EPIC-056 Lote 3 (ADR-066 D5, REQ-RMV-003): A is the seed everything leans on; B holds
+    up C at hop 2; each dependent has one verified attempt, so its edge is a single
+    support. With no alternative nothing is split and nothing is written."""
+    import jsonschema
+
+    contract = ROOT / "contracts/contexts/reference_discovery/geo/grafo-de-referencias"
+    profile = ROOT / "infra/discovery-profiles/sensibilidade-do-grafo-0.1.0.json"
+    schema = json.loads((contract / "graph-sensitivity-profile.schema.json").read_text("utf-8"))
+    jsonschema.validate(json.loads(profile.read_text("utf-8")), schema)
+    code, report = _sensitivity(lot, two_hops[0], profile, "--out", str(tmp_path / "novo"))
+    assert code == 0 and report["ok"] and report["inconsistent"] == [], report
+    schema = json.loads((contract / "reference-graph-sensitivity.schema.json").read_text("utf-8"))
+    jsonschema.validate(report, schema)
+    (found,) = report["components"].values()
+    leverage = {a["node"]: a["leverage"] for a in found["articulations"]}
+    assert leverage == {A: 3, B: 1}
+    bridges = {b["dependent"]: (b["leverage"], b["single_support"]) for b in found["bridges"]}
+    assert bridges == {B: (2, True), D: (1, True), C: (1, True)}
+    assert found["alternatives"] == [] and not (tmp_path / "novo").exists()
+    broken = tmp_path / "perfil.json"
+    broken.write_text(json.dumps({"schema_version": "1.0.0"}), encoding="utf-8")
+    assert _sensitivity(lot, two_hops[0], broken)[0] == 1
+
+
+def test_the_divergence_of_two_attempts_is_measured_on_the_map(
+    two_hops: tuple[Path, dict], tmp_path: Path
+) -> None:
+    """D5: where two attempts put the same points of the photo, without ground truth; an
+    attempt moved 120 m east diverges by 120 m; one that cannot be read, by None."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import graph_sensitivity as gs
+
+    found = _read(two_hops[0])
+    edge = next(e for e in found.edges if e.edge_id == f"{B}--{A}")
+    (tmp_path / "tentativas").mkdir()
+    candidate = json.loads((two_hops[0] / "tentativas" / f"{edge.edge_id}.json").read_text("utf-8"))
+    (tmp_path / "tentativas" / f"{edge.edge_id}.json").write_text(json.dumps(candidate))
+    h = np.asarray(candidate["homography"], float)
+    candidate["homography"] = (np.array([[1, 0, 120], [0, 1, 0], [0, 0, 1]]) @ h).tolist()
+    moved = replace(edge, edge_id=f"{edge.edge_id}-movida")
+    (tmp_path / "tentativas" / f"{moved.edge_id}.json").write_text(json.dumps(candidate))
+    assert gs.divergence(tmp_path, [edge, edge], 5) == 0.0
+    assert gs.divergence(tmp_path, [edge, moved], 5) == pytest.approx(120.0, abs=0.1)
+    assert gs.divergence(tmp_path, [edge, replace(edge, edge_id="nenhuma")], 5) is None

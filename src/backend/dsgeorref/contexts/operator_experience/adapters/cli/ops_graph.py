@@ -16,6 +16,7 @@ from typing import Any
 
 BOOTSTRAP = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.bootstrapping"
 MAINTENANCE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_maintenance"
+SENSITIVITY = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_sensitivity"
 PROVISIONAL = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisioning"
 PREVIEW = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisional_preview"
 EVALUATE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.provisional_evaluating"
@@ -60,6 +61,9 @@ GRAPH_CALLS: dict[str, Any] = {
     "reference-graph-check": lambda mod, a: mod.check_file(
         Path(a.graph), (Path(a.candidates), Path(a.verdicts)), _path(a.out)
     ),
+    "reference-graph-sensitivity": lambda mod, a: mod.sensitivity_file(  # EPIC-056 Lote 3
+        Path(a.graph), (Path(a.candidates), Path(a.verdicts)), Path(a.profile), _path(a.out)
+    ),
     "provisional-components": _provisional,
     "provisional-components-preview": lambda mod, a: mod.preview_file(
         Path(a.components),
@@ -77,10 +81,24 @@ GRAPH_CALLS: dict[str, Any] = {
     ),
 }
 GRAPH_MODULES = {"reference-graph": BOOTSTRAP, "reference-graph-check": MAINTENANCE}
+GRAPH_MODULES["reference-graph-sensitivity"] = SENSITIVITY
 GRAPH_MODULES["provisional-components"] = PROVISIONAL  # EPIC-054
 GRAPH_MODULES["provisional-components-preview"] = PREVIEW
 GRAPH_MODULES["provisional-components-correct"] = PREVIEW
 GRAPH_MODULES["provisional-components-evaluate"] = EVALUATE
+
+
+def _graph_reading(leaf: Any, action: str, m: Any) -> None:
+    """reference-graph-check (EPIC-053 Lote 3) and reference-graph-sensitivity (EPIC-056
+    Lote 3): a graph read with the candidates and verdicts as they are now."""
+    leaf.add_argument("graph", help=m("arg.graph_dir"))
+    leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+    leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
+    if action.endswith("-sensitivity"):
+        leaf.add_argument("--profile", required=True, help=m("arg.graph_sensitivity_profile"))
+        leaf.add_argument("--out", help=m("arg.graph_sensitivity_out"))
+        return
+    leaf.add_argument("--out", help=m("arg.graph_check_out"))
 
 
 def graph_arguments(leaf: Any, action: str, m: Any) -> None:
@@ -111,11 +129,8 @@ def graph_arguments(leaf: Any, action: str, m: Any) -> None:
         leaf.add_argument("--metadata", help=m("arg.pc_metadata"))
         leaf.add_argument("--root", help=m("arg.corpus_root"))
         return
-    if action == "reference-graph-check":
-        leaf.add_argument("graph", help=m("arg.graph_dir"))
-        leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
-        leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
-        leaf.add_argument("--out", help=m("arg.graph_check_out"))
+    if action in ("reference-graph-check", "reference-graph-sensitivity"):
+        _graph_reading(leaf, action, m)
         return
     leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
     leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))

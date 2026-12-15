@@ -74,6 +74,8 @@ achou cinco lacunas:
 2. O comando grava o 1.3.0; o check audita a evidência (D3), invalida por pose e confere a
    transição contra o `--previous`; REQ-REF-002 aceito.
 3. Sensibilidade e divisão (D5, D6), `ops reference-graph-sensitivity`; REQ-RMV-003 aceito.
+   Por remoção: articulação é toda foto cuja saída tira resultados; ponte, a aresta escolhida
+   cuja saída tira resultados depois de a dependente escolher de novo.
 4. a) roteiro e avaliação; b) benchmark do Owner, que fecha a #418.
 
 ## Consequências

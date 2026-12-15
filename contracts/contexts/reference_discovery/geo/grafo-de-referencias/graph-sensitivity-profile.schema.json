@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/graph-sensitivity-profile/1.0.0",
+  "title": "DSGeorref — perfil da sensibilidade do grafo de referências",
+  "description": "EPIC-056 Lote 3 (ADR-066 D5 e D6, REQ-RMV-003). A divergência, em metros no mapa, acima da qual as tentativas verificadas de uma dependente se contradizem (a dependente perde o resultado e o componente se divide), e a grade de pontos da foto (por lado) em que ela é medida. Sempre provisório até o benchmark.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "profile_id", "profile_version", "provisional", "max_divergence_m", "grid"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "profile_id": {"type": "string", "minLength": 1},
+    "profile_version": {"type": "string", "minLength": 1},
+    "provisional": {"type": "boolean"},
+    "max_divergence_m": {"type": "number", "exclusiveMinimum": 0},
+    "grid": {"type": "integer", "minimum": 2, "maximum": 20}
+  }
+}
