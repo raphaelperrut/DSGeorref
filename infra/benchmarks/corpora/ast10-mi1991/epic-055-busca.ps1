@@ -6,19 +6,20 @@
 # e o projeto do project-setup. Os candidatos são copiados para a saída: o camera-fit grava as
 # poses das seeds ao lado deles, sem mexer na pasta do EPIC-111.
 #
-# Para cada partição, quatro grafos, todos com --components:
-# 1. um-salto:          --max-depth 1;
-# 2. dois-saltos:       --max-depth 2;
-# 3. dois-saltos-mosaico: --max-depth 2 --mosaic (o mosaico é o último recurso: só para a
-#    foto que nenhuma vizinha sozinha recuperou);
-# 4. orto:              o 3 com --project (seeds e apoios na ortofoto, quando a regra deixa,
-#    e pose de câmera em cada tentativa).
-# Cada grafo é avaliado com `ops georef-evaluate --graph` (o 4 também com --project): fotos
-# recuperadas por salto e por mosaico, erro no gabarito, recall das vizinhas verdadeiras.
-# Com -Render, o grafo 4 é renderizado, para conferir no QGIS.
+# Para cada partição, dois grafos, todos com --components e --project (desde 15/12/2026 o
+# grafo exige o projeto: só referências e fotos recuperadas em ortofoto contam, para que
+# nenhuma recuperação fique pior que a da própria foto; --mosaic e --max-depth 2 só juntos):
+# 1. um-salto:            --max-depth 1;
+# 2. dois-saltos-mosaico: --max-depth 2 --mosaic (o mosaico é o último recurso: só para a
+#    foto que nenhuma vizinha sozinha recuperou).
+# Cada grafo é avaliado com `ops georef-evaluate --graph --project`: fotos recuperadas por
+# salto e por mosaico, erro no gabarito, recuperadas piores que a direta (deve ser 0), recall
+# das vizinhas verdadeiras. Com -Render, o grafo 2 é renderizado, para conferir no QGIS.
+# (A rodada de 15/12 do benchmark-epic-055-busca.json usou a versão anterior, com quatro
+# variantes, duas delas sem o projeto.)
 #
 # Com -Particoes e -Variantes, roda só as partições e variantes dadas (o padrão é tudo); a
-# -Saida deve ser nova. Ex.: -Particoes development -Variantes dois-saltos-mosaico,orto.
+# -Saida deve ser nova. Ex.: -Particoes development -Variantes dois-saltos-mosaico.
 #
 # Roda na raiz do repositório, no PowerShell. Nada daqui entra no repositório: só os JSON de
 # resumo voltam para o agente.
@@ -72,10 +73,8 @@ function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
 }
 
 $Todas = [ordered]@{
-    "um-salto"            = @("--max-depth", "1")
-    "dois-saltos"         = @("--max-depth", "2")
-    "dois-saltos-mosaico" = @("--max-depth", "2", "--mosaic")
-    "orto"                = @("--max-depth", "2", "--mosaic", "--project", $Projeto)
+    "um-salto"            = @("--max-depth", "1", "--project", $Projeto)
+    "dois-saltos-mosaico" = @("--max-depth", "2", "--mosaic", "--project", $Projeto)
 }
 
 foreach ($Nome in $Variantes) { if (-not $Todas.Contains($Nome)) { throw "variante desconhecida: $Nome" } }
@@ -98,16 +97,15 @@ foreach ($Particao in $Particoes) {
     $Comum = @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--profile", $Perfil, "--sgv-profile", $SGV, "--output-profile", $PerfilSaida, "--masks", $Mascaras, "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads", "--components", $Versao)
     foreach ($Nome in $Escolhidas) {
         Ops "reference-graph" "$Dir\$Nome.json" ($Comum + @("--out", "$Dir\$Nome") + $Todas[$Nome])
-        $Avaliar = @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--graph", "$Dir\$Nome")
-        if ($Nome -eq "orto") { $Avaliar += @("--project", $Projeto) }
+        $Avaliar = @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--graph", "$Dir\$Nome", "--project", $Projeto)
         Ops "georef-evaluate" "$Dir\evaluate-$Nome.json" $Avaliar
     }
-    if ($Render -and $Escolhidas -contains "orto") {
-        Ops "georef-render" "$Dir\render-orto.json" @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--output-profile", $PerfilSaida, "--out", "$Dir\render-orto", "--graph", "$Dir\orto", "--project", $Projeto)
+    if ($Render -and $Escolhidas -contains "dois-saltos-mosaico") {
+        Ops "georef-render" "$Dir\render.json" @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--output-profile", $PerfilSaida, "--out", "$Dir\render", "--graph", "$Dir\dois-saltos-mosaico", "--project", $Projeto)
     }
 }
 
 Write-Host ""
 Write-Host "Pronto. Os resumos (JSON, sem imagens nem pontos) estão em $Saida."
 Write-Host "Mande ao agente, de cada partição: camera-seeds.json, <variante>.json, evaluate-<variante>.json"
-Write-Host "e <variante>\reference-graph.json das quatro variantes."
+Write-Host "e <variante>\reference-graph.json das variantes."

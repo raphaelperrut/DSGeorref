@@ -589,8 +589,8 @@
       "pt-BR": "componentes provisórios (arquivo ou pasta do ops provisional-components): as fotos de cada componente viram candidatas das dependentes dele"
     },
     "arg.graph_max_depth": {
-      "en": "hops of the search: 1 (seeds only) or 2 (also photos recovered at hop 1); default 1",
-      "pt-BR": "saltos da busca: 1 (só seeds) ou 2 (também fotos recuperadas no salto 1); padrão 1"
+      "en": "hops of the search: 1 (seeds only) or 2 (also photos recovered at hop 1, only with --mosaic); default 1",
+      "pt-BR": "saltos da busca: 1 (só seeds) ou 2 (também fotos recuperadas no salto 1, só com --mosaic); padrão 1"
     },
     "arg.graph_attempts_photo": {
       "en": "attempts per dependent photo, across both hops; default 3",
@@ -601,12 +601,12 @@
       "pt-BR": "tentativas no total; padrão sem limite"
     },
     "arg.graph_mosaic": {
-      "en": "last resort: a dependent no neighbour alone recovered tries one mosaic of them (up to 4) as reference",
-      "pt-BR": "último recurso: a dependente que nenhuma vizinha sozinha recuperou tenta um mosaico delas (até 4) como referência"
+      "en": "last resort, only with --max-depth 2: a dependent no neighbour alone recovered tries one mosaic of them (up to 4) as reference",
+      "pt-BR": "último recurso, só com --max-depth 2: a dependente que nenhuma vizinha sozinha recuperou tenta um mosaico delas (até 4) como referência"
     },
     "arg.graph_project": {
-      "en": "georeferencing project (ops project-setup): references rendered as the product its rule chooses, and a camera pose for every attempt",
-      "pt-BR": "projeto de georreferenciamento (ops project-setup): referências renderizadas no produto que a regra escolhe, e pose de câmera em cada tentativa"
+      "en": "georeferencing project (ops project-setup), required: only orthophotos serve as references and count as recovered; a camera pose for every attempt",
+      "pt-BR": "projeto de georreferenciamento (ops project-setup), obrigatório: só referências e fotos recuperadas em ortofoto contam; pose de câmera em cada tentativa"
     },
     "arg.graph_widen": {
       "en": "with --previous and a larger budget: take up the candidates the earlier graph left not examined, in a new graph",

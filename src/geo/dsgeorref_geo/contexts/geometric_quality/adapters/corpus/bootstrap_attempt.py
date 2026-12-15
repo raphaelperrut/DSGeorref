@@ -195,9 +195,12 @@ def attempt(dependent: Photo, references: Sequence[Photo], settings: Settings) -
         sgv.verify(document, settings.sgv, dependent.gsd_m, crs, None, dependent.terrain)
     )
     _write(folder / f"{name}.verdict.json", verdict)
-    if settings.project is not None:
-        settings.project.fit(folder / f"{name}.json")
     accepted = verdict["verdict"] == "accepted"
+    reason = "sgv_accepted" if accepted else _refusal(document, verdict)
+    if settings.project is not None:  # no recovery but in the orthophoto (graph_project.py)
+        settings.project.fit(folder / f"{name}.json")
+        why = settings.project.judge(folder / f"{name}.json") if accepted else None
+        accepted, reason = (False, why) if why is not None else (accepted, reason)
     evidence = g.Evidence(
         sgv.digest(document),
         sgv.digest(verdict),
@@ -206,7 +209,6 @@ def attempt(dependent: Photo, references: Sequence[Photo], settings: Settings) -
         _metric(verdict, "coverage_cells"),
         _metric(verdict, "inlier_ratio"),
     )
-    reason = "sgv_accepted" if accepted else _refusal(document, verdict)
     state = "verified" if accepted else "refused"
     first, *rest = (r.pair_id for r in references)
     return g.Edge(

@@ -82,6 +82,9 @@ Saída em `--out`: `reference-graph.json`, `seeds/<par>/technical.tif` e
     mesmo gasto.
 
   A ordem das candidatas é: score provisional, depois sobreposição, depois nome.
+- **Só ortofotos** (decisão do Owner, 15/12/2026): o comando exige o projeto; a candidata cuja
+  foto a regra deixa na homografia fica `incompatible` (`not_orthophoto:<motivo>`), e a aresta
+  aceita pelo SGV sem ortofoto na dependente fica `refused` (`not_orthophoto:<motivo>`).
 - **`run.project`** (1.2.0, EPIC-055 Lote 4, ADR-062): o projeto de georreferenciamento
   (`ops project-setup`) com que as referências foram renderizadas: SHA-256 do projeto, do perfil
   de câmera e do índice do MDT, e o perfil de ortorretificação. Seeds e apoios saem no produto

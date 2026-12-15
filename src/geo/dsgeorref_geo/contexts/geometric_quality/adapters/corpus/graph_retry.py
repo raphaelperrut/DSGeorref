@@ -40,8 +40,10 @@ class Retry:
 
 def graph_profile(options: Mapping[str, Any], previous: Any) -> g.GraphProfile:
     """The search's profile (ADR-065): the defaults, or a retry's previous graph's, with
-    what the options say over them. A retry of one component keeps the previous profile;
-    a widened one must have a larger budget and drop no hop nor the mosaic."""
+    what the options say over them. The mosaic and the second hop come together or not at
+    all (the AST-10 benchmark: neither gained alone). A retry of one component keeps the
+    previous profile; a widened one must have a larger budget and drop no hop nor the
+    mosaic."""
     base = g.GraphProfile() if previous is None else previous[0].profile
     wanted = {
         "max_depth": options.get("max_depth"),
@@ -50,6 +52,8 @@ def graph_profile(options: Mapping[str, Any], previous: Any) -> g.GraphProfile:
         "mosaic": options.get("mosaic"),
     }
     profile = replace(base, **{k: v for k, v in wanted.items() if v is not None})
+    if profile.mosaic != (profile.max_depth == 2):  # decision of the Owner, 15/12/2026
+        raise corpus.CorpusError("--mosaic e --max-depth 2 só andam juntos")
     if previous is None:
         return profile
     if options.get("component") is not None and profile != base:

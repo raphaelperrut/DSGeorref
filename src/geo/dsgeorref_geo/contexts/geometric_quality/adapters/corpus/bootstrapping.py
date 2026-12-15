@@ -28,6 +28,8 @@ earlier graph left `not_examined`, with a larger budget (graph_retry.py).
 EPIC-055 Lote 4: the mosaic is the last resort, after every attempt alone; `--project
 FILE` renders the references as the product the project's rule chooses and fits a camera
 pose to every attempt (graph_project.py, D5).
+Decision of the Owner (15/12/2026): `--project` is required, only orthophotos serve as
+references and count as recovered, and `--mosaic` comes only with `--max-depth 2`.
 """
 
 import json
@@ -189,9 +191,15 @@ def _prepare(
 
 
 def _project(path: Any, previous: Any, options: Mapping[str, Any]) -> Projected | None:
-    """The georeferencing project (EPIC-055 Lote 4, D5); a retry that keeps edges keeps
-    the earlier graph's project too."""
-    found = projected(None if path is None else Path(path))
+    """The georeferencing project (EPIC-055 Lote 4, D5), always needed (decision of the
+    Owner, 15/12/2026: only orthophotos as references and as recovered photos, so that no
+    recovery is worse than the photo's own); a retry that keeps edges keeps the earlier
+    graph's project too."""
+    if path is None:
+        raise corpus.CorpusError(
+            "o grafo exige --project: só referências e fotos recuperadas em ortofoto"
+        )
+    found = projected(Path(path))
     keeps = options.get("component") is not None or bool(options.get("widen"))
     if keeps and not same_project(previous, found):
         raise corpus.CorpusError("--component e --widen usam o --project do grafo anterior")

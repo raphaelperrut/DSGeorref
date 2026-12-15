@@ -106,3 +106,50 @@ def matching_profile(tmp_path: Path, **detection) -> Path:
     path = tmp_path / "perfil.json"
     path.write_text(json.dumps(document), encoding="utf-8")
     return path
+
+
+def make_project(base: Path, candidates: Path) -> Path:
+    """A georeferencing project for the synthetic scenes (AST-10 camera; the terrain model
+    of the camera tests, hills of ±300 m, over UTM 23S around 200 km E, 8500 km N), and
+    `ops camera-fit --project` over a run: its photos' poses next to their candidates.
+    `ops reference-graph` always needs one (decision of the Owner, 15/12/2026)."""
+    import rasterio
+    from dsgeorref_geo.contexts.georeferencing.adapters.camera.command import camera_fit_file
+    from dsgeorref_geo.contexts.georeferencing.adapters.camera.setup import (
+        no_terminal,
+        project_setup_file,
+    )
+    from rasterio.transform import from_origin
+
+    folder = base / "mdt"
+    folder.mkdir()
+    centres = np.arange(500) * 0.002 + 0.001
+    lon, lat = np.meshgrid(-48.0 + centres, -13.0 - centres)
+    terrain = 700 + 300 * np.sin((lon + 48) * 25) * np.cos((lat + 14) * 20)
+    options = {"driver": "GTiff", "width": 500, "height": 500, "count": 1, "dtype": "int32"}
+    options |= {"crs": "EPSG:4326", "transform": from_origin(-48.0, -13.0, 0.002, 0.002)}
+    with rasterio.open(folder / "s14w048.tif", "w", nodata=-32768, **options) as dst:
+        dst.write(np.round(terrain * 100).astype(np.int32)[None])
+    given = {"name": "Faixa", "kind": "ast10", "dem": str(folder), "dem_preset": "fathomdem"}
+    path = base / "projeto.json"
+    report, code = project_setup_file(path, given, no_terminal, ROOT)
+    assert code == 0, report
+    assert camera_fit_file(candidates, None, None, None, None, path)[1] == 0
+    return path
+
+
+def graph_run(args: list[str], project: Path | None, rule: bool) -> tuple[int, dict]:
+    """`ops reference-graph` with the project. The synthetic scenes are flat pictures of a
+    plane: the orthophoto rule (only orthophotos as references and as recovered photos)
+    never lets anything through there, so a test of the search's mechanics waives it
+    (`rule=False`); the rule itself is tested with `rule=True`."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_project import (
+        Projected,
+    )
+
+    extra = [] if project is None or "--project" in args else ["--project", str(project)]
+    with pytest.MonkeyPatch.context() as patch:
+        if not rule:
+            patch.setattr(Projected, "refuses", lambda _self, _pose: None)
+            patch.setattr(Projected, "judge", lambda _self, _candidate: None)
+        return run(*args, *extra, command="reference-graph")
