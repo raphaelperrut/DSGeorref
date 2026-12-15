@@ -45,7 +45,7 @@ from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 from ...domain import corpus, sgv
 from ...domain.corpus.records import Manifest
 from . import graph_search as gs
-from .bootstrap_attempt import Photo, Settings
+from .bootstrap_attempt import Photo, Settings, pose_digest
 from .checking import corpus_root, load
 from .filesystem import LocalCorpusFiles, OutsideRoot
 from .graph_candidates import Hints, hints
@@ -104,6 +104,7 @@ def _nodes(
                 sgv.digest(photo.candidate),
                 sgv.digest(load(judged, "veredito")) if verdict and judged.is_file() else None,
                 None if verdict is None else verdict[0],
+                pose_sha256=pose_digest(photo.pose),  # the lineage of 1.3.0 (ADR-066)
             )
         )
     return nodes
@@ -235,6 +236,11 @@ def reference_graph_file(
     edges, found = _bootstrap(
         made["nodes"], made["photos"], (settings, profile, made["hints"]), (redo, earlier)
     )
+    if made["previous"] is not None:  # the edges' state machine (EPIC-056, ADR-066 D1)
+        try:
+            g.check_transition(made["previous"][0].edges, [*edges, *redo.kept], redo.only)
+        except g.GraphError as error:
+            return {"ok": False, "problems": [f"transição inválida: {error}"]}, UNUSABLE
     previous, manifest = made["previous"], made["manifest"]
     head = {
         "graph_id": f"grafo-{manifest.corpus_id}-{datetime.now(UTC):%Y%m%dT%H%M%SZ}",

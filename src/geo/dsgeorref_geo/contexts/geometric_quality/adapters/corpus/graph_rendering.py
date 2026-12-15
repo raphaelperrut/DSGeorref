@@ -40,7 +40,7 @@ class GraphSources:
     def __init__(self, folder: Path, folders: tuple[Path, Path]) -> None:
         self.folder, self.folders = folder, folders
         self.graph, _, self.sha = load_graph(folder)
-        edges, _ = refreshed(self.graph, folders)
+        edges, _ = refreshed(self.graph, folders, audited=folder)  # fail-closed (ADR-066)
         self.resolution = g.resolve(
             self.graph.nodes, edges, self.graph.diagnostics, self.graph.searches
         )

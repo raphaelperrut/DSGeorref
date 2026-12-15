@@ -17,8 +17,10 @@ candidate at all. The provisional components put D beside A.
 
 import hashlib
 import json
+import shutil
 import warnings
 from pathlib import Path
+from typing import Any
 
 import cv2
 import numpy as np
@@ -683,3 +685,112 @@ def test_an_attempt_the_sgv_accepts_recovers_nothing_without_its_orthophoto(
     assert edge.evidence is not None and edge.evidence.verdict == "accepted"
     assert edge.state == "refused" and edge.reason.startswith("not_orthophoto:")
     assert report["resolution"][B]["status"] == "unresolved" and report["verified"] == 0
+
+
+def _check(lot: dict[str, Path], folder: Path, candidates: Path | None = None) -> tuple[int, dict]:
+    args = [str(folder), "--candidates", str(candidates or lot["candidates"])]
+    return run(*args, "--verdicts", str(lot["verdicts"]), command="reference-graph-check")
+
+
+def _forge(folder: Path, edge_id: str, change: Any) -> None:
+    """A self-consistent forgery of one attempt: its candidate changed by `change`, the
+    verdict and the graph rewritten to name the new candidate, so only what `change` broke
+    is left for the audit to find."""
+    from dsgeorref_geo.contexts.geometric_quality.domain import sgv
+
+    base = folder / "tentativas" / edge_id
+    candidate = json.loads(Path(f"{base}.json").read_text("utf-8"))
+    change(candidate)
+    Path(f"{base}.json").write_text(json.dumps(candidate), "utf-8")
+    verdict = json.loads(Path(f"{base}.verdict.json").read_text("utf-8"))
+    verdict["candidate_sha256"] = sgv.digest(candidate)
+    Path(f"{base}.verdict.json").write_text(json.dumps(verdict), "utf-8")
+    graph_path = folder / "reference-graph.json"
+    document = json.loads(graph_path.read_text("utf-8"))
+    for edge in document["edges"]:
+        if edge["edge_id"] == edge_id:
+            edge["evidence"]["candidate_sha256"] = sgv.digest(candidate)
+            edge["evidence"]["verdict_sha256"] = sgv.digest(verdict)
+            edge["evidence"]["reference_sha256"] = candidate["reference"]["sha256"]
+    graph_path.write_text(json.dumps(document), "utf-8")
+
+
+def test_direct_edge_evidence_and_independent_dependent_sgv(
+    lot: dict[str, Path], two_hops: tuple[Path, dict], tmp_path: Path
+) -> None:
+    """REQ-REF-002 (EPIC-056 Lote 2, ADR-066 D2 and D3): every intra edge rests on direct
+    geometric evidence and on the dependent's own SGV, and the graph says so by SHA-256
+    down to every input: the dependent's attempt (its candidate, of the dependent photo,
+    matched against the render of the photos the edge leans on), the SGV verdict that
+    judged that very candidate, the attempt's camera pose and the seeds' poses.
+    `reference-graph-check` audits it on disk: as made, it all holds; each way of breaking
+    it is found and invalidates the photo and what leans on it."""
+    from dsgeorref_geo.contexts.geometric_quality.domain import sgv
+
+    found = _read(two_hops[0])
+    seeds = {n.node_id: n for n in found.nodes}
+    pose = lot["candidates"] / f"{A}.camera.json"
+    assert seeds[A].pose_sha256 == sgv.digest(json.loads(pose.read_text("utf-8")))
+    edge = next(e for e in found.edges if e.edge_id == f"{B}--{A}")
+    assert edge.evidence is not None and edge.evidence.verdict == "accepted"
+    render = two_hops[0] / "seeds" / A / "technical.tif"
+    assert edge.evidence.reference_sha256 == _sha(render)
+    attempt = json.loads((two_hops[0] / "tentativas" / f"{B}--{A}.json").read_text("utf-8"))
+    own = json.loads((lot["candidates"] / f"{B}.json").read_text("utf-8"))
+    assert attempt["target"]["sha256"] == own["target"]["sha256"]  # the dependent's own
+    code, report = _check(lot, two_hops[0])
+    assert code == 0 and report["changed"] == {}, report
+
+    def copy(name: str) -> Path:
+        return shutil.copytree(two_hops[0], tmp_path / name)
+
+    def faults(folder: Path, candidates: Path | None = None) -> dict[str, str]:
+        code, report = _check(lot, folder, candidates)
+        assert code == 3, report
+        return report["changed"]
+
+    folder = copy("veredito")
+    path = folder / "tentativas" / f"{B}--{A}.verdict.json"
+    verdict = json.loads(path.read_text("utf-8"))
+    verdict["verdict"] = "rejected"
+    path.write_text(json.dumps(verdict), "utf-8")
+    assert faults(folder) == {B: "evidence_mismatch:verdict"}
+    folder = copy("outra-foto")
+    _forge(folder, f"{B}--{A}", lambda c: c["target"].update(sha256="0" * 64))
+    assert faults(folder) == {B: "evidence_mismatch:not_the_dependent"}
+    folder = copy("outra-referencia")
+    _forge(folder, f"{B}--{A}", lambda c: c["reference"].update(sha256="0" * 64))
+    assert faults(folder) == {B: "evidence_mismatch:reference"}
+    folder = copy("outro-candidato")
+    path = folder / "tentativas" / f"{B}--{A}.verdict.json"
+    verdict = json.loads(path.read_text("utf-8"))
+    verdict["candidate_sha256"] = "0" * 64
+    path.write_text(json.dumps(verdict), "utf-8")
+    document = json.loads((folder / "reference-graph.json").read_text("utf-8"))
+    for raw in document["edges"]:
+        if raw["edge_id"] == f"{B}--{A}":
+            raw["evidence"]["verdict_sha256"] = sgv.digest(verdict)
+    (folder / "reference-graph.json").write_text(json.dumps(document), "utf-8")
+    assert faults(folder) == {B: "evidence_mismatch:verdict_of_another_candidate"}
+    code, report = _check(lot, folder)
+    assert {f"{B}--{A}", f"{C}--{B}"} <= set(report["invalidated"])  # and what leaned on B
+    candidates = shutil.copytree(lot["candidates"], tmp_path / "candidatos")
+    moved = json.loads((candidates / f"{A}.camera.json").read_text("utf-8"))
+    moved["candidate_sha256"] = "1" * 64
+    (candidates / f"{A}.camera.json").write_text(json.dumps(moved), "utf-8")
+    assert faults(copy("pose"), candidates) == {A: "pose_changed"}
+
+
+def test_a_retry_follows_the_state_machine(
+    lot: dict[str, Path], two_hops: tuple[Path, dict], tmp_path: Path
+) -> None:
+    """D1 at the command: a component retry and a full new attempt pass the edges' state
+    machine against the earlier graph (the domain's tests break it on purpose)."""
+    earlier = _read(two_hops[0])
+    component = next(c.component_id for c in earlier.components if A in c.nodes)
+    common = ["--components", str(lot["components"]), "--max-depth", "2", "--mosaic"]
+    previous = ["--previous", str(two_hops[0])]
+    code, report = graph(lot, tmp_path / "c", *previous, "--component", component)
+    assert code == 0, report
+    code, report = graph(lot, tmp_path / "t", *previous, *common)
+    assert code == 0, report

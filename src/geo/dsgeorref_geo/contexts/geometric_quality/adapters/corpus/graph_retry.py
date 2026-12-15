@@ -87,25 +87,25 @@ def retry(
         return Retry()
     if component is not None and widen:
         raise corpus.CorpusError("--component e --widen não andam juntos")
-    graph = previous[0]
+    graph, earlier = previous[0], Path(options["previous"])
     if widen:
-        return _widen(graph, nodes, folders)
+        return _widen(graph, nodes, (*folders, earlier))
     if component is None:
         return Retry()  # a full new attempt, carrying the approvals
     members = next((c.nodes for c in graph.components if c.component_id == component), None)
     if members is None:
         raise corpus.CorpusError(f"componente fora do grafo anterior: {component}")
-    kept = [e for e in _kept(graph, nodes, folders) if e.source not in members]
+    kept = [e for e in _kept(graph, nodes, (*folders, earlier)) if e.source not in members]
     return Retry(set(members), kept, *_outside(graph, set(members)))
 
 
 def _kept(
-    graph: g.ReferenceGraph, nodes: Sequence[g.Node], folders: tuple[Path, Path]
+    graph: g.ReferenceGraph, nodes: Sequence[g.Node], folders: tuple[Path, Path, Path]
 ) -> list[g.Edge]:
-    """The earlier graph's intra edges, refreshed; one whose seed is no seed any more is
-    invalidated."""
+    """The earlier graph's intra edges, refreshed and audited in its folder (the third,
+    EPIC-056); one whose seed is no seed any more is invalidated."""
     seeds = {n.node_id for n in nodes if n.may_seed()}
-    edges, _ = refreshed(graph, folders)
+    edges, _ = refreshed(graph, folders[:2], audited=folders[2])
     kept = []
     for edge in edges:
         if edge.kind != "intra":
@@ -122,7 +122,9 @@ def _outside(graph: g.ReferenceGraph, members: set[str]) -> tuple[dict[str, str]
     return told, {k: v for k, v in graph.searches.items() if k not in members}
 
 
-def _widen(graph: g.ReferenceGraph, nodes: Sequence[g.Node], folders: tuple[Path, Path]) -> Retry:
+def _widen(
+    graph: g.ReferenceGraph, nodes: Sequence[g.Node], folders: tuple[Path, Path, Path]
+) -> Retry:
     kept = _kept(graph, nodes, folders)
     resolution = g.resolve(graph.nodes, kept, graph.diagnostics, graph.searches)
     seeds = {n.node_id for n in nodes if n.may_seed()}
