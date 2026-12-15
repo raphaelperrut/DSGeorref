@@ -22,11 +22,13 @@ component is tried again, the rest kept from the earlier graph, refreshed.
 EPIC-055 Lote 2: `--components FILE|DIR` adds the provisional components' neighbours (a
 photo with no candidate is tried through them); `--max-depth 1|2`, `--attempts-per-photo
 N` and `--attempts-total N` set the search's profile (defaults 1, 3, no limit).
+EPIC-055 Lote 3: `--mosaic` lets a dependent try its usable neighbours together, as one
+mosaic reference, before each alone; `--previous DIR --widen` takes up the candidates an
+earlier graph left `not_examined`, with a larger budget (graph_retry.py).
 """
 
 import json
 from collections.abc import Mapping
-from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -41,7 +43,8 @@ from . import graph_search as gs
 from .bootstrap_attempt import Photo, Settings
 from .checking import corpus_root, load
 from .filesystem import LocalCorpusFiles, OutsideRoot
-from .graph_maintenance import approve, carried, load_graph, refreshed
+from .graph_maintenance import approve, carried, load_graph
+from .graph_retry import Retry, carry, graph_profile, retry
 from .graph_search import Hints
 from .masking import masks_of
 from .verifying import _terrain, read_verdicts
@@ -111,34 +114,21 @@ def _bootstrap(
     nodes: list[g.Node],
     photos: Mapping[str, Photo],
     settings: tuple[Settings, g.GraphProfile, Hints],
-    retry: tuple[set[str] | None, list[g.Edge], list[Path]],
+    again: tuple[Retry, list[Path]],
 ) -> tuple[list[g.Edge], gs.Found]:
-    """Seeds for every photo that may seed; the search for the others (in `only`, a retry,
-    which keeps `kept`, whose attempts are in the folders given)."""
-    only, kept, folders = retry
+    """Seeds for every photo that may seed; the search for the others (those of a retry
+    only, which keeps what it keeps, whose attempts are in the folders given)."""
+    redo, folders = again
     seeds = [n.node_id for n in nodes if n.may_seed()]
     edges = [_seed(n, photos[n.node_id]) for n in nodes if n.may_seed()]
+    start = None if redo.widen is None else gs.widened(redo.widen, redo.kept, settings[1])
     dependents = [
-        n.node_id for n in nodes if not n.may_seed() and (only is None or n.node_id in only)
+        n.node_id
+        for n in nodes
+        if not n.may_seed() and (redo.only is None or n.node_id in redo.only)
     ]
-    found = gs.search(photos, seeds, dependents, settings, (kept, folders))
+    found = gs.search(photos, seeds, dependents, settings, (redo.kept, folders, start))
     return edges + found.edges, found
-
-
-def graph_profile(options: Mapping[str, Any], previous: Any) -> g.GraphProfile:
-    """The search's profile (ADR-065): the defaults, or a retry's previous graph's, with
-    what the options say over them. A retry of one component keeps the previous profile."""
-    base = g.GraphProfile() if previous is None else previous[0].profile
-    wanted = {
-        "max_depth": options.get("max_depth"),
-        "attempts_per_photo": options.get("attempts_per_photo"),
-        "attempts_total": options.get("attempts_total"),
-    }
-    profile = replace(base, **{k: v for k, v in wanted.items() if v is not None})
-    retry = options.get("component") is not None and previous is not None
-    if retry and profile != previous[0].profile:
-        raise corpus.CorpusError("--component usa o perfil de busca do grafo anterior")
-    return profile
 
 
 def _inputs(
@@ -157,42 +147,6 @@ def _inputs(
         raise corpus.CorpusError("o perfil do SGV não é o dos vereditos (SHA-256)")
     output = out.parse_output_profile(load(profiles[2], "perfil de saída"))
     return manifest, run, matching, judge, output
-
-
-def _retry(
-    previous: Any, component: str | None, nodes: list[g.Node], folders: tuple[Path, Path]
-) -> tuple[set[str] | None, list[g.Edge], dict[str, str], dict[str, tuple[g.Candidate, ...]]]:
-    """What a retry keeps of the previous graph: everything outside `component`, refreshed
-    (invalidated where its inputs changed, or where its seed is no seed any more), with the
-    searches of the photos outside it (ADR-065)."""
-    if previous is None:
-        if component is not None:
-            raise corpus.CorpusError("--component exige --previous")
-        return None, [], {}, {}
-    if component is None:
-        return None, [], {}, {}  # a full new attempt, carrying the approvals
-    graph = previous[0]
-    members = next((c.nodes for c in graph.components if c.component_id == component), None)
-    if members is None:
-        raise corpus.CorpusError(f"componente fora do grafo anterior: {component}")
-    seeds = {n.node_id for n in nodes if n.may_seed()}
-    edges, _ = refreshed(graph, folders)
-    kept = []
-    for edge in edges:
-        if edge.kind != "intra" or edge.source in members:
-            continue
-        if edge.verified and edge.target not in seeds:
-            edge = replace(edge, state="invalidated", reason=f"seed_lost:{edge.target}")
-        kept.append(edge)
-    return set(members), kept, *_outside(graph, set(members))
-
-
-def _outside(
-    graph: g.ReferenceGraph, members: set[str]
-) -> tuple[dict[str, str], dict[str, tuple[g.Candidate, ...]]]:
-    """The diagnostics and searches a component retry keeps: those of the other photos."""
-    told = {k: v for k, v in graph.diagnostics.items() if k not in members}
-    return told, {k: v for k, v in graph.searches.items() if k not in members}
 
 
 def _prepare(
@@ -222,7 +176,7 @@ def _prepare(
         "problems": problems,
         "previous": previous,
         "nodes": nodes,
-        "retry": _retry(previous, options.get("component"), nodes, folders),
+        "retry": retry(previous, options, nodes, folders),
         "graph_profile": graph_profile(options, previous),
         "hints": gs.hints(options.get("components"), photos, assets),
     }
@@ -249,11 +203,13 @@ def reference_graph_file(
     matcher = None if external is None else (external.matcher, external.use)
     matching, judge, output = made["profiles"]
     settings = Settings(matching, judge, output, out_dir, matcher)
-    only, kept, told, kept_searches = made["retry"]
+    redo: Retry = made["retry"]
     earlier = [] if options.get("previous") is None else [Path(options["previous"])]
+    for folder in earlier:
+        carry(redo.kept, folder, out_dir)
     profile = made["graph_profile"]
     edges, found = _bootstrap(
-        made["nodes"], made["photos"], (settings, profile, made["hints"]), (only, kept, earlier)
+        made["nodes"], made["photos"], (settings, profile, made["hints"]), (redo, earlier)
     )
     previous, manifest = made["previous"], made["manifest"]
     head = {
@@ -273,8 +229,8 @@ def reference_graph_file(
         else {"graph_id": previous[0].graph_id, "sha256": previous[2]},
     }
     document = g.graph_document(
-        head, profile, made["nodes"], edges + kept, {**told, **found.diagnostics},
-        {**kept_searches, **found.searches},
+        head, profile, made["nodes"], edges + redo.kept, {**redo.told, **found.diagnostics},
+        {**redo.searches, **found.searches},
     )  # fmt: skip
     (out_dir / GRAPH).write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
     report = _summary(document, made["run"], made["problems"] + found.problems)

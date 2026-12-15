@@ -600,6 +600,14 @@
       "en": "attempts in all; default no limit",
       "pt-BR": "tentativas no total; padrão sem limite"
     },
+    "arg.graph_mosaic": {
+      "en": "a dependent first tries its usable neighbours together, as one mosaic reference (up to 4), then each alone",
+      "pt-BR": "a dependente tenta primeiro as vizinhas utilizáveis juntas, num mosaico como referência (até 4), e depois cada uma sozinha"
+    },
+    "arg.graph_widen": {
+      "en": "with --previous and a larger budget: take up the candidates the earlier graph left not examined, in a new graph",
+      "pt-BR": "com --previous e mais orçamento: examina as candidatas que o grafo anterior deixou sem examinar, num grafo novo"
+    },
     "cmd.ops.provisional-components": {
       "en": "provisional spatial components of a lot: clues from file names, marginal metadata, probable areas and thumbnails; never a proof of overlap",
       "pt-BR": "componentes espaciais provisórios de um lote: pistas dos nomes, dos metadados marginais, das áreas prováveis e das miniaturas; nunca prova de sobreposição"
