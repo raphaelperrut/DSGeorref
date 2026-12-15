@@ -601,8 +601,12 @@
       "pt-BR": "tentativas no total; padrão sem limite"
     },
     "arg.graph_mosaic": {
-      "en": "a dependent first tries its usable neighbours together, as one mosaic reference (up to 4), then each alone",
-      "pt-BR": "a dependente tenta primeiro as vizinhas utilizáveis juntas, num mosaico como referência (até 4), e depois cada uma sozinha"
+      "en": "last resort: a dependent no neighbour alone recovered tries one mosaic of them (up to 4) as reference",
+      "pt-BR": "último recurso: a dependente que nenhuma vizinha sozinha recuperou tenta um mosaico delas (até 4) como referência"
+    },
+    "arg.graph_project": {
+      "en": "georeferencing project (ops project-setup): references rendered as the product its rule chooses, and a camera pose for every attempt",
+      "pt-BR": "projeto de georreferenciamento (ops project-setup): referências renderizadas no produto que a regra escolhe, e pose de câmera em cada tentativa"
     },
     "arg.graph_widen": {
       "en": "with --previous and a larger budget: take up the candidates the earlier graph left not examined, in a new graph",

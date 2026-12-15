@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/reference-graph/1.1.0",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-graph/1.2.0",
   "title": "DSGeorref — grafo de referências verificadas",
   "description": "EPIC-053 (ADR-063, REQ-REF-001) e EPIC-055 (ADR-065, REQ-DIS-002, REQ-MOS-002). Um documento por execução, imutável: as fotos (nós), as arestas seed (foto → referência externa, aceita pelo SGV ou revisável aprovada por uma pessoa) e intra (dependente → foto em que se apoia, com evidência direta: o candidato próprio da dependente casado contra o render daquela foto, ou do mosaico de várias, e o veredito do SGV dela, com as métricas que comparam as tentativas), a busca de cada dependente (as candidatas, de onde vieram e o que se fez com elas: tentada, incompatível com o motivo, ou não examinada porque o orçamento acabou), os componentes e o que cada foto resolve. Salto 1: apoio numa seed; salto 2 (só com max_depth 2): numa foto recuperada no salto 1. Componentes e resolução são derivados e o leitor os recalcula (fail-closed). Uma nova tentativa grava um grafo novo, com previous apontando o anterior. O leitor ainda aceita a 1.0.0 (sem busca, um salto, orçamento padrão).",
   "type": "object",
@@ -21,7 +21,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.1.0"
+      "const": "1.2.0"
     },
     "graph_id": {
       "type": "string",
@@ -64,6 +64,35 @@
               "type": "string"
             },
             "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "project": {
+          "description": "EPIC-055 Lote 4 (ADR-062, ADR-065 D5): the georeferencing project (ops project-setup) the references were rendered with; each seed and support rendered as the product its rule chose, and each attempt with a camera pose (tentativas/<attempt>.camera.json). Absent without --project.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256",
+            "camera_profile_sha256",
+            "ortho_profile",
+            "mirror_sha256"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "camera_profile_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "ortho_profile": {
+              "type": "string",
+              "minLength": 1
+            },
+            "mirror_sha256": {
               "type": "string",
               "pattern": "^[a-f0-9]{64}$"
             }

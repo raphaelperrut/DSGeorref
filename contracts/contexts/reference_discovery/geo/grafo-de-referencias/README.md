@@ -1,7 +1,8 @@
 # Grafo de referências verificadas (EPIC-053, ADR-063)
 
-`reference-graph.schema.json` 1.1.0 (EPIC-055, ADR-065) descreve um grafo por execução, imutável.
-O leitor ainda aceita a 1.0.0 do EPIC-053: sem busca, um salto, orçamento padrão.
+`reference-graph.schema.json` 1.2.0 (EPIC-055, ADR-065) descreve um grafo por execução, imutável.
+O leitor ainda aceita a 1.1.0 (os mesmos campos, sem `run.project`) e a 1.0.0 do EPIC-053: sem
+busca, um salto, orçamento padrão.
 
 - **Nós:** as fotos da execução, com os SHA-256 do candidato e do veredito, e a aprovação
   humana quando uma foto revisável foi aprovada como referência (ADR-048).
@@ -61,7 +62,7 @@ Saída em `--out`: `reference-graph.json`, `seeds/<par>/technical.tif` e
 
 - **Perfil:**
   - `max_depth`: 1 ou 2;
-  - `attempts_per_photo`: tentativas por dependente, padrão 3;
+  - `attempts_per_photo`: tentativas com uma vizinha só, por dependente, padrão 3;
   - `attempts_total`: tentativas na rodada; `null` é sem limite;
   - `mosaic`: se uma tentativa pode usar várias fotos como referência.
 - **Arestas intra:**
@@ -69,6 +70,10 @@ Saída em `--out`: `reference-graph.json`, `seeds/<par>/technical.tif` e
     `max_depth` 2;
   - `mosaic`: as outras fotos cujos renders se juntam ao do `target` numa referência só. O
     componente junta a dependente a todas elas.
+  - **O mosaico é o último recurso** (decisão do Owner, EPIC-055 Lote 4): a dependente tenta
+    cada vizinha sozinha antes; só sem nenhuma dessas tentativas verificada ela tenta **um**
+    mosaico, fora do orçamento por foto e dentro do total. No salto 2, o mosaico pode juntar
+    seeds às fotos recuperadas no salto 1.
 - **`search`:** por dependente, as candidatas com `sources` (`overlap`, `provisional`),
   `score`, `overlap` e o estado:
   - `tried`: há uma aresta que se apoia nela;
@@ -77,5 +82,9 @@ Saída em `--out`: `reference-graph.json`, `seeds/<par>/technical.tif` e
     mesmo gasto.
 
   A ordem das candidatas é: score provisional, depois sobreposição, depois nome.
+- **`run.project`** (1.2.0, EPIC-055 Lote 4, ADR-062): o projeto de georreferenciamento
+  (`ops project-setup`) com que as referências foram renderizadas: SHA-256 do projeto, do perfil
+  de câmera e do índice do MDT, e o perfil de ortorretificação. Seeds e apoios saem no produto
+  que a regra escolhe; cada tentativa tem a sua pose (`tentativas/<tentativa>.camera.json`).
 - **Resolução:** a foto sem resultado que ficou com candidatas não examinadas diz
   `budget_exhausted`, para que uma nova tentativa ampliada saiba o que falta.

@@ -23,8 +23,11 @@ EPIC-055 Lote 2: `--components FILE|DIR` adds the provisional components' neighb
 photo with no candidate is tried through them); `--max-depth 1|2`, `--attempts-per-photo
 N` and `--attempts-total N` set the search's profile (defaults 1, 3, no limit).
 EPIC-055 Lote 3: `--mosaic` lets a dependent try its usable neighbours together, as one
-mosaic reference, before each alone; `--previous DIR --widen` takes up the candidates an
+mosaic reference; `--previous DIR --widen` takes up the candidates an
 earlier graph left `not_examined`, with a larger budget (graph_retry.py).
+EPIC-055 Lote 4: the mosaic is the last resort, after every attempt alone; `--project
+FILE` renders the references as the product the project's rule chooses and fits a camera
+pose to every attempt (graph_project.py, D5).
 """
 
 import json
@@ -43,9 +46,10 @@ from . import graph_search as gs
 from .bootstrap_attempt import Photo, Settings
 from .checking import corpus_root, load
 from .filesystem import LocalCorpusFiles, OutsideRoot
+from .graph_candidates import Hints, hints
 from .graph_maintenance import approve, carried, load_graph
-from .graph_retry import Retry, carry, graph_profile, retry
-from .graph_search import Hints
+from .graph_project import Projected, projected, same_project
+from .graph_retry import Retry, carry, graph_profile, retry, widened
 from .masking import masks_of
 from .verifying import _terrain, read_verdicts
 
@@ -79,6 +83,7 @@ def _photos(
             candidate,
             None if mask is None else Path(mask["folder"]),
             terrain,
+            pose=(folder, pair.pair_id),
         )
     return found
 
@@ -121,7 +126,7 @@ def _bootstrap(
     redo, folders = again
     seeds = [n.node_id for n in nodes if n.may_seed()]
     edges = [_seed(n, photos[n.node_id]) for n in nodes if n.may_seed()]
-    start = None if redo.widen is None else gs.widened(redo.widen, redo.kept, settings[1])
+    start = None if redo.widen is None else widened(redo.widen, redo.kept, settings[1])
     dependents = [
         n.node_id
         for n in nodes
@@ -178,8 +183,19 @@ def _prepare(
         "nodes": nodes,
         "retry": retry(previous, options, nodes, folders),
         "graph_profile": graph_profile(options, previous),
-        "hints": gs.hints(options.get("components"), photos, assets),
+        "hints": hints(options.get("components"), photos, assets),
+        "project": _project(options.get("project"), previous, options),
     }
+
+
+def _project(path: Any, previous: Any, options: Mapping[str, Any]) -> Projected | None:
+    """The georeferencing project (EPIC-055 Lote 4, D5); a retry that keeps edges keeps
+    the earlier graph's project too."""
+    found = projected(None if path is None else Path(path))
+    keeps = options.get("component") is not None or bool(options.get("widen"))
+    if keeps and not same_project(previous, found):
+        raise corpus.CorpusError("--component e --widen usam o --project do grafo anterior")
+    return found
 
 
 def reference_graph_file(
@@ -202,7 +218,7 @@ def reference_graph_file(
     external = options.get("external")  # running.ExternalRun, from BC-009
     matcher = None if external is None else (external.matcher, external.use)
     matching, judge, output = made["profiles"]
-    settings = Settings(matching, judge, output, out_dir, matcher)
+    settings = Settings(matching, judge, output, out_dir, matcher, made["project"])
     redo: Retry = made["retry"]
     earlier = [] if options.get("previous") is None else [Path(options["previous"])]
     for folder in earlier:
@@ -223,6 +239,7 @@ def reference_graph_file(
                 "profile_version": judge.profile_version,
                 "sha256": judge.sha256,
             },
+            **({} if made["project"] is None else {"project": made["project"].record}),
         },
         "previous": None
         if previous is None

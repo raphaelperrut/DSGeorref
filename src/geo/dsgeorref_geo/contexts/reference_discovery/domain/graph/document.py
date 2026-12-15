@@ -1,4 +1,4 @@
-"""The `reference-graph` 1.1.0 document (EPIC-053, ADR-063; EPIC-055, ADR-065): made by
+"""The `reference-graph` 1.2.0 document (EPIC-053, ADR-063; EPIC-055, ADR-065): made by
 `graph_document` from the nodes, the edges and the dependents' searches, read back by
 `parse_graph` (a 1.0.0 graph too), which fails closed when the graph does not hold together
 (checking.py) or when its components and resolution are not what the edges give."""
@@ -22,7 +22,9 @@ from .model import (
     Node,
 )
 
-GRAPH_VERSION = "1.1.0"  # 1.0.0 is still read: no search, one hop, the default budget
+GRAPH_VERSION = "1.2.0"  # run.project (EPIC-055 Lote 4); 1.1.0 and 1.0.0 are still read
+READ = ("1.2.0", "1.1.0")  # same fields; 1.0.0: no search, one hop, the default budget
+PROJECT = {"sha256", "camera_profile_sha256", "ortho_profile", "mirror_sha256"}
 KEYS_1_0 = {
     "schema_version",
     "graph_id",
@@ -49,6 +51,14 @@ class ReferenceGraph:
     components: tuple[Component, ...]
     resolution: dict[str, dict[str, str | None]]
     searches: dict[str, tuple[Candidate, ...]] = field(default_factory=dict)
+    run: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def project(self) -> dict[str, str] | None:
+        """The georeferencing project the references were rendered with (EPIC-055 Lote 4,
+        ADR-062: the product its rule chose), when there was one."""
+        found = self.run.get("project")
+        return None if found is None else dict(found)
 
 
 def _approval(raw: Any) -> Approval | None:
@@ -218,11 +228,13 @@ def _read(
 
 
 def parse_graph(document: Mapping[str, Any]) -> ReferenceGraph:
-    """A 1.1.0 graph, or a 1.0.0 one (EPIC-053: no search, one hop, the default budget)."""
+    """A 1.2.0 or 1.1.0 graph, or a 1.0.0 one (EPIC-053: no search, one hop, the default
+    budget)."""
     version = document.get("schema_version")
-    expected = KEYS if version == GRAPH_VERSION else KEYS_1_0 if version == "1.0.0" else None
+    expected = KEYS if version in READ else KEYS_1_0 if version == "1.0.0" else None
     if expected is None or set(document) != expected:
         raise GraphError("grafo: campos ou versão inesperados")
+    _check_run(document["run"], version)
     try:
         profile, nodes, edges, searches = _read(document)
     except (KeyError, TypeError, ValueError) as error:
@@ -240,5 +252,16 @@ def parse_graph(document: Mapping[str, Any]) -> ReferenceGraph:
         raise GraphError("grafo: componentes ou resolução não conferem com as arestas")
     return ReferenceGraph(
         str(document["graph_id"]), profile, nodes, edges, diagnostics, tuple(found), resolution,
-        searches,
+        searches, dict(document["run"]),
     )  # fmt: skip
+
+
+def _check_run(run: Any, version: Any) -> None:
+    """`run.project` only from 1.2.0, and whole when present."""
+    if not isinstance(run, Mapping):
+        raise GraphError("grafo: run malformado")
+    project = run.get("project")
+    if project is None:
+        return
+    if version != GRAPH_VERSION or not isinstance(project, Mapping) or set(project) != PROJECT:
+        raise GraphError("grafo: run.project malformado")

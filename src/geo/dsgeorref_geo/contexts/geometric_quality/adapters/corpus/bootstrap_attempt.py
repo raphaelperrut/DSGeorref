@@ -18,6 +18,8 @@ Candidate, GCPs and verdict of every attempt stay in `tentativas/`, named
 EPIC-055 Lote 3 (ADR-065, D4): the reference may be a mosaic of several neighbours'
 renders, in rank order (the first valid pixel wins), in `mosaicos/<a>+<b>/`; the attempt
 is then `<dependent>--<a>+<b>` and its edge names them all.
+EPIC-055 Lote 4 (D5): with the project, a reference renders as the product its rule
+chooses, and every attempt gets its camera pose (graph_project.py).
 """
 
 import hashlib
@@ -39,6 +41,7 @@ from dsgeorref_geo.contexts.georeferencing.domain.gcps import gcp_selection_docu
 from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 
 from ...domain import sgv
+from .graph_project import Projected
 
 GROW = 0.25
 Box = tuple[float, float, float, float]
@@ -58,6 +61,7 @@ class Photo:
     mask: Path | None = None  # the folder of its analysis mask (the run's --masks)
     terrain: Box | None = None  # the mask's terrain box, the SGV's useful area then
     support: bool = False  # a photo recovered at hop 1, a reference at hop 2 (ADR-065)
+    pose: tuple[Path, str] | None = None  # where its candidate and camera pose are (Lote 4)
 
 
 @dataclass(frozen=True)
@@ -67,6 +71,7 @@ class Settings:
     output: out.OutputProfile
     out: Path
     external: tuple[Any, homography.MatcherUse] | None = None
+    project: Projected | None = None  # --project (EPIC-055 Lote 4, ADR-065 D5)
 
 
 def footprint(candidate: Mapping[str, Any]) -> tuple[str, Box] | None:
@@ -109,7 +114,8 @@ def seed_reference(seed: Photo, settings: Settings) -> Path:
     folder = settings.out / ("apoios" if seed.support else "seeds") / seed.pair_id
     raster = folder / "technical.tif"
     if not raster.is_file():
-        render_photo(seed.path, seed.candidate, settings.output, None, folder)
+        product = None if settings.project is None else settings.project.product(seed.pose)
+        render_photo(seed.path, seed.candidate, settings.output, None, folder, product=product)
     return raster
 
 
@@ -189,6 +195,8 @@ def attempt(dependent: Photo, references: Sequence[Photo], settings: Settings) -
         sgv.verify(document, settings.sgv, dependent.gsd_m, crs, None, dependent.terrain)
     )
     _write(folder / f"{name}.verdict.json", verdict)
+    if settings.project is not None:
+        settings.project.fit(folder / f"{name}.json")
     accepted = verdict["verdict"] == "accepted"
     evidence = g.Evidence(
         sgv.digest(document),

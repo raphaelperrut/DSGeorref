@@ -1,9 +1,10 @@
 """Whether a reference graph holds together (ADR-063, ADR-065), checked when it is made and
 when it is read: no edge to nowhere, no seed that may not seed, no intra edge without
 direct evidence or without its dependent's own SGV acceptance, one hop on seeds and a second
-hop only on photos recovered at the first (with max_depth 2), mosaics only when the profile
-allows them, no provisional component as an edge (REQ-DIS-001), one choice per photo, and a
-search that agrees with the edges and the budget (REQ-DIS-002)."""
+hop only on photos recovered at the first (with max_depth 2; a mosaic there may join
+seeds), mosaics only when the profile allows them and only as the last resort, no
+provisional component as an edge (REQ-DIS-001), one choice per photo, and a search that
+agrees with the edges and the budget (REQ-DIS-002)."""
 
 from collections.abc import Mapping, Sequence
 
@@ -41,10 +42,13 @@ def _intra_problem(
 
 
 def _hop_problem(edge: Edge, seeds: set[str], first: set[str]) -> str | None:
-    """One hop leans on seeds only; two hops, on photos recovered at hop 1 only."""
-    if edge.hop == 1 and not set(edge.leans_on) <= seeds:
+    """One hop leans on seeds only; two hops, on photos recovered at hop 1 (a mosaic at hop
+    2, the last resort, may join seeds to them, EPIC-055 Lote 4)."""
+    leaned = set(edge.leans_on)
+    if edge.hop == 1 and not leaned <= seeds:
         return "dependente apoiada em foto que não é seed (um salto só)"
-    if edge.hop == 2 and not set(edge.leans_on) <= first:
+    allowed = first | seeds if edge.mosaic else first
+    if edge.hop == 2 and not (leaned <= allowed and leaned & first):
         return "salto 2 apoiado em foto que não foi recuperada no salto 1"
     return None
 

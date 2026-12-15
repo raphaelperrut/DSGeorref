@@ -14,6 +14,13 @@ candidates in rank order (provisional score, overlap, name) while the budget las
 photo, across both waves, and in all. What the budget left is `not_examined`, with which
 budget ran out; what can never be tried is `incompatible`, with why. Every attempt still
 needs the dependent's own SGV (bootstrap_attempt.py); the search only chooses what to try.
+
+The mosaic (`--mosaic`) is the last resort, by decision of the Owner (EPIC-055 Lote 4):
+after the waves, a dependent no attempt alone recovered tries one mosaic of its neighbours
+(seeds and photos recovered at hop 1), outside the budget per photo and within the total.
+The order of the whole chain is: the photo against the external reference (the run),
+then each neighbour alone, then the georeferenced mosaic of the neighbours, which brings
+the most distortion.
 """
 
 import time
@@ -23,71 +30,12 @@ from pathlib import Path
 from typing import Any
 
 from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
-from dsgeorref_geo.contexts.reference_discovery.domain import provisional as pc
 
 from .bootstrap_attempt import Photo, Settings, attempt, footprint, overlaps
 from .checking import load
+from .graph_candidates import Hints, gather
 
-COMPONENTS = "provisional-components.json"
 MOSAIC_MEMBERS = 4  # neighbours in one mosaic attempt, at most
-Pair = frozenset[str]
-
-
-@dataclass(frozen=True)
-class Hints:
-    """What the provisional components say of the nodes (pair ids): the score of each
-    linked pair and the companions of each photo (the other photos of its component)."""
-
-    scores: Mapping[Pair, float] = field(default_factory=dict)
-    together: Mapping[str, frozenset[str]] = field(default_factory=dict)
-
-
-def hints(path: Path | None, photos: Mapping[str, Photo], assets: set[str]) -> Hints:
-    """The provisional components (a file, or the folder that holds one) as hints. Their
-    photos must be photos of the corpus; nodes are matched by their target asset."""
-    if path is None:
-        return Hints()
-    file = path / COMPONENTS if path.is_dir() else path
-    found = pc.parse_components(load(file, "componentes provisórios"))
-    if unknown := sorted({p.asset_id for p in found.photos} - assets):
-        raise pc.ComponentsError(f"componentes de outro corpus: {', '.join(unknown[:3])}")
-    by_asset: dict[str, list[str]] = {}
-    for pair_id, photo in sorted(photos.items()):
-        by_asset.setdefault(photo.asset_id, []).append(pair_id)
-    scores = {
-        frozenset((a, b)): found.profile.score(link)
-        for link in found.links
-        for a in by_asset.get(link.a, ())
-        for b in by_asset.get(link.b, ())
-    }
-    together: dict[str, frozenset[str]] = {}
-    for group in found.components:
-        members = frozenset(n for asset in group.nodes for n in by_asset.get(asset, ()))
-        for member in members:
-            together[member] = members - {member}
-    return Hints(scores, together)
-
-
-def gather(dependent: str, photos: Mapping[str, Photo], hints_: Hints) -> dict[str, g.Candidate]:
-    """The candidates of one dependent, all compatible so far (`tried` stands for that
-    until the waves decide), keyed by node."""
-    own = footprint(photos[dependent].candidate)
-    found = {}
-    for other in sorted(photos):
-        if photos[other].asset_id == photos[dependent].asset_id:
-            continue  # the photo itself (or another pair of the same photo)
-        theirs = footprint(photos[other].candidate)
-        share = None
-        if own is not None and theirs is not None and own[0] == theirs[0]:
-            share = round(overlaps(own[1], theirs[1]), 4) or None
-        sources = ("overlap",) * (share is not None)
-        sources += ("provisional",) * (other in hints_.together.get(dependent, ()))
-        if sources:
-            score = hints_.scores.get(frozenset((dependent, other)))
-            found[other] = g.Candidate(other, sources, score, share, "tried")
-            if own is not None and theirs is not None and own[0] != theirs[0]:
-                found[other] = replace(found[other], state="incompatible", reason="other_crs")
-    return found
 
 
 @dataclass
@@ -104,6 +52,7 @@ class Search:
     tried: dict[str, int] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
     waves: list[dict[str, Any]] = field(default_factory=list)
+    mosaics: set[str] = field(default_factory=set)  # dependents a kept mosaic already tried
 
     def decide(self, dependent: str, candidate: g.Candidate) -> None:
         self.pending[dependent].pop(candidate.node, None)
@@ -127,73 +76,100 @@ def _try(
         names = "+".join(r.pair_id for r in references)
         search.problems.append(f"{dependent.pair_id} por {names}: {error}")
         return None
-    search.tried[dependent.pair_id] = search.tried.get(dependent.pair_id, 0) + 1
+    if len(references) == 1:  # the budget per photo counts the attempts alone
+        search.tried[dependent.pair_id] = search.tried.get(dependent.pair_id, 0) + 1
     search.used += 1
     return replace(edge, hop=hop)
-
-
-def _mosaic(
-    search: Search, dependent: Photo, usable: Sequence[g.Candidate], references: Mapping[str, Photo]
-) -> list[g.Candidate]:
-    """The neighbours of a mosaic attempt (ADR-065, D4): with the profile's `mosaic`, the
-    first usable ones in rank order, up to MOSAIC_MEMBERS, in the first one's CRS; none
-    when fewer than two, or when the budget leaves no attempt."""
-    if not search.profile.mosaic or search.budget(dependent.pair_id) is not None:
-        return []
-    crs = [footprint(references[c.node].candidate) for c in usable]
-    first = next((area[0] for area in crs if area is not None), None)
-    members = [
-        c for c, area in zip(usable, crs, strict=True) if area is not None and area[0] == first
-    ][:MOSAIC_MEMBERS]
-    return members if len(members) >= 2 else []
 
 
 def _turn(
     search: Search, dependent: Photo, references: Mapping[str, Photo], wave: tuple[Settings, int]
 ) -> list[g.Edge]:
-    """One dependent's turn in a wave: with the profile's `mosaic`, first one attempt with
-    its usable neighbours together; if that is not verified, each usable candidate alone,
-    in rank order, while the budget lasts (a neighbour of the mosaic stays `tried` when
-    the budget leaves no attempt of its own)."""
+    """One dependent's turn in a wave: each usable candidate alone, in rank order, while
+    the budget lasts."""
     pending = search.pending[dependent.pair_id]
     usable = g.ranked(
         c for c in pending.values() if c.node in references and c.state != "incompatible"
     )
-    members = _mosaic(search, dependent, usable, references)
-    mine = []
-    if members:
-        edge = _try(search, dependent, [references[c.node] for c in members], wave)
+    return _alone(search, dependent, usable, references, wave)
+
+
+def _members(search: Search, dependent: str, references: Mapping[str, Photo]) -> list[g.Candidate]:
+    """The neighbours of a dependent's mosaic (ADR-065, D4 as amended in Lote 4): its
+    candidates that are references (tried alone or left by the budget), in rank order,
+    up to MOSAIC_MEMBERS, in the first one's CRS; none when fewer than two."""
+    known = {**search.pending[dependent], **search.decided.get(dependent, {})}
+    usable = g.ranked(
+        c
+        for c in known.values()
+        if c.node in references and c.state != "incompatible" and c.reason != "attempt_failed"
+    )
+    areas = [footprint(references[c.node].candidate) for c in usable]
+    first = next((area[0] for area in areas if area is not None), None)
+    members = [
+        c for c, area in zip(usable, areas, strict=True) if area is not None and area[0] == first
+    ][:MOSAIC_MEMBERS]
+    return members if len(members) >= 2 else []
+
+
+def _rescue(
+    search: Search,
+    photos: Mapping[str, Photo],
+    references: tuple[set[str], Mapping[str, Photo]],
+    run: Settings,
+) -> None:
+    """The last resort (decision of the Owner, EPIC-055 Lote 4): a dependent no attempt
+    alone recovered tries one mosaic of its neighbours, the seeds and the photos recovered
+    at hop 1 among its candidates, if the run's total budget allows (the budget per photo
+    counts attempts alone). Its neighbours become `tried`."""
+    seeds, usable = references
+    start, before, recovered = time.monotonic(), search.used, 0
+    resolved = _resolved(search.edges)
+    waiting = [d for d in sorted(search.pending) if d not in resolved | search.mosaics]
+    for dependent in waiting:
+        members = _members(search, dependent, usable)
+        total = search.profile.attempts_total
+        if not members or (total is not None and search.used >= total):
+            continue
+        hop = 1 if {c.node for c in members} <= seeds else 2
+        edge = _try(search, photos[dependent], [usable[c.node] for c in members], (run, hop))
+        if edge is None:
+            continue  # the problem is listed; the neighbours keep what they were
         for candidate in members:
-            search.decide(dependent.pair_id, candidate)
-        mine += [] if edge is None else [edge]
-        if edge is not None and edge.verified:
-            return mine
-    joined = {c.node for c in members}
-    return mine + _alone(search, dependent, (usable, joined), references, wave)
+            search.decide(dependent, replace(candidate, state="tried", reason=None))
+        search.edges.append(replace(edge, chosen=edge.verified))
+        recovered += edge.verified
+    search.waves.append(
+        {
+            "hop": None,
+            "stage": "mosaic",
+            "dependents": len(waiting),
+            "references": len(usable),
+            "attempts": search.used - before,
+            "recovered": recovered,
+            "seconds": round(time.monotonic() - start, 1),
+        }
+    )
 
 
 def _alone(
     search: Search,
     dependent: Photo,
-    usable: tuple[Sequence[g.Candidate], set[str]],
+    usable: Sequence[g.Candidate],
     references: Mapping[str, Photo],
     wave: tuple[Settings, int],
 ) -> list[g.Edge]:
-    """Each usable candidate alone, in rank order, while the budget lasts; one already in
-    a mosaic attempt (`joined`) is tried whatever happens here."""
-    candidates, joined = usable
+    """Each usable candidate alone, in rank order, while the budget lasts."""
     mine = []
-    for candidate in candidates:
+    for candidate in usable:
         spent = search.budget(dependent.pair_id)
         if spent is not None:
-            if candidate.node not in joined:
-                found = replace(candidate, state="not_examined", reason=spent)
-                search.decide(dependent.pair_id, found)
+            found = replace(candidate, state="not_examined", reason=spent)
+            search.decide(dependent.pair_id, found)
             continue
         edge = _try(search, dependent, [references[candidate.node]], wave)
-        if candidate.node not in joined:
-            failed = replace(candidate, state="incompatible", reason="attempt_failed")
-            search.decide(dependent.pair_id, candidate if edge is not None else failed)
+        failed = replace(candidate, state="incompatible", reason="attempt_failed")
+        search.decide(dependent.pair_id, candidate if edge is not None else failed)
         mine += [] if edge is None else [edge]
     return mine
 
@@ -235,7 +211,10 @@ def _recovered_photo(photo: Photo, edge: g.Edge, folders: Sequence[Path]) -> Pho
     for folder in folders:
         path = folder / "tentativas" / f"{edge.edge_id}.json"
         if path.is_file():
-            return replace(photo, candidate=load(path, "candidato da tentativa"), support=True)
+            candidate = load(path, "candidato da tentativa")
+            return replace(
+                photo, candidate=candidate, support=True, pose=(path.parent, edge.edge_id)
+            )
     return None
 
 
@@ -265,26 +244,6 @@ class Found:
     waves: list[dict[str, Any]]
 
 
-def widened(
-    previous: Mapping[str, Sequence[g.Candidate]], kept: Sequence[g.Edge], profile: g.GraphProfile
-) -> Search:
-    """The start of a widened retry (`--widen`, ADR-065, D6): the dependents whose earlier
-    search left candidates `not_examined` take them up again, with what they already
-    tried counted against the (larger) budget; the rest of their search stands."""
-    pending: dict[str, dict[str, g.Candidate]] = {}
-    decided: dict[str, dict[str, g.Candidate]] = {}
-    for dependent, candidates in sorted(previous.items()):
-        pending[dependent] = {
-            c.node: replace(c, state="tried", reason=None)
-            for c in candidates
-            if c.state == "not_examined"
-        }
-        decided[dependent] = {c.node: c for c in candidates if c.state != "not_examined"}
-    intra = [e for e in kept if e.kind == "intra"]
-    tried = {d: sum(e.source == d for e in intra) for d in pending}
-    return Search(profile, pending, len(intra), decided, tried=tried)
-
-
 def search(
     photos: Mapping[str, Photo],
     seeds: Sequence[str],
@@ -301,19 +260,34 @@ def search(
     if state is None:
         pending = {d: gather(d, photos, hints_) for d in dependents}
         state = Search(profile, pending, sum(e.kind == "intra" for e in kept[0]))
-    _wave(state, photos, {s: photos[s] for s in seeds}, (run, 1))
+    state.mosaics |= {e.source for e in kept[0] if e.kind == "intra" and e.mosaic}
+    references = {s: photos[s] for s in seeds}
+    _wave(state, photos, references, (run, 1))
     if profile.max_depth == 2:
-        chosen = [e for e in (*kept[0], *state.edges) if e.kind == "intra" and e.hop == 1]
-        found = (
-            (e.source, _recovered_photo(photos[e.source], e, (run.out, *kept[1])))
-            for e in chosen
-            if e.chosen and e.verified
-        )
-        recovered = {node: photo for node, photo in found if photo is not None}
-        _second(state, photos, recovered)
-        _wave(state, photos, recovered, (run, 2))
+        references |= _hop_two(state, photos, kept, run)
+    if profile.mosaic:
+        _rescue(state, photos, (set(seeds), references), run)
     attempted = {e.source for e in (*kept[0], *state.edges) if e.kind == "intra"}
     return _found(state, photos, sorted(state.pending), attempted)
+
+
+def _hop_two(
+    state: Search,
+    photos: Mapping[str, Photo],
+    kept: tuple[Sequence[g.Edge], Sequence[Path], Search | None],
+    run: Settings,
+) -> dict[str, Photo]:
+    """Wave 2: the photos recovered at hop 1 (kept or new) as references; returns them."""
+    chosen = [e for e in (*kept[0], *state.edges) if e.kind == "intra" and e.hop == 1]
+    found = (
+        (e.source, _recovered_photo(photos[e.source], e, (run.out, *kept[1])))
+        for e in chosen
+        if e.chosen and e.verified
+    )
+    recovered = {node: photo for node, photo in found if photo is not None}
+    _second(state, photos, recovered)
+    _wave(state, photos, recovered, (run, 2))
+    return recovered
 
 
 def _found(
