@@ -25,6 +25,12 @@ import numpy as np
 import pytest
 import rasterio
 from conftest import CORPUS, matching_profile, run
+from dsgeorref_geo.contexts.georeferencing.adapters.camera.choosing import ProductChooser
+from dsgeorref_geo.contexts.georeferencing.adapters.camera.command import camera_fit_file
+from dsgeorref_geo.contexts.georeferencing.adapters.camera.setup import (
+    no_terminal,
+    project_setup_file,
+)
 from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 from dsgeorref_geo.contexts.reference_discovery.domain import provisional as pc
 from rasterio.errors import NotGeoreferencedWarning
@@ -164,9 +170,9 @@ def _corpus(base: Path) -> tuple[Path, Path, dict]:
     return manifest, root, document
 
 
-def _components(base: Path, document: dict) -> Path:
+def _components(base: Path, document: dict, pairs: tuple[tuple[str, str], ...] = ()) -> Path:
     """Provisional components that put D beside A (the margins read the same line and
-    consecutive numbers), and nothing else."""
+    consecutive numbers), and the other pairs of target assets given, nothing else."""
     profile = pc.parse_profile(
         json.loads((PROFILES / "provisional-components-profile.example.json").read_text("utf-8"))
     )
@@ -174,7 +180,8 @@ def _components(base: Path, document: dict) -> Path:
     photos = [pc.Photo(t, t, f"{t}.tif") for t in targets]
     clue = pc.Clue("metadata", 1.0, False, "mesma faixa, números seguidos")
     sequence = pc.Clue("sequence", 1.0, False, "números seguidos")
-    links = [pc.Link("faixa-a-alvo-1", "faixa-b-alvo-2", (clue, sequence))]
+    joined = (("faixa-a-alvo-1", "faixa-b-alvo-2"), *pairs)
+    links = [pc.Link(a, b, (clue, sequence)) for a, b in joined]
     head = {
         "components_id": "componentes-teste",
         "created_at": "2026-12-14T00:00:00+00:00",
@@ -184,7 +191,7 @@ def _components(base: Path, document: dict) -> Path:
         "budget": {},
     }
     made = pc.components_document(head, profile, photos, links, [])
-    path = base / "componentes" / "provisional-components.json"
+    path = base / ("componentes" + "-mais" * bool(pairs)) / "provisional-components.json"
     path.parent.mkdir()
     path.write_text(json.dumps(made), encoding="utf-8")
     return path
@@ -216,6 +223,7 @@ def lot(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
         "sgv": sgv,
         "output": base / "saida.json",
         "components": _components(base, document),
+        "components_ac": _components(base, document, (("faixa-a-alvo-1", "faixa-b-alvo-1"),)),
     }
 
 
@@ -403,23 +411,31 @@ def test_a_component_retry_keeps_the_earlier_search(
 APPROVE_B = ["--approve", B, "--by", "raphaelperrut", "--reason", "borda revisável, ok"]
 
 
-def test_a_mosaic_of_two_seeds_is_one_reference(lot: dict[str, Path], tmp_path: Path) -> None:
-    """Lote 3 (D4): with B approved, A and B are both seeds beside C. With --mosaic, C
-    tries them together first (B leads: it overlaps C more), as one reference, in one
-    attempt; the edge names both and the component joins all three. The render's
-    provenance names both seeds' candidates."""
+def test_the_mosaic_is_the_last_resort(lot: dict[str, Path], tmp_path: Path) -> None:
+    """D4 as the Owner amended it (EPIC-055 Lote 4): each neighbour alone first, the
+    georeferenced mosaic only for what still failed. With B approved, A and B are both
+    seeds beside C; the provisional link puts A first and one attempt alone is allowed.
+    C fails alone against A, B is left by the budget, and only then C tries the mosaic
+    A+B, outside the budget per photo: one edge naming both, verified. B, with A alone
+    verified, never gets a mosaic. The render's provenance names both seeds' candidates."""
     out = tmp_path / "mosaico"
-    code, report = graph(lot, out, *APPROVE_B, "--mosaic")
+    args = ["--mosaic", "--attempts-per-photo", "1", "--components", str(lot["components_ac"])]
+    code, report = graph(lot, out, *APPROVE_B, *args)
     assert code == 0, report
     found = _read(out)
-    assert found.profile.mosaic
-    edge = next(e for e in found.edges if e.source == C)
-    assert (edge.target, edge.mosaic, edge.chosen, edge.verified) == (B, (A,), True, True)
-    assert edge.edge_id == f"{C}--{B}+{A}" and [e.source for e in found.edges].count(C) == 1
-    assert _states(found, C) == {A: ("tried", None), B: ("tried", None)}
-    assert (out / "mosaicos" / f"{B}+{A}" / "technical.tif").is_file()
-    assert any({A, B, C} <= set(c.nodes) for c in found.components)
-    candidate = json.loads((out / "tentativas" / f"{edge.edge_id}.json").read_text("utf-8"))
+    mine = [e for e in found.edges if e.source == C]
+    assert [(e.target, e.mosaic, e.state) for e in mine] == [
+        (A, (), "refused"),
+        (A, (B,), "verified"),
+    ]
+    assert mine[1].edge_id == f"{C}--{A}+{B}" and mine[1].chosen
+    states = _states(found, C)
+    assert (states[A], states[B]) == (("tried", None), ("tried", None))
+    assert (out / "mosaicos" / f"{A}+{B}" / "technical.tif").is_file()
+    assert not any(e.mosaic for e in found.edges if e.source != C)
+    stage = report["search"]["waves"][-1]
+    assert (stage["stage"], stage["attempts"], stage["recovered"]) == ("mosaic", 1, 1)
+    candidate = json.loads((out / "tentativas" / f"{mine[1].edge_id}.json").read_text("utf-8"))
     assert _rmse(candidate, "faixa-b-alvo-1") < 10.0
     args = [str(lot["manifest"]), "--candidates", str(lot["candidates"])]
     args += ["--verdicts", str(lot["verdicts"]), "--output-profile", str(lot["output"])]
@@ -430,7 +446,7 @@ def test_a_mosaic_of_two_seeds_is_one_reference(lot: dict[str, Path], tmp_path: 
         (tmp_path / "r" / "faixa-b-alvo-1_georref.provenance.json").read_text("utf-8")
     )
     seeds = [i["name"] for i in provenance["inputs"] if i["role"] == "seed_candidate"]
-    assert seeds == [f"candidatos/{B}.json", f"candidatos/{A}.json"]
+    assert seeds == [f"candidatos/{A}.json", f"candidatos/{B}.json"]
 
 
 def test_widen_takes_up_what_the_budget_left(lot: dict[str, Path], tmp_path: Path) -> None:
@@ -465,3 +481,64 @@ def test_widen_takes_up_what_the_budget_left(lot: dict[str, Path], tmp_path: Pat
     assert code == 1 and "não examinada" in report["problems"][0]
     code, report = graph(lot, tmp_path / "z", "--widen")
     assert code == 1 and "--previous" in report["problems"][0]
+
+
+@pytest.fixture(scope="module")
+def project(lot: dict[str, Path]) -> Path:
+    """A georeferencing project (AST-10 camera, the synthetic terrain model of the camera
+    tests, hills of ±300 m around the scene), and `ops camera-fit --project` over the run:
+    the seeds' poses next to their candidates."""
+    folder = lot["base"] / "mdt"
+    folder.mkdir()
+    centres = np.arange(500) * 0.002 + 0.001
+    lon, lat = np.meshgrid(-48.0 + centres, -13.0 - centres)
+    terrain = 700 + 300 * np.sin((lon + 48) * 25) * np.cos((lat + 14) * 20)
+    options = {"driver": "GTiff", "width": 500, "height": 500, "count": 1, "dtype": "int32"}
+    options |= {"crs": "EPSG:4326", "transform": from_origin(-48.0, -13.0, 0.002, 0.002)}
+    with rasterio.open(folder / "s14w048.tif", "w", nodata=-32768, **options) as dst:
+        dst.write(np.round(terrain * 100).astype(np.int32)[None])
+    given = {"name": "Faixa", "kind": "ast10", "dem": str(folder), "dem_preset": "fathomdem"}
+    path = lot["base"] / "projeto.json"
+    report, code = project_setup_file(path, given, no_terminal, ROOT)
+    assert code == 0, report
+    assert camera_fit_file(lot["candidates"], None, None, None, None, path)[1] == 0
+    return path
+
+
+def test_the_project_renders_the_references_by_its_rule_and_poses_every_attempt(
+    lot: dict[str, Path], project: Path, tmp_path: Path
+) -> None:
+    """Lote 4 (D5): with --project, the seed renders as the product the project's rule
+    chooses from the pose next to its candidate; every attempt gets its own camera pose,
+    naming its candidate by SHA-256; the graph (1.2.0) records the project; the render
+    with the graph chooses a dependent's product from its chosen attempt's pose. Here the
+    rule keeps the homography (the run left no gcps.json, so no pose fits): the wiring is
+    what is checked; the orthophoto itself is the camera tests' and the benchmark's."""
+    out = tmp_path / "projeto"
+    code, report = graph(lot, out, "--project", str(project))
+    assert code == 0, report
+    found = _read(out)
+    chooser = ProductChooser(project)
+    assert found.project is not None and found.project["sha256"] == _sha(project)
+    assert found.project["mirror_sha256"] == chooser.project.mirror_sha256
+    seed = json.loads((out / "seeds" / A / "render.json").read_text("utf-8"))["product"]
+    expected = chooser.choose(lot["candidates"], A)
+    assert (seed["product"], seed["reason"]) == (expected.product, expected.reason)
+    for edge in (e for e in found.edges if e.kind == "intra"):
+        pose = json.loads((out / "tentativas" / f"{edge.edge_id}.camera.json").read_text("utf-8"))
+        assert pose["candidate_sha256"] == _sha(out / "tentativas" / f"{edge.edge_id}.json")
+    args = [str(lot["manifest"]), "--candidates", str(lot["candidates"])]
+    args += ["--verdicts", str(lot["verdicts"]), "--output-profile", str(lot["output"])]
+    args += ["--out", str(tmp_path / "r"), "--root", str(lot["root"]), "--graph", str(out)]
+    code, rendered = run(*args, "--pair", B, "--project", str(project), command="georef-render")
+    assert code == 0 and list(rendered["rendered"]) == [B], rendered
+    made = json.loads((tmp_path / "r" / "faixa-a-alvo-2_georref.render.json").read_text("utf-8"))
+    pose = out / "tentativas" / f"{B}--{A}.camera.json"
+    assert made["product"]["camera_pose"] == _sha(pose)
+    retry = ["--previous", str(out), "--component", found.components[0].component_id]
+    code, report = graph(lot, tmp_path / "sem-projeto", *retry)
+    assert code == 1 and "--project" in report["problems"][0]
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()

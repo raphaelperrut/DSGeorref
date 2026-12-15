@@ -24,6 +24,7 @@ from dsgeorref_geo.contexts.reference_discovery.domain import graph as g
 
 from ...domain import corpus
 from .graph_maintenance import refreshed
+from .graph_search import Search
 
 Searches = dict[str, tuple[g.Candidate, ...]]
 
@@ -144,3 +145,23 @@ def carry(kept: Sequence[g.Edge], earlier: Path, out: Path) -> None:
             if source.is_file() and not target.exists():
                 folder.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(source, target)
+
+
+def widened(
+    previous: Mapping[str, Sequence[g.Candidate]], kept: Sequence[g.Edge], profile: g.GraphProfile
+) -> Search:
+    """The start of a widened retry (`--widen`, ADR-065, D6): the dependents whose earlier
+    search left candidates `not_examined` take them up again, with what they already
+    tried counted against the (larger) budget; the rest of their search stands."""
+    pending: dict[str, dict[str, g.Candidate]] = {}
+    decided: dict[str, dict[str, g.Candidate]] = {}
+    for dependent, candidates in sorted(previous.items()):
+        pending[dependent] = {
+            c.node: replace(c, state="tried", reason=None)
+            for c in candidates
+            if c.state == "not_examined"
+        }
+        decided[dependent] = {c.node: c for c in candidates if c.state != "not_examined"}
+    intra = [e for e in kept if e.kind == "intra"]
+    tried = {d: sum(e.source == d for e in intra) for d in pending}
+    return Search(profile, pending, len(intra), decided, tried=tried)

@@ -1,9 +1,10 @@
-"""EPIC-055 Lote 3: how a dependent spends its budget with --mosaic (graph_search.py),
-with the attempt itself replaced, so the rule is seen alone: the mosaic first, counted as
-one attempt; if it is not verified, each neighbour alone while the budget lasts; a
-neighbour of the mosaic with no attempt of its own left stays `tried`, never
-`not_examined`, and the others are `not_examined` (REQ-DIS-002)."""
+"""EPIC-055 Lotes 3 and 4: how a dependent spends its budget with --mosaic
+(graph_search.py), with the attempt itself replaced, so the rule is seen alone. The order
+is the Owner's (Lote 4): each neighbour alone, while the budget per photo lasts; only when
+none of those was verified, one mosaic of the neighbours, the last resort, outside the
+budget per photo and within the total; its neighbours become `tried` (REQ-DIS-002)."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -59,12 +60,30 @@ def _search(lot: dict, profile: g.GraphProfile) -> gs.Found:
     return gs.search(photos, ["s1", "s2", "s3"], ["d"], (None, profile, gs.Hints()))  # type: ignore[arg-type]
 
 
-def test_a_refused_mosaic_leaves_its_neighbours_tried_when_the_budget_ends(lot: dict) -> None:
-    found = _search(lot, g.GraphProfile(attempts_per_photo=2, mosaic=True))
-    assert lot["calls"] == ["s1+s2+s3", "s1"]  # the mosaic, then s1 alone; no budget for more
+def test_the_mosaic_comes_after_every_attempt_alone(lot: dict) -> None:
+    """s1 and s2 alone fail and the budget leaves s3; then the mosaic of all three, which
+    takes up s3 too (it becomes `tried`)."""
+    profile = g.GraphProfile(attempts_per_photo=2, mosaic=True)
+    found = _search(lot, profile)
+    assert lot["calls"] == ["s1", "s2", "s1+s2+s3"]
     states = {c.node: (c.state, c.reason) for c in found.searches["d"]}
     assert states == {"s1": ("tried", None), "s2": ("tried", None), "s3": ("tried", None)}
-    g.check_searches(found.searches, found.edges, g.GraphProfile(attempts_per_photo=2, mosaic=True))
+    assert found.edges[-1].mosaic == ("s2", "s3") and found.waves[-1]["stage"] == "mosaic"
+    g.check_searches(found.searches, found.edges, profile)
+
+
+def test_a_verified_attempt_alone_never_gets_a_mosaic(lot: dict) -> None:
+    found = _search(lot, g.GraphProfile(mosaic=True))
+    assert lot["calls"] == ["s1", "s2", "s3"] and not any(e.mosaic for e in found.edges)
+
+
+def test_the_mosaic_counts_in_the_total(lot: dict) -> None:
+    profile = g.GraphProfile(attempts_total=2, mosaic=True)
+    found = _search(lot, profile)
+    assert lot["calls"] == ["s1", "s2"]
+    states = {c.node: (c.state, c.reason) for c in found.searches["d"]}
+    assert states["s3"] == ("not_examined", "budget_total")
+    g.check_searches(found.searches, found.edges, profile)
 
 
 def test_without_the_mosaic_the_budget_leaves_the_last_unexamined(lot: dict) -> None:
@@ -76,14 +95,18 @@ def test_without_the_mosaic_the_budget_leaves_the_last_unexamined(lot: dict) -> 
     g.check_searches(found.searches, found.edges, profile)
 
 
-def test_a_verified_mosaic_ends_the_turn(lot: dict, monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[str] = []
-
-    def attempt(dependent: Photo, references: list[Photo], _settings: object) -> g.Edge:
-        calls.append("+".join(r.pair_id for r in references))
-        return _edge(dependent, references, len(references) > 1)
-
-    monkeypatch.setattr(gs, "attempt", attempt)
-    found = _search(lot, g.GraphProfile(mosaic=True))
-    assert calls == ["s1+s2+s3"] and found.edges[0].chosen
-    assert {c.state for c in found.searches["d"]} == {"tried"}
+def test_the_graph_refuses_a_mosaic_out_of_its_place() -> None:
+    """Fail-closed: a mosaic beside a verified attempt alone, or a second mosaic, is
+    refused; the budget per photo counts the attempts alone only."""
+    d, s1, s2 = _photo("d", 0.0), _photo("s1", 10.0), _photo("s2", 30.0)
+    alone_ok, alone_no = _edge(d, [s1], True), _edge(d, [s2], False)
+    mosaic = _edge(d, [s1, s2], True)
+    profile = g.GraphProfile(attempts_per_photo=1, mosaic=True)
+    tried = (g.Candidate("s1", ("overlap",), None, 0.9, "tried"),)
+    both = (*tried, g.Candidate("s2", ("overlap",), None, 0.7, "tried"))
+    with pytest.raises(g.GraphError, match="último recurso"):
+        g.check_searches({"d": both}, [alone_ok, mosaic], g.GraphProfile(mosaic=True))
+    second = replace(mosaic, edge_id="d--s2+s1", target="s2", mosaic=("s1",))
+    with pytest.raises(g.GraphError, match="mais de um mosaico"):
+        g.check_searches({"d": both}, [mosaic, second], profile)
+    g.check_searches({"d": both}, [replace(alone_no, target="s1"), mosaic], profile)

@@ -7,6 +7,11 @@ then by the overlap, then by name; those that can never be tried are `incompatib
 why. The budget (attempts per photo and in all) takes the first compatible ones, in rank
 order; the rest are `not_examined`, with which budget ran out, so a widened retry knows
 what is left. Nothing here proves anything: an attempt still needs the dependent's own SGV.
+
+The mosaic of neighbours (D4, amended in EPIC-055 Lote 4 by the Owner) is the last resort:
+a dependent tries every neighbour alone first; only when none of those attempts was
+verified may it try one mosaic of them, at most one, outside the budget per photo (which
+counts the attempts alone) and inside the run's total.
 """
 
 from collections.abc import Iterable, Mapping, Sequence
@@ -48,19 +53,32 @@ def plan(
 
 def check_searches(searches: Searches, edges: Sequence[Edge], profile: GraphProfile) -> None:
     """A search agrees with the edges: a candidate is `tried` exactly when an intra edge of
-    its dependent leans on it; a dependent never has more attempts than its budget, nor the
-    run more than the total; and `not_examined` only when a budget was really spent."""
+    its dependent leans on it; a dependent never has more attempts alone than its budget,
+    nor more than one mosaic, nor a mosaic beside a verified attempt alone (the mosaic is
+    the last resort), nor the run more attempts than the total; and `not_examined` only
+    when a budget was really spent."""
     attempts: dict[str, list[Edge]] = {}
     for edge in edges:
         if edge.kind == "intra":
             attempts.setdefault(edge.source, []).append(edge)
-    if any(len(a) > profile.attempts_per_photo for a in attempts.values()):
-        raise GraphError("busca: mais tentativas que o orçamento por foto")
+    for mine in attempts.values():
+        _check_attempts(mine, profile)
     total = sum(len(a) for a in attempts.values())
     if profile.attempts_total is not None and total > profile.attempts_total:
         raise GraphError("busca: mais tentativas que o orçamento total")
     for dependent, candidates in searches.items():
         _check_one(dependent, candidates, attempts.get(dependent, []), (profile, total))
+
+
+def _check_attempts(mine: Sequence[Edge], profile: GraphProfile) -> None:
+    alone = [e for e in mine if not e.mosaic]
+    mosaics = [e for e in mine if e.mosaic]
+    if len(alone) > profile.attempts_per_photo:
+        raise GraphError("busca: mais tentativas que o orçamento por foto")
+    if len(mosaics) > 1:
+        raise GraphError("busca: mais de um mosaico para a mesma foto")
+    if mosaics and any(e.verified for e in alone):
+        raise GraphError("busca: mosaico só como último recurso, sem tentativa sozinha aceita")
 
 
 def _check_one(
@@ -69,7 +87,6 @@ def _check_one(
     mine: Sequence[Edge],
     budget: tuple[GraphProfile, int],
 ) -> None:
-    profile, total = budget
     nodes = [c.node for c in candidates]
     if len(set(nodes)) != len(nodes) or dependent in nodes:
         raise GraphError(f"busca de {dependent}: candidata repetida ou a própria foto")
@@ -77,13 +94,20 @@ def _check_one(
     tried = {c.node for c in candidates if c.state == "tried"}
     if tried != leaned:
         raise GraphError(f"busca de {dependent}: tentadas não conferem com as arestas")
-    spent = {
-        "budget_photo": len(mine) >= profile.attempts_per_photo,
-        "budget_total": profile.attempts_total is not None and total >= profile.attempts_total,
-    }
+    spent = _spent(mine, budget)
     for c in candidates:
         if c.state == "not_examined" and not spent.get(c.reason or "", False):
             raise GraphError(f"busca de {dependent}: {c.node} não examinada sem orçamento gasto")
+
+
+def _spent(mine: Sequence[Edge], budget: tuple[GraphProfile, int]) -> dict[str, bool]:
+    """Which budgets a dependent really spent: per photo (attempts alone), and in all."""
+    profile, total = budget
+    alone = sum(not e.mosaic for e in mine)
+    return {
+        "budget_photo": alone >= profile.attempts_per_photo,
+        "budget_total": profile.attempts_total is not None and total >= profile.attempts_total,
+    }
 
 
 def summary(searches: Searches) -> dict[str, int]:

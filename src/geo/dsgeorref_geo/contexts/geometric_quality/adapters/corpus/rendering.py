@@ -160,7 +160,8 @@ def _render_all(
                 continue
             photo = files.locate(assets[pairs[pair_id].target_asset_id].path)
             lineage = _lineage(manifest, run, found, pair_id)
-            product = None if chooser is None else chooser.choose(folders[0], pair_id)
+            pose = found.pose or (folders[0], pair_id)
+            product = None if chooser is None else chooser.choose(*pose)
             stem = PurePosixPath(assets[pairs[pair_id].target_asset_id].path).stem
             made = render_photo(
                 photo, candidate, profile, capture, target, lineage,

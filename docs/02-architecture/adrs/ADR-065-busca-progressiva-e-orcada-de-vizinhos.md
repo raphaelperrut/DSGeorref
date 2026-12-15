@@ -41,22 +41,42 @@ aprovou as decisões D1 a D9 do #417 em 14/12/2026.
   dois saltos. O benchmark compara 1 e 2, e o Owner escolhe.
 - **Mosaico** (D4, Lote 3): com `mosaic` no perfil, uma tentativa pode usar os renders de
   várias fotos como uma referência só. A aresta nomeia todas, e o componente as junta.
+  **Emenda do Owner (14/12, Lote 4): o mosaico é o último recurso, nunca a primeira opção**,
+  porque traz muitas distorções. A ordem é:
+  1. a foto contra a referência externa (a rodada);
+  2. as que falharem, contra cada vizinha sozinha: seeds no salto 1, recuperadas no salto 2;
+  3. só as que ainda falharem, contra o mosaico georreferenciado das vizinhas: no máximo um
+     por foto, fora do orçamento por foto (que conta só as tentativas sozinhas) e dentro do
+     total. No salto 2, o mosaico pode juntar seeds às fotos recuperadas no salto 1.
+
+  Fica para depois: o mosaico **não** georreferenciado do lote, georreferenciado como um todo
+  e guardado (mosaico relativo, EPIC-098), e a posição do mosaico em relação às fontes
+  alternativas (SPOT, Landsat), a decidir na análise do EPIC-059.
 - **Seeds como ortofoto** (D5, Lote 4): com o projeto, a seed é renderizada pelo produto que
   a regra da ADR-062 escolhe, e a dependente recebe `camera-fit` com os pontos da tentativa.
+  A pose da seed é a que o `camera-fit --project` deixou ao lado do candidato dela; a da foto
+  de apoio do salto 2, a da tentativa que a recuperou. Cada tentativa estimada ganha a sua
+  pose (`tentativas/<tentativa>.camera.json`), e o render pelo grafo escolhe o produto da
+  dependente por ela.
 - **Nova tentativa ampliada, só explícita** (D6, Lote 3): `--previous` com `--widen`
   examina as candidatas `not_examined`, com mais orçamento. Grava um grafo novo; nunca
   acontece sozinha.
 - **Telemetria** (D7): a busca de cada dependente fica no grafo, com um resumo. A
   avaliação mede o recall das vizinhas verdadeiras entre as achadas e as tentadas.
 - **Contrato** (D8): `reference-graph` 1.1.0. O leitor ainda aceita a 1.0.0, sem busca,
-  com um salto e o orçamento padrão. Banco, API e tela ficam para depois.
+  com um salto e o orçamento padrão. Banco, API e tela ficam para depois. Emenda do Lote 4:
+  a 1.2.0 só acrescenta o campo opcional `run.project` (o projeto com que as referências
+  foram renderizadas); os campos são os mesmos, e o leitor aceita 1.2.0, 1.1.0 e 1.0.0.
 
 ## Invariantes
 
 - toda foto continua precisando de uma homografia própria aceita pelo SGV dela; a busca
   só escolhe o que tentar;
 - `tried` corresponde exatamente às arestas; `not_examined` só existe com o orçamento gasto;
-- o salto 2 só se apoia em foto recuperada no salto 1, e só com `max_depth` 2;
+- o salto 2 só se apoia em foto recuperada no salto 1 (o mosaico pode juntar seeds a ela),
+  e só com `max_depth` 2;
+- o mosaico só existe quando nenhuma tentativa sozinha da foto foi verificada, e há no
+  máximo um por foto;
 - componentes disjuntos continuam separados, e fotos isoladas continuam sozinhas
   (REQ-MOS-002).
 

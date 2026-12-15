@@ -9,6 +9,8 @@ rendered. Otherwise:
 - a dependent renders from the candidate of its chosen attempt, judged by its own SGV,
   whose files must still be the ones the graph names (SHA-256);
 - an unresolved photo is not rendered, with the graph's reason.
+With `--project` (EPIC-055 Lote 4), a dependent's product is chosen from the camera pose of
+its chosen attempt (`tentativas/<attempt>.camera.json`), as a seed's is from its own.
 """
 
 from collections.abc import Mapping
@@ -31,6 +33,7 @@ class Source:
     verdict: Path
     extra: tuple[dict[str, Any], ...] = ()
     approved: bool = False
+    pose: tuple[Path, str] | None = None  # where its camera pose is (folder, name), Lote 4
 
 
 class GraphSources:
@@ -52,7 +55,8 @@ class GraphSources:
         own = Source(self.folders[0] / f"{pair_id}.json", self.folders[1] / f"{pair_id}.json")
         if found["status"] == "seed":
             approved = self.nodes[pair_id].approval is not None
-            return Source(own.candidate, own.verdict, (self._graph_input(),), approved)
+            extra = (self._graph_input(),)
+            return Source(own.candidate, own.verdict, extra, approved, (self.folders[0], pair_id))
         if found["status"] != "dependent":
             return f"grafo: {found['reason']}"
         return self._dependent(pair_id, self.chosen[pair_id])
@@ -86,7 +90,8 @@ class GraphSources:
         ):
             raise corpus.CorpusError("a tentativa escolhida não é a que o grafo registrou")
         leaned = tuple(self._leaned(edge.hop, node) for node in edge.leans_on)
-        return Source(candidate, verdict, (self._graph_input(), *leaned))
+        extra = (self._graph_input(), *leaned)
+        return Source(candidate, verdict, extra, pose=(attempts, edge.edge_id))
 
     def _leaned(self, hop: int, node: str) -> dict[str, Any]:
         """A photo the chosen attempt leaned on (each one of a mosaic): the seed's candidate
@@ -111,7 +116,8 @@ class GraphSources:
 
 def own(folders: tuple[Path, Path], pair_id: str) -> Source:
     """Without a graph: the run's own candidate and verdict."""
-    return Source(folders[0] / f"{pair_id}.json", folders[1] / f"{pair_id}.json")
+    own = (folders[0] / f"{pair_id}.json", folders[1] / f"{pair_id}.json")
+    return Source(*own, pose=(folders[0], pair_id))
 
 
 def sources_of(options: Mapping[str, Any], folders: tuple[Path, Path]) -> GraphSources | None:
