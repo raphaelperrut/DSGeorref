@@ -1,7 +1,10 @@
-"""The `reference-graph` 1.2.0 document (EPIC-053, ADR-063; EPIC-055, ADR-065): made by
-`graph_document` from the nodes, the edges and the dependents' searches, read back by
-`parse_graph` (a 1.0.0 graph too), which fails closed when the graph does not hold together
-(checking.py) or when its components and resolution are not what the edges give."""
+"""The `reference-graph` 1.3.0 document (EPIC-053, ADR-063; EPIC-055, ADR-065; EPIC-056,
+ADR-066): made by `graph_document` from the nodes, the edges and the dependents' searches,
+read back by `parse_graph` (1.2.0, 1.1.0 and 1.0.0 graphs too), which fails closed when the
+graph does not hold together (checking.py) or when its components and resolution are not
+what the edges give. 1.3.0 adds the lineage of the camera poses and of the reference
+raster: `pose_sha256` on every node, `pose_sha256` and `reference_sha256` on every intra
+edge's evidence (null where there is none)."""
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -22,8 +25,9 @@ from .model import (
     Node,
 )
 
-GRAPH_VERSION = "1.2.0"  # run.project (EPIC-055 Lote 4); 1.1.0 and 1.0.0 are still read
-READ = ("1.2.0", "1.1.0")  # same fields; 1.0.0: no search, one hop, the default budget
+GRAPH_VERSION = "1.3.0"  # poses and reference in the lineage (EPIC-056, ADR-066)
+READ = ("1.3.0", "1.2.0", "1.1.0")  # same top fields; 1.0.0: no search, one hop
+PROJECTED = ("1.3.0", "1.2.0")  # the versions that may record run.project
 PROJECT = {"sha256", "camera_profile_sha256", "ortho_profile", "mirror_sha256"}
 KEYS_1_0 = {
     "schema_version",
@@ -67,10 +71,18 @@ def _approval(raw: Any) -> Approval | None:
     return Approval(str(raw["by"]), str(raw["reason"]), str(raw["at"]), str(raw["verdict_sha256"]))
 
 
-def _node(raw: Mapping[str, Any]) -> Node:
+def _lineage(raw: Mapping[str, Any], keys: tuple[str, ...], strict: bool) -> list[Any]:
+    """The lineage fields of 1.3.0 (required there; absent before, read as null)."""
+    if strict and not set(keys) <= set(raw):
+        raise GraphError(f"grafo 1.3.0: faltam {', '.join(k for k in keys if k not in raw)}")
+    return [raw.get(k) for k in keys]
+
+
+def _node(raw: Mapping[str, Any], strict: bool = False) -> Node:
     verdict = raw["verdict"]
     if verdict is not None and verdict not in VERDICTS:
         raise GraphError(f"nó {raw['node_id']}: veredito desconhecido {verdict!r}")
+    (pose,) = _lineage(raw, ("pose_sha256",), strict)
     return Node(
         str(raw["node_id"]),
         str(raw["target_asset_id"]),
@@ -78,12 +90,14 @@ def _node(raw: Mapping[str, Any]) -> Node:
         raw["verdict_sha256"],
         verdict,
         _approval(raw.get("approval")),
+        pose,
     )
 
 
-def _evidence(raw: Any) -> Evidence | None:
+def _evidence(raw: Any, strict: bool = False) -> Evidence | None:
     if raw is None:
         return None
+    pose, reference = _lineage(raw, ("pose_sha256", "reference_sha256"), strict)
     return Evidence(
         str(raw["candidate_sha256"]),
         str(raw["verdict_sha256"]),
@@ -91,10 +105,12 @@ def _evidence(raw: Any) -> Evidence | None:
         raw["transfer_error_p50_m"],
         raw["coverage_cells"],
         raw["inlier_ratio"],
+        pose,
+        reference,
     )
 
 
-def _edge(raw: Mapping[str, Any]) -> Edge:
+def _edge(raw: Mapping[str, Any], strict: bool = False) -> Edge:
     if "provisional" in (raw["kind"], raw.get("origin"), raw.get("reason")):
         raise GraphError(f"aresta {raw['edge_id']}: componente provisório nunca é aresta")
     if raw["kind"] not in KINDS or raw["state"] not in STATES:
@@ -107,7 +123,7 @@ def _edge(raw: Mapping[str, Any]) -> Edge:
         str(raw["state"]),
         str(raw["reason"]),
         raw.get("origin"),
-        _evidence(raw.get("evidence")),
+        _evidence(raw.get("evidence"), strict),
         bool(raw.get("chosen", False)),
         int(raw.get("hop", 1)),
         tuple(str(n) for n in raw.get("mosaic", ())),
@@ -177,6 +193,7 @@ def _node_document(node: Node) -> dict[str, Any]:
         "verdict_sha256": node.verdict_sha256,
         "verdict": node.verdict,
         "approval": None if approval is None else dict(approval.__dict__),
+        "pose_sha256": node.pose_sha256,
     }
 
 
@@ -200,6 +217,7 @@ def _edge_document(edge: Edge) -> dict[str, Any]:
 def _read(
     document: Mapping[str, Any],
 ) -> tuple[GraphProfile, tuple[Node, ...], tuple[Edge, ...], dict[str, tuple[Candidate, ...]]]:
+    strict = document["schema_version"] == GRAPH_VERSION
     raw = document["profile"]
     profile = GraphProfile(
         int(raw["max_depth"]),
@@ -208,8 +226,8 @@ def _read(
         raw.get("attempts_total"),
         bool(raw.get("mosaic", False)),
     )
-    nodes = tuple(_node(n) for n in document["nodes"])
-    edges = tuple(_edge(e) for e in document["edges"])
+    nodes = tuple(_node(n, strict) for n in document["nodes"])
+    edges = tuple(_edge(e, strict) for e in document["edges"])
     searches = {
         str(d): tuple(
             Candidate(
@@ -228,8 +246,8 @@ def _read(
 
 
 def parse_graph(document: Mapping[str, Any]) -> ReferenceGraph:
-    """A 1.2.0 or 1.1.0 graph, or a 1.0.0 one (EPIC-053: no search, one hop, the default
-    budget)."""
+    """A 1.3.0, 1.2.0 or 1.1.0 graph, or a 1.0.0 one (EPIC-053: no search, one hop, the
+    default budget)."""
     version = document.get("schema_version")
     expected = KEYS if version in READ else KEYS_1_0 if version == "1.0.0" else None
     if expected is None or set(document) != expected:
@@ -263,5 +281,5 @@ def _check_run(run: Any, version: Any) -> None:
     project = run.get("project")
     if project is None:
         return
-    if version != GRAPH_VERSION or not isinstance(project, Mapping) or set(project) != PROJECT:
+    if version not in PROJECTED or not isinstance(project, Mapping) or set(project) != PROJECT:
         raise GraphError("grafo: run.project malformado")

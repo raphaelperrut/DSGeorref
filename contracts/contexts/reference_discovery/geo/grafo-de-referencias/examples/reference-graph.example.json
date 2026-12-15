@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
   "graph_id": "grafo-teste-1",
   "created_at": "2026-12-13T18:00:00+00:00",
   "run": {
@@ -26,7 +26,8 @@
       "candidate_sha256": "632d6131632d6131632d6131632d6131632d6131632d6131632d6131632d6131",
       "verdict_sha256": "762d6131762d6131762d6131762d6131762d6131762d6131762d6131762d6131",
       "verdict": "accepted",
-      "approval": null
+      "approval": null,
+      "pose_sha256": null
     },
     {
       "node_id": "a2",
@@ -34,7 +35,8 @@
       "candidate_sha256": "632d6132632d6132632d6132632d6132632d6132632d6132632d6132632d6132",
       "verdict_sha256": "762d6132762d6132762d6132762d6132762d6132762d6132762d6132762d6132",
       "verdict": "accepted",
-      "approval": null
+      "approval": null,
+      "pose_sha256": null
     },
     {
       "node_id": "a3",
@@ -42,7 +44,8 @@
       "candidate_sha256": "632d6133632d6133632d6133632d6133632d6133632d6133632d6133632d6133",
       "verdict_sha256": "762d6133762d6133762d6133762d6133762d6133762d6133762d6133762d6133",
       "verdict": "rejected",
-      "approval": null
+      "approval": null,
+      "pose_sha256": null
     },
     {
       "node_id": "a4",
@@ -50,7 +53,8 @@
       "candidate_sha256": "632d6134632d6134632d6134632d6134632d6134632d6134632d6134632d6134",
       "verdict_sha256": "762d6134762d6134762d6134762d6134762d6134762d6134762d6134762d6134",
       "verdict": "rejected",
-      "approval": null
+      "approval": null,
+      "pose_sha256": null
     },
     {
       "node_id": "b1",
@@ -63,7 +67,8 @@
         "reason": "preciosismo do SGV na borda",
         "at": "2026-12-13",
         "verdict_sha256": "762d6231762d6231762d6231762d6231762d6231762d6231762d6231762d6231"
-      }
+      },
+      "pose_sha256": null
     },
     {
       "node_id": "b2",
@@ -71,7 +76,8 @@
       "candidate_sha256": "632d6232632d6232632d6232632d6232632d6232632d6232632d6232632d6232",
       "verdict_sha256": "762d6232762d6232762d6232762d6232762d6232762d6232762d6232762d6232",
       "verdict": "reviewable",
-      "approval": null
+      "approval": null,
+      "pose_sha256": null
     },
     {
       "node_id": "b3",
@@ -79,7 +85,8 @@
       "candidate_sha256": null,
       "verdict_sha256": null,
       "verdict": null,
-      "approval": null
+      "approval": null,
+      "pose_sha256": null
     },
     {
       "node_id": "c1",
@@ -87,7 +94,8 @@
       "candidate_sha256": "632d6331632d6331632d6331632d6331632d6331632d6331632d6331632d6331",
       "verdict_sha256": "762d6331762d6331762d6331762d6331762d6331762d6331762d6331762d6331",
       "verdict": "reviewable",
-      "approval": null
+      "approval": null,
+      "pose_sha256": null
     },
     {
       "node_id": "c2",
@@ -95,7 +103,8 @@
       "candidate_sha256": "632d6332632d6332632d6332632d6332632d6332632d6332632d6332632d6332",
       "verdict_sha256": "762d6332762d6332762d6332762d6332762d6332762d6332762d6332762d6332",
       "verdict": "reviewable",
-      "approval": null
+      "approval": null,
+      "pose_sha256": null
     }
   ],
   "edges": [
@@ -139,7 +148,9 @@
         "verdict": "accepted",
         "transfer_error_p50_m": 12.0,
         "coverage_cells": 0.6,
-        "inlier_ratio": 0.5
+        "inlier_ratio": 0.5,
+        "pose_sha256": null,
+        "reference_sha256": null
       },
       "chosen": true,
       "hop": 1,
@@ -159,7 +170,9 @@
         "verdict": "accepted",
         "transfer_error_p50_m": 18.0,
         "coverage_cells": 0.9,
-        "inlier_ratio": 0.5
+        "inlier_ratio": 0.5,
+        "pose_sha256": null,
+        "reference_sha256": null
       },
       "chosen": false,
       "hop": 1,
@@ -179,7 +192,9 @@
         "verdict": "rejected",
         "transfer_error_p50_m": 95.0,
         "coverage_cells": 0.3,
-        "inlier_ratio": 0.5
+        "inlier_ratio": 0.5,
+        "pose_sha256": null,
+        "reference_sha256": null
       },
       "chosen": false,
       "hop": 1,
@@ -212,7 +227,9 @@
         "verdict": "accepted",
         "transfer_error_p50_m": 20.0,
         "coverage_cells": 0.7,
-        "inlier_ratio": 0.5
+        "inlier_ratio": 0.5,
+        "pose_sha256": null,
+        "reference_sha256": null
       },
       "chosen": true,
       "hop": 1,

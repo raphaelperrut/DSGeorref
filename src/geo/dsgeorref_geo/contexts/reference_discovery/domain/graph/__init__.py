@@ -1,12 +1,14 @@
 """The verified reference graph (EPIC-053, ADR-063, BC-005): seeds, intra edges with direct
 evidence and the dependent's own SGV, components (anchored, unanchored, isolated), the
 dependents' choice and invalidation; the budgeted neighbour search, hops and mosaics
-(EPIC-055, ADR-065)."""
+(EPIC-055, ADR-065); the edges' state machine across versions and the lineage of poses and
+reference rasters (EPIC-056, ADR-066)."""
 
 from .components import Component, choose, components, resolve
 from .document import GRAPH_VERSION, ReferenceGraph, graph_document, parse_graph
 from .errors import GraphError
 from .invalidation import changed, invalidate
+from .lifecycle import TRANSITIONS, check_transition
 from .model import (
     EXTERNAL,
     KINDS,
@@ -31,6 +33,7 @@ __all__ = [
     "SEED_ORIGINS",
     "SOURCES",
     "STATES",
+    "TRANSITIONS",
     "Approval",
     "Candidate",
     "Component",
@@ -42,6 +45,7 @@ __all__ = [
     "ReferenceGraph",
     "changed",
     "check_searches",
+    "check_transition",
     "choose",
     "components",
     "graph_document",
