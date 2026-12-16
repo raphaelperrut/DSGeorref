@@ -6,6 +6,10 @@ ADR-063; EPIC-055 Lotes 2 and 3, ADR-065).
 - `--previous DIR --component ID`: only that component is tried again; the rest is kept,
   refreshed (invalidated where its inputs changed, or where its seed is no seed any
   more), with the searches and diagnostics of the photos outside it; same profile.
+- `--previous DIR --photos ID...` (EPIC-057 Lote 3, ADR-067 D5): only those photos are
+  tried again, none of them usable in the earlier graph (a seed or a recovered photo is
+  never redone); the rest is kept as with `--component`. The profile may grow (more hops,
+  the mosaic, more budget), never shrink, so what is kept still fits it.
 - `--previous DIR --widen` (D6): only the unresolved photos whose search left candidates
   `not_examined` take them up again, with a larger budget; everything else is kept as
   above. Never automatic: the cost is asked for.
@@ -58,12 +62,28 @@ def graph_profile(options: Mapping[str, Any], previous: Any) -> g.GraphProfile:
         return profile
     if options.get("component") is not None and profile != base:
         raise corpus.CorpusError("--component usa o perfil de busca do grafo anterior")
+    if options.get("photos") and not _not_narrower(profile, base):
+        raise corpus.CorpusError(
+            "--photos não reduz o perfil do grafo anterior (saltos, mosaico, orçamento)"
+        )
     if options.get("widen") and not _wider(profile, base):
         raise corpus.CorpusError(
             "--widen exige mais orçamento (--attempts-per-photo ou --attempts-total maior), "
             "sem reduzir --max-depth nem tirar o --mosaic"
         )
     return profile
+
+
+def _not_narrower(new: g.GraphProfile, old: g.GraphProfile) -> bool:
+    total = old.attempts_total is None or (
+        new.attempts_total is None or new.attempts_total >= old.attempts_total
+    )
+    return (
+        new.max_depth >= old.max_depth
+        and (new.mosaic or not old.mosaic)
+        and new.attempts_per_photo >= old.attempts_per_photo
+        and total
+    )
 
 
 def _wider(new: g.GraphProfile, old: g.GraphProfile) -> bool:
@@ -81,15 +101,18 @@ def retry(
 ) -> Retry:
     """What the new graph keeps of `previous` (load_graph's), by the options."""
     component, widen = options.get("component"), bool(options.get("widen"))
+    photos = tuple(options.get("photos") or ())
     if previous is None:
-        if component is not None or widen:
-            raise corpus.CorpusError("--component e --widen exigem --previous")
+        if component is not None or widen or photos:
+            raise corpus.CorpusError("--component, --photos e --widen exigem --previous")
         return Retry()
-    if component is not None and widen:
-        raise corpus.CorpusError("--component e --widen não andam juntos")
+    if sum((component is not None, widen, bool(photos))) > 1:
+        raise corpus.CorpusError("--component, --photos e --widen não andam juntos")
     graph, earlier = previous[0], Path(options["previous"])
     if widen:
         return _widen(graph, nodes, (*folders, earlier))
+    if photos:
+        return _photos(graph, set(photos), nodes, (*folders, earlier))
     if component is None:
         return Retry()  # a full new attempt, carrying the approvals
     members = next((c.nodes for c in graph.components if c.component_id == component), None)
@@ -97,6 +120,23 @@ def retry(
         raise corpus.CorpusError(f"componente fora do grafo anterior: {component}")
     kept = [e for e in _kept(graph, nodes, (*folders, earlier)) if e.source not in members]
     return Retry(set(members), kept, *_outside(graph, set(members)))
+
+
+def _photos(
+    graph: g.ReferenceGraph,
+    photos: set[str],
+    nodes: Sequence[g.Node],
+    folders: tuple[Path, Path, Path],
+) -> Retry:
+    """`--photos` (ADR-067 D5): only these photos again, none of them usable before."""
+    if unknown := sorted(photos - {n.node_id for n in graph.nodes}):
+        raise corpus.CorpusError(f"--photos fora do grafo anterior: {', '.join(unknown)}")
+    kept = _kept(graph, nodes, folders)
+    resolution = _resolution(graph, kept, folders)
+    seeds = {n.node_id for n in nodes if n.may_seed()}
+    if usable := sorted(p for p in photos if p in seeds or resolution[p]["status"] != "unresolved"):
+        raise corpus.CorpusError(f"--photos não refaz foto utilizável: {', '.join(usable)}")
+    return Retry(photos, [e for e in kept if e.source not in photos], *_outside(graph, photos))
 
 
 def _kept(
@@ -116,6 +156,16 @@ def _kept(
     return kept
 
 
+def _resolution(
+    graph: g.ReferenceGraph, kept: Sequence[g.Edge], folders: tuple[Path, Path, Path]
+) -> dict[str, dict[str, str | None]]:
+    """The earlier graph's resolution as it stands now: its seed edges, refreshed, and the
+    intra edges kept (without the seed edges nothing would count as resolved)."""
+    edges, _ = refreshed(graph, folders[:2], audited=folders[2])
+    seeds = [e for e in edges if e.kind != "intra"]
+    return g.resolve(graph.nodes, [*seeds, *kept], graph.diagnostics, graph.searches)
+
+
 def _outside(graph: g.ReferenceGraph, members: set[str]) -> tuple[dict[str, str], Searches]:
     """The diagnostics and searches a retry keeps: those of the other photos."""
     told = {k: v for k, v in graph.diagnostics.items() if k not in members}
@@ -126,7 +176,7 @@ def _widen(
     graph: g.ReferenceGraph, nodes: Sequence[g.Node], folders: tuple[Path, Path, Path]
 ) -> Retry:
     kept = _kept(graph, nodes, folders)
-    resolution = g.resolve(graph.nodes, kept, graph.diagnostics, graph.searches)
+    resolution = _resolution(graph, kept, folders)
     seeds = {n.node_id for n in nodes if n.may_seed()}
     again = {
         d: cs
@@ -145,7 +195,7 @@ def carry(kept: Sequence[g.Edge], earlier: Path, out: Path) -> None:
     folder into the new one (never over a file already there)."""
     folder = out / "tentativas"
     for edge in kept:
-        for suffix in (".json", ".gcps.json", ".verdict.json"):
+        for suffix in (".json", ".gcps.json", ".verdict.json", ".camera.json"):
             source = earlier / "tentativas" / f"{edge.edge_id}{suffix}"
             target = folder / source.name
             if source.is_file() and not target.exists():

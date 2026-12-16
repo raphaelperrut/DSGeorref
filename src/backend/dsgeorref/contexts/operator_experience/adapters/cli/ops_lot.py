@@ -6,7 +6,9 @@ DIR] [--components FILE|DIR] [--project FILE] [--lot-id ID]. The geo side gather
 knows of each photo (graph, provisional component, product by the project's rule, probable
 area); the result is built on the BC-012 side and written as `lot-results.json`,
 `lot-results.csv` and `lot-results.gpkg` (layers `componentes` and `fotos`, coloured by
-state). Prints the lot, its components that are not resolved and the commands to try next,
+state); with `--previous` (an earlier lot result, Lote 3) it says what changed since it.
+`lot-retry` (Lote 3) picks the photos to try again and how (adapters/lot/retry.py).
+Prints the lot, its components that are not resolved and the commands to try next,
 with the run's folders in place of the placeholders. Exit 0 succeeded, 3 partially succeeded
 or failed (written), 1 unusable input (nothing written)."""
 
@@ -52,7 +54,8 @@ def _lot(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
         }
         folders = (Path(a.candidates), Path(a.verdicts))
         view = mod.gather(Path(a.manifest), folders, options, accepted)
-        document = lc.lot_document(Path(a.results), view, head)
+        previous = Path(a.previous) if a.previous else None
+        document = lc.lot_document(Path(a.results), view, head, previous)
         files = lc.write(out, document, places)
         crs = mod.geopackage(document, view, out / "lot-results.gpkg")
     except (ValueError, KeyError, TypeError, OSError) as error:
@@ -62,12 +65,27 @@ def _lot(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
     return found, 0 if document["status"] == "succeeded" else PARTIAL
 
 
-LOT_MODULES = {"lot-results": LOT_VIEW}
-LOT_CALLS: dict[str, Any] = {"lot-results": _lot}
+RETRY = "dsgeorref.contexts.result_reporting.adapters.lot.retry"
+LOT_MODULES = {"lot-results": LOT_VIEW, "lot-retry": RETRY}
+LOT_CALLS: dict[str, Any] = {
+    "lot-results": _lot,
+    "lot-retry": lambda mod, a: mod.retry_file(  # EPIC-057 Lote 3
+        Path(a.lot),
+        {"components": a.component, "states": a.state, "reasons": a.reason, "graph": a.graph},
+    ),
+}
 
 
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
-    """lot-results (EPIC-057 Lote 2)."""
+    """lot-results (EPIC-057 Lote 2) and lot-retry (Lote 3)."""
+    if action == "lot-retry":
+        leaf.add_argument("lot", help=m("arg.lot_lot"))
+        leaf.add_argument("--component", action="append", help=m("arg.lot_component"))
+        leaf.add_argument("--state", action="append", choices=("partial", "unresolved"),
+                          help=m("arg.lot_state"))  # fmt: skip
+        leaf.add_argument("--reason", action="append", help=m("arg.lot_reason"))
+        leaf.add_argument("--graph", help=m("arg.lot_graph"))
+        return
     leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
     leaf.add_argument("--results", required=True, help=m("arg.lot_results"))
     leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
@@ -77,3 +95,4 @@ def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     leaf.add_argument("--components", help=m("arg.lot_components"))
     leaf.add_argument("--project", help=m("arg.lot_project"))
     leaf.add_argument("--lot-id", help=m("arg.lot_id"))
+    leaf.add_argument("--previous", help=m("arg.lot_previous"))

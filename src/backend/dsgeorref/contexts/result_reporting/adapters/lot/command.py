@@ -122,15 +122,25 @@ def write(out: Path, document: Mapping[str, Any], places: Mapping[str, str]) -> 
     return list(FILES)
 
 
-def lot_document(results: Path, view: Mapping[str, Any], head: Mapping[str, Any]) -> dict[str, Any]:
-    """The lot result of a georef-results file and what the geo side gathered."""
+def lot_document(
+    results: Path, view: Mapping[str, Any], head: Mapping[str, Any], previous: Path | None = None
+) -> dict[str, Any]:
+    """The lot result of a georef-results file and what the geo side gathered; with
+    `previous` (an earlier lot-results.json, or its folder, EPIC-057 Lote 3), what changed
+    since it."""
     entries = read_results(results)
     sources = {
         "image_results": {"sha256": file_sha256(results)},
         "graph": view["graph"],
         "components": view["components"],
     }
-    return lr.build(head, photos(entries, view), sources)
+    found = photos(entries, view)
+    if previous is None:
+        return lr.build(head, found, sources)
+    file = previous / FILES[0] if previous.is_dir() else previous
+    earlier = lr.parse_lot(load(file, "resultado do lote anterior"))
+    named = {"lot_id": earlier["lot_id"], "sha256": file_sha256(file)}
+    return lr.build(head, found, sources, named, lr.changes(earlier, found))
 
 
 def report(document: Mapping[str, Any], places: Mapping[str, str]) -> dict[str, Any]:
@@ -140,6 +150,7 @@ def report(document: Mapping[str, Any], places: Mapping[str, str]) -> dict[str, 
         "lot_id": document["lot_id"],
         "status": document["status"],
         "summary": document["summary"],
+        "changes": document["changes"],
         "components": [
             {
                 "component_id": c["component_id"],

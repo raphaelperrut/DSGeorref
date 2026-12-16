@@ -202,8 +202,11 @@ def _project(path: Any, previous: Any, options: Mapping[str, Any]) -> Projected 
         )
     found = projected(Path(path))
     keeps = options.get("component") is not None or bool(options.get("widen"))
+    keeps = keeps or bool(options.get("photos"))  # EPIC-057 Lote 3
     if keeps and not same_project(previous, found):
-        raise corpus.CorpusError("--component e --widen usam o --project do grafo anterior")
+        raise corpus.CorpusError(
+            "--component, --photos e --widen usam o --project do grafo anterior"
+        )
     return found
 
 

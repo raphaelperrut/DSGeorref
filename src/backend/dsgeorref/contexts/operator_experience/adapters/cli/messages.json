@@ -588,6 +588,34 @@
       "en": "the project (georef-project), whose rule decides each usable photo's product",
       "pt-BR": "o projeto (georef-project), cuja regra decide o produto de cada foto utilizável"
     },
+    "cmd.ops.lot-retry": {
+      "en": "which photos of a lot result to try again (by component, state or reason) and the commands, with the retry of the graph for those photos alone",
+      "pt-BR": "quais fotos de um resultado do lote tentar de novo (por componente, estado ou motivo) e os comandos, com a nova tentativa do grafo só para elas"
+    },
+    "arg.lot_lot": {
+      "en": "lot-results.json (or the folder that holds it)",
+      "pt-BR": "lot-results.json (ou a pasta que o contém)"
+    },
+    "arg.lot_component": {
+      "en": "only the photos of this component (repeatable)",
+      "pt-BR": "só as fotos deste componente (pode repetir)"
+    },
+    "arg.lot_state": {
+      "en": "only the photos of components in this state (repeatable)",
+      "pt-BR": "só as fotos de componentes neste estado (pode repetir)"
+    },
+    "arg.lot_reason": {
+      "en": "only the photos with this reason, or one starting with it and a colon (repeatable)",
+      "pt-BR": "só as fotos com este motivo, ou com um que comece por ele e dois-pontos (pode repetir)"
+    },
+    "arg.lot_previous": {
+      "en": "an earlier lot result (lot-results.json or its folder): the new one says what changed since it",
+      "pt-BR": "um resultado do lote anterior (lot-results.json ou a pasta): o novo diz o que mudou desde ele"
+    },
+    "arg.graph_photos": {
+      "en": "with --previous: try again only these photos (pair ids), none of them usable before; the rest is kept",
+      "pt-BR": "com --previous: tentar de novo só estas fotos (ids dos pares), nenhuma utilizável antes; o resto é mantido"
+    },
     "arg.lot_id": {
       "en": "identifier of the lot result (default: the name of --out)",
       "pt-BR": "identificador do resultado do lote (padrão: o nome de --out)"

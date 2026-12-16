@@ -1060,3 +1060,62 @@ def test_without_the_graph_only_direct_successes_count(
     (other / "reference-graph.json").write_text(json.dumps(document), "utf-8")
     code, report = _lot_results(lot, image_results, tmp_path / "x", "--graph", str(other))
     assert code == 1 and not (tmp_path / "x" / "lot-results.json").exists()
+
+
+def test_independent_components_partial_success_retry_subset(
+    lot: dict[str, Path], one_hop: tuple[Path, dict], image_results: Path, tmp_path: Path
+) -> None:
+    """REQ-BAT-001 (EPIC-057 Lote 3, ADR-067 D3 and D5): the lot is partially succeeded and
+    says so per component; the photos to try again are picked by reason (C, whose neighbours
+    refused it, and nothing usable); the graph tries again C alone, with the second hop and
+    the mosaic, and keeps every other edge as it was; the new lot result names the earlier
+    one and says C was recovered and the two usable photos kept. D's component, independent,
+    is untouched: still partial, D still without a candidate. A usable photo is never
+    redone."""
+    components = ["--components", str(lot["components"])]
+    first = tmp_path / "lote-1"
+    code, report = _lot_results(lot, image_results, first, "--graph", str(one_hop[0]),
+                                *components)  # fmt: skip
+    assert code == 3 and report["status"] == "partially_succeeded"
+
+    code, subset = run(str(first), "--reason", "all_neighbours_refused", "--graph",
+                       str(one_hop[0]), command="lot-retry")  # fmt: skip
+    assert code == 0 and [p["attempt"] for p in subset["photos"]] == [C], subset
+    assert subset["graph_retry"].endswith(
+        f"--previous {one_hop[0]} --photos {C} --out <NOVO_GRAFO>"
+    )
+    (mosaic,) = [s for s in subset["steps"] if s["action"] == "mosaic"]
+    assert f"--photos {C} --max-depth 2 --mosaic" in mosaic["command"]
+    assert run(str(first), "--reason", "budget_exhausted", command="lot-retry")[0] == 3
+
+    again = tmp_path / "grafo-2"
+    retry = ["--previous", str(one_hop[0]), "--photos", C, "--max-depth", "2", "--mosaic"]
+    code, rebuilt = graph(lot, again, *retry)
+    assert code == 0, rebuilt
+    assert rebuilt["resolution"][C]["status"] == "dependent"
+    assert rebuilt["resolution"][D]["reason"] == "no_candidate"
+    earlier, now = _read(one_hop[0]), _read(again)
+    kept = {e.edge_id: e for e in now.edges if e.source != C}
+    assert kept == {e.edge_id: e for e in earlier.edges if e.source != C}  # successes kept
+    assert set(now.searches) - {C} <= set(earlier.searches)
+    check = run(str(again), "--candidates", str(lot["candidates"]), "--verdicts",
+                str(lot["verdicts"]), command="reference-graph-check")  # fmt: skip
+    assert check[0] == 0 and check[1]["changed"] == {}, check  # the kept poses came along
+    refused = graph(lot, tmp_path / "x", "--previous", str(one_hop[0]), "--photos", B)
+    assert refused[0] == 1 and "utilizável" in refused[1]["problems"][0]
+
+    second = tmp_path / "lote-2"
+    code, report = _lot_results(lot, image_results, second, "--graph", str(again), *components,
+                                "--previous", str(first))  # fmt: skip
+    assert code == 3, report  # D is still without a result
+    assert report["changes"] == {"recovered": [_image(lot, C)], "lost": [], "kept_usable": 2}
+    states = {c["component_id"]: c["status"] for c in report["components"]}
+    assert list(states.values()) == ["partial"]  # only D's component is left to resolve
+    document = json.loads((second / "lot-results.json").read_text("utf-8"))
+    assert document["previous"]["lot_id"] == "lote-1"
+    assert document["summary"]["by_origin"] == {"direct": 1, "approved": 0, "graph": 2}
+
+
+def _image(lot: dict[str, Path], pair_id: str) -> str:
+    manifest = json.loads(lot["manifest"].read_text("utf-8"))
+    return next(p["target_asset_id"] for p in manifest["pairs"] if p["pair_id"] == pair_id)

@@ -208,3 +208,32 @@ def test_the_csv_gives_each_photo_its_commands_with_the_folders(document: dict[s
     first = next(csv.DictReader(io.StringIO(lc.export_csv(tampered, {}))))
     assert first["name"] == "'=SOMA(A1)"
     assert lc.report(document, places)["components"][0]["next_steps"][0]["command"] is not None
+
+
+def test_the_subset_to_try_again(document: dict[str, Any], tmp_path: Path) -> None:
+    """EPIC-057 Lote 3 (D5): only photos that are not usable; components, states and
+    reasons narrow (a reason also takes those starting with it and a colon); the steps of
+    the subset with their commands; the graph's retry for the photos it left unresolved."""
+    from dsgeorref.contexts.result_reporting.adapters.lot import retry as lt
+
+    def ids(rows: list[dict[str, Any]]) -> list[str]:
+        return [r["image_id"] for r in rows]
+
+    assert ids(lt.select(document)) == ["a3", "b2", "x1", "y1"]
+    assert ids(lt.select(document, components=["c001"])) == ["a3"]
+    assert ids(lt.select(document, states=["unresolved"])) == ["x1", "y1"]
+    assert ids(lt.select(document, reasons=["failed"])) == ["x1"]
+    assert ids(lt.select(document, ["c001", "c002"], reasons=["no_seed_neighbour"])) == ["b2"]
+    path = tmp_path / "lot-results.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    report, code = lt.retry_file(tmp_path, {"components": ["c002"], "graph": "G:/grafo"})
+    assert code == 0 and report["selected"] == 1
+    assert report["graph_retry"].endswith(
+        "--previous G:/grafo --photos b2-positivo --out <NOVO_GRAFO>"
+    )
+    assert [s["action"] for s in report["steps"]] == [
+        "review_and_approve", "approve_neighbour", "alternative_source"
+    ]  # fmt: skip
+    assert lt.retry_file(tmp_path, {"reasons": ["budget_exhausted"]})[1] == 3
+    path.write_text(json.dumps({**document, "status": "succeeded"}), encoding="utf-8")
+    assert lt.retry_file(path, {})[1] == 1
