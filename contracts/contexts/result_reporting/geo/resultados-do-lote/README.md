@@ -65,3 +65,20 @@ CSV e o resumo no terminal do `ops lot-results` os trocam pelas pastas da rodada
 
 Saída 0 quando o lote deu certo inteiro, 3 com sucesso parcial ou falha, 1 com entrada
 inutilizável (nada é escrito).
+
+## Tentar de novo por subconjunto (EPIC-057 Lote 3, ADR-067 D5, REQ-BAT-001)
+
+1. `ops lot-retry LOT_RESULTS [--component ID ...] [--state partial|unresolved ...]
+   [--reason R ...] [--graph DIR]` escolhe as fotos não utilizáveis pelo componente, pelo estado
+   do componente e pelo motivo. Um motivo pega também os que começam por ele e dois-pontos. O
+   comando mostra os próximos passos com os comandos e, para as fotos que o grafo deixou sem
+   resultado, a nova tentativa do grafo só para elas. Não escreve nada.
+2. `ops reference-graph --previous GRAFO --photos ID...` tenta de novo só essas fotos, e nenhuma
+   pode ter sido utilizável antes. O resto do grafo é mantido como estava, conforme a máquina de
+   estados da ADR-066. O perfil da busca pode crescer, nunca diminuir.
+3. `ops lot-results ... --previous LOT_RESULTS` monta o novo resultado, que aponta o anterior
+   (`previous`) e diz o que mudou (`changes`: recuperadas, perdidas e utilizáveis mantidas).
+
+O teste canônico do REQ-BAT-001
+(`tests/geo/georeferencing/running/test_reference_graph_search.py::test_independent_components_partial_success_retry_subset`)
+percorre esse ciclo na faixa sintética.

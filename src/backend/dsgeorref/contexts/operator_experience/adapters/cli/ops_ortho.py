@@ -75,7 +75,7 @@ def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
     if action.startswith(("reference-", "provisional-")):
         graph_arguments(leaf, action, m)
         return
-    if action == "lot-results":
+    if action.startswith("lot-"):
         lot_arguments(leaf, action, m)
         return
     if action == "camera-fit":
