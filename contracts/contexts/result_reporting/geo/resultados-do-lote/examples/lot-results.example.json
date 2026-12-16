@@ -1,0 +1,310 @@
+{
+  "schema_version": "1.0.0",
+  "lot_id": "lote-exemplo",
+  "created_at": "2026-12-16T12:00:00+00:00",
+  "status": "partially_succeeded",
+  "steps_version": "1.0.0",
+  "sources": {
+    "image_results": {
+      "sha256": "7c39d6b011c502a43da7133e9b5148959852743cd6b1acf96799bd0508d31f3a"
+    },
+    "graph": {
+      "graph_id": "grafo-exemplo",
+      "sha256": "76d6669a76939e250d0c019db80127a6e73818312bf149b2e7c797c90b9652f3"
+    },
+    "components": {
+      "sha256": "d6325bc8b3cc6abd8a817da0b10df0103d20c79f1ec705ae83fa2a236ebfb7dc"
+    }
+  },
+  "summary": {
+    "photos": 7,
+    "usable": 3,
+    "unusable": 4,
+    "by_origin": {
+      "direct": 1,
+      "approved": 1,
+      "graph": 1
+    },
+    "by_product": {
+      "orthophoto": 2,
+      "homography": 1,
+      "not_rendered": 0
+    },
+    "components": {
+      "resolved": 0,
+      "partial": 2,
+      "unresolved": 2
+    },
+    "reasons": {
+      "all_neighbours_refused": 1,
+      "cancelled": 1,
+      "failed:input.unavailable": 1,
+      "no_seed_neighbour": 1
+    }
+  },
+  "components": [
+    {
+      "component_id": "c001",
+      "status": "partial",
+      "photos": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "usable": 2,
+      "unusable": 1,
+      "graph_components": [
+        "g001",
+        "g003"
+      ],
+      "next_steps": [
+        {
+          "action": "mosaic",
+          "description": "tentar o mosaico das vizinhas, como último recurso, com dois saltos",
+          "photos": [
+            "a3-positivo"
+          ],
+          "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --photos a3-positivo --max-depth 2 --mosaic --out <NOVO_GRAFO>"
+        },
+        {
+          "action": "approve_neighbour",
+          "description": "aprovar como referência uma vizinha revisável, para dar à foto uma seed",
+          "photos": [
+            "a3-positivo"
+          ],
+          "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+          "action": "alternative_source",
+          "description": "buscar outra referência (SPOT, Landsat; EPIC-059)",
+          "photos": [
+            "a3-positivo"
+          ],
+          "command": null
+        }
+      ]
+    },
+    {
+      "component_id": "c002",
+      "status": "partial",
+      "photos": [
+        "b1",
+        "b2"
+      ],
+      "usable": 1,
+      "unusable": 1,
+      "graph_components": [
+        "g004",
+        "g005"
+      ],
+      "next_steps": [
+        {
+          "action": "review_and_approve",
+          "description": "revisar a foto que o SGV mandou para revisão e, se estiver boa, aprová-la como referência",
+          "photos": [
+            "b2-positivo"
+          ],
+          "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve b2-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+          "action": "approve_neighbour",
+          "description": "aprovar como referência uma vizinha revisável, para dar à foto uma seed",
+          "photos": [
+            "b2-positivo"
+          ],
+          "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+          "action": "alternative_source",
+          "description": "buscar outra referência (SPOT, Landsat; EPIC-059)",
+          "photos": [
+            "b2-positivo"
+          ],
+          "command": null
+        }
+      ]
+    },
+    {
+      "component_id": "solo:x1",
+      "status": "unresolved",
+      "photos": [
+        "x1"
+      ],
+      "usable": 0,
+      "unusable": 1,
+      "graph_components": [],
+      "next_steps": [
+        {
+          "action": "restore_input",
+          "description": "devolver a imagem registrada: o arquivo sumiu ou mudou desde o registro",
+          "photos": [
+            "x1-positivo"
+          ],
+          "command": null
+        }
+      ]
+    },
+    {
+      "component_id": "solo:y1",
+      "status": "unresolved",
+      "photos": [
+        "y1"
+      ],
+      "usable": 0,
+      "unusable": 1,
+      "graph_components": [],
+      "next_steps": [
+        {
+          "action": "rerun",
+          "description": "rodar de novo o georreferenciamento direto das fotos",
+          "photos": [
+            "y1-positivo"
+          ],
+          "command": "ops georef-run <MANIFESTO> --profile <PERFIL> --out <NOVA_RODADA> --pair y1-positivo"
+        }
+      ]
+    }
+  ],
+  "photos": [
+    {
+      "image_id": "a1",
+      "name": "a1.tif",
+      "relative_path": "fotos/a1.tif",
+      "attempt": "a1-positivo",
+      "component_id": "c001",
+      "usable": true,
+      "origin": "direct",
+      "product": "orthophoto",
+      "direct_status": "accepted",
+      "direct_code": null,
+      "graph_status": "seed",
+      "approved": false,
+      "via": null,
+      "graph_component": "g001",
+      "reason": null,
+      "next_steps": []
+    },
+    {
+      "image_id": "a2",
+      "name": "a2.tif",
+      "relative_path": "fotos/a2.tif",
+      "attempt": "a2-positivo",
+      "component_id": "c001",
+      "usable": true,
+      "origin": "graph",
+      "product": "orthophoto",
+      "direct_status": "rejected",
+      "direct_code": "verification.insufficient_evidence",
+      "graph_status": "dependent",
+      "approved": false,
+      "via": "a1-positivo",
+      "graph_component": "g001",
+      "reason": null,
+      "next_steps": []
+    },
+    {
+      "image_id": "a3",
+      "name": "a3.tif",
+      "relative_path": "fotos/a3.tif",
+      "attempt": "a3-positivo",
+      "component_id": "c001",
+      "usable": false,
+      "origin": null,
+      "product": null,
+      "direct_status": "rejected",
+      "direct_code": "verification.insufficient_evidence",
+      "graph_status": "unresolved",
+      "approved": false,
+      "via": null,
+      "graph_component": "g003",
+      "reason": "all_neighbours_refused",
+      "next_steps": [
+        "mosaic",
+        "approve_neighbour",
+        "alternative_source"
+      ]
+    },
+    {
+      "image_id": "b1",
+      "name": "b1.tif",
+      "relative_path": "fotos/b1.tif",
+      "attempt": "b1-positivo",
+      "component_id": "c002",
+      "usable": true,
+      "origin": "approved",
+      "product": "homography",
+      "direct_status": "reviewable",
+      "direct_code": null,
+      "graph_status": "seed",
+      "approved": true,
+      "via": null,
+      "graph_component": "g004",
+      "reason": null,
+      "next_steps": []
+    },
+    {
+      "image_id": "b2",
+      "name": "b2.tif",
+      "relative_path": "fotos/b2.tif",
+      "attempt": "b2-positivo",
+      "component_id": "c002",
+      "usable": false,
+      "origin": null,
+      "product": null,
+      "direct_status": "reviewable",
+      "direct_code": null,
+      "graph_status": "unresolved",
+      "approved": false,
+      "via": null,
+      "graph_component": "g005",
+      "reason": "no_seed_neighbour",
+      "next_steps": [
+        "review_and_approve",
+        "approve_neighbour",
+        "alternative_source"
+      ]
+    },
+    {
+      "image_id": "x1",
+      "name": "x1.tif",
+      "relative_path": "fotos/x1.tif",
+      "attempt": "x1-positivo",
+      "component_id": "solo:x1",
+      "usable": false,
+      "origin": null,
+      "product": null,
+      "direct_status": "failed",
+      "direct_code": "input.unavailable",
+      "graph_status": null,
+      "approved": false,
+      "via": null,
+      "graph_component": null,
+      "reason": "failed:input.unavailable",
+      "next_steps": [
+        "restore_input"
+      ]
+    },
+    {
+      "image_id": "y1",
+      "name": "y1.tif",
+      "relative_path": "fotos/y1.tif",
+      "attempt": "y1-positivo",
+      "component_id": "solo:y1",
+      "usable": false,
+      "origin": null,
+      "product": null,
+      "direct_status": "cancelled",
+      "direct_code": null,
+      "graph_status": null,
+      "approved": false,
+      "via": null,
+      "graph_component": null,
+      "reason": "cancelled",
+      "next_steps": [
+        "rerun"
+      ]
+    }
+  ],
+  "previous": null,
+  "changes": null
+}

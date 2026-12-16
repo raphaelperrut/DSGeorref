@@ -1,0 +1,189 @@
+"""The lot result by component (EPIC-057 Lote 1, ADR-067 D1 a D4).
+
+A lot of seven photos: strip c001 (a seed, a photo the graph recovered, one all its neighbours
+refused), strip c002 (a reviewable photo the Owner approved, a reviewable one with no seed
+neighbour) and two photos in no component (an image missing since it was registered, one the
+run cancelled). No geo stack: the photos are what georef-results, the graph and the
+provisional components would say."""
+
+import copy
+import hashlib
+import json
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+import pytest
+from dsgeorref.contexts.result_reporting.domain import lot as lr
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+CONTRACT = ROOT / "contracts/contexts/result_reporting/geo/resultados-do-lote"
+HEAD = {"lot_id": "lote-exemplo", "created_at": "2026-12-16T12:00:00+00:00"}
+
+
+def sha(text: str) -> str:
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+SOURCES = {
+    "image_results": {"sha256": sha("results.json")},
+    "graph": {"graph_id": "grafo-exemplo", "sha256": sha("reference-graph.json")},
+    "components": {"sha256": sha("provisional-components.json")},
+}
+
+
+def photo(name: str, direct: str, **kw: Any) -> lr.Photo:
+    return lr.Photo(name, f"{name}.tif", f"fotos/{name}.tif", f"{name}-positivo", direct, **kw)
+
+
+PHOTOS = [
+    photo("a1", "accepted", graph="seed", component="c001", graph_component="g001",
+          product="orthophoto"),
+    photo("a2", "rejected", code="verification.insufficient_evidence", graph="dependent",
+          via="a1-positivo", component="c001", graph_component="g001", product="orthophoto"),
+    photo("a3", "rejected", code="verification.insufficient_evidence", graph="unresolved",
+          graph_reason="all_neighbours_refused", component="c001", graph_component="g003"),
+    photo("b1", "reviewable", graph="seed", approved=True, component="c002",
+          graph_component="g004", product="homography"),
+    photo("b2", "reviewable", graph="unresolved", graph_reason="no_seed_neighbour",
+          component="c002", graph_component="g005"),
+    photo("x1", "failed", code="input.unavailable"),
+    photo("y1", "cancelled"),
+]  # fmt: skip
+
+
+@pytest.fixture
+def document() -> dict[str, Any]:
+    return lr.build(HEAD, PHOTOS, SOURCES)
+
+
+def test_components_and_the_lot_say_what_their_photos_give(document: dict[str, Any]) -> None:
+    """D2, D3: usable by origin; each component and the lot by how many of their photos are
+    usable; the lot is partially_succeeded, in the job's words."""
+    assert document["status"] == "partially_succeeded"
+    states = {c["component_id"]: (c["status"], c["usable"], c["unusable"])
+              for c in document["components"]}  # fmt: skip
+    assert states == {
+        "c001": ("partial", 2, 1),
+        "c002": ("partial", 1, 1),
+        "solo:x1": ("unresolved", 0, 1),
+        "solo:y1": ("unresolved", 0, 1),
+    }
+    rows = {r["image_id"]: r for r in document["photos"]}
+    assert [rows[i]["origin"] for i in ("a1", "a2", "b1")] == ["direct", "graph", "approved"]
+    assert rows["a3"]["reason"] == "all_neighbours_refused"
+    assert rows["x1"]["reason"] == "failed:input.unavailable"
+    assert document["summary"] == {
+        "photos": 7,
+        "usable": 3,
+        "unusable": 4,
+        "by_origin": {"direct": 1, "approved": 1, "graph": 1},
+        "by_product": {"orthophoto": 2, "homography": 1, "not_rendered": 0},
+        "components": {"resolved": 0, "partial": 2, "unresolved": 2},
+        "reasons": {
+            "all_neighbours_refused": 1,
+            "cancelled": 1,
+            "failed:input.unavailable": 1,
+            "no_seed_neighbour": 1,
+        },
+    }
+    graph = {c["component_id"]: c["graph_components"] for c in document["components"]}
+    assert graph["c001"] == ["g001", "g003"] and graph["solo:x1"] == []
+
+
+def test_every_unusable_photo_has_a_next_step_with_its_command(document: dict[str, Any]) -> None:
+    """D4: the reason leads to the catalog's actions, a reviewable photo is offered review
+    first, the command names the photos, and a missing image is to be restored."""
+    rows = {r["image_id"]: r for r in document["photos"]}
+    assert rows["b2"]["next_steps"] == ["review_and_approve", "approve_neighbour",
+                                        "alternative_source"]  # fmt: skip
+    assert rows["a3"]["next_steps"] == ["mosaic", "approve_neighbour", "alternative_source"]
+    assert rows["x1"]["next_steps"] == ["restore_input"] and rows["y1"]["next_steps"] == ["rerun"]
+    assert all(r["next_steps"] == [] for r in rows.values() if r["usable"])
+    steps = {c["component_id"]: c["next_steps"] for c in document["components"]}
+    (review,) = [s for s in steps["c002"] if s["action"] == "review_and_approve"]
+    assert review["photos"] == ["b2-positivo"]
+    assert "--approve b2-positivo --by <QUEM>" in review["command"]
+    (mosaic,) = [s for s in steps["c001"] if s["action"] == "mosaic"]
+    assert "--photos a3-positivo --max-depth 2 --mosaic" in mosaic["command"]
+    assert steps["solo:y1"][0]["command"].endswith("--pair y1-positivo")
+    assert steps["solo:x1"][0]["command"] is None and steps["c001"][0]["description"]
+
+
+def test_reasons_outside_the_catalog_and_by_prefix() -> None:
+    assert lr.actions("evidence_mismatch:pose", False) == ("redo",)
+    assert lr.actions("not_orthophoto:no_pose", False) == ("fit_camera",)
+    assert lr.actions("sgv_rejected:verification.x", False) == ("alternative_source",)
+    assert lr.actions("failed:matching.too_few", False) == ("rerun",)
+    assert lr.actions("algo_novo", True) == ("review_and_approve", "inspect")
+
+
+def test_the_whole_lot_or_none_of_it() -> None:
+    usable = [p for p in PHOTOS if p.image_id in ("a1", "a2", "b1")]
+    assert lr.build(HEAD, usable, SOURCES)["status"] == "succeeded"
+    unusable = [p for p in PHOTOS if p.image_id not in ("a1", "a2", "b1")]
+    found = lr.build(HEAD, unusable, SOURCES)
+    assert found["status"] == "failed"
+    assert {c["status"] for c in found["components"]} == {"unresolved"}
+
+
+def test_a_stored_lot_result_must_be_what_its_photos_give(document: dict[str, Any]) -> None:
+    """Invariants (fail-closed): states, counts and steps are recomputed on reading."""
+    assert lr.parse_lot(json.loads(json.dumps(document))) == document
+    for change in (
+        lambda d: d.update(status="succeeded"),
+        lambda d: d["components"][0].update(status="resolved"),
+        lambda d: d["summary"].update(usable=4),
+        lambda d: d["photos"][2].update(next_steps=["inspect"]),
+        lambda d: d["photos"].append(d["photos"][0]),
+        lambda d: d["photos"][0].update(origin="graph"),
+        lambda d: d.update(steps_version="0.9.0"),
+        lambda d: d["sources"].update(graph=None),
+        lambda d: d.update(previous={"lot_id": "x", "sha256": sha("x")}),
+    ):
+        tampered = copy.deepcopy(document)
+        change(tampered)
+        with pytest.raises(lr.LotError):
+            lr.parse_lot(tampered)
+
+
+@pytest.mark.parametrize(
+    ("kw", "problem"),
+    [
+        ({"graph": "seed"}, "seed não aprovada"),
+        ({"graph": "seed", "approved": True, "direct": "accepted"}, "aprovada só"),
+        ({"graph": "dependent"}, "via"),
+        ({"graph": "unresolved"}, "motivo do grafo"),
+        ({"product": "orthophoto"}, "produto"),
+        ({"direct": "rejected"}, "código"),
+    ],
+)
+def test_the_graph_and_the_image_result_must_agree(kw: dict[str, Any], problem: str) -> None:
+    base = photo("z1", "reviewable")
+    with pytest.raises(lr.LotError, match=problem):
+        replace(base, **kw)
+
+
+def test_a_retry_says_what_it_changed(document: dict[str, Any]) -> None:
+    """D5: against the lot result before it, the photos recovered, the photos lost and the
+    usable photos kept."""
+    redone = [replace(p, graph="dependent", graph_reason=None, via="a1-positivo",
+                      product="orthophoto") if p.image_id == "a3" else p
+              for p in PHOTOS]  # fmt: skip
+    change = lr.changes(document, redone)
+    assert change == {"recovered": ["a3"], "lost": [], "kept_usable": 3}
+    previous = {"lot_id": HEAD["lot_id"], "sha256": sha("lot-results.json")}
+    again = lr.build({**HEAD, "lot_id": "lote-exemplo-2"}, redone, SOURCES, previous, change)
+    assert lr.parse_lot(again) == again
+    assert again["components"][0]["status"] == "resolved"
+    with pytest.raises(lr.LotError, match="changes"):
+        lr.build(HEAD, PHOTOS, SOURCES, previous, change)  # a3 is not usable here
+
+
+def test_the_contract_example_is_this_lot(document: dict[str, Any]) -> None:
+    """The published example is exactly what the domain builds, and the schema takes it."""
+    example = json.loads((CONTRACT / "examples/lot-results.example.json").read_text("utf-8"))
+    assert example == document
+    schema = json.loads((CONTRACT / "lot-results.schema.json").read_text("utf-8"))
+    jsonschema.validate(example, schema)
