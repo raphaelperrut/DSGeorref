@@ -237,3 +237,18 @@ def test_the_subset_to_try_again(document: dict[str, Any], tmp_path: Path) -> No
     assert lt.retry_file(tmp_path, {"reasons": ["budget_exhausted"]})[1] == 3
     path.write_text(json.dumps({**document, "status": "succeeded"}), encoding="utf-8")
     assert lt.retry_file(path, {})[1] == 1
+
+
+def test_the_ast10_lot_script_calls_only_commands_of_the_cli() -> None:
+    """EPIC-057 Lote 4a: every `ops` command the AST-10 script runs is in the CLI contract,
+    and the subset retry keeps the earlier graph's profile (two hops and the mosaic)."""
+    import re
+
+    script = (ROOT / "infra/benchmarks/corpora/ast10-mi1991/epic-057-lote.ps1").read_text("utf-8")
+    cli = ROOT / "contracts/contexts/operator_experience/cli"
+    contract = json.loads(next(cli.glob("*/cli.json")).read_text("utf-8"))
+    called = set(re.findall(r'Ops "([a-z-]+)"', script))
+    assert called == {"georef-provenance", "georef-results", "lot-results", "lot-retry",
+                      "reference-graph", "reference-graph-check"}  # fmt: skip
+    assert all(f"ops {c}" in contract["local_commands"] for c in called)
+    assert '"--photos") + $Fotos + @("--max-depth", "2", "--mosaic"' in script

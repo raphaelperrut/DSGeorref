@@ -490,3 +490,17 @@ Grafo de dois saltos com mosaico e `--project`, nas duas partições:
   - 03708 e 03711 têm alavancagem 1, pelo mosaico de 03710;
   - as três arestas escolhidas são pontes de apoio único.
 - **Alternativas:** nenhuma dependente teve duas tentativas verificadas. O limite de divergência (50 m) não pôde ser calibrado, e o perfil continua provisório.
+
+## EPIC-057: resultado do lote por componente e retry por subconjunto
+
+`epic-057-lote.ps1` (Lote 4a, ADR-067 D8) parte da rodada do EPIC-056, sem casamento novo. A
+pasta do 056 só é lida, e cada partição roda:
+1. `georef-provenance` e `georef-results` dos mesmos candidatos e vereditos;
+2. `lot-results` com o grafo de dois saltos com mosaico, os componentes provisórios do 054 e o
+   projeto (`lote-1`: JSON, CSV e GeoPackage para o QGIS);
+3. `lot-retry` de tudo o que não é utilizável;
+4. se o grafo deixou fotos sem resultado, `reference-graph --previous --photos` só com elas (o
+   mesmo perfil), o check do grafo novo e `lot-results --previous lote-1` (`lote-2`, que diz o
+   que mudou).
+
+No benchmark do Lote 4b, as fotos utilizáveis do `lote-2` precisam ser idênticas às do `lote-1`.
