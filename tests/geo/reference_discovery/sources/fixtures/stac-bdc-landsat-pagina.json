@@ -1,0 +1,185 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "stac_version": "1.0.0",
+      "id": "LT05_L2SP_221071_19851219_20200918_02_T1",
+      "collection": "landsat-2",
+      "bbox": [
+        -47.5,
+        -16.3,
+        -46.5,
+        -15.3
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -16.3
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "datetime": "1985-12-19T00:00:00.000000Z",
+        "eo:cloud_cover": 10.0
+      },
+      "assets": {
+        "red": {
+          "href": "{base}/bdc/data/landsat/LT05_L2SP_221071_19851219_20200918_02_T1_SR_B3.tif",
+          "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+          "roles": [
+            "data"
+          ],
+          "bdc:size": 52000000
+        },
+        "thumbnail": {
+          "href": "{base}/bdc/data/landsat/LT05_L2SP_221071_19851219_20200918_02_T1_SR_B3.png",
+          "type": "image/png"
+        }
+      },
+      "links": []
+    },
+    {
+      "type": "Feature",
+      "stac_version": "1.0.0",
+      "id": "LT04_L2SP_221071_19880704_20200917_02_T1",
+      "collection": "landsat-2",
+      "bbox": [
+        -47.5,
+        -16.3,
+        -46.5,
+        -15.3
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -16.3
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "datetime": "1988-07-04T00:00:00.000000Z",
+        "eo:cloud_cover": 90.0
+      },
+      "assets": {
+        "red": {
+          "href": "{base}/bdc/data/landsat/LT04_L2SP_221071_19880704_20200917_02_T1_SR_B3.tif",
+          "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+          "roles": [
+            "data"
+          ],
+          "bdc:size": 51000000
+        },
+        "thumbnail": {
+          "href": "{base}/bdc/data/landsat/LT04_L2SP_221071_19880704_20200917_02_T1_SR_B3.png",
+          "type": "image/png"
+        }
+      },
+      "links": []
+    },
+    {
+      "type": "Feature",
+      "stac_version": "1.0.0",
+      "id": "LE07_L2SP_221071_20000815_20200917_02_T1",
+      "collection": "landsat-2",
+      "bbox": [
+        -47.5,
+        -16.3,
+        -46.5,
+        -15.3
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -16.3
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "datetime": "2000-08-15T00:00:00.000000Z",
+        "eo:cloud_cover": 0.0
+      },
+      "assets": {
+        "red": {
+          "href": "{base}/bdc/data/landsat/LE07_L2SP_221071_20000815_20200917_02_T1_SR_B3.tif",
+          "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+          "roles": [
+            "data"
+          ],
+          "bdc:size": 53000000
+        },
+        "thumbnail": {
+          "href": "{base}/bdc/data/landsat/LE07_L2SP_221071_20000815_20200917_02_T1_SR_B3.png",
+          "type": "image/png"
+        }
+      },
+      "links": []
+    }
+  ],
+  "links": [],
+  "context": {
+    "returned": 3,
+    "limit": 100,
+    "matched": 3
+  }
+}

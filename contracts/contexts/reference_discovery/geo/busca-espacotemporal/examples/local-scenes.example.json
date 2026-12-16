@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "gls1975",
+  "scenes": [
+    {
+      "scene_id": "gls1975-p221r071",
+      "file": "p221r071_1975.tif",
+      "datetime": "1975-07-14",
+      "cloud": null
+    }
+  ]
+}
