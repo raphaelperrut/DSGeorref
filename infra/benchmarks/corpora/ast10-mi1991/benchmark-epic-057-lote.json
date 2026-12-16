@@ -1,0 +1,1800 @@
+{
+ "schema_version": "1.0.0",
+ "benchmark": "epic-057-lote",
+ "epic": "EPIC-057",
+ "issue": 419,
+ "description": "Resultado do lote por componente, sucesso parcial e nova tentativa de um subconjunto (ADR-067, REQ-BAT-001) no AST-10, development e validation_protected, rodados no PC do Owner em 16/12/2026 com epic-057-lote.ps1 sobre a rodada do EPIC-056 (grafo de dois saltos com mosaico e --project), sem casamento novo, com os componentes provisórios do perfil 0.2.0 (epic-054-componentes.ps1). Uma primeira rodada no mesmo dia usou os componentes do perfil 0.1.0, em que quase nada se juntou: dela ficam só o estado e o resumo.",
+ "commands": "infra/benchmarks/corpora/ast10-mi1991/epic-057-lote.ps1",
+ "commands_sha256": "a09c01314d913c9df624b1dfde48e83cdaa2675effe6050a50cefbccf3e1816b",
+ "corpus": {
+  "corpus_id": "ast10-mi1991",
+  "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e"
+ },
+ "project": {
+  "sha256": "c5495c0446438c93399d8efa67b825b5fb8ac1dab40ff137938e32c5d584cf0b",
+  "camera_profile_sha256": "35425028a0c51eaa5154b9974e5170f6cb96739c420527e22b7d90c4765be6b7",
+  "ortho_profile": "ortorretificacao-0.2.0",
+  "mirror_sha256": "f1676f06b50a6a063613bb07cc7295a5dfe088277d2d595f63bca772723c7c9a"
+ },
+ "components_profile": {
+  "path": "infra/discovery-profiles/componentes-provisorios-0.2.0.json",
+  "sha256": "b00bdcfb63d7fabaedf5a51571378457220719ee18d68ecf3c6f9c0f67523506"
+ },
+ "splits": {
+  "development": {
+   "graph_056_sha256": "b69dfbff3bd16d1c8ef2fd1199b5c6cc88890a83efd3f5b444be8a47b4693d08",
+   "components": {
+    "sha256": "9b90c197b1eea6f124d780cbcb48cdfe13721e8d8f322860eb971dcbb8dbb4dd",
+    "evaluation": {
+     "count": 2,
+     "sizes": [
+      12,
+      3
+     ],
+     "recall": 1.0,
+     "purity": 1.0
+    }
+   },
+   "lot_1": {
+    "sha256": "0e173375a9d6752bab280ec08634864d0c40d7f46c33cecf45cc3a4b6ccabfa6",
+    "document": {
+     "schema_version": "1.0.0",
+     "lot_id": "ast10-development-1",
+     "created_at": "2026-12-16T07:02:47+00:00",
+     "status": "partially_succeeded",
+     "steps_version": "1.0.0",
+     "sources": {
+      "image_results": {
+       "sha256": "435664c5d71b702f6c00303fb0e500a9c158ad7df65be0e5509611969aed584a"
+      },
+      "graph": {
+       "graph_id": "grafo-ast10-mi1991-20261215T220703Z",
+       "sha256": "b69dfbff3bd16d1c8ef2fd1199b5c6cc88890a83efd3f5b444be8a47b4693d08"
+      },
+      "components": {
+       "sha256": "9b90c197b1eea6f124d780cbcb48cdfe13721e8d8f322860eb971dcbb8dbb4dd"
+      }
+     },
+     "summary": {
+      "photos": 15,
+      "usable": 14,
+      "unusable": 1,
+      "by_origin": {
+       "direct": 11,
+       "approved": 0,
+       "graph": 3
+      },
+      "by_product": {
+       "orthophoto": 14,
+       "homography": 0,
+       "not_rendered": 0
+      },
+      "components": {
+       "resolved": 1,
+       "partial": 1,
+       "unresolved": 0
+      },
+      "reasons": {
+       "all_neighbours_refused": 1
+      }
+     },
+     "components": [
+      {
+       "component_id": "componente-ast10-03702",
+       "status": "partial",
+       "photos": [
+        "ast10-03702",
+        "ast10-03703",
+        "ast10-03704",
+        "ast10-03705",
+        "ast10-03706",
+        "ast10-03707",
+        "ast10-03708",
+        "ast10-03709",
+        "ast10-03710",
+        "ast10-03711",
+        "ast10-03712",
+        "ast10-03713"
+       ],
+       "usable": 11,
+       "unusable": 1,
+       "graph_components": [
+        "c001",
+        "c002",
+        "c003",
+        "c004",
+        "c005",
+        "c006",
+        "c007",
+        "c008"
+       ],
+       "next_steps": [
+        {
+         "action": "review_and_approve",
+         "description": "revisar a foto que o SGV mandou para revisão e, se estiver boa, aprová-la como referência",
+         "photos": [
+          "ast10-03709-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve ast10-03709-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "mosaic",
+         "description": "tentar o mosaico das vizinhas, como último recurso, com dois saltos",
+         "photos": [
+          "ast10-03709-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --photos ast10-03709-positivo --max-depth 2 --mosaic --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "approve_neighbour",
+         "description": "aprovar como referência uma vizinha revisável, para dar à foto uma seed",
+         "photos": [
+          "ast10-03709-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "alternative_source",
+         "description": "buscar outra referência (SPOT, Landsat; EPIC-059)",
+         "photos": [
+          "ast10-03709-positivo"
+         ],
+         "command": null
+        }
+       ]
+      },
+      {
+       "component_id": "componente-ast10-8448",
+       "status": "resolved",
+       "photos": [
+        "ast10-8448",
+        "ast10-8449",
+        "ast10-8450"
+       ],
+       "usable": 3,
+       "unusable": 0,
+       "graph_components": [
+        "c009",
+        "c010",
+        "c011"
+       ],
+       "next_steps": []
+      }
+     ],
+     "photos": [
+      {
+       "image_id": "ast10-03702",
+       "name": "Voo-usaf-03702 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03702 (2).tif",
+       "attempt": "ast10-03702-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c001",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03703",
+       "name": "Voo-usaf-03703 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03703 (2).tif",
+       "attempt": "ast10-03703-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c002",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03704",
+       "name": "Voo-usaf-03704 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03704 (2).tif",
+       "attempt": "ast10-03704-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c003",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03705",
+       "name": "Voo-usaf-03705 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03705 (2).tif",
+       "attempt": "ast10-03705-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c004",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03706",
+       "name": "Voo-usaf-03706.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03706.tif",
+       "attempt": "ast10-03706-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c005",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03707",
+       "name": "Voo-usaf-03707 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03707 (2).tif",
+       "attempt": "ast10-03707-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c006",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03708",
+       "name": "Voo-usaf-03708.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03708.tif",
+       "attempt": "ast10-03708-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03709",
+       "name": "Voo-usaf-03709 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03709 (2).tif",
+       "attempt": "ast10-03709-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": false,
+       "origin": null,
+       "product": null,
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "unresolved",
+       "approved": false,
+       "via": null,
+       "graph_component": "c008",
+       "reason": "all_neighbours_refused",
+       "next_steps": [
+        "review_and_approve",
+        "mosaic",
+        "approve_neighbour",
+        "alternative_source"
+       ]
+      },
+      {
+       "image_id": "ast10-03710",
+       "name": "Voo-usaf-03710 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03710 (2).tif",
+       "attempt": "ast10-03710-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "graph",
+       "product": "orthophoto",
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "dependent",
+       "approved": false,
+       "via": "ast10-03711-positivo",
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03711",
+       "name": "Voo-usaf-03711 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03711 (3).tif",
+       "attempt": "ast10-03711-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "graph",
+       "product": "orthophoto",
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "dependent",
+       "approved": false,
+       "via": "ast10-03712-positivo",
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03712",
+       "name": "Voo-usaf-03712.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03712.tif",
+       "attempt": "ast10-03712-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03713",
+       "name": "Voo-usaf-03713.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03713.tif",
+       "attempt": "ast10-03713-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "graph",
+       "product": "orthophoto",
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "dependent",
+       "approved": false,
+       "via": "ast10-03712-positivo",
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-8448",
+       "name": "Voo-usaf-8448 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-8448 (2).tif",
+       "attempt": "ast10-8448-positivo",
+       "component_id": "componente-ast10-8448",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c009",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-8449",
+       "name": "Voo-usaf-8449 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-8449 (2).tif",
+       "attempt": "ast10-8449-positivo",
+       "component_id": "componente-ast10-8448",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c010",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-8450",
+       "name": "Voo-usaf-8450 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-8450 (2).tif",
+       "attempt": "ast10-8450-positivo",
+       "component_id": "componente-ast10-8448",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c011",
+       "reason": null,
+       "next_steps": []
+      }
+     ],
+     "previous": null,
+     "changes": null
+    }
+   },
+   "lot_retry": {
+    "selected": 1,
+    "photos": [
+     {
+      "image_id": "ast10-03709",
+      "attempt": "ast10-03709-positivo",
+      "component_id": "componente-ast10-03702",
+      "reason": "all_neighbours_refused",
+      "next_steps": [
+       "review_and_approve",
+       "mosaic",
+       "approve_neighbour",
+       "alternative_source"
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "action": "review_and_approve",
+      "description": "revisar a foto que o SGV mandou para revisÒo e, se estiver boa, aprovß-la como referÛncia",
+      "photos": [
+       "ast10-03709-positivo"
+      ],
+      "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous C:\\Users\\DGEO2CGEO\\Documents\\epic-056-sensibilidade\\development\\dois-saltos-mosaico --approve ast10-03709-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+     },
+     {
+      "action": "mosaic",
+      "description": "tentar o mosaico das vizinhas, como ·ltimo recurso, com dois saltos",
+      "photos": [
+       "ast10-03709-positivo"
+      ],
+      "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous C:\\Users\\DGEO2CGEO\\Documents\\epic-056-sensibilidade\\development\\dois-saltos-mosaico --photos ast10-03709-positivo --max-depth 2 --mosaic --out <NOVO_GRAFO>"
+     },
+     {
+      "action": "approve_neighbour",
+      "description": "aprovar como referÛncia uma vizinha revisßvel, para dar Ó foto uma seed",
+      "photos": [
+       "ast10-03709-positivo"
+      ],
+      "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous C:\\Users\\DGEO2CGEO\\Documents\\epic-056-sensibilidade\\development\\dois-saltos-mosaico --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+     },
+     {
+      "action": "alternative_source",
+      "description": "buscar outra referÛncia (SPOT, Landsat; EPIC-059)",
+      "photos": [
+       "ast10-03709-positivo"
+      ],
+      "command": null
+     }
+    ],
+    "graph_retry": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous C:\\Users\\DGEO2CGEO\\Documents\\epic-056-sensibilidade\\development\\dois-saltos-mosaico --photos ast10-03709-positivo --out <NOVO_GRAFO>"
+   },
+   "graph_retry": {
+    "photos": [
+     "ast10-03709-positivo"
+    ],
+    "seconds": 584,
+    "graph_id": "grafo-ast10-mi1991-20261216T071233Z",
+    "sha256": "09f8c8e0b72a63f45d92a505c026cfdfe3c8d710da4bf7061540faffc80e4a26",
+    "previous": {
+     "graph_id": "grafo-ast10-mi1991-20261215T220703Z",
+     "sha256": "b69dfbff3bd16d1c8ef2fd1199b5c6cc88890a83efd3f5b444be8a47b4693d08"
+    },
+    "check": {
+     "ok": true,
+     "changed": {},
+     "invalidated": []
+    }
+   },
+   "lot_2": {
+    "sha256": "4250081105318acd78d86faf14c6bba3f58a40419ff767e8a376d75da710f2c9",
+    "document": {
+     "schema_version": "1.0.0",
+     "lot_id": "ast10-development-2",
+     "created_at": "2026-12-16T07:12:36+00:00",
+     "status": "partially_succeeded",
+     "steps_version": "1.0.0",
+     "sources": {
+      "image_results": {
+       "sha256": "435664c5d71b702f6c00303fb0e500a9c158ad7df65be0e5509611969aed584a"
+      },
+      "graph": {
+       "graph_id": "grafo-ast10-mi1991-20261216T071233Z",
+       "sha256": "09f8c8e0b72a63f45d92a505c026cfdfe3c8d710da4bf7061540faffc80e4a26"
+      },
+      "components": {
+       "sha256": "9b90c197b1eea6f124d780cbcb48cdfe13721e8d8f322860eb971dcbb8dbb4dd"
+      }
+     },
+     "summary": {
+      "photos": 15,
+      "usable": 14,
+      "unusable": 1,
+      "by_origin": {
+       "direct": 11,
+       "approved": 0,
+       "graph": 3
+      },
+      "by_product": {
+       "orthophoto": 14,
+       "homography": 0,
+       "not_rendered": 0
+      },
+      "components": {
+       "resolved": 1,
+       "partial": 1,
+       "unresolved": 0
+      },
+      "reasons": {
+       "budget_exhausted": 1
+      }
+     },
+     "components": [
+      {
+       "component_id": "componente-ast10-03702",
+       "status": "partial",
+       "photos": [
+        "ast10-03702",
+        "ast10-03703",
+        "ast10-03704",
+        "ast10-03705",
+        "ast10-03706",
+        "ast10-03707",
+        "ast10-03708",
+        "ast10-03709",
+        "ast10-03710",
+        "ast10-03711",
+        "ast10-03712",
+        "ast10-03713"
+       ],
+       "usable": 11,
+       "unusable": 1,
+       "graph_components": [
+        "c001",
+        "c002",
+        "c003",
+        "c004",
+        "c005",
+        "c006",
+        "c007",
+        "c008"
+       ],
+       "next_steps": [
+        {
+         "action": "review_and_approve",
+         "description": "revisar a foto que o SGV mandou para revisão e, se estiver boa, aprová-la como referência",
+         "photos": [
+          "ast10-03709-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve ast10-03709-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "widen",
+         "description": "ampliar o orçamento: há vizinhas que não foram examinadas",
+         "photos": [
+          "ast10-03709-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --widen --attempts-per-photo <N> --out <NOVO_GRAFO>"
+        }
+       ]
+      },
+      {
+       "component_id": "componente-ast10-8448",
+       "status": "resolved",
+       "photos": [
+        "ast10-8448",
+        "ast10-8449",
+        "ast10-8450"
+       ],
+       "usable": 3,
+       "unusable": 0,
+       "graph_components": [
+        "c009",
+        "c010",
+        "c011"
+       ],
+       "next_steps": []
+      }
+     ],
+     "photos": [
+      {
+       "image_id": "ast10-03702",
+       "name": "Voo-usaf-03702 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03702 (2).tif",
+       "attempt": "ast10-03702-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c001",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03703",
+       "name": "Voo-usaf-03703 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03703 (2).tif",
+       "attempt": "ast10-03703-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c002",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03704",
+       "name": "Voo-usaf-03704 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03704 (2).tif",
+       "attempt": "ast10-03704-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c003",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03705",
+       "name": "Voo-usaf-03705 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03705 (2).tif",
+       "attempt": "ast10-03705-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c004",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03706",
+       "name": "Voo-usaf-03706.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03706.tif",
+       "attempt": "ast10-03706-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c005",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03707",
+       "name": "Voo-usaf-03707 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03707 (2).tif",
+       "attempt": "ast10-03707-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c006",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03708",
+       "name": "Voo-usaf-03708.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03708.tif",
+       "attempt": "ast10-03708-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03709",
+       "name": "Voo-usaf-03709 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03709 (2).tif",
+       "attempt": "ast10-03709-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": false,
+       "origin": null,
+       "product": null,
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "unresolved",
+       "approved": false,
+       "via": null,
+       "graph_component": "c008",
+       "reason": "budget_exhausted",
+       "next_steps": [
+        "review_and_approve",
+        "widen"
+       ]
+      },
+      {
+       "image_id": "ast10-03710",
+       "name": "Voo-usaf-03710 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03710 (2).tif",
+       "attempt": "ast10-03710-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "graph",
+       "product": "orthophoto",
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "dependent",
+       "approved": false,
+       "via": "ast10-03711-positivo",
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03711",
+       "name": "Voo-usaf-03711 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03711 (3).tif",
+       "attempt": "ast10-03711-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "graph",
+       "product": "orthophoto",
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "dependent",
+       "approved": false,
+       "via": "ast10-03712-positivo",
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03712",
+       "name": "Voo-usaf-03712.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03712.tif",
+       "attempt": "ast10-03712-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-03713",
+       "name": "Voo-usaf-03713.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-03713.tif",
+       "attempt": "ast10-03713-positivo",
+       "component_id": "componente-ast10-03702",
+       "usable": true,
+       "origin": "graph",
+       "product": "orthophoto",
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "dependent",
+       "approved": false,
+       "via": "ast10-03712-positivo",
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-8448",
+       "name": "Voo-usaf-8448 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-8448 (2).tif",
+       "attempt": "ast10-8448-positivo",
+       "component_id": "componente-ast10-8448",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c009",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-8449",
+       "name": "Voo-usaf-8449 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-8449 (2).tif",
+       "attempt": "ast10-8449-positivo",
+       "component_id": "componente-ast10-8448",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c010",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-8450",
+       "name": "Voo-usaf-8450 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-8450 (2).tif",
+       "attempt": "ast10-8450-positivo",
+       "component_id": "componente-ast10-8448",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c011",
+       "reason": null,
+       "next_steps": []
+      }
+     ],
+     "previous": {
+      "lot_id": "ast10-development-1",
+      "sha256": "0e173375a9d6752bab280ec08634864d0c40d7f46c33cecf45cc3a4b6ccabfa6"
+     },
+     "changes": {
+      "recovered": [],
+      "lost": [],
+      "kept_usable": 14
+     }
+    }
+   },
+   "first_run_profile_0_1_0": {
+    "status": "partially_succeeded",
+    "summary": {
+     "photos": 15,
+     "usable": 14,
+     "unusable": 1,
+     "by_origin": {
+      "direct": 11,
+      "approved": 0,
+      "graph": 3
+     },
+     "by_product": {
+      "orthophoto": 14,
+      "homography": 0,
+      "not_rendered": 0
+     },
+     "components": {
+      "resolved": 13,
+      "partial": 0,
+      "unresolved": 1
+     },
+     "reasons": {
+      "all_neighbours_refused": 1
+     }
+    }
+   }
+  },
+  "validation_protected": {
+   "graph_056_sha256": "8b3e3c04b55daa1cd4442bd9d6aefd39a265d820c2b8caa20e6c31dccf110971",
+   "components": {
+    "sha256": "410610a62463aa714c1d63e3008f3a20635626420ea68fa8244d70d6ffe80efa",
+    "evaluation": {
+     "count": 4,
+     "sizes": [
+      4,
+      2,
+      1,
+      1
+     ],
+     "recall": 0.6667,
+     "purity": 1.0
+    }
+   },
+   "lot_1": {
+    "sha256": "19623cb46cf330522b964e1ecad671013ad82ba86e39bb36eedadf804fa5fc93",
+    "document": {
+     "schema_version": "1.0.0",
+     "lot_id": "ast10-validation_protected-1",
+     "created_at": "2026-12-16T07:12:42+00:00",
+     "status": "partially_succeeded",
+     "steps_version": "1.0.0",
+     "sources": {
+      "image_results": {
+       "sha256": "84619172623ab6894ef25a252517c7398f52c48b3eb65101510564a1add106f0"
+      },
+      "graph": {
+       "graph_id": "grafo-ast10-mi1991-20261215T221328Z",
+       "sha256": "8b3e3c04b55daa1cd4442bd9d6aefd39a265d820c2b8caa20e6c31dccf110971"
+      },
+      "components": {
+       "sha256": "410610a62463aa714c1d63e3008f3a20635626420ea68fa8244d70d6ffe80efa"
+      }
+     },
+     "summary": {
+      "photos": 8,
+      "usable": 5,
+      "unusable": 3,
+      "by_origin": {
+       "direct": 5,
+       "approved": 0,
+       "graph": 0
+      },
+      "by_product": {
+       "orthophoto": 3,
+       "homography": 2,
+       "not_rendered": 0
+      },
+      "components": {
+       "resolved": 1,
+       "partial": 1,
+       "unresolved": 2
+      },
+      "reasons": {
+       "all_neighbours_refused": 1,
+       "no_candidate": 1,
+       "no_seed_neighbour": 1
+      }
+     },
+     "components": [
+      {
+       "component_id": "componente-ast10-11789",
+       "status": "partial",
+       "photos": [
+        "ast10-11789",
+        "ast10-11790"
+       ],
+       "usable": 1,
+       "unusable": 1,
+       "graph_components": [
+        "c001",
+        "c002"
+       ],
+       "next_steps": [
+        {
+         "action": "review_and_approve",
+         "description": "revisar a foto que o SGV mandou para revisão e, se estiver boa, aprová-la como referência",
+         "photos": [
+          "ast10-11790-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve ast10-11790-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "mosaic",
+         "description": "tentar o mosaico das vizinhas, como último recurso, com dois saltos",
+         "photos": [
+          "ast10-11790-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --photos ast10-11790-positivo --max-depth 2 --mosaic --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "approve_neighbour",
+         "description": "aprovar como referência uma vizinha revisável, para dar à foto uma seed",
+         "photos": [
+          "ast10-11790-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "alternative_source",
+         "description": "buscar outra referência (SPOT, Landsat; EPIC-059)",
+         "photos": [
+          "ast10-11790-positivo"
+         ],
+         "command": null
+        }
+       ]
+      },
+      {
+       "component_id": "componente-ast10-11791",
+       "status": "unresolved",
+       "photos": [
+        "ast10-11791"
+       ],
+       "usable": 0,
+       "unusable": 1,
+       "graph_components": [
+        "c003"
+       ],
+       "next_steps": [
+        {
+         "action": "marginal_metadata",
+         "description": "ler os metadados marginais (EPIC-048) para situar a foto",
+         "photos": [
+          "ast10-11791-positivo"
+         ],
+         "command": "ops metadata-extract <ARGUMENTOS_DOS_METADADOS>"
+        },
+        {
+         "action": "correct_components",
+         "description": "corrigir os componentes provisórios: ligar a foto às suas vizinhas",
+         "photos": [
+          "ast10-11791-positivo"
+         ],
+         "command": "ops provisional-components-correct <COMPONENTES> --correct <CORRECOES> --out <NOVOS>"
+        }
+       ]
+      },
+      {
+       "component_id": "componente-ast10-11792",
+       "status": "resolved",
+       "photos": [
+        "ast10-11792",
+        "ast10-11793",
+        "ast10-11794",
+        "ast10-11795"
+       ],
+       "usable": 4,
+       "unusable": 0,
+       "graph_components": [
+        "c004",
+        "c005",
+        "c006",
+        "c007"
+       ],
+       "next_steps": []
+      },
+      {
+       "component_id": "componente-ast10-11797",
+       "status": "unresolved",
+       "photos": [
+        "ast10-11797"
+       ],
+       "usable": 0,
+       "unusable": 1,
+       "graph_components": [
+        "c008"
+       ],
+       "next_steps": [
+        {
+         "action": "review_and_approve",
+         "description": "revisar a foto que o SGV mandou para revisão e, se estiver boa, aprová-la como referência",
+         "photos": [
+          "ast10-11797-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve ast10-11797-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "approve_neighbour",
+         "description": "aprovar como referência uma vizinha revisável, para dar à foto uma seed",
+         "photos": [
+          "ast10-11797-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "alternative_source",
+         "description": "buscar outra referência (SPOT, Landsat; EPIC-059)",
+         "photos": [
+          "ast10-11797-positivo"
+         ],
+         "command": null
+        }
+       ]
+      }
+     ],
+     "photos": [
+      {
+       "image_id": "ast10-11789",
+       "name": "Voo-usaf-11789 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11789 (3).tif",
+       "attempt": "ast10-11789-positivo",
+       "component_id": "componente-ast10-11789",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c001",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11790",
+       "name": "Voo-usaf-11790 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11790 (2).tif",
+       "attempt": "ast10-11790-positivo",
+       "component_id": "componente-ast10-11789",
+       "usable": false,
+       "origin": null,
+       "product": null,
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "unresolved",
+       "approved": false,
+       "via": null,
+       "graph_component": "c002",
+       "reason": "all_neighbours_refused",
+       "next_steps": [
+        "review_and_approve",
+        "mosaic",
+        "approve_neighbour",
+        "alternative_source"
+       ]
+      },
+      {
+       "image_id": "ast10-11791",
+       "name": "Voo-usaf-11791 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11791 (2).tif",
+       "attempt": "ast10-11791-positivo",
+       "component_id": "componente-ast10-11791",
+       "usable": false,
+       "origin": null,
+       "product": null,
+       "direct_status": "failed",
+       "direct_code": "matching.too_few_correspondences",
+       "graph_status": "unresolved",
+       "approved": false,
+       "via": null,
+       "graph_component": "c003",
+       "reason": "no_candidate",
+       "next_steps": [
+        "marginal_metadata",
+        "correct_components"
+       ]
+      },
+      {
+       "image_id": "ast10-11792",
+       "name": "Voo-usaf-11792 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11792 (2).tif",
+       "attempt": "ast10-11792-positivo",
+       "component_id": "componente-ast10-11792",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c004",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11793",
+       "name": "Voo-usaf-11793 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11793 (3).tif",
+       "attempt": "ast10-11793-positivo",
+       "component_id": "componente-ast10-11792",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c005",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11794",
+       "name": "Voo-usaf-11794 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11794 (3).tif",
+       "attempt": "ast10-11794-positivo",
+       "component_id": "componente-ast10-11792",
+       "usable": true,
+       "origin": "direct",
+       "product": "homography",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c006",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11795",
+       "name": "Voo-usaf-11795 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11795 (3).tif",
+       "attempt": "ast10-11795-positivo",
+       "component_id": "componente-ast10-11792",
+       "usable": true,
+       "origin": "direct",
+       "product": "homography",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11797",
+       "name": "Voo-usaf-11797.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11797.tif",
+       "attempt": "ast10-11797-positivo",
+       "component_id": "componente-ast10-11797",
+       "usable": false,
+       "origin": null,
+       "product": null,
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "unresolved",
+       "approved": false,
+       "via": null,
+       "graph_component": "c008",
+       "reason": "no_seed_neighbour",
+       "next_steps": [
+        "review_and_approve",
+        "approve_neighbour",
+        "alternative_source"
+       ]
+      }
+     ],
+     "previous": null,
+     "changes": null
+    }
+   },
+   "lot_retry": {
+    "selected": 3,
+    "photos": [
+     {
+      "image_id": "ast10-11790",
+      "attempt": "ast10-11790-positivo",
+      "component_id": "componente-ast10-11789",
+      "reason": "all_neighbours_refused",
+      "next_steps": [
+       "review_and_approve",
+       "mosaic",
+       "approve_neighbour",
+       "alternative_source"
+      ]
+     },
+     {
+      "image_id": "ast10-11791",
+      "attempt": "ast10-11791-positivo",
+      "component_id": "componente-ast10-11791",
+      "reason": "no_candidate",
+      "next_steps": [
+       "marginal_metadata",
+       "correct_components"
+      ]
+     },
+     {
+      "image_id": "ast10-11797",
+      "attempt": "ast10-11797-positivo",
+      "component_id": "componente-ast10-11797",
+      "reason": "no_seed_neighbour",
+      "next_steps": [
+       "review_and_approve",
+       "approve_neighbour",
+       "alternative_source"
+      ]
+     }
+    ],
+    "steps": [
+     {
+      "action": "review_and_approve",
+      "description": "revisar a foto que o SGV mandou para revisÒo e, se estiver boa, aprovß-la como referÛncia",
+      "photos": [
+       "ast10-11790-positivo",
+       "ast10-11797-positivo"
+      ],
+      "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous C:\\Users\\DGEO2CGEO\\Documents\\epic-056-sensibilidade\\validation_protected\\dois-saltos-mosaico --approve ast10-11790-positivo --approve ast10-11797-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+     },
+     {
+      "action": "mosaic",
+      "description": "tentar o mosaico das vizinhas, como ·ltimo recurso, com dois saltos",
+      "photos": [
+       "ast10-11790-positivo"
+      ],
+      "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous C:\\Users\\DGEO2CGEO\\Documents\\epic-056-sensibilidade\\validation_protected\\dois-saltos-mosaico --photos ast10-11790-positivo --max-depth 2 --mosaic --out <NOVO_GRAFO>"
+     },
+     {
+      "action": "approve_neighbour",
+      "description": "aprovar como referÛncia uma vizinha revisßvel, para dar Ó foto uma seed",
+      "photos": [
+       "ast10-11790-positivo",
+       "ast10-11797-positivo"
+      ],
+      "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous C:\\Users\\DGEO2CGEO\\Documents\\epic-056-sensibilidade\\validation_protected\\dois-saltos-mosaico --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+     },
+     {
+      "action": "alternative_source",
+      "description": "buscar outra referÛncia (SPOT, Landsat; EPIC-059)",
+      "photos": [
+       "ast10-11790-positivo",
+       "ast10-11797-positivo"
+      ],
+      "command": null
+     },
+     {
+      "action": "marginal_metadata",
+      "description": "ler os metadados marginais (EPIC-048) para situar a foto",
+      "photos": [
+       "ast10-11791-positivo"
+      ],
+      "command": "ops metadata-extract <ARGUMENTOS_DOS_METADADOS>"
+     },
+     {
+      "action": "correct_components",
+      "description": "corrigir os componentes provis¾rios: ligar a foto Ós suas vizinhas",
+      "photos": [
+       "ast10-11791-positivo"
+      ],
+      "command": "ops provisional-components-correct <COMPONENTES> --correct <CORRECOES> --out <NOVOS>"
+     }
+    ],
+    "graph_retry": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous C:\\Users\\DGEO2CGEO\\Documents\\epic-056-sensibilidade\\validation_protected\\dois-saltos-mosaico --photos ast10-11790-positivo ast10-11791-positivo ast10-11797-positivo --out <NOVO_GRAFO>"
+   },
+   "graph_retry": {
+    "photos": [
+     "ast10-11790-positivo",
+     "ast10-11791-positivo",
+     "ast10-11797-positivo"
+    ],
+    "seconds": 369,
+    "graph_id": "grafo-ast10-mi1991-20261216T071852Z",
+    "sha256": "76b3fae48ff2101a045e9223aaab2d15ae82ad86fa4e23a744770917d8994df8",
+    "previous": {
+     "graph_id": "grafo-ast10-mi1991-20261215T221328Z",
+     "sha256": "8b3e3c04b55daa1cd4442bd9d6aefd39a265d820c2b8caa20e6c31dccf110971"
+    },
+    "check": {
+     "ok": true,
+     "changed": {},
+     "invalidated": []
+    }
+   },
+   "lot_2": {
+    "sha256": "2f3d3f555df8f7f219fc08d00885420be4100fb7e579ea9569b92ae12a106f72",
+    "document": {
+     "schema_version": "1.0.0",
+     "lot_id": "ast10-validation_protected-2",
+     "created_at": "2026-12-16T07:18:55+00:00",
+     "status": "partially_succeeded",
+     "steps_version": "1.0.0",
+     "sources": {
+      "image_results": {
+       "sha256": "84619172623ab6894ef25a252517c7398f52c48b3eb65101510564a1add106f0"
+      },
+      "graph": {
+       "graph_id": "grafo-ast10-mi1991-20261216T071852Z",
+       "sha256": "76b3fae48ff2101a045e9223aaab2d15ae82ad86fa4e23a744770917d8994df8"
+      },
+      "components": {
+       "sha256": "410610a62463aa714c1d63e3008f3a20635626420ea68fa8244d70d6ffe80efa"
+      }
+     },
+     "summary": {
+      "photos": 8,
+      "usable": 5,
+      "unusable": 3,
+      "by_origin": {
+       "direct": 5,
+       "approved": 0,
+       "graph": 0
+      },
+      "by_product": {
+       "orthophoto": 3,
+       "homography": 2,
+       "not_rendered": 0
+      },
+      "components": {
+       "resolved": 1,
+       "partial": 1,
+       "unresolved": 2
+      },
+      "reasons": {
+       "all_neighbours_refused": 1,
+       "no_candidate": 1,
+       "no_seed_neighbour": 1
+      }
+     },
+     "components": [
+      {
+       "component_id": "componente-ast10-11789",
+       "status": "partial",
+       "photos": [
+        "ast10-11789",
+        "ast10-11790"
+       ],
+       "usable": 1,
+       "unusable": 1,
+       "graph_components": [
+        "c001",
+        "c002"
+       ],
+       "next_steps": [
+        {
+         "action": "review_and_approve",
+         "description": "revisar a foto que o SGV mandou para revisão e, se estiver boa, aprová-la como referência",
+         "photos": [
+          "ast10-11790-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve ast10-11790-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "mosaic",
+         "description": "tentar o mosaico das vizinhas, como último recurso, com dois saltos",
+         "photos": [
+          "ast10-11790-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --photos ast10-11790-positivo --max-depth 2 --mosaic --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "approve_neighbour",
+         "description": "aprovar como referência uma vizinha revisável, para dar à foto uma seed",
+         "photos": [
+          "ast10-11790-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "alternative_source",
+         "description": "buscar outra referência (SPOT, Landsat; EPIC-059)",
+         "photos": [
+          "ast10-11790-positivo"
+         ],
+         "command": null
+        }
+       ]
+      },
+      {
+       "component_id": "componente-ast10-11791",
+       "status": "unresolved",
+       "photos": [
+        "ast10-11791"
+       ],
+       "usable": 0,
+       "unusable": 1,
+       "graph_components": [
+        "c003"
+       ],
+       "next_steps": [
+        {
+         "action": "marginal_metadata",
+         "description": "ler os metadados marginais (EPIC-048) para situar a foto",
+         "photos": [
+          "ast10-11791-positivo"
+         ],
+         "command": "ops metadata-extract <ARGUMENTOS_DOS_METADADOS>"
+        },
+        {
+         "action": "correct_components",
+         "description": "corrigir os componentes provisórios: ligar a foto às suas vizinhas",
+         "photos": [
+          "ast10-11791-positivo"
+         ],
+         "command": "ops provisional-components-correct <COMPONENTES> --correct <CORRECOES> --out <NOVOS>"
+        }
+       ]
+      },
+      {
+       "component_id": "componente-ast10-11792",
+       "status": "resolved",
+       "photos": [
+        "ast10-11792",
+        "ast10-11793",
+        "ast10-11794",
+        "ast10-11795"
+       ],
+       "usable": 4,
+       "unusable": 0,
+       "graph_components": [
+        "c004",
+        "c005",
+        "c006",
+        "c007"
+       ],
+       "next_steps": []
+      },
+      {
+       "component_id": "componente-ast10-11797",
+       "status": "unresolved",
+       "photos": [
+        "ast10-11797"
+       ],
+       "usable": 0,
+       "unusable": 1,
+       "graph_components": [
+        "c008"
+       ],
+       "next_steps": [
+        {
+         "action": "review_and_approve",
+         "description": "revisar a foto que o SGV mandou para revisão e, se estiver boa, aprová-la como referência",
+         "photos": [
+          "ast10-11797-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve ast10-11797-positivo --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "approve_neighbour",
+         "description": "aprovar como referência uma vizinha revisável, para dar à foto uma seed",
+         "photos": [
+          "ast10-11797-positivo"
+         ],
+         "command": "ops reference-graph <ARGUMENTOS_DA_RODADA> --previous <GRAFO> --approve <VIZINHA_REVISAVEL> --by <QUEM> --reason <MOTIVO> --out <NOVO_GRAFO>"
+        },
+        {
+         "action": "alternative_source",
+         "description": "buscar outra referência (SPOT, Landsat; EPIC-059)",
+         "photos": [
+          "ast10-11797-positivo"
+         ],
+         "command": null
+        }
+       ]
+      }
+     ],
+     "photos": [
+      {
+       "image_id": "ast10-11789",
+       "name": "Voo-usaf-11789 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11789 (3).tif",
+       "attempt": "ast10-11789-positivo",
+       "component_id": "componente-ast10-11789",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c001",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11790",
+       "name": "Voo-usaf-11790 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11790 (2).tif",
+       "attempt": "ast10-11790-positivo",
+       "component_id": "componente-ast10-11789",
+       "usable": false,
+       "origin": null,
+       "product": null,
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "unresolved",
+       "approved": false,
+       "via": null,
+       "graph_component": "c002",
+       "reason": "all_neighbours_refused",
+       "next_steps": [
+        "review_and_approve",
+        "mosaic",
+        "approve_neighbour",
+        "alternative_source"
+       ]
+      },
+      {
+       "image_id": "ast10-11791",
+       "name": "Voo-usaf-11791 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11791 (2).tif",
+       "attempt": "ast10-11791-positivo",
+       "component_id": "componente-ast10-11791",
+       "usable": false,
+       "origin": null,
+       "product": null,
+       "direct_status": "failed",
+       "direct_code": "matching.too_few_correspondences",
+       "graph_status": "unresolved",
+       "approved": false,
+       "via": null,
+       "graph_component": "c003",
+       "reason": "no_candidate",
+       "next_steps": [
+        "marginal_metadata",
+        "correct_components"
+       ]
+      },
+      {
+       "image_id": "ast10-11792",
+       "name": "Voo-usaf-11792 (2).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11792 (2).tif",
+       "attempt": "ast10-11792-positivo",
+       "component_id": "componente-ast10-11792",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c004",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11793",
+       "name": "Voo-usaf-11793 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11793 (3).tif",
+       "attempt": "ast10-11793-positivo",
+       "component_id": "componente-ast10-11792",
+       "usable": true,
+       "origin": "direct",
+       "product": "orthophoto",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c005",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11794",
+       "name": "Voo-usaf-11794 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11794 (3).tif",
+       "attempt": "ast10-11794-positivo",
+       "component_id": "componente-ast10-11792",
+       "usable": true,
+       "origin": "direct",
+       "product": "homography",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c006",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11795",
+       "name": "Voo-usaf-11795 (3).tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11795 (3).tif",
+       "attempt": "ast10-11795-positivo",
+       "component_id": "componente-ast10-11792",
+       "usable": true,
+       "origin": "direct",
+       "product": "homography",
+       "direct_status": "accepted",
+       "direct_code": null,
+       "graph_status": "seed",
+       "approved": false,
+       "via": null,
+       "graph_component": "c007",
+       "reason": null,
+       "next_steps": []
+      },
+      {
+       "image_id": "ast10-11797",
+       "name": "Voo-usaf-11797.tif",
+       "relative_path": "mi_1991/selecionadas/Voo-usaf-11797.tif",
+       "attempt": "ast10-11797-positivo",
+       "component_id": "componente-ast10-11797",
+       "usable": false,
+       "origin": null,
+       "product": null,
+       "direct_status": "reviewable",
+       "direct_code": null,
+       "graph_status": "unresolved",
+       "approved": false,
+       "via": null,
+       "graph_component": "c008",
+       "reason": "no_seed_neighbour",
+       "next_steps": [
+        "review_and_approve",
+        "approve_neighbour",
+        "alternative_source"
+       ]
+      }
+     ],
+     "previous": {
+      "lot_id": "ast10-validation_protected-1",
+      "sha256": "19623cb46cf330522b964e1ecad671013ad82ba86e39bb36eedadf804fa5fc93"
+     },
+     "changes": {
+      "recovered": [],
+      "lost": [],
+      "kept_usable": 5
+     }
+    }
+   },
+   "first_run_profile_0_1_0": {
+    "status": "partially_succeeded",
+    "summary": {
+     "photos": 8,
+     "usable": 5,
+     "unusable": 3,
+     "by_origin": {
+      "direct": 5,
+      "approved": 0,
+      "graph": 0
+     },
+     "by_product": {
+      "orthophoto": 3,
+      "homography": 2,
+      "not_rendered": 0
+     },
+     "components": {
+      "resolved": 5,
+      "partial": 0,
+      "unresolved": 3
+     },
+     "reasons": {
+      "all_neighbours_refused": 1,
+      "no_candidate": 1,
+      "no_seed_neighbour": 1
+     }
+    }
+   }
+  }
+ },
+ "findings": [
+  "development: lote partially_succeeded; a faixa 03702–03713 (12 fotos, 8 componentes do grafo) fica parcial, com 11 utilizáveis (8 aceitas direto e 3 recuperadas pelo grafo, todas em ortofoto) e só a 03709 de fora (revisável pelo SGV, todas as vizinhas recusaram); a faixa 8448–8450 fica resolvida.",
+  "validation_protected: lote partially_succeeded; 11792–11795 resolvida (4 fotos), 11789+11790 parcial (11790 revisável, vizinhas recusaram), 11791 sem resultado (sem candidato: metadados marginais ou correção dos componentes) e 11797 sem resultado (revisável, nenhuma seed vizinha).",
+  "Nova tentativa do grafo só com as fotos que ele deixou sem resultado (03709 em development; 11790, 11791 e 11797 em validation_protected), com o mesmo perfil: nada recuperado e nada perdido; as fotos utilizáveis ficam idênticas (14 e 5), o check do grafo novo volta limpo e o lote-2 aponta o lote-1 pelo SHA-256.",
+  "Na nova tentativa a 03709 passou de all_neighbours_refused a budget_exhausted: com os componentes 0.2.0 como pistas, a faixa inteira virou candidata e o orçamento de 3 tentativas por foto acabou antes; o próximo passo passou a ser widen.",
+  "Com os componentes do perfil 0.1.0, cada foto ficava num componente próprio (14 em development, 8 em validation_protected): a unidade do resultado do lote depende da qualidade dos componentes provisórios."
+ ],
+ "notes": [
+  "Os documentos lot-results vão inteiros (identificadores, hashes, estados e comandos com marcadores, sem imagens nem pontos); o teste os relê pelo domínio.",
+  "O GeoPackage das rodadas foi gerado antes da correção do estilo (EPIC-057 Lote 4b) e abria sem as cores por estado."
+ ]
+}

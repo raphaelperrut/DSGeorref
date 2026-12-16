@@ -126,9 +126,12 @@ def _register(db: sqlite3.Connection, srs_id: int, layer: Layer) -> None:
     )
     if layer.style is not None:
         qml = _qml(layer.style[0], layer.style[1], layer.kind)
+        # QGIS finds a layer's default style by catalog and schema too, both '' in a
+        # GeoPackage: left NULL, the style is stored but never applied (EPIC-057 Lote 4b)
         db.execute(
-            "INSERT INTO layer_styles (f_table_name, f_geometry_column, styleName, styleQML,"
-            " useAsDefault) VALUES (?, 'geom', ?, ?, 1)",
+            "INSERT INTO layer_styles (f_table_catalog, f_table_schema, f_table_name,"
+            " f_geometry_column, styleName, styleQML, useAsDefault)"
+            " VALUES ('', '', ?, 'geom', ?, ?, 1)",
             (layer.name, layer.name, qml),
         )
 

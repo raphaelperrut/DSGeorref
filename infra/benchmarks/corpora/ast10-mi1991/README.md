@@ -504,3 +504,16 @@ pasta do 056 só é lida, e cada partição roda:
    que mudou).
 
 No benchmark do Lote 4b, as fotos utilizáveis do `lote-2` precisam ser idênticas às do `lote-1`.
+
+### Rodada do Owner (16/12/2026): `benchmark-epic-057-lote.json`
+
+Componentes provisórios do perfil 0.2.0; grafo de dois saltos com mosaico do EPIC-056.
+
+| Partição | Lote | Componentes | Utilizáveis | Nova tentativa do subconjunto |
+|---|---|---|---|---|
+| development | parcial | 03702–03713 parcial (11 de 12; falta 03709), 8448–8450 resolvida | 14 de 15 | 03709: nada recuperado, nada perdido |
+| validation_protected | parcial | 11792–11795 resolvida, 11789+11790 parcial, 11791 e 11797 sem resultado | 5 de 8 | 11790, 11791, 11797: nada recuperado, nada perdido |
+
+- Nas duas partições, as utilizáveis do `lote-2` são idênticas às do `lote-1` e o check do grafo novo voltou limpo.
+- Na nova tentativa, a 03709 passou a `budget_exhausted`: com a faixa inteira como candidata, o orçamento acabou antes. O próximo passo sugerido virou `widen`.
+- Na primeira rodada, com os componentes do perfil 0.1.0, cada foto ficou num componente próprio.

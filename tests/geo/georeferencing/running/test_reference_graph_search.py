@@ -1038,6 +1038,8 @@ def test_the_lot_result_by_component(
     with sqlite3.connect(out / "lot-results.gpkg") as db:
         drawn = dict(db.execute("SELECT image_id, area FROM fotos").fetchall())
         assert db.execute("SELECT count(*) FROM componentes").fetchone()[0] == 3
+        styles = "SELECT f_table_name FROM layer_styles WHERE useAsDefault AND f_table_catalog = ''"
+        assert sorted(n for (n,) in db.execute(styles)) == ["componentes", "fotos"]
     image = {p: rows[p]["image_id"] for p in (A, B, C, D)}
     assert drawn == {image[A]: "own", image[B]: "own", image[C]: "own", image[D]: "component"}
     again = _lot_results(lot, image_results, out, *extra)
