@@ -192,6 +192,8 @@ def test_the_preview_draws_components_and_sheets(lot, tmp_path: Path) -> None:
     lines = db.execute("SELECT estado FROM ligacoes").fetchall()
     assert {"junta", "conflito"} <= {r[0] for r in lines}
     assert db.execute("SELECT count(*) FROM layer_styles WHERE useAsDefault").fetchone()[0] == 2
+    applied = "SELECT count(*) FROM layer_styles WHERE f_table_catalog = '' AND f_table_schema = ''"
+    assert db.execute(applied).fetchone()[0] == 2  # QGIS looks the default style up by these
     srs = db.execute("SELECT srs_id FROM gpkg_geometry_columns").fetchall()
     assert {r[0] for r in srs} == {32723}
     db.close()

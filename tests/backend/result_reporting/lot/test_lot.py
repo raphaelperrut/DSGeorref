@@ -252,3 +252,44 @@ def test_the_ast10_lot_script_calls_only_commands_of_the_cli() -> None:
                       "reference-graph", "reference-graph-check"}  # fmt: skip
     assert all(f"ops {c}" in contract["local_commands"] for c in called)
     assert '"--photos") + $Fotos + @("--max-depth", "2", "--mosaic"' in script
+
+
+def test_the_ast10_lot_benchmark_follows_from_its_lot_results() -> None:
+    """EPIC-057 Lote 4b (ADR-067 D8; Owner's run, 16/12/2026): each recorded lot result reads
+    back (states, counts and steps recomputed); the provisional components are the 0.2.0
+    ones the 054 evaluation measured; the graph was tried again for exactly the photos it
+    left unresolved and its check came back clean; the second lot result names the first by
+    its SHA-256, its changes are what the photos give, and every usable photo is kept as it
+    was (REQ-BAT-001)."""
+    from types import SimpleNamespace
+
+    path = ROOT / "infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-057-lote.json"
+    benchmark = json.loads(path.read_text(encoding="utf-8"))
+    assert (ROOT / benchmark["commands"]).is_file()
+    expected = {
+        "development": {"componente-ast10-03702": "partial", "componente-ast10-8448": "resolved"},
+        "validation_protected": {
+            "componente-ast10-11789": "partial",
+            "componente-ast10-11791": "unresolved",
+            "componente-ast10-11792": "resolved",
+            "componente-ast10-11797": "unresolved",
+        },
+    }
+    for name, found in benchmark["splits"].items():
+        first, second = found["lot_1"]["document"], found["lot_2"]["document"]
+        assert lr.parse_lot(first) == first and lr.parse_lot(second) == second, name
+        states = {c["component_id"]: c["status"] for c in first["components"]}
+        assert states == expected[name] and first["status"] == "partially_succeeded"
+        sizes = sorted((len(c["photos"]) for c in first["components"]), reverse=True)
+        assert sizes == found["components"]["evaluation"]["sizes"], name
+        unresolved = [r["attempt"] for r in first["photos"] if r["graph_status"] == "unresolved"]
+        assert found["graph_retry"]["photos"] == unresolved, name
+        assert found["graph_retry"]["check"] == {"ok": True, "changed": {}, "invalidated": []}
+        assert second["previous"] == {"lot_id": first["lot_id"], "sha256": found["lot_1"]["sha256"]}
+        photos = [
+            SimpleNamespace(image_id=r["image_id"], usable=r["usable"]) for r in second["photos"]
+        ]
+        assert second["changes"] == lr.changes(first, photos)
+        kept = [r for r in first["photos"] if r["usable"]]
+        assert kept == [r for r in second["photos"] if r["usable"]], name  # successes kept
+        assert second["changes"]["kept_usable"] == len(kept)
