@@ -49,6 +49,19 @@
 | outro | `inspect` |
 
 Uma foto revisável pelo SGV ganha `review_and_approve` antes das outras ações. Nos comandos,
-as pastas ficam como marcadores (`<GRAFO>`, `<CANDIDATOS>`...), que o `ops lot-results`
-substitui. O `--photos` do `reference-graph` entra no Lote 3. `alternative_source` (EPIC-059),
+as pastas ficam como marcadores (`<GRAFO>`, `<CANDIDATOS>`...). O JSON guarda os marcadores; o
+CSV e o resumo no terminal do `ops lot-results` os trocam pelas pastas da rodada. O `--photos` do `reference-graph` entra no Lote 3. `alternative_source` (EPIC-059),
 `restore_input` e `inspect` não têm comando.
+
+## Comando (EPIC-057 Lote 2)
+
+`ops lot-results MANIFESTO --results results.json --candidates DIR --verdicts DIR --out DIR
+[--graph DIR] [--components ARQ|DIR] [--project ARQ] [--lot-id ID]` escreve em `--out`:
+- `lot-results.json`;
+- `lot-results.csv`: uma linha por foto, com o estado do componente e os comandos dos próximos
+  passos, com as pastas;
+- `lot-results.gpkg`: camadas `componentes` e `fotos`, com estilo do QGIS por estado; a foto sem
+  área própria é desenhada com a do seu componente.
+
+Saída 0 quando o lote deu certo inteiro, 3 com sucesso parcial ou falha, 1 com entrada
+inutilizável (nada é escrito).

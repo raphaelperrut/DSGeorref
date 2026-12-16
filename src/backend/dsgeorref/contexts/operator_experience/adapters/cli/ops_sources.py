@@ -5,7 +5,7 @@ call takes the geo module and the parsed arguments and returns (report, exit cod
 from pathlib import Path
 from typing import Any
 
-from .ops_ortho import ortho_arguments
+from .ops_ortho import ORTHO_FAMILIES, ortho_arguments
 
 SOURCES = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.commands"
 MIRRORS = "dsgeorref_geo.contexts.reference_discovery.adapters.sources.mirror_commands"
@@ -48,7 +48,7 @@ SOURCE_MODULES["source-stac"] = STAC
 
 
 def source_arguments(leaf: Any, action: str, m: Any) -> None:
-    if action.startswith(("camera-", "project-", "reference-", "provisional-")):  # 111, 053, 054
+    if action.startswith(ORTHO_FAMILIES):  # EPIC-111 and 053 to 057
         ortho_arguments(leaf, action, m)
         return
     if action in ("source-fetch", "source-stac"):  # EPIC-027 Lote 3, EPIC-058 Lote 3

@@ -564,6 +564,34 @@
       "en": "where to write the graph again when something changed",
       "pt-BR": "onde gravar o grafo de novo quando algo mudou"
     },
+    "cmd.ops.lot-results": {
+      "en": "the lot result by component: usable photos by origin, partial success, why each photo is not usable and the command to try next (JSON, CSV and GeoPackage)",
+      "pt-BR": "o resultado do lote por componente: fotos utilizáveis por origem, sucesso parcial, por que cada foto não é utilizável e o comando para tentar de novo (JSON, CSV e GeoPackage)"
+    },
+    "arg.lot_results": {
+      "en": "results.json of georef-results (image-results 1.1.0)",
+      "pt-BR": "results.json do georef-results (image-results 1.1.0)"
+    },
+    "arg.lot_out": {
+      "en": "folder for lot-results.json, .csv and .gpkg (never over existing ones)",
+      "pt-BR": "pasta para lot-results.json, .csv e .gpkg (nunca por cima dos que existem)"
+    },
+    "arg.lot_graph": {
+      "en": "folder of the reference graph (reference-graph), read as reference-graph-check reads it",
+      "pt-BR": "pasta do grafo de referências (reference-graph), lido como o reference-graph-check lê"
+    },
+    "arg.lot_components": {
+      "en": "provisional components (a file, or the folder that holds one): the unit of the lot result",
+      "pt-BR": "componentes provisórios (um arquivo, ou a pasta que o contém): a unidade do resultado do lote"
+    },
+    "arg.lot_project": {
+      "en": "the project (georef-project), whose rule decides each usable photo's product",
+      "pt-BR": "o projeto (georef-project), cuja regra decide o produto de cada foto utilizável"
+    },
+    "arg.lot_id": {
+      "en": "identifier of the lot result (default: the name of --out)",
+      "pt-BR": "identificador do resultado do lote (padrão: o nome de --out)"
+    },
     "cmd.ops.reference-graph-sensitivity": {
       "en": "the sensitivity of a reference graph: articulations, bridges and alternatives by removal, and the dependents whose verified attempts contradict each other; with --out, the graph split",
       "pt-BR": "a sensibilidade de um grafo de referências: articulações, pontes e alternativas por remoção, e as dependentes cujas tentativas verificadas se contradizem; com --out, o grafo dividido"
