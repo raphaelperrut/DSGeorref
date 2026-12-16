@@ -1,0 +1,522 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/result-reporting/lot-results/1.0.0",
+  "title": "DSGeorref — resultado do lote por componente",
+  "description": "EPIC-057 (ADR-067, REQ-BAT-001). O resultado de um lote agregado por componente provisório (EPIC-054; uma foto fora de qualquer componente fica em solo:<imagem>): cada foto utilizável ou não, com a origem (direct: aceita pelo SGV; approved: aprovada pelo Owner como referência; graph: recuperada pelo grafo) e o produto, ou o motivo e os próximos passos do catálogo steps_version; cada componente resolved, partial ou unresolved, com os próximos passos e o comando; o lote succeeded, partially_succeeded ou failed (vocabulário do job). Num retry, previous e changes. Lido de volta, o documento precisa ser exatamente o que as fotos dão: estados, contagens e passos são recalculados.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "lot_id",
+    "created_at",
+    "status",
+    "steps_version",
+    "sources",
+    "summary",
+    "components",
+    "photos",
+    "previous",
+    "changes"
+  ],
+  "$defs": {
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "description",
+        "photos",
+        "command"
+      ],
+      "properties": {
+        "action": {
+          "enum": [
+            "alternative_source",
+            "approve_neighbour",
+            "correct_components",
+            "fit_camera",
+            "inspect",
+            "marginal_metadata",
+            "mosaic",
+            "redo",
+            "rerun",
+            "restore_input",
+            "review_alternatives",
+            "review_and_approve",
+            "widen"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "photos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "component": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component_id",
+        "status",
+        "photos",
+        "usable",
+        "unusable",
+        "graph_components",
+        "next_steps"
+      ],
+      "properties": {
+        "component_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "resolved",
+            "partial",
+            "unresolved"
+          ]
+        },
+        "photos": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "usable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unusable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "graph_components": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "next_steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/step"
+          }
+        }
+      }
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_id",
+        "name",
+        "relative_path",
+        "attempt",
+        "component_id",
+        "usable",
+        "origin",
+        "product",
+        "direct_status",
+        "direct_code",
+        "graph_status",
+        "approved",
+        "via",
+        "graph_component",
+        "reason",
+        "next_steps"
+      ],
+      "properties": {
+        "image_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "relative_path": {
+          "type": "string"
+        },
+        "attempt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "component_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "usable": {
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "direct",
+            "approved",
+            "graph",
+            null
+          ]
+        },
+        "product": {
+          "enum": [
+            "orthophoto",
+            "homography",
+            null
+          ]
+        },
+        "direct_status": {
+          "enum": [
+            "accepted",
+            "reviewable",
+            "rejected",
+            "failed",
+            "cancelled",
+            "unreported"
+          ]
+        },
+        "direct_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "graph_status": {
+          "enum": [
+            "seed",
+            "dependent",
+            "unresolved",
+            null
+          ]
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "via": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "graph_component": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "next_steps": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "alternative_source",
+              "approve_neighbour",
+              "correct_components",
+              "fit_camera",
+              "inspect",
+              "marginal_metadata",
+              "mosaic",
+              "redo",
+              "rerun",
+              "restore_input",
+              "review_alternatives",
+              "review_and_approve",
+              "widen"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "lot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "partially_succeeded",
+        "failed"
+      ]
+    },
+    "steps_version": {
+      "const": "1.0.0"
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image_results",
+        "graph",
+        "components"
+      ],
+      "properties": {
+        "image_results": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        },
+        "graph": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "graph_id",
+                "sha256"
+              ],
+              "properties": {
+                "graph_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          ]
+        },
+        "components": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sha256"
+              ],
+              "properties": {
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "photos",
+        "usable",
+        "unusable",
+        "by_origin",
+        "by_product",
+        "components",
+        "reasons"
+      ],
+      "properties": {
+        "photos": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "usable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unusable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_origin": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "direct",
+            "approved",
+            "graph"
+          ],
+          "properties": {
+            "direct": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "approved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "graph": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "by_product": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "orthophoto",
+            "homography",
+            "not_rendered"
+          ],
+          "properties": {
+            "orthophoto": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "homography": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "not_rendered": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "components": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resolved",
+            "partial",
+            "unresolved"
+          ],
+          "properties": {
+            "resolved": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "partial": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unresolved": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "reasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "components": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/component"
+      }
+    },
+    "photos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/photo"
+      }
+    },
+    "previous": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lot_id",
+            "sha256"
+          ],
+          "properties": {
+            "lot_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "changes": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recovered",
+            "lost",
+            "kept_usable"
+          ],
+          "properties": {
+            "recovered": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "lost": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "kept_usable": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

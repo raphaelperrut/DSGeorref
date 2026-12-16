@@ -1,0 +1,54 @@
+# Resultado do lote por componente (BC-012/BC-016, EPIC-057, ADR-067)
+
+**O lote diz, por faixa, o que saiu, o que não saiu, por quê e o que fazer** (REQ-BAT-001).
+
+- `lot-results.schema.json` 1.0.0: o arquivo `lot-results.json`.
+- Exemplo em `examples/lot-results.example.json`: um lote de sete fotos. O teste
+  `tests/backend/result_reporting/lot/` confere que o exemplo é exatamente o que o domínio
+  monta e que o schema o aceita.
+- Domínio: `src/backend/dsgeorref/contexts/result_reporting/domain/lot/`.
+
+## Foto
+
+| Campo | O que é |
+|---|---|
+| `usable`, `origin` | utilizável quando o SGV a aceitou (`direct`), o Owner a aprovou como referência (`approved`) ou o grafo a recuperou (`graph`) |
+| `product` | `orthophoto`, `homography` ou `null` (ainda não renderizada) |
+| `direct_status`, `direct_code` | o status do resultado por imagem (`image-results`) e o código do diagnóstico |
+| `graph_status`, `approved`, `via`, `graph_component` | o que o grafo diz da foto (`null` fora dele) |
+| `reason` | por que não é utilizável: o motivo do grafo, quando a foto passou por ele; senão `sgv_reviewable`, `sgv_rejected:<código>`, `failed:<código>`, `cancelled` ou `unreported` |
+| `next_steps` | as ações do catálogo para o motivo |
+| `component_id` | o componente provisório (EPIC-054), ou `solo:<imagem>` |
+
+## Componente e lote
+
+- Componente: `resolved` (todas utilizáveis), `partial` ou `unresolved` (nenhuma). Traz os
+  componentes do grafo que tem dentro e os próximos passos: cada ação uma vez, com as fotos
+  (as tentativas, isto é, os pares do corpus), a descrição e o comando.
+- Lote: `succeeded`, `partially_succeeded` ou `failed`, o vocabulário do job
+  (`contracts/domain/job.schema.json`).
+- `sources`: os SHA-256 dos documentos de origem (resultados por imagem, grafo e componentes).
+- Num retry (EPIC-057 Lote 3): `previous` (o resultado anterior) e `changes` (fotos
+  recuperadas, perdidas e utilizáveis mantidas).
+
+## Catálogo de próximos passos (`steps_version` 1.0.0)
+
+| Motivo | Ações, na ordem |
+|---|---|
+| `sgv_reviewable` | `review_and_approve` |
+| `sgv_rejected:*` | `alternative_source` |
+| `no_candidate` | `marginal_metadata`, `correct_components` |
+| `no_seed_neighbour` | `approve_neighbour`, `alternative_source` |
+| `all_neighbours_refused` | `mosaic`, `approve_neighbour`, `alternative_source` |
+| `budget_exhausted` | `widen` |
+| `invalidated`, `depends_on_invalidated`, `seed_lost`, `*_changed`, `evidence_mismatch:*` | `redo` |
+| `inconsistent_alternatives` | `review_alternatives` |
+| `not_orthophoto:*` | `fit_camera` |
+| `failed:input.unavailable` | `restore_input` |
+| `failed:*`, `cancelled` | `rerun` |
+| outro | `inspect` |
+
+Uma foto revisável pelo SGV ganha `review_and_approve` antes das outras ações. Nos comandos,
+as pastas ficam como marcadores (`<GRAFO>`, `<CANDIDATOS>`...), que o `ops lot-results`
+substitui. O `--photos` do `reference-graph` entra no Lote 3. `alternative_source` (EPIC-059),
+`restore_input` e `inspect` não têm comando.
