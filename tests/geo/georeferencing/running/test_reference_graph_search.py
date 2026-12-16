@@ -974,3 +974,89 @@ def test_the_ast10_sensitivity_benchmark_follows_from_its_graphs() -> None:
         assert summary["recovered_worse_than_direct"] == 0, name
         resolved = {p["pair_id"] for p in found["photos"] if p["status"] != "unresolved"}
         assert {k for k, v in graph.resolution.items() if v["status"] != "unresolved"} == resolved
+
+
+@pytest.fixture(scope="module")
+def image_results(lot: dict[str, Path]) -> Path:
+    """georef-provenance and georef-results of the strip's run (EPIC-030)."""
+    folders = ["--candidates", str(lot["candidates"]), "--verdicts", str(lot["verdicts"])]
+    provenance = lot["base"] / "proveniencia"
+    args = [str(lot["manifest"]), *folders, "--out", str(provenance)]
+    assert run(*args, command="georef-provenance")[0] in (0, 3)
+    out = lot["base"] / "resultados"
+    args = [str(lot["manifest"]), *folders, "--provenance", str(provenance / "provenance")]
+    code, report = run(*args, "--out", str(out), "--root", str(lot["root"]),
+                       command="georef-results")  # fmt: skip
+    assert code in (0, 3), report
+    return out / "results.json"
+
+
+def _lot_results(lot: dict[str, Path], results: Path, out: Path, *extra: str) -> tuple[int, dict]:
+    args = [str(lot["manifest"]), "--results", str(results), "--candidates", str(lot["candidates"])]
+    args += ["--verdicts", str(lot["verdicts"]), "--out", str(out)]
+    return run(*args, *extra, command="lot-results")
+
+
+def test_the_lot_result_by_component(
+    lot: dict[str, Path], one_hop: tuple[Path, dict], image_results: Path, tmp_path: Path
+) -> None:
+    """EPIC-057 Lote 2 (ADR-067 D1 to D6): with the one-hop graph and the provisional
+    components (D beside A), A is usable directly and B through the graph; C, whose
+    neighbours refused it, and D, with no candidate, are not. The lot is partially
+    succeeded; A's component is partial, B's resolved, C's unresolved. The JSON reads back,
+    the CSV gives each photo the commands with the run's folders, the GeoPackage draws both
+    layers (D with its component's area) and nothing is written over an earlier result."""
+    import csv
+    import sqlite3
+
+    import jsonschema
+    from dsgeorref.contexts.result_reporting.domain import lot as lr
+
+    out = tmp_path / "lote"
+    extra = ["--graph", str(one_hop[0]), "--components", str(lot["components"])]
+    code, report = _lot_results(lot, image_results, out, *extra, "--project", str(lot["project"]))
+    assert code == 3 and report["status"] == "partially_succeeded", report
+    document = json.loads((out / "lot-results.json").read_text("utf-8"))
+    assert lr.parse_lot(document) == document
+    contract = ROOT / "contracts/contexts/result_reporting/geo/resultados-do-lote"
+    jsonschema.validate(document, json.loads((contract / "lot-results.schema.json").read_text()))
+    rows = {r["attempt"]: r for r in document["photos"]}
+    assert [rows[p]["origin"] for p in (A, B, C, D)] == ["direct", "graph", None, None]
+    assert (rows[C]["reason"], rows[D]["reason"]) == ("all_neighbours_refused", "no_candidate")
+    assert rows[A]["component_id"] == rows[D]["component_id"]
+    states = {c["component_id"]: c["status"] for c in document["components"]}
+    assert states == {rows[A]["component_id"]: "partial", rows[B]["component_id"]: "resolved",
+                      rows[C]["component_id"]: "unresolved"}  # fmt: skip
+    assert document["sources"]["graph"]["graph_id"] == one_hop[1]["graph_id"]
+    assert {r["product"] for r in document["photos"] if r["usable"]} <= {"homography", "orthophoto"}
+    assert "<GRAFO>" in json.dumps(document)  # the JSON keeps the placeholders
+    with (out / "lot-results.csv").open(encoding="utf-8") as file:
+        table = {r["attempt"]: r for r in csv.DictReader(file)}
+    assert table[C]["component_status"] == "unresolved" and table[A]["commands"] == ""
+    assert f"--previous {one_hop[0]} --approve {C}" in table[C]["commands"]
+    assert table[D]["next_steps"] == "marginal_metadata; correct_components"
+    with sqlite3.connect(out / "lot-results.gpkg") as db:
+        drawn = dict(db.execute("SELECT image_id, area FROM fotos").fetchall())
+        assert db.execute("SELECT count(*) FROM componentes").fetchone()[0] == 3
+    image = {p: rows[p]["image_id"] for p in (A, B, C, D)}
+    assert drawn == {image[A]: "own", image[B]: "own", image[C]: "own", image[D]: "component"}
+    again = _lot_results(lot, image_results, out, *extra)
+    assert again[0] == 1 and "já existe" in again[1]["problems"][0]
+
+
+def test_without_the_graph_only_direct_successes_count(
+    lot: dict[str, Path], image_results: Path, tmp_path: Path
+) -> None:
+    """With only the image results, each photo is a component of its own and only what the
+    SGV accepted is usable; a graph of another run is refused."""
+    code, report = _lot_results(lot, image_results, tmp_path / "so-direto")
+    assert code == 3 and report["summary"]["by_origin"] == {"direct": 1, "approved": 0, "graph": 0}
+    assert report["summary"]["components"]["resolved"] == 1
+    assert all(c["component_id"].startswith("solo:") for c in report["components"])
+    other = tmp_path / "outro-grafo"
+    other.mkdir()
+    document = json.loads((lot["base"] / "um-salto" / "reference-graph.json").read_text("utf-8"))
+    document["nodes"][0]["node_id"] = "par-de-outra-rodada"
+    (other / "reference-graph.json").write_text(json.dumps(document), "utf-8")
+    code, report = _lot_results(lot, image_results, tmp_path / "x", "--graph", str(other))
+    assert code == 1 and not (tmp_path / "x" / "lot-results.json").exists()

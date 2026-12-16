@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .ops_graph import GRAPH_CALLS, GRAPH_MODULES, graph_arguments
+from .ops_lot import LOT_CALLS, LOT_MODULES, lot_arguments
 
 CAMERA = "dsgeorref_geo.contexts.georeferencing.adapters.camera.command"
 SETUP = "dsgeorref_geo.contexts.georeferencing.adapters.camera.setup"
@@ -63,15 +64,19 @@ ORTHO_CALLS: dict[str, Any] = {
     ),
     "project-setup": _setup,
 }
-ORTHO_FAMILIES = ("camera-", "project-", "reference-", "provisional-")  # 111, 053, 054
-ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP, **GRAPH_MODULES}
+ORTHO_FAMILIES = ("camera-", "project-", "reference-", "provisional-", "lot-")  # 111, 053-057
+ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP, **GRAPH_MODULES, **LOT_MODULES}
 ORTHO_CALLS |= GRAPH_CALLS  # EPIC-053: the reference graph shares this family
+ORTHO_CALLS |= LOT_CALLS  # EPIC-057: the lot result too
 
 
 def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
     """camera-fit (EPIC-111 Lote 2), project-setup (Lote 3) and reference-graph (EPIC-053)."""
     if action.startswith(("reference-", "provisional-")):
         graph_arguments(leaf, action, m)
+        return
+    if action == "lot-results":
+        lot_arguments(leaf, action, m)
         return
     if action == "camera-fit":
         leaf.add_argument("run", help=m("arg.cam_run"))

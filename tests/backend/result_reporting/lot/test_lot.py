@@ -187,3 +187,24 @@ def test_the_contract_example_is_this_lot(document: dict[str, Any]) -> None:
     assert example == document
     schema = json.loads((CONTRACT / "lot-results.schema.json").read_text("utf-8"))
     jsonschema.validate(example, schema)
+
+
+def test_the_csv_gives_each_photo_its_commands_with_the_folders(document: dict[str, Any]) -> None:
+    """EPIC-057 Lote 2: one row per photo; the commands of its next steps with the run's
+    folders; a cell that would be a formula starts with an apostrophe."""
+    import csv
+    import io
+
+    from dsgeorref.contexts.result_reporting.adapters.lot import command as lc
+
+    places = {"<GRAFO>": "C:/lote/grafo"}
+    rows = {r["image_id"]: r for r in csv.DictReader(io.StringIO(lc.export_csv(document, places)))}
+    assert list(rows) == [r["image_id"] for r in document["photos"]]
+    assert "--previous C:/lote/grafo --photos a3-positivo" in rows["a3"]["commands"]
+    assert rows["a1"]["commands"] == "" and rows["a1"]["usable"] == "True"
+    assert rows["x1"]["component_status"] == "unresolved" and rows["x1"]["commands"] == ""
+    tampered = copy.deepcopy(document)
+    tampered["photos"][0]["name"] = "=SOMA(A1)"
+    first = next(csv.DictReader(io.StringIO(lc.export_csv(tampered, {}))))
+    assert first["name"] == "'=SOMA(A1)"
+    assert lc.report(document, places)["components"][0]["next_steps"][0]["command"] is not None

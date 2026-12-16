@@ -49,7 +49,8 @@ resultado, nada dizia o porquê nem o que fazer.
     (`contracts/domain/job.schema.json`), para que a integração futura seja direta.
 - **D4 — Próximo passo.** Cada motivo leva a uma ação de um catálogo versionado no contrato. A
   ação traz o comando pronto, com os ids preenchidos; as pastas ficam como marcadores (`<GRAFO>`,
-  `<CANDIDATOS>`...) que o comando do Lote 2 substitui. Um motivo fora do catálogo leva a
+  `<CANDIDATOS>`...). O `lot-results.json` guarda os marcadores, porque é recalculado a partir
+  das fotos ao ser lido; o CSV e o resumo no terminal trocam os marcadores pelas pastas da rodada. Um motivo fora do catálogo leva a
   `inspect`. Uma foto revisável pelo SGV ganha também `review_and_approve`, mesmo quando o grafo
   falhou.
 - **D5 — Retry por subconjunto.**

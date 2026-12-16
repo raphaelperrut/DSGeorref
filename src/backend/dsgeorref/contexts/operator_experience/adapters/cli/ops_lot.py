@@ -1,0 +1,79 @@
+"""`dsgeorref ops lot-results` (EPIC-057 Lote 2, ADR-067, REQ-BAT-001): the lot result by
+component.
+
+MANIFEST --results FILE (georef-results) --candidates DIR --verdicts DIR --out DIR [--graph
+DIR] [--components FILE|DIR] [--project FILE] [--lot-id ID]. The geo side gathers what it
+knows of each photo (graph, provisional component, product by the project's rule, probable
+area); the result is built on the BC-012 side and written as `lot-results.json`,
+`lot-results.csv` and `lot-results.gpkg` (layers `componentes` and `fotos`, coloured by
+state). Prints the lot, its components that are not resolved and the commands to try next,
+with the run's folders in place of the placeholders. Exit 0 succeeded, 3 partially succeeded
+or failed (written), 1 unusable input (nothing written)."""
+
+from datetime import UTC, datetime
+from importlib import import_module
+from pathlib import Path
+from typing import Any
+
+from dsgeorref.contexts.result_reporting.adapters.lot import command as lc
+
+LOT_VIEW = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_view"
+CHOOSER = "dsgeorref_geo.contexts.georeferencing.adapters.camera.choosing"
+UNUSABLE, PARTIAL = 1, 3
+
+
+def _places(a: Any) -> dict[str, str]:
+    given = {
+        "<MANIFESTO>": a.manifest,
+        "<CANDIDATOS>": a.candidates,
+        "<VEREDITOS>": a.verdicts,
+        "<GRAFO>": a.graph,
+        "<COMPONENTES>": a.components,
+        "<PROJETO>": a.project,
+    }
+    return {k: str(v) for k, v in given.items() if v}
+
+
+def _lot(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
+    out = Path(a.out)
+    head = {
+        "lot_id": a.lot_id or out.name,
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+    places = _places(a)
+    try:
+        accepted = {e["attempt"] for e in lc.read_results(Path(a.results))
+                    if e["status"] == "accepted"}  # fmt: skip
+        chooser = import_module(CHOOSER).ProductChooser(Path(a.project)) if a.project else None
+        options = {
+            "graph": Path(a.graph) if a.graph else None,
+            "components": Path(a.components) if a.components else None,
+            "chooser": chooser,
+        }
+        folders = (Path(a.candidates), Path(a.verdicts))
+        view = mod.gather(Path(a.manifest), folders, options, accepted)
+        document = lc.lot_document(Path(a.results), view, head)
+        files = lc.write(out, document, places)
+        crs = mod.geopackage(document, view, out / "lot-results.gpkg")
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
+    found = lc.report(document, places)
+    found |= {"files": [*files, *(["lot-results.gpkg"] if crs else [])], "crs": crs}
+    return found, 0 if document["status"] == "succeeded" else PARTIAL
+
+
+LOT_MODULES = {"lot-results": LOT_VIEW}
+LOT_CALLS: dict[str, Any] = {"lot-results": _lot}
+
+
+def lot_arguments(leaf: Any, action: str, m: Any) -> None:
+    """lot-results (EPIC-057 Lote 2)."""
+    leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+    leaf.add_argument("--results", required=True, help=m("arg.lot_results"))
+    leaf.add_argument("--candidates", required=True, help=m("arg.georef_candidates"))
+    leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
+    leaf.add_argument("--out", required=True, help=m("arg.lot_out"))
+    leaf.add_argument("--graph", help=m("arg.lot_graph"))
+    leaf.add_argument("--components", help=m("arg.lot_components"))
+    leaf.add_argument("--project", help=m("arg.lot_project"))
+    leaf.add_argument("--lot-id", help=m("arg.lot_id"))
