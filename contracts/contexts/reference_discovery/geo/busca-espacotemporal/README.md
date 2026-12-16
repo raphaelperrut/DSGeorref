@@ -1,0 +1,49 @@
+# Busca espaçotemporal de cenas de referência (BC-005, EPIC-059, ADR-068)
+
+**De que fonte e de que cena vem a referência de cada foto de um lote** (REQ-SRC-004).
+
+| Arquivo | O que é |
+|---|---|
+| `source-search-profile.schema.json` 1.0.0 | perfil: fontes em ordem de preferência, com o modo de acesso; pesos; degraus da expansão; orçamento |
+| `scene-search-request.schema.json` 1.0.0 | pedido: lote, época e, por foto, a área provável, a incerteza e as fontes já tentadas sem sucesso |
+| `reference-search.schema.json` 1.0.0 | resultado: degraus, consultas, ranking explicado, cenas escolhidas, cobertura por foto, orçamento, motivo da parada |
+
+Os exemplos estão em `examples/`. O perfil provisório é
+`infra/discovery-profiles/busca-espacotemporal-0.1.0.json`, igual ao exemplo. O domínio fica em
+`src/geo/dsgeorref_geo/contexts/reference_discovery/domain/scenes/`. O teste
+`tests/geo/reference_discovery/scenes/` confere que o resultado de exemplo é exatamente o que o
+domínio dá ao pedido e ao perfil de exemplo, sobre um catálogo fixo.
+
+## Fontes do perfil 0.1.0
+
+| Fonte | GSD | Anos | Acesso |
+|---|---|---|---|
+| CBERS-4A WPM pancromático (INPE) | 2 m | 2020– | público |
+| Landsat 4/5 TM, Collection 2 L2 (pelo STAC do INPE) | 30 m | 1982–2013 | público |
+| SPOT 1–3 HRV pancromático (SWH, CNES) | 10 m | 1986–1998 | conta |
+| Landsat 1–5 MSS, Collection 2 L1 (USGS) | 60 m | 1972–1992 | conta |
+| GLS1975 (USGS/NASA) | 60 m | 1972–1983 | conta |
+
+A cena de uma fonte que exige conta entra no ranking, mas não é escolhida sem credencial
+(`requires_authorization`). Ela passa a valer quando a credencial é configurada ou quando as
+cenas são baixadas para uma pasta local.
+
+## Como a busca anda
+
+1. A área de cada foto cresce pela incerteza vezes o `aoi_growth` do degrau, que nunca diminui de
+   um degrau para o seguinte, e é amostrada numa grade de `grid` × `grid` pontos.
+2. Cada fonte que o degrau admite é consultada uma vez, enquanto houver orçamento de consultas.
+3. As cenas são ranqueadas. A nota é a média ponderada de cobertura, nuvem, época, resolução e
+   fonte, e cada contribuição é guardada.
+4. Uma cena pode ficar de fora por:
+   - disponibilidade;
+   - `cloud`;
+   - `epoch`;
+   - `no_overlap`;
+   - `budget_bytes`;
+   - `already_chosen`.
+5. A escolha é gulosa: entra a cena que mais cobre o que falta, desempatando pela nota e pelo id.
+6. A foto com `min_coverage` dos pontos coberta sai da busca. As demais vão ao degrau seguinte,
+   e uma cena de fonte que a foto exclui nunca conta para ela.
+7. A busca para quando tudo foi coberto (`covered`), quando acabam os degraus
+   (`steps_exhausted`) ou quando acaba o orçamento (`budget_queries`, `budget_scenes`).

@@ -1,0 +1,368 @@
+{
+  "schema_version": "1.0.0",
+  "search_id": "busca-exemplo",
+  "created_at": "2026-12-16T12:00:00+00:00",
+  "request_sha256": "4b91e736bd563bd678381a6592f9ae0a275279830d467c26c9f1116c45449e4b",
+  "profile": {
+    "profile_id": "busca-espacotemporal",
+    "profile_version": "0.1.0",
+    "sha256": "ef6fa2dddc9a94bba17d587439d3e1b5a269e6d91902a0ff29ee37d5b615f53b",
+    "provisional": true
+  },
+  "epoch": [
+    1964,
+    1967
+  ],
+  "budget": {
+    "queries": 12,
+    "scenes": 20,
+    "bytes": 20000000000
+  },
+  "steps": [
+    {
+      "step": 0,
+      "sources": [
+        "cbers4a-wpm-pan"
+      ],
+      "max_cloud": 10.0,
+      "epoch_margin_years": null,
+      "aoi_growth": 0.0,
+      "queries": [
+        {
+          "source_id": "cbers4a-wpm-pan",
+          "bbox": [
+            -48.3,
+            -13.55,
+            -48.15,
+            -13.27
+          ],
+          "years": null,
+          "max_cloud": 10.0,
+          "scenes": [
+            "cbers-2021"
+          ]
+        }
+      ],
+      "ranked": [
+        {
+          "scene_id": "cbers-2021",
+          "score": 0.62375,
+          "contributions": {
+            "coverage": 0.5,
+            "cloud": 0.95,
+            "epoch": 0.15625,
+            "resolution": 1.0,
+            "source": 1.0
+          },
+          "covers": 25,
+          "reason": null
+        }
+      ],
+      "chosen": [
+        "cbers-2021"
+      ]
+    },
+    {
+      "step": 1,
+      "sources": [
+        "landsat-tm",
+        "spot-pan"
+      ],
+      "max_cloud": 20.0,
+      "epoch_margin_years": 25,
+      "aoi_growth": 1.0,
+      "queries": [
+        {
+          "source_id": "landsat-tm",
+          "bbox": [
+            -48.304619,
+            -13.554492,
+            -48.145381,
+            -13.415508
+          ],
+          "years": [
+            1939,
+            1992
+          ],
+          "max_cloud": 20.0,
+          "scenes": [
+            "tm-1985",
+            "tm-1987",
+            "tm-2005"
+          ]
+        },
+        {
+          "source_id": "spot-pan",
+          "bbox": [
+            -48.304619,
+            -13.554492,
+            -48.145381,
+            -13.415508
+          ],
+          "years": [
+            1939,
+            1992
+          ],
+          "max_cloud": 20.0,
+          "scenes": [
+            "spot-1987"
+          ]
+        }
+      ],
+      "ranked": [
+        {
+          "scene_id": "spot-1987",
+          "score": 0.706667,
+          "contributions": {
+            "coverage": 1.0,
+            "cloud": 1.0,
+            "epoch": 0.333333,
+            "resolution": 0.2,
+            "source": 0.6
+          },
+          "covers": 25,
+          "reason": "requires_authorization"
+        },
+        {
+          "scene_id": "tm-1985",
+          "score": 0.696429,
+          "contributions": {
+            "coverage": 1.0,
+            "cloud": 0.9,
+            "epoch": 0.357143,
+            "resolution": 0.066667,
+            "source": 0.8
+          },
+          "covers": 25,
+          "reason": null
+        },
+        {
+          "scene_id": "tm-2005",
+          "score": 0.681667,
+          "contributions": {
+            "coverage": 1.0,
+            "cloud": 1.0,
+            "epoch": 0.208333,
+            "resolution": 0.066667,
+            "source": 0.8
+          },
+          "covers": 25,
+          "reason": "epoch"
+        },
+        {
+          "scene_id": "tm-1987",
+          "score": 0.616667,
+          "contributions": {
+            "coverage": 1.0,
+            "cloud": 0.4,
+            "epoch": 0.333333,
+            "resolution": 0.066667,
+            "source": 0.8
+          },
+          "covers": 25,
+          "reason": "cloud"
+        }
+      ],
+      "chosen": [
+        "tm-1985"
+      ]
+    }
+  ],
+  "scenes": [
+    {
+      "scene_id": "cbers-2021",
+      "source_id": "cbers4a-wpm-pan",
+      "datetime": "2021-07-12",
+      "cloud": 5.0,
+      "footprint": [
+        [
+          -48.6,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.8
+        ]
+      ],
+      "url": "https://exemplo.invalid/cbers-2021.tif",
+      "size_bytes": 1000000,
+      "availability": "available"
+    },
+    {
+      "scene_id": "spot-1987",
+      "source_id": "spot-pan",
+      "datetime": "1987-09-02",
+      "cloud": 0.0,
+      "footprint": [
+        [
+          -48.6,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.8
+        ]
+      ],
+      "url": "https://exemplo.invalid/spot-1987.tif",
+      "size_bytes": 1000000,
+      "availability": "requires_authorization"
+    },
+    {
+      "scene_id": "tm-1985",
+      "source_id": "landsat-tm",
+      "datetime": "1985-08-01",
+      "cloud": 10.0,
+      "footprint": [
+        [
+          -48.6,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.8
+        ]
+      ],
+      "url": "https://exemplo.invalid/tm-1985.tif",
+      "size_bytes": 1000000,
+      "availability": "available"
+    },
+    {
+      "scene_id": "tm-1987",
+      "source_id": "landsat-tm",
+      "datetime": "1987-07-20",
+      "cloud": 60.0,
+      "footprint": [
+        [
+          -48.6,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.8
+        ]
+      ],
+      "url": "https://exemplo.invalid/tm-1987.tif",
+      "size_bytes": 1000000,
+      "availability": "available"
+    },
+    {
+      "scene_id": "tm-2005",
+      "source_id": "landsat-tm",
+      "datetime": "2005-06-30",
+      "cloud": 0.0,
+      "footprint": [
+        [
+          -48.6,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.8
+        ],
+        [
+          -47.9,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.0
+        ],
+        [
+          -48.6,
+          -13.8
+        ]
+      ],
+      "url": "https://exemplo.invalid/tm-2005.tif",
+      "size_bytes": 1000000,
+      "availability": "available"
+    }
+  ],
+  "chosen": [
+    "cbers-2021",
+    "tm-1985"
+  ],
+  "photos": [
+    {
+      "photo_id": "foto-a",
+      "status": "covered",
+      "coverage": 1.0,
+      "covered_by": [
+        "cbers-2021"
+      ],
+      "step": 0,
+      "reason": null
+    },
+    {
+      "photo_id": "foto-b",
+      "status": "covered",
+      "coverage": 1.0,
+      "covered_by": [
+        "tm-1985"
+      ],
+      "step": 1,
+      "reason": null
+    },
+    {
+      "photo_id": "foto-c",
+      "status": "refused",
+      "coverage": 0.0,
+      "covered_by": [],
+      "step": null,
+      "reason": "unknown_location"
+    }
+  ],
+  "used": {
+    "queries": 3,
+    "scenes": 2,
+    "bytes": 2000000
+  },
+  "stop": "covered"
+}

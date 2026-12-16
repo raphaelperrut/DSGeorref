@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/scene-search-request/1.0.0",
+  "title": "DSGeorref — pedido de busca de cenas de referência",
+  "description": "EPIC-059 (ADR-068 D2). O lote, a época (intervalo de anos ou null) e cada foto: a área provável em graus (EPSG:4326: oeste, sul, leste, norte), ou unknown (recusada até a triagem nacional do EPIC-098), a incerteza em metros e as fontes já tentadas sem sucesso para ela (exclude_sources: a foto que o CBERS não georreferenciou procura uma fonte alternativa, D9).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "lot_id",
+    "epoch",
+    "photos"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "lot_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "epoch": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "photos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo_id",
+          "area",
+          "uncertainty_m",
+          "exclude_sources"
+        ],
+        "properties": {
+          "photo_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "area": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "bounds"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "bbox"
+                  },
+                  "bounds": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    },
+                    "minItems": 4,
+                    "maxItems": 4
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "unknown"
+                  }
+                }
+              }
+            ]
+          },
+          "uncertainty_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "exclude_sources": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

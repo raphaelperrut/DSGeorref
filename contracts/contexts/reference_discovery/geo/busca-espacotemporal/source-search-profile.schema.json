@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/source-search-profile/1.0.0",
+  "title": "DSGeorref — perfil da busca espaçotemporal de cenas de referência",
+  "description": "EPIC-059 (ADR-068 D3 a D5). As fontes na ordem de preferência, com o modo de acesso (public; account: exige conta ou login, e a cena não é escolhida sem credencial; mirror: pasta local), os pesos do ranking explicável, a escala da época, o ano usado sem época (um ano anterior a todas as fontes prefere a cena mais antiga), a nuvem assumida quando a cena não diz, a grade de pontos e a cobertura mínima por foto, os degraus da expansão (nuvem máxima, margem de época, fontes admitidas, crescimento da área pela incerteza) e o orçamento (consultas, cenas e bytes). Sempre provisório até o benchmark.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "profile_version",
+    "provisional",
+    "sources",
+    "weights",
+    "epoch_scale_years",
+    "default_epoch_year",
+    "unknown_cloud",
+    "grid",
+    "min_coverage",
+    "steps",
+    "budget"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "profile_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "label",
+          "sensor",
+          "gsd_m",
+          "years",
+          "access",
+          "provider_id",
+          "class_id"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sensor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gsd_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "years": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "access": {
+            "enum": [
+              "public",
+              "account",
+              "mirror"
+            ]
+          },
+          "provider_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "class_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          }
+        }
+      }
+    },
+    "weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "coverage",
+        "cloud",
+        "epoch",
+        "resolution",
+        "source"
+      ],
+      "properties": {
+        "coverage": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cloud": {
+          "type": "number",
+          "minimum": 0
+        },
+        "epoch": {
+          "type": "number",
+          "minimum": 0
+        },
+        "resolution": {
+          "type": "number",
+          "minimum": 0
+        },
+        "source": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "epoch_scale_years": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "default_epoch_year": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "unknown_cloud": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "grid": {
+      "type": "integer",
+      "minimum": 2
+    },
+    "min_coverage": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "max_cloud",
+          "epoch_margin_years",
+          "sources",
+          "aoi_growth"
+        ],
+        "properties": {
+          "max_cloud": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "epoch_margin_years": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+            }
+          },
+          "aoi_growth": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "queries",
+        "scenes",
+        "bytes"
+      ],
+      "properties": {
+        "queries": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "scenes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

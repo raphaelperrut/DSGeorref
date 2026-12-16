@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-search/1.0.0",
+  "title": "DSGeorref — resultado da busca espaçotemporal de cenas de referência",
+  "description": "EPIC-059 (ADR-068 D4 a D6, REQ-SRC-004). O pedido e o perfil pelo SHA-256 do JSON canônico, a época e o orçamento; os degraus, cada um com as consultas feitas aos catálogos (fonte, caixa, anos, nuvem máxima e as cenas respondidas), o ranking (nota, contribuição de cada critério, pontos cobertos e o motivo de não poder ser escolhida: disponibilidade do gateway, cloud, epoch, no_overlap, budget_bytes ou already_chosen) e as cenas escolhidas; toda cena vista; as escolhidas; a cobertura de cada foto (covered, partial, uncovered ou refused com unknown_location); o orçamento usado e o motivo da parada. Lido de volta, o resultado é buscado de novo com as respostas que gravou: precisa ser o que o pedido, o perfil e as respostas dão.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "search_id",
+    "created_at",
+    "request_sha256",
+    "profile",
+    "epoch",
+    "budget",
+    "steps",
+    "scenes",
+    "chosen",
+    "photos",
+    "used",
+    "stop"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "search_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256",
+        "provisional"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+        },
+        "profile_version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "provisional": {
+          "type": "boolean"
+        }
+      }
+    },
+    "epoch": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "queries",
+        "scenes",
+        "bytes"
+      ],
+      "properties": {
+        "queries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scenes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "sources",
+          "max_cloud",
+          "epoch_margin_years",
+          "aoi_growth",
+          "queries",
+          "ranked",
+          "chosen"
+        ],
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+            }
+          },
+          "max_cloud": {
+            "type": "number"
+          },
+          "epoch_margin_years": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "aoi_growth": {
+            "type": "number"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_id",
+                "bbox",
+                "years",
+                "max_cloud",
+                "scenes"
+              ],
+              "properties": {
+                "source_id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+                },
+                "bbox": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                },
+                "years": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "integer"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    }
+                  ]
+                },
+                "max_cloud": {
+                  "type": "number"
+                },
+                "scenes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "ranked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scene_id",
+                "score",
+                "contributions",
+                "covers",
+                "reason"
+              ],
+              "properties": {
+                "scene_id": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "contributions": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "coverage",
+                    "cloud",
+                    "epoch",
+                    "resolution",
+                    "source"
+                  ],
+                  "properties": {
+                    "coverage": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "cloud": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "epoch": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "resolution": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "source": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  }
+                },
+                "covers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "chosen": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scene_id",
+          "source_id",
+          "datetime",
+          "cloud",
+          "footprint",
+          "url",
+          "size_bytes",
+          "availability"
+        ],
+        "properties": {
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "datetime": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}"
+          },
+          "cloud": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 100
+          },
+          "footprint": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "availability": {
+            "type": "string",
+            "pattern": "^[a-z][a-z_]{1,63}$"
+          }
+        }
+      }
+    },
+    "chosen": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "photos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo_id",
+          "status",
+          "coverage",
+          "covered_by",
+          "step",
+          "reason"
+        ],
+        "properties": {
+          "photo_id": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "covered",
+              "partial",
+              "uncovered",
+              "refused"
+            ]
+          },
+          "coverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "covered_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "step": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "used": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "queries",
+        "scenes",
+        "bytes"
+      ],
+      "properties": {
+        "queries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scenes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "stop": {
+      "enum": [
+        "covered",
+        "steps_exhausted",
+        "budget_queries",
+        "budget_scenes"
+      ]
+    }
+  }
+}

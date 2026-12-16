@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0.0",
+  "lot_id": "lote-exemplo",
+  "epoch": [
+    1964,
+    1967
+  ],
+  "photos": [
+    {
+      "photo_id": "foto-a",
+      "area": {
+        "kind": "bbox",
+        "bounds": [
+          -48.3,
+          -13.4,
+          -48.15,
+          -13.27
+        ]
+      },
+      "uncertainty_m": 500.0,
+      "exclude_sources": []
+    },
+    {
+      "photo_id": "foto-b",
+      "area": {
+        "kind": "bbox",
+        "bounds": [
+          -48.3,
+          -13.55,
+          -48.15,
+          -13.42
+        ]
+      },
+      "uncertainty_m": 500.0,
+      "exclude_sources": [
+        "cbers4a-wpm-pan"
+      ]
+    },
+    {
+      "photo_id": "foto-c",
+      "area": {
+        "kind": "unknown"
+      },
+      "uncertainty_m": 0.0,
+      "exclude_sources": []
+    }
+  ]
+}
