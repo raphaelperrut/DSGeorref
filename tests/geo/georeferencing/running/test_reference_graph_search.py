@@ -929,3 +929,48 @@ def test_contradicting_alternatives_are_measured_split_and_evaluated(
     before = {r["pair_id"]: r["graph"]["status"] for r in report["pairs"] if "graph" in r}
     now = {r["pair_id"]: r["graph"]["status"] for r in after["pairs"] if "graph" in r}
     assert now == {**before, C: "unresolved"}
+
+
+def test_the_ast10_sensitivity_benchmark_follows_from_its_graphs() -> None:
+    """EPIC-056 Lote 4b (ADR-066 D8; Owner's run, 15/12/2026): in each split the recorded
+    graph parses (lineage 1.3.0, the project's), the check found nothing to invalidate, the
+    sensitivity recorded is what the domain gives that graph with the provisional profile,
+    the evaluation summary is what graph_summary gives its photos, and nothing recovered is
+    worse than its own direct homography."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import graph_sensitivity as gs
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.graph_evaluating import (
+        graph_summary,
+    )
+
+    path = ROOT / "infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-056-sensibilidade.json"
+    benchmark = json.loads(path.read_text(encoding="utf-8"))
+    assert (ROOT / benchmark["commands"]).is_file()
+    profile_path = ROOT / benchmark["sensitivity_profile"]["path"]
+    profile = gs.parse_profile(json.loads(profile_path.read_text("utf-8")))
+    assert profile.provisional  # no alternatives in the AST-10: the limit is not calibrated
+    for name, found in benchmark["splits"].items():
+        graph = g.parse_graph(found["graph"])
+        assert found["graph"]["schema_version"] == "1.3.0" and graph.project is not None, name
+        assert found["check"] == {"ok": True, "changed": {}, "invalidated": []}, name
+        shaped = g.Graphish(graph.nodes, graph.edges, graph.diagnostics, graph.searches)
+        computed = g.analyse(shaped, {}, profile)
+        recorded = found["sensitivity"]
+        assert computed["components"] == recorded["components"], name
+        assert computed["inconsistent"] == recorded["inconsistent"] == [], name
+        assert recorded["graph"] is None and not any(
+            p["graph_alternatives"] for p in found["photos"]
+        )
+        rows = []
+        for p in found["photos"]:
+            row = {k: v for k, v in p.items() if k.endswith("_rmse_m") and v is not None}
+            row |= {"pair_id": p["pair_id"], "verdict": p["verdict"], "rmse_m": p["direct_rmse_m"]}
+            row["graph"] = {k: p[k] for k in ("status", "via", "reason", "via_hop", "mosaic")}
+            row["graph"]["approved"] = False
+            if p["graph_product"]:
+                row["graph_product"] = {"product": p["graph_product"]}
+            rows.append(row)
+        summary = graph_summary(rows)
+        assert {k: summary[k] for k in found["summary"]} == found["summary"], name
+        assert summary["recovered_worse_than_direct"] == 0, name
+        resolved = {p["pair_id"] for p in found["photos"] if p["status"] != "unresolved"}
+        assert {k for k, v in graph.resolution.items() if v["status"] != "unresolved"} == resolved

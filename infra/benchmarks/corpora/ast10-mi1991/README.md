@@ -474,3 +474,19 @@ de development foram refeitos depois da correção do PR #1257.
 
 O limite do perfil é calibrado no Lote 4b, comparando a divergência da sensibilidade com o
 `true_spread_m` da avaliação.
+
+### Rodada do Owner (15/12/2026): `benchmark-epic-056-sensibilidade.json`
+
+Grafo de dois saltos com mosaico e `--project`, nas duas partições:
+
+| Partição | Utilizáveis (antes → depois) | Mediana como renderizadas | Check | Inconsistentes |
+|---|---|---|---|---|
+| development | 11 → 14 | 19,4 m | limpo | nenhuma |
+| validation_protected | 5 → 5 | 22,5 m | limpo | nenhuma |
+
+- **Check:** nas duas partições nada mudou. A auditoria da evidência de cada aresta voltou limpa: candidato, veredito, pose e raster de referência.
+- **Sensibilidade em development:**
+  - a seed 03712 é a articulação de maior alavancagem: sem ela, 03710, 03711 e 03713 perdem o resultado;
+  - 03708 e 03711 têm alavancagem 1, pelo mosaico de 03710;
+  - as três arestas escolhidas são pontes de apoio único.
+- **Alternativas:** nenhuma dependente teve duas tentativas verificadas. O limite de divergência (50 m) não pôde ser calibrado, e o perfil continua provisório.
