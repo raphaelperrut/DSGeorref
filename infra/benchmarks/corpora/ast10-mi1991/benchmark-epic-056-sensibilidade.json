@@ -1,0 +1,1873 @@
+{
+ "schema_version": "1.0.0",
+ "benchmark": "epic-056-sensibilidade",
+ "epic": "EPIC-056",
+ "issue": 418,
+ "description": "Máquina de estados, lineage e sensibilidade do grafo de referências (ADR-066) no AST-10, development e validation_protected, rodada no PC do Owner em 15/12/2026 com epic-056-sensibilidade.ps1: grafo de dois saltos com mosaico e --project (regra da ortofoto, ADR-065 emendada), check com a auditoria da evidência no disco, sensibilidade com o perfil provisório sensibilidade-do-grafo-0.1.0 e avaliação contra o gabarito.",
+ "commands": "infra/benchmarks/corpora/ast10-mi1991/epic-056-sensibilidade.ps1",
+ "commands_sha256": "687a8da48497149f0954571bd54ef895608f9681e18dbdc39b92ef591b3a9a01",
+ "corpus": {
+  "corpus_id": "ast10-mi1991",
+  "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e"
+ },
+ "run": "benchmark-epic-111-orto.json (mesmos candidatos e vereditos)",
+ "components": "benchmark-epic-054-componentes.json (perfil componentes-provisorios-0.2.0)",
+ "pack": {
+  "pack": "disk-lightglue-onnx@1.0.0",
+  "pack_sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4"
+ },
+ "sgv": {
+  "profile": "sgv-aerofoto-historica@0.3.0",
+  "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+ },
+ "matching_profile_sha256": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f",
+ "project": {
+  "sha256": "c5495c0446438c93399d8efa67b825b5fb8ac1dab40ff137938e32c5d584cf0b",
+  "camera_profile_sha256": "35425028a0c51eaa5154b9974e5170f6cb96739c420527e22b7d90c4765be6b7",
+  "ortho_profile": "ortorretificacao-0.2.0",
+  "mirror_sha256": "f1676f06b50a6a063613bb07cc7295a5dfe088277d2d595f63bca772723c7c9a"
+ },
+ "sensitivity_profile": {
+  "path": "infra/discovery-profiles/sensibilidade-do-grafo-0.1.0.json",
+  "sha256": "a7477ff3fe6872fa11e77e4d9ef9de45fdea116f2d0663d4bbb455f16fa1a92c"
+ },
+ "splits": {
+  "development": {
+   "graph_sha256": "b69dfbff3bd16d1c8ef2fd1199b5c6cc88890a83efd3f5b444be8a47b4693d08",
+   "seconds": 833,
+   "camera_seeds": {
+    "plausible": 15,
+    "failed": 0
+   },
+   "waves": [
+    {
+     "hop": 1,
+     "dependents": 4,
+     "references": 11,
+     "attempts": 6,
+     "recovered": 2,
+     "seconds": 557.0
+    },
+    {
+     "hop": 2,
+     "dependents": 2,
+     "references": 2,
+     "attempts": 2,
+     "recovered": 0,
+     "seconds": 111.5
+    },
+    {
+     "hop": null,
+     "stage": "mosaic",
+     "dependents": 2,
+     "references": 13,
+     "attempts": 2,
+     "recovered": 1,
+     "seconds": 152.3
+    }
+   ],
+   "check": {
+    "ok": true,
+    "changed": {},
+    "invalidated": []
+   },
+   "sensitivity": {
+    "ok": true,
+    "changed": {},
+    "components": {
+     "c007": {
+      "articulations": [
+       {
+        "node": "ast10-03708-positivo",
+        "leverage": 1,
+        "losers": [
+         "ast10-03710-positivo"
+        ]
+       },
+       {
+        "node": "ast10-03711-positivo",
+        "leverage": 1,
+        "losers": [
+         "ast10-03710-positivo"
+        ]
+       },
+       {
+        "node": "ast10-03712-positivo",
+        "leverage": 3,
+        "losers": [
+         "ast10-03710-positivo",
+         "ast10-03711-positivo",
+         "ast10-03713-positivo"
+        ]
+       }
+      ],
+      "bridges": [
+       {
+        "edge_id": "ast10-03711-positivo--ast10-03712-positivo",
+        "dependent": "ast10-03711-positivo",
+        "leverage": 2,
+        "losers": [
+         "ast10-03710-positivo",
+         "ast10-03711-positivo"
+        ],
+        "single_support": true
+       },
+       {
+        "edge_id": "ast10-03713-positivo--ast10-03712-positivo",
+        "dependent": "ast10-03713-positivo",
+        "leverage": 1,
+        "losers": [
+         "ast10-03713-positivo"
+        ],
+        "single_support": true
+       },
+       {
+        "edge_id": "ast10-03710-positivo--ast10-03711-positivo+ast10-03712-positivo+ast10-03708-positivo",
+        "dependent": "ast10-03710-positivo",
+        "leverage": 1,
+        "losers": [
+         "ast10-03710-positivo"
+        ],
+        "single_support": true
+       }
+      ],
+      "alternatives": []
+     }
+    },
+    "inconsistent": [],
+    "graph": null
+   },
+   "summary": {
+    "photos": 15,
+    "usable_before": 11,
+    "usable_after": 14,
+    "seeds": 11,
+    "recovered": 3,
+    "unresolved": 1,
+    "unresolved_reasons": {
+     "all_neighbours_refused": 1
+    },
+    "recovered_by": {
+     "hop_1": 2,
+     "hop_2": 1,
+     "mosaic": 1
+    },
+    "median_rmse_m_usable_as_rendered": 19.4,
+    "recovered_worse_than_direct": 0,
+    "alternatives": {
+     "dependents": 0,
+     "true_spread_m": {}
+    }
+   },
+   "photos": [
+    {
+     "pair_id": "ast10-03702-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 71.2,
+     "product_rmse_m": 16.1,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03703-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 63.4,
+     "product_rmse_m": 20.9,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03704-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 47.9,
+     "product_rmse_m": 17.9,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03705-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 60.4,
+     "product_rmse_m": 23.0,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03706-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 107.8,
+     "product_rmse_m": 16.5,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03707-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 107.5,
+     "product_rmse_m": 16.0,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03708-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 107.0,
+     "product_rmse_m": 11.8,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03709-positivo",
+     "verdict": "reviewable",
+     "status": "unresolved",
+     "via": null,
+     "reason": "all_neighbours_refused",
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 97.5,
+     "product_rmse_m": 97.5,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03710-positivo",
+     "verdict": "reviewable",
+     "status": "dependent",
+     "via": "ast10-03711-positivo",
+     "reason": null,
+     "via_hop": 2,
+     "mosaic": [
+      "ast10-03712-positivo",
+      "ast10-03708-positivo"
+     ],
+     "direct_rmse_m": 101.1,
+     "product_rmse_m": 101.1,
+     "graph_rmse_m": 200.3,
+     "graph_product": "orthophoto",
+     "graph_product_rmse_m": 45.1,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03711-positivo",
+     "verdict": "reviewable",
+     "status": "dependent",
+     "via": "ast10-03712-positivo",
+     "reason": null,
+     "via_hop": 1,
+     "mosaic": [],
+     "direct_rmse_m": 155.5,
+     "product_rmse_m": 155.5,
+     "graph_rmse_m": 145.3,
+     "graph_product": "orthophoto",
+     "graph_product_rmse_m": 52.4,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03712-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 114.8,
+     "product_rmse_m": 21.0,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-03713-positivo",
+     "verdict": "reviewable",
+     "status": "dependent",
+     "via": "ast10-03712-positivo",
+     "reason": null,
+     "via_hop": 1,
+     "mosaic": [],
+     "direct_rmse_m": 126.9,
+     "product_rmse_m": 126.9,
+     "graph_rmse_m": 65.9,
+     "graph_product": "orthophoto",
+     "graph_product_rmse_m": 25.2,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-8448-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 125.9,
+     "product_rmse_m": 14.7,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-8449-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 60.0,
+     "product_rmse_m": 16.7,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-8450-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 111.3,
+     "product_rmse_m": 64.6,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    }
+   ],
+   "graph": {
+    "schema_version": "1.3.0",
+    "graph_id": "grafo-ast10-mi1991-20261215T220703Z",
+    "created_at": "2026-12-15T22:07:03+00:00",
+    "run": {
+     "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+     "run_profile_sha256": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f",
+     "sgv_profile": {
+      "profile_id": "sgv-aerofoto-historica",
+      "profile_version": "0.3.0",
+      "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+     },
+     "project": {
+      "sha256": "c5495c0446438c93399d8efa67b825b5fb8ac1dab40ff137938e32c5d584cf0b",
+      "camera_profile_sha256": "35425028a0c51eaa5154b9974e5170f6cb96739c420527e22b7d90c4765be6b7",
+      "ortho_profile": "ortorretificacao-0.2.0",
+      "mirror_sha256": "f1676f06b50a6a063613bb07cc7295a5dfe088277d2d595f63bca772723c7c9a"
+     }
+    },
+    "previous": null,
+    "profile": {
+     "max_depth": 2,
+     "choice": "transfer_error_then_coverage",
+     "attempts_per_photo": 3,
+     "attempts_total": null,
+     "mosaic": true
+    },
+    "nodes": [
+     {
+      "node_id": "ast10-03702-positivo",
+      "target_asset_id": "ast10-03702",
+      "candidate_sha256": "6c15e1e428a386d9249976f4e6ac3ef4ab72d6512a3188e69a2b3fe8d0470126",
+      "verdict_sha256": "7f57e0773715f8dbe9e8305e94ec15a44f5620b18619792f0aec035f2b69bd85",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "27c6180210206b24b6909585b8858f38bee29b52a57c7f3e95b0f6811f256252"
+     },
+     {
+      "node_id": "ast10-03703-positivo",
+      "target_asset_id": "ast10-03703",
+      "candidate_sha256": "1beb5b288c5838f767a3b6d956aea0c93bbbcedfb66e4ce57af3ed400d16429c",
+      "verdict_sha256": "bc5100a82ca317a2e8fcea2db81e072b8bbfd2395bdf1955de1edba5e1a40e10",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "f1e195340f4feabe116815599434a2ba4e0ddafe188006b22ea909e4f5c4918e"
+     },
+     {
+      "node_id": "ast10-03704-positivo",
+      "target_asset_id": "ast10-03704",
+      "candidate_sha256": "06944702cb089bc811e60ff1d3d4b9a96f56d036c8b5d118af4fb84c31e1670d",
+      "verdict_sha256": "868759eba1b34b59bcb87a6142da7c277fa67b9d199c08e1a11ff254396b4aac",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "6d2e0f6def607721e340593b8ceba5a7aa4ac5ba63850a3ba00efc10c39a1714"
+     },
+     {
+      "node_id": "ast10-03705-positivo",
+      "target_asset_id": "ast10-03705",
+      "candidate_sha256": "e2647a2b08ecba2f5c5ac61673be60efbbcd307a2f2a8a7296d7c6952bc0bbca",
+      "verdict_sha256": "15cb950f77cc1ce54a2b17c39a61afc56e67aad90c38103cf759d12f8ae22a8f",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "7eaed430237df52a15940cc02e3ebe06af044ab15e803734dff1a7c45c8f73ea"
+     },
+     {
+      "node_id": "ast10-03706-positivo",
+      "target_asset_id": "ast10-03706",
+      "candidate_sha256": "a863d2997f821bd04e243e9f146ab7b11efc94975f450b1e5ed5ae79e4970b2b",
+      "verdict_sha256": "bc028702a08768e6f973f4325a845de9ebd48613b2a48e1450d739d6ce17acbd",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "e2b044d69d41c09425505af1c66f97298dea5f36f9417b4e92a998b3d15d86ef"
+     },
+     {
+      "node_id": "ast10-03707-positivo",
+      "target_asset_id": "ast10-03707",
+      "candidate_sha256": "eafe5e92fbe72ad8585560c6f519c1f71f48457b57b517c19d4ad79ef95b9b09",
+      "verdict_sha256": "9475c0dcff344ec62dcda07b4f251e560d3908f551a288952869a1d99e33d8af",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "3da5febdc2aa932d869dad616056182183a4ff89701fd2d36b47d031ea5bf3c9"
+     },
+     {
+      "node_id": "ast10-03708-positivo",
+      "target_asset_id": "ast10-03708",
+      "candidate_sha256": "50bb6ea696a2757fd9fb076c9d9db8ce1b83cdaa72eea7d6461d3d31bab0ac27",
+      "verdict_sha256": "c8e824ec262264f0432532c1598d942d62209f94e5b54429459b5538d19b022a",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "3743669123fb7c32ebd4f5fc4adebae38b106faa36bbfad52e783924ac29b103"
+     },
+     {
+      "node_id": "ast10-03709-positivo",
+      "target_asset_id": "ast10-03709",
+      "candidate_sha256": "5514bfa0330f40501955e98e4673dca6858170148c37efa35638cb50197545a6",
+      "verdict_sha256": "38e21c3aba7288c561bbc768af49f7455859fbc4eb64f44dcb23ea376f85ce3f",
+      "verdict": "reviewable",
+      "approval": null,
+      "pose_sha256": "375bb2f741665c79bfe3a7aa9e51dbad793a0ab3782f234548ed27eddf5518dd"
+     },
+     {
+      "node_id": "ast10-03710-positivo",
+      "target_asset_id": "ast10-03710",
+      "candidate_sha256": "d99f8902716513fe3baeb28a1355c2f5ecf00fb5e83d8afab93a4487a7396dcd",
+      "verdict_sha256": "af872c8ea9ee3eb3b91fd7a9ca266337c0c013d0a78b7157e7031e3f69ee884d",
+      "verdict": "reviewable",
+      "approval": null,
+      "pose_sha256": "bf7a9f6841ec7f797ec7106c968aa0960c08ca00e1a1f373f121fa07f1adc82d"
+     },
+     {
+      "node_id": "ast10-03711-positivo",
+      "target_asset_id": "ast10-03711",
+      "candidate_sha256": "b62d647c6292212b3f1340dc297453019aa305ae8fd7bfe4a735b3999fb47011",
+      "verdict_sha256": "31c146c010ad15f5f9c7f9a80cdb3b4f6567435bc7506971c1af4344011de52b",
+      "verdict": "reviewable",
+      "approval": null,
+      "pose_sha256": "6fc31ec4cde18c9c1261214081a681c2fbc59e86417099dd6372002fed22e162"
+     },
+     {
+      "node_id": "ast10-03712-positivo",
+      "target_asset_id": "ast10-03712",
+      "candidate_sha256": "6a287fbc1fc5b9e4027c33773cf9f51b83b1d109ebc4048cf0ce7c2b0bff76d6",
+      "verdict_sha256": "065d1403952a976317048b261b412a332830eacd75d24b1660963236773e9e20",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "e1bd130ea73c8e032beb9cdb1bfb4b32e60085e349d9b5e975c1c9c2806dd99e"
+     },
+     {
+      "node_id": "ast10-03713-positivo",
+      "target_asset_id": "ast10-03713",
+      "candidate_sha256": "8bb8dfe48aadc80a9aef33e318ab6e157db8737ba428cbbacb07984d879b7cb5",
+      "verdict_sha256": "b19d2076c94290e7a49d225ae44fa9942595feb331161d5090a24656352f7f82",
+      "verdict": "reviewable",
+      "approval": null,
+      "pose_sha256": "2ec50e61d5c2514e11da4e31c3993b73cd96c5d1c4f04548830cf1ad8cecca73"
+     },
+     {
+      "node_id": "ast10-8448-positivo",
+      "target_asset_id": "ast10-8448",
+      "candidate_sha256": "eb5cc67b899104bf0575b489176fe299b184a1a19cc31a1de2b612c2f0f4414e",
+      "verdict_sha256": "7fb53adaa2d43f1f8c1c7d2c255edda7801b44744e3d69bdb8c5407793c56a95",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "4dabe8e7d3bd39d8f0513ea5cff65f04a60dac50201b03280decc78b97f3cec8"
+     },
+     {
+      "node_id": "ast10-8449-positivo",
+      "target_asset_id": "ast10-8449",
+      "candidate_sha256": "2421af4d9b56b8bb0beb21e0b5d6d925ce47976ba8b5ace11f65584311f9a9ac",
+      "verdict_sha256": "6bf96228531d930728e80da59a08734d7e70945657270854a994142b4a507544",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "b087be71a0c70d580c59aa77ffb173427e33074c4ce1ae77e6d3ecbc080b38ad"
+     },
+     {
+      "node_id": "ast10-8450-positivo",
+      "target_asset_id": "ast10-8450",
+      "candidate_sha256": "2fa995dbd4316620ab1ef66ab13d1277d110d2abe02df2b79d6190432a942656",
+      "verdict_sha256": "f9108d181007e3b2d3b25051b18094be592dbf80f608df662257d888198eb21e",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "425ad8cdd1e4ab3037ef2ef0b9fb07271c7e9b6c4c3598959fb350ec95aa1d93"
+     }
+    ],
+    "edges": [
+     {
+      "edge_id": "ast10-03702-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-03702-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03703-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-03703-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03704-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-03704-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03705-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-03705-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03706-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-03706-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03707-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-03707-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03708-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-03708-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03712-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-03712-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-8448-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-8448-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-8449-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-8449-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-8450-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-8450-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03709-positivo--ast10-03708-positivo",
+      "kind": "intra",
+      "source": "ast10-03709-positivo",
+      "target": "ast10-03708-positivo",
+      "state": "refused",
+      "reason": "sgv_reviewable:review",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "d84dd24006e28c8f626613c500d7dce5a951171b8a8e2ab2efe4be121b8b3faf",
+       "verdict_sha256": "06b6e216266434c6efc4b4781d689f86a4f882a2de7846450e2892106c481440",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 12.193821,
+       "coverage_cells": 0.75,
+       "inlier_ratio": 0.661247,
+       "pose_sha256": "8401cde1f6592102cec59da50728f528101fe758979ad21278e8ceae66b398d5",
+       "reference_sha256": "934cd6abe3f246e0416e71d10589f5f5b8aa0e6071416ae4f3125110de147f03"
+      },
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03709-positivo--ast10-03707-positivo",
+      "kind": "intra",
+      "source": "ast10-03709-positivo",
+      "target": "ast10-03707-positivo",
+      "state": "refused",
+      "reason": "sgv_rejected:insufficient_evidence",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "f5df05b93c646a116850e0364b3bc5d0bc85407c3eaf060e7a10ff6eddf07703",
+       "verdict_sha256": "a14f51e13456131ec450bc02f68d36f1646a72e665cf7288bedd53ecf1c32b82",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 16.8379,
+       "coverage_cells": 0.25,
+       "inlier_ratio": 0.611446,
+       "pose_sha256": "cdb9884b070d5d767db2a9f78d24d53d088186a7c7773a6678c45041e8b6ecf8",
+       "reference_sha256": "4623f0747794eb17b218cabbf6ae7180d32b984979e716499e698fdb680cc804"
+      },
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03710-positivo--ast10-03712-positivo",
+      "kind": "intra",
+      "source": "ast10-03710-positivo",
+      "target": "ast10-03712-positivo",
+      "state": "refused",
+      "reason": "sgv_rejected:insufficient_evidence",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "3fe84ddd22464336147427df17a0d059ff8e490932250865abf1b7262a680fc8",
+       "verdict_sha256": "3d1285466393bbd75b1646e4fcf5d057a9c2f7a4042977c5d15b9728f63aaca8",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 13.863896,
+       "coverage_cells": 0.25,
+       "inlier_ratio": 0.427083,
+       "pose_sha256": "bb3917f68f57760629741632ebfb233d7491a9702411969ae6f1823124b13aeb",
+       "reference_sha256": "f3b35c86c42a1a46db0272ef03a6c93e181c6cecedf961eee6147ae2f2fc1aa4"
+      },
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03710-positivo--ast10-03708-positivo",
+      "kind": "intra",
+      "source": "ast10-03710-positivo",
+      "target": "ast10-03708-positivo",
+      "state": "refused",
+      "reason": "sgv_rejected:insufficient_evidence",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "03a449a1a137b4e0f43bb23b44a836abe4a69f3f89e9fd86d15efafcea5f0694",
+       "verdict_sha256": "01b5c2f995032d2e8618de4ef5f4de1bc5c042825f51a88ece8972b5668e033c",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 14.411904,
+       "coverage_cells": 0.1875,
+       "inlier_ratio": 0.536765,
+       "pose_sha256": "8d2f08619389ea824d16d95b119a6e3b7fcad52810823d9670ca0aeb524c8ef1",
+       "reference_sha256": "934cd6abe3f246e0416e71d10589f5f5b8aa0e6071416ae4f3125110de147f03"
+      },
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03711-positivo--ast10-03712-positivo",
+      "kind": "intra",
+      "source": "ast10-03711-positivo",
+      "target": "ast10-03712-positivo",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "91651526380124c76b313810ed9a02a7f91fa95962babc90473305f5579459af",
+       "verdict_sha256": "e56129b39c3874a2a37d091bc7ff250e5941b8c98124d979e05a419e7f52bb82",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 19.43521,
+       "coverage_cells": 0.5,
+       "inlier_ratio": 0.508349,
+       "pose_sha256": "996a212c9d8179dd12d71eb68ecf0ad14f41dace04db5636126030d4d957622d",
+       "reference_sha256": "f3b35c86c42a1a46db0272ef03a6c93e181c6cecedf961eee6147ae2f2fc1aa4"
+      },
+      "chosen": true,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03713-positivo--ast10-03712-positivo",
+      "kind": "intra",
+      "source": "ast10-03713-positivo",
+      "target": "ast10-03712-positivo",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "46ca84a272f1e911f40c75419b9167b165e58038162441fbc9c98a0adb398898",
+       "verdict_sha256": "e1e2bffb0b0929b2a954d4c18bf7137e79a39d3836d9dc3ebb9f01fafeca19ed",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 17.514669,
+       "coverage_cells": 0.75,
+       "inlier_ratio": 0.715559,
+       "pose_sha256": "767db818713dd8bbea9fbe80d90d324c64f1d7c6ab73a8e36973a536d05ba853",
+       "reference_sha256": "f3b35c86c42a1a46db0272ef03a6c93e181c6cecedf961eee6147ae2f2fc1aa4"
+      },
+      "chosen": true,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03709-positivo--ast10-03711-positivo",
+      "kind": "intra",
+      "source": "ast10-03709-positivo",
+      "target": "ast10-03711-positivo",
+      "state": "refused",
+      "reason": "sgv_rejected:insufficient_evidence",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "10334b251b868b672d8486c4cc2a775d299d71fa4270b838737e742a272b6836",
+       "verdict_sha256": "1f7284c42c80bfe9203e2bc7d019da87870349070a1a12db22e89687757b6535",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 17.915795,
+       "coverage_cells": 0.25,
+       "inlier_ratio": 0.539062,
+       "pose_sha256": "b12e88f937941940ea2f3e9f40aecce3261d7aabf2877ae56cec9899b5b7a5c8",
+       "reference_sha256": "2b2ea37a45744fd3ad548b720b8897fd769d606b7ebf179574db456fb511298d"
+      },
+      "chosen": false,
+      "hop": 2,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03710-positivo--ast10-03711-positivo",
+      "kind": "intra",
+      "source": "ast10-03710-positivo",
+      "target": "ast10-03711-positivo",
+      "state": "refused",
+      "reason": "sgv_reviewable:review",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "e8567073e85ac3ffb0e6adfeb3d38a707188160c7d26724f2c28545d1ffc07d6",
+       "verdict_sha256": "776c2c81a413b2d909f467534039215bdbb7de72de2ebab7c1a7ad325b436b13",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 15.31061,
+       "coverage_cells": 0.625,
+       "inlier_ratio": 0.604772,
+       "pose_sha256": "63c0b0eaf4dc5bf6e4d31ffa195ef9d73e5c7d416d0bdd84356746e413697415",
+       "reference_sha256": "2b2ea37a45744fd3ad548b720b8897fd769d606b7ebf179574db456fb511298d"
+      },
+      "chosen": false,
+      "hop": 2,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-03709-positivo--ast10-03708-positivo+ast10-03707-positivo+ast10-03711-positivo",
+      "kind": "intra",
+      "source": "ast10-03709-positivo",
+      "target": "ast10-03708-positivo",
+      "state": "refused",
+      "reason": "sgv_reviewable:review",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "32aeba55d3f4ab9e9acb1b0babb0b572bdcd0c491764da034e5114e7203c204c",
+       "verdict_sha256": "5747837b399af15ea89a6e84bb5bca512ee40cc8f75d1d189a1fe6a9ad8ab3aa",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 14.88027,
+       "coverage_cells": 0.9375,
+       "inlier_ratio": 0.601761,
+       "pose_sha256": "8c6e8152a4cd5753814bc5d8cb0ec5d50e4255c7812adea82f8acd6ef033ef7a",
+       "reference_sha256": "becda17f07b92685d4cb7a74d78b8c470cca9db7a2eacc41210904380b890adb"
+      },
+      "chosen": false,
+      "hop": 2,
+      "mosaic": [
+       "ast10-03707-positivo",
+       "ast10-03711-positivo"
+      ]
+     },
+     {
+      "edge_id": "ast10-03710-positivo--ast10-03711-positivo+ast10-03712-positivo+ast10-03708-positivo",
+      "kind": "intra",
+      "source": "ast10-03710-positivo",
+      "target": "ast10-03711-positivo",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "171f67f7de339e5265d7919c288902fc5dbd6aff5921d838638ce185a68520bb",
+       "verdict_sha256": "81f7de78b0cec0f086d836583aa796a1e9e480113a6702e62c0ab5646c19cfe3",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 15.112045,
+       "coverage_cells": 0.8125,
+       "inlier_ratio": 0.608894,
+       "pose_sha256": "e17c0e987e8cc35f2e5036a3cd81b40e48a29fe2208471833c87bd18987a0663",
+       "reference_sha256": "33d5119d3b92b3e605bc52e550aebd6b35804c36df48523ed089262534b2beaf"
+      },
+      "chosen": true,
+      "hop": 2,
+      "mosaic": [
+       "ast10-03712-positivo",
+       "ast10-03708-positivo"
+      ]
+     }
+    ],
+    "diagnostics": {},
+    "search": {
+     "ast10-03709-positivo": [
+      {
+       "node": "ast10-03707-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.209921,
+       "overlap": 0.1997,
+       "state": "tried",
+       "reason": null
+      },
+      {
+       "node": "ast10-03708-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.484334,
+       "overlap": 0.5728,
+       "state": "tried",
+       "reason": null
+      },
+      {
+       "node": "ast10-03710-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.489735,
+       "overlap": 0.5741,
+       "state": "incompatible",
+       "reason": "not_a_reference"
+      },
+      {
+       "node": "ast10-03711-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.198721,
+       "overlap": 0.1624,
+       "state": "tried",
+       "reason": null
+      }
+     ],
+     "ast10-03710-positivo": [
+      {
+       "node": "ast10-03708-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.195769,
+       "overlap": 0.1507,
+       "state": "tried",
+       "reason": null
+      },
+      {
+       "node": "ast10-03709-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.489735,
+       "overlap": 0.5623,
+       "state": "incompatible",
+       "reason": "already_resolved"
+      },
+      {
+       "node": "ast10-03711-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.475725,
+       "overlap": 0.5758,
+       "state": "tried",
+       "reason": null
+      },
+      {
+       "node": "ast10-03712-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.20936,
+       "overlap": 0.1979,
+       "state": "tried",
+       "reason": null
+      }
+     ],
+     "ast10-03711-positivo": [
+      {
+       "node": "ast10-03709-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.198721,
+       "overlap": 0.1618,
+       "state": "incompatible",
+       "reason": "already_resolved"
+      },
+      {
+       "node": "ast10-03710-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.475725,
+       "overlap": 0.5858,
+       "state": "incompatible",
+       "reason": "already_resolved"
+      },
+      {
+       "node": "ast10-03712-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.49496,
+       "overlap": 0.6082,
+       "state": "tried",
+       "reason": null
+      },
+      {
+       "node": "ast10-03713-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.226841,
+       "overlap": 0.2084,
+       "state": "incompatible",
+       "reason": "already_resolved"
+      }
+     ],
+     "ast10-03713-positivo": [
+      {
+       "node": "ast10-03711-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.226841,
+       "overlap": 0.2145,
+       "state": "incompatible",
+       "reason": "already_resolved"
+      },
+      {
+       "node": "ast10-03712-positivo",
+       "sources": [
+        "overlap",
+        "provisional"
+       ],
+       "score": 0.502763,
+       "overlap": 0.6259,
+       "state": "tried",
+       "reason": null
+      }
+     ]
+    },
+    "components": [
+     {
+      "component_id": "c001",
+      "nodes": [
+       "ast10-03702-positivo"
+      ],
+      "seeds": [
+       "ast10-03702-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c002",
+      "nodes": [
+       "ast10-03703-positivo"
+      ],
+      "seeds": [
+       "ast10-03703-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c003",
+      "nodes": [
+       "ast10-03704-positivo"
+      ],
+      "seeds": [
+       "ast10-03704-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c004",
+      "nodes": [
+       "ast10-03705-positivo"
+      ],
+      "seeds": [
+       "ast10-03705-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c005",
+      "nodes": [
+       "ast10-03706-positivo"
+      ],
+      "seeds": [
+       "ast10-03706-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c006",
+      "nodes": [
+       "ast10-03707-positivo"
+      ],
+      "seeds": [
+       "ast10-03707-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c007",
+      "nodes": [
+       "ast10-03708-positivo",
+       "ast10-03710-positivo",
+       "ast10-03711-positivo",
+       "ast10-03712-positivo",
+       "ast10-03713-positivo"
+      ],
+      "seeds": [
+       "ast10-03708-positivo",
+       "ast10-03712-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c008",
+      "nodes": [
+       "ast10-03709-positivo"
+      ],
+      "seeds": [],
+      "status": "isolated"
+     },
+     {
+      "component_id": "c009",
+      "nodes": [
+       "ast10-8448-positivo"
+      ],
+      "seeds": [
+       "ast10-8448-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c010",
+      "nodes": [
+       "ast10-8449-positivo"
+      ],
+      "seeds": [
+       "ast10-8449-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c011",
+      "nodes": [
+       "ast10-8450-positivo"
+      ],
+      "seeds": [
+       "ast10-8450-positivo"
+      ],
+      "status": "anchored"
+     }
+    ],
+    "resolution": {
+     "ast10-03702-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-03703-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-03704-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-03705-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-03706-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-03707-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-03708-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-03709-positivo": {
+      "status": "unresolved",
+      "via": null,
+      "reason": "all_neighbours_refused"
+     },
+     "ast10-03710-positivo": {
+      "status": "dependent",
+      "via": "ast10-03711-positivo",
+      "reason": null
+     },
+     "ast10-03711-positivo": {
+      "status": "dependent",
+      "via": "ast10-03712-positivo",
+      "reason": null
+     },
+     "ast10-03712-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-03713-positivo": {
+      "status": "dependent",
+      "via": "ast10-03712-positivo",
+      "reason": null
+     },
+     "ast10-8448-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-8449-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-8450-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     }
+    }
+   }
+  },
+  "validation_protected": {
+   "graph_sha256": "8b3e3c04b55daa1cd4442bd9d6aefd39a265d820c2b8caa20e6c31dccf110971",
+   "seconds": 379,
+   "camera_seeds": {
+    "plausible": 7,
+    "failed": 0
+   },
+   "waves": [
+    {
+     "hop": 1,
+     "dependents": 3,
+     "references": 3,
+     "attempts": 2,
+     "recovered": 0,
+     "seconds": 294.9
+    },
+    {
+     "hop": 2,
+     "dependents": 3,
+     "references": 0,
+     "attempts": 0,
+     "recovered": 0,
+     "seconds": 0.0
+    },
+    {
+     "hop": null,
+     "stage": "mosaic",
+     "dependents": 3,
+     "references": 3,
+     "attempts": 1,
+     "recovered": 0,
+     "seconds": 76.8
+    }
+   ],
+   "check": {
+    "ok": true,
+    "changed": {},
+    "invalidated": []
+   },
+   "sensitivity": {
+    "ok": true,
+    "changed": {},
+    "components": {},
+    "inconsistent": [],
+    "graph": null
+   },
+   "summary": {
+    "photos": 8,
+    "usable_before": 5,
+    "usable_after": 5,
+    "seeds": 5,
+    "recovered": 0,
+    "unresolved": 3,
+    "unresolved_reasons": {
+     "all_neighbours_refused": 1,
+     "no_candidate": 1,
+     "no_seed_neighbour": 1
+    },
+    "recovered_by": {
+     "hop_1": 0,
+     "hop_2": 0,
+     "mosaic": 0
+    },
+    "median_rmse_m_usable_as_rendered": 22.5,
+    "recovered_worse_than_direct": 0,
+    "alternatives": {
+     "dependents": 0,
+     "true_spread_m": {}
+    }
+   },
+   "photos": [
+    {
+     "pair_id": "ast10-11789-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 187.8,
+     "product_rmse_m": 22.5,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-11790-positivo",
+     "verdict": "reviewable",
+     "status": "unresolved",
+     "via": null,
+     "reason": "all_neighbours_refused",
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 158.6,
+     "product_rmse_m": 158.6,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-11791-positivo",
+     "verdict": "rejected",
+     "status": "unresolved",
+     "via": null,
+     "reason": "no_candidate",
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": null,
+     "product_rmse_m": null,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-11792-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 40.0,
+     "product_rmse_m": 20.2,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-11793-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 24.8,
+     "product_rmse_m": 20.4,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-11794-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 27.9,
+     "product_rmse_m": 27.9,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-11795-positivo",
+     "verdict": "accepted",
+     "status": "seed",
+     "via": null,
+     "reason": null,
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 43.7,
+     "product_rmse_m": 43.7,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    },
+    {
+     "pair_id": "ast10-11797-positivo",
+     "verdict": "reviewable",
+     "status": "unresolved",
+     "via": null,
+     "reason": "no_seed_neighbour",
+     "via_hop": null,
+     "mosaic": null,
+     "direct_rmse_m": 37.7,
+     "product_rmse_m": 37.7,
+     "graph_rmse_m": null,
+     "graph_product": null,
+     "graph_product_rmse_m": null,
+     "graph_alternatives": null
+    }
+   ],
+   "graph": {
+    "schema_version": "1.3.0",
+    "graph_id": "grafo-ast10-mi1991-20261215T221328Z",
+    "created_at": "2026-12-15T22:13:28+00:00",
+    "run": {
+     "corpus_digest": "8fca2cb9da7182deea78796dbf383b91ae419daa77efd4636a5e173b3053894e",
+     "run_profile_sha256": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f",
+     "sgv_profile": {
+      "profile_id": "sgv-aerofoto-historica",
+      "profile_version": "0.3.0",
+      "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+     },
+     "project": {
+      "sha256": "c5495c0446438c93399d8efa67b825b5fb8ac1dab40ff137938e32c5d584cf0b",
+      "camera_profile_sha256": "35425028a0c51eaa5154b9974e5170f6cb96739c420527e22b7d90c4765be6b7",
+      "ortho_profile": "ortorretificacao-0.2.0",
+      "mirror_sha256": "f1676f06b50a6a063613bb07cc7295a5dfe088277d2d595f63bca772723c7c9a"
+     }
+    },
+    "previous": null,
+    "profile": {
+     "max_depth": 2,
+     "choice": "transfer_error_then_coverage",
+     "attempts_per_photo": 3,
+     "attempts_total": null,
+     "mosaic": true
+    },
+    "nodes": [
+     {
+      "node_id": "ast10-11789-positivo",
+      "target_asset_id": "ast10-11789",
+      "candidate_sha256": "4ab49239775e8506d3654882f5efd5bb5950675c62b0b3c59346e73ab3347ca0",
+      "verdict_sha256": "c1a31b0f70975db2727b5937410b05cd17b48d4736f645d5f53693818c4e68c0",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "b885b0c185710eea53992672f660a0f6977468555036e57ba4cd7ac79da7341c"
+     },
+     {
+      "node_id": "ast10-11790-positivo",
+      "target_asset_id": "ast10-11790",
+      "candidate_sha256": "44373417fe2db6032e11d73e28543f163a2e21411f882b971486267c0f6836f7",
+      "verdict_sha256": "f88e815d53cc81829d7747b62e9619289a350158d901566ebaed5c3134d51046",
+      "verdict": "reviewable",
+      "approval": null,
+      "pose_sha256": "92ffd5505d66c66037ce68489addfb43fa27e75f0bbc5fe8a49275fb87bfdd03"
+     },
+     {
+      "node_id": "ast10-11791-positivo",
+      "target_asset_id": "ast10-11791",
+      "candidate_sha256": "f54ef8ce2fe35d2a2f43a80233c735884e72ba0ab28c2c2e724c346ffa078629",
+      "verdict_sha256": "da9dea2dbcf4d23357c1e34c955d4bb0a80abd0e2f9b06dee3117fdfcfc53af2",
+      "verdict": "rejected",
+      "approval": null,
+      "pose_sha256": null
+     },
+     {
+      "node_id": "ast10-11792-positivo",
+      "target_asset_id": "ast10-11792",
+      "candidate_sha256": "9be91b9b55228004308bfc26fd3462689724214468c30518c93df83cc67a9eaa",
+      "verdict_sha256": "e3d86aa7ca6067064ae37f1f8ee6e2446ae1300f60e7580d217e7c286ed528ac",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "05dfca02aac972edb7de99b660336df7b3fbde6adb03844fdd2a3a15968c3c87"
+     },
+     {
+      "node_id": "ast10-11793-positivo",
+      "target_asset_id": "ast10-11793",
+      "candidate_sha256": "1748aec2417b7ede989f14e56e3885660615dc49abfb72038f64b15eb51a56ee",
+      "verdict_sha256": "8588c757d088cde43f0fde2ef3c9a03e3bacda994eeb33eeaf734a8466db8b5e",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "5aae894130bad181fb640387f5f3d911ed06cf3f0e23810e1d2162545a570177"
+     },
+     {
+      "node_id": "ast10-11794-positivo",
+      "target_asset_id": "ast10-11794",
+      "candidate_sha256": "c9b409bbabe5d2a38b7883ac171a485ae0f372c9a2c4f2e338660256148fd9da",
+      "verdict_sha256": "1394232aa70e2f4e988807206382a17b15ddc1737ac4aca743b8d44f75828f16",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "554c4428b2459bcd39bbd35cd4cab786f2771abf9b5088ec212e157d544334d2"
+     },
+     {
+      "node_id": "ast10-11795-positivo",
+      "target_asset_id": "ast10-11795",
+      "candidate_sha256": "b80472d9ba5e3da4d1e51a6ab5de5236d0babf2cf8bf1356469947e707ea9212",
+      "verdict_sha256": "8c82999cbc03a2d921fb21a3aa0c3fc69af8f4cd7f95591e67504a91999359d7",
+      "verdict": "accepted",
+      "approval": null,
+      "pose_sha256": "a0ea4a8789b200468dc4ad4d2e2dcef1ce4bf4852af378d910f0a556906c8cba"
+     },
+     {
+      "node_id": "ast10-11797-positivo",
+      "target_asset_id": "ast10-11797",
+      "candidate_sha256": "893d0d0b0893ccc8782c5d3caf877b0b2ec6b7dbfe45829830cdda0ce9ed128a",
+      "verdict_sha256": "11126bdfecee547a3d7c26e6f647fe8bd6cfe557b0e8abf484ef36d628fb8af4",
+      "verdict": "reviewable",
+      "approval": null,
+      "pose_sha256": "d1f52097b9ad93c0caf30ffc069612636e0bfb5f8bffb0e5b807ac10b407ad38"
+     }
+    ],
+    "edges": [
+     {
+      "edge_id": "ast10-11789-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-11789-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-11792-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-11792-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-11793-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-11793-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-11794-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-11794-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-11795-positivo->ref",
+      "kind": "seed",
+      "source": "ast10-11795-positivo",
+      "target": "external:cbers4a-wpm-20250712-mi1991",
+      "state": "verified",
+      "reason": "sgv_accepted",
+      "origin": "sgv_accepted",
+      "evidence": null,
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-11790-positivo--ast10-11789-positivo",
+      "kind": "intra",
+      "source": "ast10-11790-positivo",
+      "target": "ast10-11789-positivo",
+      "state": "refused",
+      "reason": "sgv_reviewable:review",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "20fbfe0bb2f805a92e064964b61b54f36cee79021e7e6534a85dc6aa13e02555",
+       "verdict_sha256": "575dfc576c69fb0a817beea35cbdb67b539911c73e2186d11995e56f984fde8c",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 20.150473,
+       "coverage_cells": 0.75,
+       "inlier_ratio": 0.755292,
+       "pose_sha256": "909db4c2cefc44d9b910e246298345f051c60c00d73ee46b428c5d2bc3ca055d",
+       "reference_sha256": "4afb4857fce38c4a3004413a21fdc88cfe0ce5342ca0a323f2c5a8af08b682c2"
+      },
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-11790-positivo--ast10-11792-positivo",
+      "kind": "intra",
+      "source": "ast10-11790-positivo",
+      "target": "ast10-11792-positivo",
+      "state": "refused",
+      "reason": "sgv_rejected:insufficient_evidence",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "ec2343365b6e74c411e16db64d05d3498b8608102139c92471255e4397068f0b",
+       "verdict_sha256": "e13c86d430a5f04d1d33a02c4cebaf26df9c2a23b766e974f8150e9e10a23e17",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 7.117297,
+       "coverage_cells": 0.1875,
+       "inlier_ratio": 0.876147,
+       "pose_sha256": "a60d03262601f33e3d0353a59b0a8f201ffd02ed985e3ac14f8d25050f7e1b9e",
+       "reference_sha256": "57f73f4abc6834e31d0a6793eb897add51f11016d97782572c0bc98fa53a1b24"
+      },
+      "chosen": false,
+      "hop": 1,
+      "mosaic": []
+     },
+     {
+      "edge_id": "ast10-11790-positivo--ast10-11789-positivo+ast10-11792-positivo",
+      "kind": "intra",
+      "source": "ast10-11790-positivo",
+      "target": "ast10-11789-positivo",
+      "state": "refused",
+      "reason": "sgv_reviewable:review",
+      "origin": null,
+      "evidence": {
+       "candidate_sha256": "3a26d882d20ab719eeecdf1364b5410ff9584e020ee20b7792ea78590b788205",
+       "verdict_sha256": "2c1535ccf1cf0d6cfcfcc09c7df736f59cbc85e26cac0fcb45f4c018e7d1af4c",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 18.562073,
+       "coverage_cells": 0.9375,
+       "inlier_ratio": 0.682446,
+       "pose_sha256": "4df39c570c1710084116b48a926026d3df7d37a201647eff32275d56574e5ef7",
+       "reference_sha256": "fa4c640cf6334eb89cf576b114906800714a82b26e90ad0154ea93e33059b661"
+      },
+      "chosen": false,
+      "hop": 1,
+      "mosaic": [
+       "ast10-11792-positivo"
+      ]
+     }
+    ],
+    "diagnostics": {
+     "ast10-11791-positivo": "no_candidate",
+     "ast10-11797-positivo": "no_seed_neighbour"
+    },
+    "search": {
+     "ast10-11790-positivo": [
+      {
+       "node": "ast10-11789-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.479642,
+       "overlap": 0.557,
+       "state": "tried",
+       "reason": null
+      },
+      {
+       "node": "ast10-11792-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.218914,
+       "overlap": 0.188,
+       "state": "tried",
+       "reason": null
+      }
+     ],
+     "ast10-11791-positivo": [],
+     "ast10-11797-positivo": [
+      {
+       "node": "ast10-11795-positivo",
+       "sources": [
+        "overlap"
+       ],
+       "score": 0.18965,
+       "overlap": 0.1314,
+       "state": "incompatible",
+       "reason": "not_orthophoto:relief_below_threshold"
+      }
+     ]
+    },
+    "components": [
+     {
+      "component_id": "c001",
+      "nodes": [
+       "ast10-11789-positivo"
+      ],
+      "seeds": [
+       "ast10-11789-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c002",
+      "nodes": [
+       "ast10-11790-positivo"
+      ],
+      "seeds": [],
+      "status": "isolated"
+     },
+     {
+      "component_id": "c003",
+      "nodes": [
+       "ast10-11791-positivo"
+      ],
+      "seeds": [],
+      "status": "isolated"
+     },
+     {
+      "component_id": "c004",
+      "nodes": [
+       "ast10-11792-positivo"
+      ],
+      "seeds": [
+       "ast10-11792-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c005",
+      "nodes": [
+       "ast10-11793-positivo"
+      ],
+      "seeds": [
+       "ast10-11793-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c006",
+      "nodes": [
+       "ast10-11794-positivo"
+      ],
+      "seeds": [
+       "ast10-11794-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c007",
+      "nodes": [
+       "ast10-11795-positivo"
+      ],
+      "seeds": [
+       "ast10-11795-positivo"
+      ],
+      "status": "anchored"
+     },
+     {
+      "component_id": "c008",
+      "nodes": [
+       "ast10-11797-positivo"
+      ],
+      "seeds": [],
+      "status": "isolated"
+     }
+    ],
+    "resolution": {
+     "ast10-11789-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-11790-positivo": {
+      "status": "unresolved",
+      "via": null,
+      "reason": "all_neighbours_refused"
+     },
+     "ast10-11791-positivo": {
+      "status": "unresolved",
+      "via": null,
+      "reason": "no_candidate"
+     },
+     "ast10-11792-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-11793-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-11794-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-11795-positivo": {
+      "status": "seed",
+      "via": null,
+      "reason": null
+     },
+     "ast10-11797-positivo": {
+      "status": "unresolved",
+      "via": null,
+      "reason": "no_seed_neighbour"
+     }
+    }
+   }
+  }
+ },
+ "findings": [
+  "Check: nas duas partições nada mudou e a auditoria da evidência no disco (candidato, veredito, pose e raster de referência de cada aresta) voltou limpa.",
+  "Recuperação igual à do EPIC-055 com ortofoto: development 11 → 14 utilizáveis (03713 25,2 m, 03711 52,4 m, 03710 45,1 m por mosaico no salto 2, todas na ortofoto), mediana como renderizadas 19,4 m, nenhuma pior que a direta; 03709 sem resultado (all_neighbours_refused). validation_protected: nenhuma recuperada, mediana 22,5 m.",
+  "Sensibilidade em development (componente da faixa 03707–03713): a seed 03712 é a articulação de maior alavancagem (3: sem ela, 03710, 03711 e 03713 perdem o resultado); 03708 e 03711 têm alavancagem 1 (03710, pelo mosaico). As três arestas escolhidas são pontes de apoio único (single_support): cada recuperada depende de uma tentativa só.",
+  "Nenhuma dependente teve duas tentativas verificadas: sem alternativas, a divergência não foi medida e nada foi dividido. O limite max_divergence_m (50 m) não pôde ser calibrado e o perfil continua provisório."
+ ],
+ "notes": [
+  "Os grafos vão inteiros (só identificadores, hashes e métricas); o teste refaz a sensibilidade a partir deles.",
+  "A calibração do limite de divergência fica para quando houver dependentes com alternativas (lotes maiores, ou o EPIC-059 com fontes alternativas)."
+ ]
+}
