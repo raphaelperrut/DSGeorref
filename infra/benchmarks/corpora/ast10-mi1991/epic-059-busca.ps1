@@ -41,6 +41,10 @@ param(
 $ErrorActionPreference = "Stop"
 Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
 $env:PYTHONPATH = "src\backend;src\geo;src\ai"
+# A saída do Python em UTF-8 de ponta a ponta: sem isso, os acentos dos JSON gravados pelo
+# Out-File saem trocados (rodada de 17/12/2026).
+$env:PYTHONUTF8 = "1"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $env:DSGEOREF_CORPUS_ROOT = $Corpus
 $Py = ".venv\Scripts\python"
 
