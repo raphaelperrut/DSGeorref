@@ -173,6 +173,7 @@ def test_the_search_configurations_agree_with_their_schemas() -> None:
         "landsat-tm": "stac",
         "landsat-mss": "stac",
         "spot-pan": "none",
+        "spot-xs": "none",  # EPIC-059 Lote 6a
         "gls1975": "none",
     }
     for source_id, catalogue in found.items():  # every provider named exists and agrees

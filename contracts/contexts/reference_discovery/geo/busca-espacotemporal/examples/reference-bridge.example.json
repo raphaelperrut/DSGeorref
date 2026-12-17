@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "scene_id": "013-018_S1_709-376-0_1988-07-18-13-30-29_HRV-1_X_E2_TT",
+  "source_id": "spot-xs",
+  "scene": {
+    "file": "013-018_S1_709-376-0_1988-07-18-13-30-29_HRV-1_X_E2_TT.TIF",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "position": "gcps"
+  },
+  "cbers": {
+    "asset_id": "ast10-cbers4a-20250712",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "crs": "EPSG:32723"
+  },
+  "window": {
+    "crs": "EPSG:32723",
+    "bounds": [
+      190000.0,
+      8526000.0,
+      254000.0,
+      8596000.0
+    ]
+  },
+  "buffer_m": 2000.0,
+  "matching_profile": {
+    "profile_id": "ia-disk-lightglue-alternativa",
+    "profile_version": "0.3.0",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "verdict": "accepted",
+  "accepted": true,
+  "reason": null,
+  "homography": [
+    [
+      19.8,
+      0.4,
+      190850.0
+    ],
+    [
+      -0.5,
+      -20.1,
+      8595200.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "shift_m": {
+    "median": 412.3,
+    "max": 655.0
+  },
+  "output": {
+    "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "crs": "EPSG:32723",
+    "gsd_m": 20.0
+  }
+}

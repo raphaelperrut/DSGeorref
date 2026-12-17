@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "catalogues_id": "catalogos-de-cenas-0.1.0",
+  "catalogues_id": "catalogos-de-cenas-0.2.0",
   "sources": [
     {
       "source_id": "cbers4a-wpm-pan",
@@ -33,6 +33,11 @@
       "source_id": "spot-pan",
       "kind": "none",
       "reason": "SPOT World Heritage (CNES): busca e download exigem conta; use --folder spot-pan=PASTA com as cenas baixadas"
+    },
+    {
+      "source_id": "spot-xs",
+      "kind": "none",
+      "reason": "SPOT World Heritage (CNES), modo XS: busca e download exigem conta; use --folder spot-xs=PASTA com as cenas baixadas (nível 1A com pontos de controle serve)"
     },
     {
       "source_id": "gls1975",

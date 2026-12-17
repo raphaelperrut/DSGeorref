@@ -12,6 +12,9 @@ as the reference of a photo, how a chosen scene becomes a reference raster:
 The CLAHE (ADR-068 D7, "depois, CLAHE") is the one of the matching profile's preparation,
 applied to both images when they are matched; it is not applied twice.
 `margin_m` grows each photo's area (with its uncertainty) before the scene is cropped.
+Since 1.1.0 (Lote 6a, D11-D12), `bridge.buffer_m`: the margin, in metres, around the scene's
+approximate position (its grid or its control points) with which the CBERS-4A of the lot
+is cut to match the scene first; larger than the source's position error.
 """
 
 import re
@@ -23,7 +26,7 @@ from ..search import SearchError
 from ..search.fields import ID, field, number, text
 from .errors import SceneError
 
-RECIPES_VERSION = "1.0.0"
+RECIPES_VERSIONS = ("1.0.0", "1.1.0")  # 1.1.0: bridge.buffer_m (EPIC-059 Lote 6a)
 KINDS = ("reference_satellite", "alternative_historical_satellite")
 RIGHTS = ("license", "owner", "access_basis", "known_restrictions", "attribution")
 PIECE = re.compile(r"^[A-Za-z0-9._-]{1,40}$")
@@ -42,6 +45,7 @@ class Recipe:
     bands: tuple[Band, ...]
     stretch: tuple[float, float]
     source: dict[str, Any]  # the corpus-manifest source, without source_id
+    bridge_buffer_m: float | None = None  # 1.1.0: around the scene, for the CBERS-4A cut
 
 
 @dataclass(frozen=True)
@@ -96,7 +100,14 @@ def _source(raw: Any, where: str) -> dict[str, Any]:
     }
 
 
-def _recipe(raw: Any, where: str) -> Recipe:
+def _buffer(raw: Any, where: str, version: str) -> float | None:
+    if version == "1.0.0":
+        return None
+    bridge = field(raw, "bridge", Mapping, where)
+    return number(bridge, "buffer_m", f"{where}.bridge", 0, 5e4)
+
+
+def _recipe(raw: Any, where: str, version: str) -> Recipe:
     bands = [
         _band(b, f"{where}.bands[{i}]") for i, b in enumerate(field(raw, "bands", list, where))
     ]
@@ -111,16 +122,18 @@ def _recipe(raw: Any, where: str) -> Recipe:
         tuple(bands),
         (float(stretch[0]), float(stretch[1])),
         _source(field(raw, "source", Mapping, where), f"{where}.source"),
+        _buffer(raw, where, version),
     )
 
 
 def _recipes(raw: Any) -> Recipes:
     where = "reference-recipes"
-    if text(raw, "schema_version", where) != RECIPES_VERSION:
-        raise SearchError(f"{where}: schema_version deve ser {RECIPES_VERSION}")
+    version = text(raw, "schema_version", where)
+    if version not in RECIPES_VERSIONS:
+        raise SearchError(f"{where}: schema_version deve ser {' ou '.join(RECIPES_VERSIONS)}")
     found: dict[str, Recipe] = {}
     for index, entry in enumerate(field(raw, "recipes", list, where)):
-        recipe = _recipe(entry, f"{where}.recipes[{index}]")
+        recipe = _recipe(entry, f"{where}.recipes[{index}]", version)
         if recipe.source_id in found:
             raise SearchError(f"{where}: fonte repetida: {recipe.source_id}")
         found[recipe.source_id] = recipe

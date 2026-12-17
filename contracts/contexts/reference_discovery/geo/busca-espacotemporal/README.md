@@ -9,7 +9,8 @@
 | `reference-search.schema.json` 1.0.0 | resultado: degraus, consultas, ranking explicado, cenas escolhidas, cobertura por foto, orçamento, motivo da parada |
 | `scene-catalogues.schema.json` 1.0.0 | onde cada fonte é pesquisada: coleção STAC (EPIC-058) com os prefixos de id mantidos, ou `none` com o motivo (Lote 2) |
 | `local-scenes.schema.json` 1.0.0 | índice `dsgeorref-scenes.json` de uma pasta local com as cenas de uma fonte já baixadas (Lote 2) |
-| `reference-recipes.schema.json` 1.0.0 | receita radiométrica de cada fonte alternativa: bandas visíveis e pesos, percentis do stretch, fonte do corpus com os direitos (Lote 3) |
+| `reference-bridge.schema.json` 1.0.0 | a ponte de uma cena antiga à CBERS-4A do lote: recorte, perfil de casamento, veredito do SGV, homografia, deslocamento e a cena reprojetada (Lote 6a) |
+| `reference-recipes.schema.json` 1.0.0 e 1.1.0 | receita radiométrica de cada fonte alternativa: bandas visíveis e pesos, percentis do stretch, fonte do corpus com os direitos (Lote 3) |
 
 Os exemplos estão em `examples/`. O perfil provisório é
 `infra/discovery-profiles/busca-espacotemporal-0.1.0.json`, igual ao exemplo. O domínio fica em
@@ -158,3 +159,22 @@ Saída 0 quando toda cena alternativa escolhida foi preparada, 3 quando alguma f
   4. só nos pares novos: `georef-estimation-sweep` da IA, com um perfil cuja resolução de
      trabalho não é mais fina que a da referência, `georef-verify` com o SGV 0.3.0 e
      `georef-evaluate`.
+
+## Lote 6a: a ponte temporal (ADR-068 D11 a D15)
+
+Decisões do Owner (17/12/2026):
+- **D11:** toda referência que não é a CBERS-4A é casada primeiro com a CBERS-4A do lote, satélite com satélite. Só depois serve para as fotos.
+- **D12:** a CBERS-4A é recortada na posição aproximada da própria cena, mais o `bridge.buffer_m` da receita. A posição vem da grade ou, no nível 1A do SWH, dos pontos de controle que o arquivo traz.
+- **D13:** a ponte vale só com o SGV aceitando. Ponte revisável, rejeitada ou sem estimativa tira a cena, com o motivo, sem travar o lote.
+- **D14:** a cena aceita é reprojetada pela homografia para o CRS e a grade da CBERS-4A, sem ortorretificar. O deslocamento entre a posição própria e a da ponte é registrado.
+- **D15:** fonte `spot-xs` (SPOT 1-3 XS, 20 m). O cinza usa XS1 (verde) e XS2 (vermelho) do mesmo arquivo; o XS3 (infravermelho) nunca entra.
+
+A ponte usa só o fluxo padrão inicial: casamento, homografia e SGV, sem vizinhas, grafo, mosaico nem outras fontes.
+
+O que entra:
+- `reference-bridge` 1.0.0: o registro da ponte de cada cena. O exemplo é a cena SPOT 013-018 do Owner, com números ilustrativos.
+- `reference-recipes` 1.1.0 (`receitas-de-referencia-0.2.0.json`): `bridge.buffer_m` por fonte. SPOT 2 km, pelo erro de ~500 m RMS do SPOT 1-3 segundo o CNES; MSS 1 km; TM e GLS1975 500 m. A 1.0.0 continua legível, sem ponte.
+- `busca-espacotemporal-0.2.0.json`: a fonte `spot-xs` nos mesmos degraus da `spot-pan`. O `catalogos-de-cenas.json` (0.2.0) a declara como `none` (pasta local).
+- Pasta local com cena de nível 1A: a pegada vem dos pontos de controle do arquivo (`adapters/scene_search/positioning.py`). Um arquivo sem grade e sem pontos é recusado.
+
+A ponte no `reference-prepare` e o roteiro entram no Lote 6b. Junto vai a cobertura por pixel válido: a pegada real depois do download, com a escolha da cena que completa a foto.
