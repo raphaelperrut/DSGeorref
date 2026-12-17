@@ -61,6 +61,7 @@ def test_stage_capability_contract_preconditions_budget_reason() -> None:
     assert [c.ref for c in capabilities.capabilities] == [
         "janela-do-manifesto@1.0.0",
         "busca-provavel@1.0.0",
+        "busca-espacotemporal@1.0.0",  # catalog 1.3.0 (EPIC-059 Lote 4)
         "classico@1.0.0",
         "ia-lightglue@1.0.0",  # catalog 1.2.0 (EPIC-050 Lote 1)
         "sgv@1.0.0",
@@ -70,7 +71,9 @@ def test_stage_capability_contract_preconditions_budget_reason() -> None:
     for capability in capabilities.capabilities:
         assert stages.stage(capability.stage) is not None
         assert capability.preconditions and set(capability.preconditions) <= set(capability.inputs)
-        assert capability.budget.work_units_per_item >= 1 and capability.budget.network is False
+        assert capability.budget.work_units_per_item >= 1
+        # only the scene search reaches the network: its catalogues (EPIC-059, ADR-068)
+        assert capability.budget.network is (capability.capability_id == "busca-espacotemporal")
         assert capability.eligible_when.strip() and capability.summary.strip()
     assert capabilities.digest == catalog.digest(CAPABILITIES)  # canonical, reproducible
     # Bootstrap and search are capabilities of one stage, never modes of their own.

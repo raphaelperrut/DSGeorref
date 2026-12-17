@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "plan_id": "0193b1a0-0000-7000-8000-000000000001",
   "project_id": "0193b1a0-0000-7000-8000-000000000002",
   "input_snapshot_id": "0193b1a0-0000-7000-8000-000000000003",
@@ -17,7 +17,7 @@
   "output_profile_id": "saida-cog-historica@0.1.0",
   "choices": {},
   "context": {
-    "schema_version": "1.1.0",
+    "schema_version": "1.2.0",
     "stages": [
       "reference_search",
       "matching",
