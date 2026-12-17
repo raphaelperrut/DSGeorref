@@ -31,6 +31,8 @@ ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml"
 SEARCH = ROOT / "contracts/contexts/reference_discovery/geo/busca-espacotemporal"
 PROFILE = ROOT / "infra/discovery-profiles/busca-espacotemporal-0.1.0.json"
 RECIPES = ROOT / "infra/discovery-profiles/receitas-de-referencia-0.1.0.json"
+MASKS = ROOT / "contracts/contexts/georeferencing/geo/mascara-analitica"
+MASK_PROFILE = MASKS / "examples/mask-profile.example.json"
 TARGET = "faixa-a-alvo-1"
 NEW_PAIR = f"{POSITIVE}-landsat-tm"
 NORTH = 10_000_000.0
@@ -387,3 +389,31 @@ def test_a_refused_derived_manifest_leaves_nothing_in_the_output(
     report, code = ar.prepare_file(search, options)
     assert code == ar.UNUSABLE and "recusado no teste" in report["problems"][0]
     assert not Path(options["out"]).exists()
+
+
+def test_the_lot_masks_serve_the_derived_manifest(prepared: dict, tmp_path: Path) -> None:
+    """The AST-10 run of 17/12/2026: the masks of the lot were refused for the derived
+    manifest (another corpus digest), though its targets are the same files. They now serve
+    the photos both manifests have with the same bytes, and only those."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.masking import masks_of
+    from dsgeorref_geo.contexts.geometric_quality.domain import corpus
+
+    root, out = prepared["root"], prepared["out"]
+    masks = tmp_path / "mascaras"
+    argv = [str(prepared["manifest"]), "--mask-profile", str(MASK_PROFILE), "--out", str(masks)]
+    code, _ = run(*argv, "--root", str(root), command="georef-masks")
+    assert code == 0
+    derived = corpus.parse(_load(out / "manifest.json"))
+    found = masks_of(masks, derived)
+    assert TARGET in found
+    candidates = tmp_path / "candidatos"
+    args = [str(out / "manifest.json"), "--profile", str(matching_profile(tmp_path))]
+    args += ["--out", str(candidates), "--root", str(root), "--masks", str(masks)]
+    code, report = run(*args, "--pair", NEW_PAIR)
+    assert code == 0, json.dumps(report)[-800:]
+    other = _load(out / "manifest.json")
+    for asset in other["assets"]:
+        if asset["role"] == "target":
+            asset["sha256"] = "0" * 64  # other bytes: the masks are not theirs
+    with pytest.raises(corpus.CorpusError, match="outro corpus"):
+        masks_of(masks, corpus.parse(other))

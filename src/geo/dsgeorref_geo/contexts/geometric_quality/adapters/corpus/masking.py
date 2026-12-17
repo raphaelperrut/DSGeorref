@@ -146,12 +146,20 @@ def masks_file(
 
 def masks_of(folder: Path, manifest: Manifest) -> dict[str, dict[str, Any]]:
     """The targets `masks.json` in `folder` gave a mask, by asset id, with the folder of
-    each; refuses a summary of another corpus."""
+    each. A summary of another corpus serves only for the photos both have with the same
+    bytes (EPIC-059: a manifest derived from the lot, with the same targets and other
+    references); one that serves none of them is refused."""
     summary = load(folder / SUMMARY, "resumo das máscaras")
-    if not isinstance(summary, dict) or summary.get("corpus_digest") != manifest.digest:
+    if not isinstance(summary, dict):
         raise corpus.CorpusError("as máscaras são de outro corpus (corpus_digest)")
-    return {
+    same = summary.get("corpus_digest") == manifest.digest
+    photos = {a.asset_id: a.sha256 for a in manifest.assets if a.role == "target"}
+    found = {
         row["asset_id"]: {**row, "folder": folder / row.get("folder", row["asset_id"])}
         for row in summary.get("targets", [])
         if row.get("status") in USABLE
+        and (same or photos.get(row["asset_id"]) == row.get("photo_sha256"))
     }
+    if not same and not found:
+        raise corpus.CorpusError("as máscaras são de outro corpus (corpus_digest)")
+    return found
