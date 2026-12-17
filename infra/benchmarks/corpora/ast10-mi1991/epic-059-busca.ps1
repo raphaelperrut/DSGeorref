@@ -6,7 +6,9 @@
 #    EPIC-057 (lote-2, se houver, senão lote-1), com a janela de cada par como área e a CBERS-4A
 #    excluída para quem já a tentou (D9: fonte alternativa em seguida);
 # 2. reference-search: as cenas nos catálogos (CBERS-4A e Landsat TM do INPE, MSS do USGS; SPOT
-#    e GLS1975 só pelas pastas de -Pastas), com o GeoPackage e as URLs;
+#    só pelas pastas de -Pastas), com o GeoPackage e as URLs. Desde o Lote 6c (D16 e D19), o
+#    perfil 0.3.0 tem um degrau por fonte, na ordem Landsat TM, SPOT e MSS, e sem o GLS1975
+#    (o GLS1975 é só da triagem de lote de área desconhecida);
 # 3. reference-prepare --download: as cenas alternativas escolhidas baixadas pelo gateway (com
 #    andamento) para -Cenas, preparadas pela receita e postas num manifesto derivado, dentro
 #    da raiz do corpus (-Corpus\alternativas\<nome>). Desde o Lote 6b cada cena antiga é
@@ -16,7 +18,12 @@
 #    válidos fica sem par, com a cobertura no motivo;
 # 4. se houver pares novos: o casamento da IA (USAC_MAGSAC 5 px) só desses pares, com um
 #    perfil cuja resolução de trabalho não é mais fina que a da referência; o SGV 0.3.0; e a
-#    avaliação contra o gabarito levado ao CRS da cena.
+#    avaliação contra o gabarito levado ao CRS da cena;
+# 5. a cascata (Lote 6c, D16 e D17): reference-next leva à rodada seguinte só as fotos que o
+#    SGV não aceitou, sem as fontes que cada uma já tentou, e os passos 2 a 4 se repetem
+#    (rodada-1, rodada-2...; até -MaxRodadas) até não sobrar foto; no fim, reference-cascade
+#    grava cascata.json, com a tentativa que vale por foto (o melhor veredito, depois o menor
+#    erro de transferência).
 #
 # Roda na raiz do repositório, no PowerShell, depois de `git pull`. A -Saida e as pastas
 # alternativas devem ser novas; a pasta do 057 só é lida. Nada daqui entra no repositório: só
@@ -27,7 +34,7 @@
 #     -Cascata C:\Users\DGEO2CGEO\Documents\epic-050-cascata `
 #     -Lote C:\Users\DGEO2CGEO\Documents\epic-057-lote-020 `
 #     -Saida C:\Users\DGEO2CGEO\Documents\epic-059-busca `
-#     [-Pastas "spot-xs=E:\SPOT", "gls1975=D:\gls1975"] [-SemPonte]
+#     [-Pastas "spot-xs=E:\SPOT", "landsat-mss=D:\mss"] [-SemPonte] [-MaxRodadas 4]
 
 param(
     [Parameter(Mandatory = $true)][string]$Corpus,
@@ -41,7 +48,8 @@ param(
     [int]$Threads = 4,
     [string[]]$Particoes = @("development", "validation_protected"),
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json",
-    [switch]$SemPonte
+    [switch]$SemPonte,
+    [int]$MaxRodadas = 4
 )
 
 $ErrorActionPreference = "Stop"
@@ -55,7 +63,7 @@ $env:DSGEOREF_CORPUS_ROOT = $Corpus
 $Py = ".venv\Scripts\python"
 
 $Manifesto = "infra\benchmarks\corpora\ast10-mi1991\corpus-manifest.json"
-$PerfilBusca = "infra\discovery-profiles\busca-espacotemporal-0.2.0.json"
+$PerfilBusca = "infra\discovery-profiles\busca-espacotemporal-0.3.0.json"
 $Catalogos = "infra\sources\busca-de-cenas\catalogos-de-cenas.json"
 $Politica = "infra\sources\busca-de-cenas\egress-policy.json"
 $Receitas = "infra\discovery-profiles\receitas-de-referencia-0.2.0.json"
@@ -97,42 +105,65 @@ foreach ($Particao in $Particoes) {
         Write-Host "   $Particao`: nenhuma foto sem resultado; nada a buscar"
         continue
     }
-    $null = Ops "reference-search" "$Dir\reference-search.json" (@($Pedido, "--profile", $PerfilBusca, "--catalogues", $Catalogos, "--policy", $Politica, "--out", "$Dir\busca") + $Pasta)
 
-    $Alternativas = "$Corpus\alternativas\$Nome-$Particao"
-    if (Test-Path $Alternativas) { throw "$Alternativas já existe: escolha outro -Nome" }
-    $null = Ops "reference-prepare" "$Dir\reference-prepare.json" (@("$Dir\busca", "--request", $Pedido, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $Alternativas, "--root", $Corpus, "--scenes", $Cenas, "--download", "--catalogues", $Catalogos, "--policy", $Politica) + $Ponte)
-    $Preparo = Get-Content -Raw -Encoding utf8 "$Alternativas\prepared.json" | ConvertFrom-Json
-    $Pares = @($Preparo.pairs)
-    if ($Pares.Count -eq 0) {
-        Write-Host "   $Particao`: nenhuma referência alternativa preparada (veja reference-prepare.json)"
-        continue
+    # A cascata (D16): cada rodada só com as fotos que a anterior não resolveu, sem as fontes
+    # que cada uma já tentou. O perfil 0.3.0 tem um degrau por fonte: Landsat TM, SPOT, MSS.
+    $Atual = $Pedido
+    $Rodadas = @()
+    for ($k = 1; $k -le $MaxRodadas; $k++) {
+        $R = "$Dir\rodada-$k"
+        New-Item -ItemType Directory -Force $R | Out-Null
+        Write-Host "-- $Particao, rodada $k"
+        $null = Ops "reference-search" "$R\reference-search.json" (@($Atual, "--profile", $PerfilBusca, "--catalogues", $Catalogos, "--policy", $Politica, "--out", "$R\busca") + $Pasta)
+
+        $Alternativas = "$Corpus\alternativas\$Nome-$Particao-$k"
+        if (Test-Path $Alternativas) { throw "$Alternativas já existe: escolha outro -Nome" }
+        $null = Ops "reference-prepare" "$R\reference-prepare.json" (@("$R\busca", "--request", $Atual, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $Alternativas, "--root", $Corpus, "--scenes", $Cenas, "--download", "--catalogues", $Catalogos, "--policy", $Politica) + $Ponte)
+        $Pares = @()
+        if (Test-Path "$Alternativas\prepared.json") {
+            $Preparo = Get-Content -Raw -Encoding utf8 "$Alternativas\prepared.json" | ConvertFrom-Json
+            $Pares = @($Preparo.pairs)
+        }
+        $Julgados = @()
+        if ($Pares.Count -eq 0) {
+            Write-Host "   rodada $k`: nenhuma referência alternativa preparada (veja reference-prepare.json)"
+            $Rodadas += @("--round", "-", "-")
+        } else {
+            # O perfil da IA com a resolução de trabalho da referência mais grossa (nunca mais
+            # fina que 8 m), provisório. UTF-8 sem BOM: o Python lê o perfil com json.loads.
+            $Gsd = [Math]::Max(8.0, ($Preparo.prepared | ForEach-Object { $_.gsd_m } | Measure-Object -Maximum).Maximum)
+            $perfil = Get-Content -Raw -Encoding utf8 $PerfilIA | ConvertFrom-Json
+            $perfil.profile_id = "$($perfil.profile_id)-alternativa"
+            $perfil.provisional = $true
+            $perfil.preparation.working_gsd_m = $Gsd
+            $PerfilAlt = "$R\perfil-alternativa.json"
+            [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $R) "perfil-alternativa.json"), ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
+            Write-Host "   rodada $k`: $($Pares.Count) pares novos; resolução de trabalho $Gsd m"
+
+            $Derivado = "$Alternativas\manifest.json"
+            $Selecao = @()
+            foreach ($p in $Pares) { $Selecao += @("--pair", $p) }
+            $null = Ops "georef-estimation-sweep" "$R\varredura-ia.json" (@($Derivado, "--profile", $PerfilAlt, "--out", "$R\ia", "--root", $Corpus, "--masks", $Mascaras, "--grid", "USAC_MAGSAC:5", "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads") + $Selecao)
+            $varredura = Get-Content "$R\ia\sweep.json" -Raw | ConvertFrom-Json
+            $Cand = "$R\ia\$($varredura.variants[0].folder)"
+            $null = Ops "georef-verify" "$R\verify.json" @($Derivado, "--candidates", $Cand, "--sgv-profile", $SGV, "--out", "$R\vereditos", "--masks", $Mascaras, "--root", $Corpus)
+            $null = Ops "georef-evaluate" "$R\evaluate.json" @($Derivado, "--candidates", $Cand, "--verdicts", "$R\vereditos", "--root", $Corpus)
+            $Rodadas += @("--round", $Derivado, "$R\vereditos")
+            $Julgados = @("--manifest", $Derivado, "--verdicts", "$R\vereditos")
+        }
+        $codigo = Ops "reference-next" "$R\reference-next.json" (@($Atual, "--search", "$R\busca", "--out", "$R\proximo.json") + $Julgados)
+        if ($codigo -eq 3) {
+            Write-Host "   rodada $k`: nenhuma foto a levar adiante"
+            break
+        }
+        $Atual = "$R\proximo.json"
     }
-
-    # O perfil da IA com a resolução de trabalho da referência mais grossa (nunca mais fina
-    # que 8 m), provisório. UTF-8 sem BOM: o Python lê o perfil com json.loads.
-    $Gsd = [Math]::Max(8.0, ($Preparo.prepared | ForEach-Object { $_.gsd_m } | Measure-Object -Maximum).Maximum)
-    $perfil = Get-Content -Raw -Encoding utf8 $PerfilIA | ConvertFrom-Json
-    $perfil.profile_id = "$($perfil.profile_id)-alternativa"
-    $perfil.provisional = $true
-    $perfil.preparation.working_gsd_m = $Gsd
-    $PerfilAlt = "$Dir\perfil-alternativa.json"
-    [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $Dir) "perfil-alternativa.json"), ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
-    Write-Host "   $Particao`: $($Pares.Count) pares novos; resolução de trabalho $Gsd m"
-
-    $Derivado = "$Alternativas\manifest.json"
-    $Selecao = @()
-    foreach ($p in $Pares) { $Selecao += @("--pair", $p) }
-    $null = Ops "georef-estimation-sweep" "$Dir\varredura-ia.json" (@($Derivado, "--profile", $PerfilAlt, "--out", "$Dir\ia", "--root", $Corpus, "--masks", $Mascaras, "--grid", "USAC_MAGSAC:5", "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads") + $Selecao)
-    $varredura = Get-Content "$Dir\ia\sweep.json" -Raw | ConvertFrom-Json
-    $Cand = "$Dir\ia\$($varredura.variants[0].folder)"
-    $null = Ops "georef-verify" "$Dir\verify.json" @($Derivado, "--candidates", $Cand, "--sgv-profile", $SGV, "--out", "$Dir\vereditos", "--masks", $Mascaras, "--root", $Corpus)
-    $null = Ops "georef-evaluate" "$Dir\evaluate.json" @($Derivado, "--candidates", $Cand, "--verdicts", "$Dir\vereditos", "--root", $Corpus)
+    $null = Ops "reference-cascade" "$Dir\cascata-resumo.json" (@($Pedido, "--out", "$Dir\cascata.json") + $Rodadas)
 }
 
 Write-Host ""
 Write-Host "Pronto. Os resumos estão em $Saida; as referências preparadas, em $Corpus\alternativas."
-Write-Host "Mande ao agente, de cada partição: reference-request.json, pedido.json, reference-search.json,"
-Write-Host "busca\reference-search.json, reference-prepare.json e, se houver, varredura-ia.json,"
-Write-Host "verify.json e evaluate.json."
-Write-Host "Abra busca\reference-search.gpkg no QGIS para ver as áreas das fotos e as cenas escolhidas."
+Write-Host "De cada partição: cascata.json (a tentativa que vale por foto) e, por rodada (rodada-N),"
+Write-Host "reference-search.json, reference-prepare.json, reference-next.json e, se houver,"
+Write-Host "verify.json e evaluate.json. O agente lê pela ponte."
+Write-Host "Abra rodada-N\busca\reference-search.gpkg no QGIS para ver as áreas e as cenas escolhidas."

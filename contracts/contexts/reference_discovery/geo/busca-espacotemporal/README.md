@@ -178,3 +178,16 @@ O que entra:
 - Pasta local com cena de nível 1A: a pegada vem dos pontos de controle do arquivo (`adapters/scene_search/positioning.py`). Um arquivo sem grade e sem pontos é recusado.
 
 A ponte no `reference-prepare` e o roteiro entram no Lote 6b. Junto vai a cobertura por pixel válido: a pegada real depois do download, com a escolha da cena que completa a foto.
+
+## Lote 6c: a cascata de fontes (ADR-068 D16, D17, D19)
+
+Decisões do Owner (17/12/2026):
+- **D16:** as fotos sem resultado são tentadas contra a CBERS-4A, depois o Landsat TM, depois o SPOT, depois o Landsat MSS. Cada rodada leva só as fotos que a anterior não resolveu, cada uma sem as fontes que já tentou. Foto aceita pelo SGV nunca é refeita.
+- **D17:** das tentativas de uma foto, vale a de melhor veredito do SGV (aceita antes de revisável; rejeitada nunca vale), depois a de menor erro de transferência (mediana), depois a da rodada mais cedo. O gabarito nunca escolhe: só avalia.
+- **D19:** o GLS1975 sai da cascata. Ele serve só à triagem de um lote cuja área o usuário diz não saber (EPIC-098); achadas as áreas prováveis, o ciclo volta ao normal.
+
+O que entra:
+- `busca-espacotemporal-0.3.0.json`: um degrau por fonte (CBERS-4A; Landsat TM estrito e depois relaxado; SPOT pan e XS; MSS), sem o GLS1975.
+- `reference-cascade` 1.0.0: as rodadas, as tentativas por foto e a que vale. O leitor refaz a escolha e recusa o documento cuja escolha difere. O exemplo é o lote de validação do AST-10 depois do Landsat TM (rodada de 17/12/2026), com uma rodada SPOT ilustrativa.
+- `ops reference-next` (o pedido da rodada seguinte, ligado à busca da rodada pelo `request_sha256`) e `ops reference-cascade`, CLI 1.78.0.
+

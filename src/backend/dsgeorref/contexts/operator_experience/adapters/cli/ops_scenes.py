@@ -3,7 +3,8 @@ scenes of a lot, searched on their catalogues with a profile, under an egress po
 `ops reference-prepare` (Lote 3, D7): the alternative scenes chosen made references by
 their recipes, with the corpus manifest that matches the photos against them (Lote 5a: with
 `--download`, the missing files through the gateway); `ops reference-request` (Lote 5a):
-the search request of the photos a lot left without a usable result.
+the search request of the photos a lot left without a usable result; `ops reference-next`
+and `ops reference-cascade` (Lote 6c, D16, D17): the cascade of sources, round by round.
 
 REQUEST --profile FILE --catalogues FILE --policy FILE --out DIR [--folder SOURCE=DIR ...]
 [--search-id ID] [--audit FILE]. The search is geo code (reference_discovery
@@ -16,10 +17,13 @@ from typing import Any
 SEARCH = "dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.command"
 PREPARE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.alternative_references"
 REQUEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.scene_request"
+CASCADE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.cascade"
 SCENE_MODULES = {
     "reference-search": SEARCH,
     "reference-prepare": PREPARE,
     "reference-request": REQUEST,
+    "reference-next": CASCADE,
+    "reference-cascade": CASCADE,
 }
 SCENE_CALLS: dict[str, Any] = {
     "reference-search": lambda mod, a: mod.reference_search_file(
@@ -65,6 +69,13 @@ SCENE_CALLS: dict[str, Any] = {
             "uncertainty_m": a.uncertainty_m,
         },
     ),
+    "reference-next": lambda mod, a: mod.next_file(
+        Path(a.request),
+        {"search": a.search, "out": a.out, "manifest": a.manifest, "verdicts": a.verdicts},
+    ),
+    "reference-cascade": lambda mod, a: mod.cascade_file(
+        Path(a.request), a.round or [], {"out": a.out}
+    ),
 }
 
 
@@ -95,6 +106,9 @@ def scene_arguments(action: str, leaf: Any, m: Any) -> None:
         leaf.add_argument("--exclude-tried", action="append", help=m("arg.scene_tried"))
         leaf.add_argument("--uncertainty-m", type=float, help=m("arg.scene_uncertainty"))
         return
+    if action in ("reference-next", "reference-cascade"):
+        _cascade_arguments(action, leaf, m)
+        return
     leaf.add_argument("request", help=m("arg.scene_request"))
     leaf.add_argument("--profile", required=True, help=m("arg.scene_profile"))
     leaf.add_argument("--catalogues", required=True, help=m("arg.scene_catalogues"))
@@ -103,3 +117,18 @@ def scene_arguments(action: str, leaf: Any, m: Any) -> None:
     leaf.add_argument("--folder", action="append", help=m("arg.scene_folder"))
     leaf.add_argument("--search-id", help=m("arg.scene_search_id"))
     leaf.add_argument("--audit", help=m("arg.scene_audit"))
+
+
+def _cascade_arguments(action: str, leaf: Any, m: Any) -> None:
+    leaf.add_argument("request", help=m("arg.cascade_request"))
+    leaf.add_argument("--out", required=True, help=m("arg.cascade_out"))
+    if action == "reference-cascade":
+        names = ("MANIFESTO", "VEREDITOS")
+        help_ = m("arg.cascade_round")
+        leaf.add_argument(
+            "--round", nargs=2, action="append", required=True, metavar=names, help=help_
+        )
+        return
+    leaf.add_argument("--search", required=True, help=m("arg.cascade_search"))
+    leaf.add_argument("--manifest", help=m("arg.cascade_manifest"))
+    leaf.add_argument("--verdicts", help=m("arg.cascade_verdicts"))

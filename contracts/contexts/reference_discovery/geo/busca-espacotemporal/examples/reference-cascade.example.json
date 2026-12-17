@@ -1,0 +1,104 @@
+{
+  "schema_version": "1.0.0",
+  "lot_id": "ast10-validation-protected-2",
+  "rounds": [
+    {
+      "round": 1,
+      "manifest_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sgv_profile": {
+        "profile_id": "sgv-aerofoto-historica",
+        "profile_version": "0.3.0",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    },
+    {
+      "round": 2,
+      "manifest_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "sgv_profile": {
+        "profile_id": "sgv-aerofoto-historica",
+        "profile_version": "0.3.0",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      }
+    }
+  ],
+  "photos": [
+    {
+      "photo_id": "ast10-11790",
+      "attempts": [
+        {
+          "round": 1,
+          "source_id": "landsat-tm",
+          "pair_id": "ast10-11790-positivo-landsat-tm",
+          "verdict": "reviewable",
+          "transfer_error_p50_m": 31.0
+        },
+        {
+          "round": 2,
+          "source_id": "spot-xs",
+          "pair_id": "ast10-11790-positivo-spot-xs",
+          "verdict": "accepted",
+          "transfer_error_p50_m": 22.0
+        }
+      ],
+      "chosen": {
+        "round": 2,
+        "pair_id": "ast10-11790-positivo-spot-xs",
+        "source_id": "spot-xs",
+        "verdict": "accepted"
+      }
+    },
+    {
+      "photo_id": "ast10-11791",
+      "attempts": [
+        {
+          "round": 1,
+          "source_id": "landsat-tm",
+          "pair_id": "ast10-11791-positivo-landsat-tm",
+          "verdict": "reviewable",
+          "transfer_error_p50_m": 40.0
+        },
+        {
+          "round": 2,
+          "source_id": "spot-xs",
+          "pair_id": "ast10-11791-positivo-spot-xs",
+          "verdict": "rejected",
+          "transfer_error_p50_m": null
+        }
+      ],
+      "chosen": {
+        "round": 1,
+        "pair_id": "ast10-11791-positivo-landsat-tm",
+        "source_id": "landsat-tm",
+        "verdict": "reviewable"
+      }
+    },
+    {
+      "photo_id": "ast10-11797",
+      "attempts": [
+        {
+          "round": 1,
+          "source_id": "landsat-tm",
+          "pair_id": "ast10-11797-positivo-landsat-tm",
+          "verdict": "accepted",
+          "transfer_error_p50_m": 18.0
+        }
+      ],
+      "chosen": {
+        "round": 1,
+        "pair_id": "ast10-11797-positivo-landsat-tm",
+        "source_id": "landsat-tm",
+        "verdict": "accepted"
+      }
+    }
+  ],
+  "summary": {
+    "photos": 3,
+    "accepted": 2,
+    "reviewable": 1,
+    "without_result": 0,
+    "by_source": {
+      "landsat-tm": 2,
+      "spot-xs": 1
+    }
+  }
+}
