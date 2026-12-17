@@ -337,3 +337,61 @@ def test_ops_reference_search_runs_from_the_cli(tmp_path: Path) -> None:
     report = json.loads(out.getvalue())
     assert report["files"] == ["reference-search.json", "reference-search.gpkg", "urls.txt"]
     assert report["search_id"] == "busca" and report["chosen"] == []
+
+
+def _served_tiff(gain: int) -> bytes:
+    """A small Landsat-like band, UTM 23N (as the USGS publishes), as the server sends it."""
+    from rasterio.io import MemoryFile
+
+    grid = from_origin(250000.0, -1700000.0, 30.0, 30.0)
+    profile = {"driver": "GTiff", "width": 64, "height": 64, "count": 1, "dtype": "uint16",
+               "crs": "EPSG:32623", "transform": grid}  # fmt: skip
+    with MemoryFile() as memory:
+        with memory.open(**profile) as dst:
+            dst.write(np.full((1, 64, 64), gain, np.uint16))
+        return bytes(memory.read())
+
+
+def test_the_files_of_a_catalogue_scene_are_downloaded_through_the_gateway(
+    mirror: str, tmp_path: Path
+) -> None:
+    """EPIC-059 Lote 5a: the scene's own band and its sibling, from the same folder of the
+    server, each one a download of the gateway (policy, provider, CRS checked); a file
+    already in the folder is not asked again."""
+    from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.downloading import (
+        SceneDownloads,
+    )
+
+    port = mirror.rsplit(":", 1)[1]
+    folder = "/bdc/data/landsat"
+    red, green = "LT05_cena_SR_B3.tif", "LT05_cena_SR_B2.tif"
+    Handler.routes[f"{folder}/{red}"] = (200, {"Content-Type": "image/tiff"}, _served_tiff(900))
+    Handler.routes[f"{folder}/{green}"] = (200, {"Content-Type": "image/tiff"}, _served_tiff(600))
+    configs = tmp_path / "fontes"
+    for name in ("inpe-bdc", "inpe-bdc-landsat", "usgs-landsatlook"):
+        document = _load(INFRA / name / "stac-provider.json")
+        for capability in ("search", "metadata", "download"):
+            document["capabilities"]["capabilities"][capability] = {"hosts": [HOST]}
+        (configs / name).mkdir(parents=True)
+        (configs / name / "stac-provider.json").write_text(json.dumps(document), "utf-8")
+    (configs / "busca").mkdir()
+    catalogues = configs / "busca" / "catalogos.json"
+    catalogues.write_text((SEARCH / "catalogos-de-cenas.json").read_text("utf-8"), "utf-8")
+    policy = configs / "politica.json"
+    policy.write_text(json.dumps(_load(SEARCH / "egress-policy.json")
+                                 | {"trusted_networks": ["127.0.0.0/8"]}), "utf-8")  # fmt: skip
+    scenes = tmp_path / "cenas"
+    downloads = SceneDownloads(catalogues, _load(PROFILE), policy, scenes, {"resolver": resolver})
+    scene = {"scene_id": "LT05_cena", "source_id": "landsat-tm",
+             "url": f"http://{HOST}:{port}{folder}/{red}", "size_bytes": None}  # fmt: skip
+    downloads.fetch(scene, [red, green])
+    with rasterio.open(scenes / green) as raster:
+        assert (raster.crs.to_string(), int(raster.read(1)[0, 0])) == ("EPSG:32623", 600)
+    assert [d["file"] for d in downloads.done] == [red, green]
+    downloads.fetch(scene, [red, green])  # already there: nothing asked again
+    assert len(downloads.done) == 2
+    mss = scene | {"source_id": "landsat-mss", "scene_id": "LM05_cena"}
+    with pytest.raises(src.SourceError):  # an account source: found, never downloaded
+        downloads.fetch(mss, ["LM05_cena_B1.tif"])
+    with pytest.raises(ValueError, match="sem catálogo STAC"):
+        downloads.fetch(scene | {"source_id": "spot-pan"}, ["x.tif"])

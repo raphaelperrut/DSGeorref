@@ -1495,6 +1495,38 @@
     "arg.scene_files": {
       "en": "folder with the downloaded files of the catalogue scenes (as named in their URL)",
       "pt-BR": "pasta com os arquivos baixados das cenas de catálogo (com o nome da URL)"
+    },
+    "cmd.ops.reference-request": {
+      "en": "the scene search request of the photos a lot left without a usable result: their probable areas (the pair's reference window, else the candidate's footprint), the epoch and the sources already tried",
+      "pt-BR": "o pedido de busca de cenas das fotos que um lote deixou sem resultado utilizável: as áreas prováveis (janela de referência do par, senão a pegada do candidato), a época e as fontes já tentadas"
+    },
+    "arg.scene_download": {
+      "en": "download the missing files of the catalogue scenes into --scenes, through the gateway (needs --catalogues and --policy)",
+      "pt-BR": "baixa para --scenes os arquivos que faltam das cenas de catálogo, pelo gateway (exige --catalogues e --policy)"
+    },
+    "arg.scene_lot": {
+      "en": "lot result (lot-results.json, EPIC-057)",
+      "pt-BR": "resultado do lote (lot-results.json, EPIC-057)"
+    },
+    "arg.scene_request_out": {
+      "en": "the request file to write (new)",
+      "pt-BR": "o arquivo do pedido a gravar (novo)"
+    },
+    "arg.scene_candidates": {
+      "en": "candidates folder of the lot's run (footprints of photos without a window)",
+      "pt-BR": "pasta dos candidatos da rodada do lote (pegadas das fotos sem janela)"
+    },
+    "arg.scene_epoch": {
+      "en": "START END: the epoch, in years (default: the photos' acquisition in the manifest)",
+      "pt-BR": "INÍCIO FIM: a época, em anos (padrão: a aquisição das fotos no manifesto)"
+    },
+    "arg.scene_tried": {
+      "en": "a source a photo with a direct attempt already tried (excluded for it), repeatable",
+      "pt-BR": "uma fonte que a foto com tentativa direta já tentou (excluída para ela), repetível"
+    },
+    "arg.scene_uncertainty": {
+      "en": "uncertainty of an area from a candidate, metres (default 1000)",
+      "pt-BR": "incerteza da área vinda de um candidato, em metros (padrão 1000)"
     }
   },
   "argparse": {

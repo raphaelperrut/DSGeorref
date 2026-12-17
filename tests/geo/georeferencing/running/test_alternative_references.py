@@ -231,3 +231,97 @@ def test_ops_reference_prepare_runs_from_the_cli(tmp_path: Path, pair: Any) -> N
     assert (
         saved["pairs"] == report["pairs"] and saved["recipes_id"] == "receitas-de-referencia-0.1.0"
     )
+
+
+def _lot(tmp_path: Path, rows: list[dict[str, Any]]) -> Path:
+    path = tmp_path / "lot-results.json"
+    path.write_text(json.dumps({"lot_id": "lote-teste", "photos": rows}), encoding="utf-8")
+    return path
+
+
+def test_ops_reference_request_asks_for_the_photos_left_without_result(
+    tmp_path: Path, pair: Any
+) -> None:
+    """EPIC-059 Lote 5a: only the unusable photos; the area from the pair's window (where the
+    photo was looked for), the CBERS-4A excluded for a photo that tried it directly; the
+    epoch from the manifest's acquisition years."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import scene_request as sr
+    from dsgeorref_geo.contexts.reference_discovery.domain.scenes import parse_scene_request
+
+    manifest, _ = build_corpus(tmp_path, pair)
+    lot = _lot(tmp_path, [
+        {"image_id": TARGET, "usable": False, "direct_status": "rejected"},
+        {"image_id": "faixa-a-alvo-2", "usable": True, "direct_status": "accepted"},
+    ])  # fmt: skip
+    out = tmp_path / "pedido.json"
+    args = [str(lot), "--manifest", str(manifest), "--out", str(out)]
+    code, report = run(*args, "--exclude-tried", "cbers4a-wpm-pan", command="reference-request")
+    assert code == sr.OK, report
+    request = _load(out)
+    parse_scene_request(request)
+    (photo,) = request["photos"]
+    assert photo["photo_id"] == TARGET and photo["exclude_sources"] == ["cbers4a-wpm-pan"]
+    assert photo["area"] == {"kind": "bbox", "bounds": _lonlat(pair.bounds)}
+    assert photo["uncertainty_m"] == 0.0 and report["photos"][0]["area_from"] == "reference_window"
+    acquired = {a["asset_id"]: a["acquired"] for a in _load(manifest)["assets"]}
+    year = int(acquired[TARGET][:4])
+    assert request["epoch"] == [year, year] and request["lot_id"] == "lote-teste"
+    # nothing left to search: nothing written
+    everything = _lot(tmp_path, [{"image_id": TARGET, "usable": True, "direct_status": "accepted"}])
+    report, code = sr.request_file(everything, {"manifest": manifest, "out": tmp_path / "x.json"})
+    assert code == sr.NOTHING and not (tmp_path / "x.json").exists()
+    # an existing request is never overwritten
+    _, code = sr.request_file(lot, {"manifest": manifest, "out": out})
+    assert code == sr.UNUSABLE
+
+
+def test_reference_prepare_downloads_what_a_catalogue_scene_lacks(
+    tmp_path: Path, pair: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """--download hands the scene's own file and its sibling to the gateway (the downloader is
+    tested on the local mirror in tests/geo/reference_discovery); then it is prepared."""
+    manifest, root = build_corpus(tmp_path, pair)
+    served = _landsat(tmp_path / "servidor", pair.reference)
+    asked: list[list[str]] = []
+
+    class Downloads:
+        def __init__(self, catalogues: Path, profile: Any, policy: Path, folder: Path,
+                     options: Any) -> None:  # fmt: skip
+            self.folder, self.done = folder, []
+
+        def fetch(self, scene: Any, names: list[str]) -> None:
+            asked.append(names)
+            self.folder.mkdir(parents=True, exist_ok=True)
+            for name in names:
+                (self.folder / name).write_bytes((served.parent / name).read_bytes())
+                self.done.append({"file": name})
+
+    monkeypatch.setattr(ar, "SceneDownloads", Downloads)
+    search, request = _search(tmp_path, pair, served, f"https://data.inpe.br/x/{served.name}")
+    options = _options(request, manifest, root, scenes=str(tmp_path / "cenas"))
+    without = options | {"download": True}
+    report, code = ar.prepare_file(search, without)
+    assert code == ar.UNUSABLE and "--catalogues" in report["problems"][0]
+    full = without | {"catalogues": "c.json", "policy": "p.json"}
+    report, code = ar.prepare_file(search, full)
+    assert code == ar.OK and report["pairs"] == [NEW_PAIR], report
+    assert asked == [[served.name, f"{TM}_SR_B2.tif"]]
+    assert [d["file"] for d in report["downloaded"]] == asked[0]
+
+
+def test_the_ast10_search_script_calls_only_commands_of_the_cli() -> None:
+    """EPIC-059 Lote 5a: every `ops` command the AST-10 script runs is in the CLI contract;
+    the photos that tried the CBERS-4A look elsewhere, the scenes are downloaded through the
+    gateway, and only the new pairs are matched."""
+    import re
+
+    script = (ROOT / "infra/benchmarks/corpora/ast10-mi1991/epic-059-busca.ps1").read_text("utf-8")
+    cli = ROOT / "contracts/contexts/operator_experience/cli"
+    contract = _load(next(cli.glob("*/cli.json")))
+    called = set(re.findall(r'Ops "([a-z-]+)"', script))
+    assert called == {"reference-request", "reference-search", "reference-prepare",
+                      "georef-estimation-sweep", "georef-verify", "georef-evaluate"}  # fmt: skip
+    assert all(f"ops {c}" in contract["local_commands"] for c in called)
+    assert '"--exclude-tried", "cbers4a-wpm-pan"' in script
+    assert '"--download", "--catalogues", $Catalogos, "--policy", $Politica' in script
+    assert "+ $Selecao" in script and "--pair" in script

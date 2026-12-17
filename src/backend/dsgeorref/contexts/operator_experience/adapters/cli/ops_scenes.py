@@ -1,7 +1,9 @@
 """`dsgeorref ops reference-search` (EPIC-059 Lote 2, ADR-068, REQ-SRC-004): the reference
 scenes of a lot, searched on their catalogues with a profile, under an egress policy;
 `ops reference-prepare` (Lote 3, D7): the alternative scenes chosen made references by
-their recipes, with the corpus manifest that matches the photos against them.
+their recipes, with the corpus manifest that matches the photos against them (Lote 5a: with
+`--download`, the missing files through the gateway); `ops reference-request` (Lote 5a):
+the search request of the photos a lot left without a usable result.
 
 REQUEST --profile FILE --catalogues FILE --policy FILE --out DIR [--folder SOURCE=DIR ...]
 [--search-id ID] [--audit FILE]. The search is geo code (reference_discovery
@@ -13,7 +15,12 @@ from typing import Any
 
 SEARCH = "dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.command"
 PREPARE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.alternative_references"
-SCENE_MODULES = {"reference-search": SEARCH, "reference-prepare": PREPARE}
+REQUEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.scene_request"
+SCENE_MODULES = {
+    "reference-search": SEARCH,
+    "reference-prepare": PREPARE,
+    "reference-request": REQUEST,
+}
 SCENE_CALLS: dict[str, Any] = {
     "reference-search": lambda mod, a: mod.reference_search_file(
         Path(a.request),
@@ -38,6 +45,21 @@ SCENE_CALLS: dict[str, Any] = {
             "root": None if a.root is None else Path(a.root),
             "scenes": a.scenes,
             "env": a.env,
+            "download": a.download,
+            "catalogues": a.catalogues,
+            "policy": a.policy,
+            "audit": a.audit,
+        },
+    ),
+    "reference-request": lambda mod, a: mod.request_file(
+        Path(a.lot),
+        {
+            "manifest": a.manifest,
+            "out": a.out,
+            "candidates": a.candidates,
+            "epoch": a.epoch,
+            "exclude_tried": a.exclude_tried or [],
+            "uncertainty_m": a.uncertainty_m,
         },
     ),
 }
@@ -53,6 +75,19 @@ def scene_arguments(action: str, leaf: Any, m: Any) -> None:
         leaf.add_argument("--out", required=True, help=m("arg.scene_prepare_out"))
         leaf.add_argument("--root", help=m("arg.corpus_root"))
         leaf.add_argument("--scenes", help=m("arg.scene_files"))
+        leaf.add_argument("--download", action="store_true", help=m("arg.scene_download"))
+        leaf.add_argument("--catalogues", help=m("arg.scene_catalogues"))
+        leaf.add_argument("--policy", help=m("arg.scene_policy"))
+        leaf.add_argument("--audit", help=m("arg.scene_audit"))
+        return
+    if action == "reference-request":
+        leaf.add_argument("lot", help=m("arg.scene_lot"))
+        leaf.add_argument("--manifest", required=True, help=m("arg.corpus_manifest"))
+        leaf.add_argument("--out", required=True, help=m("arg.scene_request_out"))
+        leaf.add_argument("--candidates", help=m("arg.scene_candidates"))
+        leaf.add_argument("--epoch", nargs=2, type=int, help=m("arg.scene_epoch"))
+        leaf.add_argument("--exclude-tried", action="append", help=m("arg.scene_tried"))
+        leaf.add_argument("--uncertainty-m", type=float, help=m("arg.scene_uncertainty"))
         return
     leaf.add_argument("request", help=m("arg.scene_request"))
     leaf.add_argument("--profile", required=True, help=m("arg.scene_profile"))

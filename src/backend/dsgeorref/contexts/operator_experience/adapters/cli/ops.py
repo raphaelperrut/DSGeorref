@@ -126,7 +126,7 @@ COMMANDS: tuple[str, ...] = (
         "quality-profile-promote",
         "sgv-calibrate",
         "provenance-check",
-        *("source-fetch", "source-index", "source-elevation", "source-stac"),
+        *("source-fetch", "source-index", "source-elevation", "source-stac", "reference-request"),
         *("camera-fit", "project-setup", "reference-graph", "reference-graph-check"),
         *("reference-graph-sensitivity", "provisional-components", "lot-results", "lot-retry"),
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
