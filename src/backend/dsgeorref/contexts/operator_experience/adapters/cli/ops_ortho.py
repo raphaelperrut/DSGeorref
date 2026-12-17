@@ -75,8 +75,8 @@ ORTHO_CALLS |= SCENE_CALLS
 
 def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
     """camera-fit (EPIC-111 Lote 2), project-setup (Lote 3) and reference-graph (EPIC-053)."""
-    if action == "reference-search":
-        scene_arguments(leaf, m)
+    if action in SCENE_MODULES:
+        scene_arguments(action, leaf, m)
         return
     if action.startswith(("reference-", "provisional-")):
         graph_arguments(leaf, action, m)

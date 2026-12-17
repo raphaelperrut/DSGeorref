@@ -9,6 +9,7 @@
 | `reference-search.schema.json` 1.0.0 | resultado: degraus, consultas, ranking explicado, cenas escolhidas, cobertura por foto, orçamento, motivo da parada |
 | `scene-catalogues.schema.json` 1.0.0 | onde cada fonte é pesquisada: coleção STAC (EPIC-058) com os prefixos de id mantidos, ou `none` com o motivo (Lote 2) |
 | `local-scenes.schema.json` 1.0.0 | índice `dsgeorref-scenes.json` de uma pasta local com as cenas de uma fonte já baixadas (Lote 2) |
+| `reference-recipes.schema.json` 1.0.0 | receita radiométrica de cada fonte alternativa: bandas visíveis e pesos, percentis do stretch, fonte do corpus com os direitos (Lote 3) |
 
 Os exemplos estão em `examples/`. O perfil provisório é
 `infra/discovery-profiles/busca-espacotemporal-0.1.0.json`, igual ao exemplo. O domínio fica em
@@ -87,3 +88,46 @@ a busca.
 
 Saída 0 quando toda foto com área foi coberta, 3 quando alguma não foi, 1 quando a entrada é
 inutilizável (nada é escrito).
+
+## `ops reference-prepare` (Lote 3, ADR-068 D7 e D9)
+
+```
+dsgeorref ops reference-prepare PASTA_DA_BUSCA --request PEDIDO.json \
+  --profile infra/discovery-profiles/busca-espacotemporal-0.1.0.json \
+  --manifest MANIFESTO.json --recipes infra/discovery-profiles/receitas-de-referencia-0.1.0.json \
+  --out RAIZ/alternativas/BUSCA [--root RAIZ] [--scenes PASTA_BAIXADAS]
+```
+
+Transforma as cenas alternativas escolhidas na busca em referências das fotos que elas
+cobrem, cada uma pela receita da sua fonte (`receitas-de-referencia-0.1.0.json`, provisória):
+
+| Fonte | Cinza | Observação |
+|---|---|---|
+| `landsat-tm` | 0,5 vermelho (B3) + 0,5 verde (B2, arquivo irmão) | nível 2 do BDC; também nomes `_B3.`/`_B2.` |
+| `landsat-mss` | 0,5 vermelho + 0,5 verde (B2/B1 no Landsat 4–5, B5/B4 no 1–3) | |
+| `gls1975` | o arquivo apontado no índice da pasta (a banda vermelha) | nomes dos arquivos do GLS a confirmar |
+| `spot-pan` | a pancromática | |
+
+- O infravermelho próximo nunca entra.
+- Os pixels válidos são esticados entre os percentis 2 e 98 para 1..255; o 0 é nodata.
+- A CLAHE é a da preparação do perfil de casamento, aplicada às duas imagens no casamento. Ela não é aplicada duas vezes.
+- O recorte é a união das áreas das fotos cobertas, mais a margem da receita (2 km) e a incerteza de cada foto. A referência fica no CRS e na resolução da cena, sem reamostrar.
+- Arquivos da cena:
+  - cena de pasta local: o caminho gravado na busca;
+  - cena de catálogo: o arquivo com o nome da URL em `--scenes` (baixado do `urls.txt`, com as bandas irmãs ao lado).
+- Ficam de fora, com o motivo:
+  - a CBERS-4A, que não tem receita porque já é a referência do lote;
+  - cenas sem os arquivos.
+
+Saída: uma pasta nova **dentro da raiz do corpus**, para que todo caminho continue relativo a ela.
+- `referencias/<cena>.tif`.
+- `gabaritos/<par>.json`: os mesmos pontos homólogos, com as coordenadas de referência levadas exatamente para o CRS da cena. São coordenadas de mapa (ADR-041).
+- `manifest.json`: o manifesto do lote sem mudança, mais a fonte, o asset de referência e, para cada par positivo de uma foto coberta, o par `<par>-<fonte>`, com o arquivo preparado inteiro como janela. É validado como corpus antes de ser escrito.
+- `prepared.json`.
+
+Depois: `ops georef-run RAIZ/alternativas/BUSCA/manifest.json --pair <par>-<fonte> ...`. Use um
+perfil de casamento com `working_gsd_m` não mais fino que a resolução da referência, por
+exemplo 30 m para o TM.
+
+Saída 0 quando toda cena alternativa escolhida foi preparada, 3 quando alguma ficou de fora,
+1 quando a entrada é inutilizável (nada é escrito).
