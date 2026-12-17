@@ -1,0 +1,91 @@
+"""The files of a chosen catalogue scene, downloaded through the EPIC-058 gateway
+(EPIC-059 Lote 5a; Owner's decision of 12/12/2026: download with progress, or a folder).
+
+`SceneDownloads(catalogues, profile, policy, folder, options)` reaches each STAC source of
+`scene-catalogues` by its provider configuration. `fetch(scene, names)` brings the files a
+recipe needs (the scene's own asset and its sibling bands, next to it on the server) into
+`folder`, by name, unless already there: each one an offer of the scene's provider and
+class, so the gateway decides as for any download (policy, rights, budget, size, CRS,
+audit) and shows its progress on stderr. A refusal is the scene's problem, not the run's.
+"""
+
+import json
+import os
+import sys
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
+
+from ...domain.scenes.catalogues import parse_catalogues
+from ...domain.scenes.profile import parse_source_profile
+from ...domain.sources import Budget, Offer, parse_policy, parse_stac_config
+from ..sources.audit import AuditLog
+from ..sources.gateway import SourceGateway
+from ..sources.progress import Progress
+from ..sources.stac import StacProvider
+
+MAX_FILES = 1000
+
+
+def _read(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _progress(offer: Offer) -> Progress:
+    return Progress(offer.asset_id, sys.stderr)
+
+
+class SceneDownloads:
+    def __init__(
+        self,
+        catalogues_path: Path,
+        profile_raw: Any,
+        policy_path: Path,
+        folder: Path,
+        options: Mapping[str, Any],
+    ) -> None:
+        catalogues = parse_catalogues(_read(catalogues_path), parse_source_profile(profile_raw))
+        policy = parse_policy(_read(policy_path))
+        self.configs = {
+            source_id: parse_stac_config(_read(catalogues_path.parent / str(c.provider)))
+            for source_id, c in catalogues.items()
+            if c.kind == "stac"
+        }
+        self.folder, quarantine = folder, folder / ".quarentena"
+        extras: dict[str, Any] = {k: v for k, v in options.items() if k == "resolver"}
+        if options.get("audit"):
+            extras["audit"] = AuditLog(Path(options["audit"]))
+        providers = {
+            c.capabilities.provider_id: StacProvider(c, policy, quarantine, **extras)
+            for c in self.configs.values()
+        }
+        budget = Budget(MAX_FILES, policy.limits.max_bytes * MAX_FILES)
+        self.gateway = SourceGateway(
+            policy, providers.values(), quarantine, budget, progress=_progress, **extras
+        )
+        self.done: list[dict[str, Any]] = []
+
+    def fetch(self, scene: Mapping[str, Any], names: list[str]) -> None:
+        """The missing files of `names` (siblings of the scene's own), into the folder."""
+        config = self.configs.get(scene["source_id"])
+        if config is None:
+            raise ValueError(f"fonte {scene['source_id']} sem catálogo STAC para baixar")
+        folder_url = str(scene["url"]).rsplit("/", 1)[0]
+        own = str(scene["url"]).rsplit("/", 1)[1]
+        self.folder.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            target = self.folder / name
+            if target.is_file():
+                continue
+            offer = Offer(
+                config.capabilities.provider_id,
+                config.class_id,
+                f"{scene['scene_id']}/{name}",
+                f"{folder_url}/{name}",
+                "image/tiff",
+                scene["size_bytes"] if name == own else None,
+            )
+            got = self.gateway.download(offer)
+            os.replace(got.path, target)
+            self.done.append({"scene_id": scene["scene_id"], "file": name,
+                              "bytes": got.size, "sha256": got.sha256})  # fmt: skip

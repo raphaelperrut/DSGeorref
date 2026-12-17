@@ -1,14 +1,17 @@
 """`dsgeorref ops reference-prepare BUSCA --request FILE --profile FILE --manifest FILE
---recipes FILE --out DIR [--root DIR] [--scenes DIR]` (EPIC-059 Lote 3, ADR-068 D7, D9).
+--recipes FILE --out DIR [--root DIR] [--scenes DIR] [--download --catalogues FILE --policy FILE
+[--audit FILE]]` (EPIC-059 Lote 3, ADR-068 D7, D9; download, Lote 5a).
 
 Makes the scenes a search chose (`reference-search` 1.0.0 in BUSCA, checked against its
 request and profile) the references of the photos they cover, by each source's recipe
 (`reference-recipes` 1.0.0), and writes the corpus manifest that matches those photos
 against them (alternative_manifest.py), so that `georef-run --pair` runs only the new pairs.
 - The scene's files: a local folder's scene is its own path; a catalogue scene is the file
-  named as its URL in `--scenes` (downloaded from `urls.txt`); the recipe's other bands are
-  its sibling files. A scene not `available`, of a source without a recipe (the CBERS-4A,
-  already the lot's reference), or whose files are missing, is left out with the reason.
+  named as its URL in `--scenes` (downloaded from `urls.txt`, or by `--download`: the
+  missing files through the EPIC-058 gateway, under the policy, with progress); the
+  recipe's other bands are its sibling files. A scene not `available`, of a source
+  without a recipe (the CBERS-4A, already the lot's reference), or whose files are missing
+  or refused, is left out with the reason.
 - The area kept is the union of the covered photos' areas, grown by the recipe's margin and
   each photo's uncertainty; the reference stays in the scene's CRS and resolution.
 - The photos are matched by the request's `photo_id`: a target asset or a pair of the
@@ -26,6 +29,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
+from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.downloading import (
+    SceneDownloads,
+)
 from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.preparing import prepare
 from dsgeorref_geo.contexts.reference_discovery.domain.scenes import (
     SceneError,
@@ -62,15 +68,17 @@ def _box(photos: list[Mapping[str, Any]], margin: float) -> tuple[float, float, 
     )
 
 
-def _files(scene: Mapping[str, Any], recipes: Recipes, scenes: Path | None) -> list[Path]:
-    url = str(scene["url"])
+def _files(scene: Mapping[str, Any], inputs: Mapping[str, Any]) -> list[Path]:
+    url, scenes = str(scene["url"]), inputs["scenes"]
     own = Path(url)
     if urlparse(url).scheme in ("http", "https"):
         if scenes is None:
             raise SceneError("cena de catálogo: baixe a URL (urls.txt) para --scenes")
         own = scenes / Path(urlparse(url).path).name
-    recipe = recipes.recipes[scene["source_id"]]
+    recipe = inputs["recipes"].recipes[scene["source_id"]]
     paths = [own.with_name(sibling(own.name, band)) for band in recipe.bands]
+    if inputs["downloads"] is not None and urlparse(url).scheme in ("http", "https"):
+        inputs["downloads"].fetch(scene, list(dict.fromkeys(p.name for p in paths)))
     missing = [p.name for p in paths if not p.is_file()]
     if missing:
         raise SceneError(f"arquivo ausente: {', '.join(missing)}")
@@ -100,7 +108,7 @@ def _one(scene: Mapping[str, Any], inputs: Mapping[str, Any], derived: Derived) 
     areas = [inputs["areas"][p["photo_id"]] for p in photos if p["photo_id"] in inputs["areas"]]
     if not areas:
         raise SceneError("nenhuma foto com área coberta pela cena")
-    paths = _files(scene, recipes, inputs["scenes"])
+    paths = _files(scene, inputs)
     name = asset_id(scene["scene_id"])
     path = f"{derived.folder}/referencias/{name}.tif"
     recipe = recipes.recipes[scene["source_id"]]
@@ -152,19 +160,30 @@ def _inputs(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], D
         for p in request["photos"]
         if p["area"]["kind"] == "bbox"
     }
+    scenes = None if options.get("scenes") is None else Path(options["scenes"])
+    downloads = None
+    if options.get("download"):
+        if scenes is None or not options.get("catalogues") or not options.get("policy"):
+            raise SceneError("--download exige --scenes, --catalogues e --policy")
+        profile = load(Path(options["profile"]), "perfil da busca")
+        downloads = SceneDownloads(
+            Path(options["catalogues"]), profile, Path(options["policy"]), scenes, options
+        )
     inputs = {
         "document": document,
+        "downloads": downloads,
         "photos": document["photos"],
         "areas": areas,
         "recipes": parse_recipes(load(Path(options["recipes"]), "receitas")),
-        "scenes": None if options.get("scenes") is None else Path(options["scenes"]),
+        "scenes": scenes,
     }
     folder = out.relative_to(root.resolve()).as_posix()
     return inputs, Derived(manifest_doc, root.resolve(), folder)
 
 
 def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
-    """`options`: request, profile, manifest, recipes, out, root, scenes, env."""
+    """`options`: request, profile, manifest, recipes, out, root, scenes, env; download,
+    catalogues, policy, audit (and resolver, in tests)."""
     try:
         inputs, derived = _inputs(search, options)
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -196,6 +215,7 @@ def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, An
         "prepared": prepared,
         "left_out": left,
         "pairs": [p for r in prepared for p in r["pairs"]],
+        "downloaded": [] if inputs["downloads"] is None else inputs["downloads"].done,
         "files": ["manifest.json", "prepared.json", "referencias/", "gabaritos/"],
     }
     (out / "prepared.json").write_text(

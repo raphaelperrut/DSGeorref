@@ -131,3 +131,30 @@ exemplo 30 m para o TM.
 
 Saída 0 quando toda cena alternativa escolhida foi preparada, 3 quando alguma ficou de fora,
 1 quando a entrada é inutilizável (nada é escrito).
+
+## Lote 5a: o pedido a partir do lote, o download e o roteiro do AST-10
+
+- `ops reference-request LOT_RESULTS --manifest M --out PEDIDO.json [--candidates DIR]
+  [--epoch INÍCIO FIM] [--exclude-tried FONTE] [--uncertainty-m M]` monta o pedido com as
+  fotos que o lote (EPIC-057) deixou sem resultado utilizável. Para cada foto, pelo id do asset:
+  - área: a janela de referência do par positivo (incerteza 0). Sem janela, a pegada do
+    candidato estimado (`--uncertainty-m`, padrão 1000 m). Sem nenhum dos dois, `unknown`;
+  - fontes já tentadas: quem teve tentativa direta exclui as `--exclude-tried` (D9);
+  - época: `--epoch` ou os anos de aquisição das fotos no manifesto.
+
+  Saída 0 escrito, 3 nada a buscar, 1 entrada inutilizável.
+- `ops reference-prepare ... --download --catalogues C --policy P [--audit A]` baixa para
+  `--scenes` o que falta das cenas de catálogo escolhidas. Cada arquivo (o da cena e as
+  bandas irmãs, da mesma pasta do servidor) é um download do gateway do EPIC-058: política,
+  direitos, orçamento, tamanho, CRS e auditoria, com andamento no stderr. Uma recusa deixa a
+  cena de fora, com o motivo. O `prepared.json` lista o que foi baixado.
+- O gateway aceita uma cena Landsat na zona UTM **norte** ao sul do equador, com northing
+  negativo. É assim que o USGS publica todo Landsat (e o BDC repassa). Antes, a conferência
+  do CRS recusava essas cenas como `implausible`.
+- Roteiro `infra/benchmarks/corpora/ast10-mi1991/epic-059-busca.ps1`, por partição:
+  1. `reference-request`;
+  2. `reference-search`;
+  3. `reference-prepare --download`;
+  4. só nos pares novos: `georef-estimation-sweep` da IA, com um perfil cuja resolução de
+     trabalho não é mais fina que a da referência, `georef-verify` com o SGV 0.3.0 e
+     `georef-evaluate`.

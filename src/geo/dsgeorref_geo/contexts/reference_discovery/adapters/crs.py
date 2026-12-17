@@ -11,6 +11,7 @@ pyproj never reaches the network here (no grid download), so the result is repro
 import math
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import rasterio
 from pyproj import CRS, Transformer
@@ -23,6 +24,7 @@ MARGIN_DEG = 1.0  # a reference may run a little past its UTM zone
 TOLERANCE_M = 0.01
 METRES_PER_DEGREE = 111_320.0
 Bounds = tuple[float, float, float, float]  # left, bottom, right, top in the CRS
+NORTH_UTM, SOUTH_OFFSET = (32601, 32660), 100  # WGS 84 / UTM zone 1N..60N; nS = nN + 100
 
 
 def _epsg(crs: CRS) -> str | None:
@@ -53,15 +55,28 @@ def _finite(values: Sequence[float]) -> bool:
     return all(math.isfinite(v) for v in values)
 
 
+def _areas(crs: CRS) -> list[Any]:
+    """Where the CRS is valid; a northern UTM zone also over its southern counterpart,
+    since the USGS publishes every Landsat scene in the northern zone, with negative
+    northings in the south (EPIC-059 Lote 5a)."""
+    areas = [crs.area_of_use]
+    code = crs.to_epsg()
+    if code is not None and NORTH_UTM[0] <= code <= NORTH_UTM[1]:
+        areas.append(CRS.from_epsg(code + SOUTH_OFFSET).area_of_use)
+    return [a for a in areas if a is not None]
+
+
 def _inside(crs: CRS, bounds: Bounds, margin: float) -> bool:
-    area = crs.area_of_use
+    areas = _areas(crs)
     to_degrees = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
     lon, lat = to_degrees.transform(*_points(bounds))
-    if area is None or not (_finite(lon) and _finite(lat)):
+    if not areas or not (_finite(lon) and _finite(lat)):
         return False
     return all(
-        area.west - margin <= x <= area.east + margin
-        and area.south - margin <= y <= area.north + margin
+        any(
+            a.west - margin <= x <= a.east + margin and a.south - margin <= y <= a.north + margin
+            for a in areas
+        )
         for x, y in zip(lon, lat, strict=True)
     )
 

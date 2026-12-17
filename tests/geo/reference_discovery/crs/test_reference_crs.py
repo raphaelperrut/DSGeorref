@@ -85,3 +85,16 @@ def test_reference_crs_fail_closed_metadata_area_operation_roundtrip(tmp_path: P
 def test_the_working_crs_must_be_an_epsg_code() -> None:
     with pytest.raises(ValueError, match="EPSG"):
         assess("EPSG:4326", TILE, "WGS84")
+
+
+def test_a_landsat_scene_in_its_northern_utm_zone_south_of_the_equator_is_accepted() -> None:
+    """EPIC-059 Lote 5a: the USGS publishes every Landsat scene in the northern UTM zone, with
+    negative northings in the south; the same scene there is still where its zone is valid.
+    A northern zone read far outside both of its halves stays implausible."""
+    south = (250000.0, -1800000.0, 370000.0, -1680000.0)  # ~16 S, 47-48 W, zone 23N
+    answer = assess("EPSG:32623", south, "EPSG:32723")
+    assert answer.usable and answer.source == "EPSG:32623"
+    assert assess("EPSG:32623", (5e6, -1.8e6, 5.1e6, -1.7e6), "EPSG:32723").problem == (
+        "implausible"
+    )
+    assert assess("EPSG:32723", south, "EPSG:32723").problem == "implausible"  # south only
