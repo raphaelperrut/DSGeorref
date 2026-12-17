@@ -7,6 +7,8 @@
 | `source-search-profile.schema.json` 1.0.0 | perfil: fontes em ordem de preferência, com o modo de acesso; pesos; degraus da expansão; orçamento |
 | `scene-search-request.schema.json` 1.0.0 | pedido: lote, época e, por foto, a área provável, a incerteza e as fontes já tentadas sem sucesso |
 | `reference-search.schema.json` 1.0.0 | resultado: degraus, consultas, ranking explicado, cenas escolhidas, cobertura por foto, orçamento, motivo da parada |
+| `scene-catalogues.schema.json` 1.0.0 | onde cada fonte é pesquisada: coleção STAC (EPIC-058) com os prefixos de id mantidos, ou `none` com o motivo (Lote 2) |
+| `local-scenes.schema.json` 1.0.0 | índice `dsgeorref-scenes.json` de uma pasta local com as cenas de uma fonte já baixadas (Lote 2) |
 
 Os exemplos estão em `examples/`. O perfil provisório é
 `infra/discovery-profiles/busca-espacotemporal-0.1.0.json`, igual ao exemplo. O domínio fica em
@@ -33,6 +35,7 @@ cenas são baixadas para uma pasta local.
 1. A área de cada foto cresce pela incerteza vezes o `aoi_growth` do degrau, que nunca diminui de
    um degrau para o seguinte, e é amostrada numa grade de `grid` × `grid` pontos.
 2. Cada fonte que o degrau admite é consultada uma vez, enquanto houver orçamento de consultas.
+   Não é consultada a fonte que todas as fotos pendentes excluem (Lote 2).
 3. As cenas são ranqueadas. A nota é a média ponderada de cobertura, nuvem, época, resolução e
    fonte, e cada contribuição é guardada.
 4. Uma cena pode ficar de fora por:
@@ -47,3 +50,40 @@ cenas são baixadas para uma pasta local.
    e uma cena de fonte que a foto exclui nunca conta para ela.
 7. A busca para quando tudo foi coberto (`covered`), quando acabam os degraus
    (`steps_exhausted`) ou quando acaba o orçamento (`budget_queries`, `budget_scenes`).
+
+## `ops reference-search` (Lote 2)
+
+```
+dsgeorref ops reference-search PEDIDO.json --profile infra/discovery-profiles/busca-espacotemporal-0.1.0.json \
+  --catalogues infra/sources/busca-de-cenas/catalogos-de-cenas.json \
+  --policy infra/sources/busca-de-cenas/egress-policy.json --out PASTA [--folder gls1975=PASTA_GLS] [--audit FILE]
+```
+
+| Fonte | Catálogo em `catalogos-de-cenas.json` |
+|---|---|
+| `cbers4a-wpm-pan` | STAC do INPE, `CB4A-WPM-L4-DN-1`, asset `BAND0` |
+| `landsat-tm` | STAC do INPE, `landsat-2`, asset `red`, só ids `LT04_` e `LT05_` |
+| `landsat-mss` | STAC do USGS LandsatLook, `landsat-c2l1`, asset `red`, só ids `LM01_`..`LM05_`; a busca é pública e o download exige conta (`requires_authorization`) |
+| `spot-pan` | não pesquisada: busca e download do SWH exigem conta |
+| `gls1975` | não pesquisada: sem catálogo STAC |
+
+`--folder FONTE=PASTA` pesquisa a fonte numa pasta local (`dsgeorref-scenes.json`), no lugar
+do catálogo. As cenas da pasta são `available`. É assim que SPOT, MSS e GLS1975 entram depois
+de baixados pelo Owner.
+
+Nada é baixado. A saída vai para uma pasta nova:
+- `reference-search.json`, conferido antes de ser escrito: a busca refeita das respostas
+  gravadas dá o mesmo documento;
+- `reference-search.gpkg`, em EPSG:4326, com as camadas:
+  - `fotos`, colorida pelo status;
+  - `cenas`, colorida pela disponibilidade;
+  - `escolhidas`, colorida pela fonte;
+- `urls.txt`, com as URLs das cenas escolhidas. A que não pode ser baixada como está vem
+  comentada, com a disponibilidade.
+
+O terminal mostra a parada, as fotos por status, as cenas escolhidas e o que cada fonte fez:
+consultas, cenas e problemas. Uma fonte que falha (política, resposta inutilizável) não para
+a busca.
+
+Saída 0 quando toda foto com área foi coberta, 3 quando alguma não foi, 1 quando a entrada é
+inutilizável (nada é escrito).

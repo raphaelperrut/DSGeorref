@@ -14,3 +14,16 @@ regras:
 - um multihash SHA2-256.
 
 O CI nunca acessa a rede: o teste ao vivo roda na máquina do Owner (Lote 4).
+
+## Busca de cenas de referência (EPIC-059 Lote 2)
+
+`stac-bdc-landsat-pagina.json` segue a forma da coleção `landsat-2` do INPE, conferida em
+16/12/2026: itens sem `platform` nem `proj:`, com `eo:cloud_cover` e o asset `red` em
+GeoTIFF com `bdc:size`. Um item TM aceito, um TM com 90% de nuvem e um ETM+ (`LE07_`),
+que o prefixo do catálogo descarta.
+
+`stac-usgs-mss-pagina.json` segue a forma da coleção `landsat-c2l1` do USGS LandsatLook:
+`platform`, `instruments`, `proj:epsg` (UTM norte, como o USGS publica) e o asset `red` em
+`image/vnd.stac.geotiff`. Um item MSS (`LM05_`) e um TM, que o prefixo descarta.
+
+Ids, datas e tamanhos são sintéticos.

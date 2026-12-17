@@ -6,7 +6,7 @@ is refused, until EPIC-098):
    on the profile's grid; a scene of a source the photo excludes never covers its points;
 2. each source the step admits is queried once (`fetch`, the catalogue adapter's, with the
    union of the areas, the epoch window and the step's maximum cloud), while the query
-   budget lasts;
+   budget lasts, but a source every pending photo excludes (EPIC-059 Lote 2);
 3. the scenes are ranked (ranking.py) and chosen greedily: the one that covers most of the
    points still uncovered, ties broken by score and id, until nothing more is covered, the
    scene budget is reached or nothing is left; a scene that would exceed the byte budget is
@@ -82,11 +82,14 @@ def _query(
     fetch: Fetch,
     profile: SourceSearchProfile,
     used: dict[str, int],
+    useless: frozenset[str],
 ) -> tuple[list[dict[str, Any]], list[Scene], str | None]:
+    """Each source of the step once, but one every pending photo excludes (EPIC-059 Lote 2:
+    its scenes could count for none of them, and the query would only spend budget)."""
     queries: list[dict[str, Any]] = []
     scenes: list[Scene] = []
     box, window = union(list(areas.values())), _window(epoch, step)
-    for source_id in step.sources:
+    for source_id in (s for s in step.sources if s not in useless):
         if used["queries"] >= profile.budget.queries:
             return queries, scenes, "budget_queries"
         found = list(fetch(profile.source(source_id), box, window, step.max_cloud))
@@ -176,7 +179,10 @@ def _step(
     points = [pt for k in sorted(mine) for pt in mine[k]]
     skip = {p.photo_id: p.exclude_sources for p in pending}
     excluded = [skip[k] for k in sorted(mine) for _ in mine[k]]
-    queries, scenes, spent = _query(step, areas, request.epoch, fetch, profile, state["used"])
+    useless = frozenset.intersection(*skip.values())
+    queries, scenes, spent = _query(
+        step, areas, request.epoch, fetch, profile, state["used"], useless
+    )
     state["seen"].update({s.scene_id: s for s in scenes})
     ranked = rank(scenes, points, profile, step, request.epoch, excluded)
     covered = {i for i, p in enumerate(points) if any(_counts(s, p, excluded[i]) for s in chosen)}

@@ -7,7 +7,8 @@ product), its asset class, the CRSs the system accepts from it and the paging li
 
 `parse_page(page, config)` turns one page of items (a GeoJSON FeatureCollection) into
 `StacItem`s, each with the offer of its asset: URL, media type (parameters dropped), size
-(`bdc:size`, when given) and SHA-256 (from `checksum:multihash`, when it is a SHA2-256).
+(`bdc:size`, when given) and SHA-256 (from `checksum:multihash`, when it is a SHA2-256);
+with the cloud cover (`eo:cloud_cover`) and the footprint the scene search uses (EPIC-059).
 The CRS an item declares (`proj:code` or `proj:epsg`, on the asset or the item) must be
 one the configuration accepts, or the item is skipped with the reason; an item that
 declares none is accepted here and its file is checked after download (the INPE declares
@@ -40,6 +41,7 @@ EPSG = re.compile(r"^EPSG:[0-9]{4,6}$")
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 SHA2_256 = re.compile(r"^1220([a-f0-9]{64})$")  # multihash: code 0x12, length 0x20
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
+Point = tuple[float, float]
 
 
 @dataclass(frozen=True)
@@ -60,6 +62,8 @@ class StacItem:
     datetime: str | None
     bbox: tuple[float, ...]
     offer: Offer
+    cloud: float | None = None  # eo:cloud_cover, when the item says (EPIC-059)
+    footprint: tuple[tuple[float, float], ...] = ()  # the outer ring, else the bbox
 
 
 def _count(value: Any, top: int) -> bool:
@@ -143,10 +147,37 @@ def _item(feature: Any, config: StacConfig) -> StacItem | str:
         _sha256(asset),
         crs,
     )
-    when = (feature.get("properties") or {}).get("datetime")
+    properties = feature.get("properties") or {}
+    when = properties.get("datetime")
     bbox = feature.get("bbox")
     box = tuple(float(v) for v in bbox) if isinstance(bbox, list) else ()
-    return StacItem(feature["id"], when if isinstance(when, str) else None, box, offer)
+    when = when if isinstance(when, str) else None
+    cloud = _cloud(properties.get("eo:cloud_cover"))
+    return StacItem(feature["id"], when, box, offer, cloud, _footprint(feature, box))
+
+
+def _cloud(value: Any) -> float | None:
+    number = isinstance(value, int | float) and not isinstance(value, bool)
+    return float(value) if number and 0 <= value <= 100 else None
+
+
+def _footprint(feature: Mapping[str, Any], box: tuple[float, ...]) -> tuple[Point, ...]:
+    """The outer ring of a Polygon (the first one of a MultiPolygon), else the bbox."""
+    geometry = feature.get("geometry")
+    geometry = geometry if isinstance(geometry, Mapping) else {}
+    rings: Any = geometry.get("coordinates")
+    if geometry.get("type") == "MultiPolygon" and rings:
+        rings = rings[0]
+    try:
+        ring = tuple((float(x), float(y)) for x, y, *_ in rings[0])
+    except (TypeError, ValueError, IndexError, KeyError):
+        ring = ()
+    if len(ring) >= 4:
+        return ring
+    if len(box) == 4:
+        w, s, e, n = box
+        return ((w, s), (e, s), (e, n), (w, n), (w, s))
+    return ()
 
 
 def parse_page(page: Any, config: StacConfig) -> tuple[list[StacItem], list[str], str | None]:

@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "catalogues_id": "catalogos-de-cenas-0.1.0",
+  "sources": [
+    {
+      "source_id": "cbers4a-wpm-pan",
+      "kind": "stac",
+      "provider": "../inpe-bdc/stac-provider.json",
+      "id_prefixes": []
+    },
+    {
+      "source_id": "landsat-tm",
+      "kind": "stac",
+      "provider": "../inpe-bdc-landsat/stac-provider.json",
+      "id_prefixes": [
+        "LT04_",
+        "LT05_"
+      ]
+    },
+    {
+      "source_id": "landsat-mss",
+      "kind": "stac",
+      "provider": "../usgs-landsatlook/stac-provider.json",
+      "id_prefixes": [
+        "LM01_",
+        "LM02_",
+        "LM03_",
+        "LM04_",
+        "LM05_"
+      ]
+    },
+    {
+      "source_id": "spot-pan",
+      "kind": "none",
+      "reason": "SPOT World Heritage (CNES): busca e download exigem conta; use --folder spot-pan=PASTA com as cenas baixadas"
+    },
+    {
+      "source_id": "gls1975",
+      "kind": "none",
+      "reason": "GLS1975 (USGS/NASA): sem catálogo STAC; use --folder gls1975=PASTA com as cenas baixadas"
+    }
+  ]
+}

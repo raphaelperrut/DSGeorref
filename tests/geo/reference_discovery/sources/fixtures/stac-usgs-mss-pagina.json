@@ -1,0 +1,127 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "stac_version": "1.0.0",
+      "id": "LM05_L1TP_221071_19840601_20200907_02_T2",
+      "collection": "landsat-c2l1",
+      "bbox": [
+        -47.5,
+        -16.3,
+        -46.5,
+        -15.3
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -16.3
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "datetime": "1984-06-01T12:40:11.000000Z",
+        "eo:cloud_cover": 0,
+        "proj:epsg": 32622,
+        "platform": "LANDSAT_5",
+        "instruments": [
+          "MSS"
+        ]
+      },
+      "assets": {
+        "red": {
+          "href": "{base}/level-1/standard/mss/1984/221/071/LM05_L1TP_221071_19840601_20200907_02_T2_B2.tif",
+          "type": "image/vnd.stac.geotiff; cloud-optimized=true",
+          "roles": [
+            "data"
+          ]
+        },
+        "thumbnail": {
+          "href": "{base}/level-1/standard/mss/1984/221/071/LM05_L1TP_221071_19840601_20200907_02_T2_B2.png",
+          "type": "image/png"
+        }
+      },
+      "links": []
+    },
+    {
+      "type": "Feature",
+      "stac_version": "1.0.0",
+      "id": "LT05_L1TP_221071_19850604_20200918_02_T1",
+      "collection": "landsat-c2l1",
+      "bbox": [
+        -47.5,
+        -16.3,
+        -46.5,
+        -15.3
+      ],
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -47.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -16.3
+            ],
+            [
+              -46.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -15.3
+            ],
+            [
+              -47.5,
+              -16.3
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "datetime": "1985-06-04T12:50:00.000000Z",
+        "eo:cloud_cover": 5,
+        "proj:epsg": 32622
+      },
+      "assets": {
+        "red": {
+          "href": "{base}/level-1/standard/tm/1985/221/071/LT05_L1TP_221071_19850604_20200918_02_T1_B3.tif",
+          "type": "image/vnd.stac.geotiff; cloud-optimized=true",
+          "roles": [
+            "data"
+          ]
+        },
+        "thumbnail": {
+          "href": "{base}/level-1/standard/tm/1985/221/071/LT05_L1TP_221071_19850604_20200918_02_T1_B3.png",
+          "type": "image/png"
+        }
+      },
+      "links": []
+    }
+  ],
+  "links": [],
+  "numberMatched": 2
+}

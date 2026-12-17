@@ -10,6 +10,7 @@ from typing import Any
 
 from .ops_graph import GRAPH_CALLS, GRAPH_MODULES, graph_arguments
 from .ops_lot import LOT_CALLS, LOT_MODULES, lot_arguments
+from .ops_scenes import SCENE_CALLS, SCENE_MODULES, scene_arguments
 
 CAMERA = "dsgeorref_geo.contexts.georeferencing.adapters.camera.command"
 SETUP = "dsgeorref_geo.contexts.georeferencing.adapters.camera.setup"
@@ -66,12 +67,17 @@ ORTHO_CALLS: dict[str, Any] = {
 }
 ORTHO_FAMILIES = ("camera-", "project-", "reference-", "provisional-", "lot-")  # 111, 053-057
 ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP, **GRAPH_MODULES, **LOT_MODULES}
+ORTHO_MODULES |= SCENE_MODULES  # EPIC-059: the reference scene search
 ORTHO_CALLS |= GRAPH_CALLS  # EPIC-053: the reference graph shares this family
 ORTHO_CALLS |= LOT_CALLS  # EPIC-057: the lot result too
+ORTHO_CALLS |= SCENE_CALLS
 
 
 def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
     """camera-fit (EPIC-111 Lote 2), project-setup (Lote 3) and reference-graph (EPIC-053)."""
+    if action == "reference-search":
+        scene_arguments(leaf, m)
+        return
     if action.startswith(("reference-", "provisional-")):
         graph_arguments(leaf, action, m)
         return

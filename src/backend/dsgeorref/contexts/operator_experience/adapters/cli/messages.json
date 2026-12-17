@@ -1439,6 +1439,42 @@
     "arg.cog_validity": {
       "en": "the validity mask file that must equal the internal mask",
       "pt-BR": "o arquivo de máscara de validade que deve ser igual à máscara interna"
+    },
+    "cmd.ops.reference-search": {
+      "en": "the reference scenes of a lot: searched on their catalogues (STAC, local folders) with a profile and a budget, ranked and chosen with reasons; writes reference-search.json, reference-search.gpkg and urls.txt; downloads nothing",
+      "pt-BR": "as cenas de referência de um lote: buscadas nos catálogos (STAC, pastas locais) com um perfil e um orçamento, ranqueadas e escolhidas com motivos; escreve reference-search.json, reference-search.gpkg e urls.txt; não baixa nada"
+    },
+    "arg.scene_request": {
+      "en": "search request (scene-search-request 1.0.0)",
+      "pt-BR": "pedido da busca (scene-search-request 1.0.0)"
+    },
+    "arg.scene_profile": {
+      "en": "search profile (source-search-profile 1.0.0)",
+      "pt-BR": "perfil da busca (source-search-profile 1.0.0)"
+    },
+    "arg.scene_catalogues": {
+      "en": "catalogue of each source (scene-catalogues 1.0.0)",
+      "pt-BR": "catálogo de cada fonte (scene-catalogues 1.0.0)"
+    },
+    "arg.scene_policy": {
+      "en": "egress policy (offline searches nothing)",
+      "pt-BR": "política de saída de rede (offline não busca nada)"
+    },
+    "arg.scene_out": {
+      "en": "new output folder",
+      "pt-BR": "pasta de saída nova"
+    },
+    "arg.scene_folder": {
+      "en": "SOURCE=DIR: search a source in a local folder (dsgeorref-scenes.json), repeatable",
+      "pt-BR": "FONTE=PASTA: busca uma fonte numa pasta local (dsgeorref-scenes.json), repetível"
+    },
+    "arg.scene_search_id": {
+      "en": "search id (default: the output folder's name)",
+      "pt-BR": "id da busca (padrão: o nome da pasta de saída)"
+    },
+    "arg.scene_audit": {
+      "en": "JSON-lines file of every page requested (required in connected mode)",
+      "pt-BR": "arquivo JSON-lines com cada página pedida (obrigatório no modo connected)"
     }
   },
   "argparse": {

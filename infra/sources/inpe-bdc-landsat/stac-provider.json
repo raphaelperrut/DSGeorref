@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0.0",
+  "capabilities": {
+    "schema_version": "1.1.0",
+    "provider_id": "inpe-bdc-landsat",
+    "provider_version": "1.0.0",
+    "name": "INPE — Brazil Data Cube, Landsat Collection 2 L2 (USGS)",
+    "capabilities": {
+      "search": {
+        "hosts": [
+          "data.inpe.br"
+        ]
+      },
+      "metadata": {
+        "hosts": [
+          "data.inpe.br"
+        ]
+      },
+      "download": {
+        "hosts": [
+          "data.inpe.br"
+        ]
+      }
+    },
+    "asset_classes": [
+      {
+        "class_id": "landsat-c2-l2-tm-visible",
+        "cost": "free",
+        "authorization": "none",
+        "license": {
+          "id": "USGS-Landsat-dominio-publico",
+          "url": "https://www.usgs.gov/centers/eros/data-citation"
+        },
+        "redistribution": "allowed",
+        "data_kind": "imagery",
+        "rights": {
+          "attribution": "Landsat, cortesia do U.S. Geological Survey (distribuído pelo INPE)",
+          "commercial_use": "allowed",
+          "share_alike": false,
+          "cache": "allowed",
+          "transformation": "allowed",
+          "valid_until": "2027-12-16"
+        },
+        "encoding": null
+      }
+    ],
+    "terms_reviewed_at": "2026-12-16"
+  },
+  "api_root": "https://data.inpe.br/bdc/stac/v1",
+  "collection": "landsat-2",
+  "asset_key": "red",
+  "class_id": "landsat-c2-l2-tm-visible",
+  "supported_crs": [
+    "EPSG:32718",
+    "EPSG:32719",
+    "EPSG:32720",
+    "EPSG:32721",
+    "EPSG:32722",
+    "EPSG:32723",
+    "EPSG:32724",
+    "EPSG:32725",
+    "EPSG:32618",
+    "EPSG:32619",
+    "EPSG:32620",
+    "EPSG:32621",
+    "EPSG:32622",
+    "EPSG:32623",
+    "EPSG:32624",
+    "EPSG:32625"
+  ],
+  "page_limit": 100,
+  "max_pages": 10
+}
