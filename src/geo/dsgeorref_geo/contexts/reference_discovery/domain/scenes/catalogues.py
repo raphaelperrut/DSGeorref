@@ -29,7 +29,7 @@ LOCAL_INDEX = "dsgeorref-scenes.json"
 KINDS = ("stac", "none")
 DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}")
 PREFIX = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
-FILE = re.compile(r"^(?!/)(?!.*\.\.)[A-Za-z0-9._/-]{1,255}\.tiff?$")
+FILE = re.compile(r"^(?!/)(?!.*\.\.)[A-Za-z0-9._/-]{1,255}\.(?i:tiff?)$")  # .TIF of the SWH
 
 
 @dataclass(frozen=True)

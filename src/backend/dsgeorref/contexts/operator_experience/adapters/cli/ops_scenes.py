@@ -49,6 +49,9 @@ SCENE_CALLS: dict[str, Any] = {
             "catalogues": a.catalogues,
             "policy": a.policy,
             "audit": a.audit,
+            "no_bridge": a.no_bridge,
+            "bridge_profile": a.bridge_profile,
+            "sgv_profile": a.sgv_profile,
         },
     ),
     "reference-request": lambda mod, a: mod.request_file(
@@ -79,6 +82,9 @@ def scene_arguments(action: str, leaf: Any, m: Any) -> None:
         leaf.add_argument("--catalogues", help=m("arg.scene_catalogues"))
         leaf.add_argument("--policy", help=m("arg.scene_policy"))
         leaf.add_argument("--audit", help=m("arg.scene_audit"))
+        leaf.add_argument("--bridge-profile", help=m("arg.scene_bridge_profile"))
+        leaf.add_argument("--sgv-profile", help=m("arg.scene_bridge_sgv"))
+        leaf.add_argument("--no-bridge", action="store_true", help=m("arg.scene_no_bridge"))
         return
     if action == "reference-request":
         leaf.add_argument("lot", help=m("arg.scene_lot"))

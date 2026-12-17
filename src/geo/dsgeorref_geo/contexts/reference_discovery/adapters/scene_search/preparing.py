@@ -77,7 +77,7 @@ def _read(paths: list[Path], recipe: Recipe, box: Box) -> tuple[NDArray[np.float
     return np.where(valid, total, np.nan), profile
 
 
-def _stretch(grey: NDArray[np.float64], recipe: Recipe) -> NDArray[np.uint8]:
+def stretch(grey: NDArray[np.float64], recipe: Recipe) -> NDArray[np.uint8]:
     valid = ~np.isnan(grey)
     if not valid.any():
         raise SceneError("nenhum pixel válido na área das fotos")
@@ -91,7 +91,7 @@ def _stretch(grey: NDArray[np.float64], recipe: Recipe) -> NDArray[np.uint8]:
 
 def prepare(paths: list[Path], recipe: Recipe, box: Box, out: Path) -> Prepared:
     grey, profile = _read(paths, recipe, box)
-    image = _stretch(grey, recipe)
+    image = stretch(grey, recipe)
     out.parent.mkdir(parents=True, exist_ok=True)
     with rasterio.open(
         out, "w", driver="GTiff", count=1, dtype="uint8", nodata=0, compress="deflate",

@@ -116,4 +116,8 @@ Decidido pelo Owner depois da rodada sem ponte no AST-10 e das cenas SPOT de 198
 
 A ponte usa só o fluxo padrão inicial (casamento, homografia, SGV), sem vizinhas, grafo, mosaico nem outras fontes.
 
+Implementação (Lote 6b, CLI 1.77.0): `ops reference-prepare` faz a ponte por padrão (`--bridge-profile`, `--sgv-profile`; `--no-bridge` para comparar). A cena é casada na própria resolução, nunca mais fina que a do perfil; uma cena com grade é recortada na área das fotos mais o buffer, e uma de nível 1A entra inteira. A CBERS-4A usada é a referência do par positivo da primeira foto que a cena cobre. Sem a ponte, uma cena só com pontos de controle é recusada. Cada ponte deixa em `pontes/` o alvo, o candidato, o veredito e o registro `reference-bridge` 1.0.0.
+
+Também no Lote 6b, pedido do Owner depois da rodada sem ponte: uma foto que a referência preparada cobre com menos pixels válidos que o `min_coverage` do perfil de busca (95%) não ganha par, e o motivo traz a cobertura. Completar a área com mais cenas (a vizinha da mesma passagem, em mosaico) fica para o Lote 6c.
+
 O benchmark (Lote 7) compara com e sem ponte.
