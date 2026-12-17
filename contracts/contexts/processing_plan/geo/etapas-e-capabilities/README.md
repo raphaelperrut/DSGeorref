@@ -22,6 +22,12 @@ pode ser feita** (REQ-AI-008, REQ-AI-010, ADR-051).
   casador e os ModelPacks que ela pode usar ficam no registro de casadores (BC-009,
   `contracts/contexts/ai_recovery/ai/registro-de-casadores/`). Um plano feito com o
   catálogo 1.1.0 precisa ser planejado de novo.
+- **Versões 1.2.0 (e plano 2.2.0), EPIC-059 Lote 4, aditivas (ADR-068 D8):**
+  - schemas do catálogo de capabilities, do contexto e do pedido passam a 1.2.0; o catálogo oficial de capabilities passa a 1.3.0;
+  - novos tipos de perfil fixados pelo SHA-256: `scene_search_profile` (o perfil da busca de cenas), `scene_search_request` (o pedido) e `reference_recipes` (as receitas das referências alternativas);
+  - nova capability `busca-espacotemporal@1.0.0`, na etapa `reference_search`, logo depois da `busca-provavel`. É a única que usa a rede, então só é elegível com `budget.network: true`, com `approximate_location` e com `scene_search_profile` fixado;
+  - o plano 2.2.0 só acrescenta os tipos. Um plano 2.1.0 guardado continua legível, mas não pode usar os tipos novos;
+  - um plano feito com o catálogo 1.2.0 precisa ser planejado de novo.
 - Domínio: `src/backend/dsgeorref/contexts/processing_plan/domain/catalog/`,
   `domain/planner/` e `domain/plan/`.
 
@@ -46,6 +52,7 @@ etapa de saída (COG) entrou no catálogo 1.1.0, com o EPIC-044.
 |---|---|---|---|---|
 | `janela-do-manifesto` | `reference_search` | bootstrap | `approximate_location` | — |
 | `busca-provavel` | `reference_search` | retrieval | `sheet_prior` | `search_profile` |
+| `busca-espacotemporal` | `reference_search` | retrieval (rede) | `approximate_location` | `scene_search_profile` |
 | `classico` | `matching` | classic | `reference_candidates` | `matching_profile` |
 | `ia-lightglue` | `matching` | ai | `reference_candidates`, `classic_failure` | `matching_profile` |
 | `sgv` | `verification` | verifier | `homography` | `sgv_profile` |

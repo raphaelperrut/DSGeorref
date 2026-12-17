@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.1.0",
-  "catalog_version": "1.2.0",
+  "schema_version": "1.2.0",
+  "catalog_version": "1.3.0",
   "stage_catalog_version": "1.1.0",
   "capabilities": [
     {
@@ -49,6 +49,29 @@
       "budget": {
         "work_units_per_item": 2,
         "network": false
+      }
+    },
+    {
+      "capability_id": "busca-espacotemporal",
+      "capability_version": "1.0.0",
+      "stage": "reference_search",
+      "kind": "retrieval",
+      "summary": "Busca nos catálogos as cenas de referência da área provável das fotos, na época e com o orçamento do perfil, e as ranqueia com os motivos (EPIC-059, ADR-068); só escolhe cenas, nunca aceita.",
+      "eligible_when": "A foto tem área aproximada, o perfil da busca está fixado e o plano permite rede.",
+      "inputs": [
+        "target_image",
+        "approximate_location"
+      ],
+      "preconditions": [
+        "approximate_location"
+      ],
+      "outputs": [
+        "reference_candidates"
+      ],
+      "profile_kind": "scene_search_profile",
+      "budget": {
+        "work_units_per_item": 2,
+        "network": true
       }
     },
     {
