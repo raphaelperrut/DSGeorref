@@ -111,7 +111,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-provenance",
         "georef-results",
         *("output-grid", "georef-render", "cog-validate", "georef-render-demo"),
-        *("mask-build", "mask-preview", "mask-correct", "modelpack-probe"),
+        *("mask-build", "mask-preview", "mask-correct", "modelpack-probe", "reference-prepare"),
         *("metadata-regions", "metadata-extract", "metadata-review", "metadata-capture"),
         *("artifactset-verify", "artifactset-publish", "artifactset-recover", "modelpack-verify"),
         *("georef-masks", "georef-escalate", "estimation-probe", "georef-estimation-sweep"),

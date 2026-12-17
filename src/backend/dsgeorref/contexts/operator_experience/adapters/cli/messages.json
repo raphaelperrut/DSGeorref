@@ -1475,6 +1475,26 @@
     "arg.scene_audit": {
       "en": "JSON-lines file of every page requested (required in connected mode)",
       "pt-BR": "arquivo JSON-lines com cada página pedida (obrigatório no modo connected)"
+    },
+    "cmd.ops.reference-prepare": {
+      "en": "the alternative scenes a search chose, made the references of the photos they cover by each source's recipe (grey from visible bands, no near infrared), with the corpus manifest that matches those photos against them; nothing downloaded",
+      "pt-BR": "as cenas alternativas escolhidas por uma busca, transformadas nas referências das fotos que cobrem pela receita de cada fonte (cinza das bandas visíveis, sem infravermelho próximo), com o manifesto do corpus que casa essas fotos com elas; não baixa nada"
+    },
+    "arg.scene_search_folder": {
+      "en": "folder of an ops reference-search (reference-search.json)",
+      "pt-BR": "pasta de um ops reference-search (reference-search.json)"
+    },
+    "arg.scene_recipes": {
+      "en": "radiometric recipe of each source (reference-recipes 1.0.0)",
+      "pt-BR": "receita radiométrica de cada fonte (reference-recipes 1.0.0)"
+    },
+    "arg.scene_prepare_out": {
+      "en": "new folder inside the corpus root",
+      "pt-BR": "pasta nova dentro da raiz do corpus"
+    },
+    "arg.scene_files": {
+      "en": "folder with the downloaded files of the catalogue scenes (as named in their URL)",
+      "pt-BR": "pasta com os arquivos baixados das cenas de catálogo (com o nome da URL)"
     }
   },
   "argparse": {

@@ -1,0 +1,233 @@
+"""EPIC-059 Lote 3: a scene of an alternative source made the reference of a photo by its
+recipe (ADR-068 D7) and used in matching: `ops reference-prepare`, then `georef-run` and
+`georef-evaluate` on the new pair, against the ground truth carried to the scene's CRS.
+
+The scene is a Landsat TM in two band files (red and its green sibling) made from the
+synthetic world of the pair, in UTM zone 23 north (as the USGS publishes it): the same
+grid as the reference 10 000 km to the north, so the carried points are known exactly."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+import jsonschema
+import numpy as np
+import pyproj
+import pytest
+import rasterio
+from conftest import CORPUS, POSITIVE, build_corpus, matching_profile, run
+from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import alternative_references as ar
+from dsgeorref_geo.contexts.reference_discovery.domain.scenes import (
+    Scene,
+    SceneError,
+    result_document,
+)
+from dsgeorref_geo.contexts.reference_discovery.domain.scenes.recipes import (
+    parse_recipes,
+    sibling,
+)
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+SEARCH = ROOT / "contracts/contexts/reference_discovery/geo/busca-espacotemporal"
+PROFILE = ROOT / "infra/discovery-profiles/busca-espacotemporal-0.1.0.json"
+RECIPES = ROOT / "infra/discovery-profiles/receitas-de-referencia-0.1.0.json"
+TARGET = "faixa-a-alvo-1"
+NEW_PAIR = f"{POSITIVE}-landsat-tm"
+NORTH = 10_000_000.0
+TM = "LT05_L2SP_221071_19851219_20200918_02_T1"
+
+
+def _load(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _lonlat(bounds: tuple[float, float, float, float]) -> list[float]:
+    to = pyproj.Transformer.from_crs("EPSG:32723", "EPSG:4326", always_xy=True)
+    return [round(v, 6) for v in to.transform_bounds(*bounds)]
+
+
+def _landsat(folder: Path, reference: Path) -> Path:
+    """Red (B3) and green (B2) of a TM scene from the reference's world, UTM 23N."""
+    folder.mkdir()
+    with rasterio.open(reference) as src:
+        world = src.read(1).astype(np.float64)
+        profile = src.profile | {"crs": "EPSG:32623", "dtype": "uint16", "nodata": 0}
+        t = src.transform
+    profile["transform"] = rasterio.Affine(t.a, t.b, t.c, t.d, t.e, t.f - NORTH)
+    red = folder / f"{TM}_SR_B3.tif"
+    for path, gain in ((red, 40.0), (folder / f"{TM}_SR_B2.tif", 25.0)):
+        with rasterio.open(path, "w", **profile) as dst:
+            dst.write(np.maximum(world * gain + 7000, 1).astype(np.uint16), 1)
+    return red
+
+
+def _search(tmp_path: Path, pair: Any, red: Path, url: str | None = None) -> tuple[Path, Path]:
+    """A search whose only scene is the TM, found at step 1 (the CBERS-4A has nothing)."""
+    area = _lonlat(pair.bounds)
+    request = {
+        "schema_version": "1.0.0",
+        "lot_id": "lote-teste",
+        "epoch": [1964, 1967],
+        "photos": [{"photo_id": TARGET, "area": {"kind": "bbox", "bounds": area},
+                    "uncertainty_m": 100.0, "exclude_sources": []}],
+    }  # fmt: skip
+    w, s, e, n = area
+    big = ((w - 0.05, s - 0.05), (e + 0.05, s - 0.05), (e + 0.05, n + 0.05), (w - 0.05, n + 0.05))
+    scene = Scene(TM, "landsat-tm", "1985-12-19T00:00:00Z", 10.0, (*big, big[0]),
+                  url or str(red), red.stat().st_size, "available")  # fmt: skip
+
+    def fetch(source: Any, *_: Any) -> list[Scene]:
+        return [scene] if source.source_id == "landsat-tm" else []
+
+    head = {"search_id": "busca-teste", "created_at": "2026-12-17T00:00:00+00:00"}
+    document = result_document(head, request, _load(PROFILE), fetch)
+    folder = tmp_path / "busca"
+    folder.mkdir()
+    (folder / "reference-search.json").write_text(json.dumps(document), encoding="utf-8")
+    request_path = tmp_path / "pedido.json"
+    request_path.write_text(json.dumps(request), encoding="utf-8")
+    return folder, request_path
+
+
+def _options(request: Path, manifest: Path, root: Path, **more: Any) -> dict[str, Any]:
+    return {
+        "request": str(request),
+        "profile": str(PROFILE),
+        "manifest": str(manifest),
+        "recipes": str(RECIPES),
+        "out": str(root / "alternativas" / "busca-teste"),
+        "root": root,
+        **more,
+    }
+
+
+@pytest.fixture
+def prepared(tmp_path: Path, pair: Any) -> dict[str, Any]:
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red)
+    options = _options(request, manifest, root)
+    report, code = ar.prepare_file(search, options)
+    return {"report": report, "code": code, "root": root, "out": Path(options["out"]),
+            "manifest": manifest, "search": search, "request": request, "red": red}  # fmt: skip
+
+
+def test_the_recipes_agree_with_their_schema() -> None:
+    document = _load(RECIPES)
+    jsonschema.validate(document, _load(SEARCH / "reference-recipes.schema.json"))
+    recipes = parse_recipes(document)
+    profile = {s["source_id"] for s in _load(PROFILE)["sources"]}
+    assert set(recipes.recipes) == profile - {"cbers4a-wpm-pan"}  # every alternative source
+    tm, mss = recipes.recipes["landsat-tm"], recipes.recipes["landsat-mss"]
+    assert sibling(f"{TM}_SR_B3.tif", tm.bands[1]) == f"{TM}_SR_B2.tif"
+    assert sibling("LM05_L1TP_x_B2.TIF", mss.bands[1]) == "LM05_L1TP_x_B1.TIF"
+    assert sibling("LM02_L1TP_x_B5.TIF", mss.bands[1]) == "LM02_L1TP_x_B4.TIF"  # Landsat 1-3
+    with pytest.raises(SceneError):
+        sibling("LM05_L1TP_x_B4.TIF", mss.bands[1])  # a near infrared never stands in
+    broken = json.loads(json.dumps(document))
+    broken["recipes"][0]["bands"][0]["weight"] = 0.7  # the weights no longer add to 1
+    with pytest.raises(SceneError):
+        parse_recipes(broken)
+
+
+def test_reference_prepare_makes_the_scene_a_reference_of_the_photo(prepared: dict) -> None:
+    report, out = prepared["report"], prepared["out"]
+    assert prepared["code"] == ar.OK, report
+    assert report["pairs"] == [NEW_PAIR] and report["left_out"] == []
+    (made,) = report["prepared"]
+    assert (made["source_id"], made["crs"], made["gsd_m"]) == ("landsat-tm", "EPSG:32623", 2.0)
+    assert made["valid_fraction"] == 1.0 and made["photos"] == [TARGET]
+    with rasterio.open(out / "referencias" / f"{made['asset_id']}.tif") as src:
+        image = src.read(1)
+        assert (src.count, src.dtypes[0], src.nodata) == (1, "uint8", 0)
+        assert image.min() >= 1 and image.max() == 255  # stretched to 1..255, 0 is nodata
+    manifest = _load(out / "manifest.json")
+    jsonschema.validate(manifest, _load(CORPUS / "corpus-manifest.schema.json"))
+    original = _load(prepared["manifest"])
+    assert manifest["pairs"][: len(original["pairs"])] == original["pairs"]  # nothing changed
+    source = next(s for s in manifest["sources"] if s["source_id"] == "landsat-tm")
+    assert source["kind"] == "alternative_historical_satellite"
+    new = next(p for p in manifest["pairs"] if p["pair_id"] == NEW_PAIR)
+    assert new["gcp_set_id"] == NEW_PAIR
+    assert new["reference_window"]["crs"] == "EPSG:32623"  # the whole prepared file
+    gcp_entry = next(g for g in manifest["gcp_sets"] if g["gcp_set_id"] == NEW_PAIR)
+    carried = _load(prepared["root"] / gcp_entry["path"])
+    old_entry = next(g for g in original["gcp_sets"] if g["target_asset_id"] == TARGET)
+    old = _load(prepared["root"] / old_entry["path"])
+    assert carried["reference"]["crs"] == "EPSG:32623"
+    for a, b in zip(old["points"], carried["points"], strict=True):
+        assert a["target_px"] == b["target_px"]
+        x, y = a["reference_xy"]
+        assert b["reference_xy"] == pytest.approx([x, y - NORTH], abs=0.01)
+
+
+def test_the_new_pair_is_matched_and_evaluated_against_the_alternative(
+    prepared: dict, tmp_path: Path
+) -> None:
+    root, out = prepared["root"], prepared["out"]
+    candidates = tmp_path / "candidatos"
+    args = [str(out / "manifest.json"), "--profile", str(matching_profile(tmp_path))]
+    code, report = run(*args, "--out", str(candidates), "--root", str(root), "--pair", NEW_PAIR)
+    assert code == 0, json.dumps(report)[-1500:]
+    candidate = _load(candidates / f"{NEW_PAIR}.json")
+    assert candidate["status"] == "estimated"
+    args = [str(out / "manifest.json"), "--candidates", str(candidates), "--root", str(root)]
+    code, evaluated = run(*args, command="georef-evaluate")
+    row = next(p for p in evaluated["pairs"] if p["pair_id"] == NEW_PAIR)
+    assert row["rmse_m"] < 10.0, row  # the same geometry as the CBERS-4A pair
+
+
+def test_a_scene_without_its_sibling_band_is_left_out(tmp_path: Path, pair: Any) -> None:
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    (red.parent / f"{TM}_SR_B2.tif").unlink()
+    search, request = _search(tmp_path, pair, red)
+    options = _options(request, manifest, root)
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.PARTIAL and report["prepared"] == [] and report["pairs"] == []
+    assert report["left_out"][0]["reason"] == f"arquivo ausente: {TM}_SR_B2.tif"
+    assert _load(Path(options["out"]) / "manifest.json") == _load(manifest)  # nothing added
+
+
+def test_a_catalogue_scene_is_read_from_the_scenes_folder(tmp_path: Path, pair: Any) -> None:
+    """The scene found in a catalogue: its URL's file name in --scenes."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "baixadas", pair.reference)
+    search, request = _search(tmp_path, pair, red, f"https://data.inpe.br/x/{red.name}")
+    report, code = ar.prepare_file(search, _options(request, manifest, root))
+    assert code == ar.PARTIAL and "--scenes" in report["left_out"][0]["reason"]
+    options = _options(request, manifest, root, out=str(root / "alternativas" / "outra"))
+    report, code = ar.prepare_file(search, options | {"scenes": str(red.parent)})
+    assert code == ar.OK and report["pairs"] == [NEW_PAIR]
+
+
+@pytest.mark.parametrize("case", ["outside_root", "not_empty", "other_request"])
+def test_unusable_inputs_write_nothing(prepared: dict, case: str, tmp_path: Path) -> None:
+    options = _options(prepared["request"], prepared["manifest"], prepared["root"])
+    if case == "outside_root":
+        options["out"] = str(tmp_path / "fora")
+    elif case == "not_empty":
+        options["out"] = str(prepared["out"])
+    else:
+        other = _load(prepared["request"]) | {"lot_id": "outro"}
+        prepared["request"].write_text(json.dumps(other), encoding="utf-8")
+        options["out"] = str(prepared["root"] / "alternativas" / "nova")
+    report, code = ar.prepare_file(prepared["search"], options)
+    assert code == ar.UNUSABLE and report["ok"] is False
+    if case != "not_empty":
+        assert not Path(options["out"]).exists()
+
+
+def test_ops_reference_prepare_runs_from_the_cli(tmp_path: Path, pair: Any) -> None:
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red)
+    options = _options(request, manifest, root)
+    args = [str(search), "--request", str(request), "--profile", str(PROFILE)]
+    args += ["--manifest", str(manifest), "--recipes", str(RECIPES), "--out", options["out"]]
+    code, report = run(*args, "--root", str(root), command="reference-prepare")
+    assert code == ar.OK and report["pairs"] == [NEW_PAIR], report
+    saved = _load(Path(options["out"]) / "prepared.json")
+    assert (
+        saved["pairs"] == report["pairs"] and saved["recipes_id"] == "receitas-de-referencia-0.1.0"
+    )

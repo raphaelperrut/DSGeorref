@@ -69,6 +69,12 @@ cada foto, a época, a incerteza e um orçamento, e tem de ser explicável e rep
   - cinza a partir das bandas visíveis, com peso no verde e no vermelho e **sem o
     infravermelho próximo**;
   - depois, CLAHE.
+
+  Implementação (Lote 3): a receita (`reference-recipes` 1.0.0) dá as bandas visíveis, cada
+  uma do arquivo da cena ou de um arquivo irmão, os pesos e os percentis do stretch. A CLAHE é
+  a da preparação do perfil de casamento (ADR-044), aplicada às duas imagens; não se aplica
+  duas vezes. As fotos entram no casamento por um manifesto derivado do lote, com pares novos
+  `<par>-<fonte>`.
 - **D8 — ProcessingPlan.** O plano passa à versão 2.2.0, só com acréscimos: guarda o pedido e
   o perfil da busca pelo SHA-256. Entra a capability `busca-espacotemporal@1.0.0`. A política de
   aquisição continua no EPIC-060.

@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-recipes/1.0.0",
+  "title": "reference-recipes 1.0.0",
+  "description": "Receita radiométrica de cada fonte alternativa (EPIC-059 Lote 3, ADR-068 D7): o cinza é a soma ponderada de bandas visíveis (nunca o infravermelho próximo), cada uma do arquivo da cena ou de um arquivo irmão (troca do primeiro 'de' de siblings que aparece no nome pelo 'para'); stretch nos percentis dos pixels válidos para 1..255 (0 é nodata); source é a fonte declarada no manifesto do corpus. A CLAHE é a da preparação do perfil de casamento.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "recipes_id",
+    "margin_m",
+    "recipes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "recipes_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "margin_m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100000
+    },
+    "recipes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "bands",
+          "stretch",
+          "source"
+        ],
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "bands": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "weight",
+                "band",
+                "siblings"
+              ],
+              "properties": {
+                "weight": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                },
+                "band": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "siblings": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9._-]{1,40}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "stretch": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "provider",
+              "custodian",
+              "rights"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "reference_satellite",
+                  "alternative_historical_satellite"
+                ]
+              },
+              "provider": {
+                "type": "string",
+                "minLength": 1
+              },
+              "custodian": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rights": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "license",
+                  "owner",
+                  "access_basis",
+                  "known_restrictions",
+                  "attribution"
+                ],
+                "properties": {
+                  "license": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "owner": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "access_basis": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "known_restrictions": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "attribution": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -302,6 +302,7 @@ contracts/contexts/reference_discovery/geo/busca-espacotemporal/examples/referen
 contracts/contexts/reference_discovery/geo/busca-espacotemporal/scene-catalogues.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-espacotemporal/local-scenes.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/busca-espacotemporal/examples/local-scenes.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/busca-espacotemporal/reference-recipes.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/quality-profile-registry/README.md,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/quality-profile-registry/registry.schema.json,BC-007,contexts,VERSIONED,NO
 contracts/contexts/geometric_quality/geo/strong-geometric-verifier/README.md,BC-007,contexts,VERSIONED,NO
