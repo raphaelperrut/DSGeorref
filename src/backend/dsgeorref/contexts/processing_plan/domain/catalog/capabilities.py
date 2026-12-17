@@ -25,9 +25,17 @@ from typing import Any
 from .fields import IDENT, SEMVER, PlanError, digest, keys, names, prose, text, version
 from .stages import EVIDENCE, EXTERNAL, PRODUCED, StageCatalog
 
-CAPABILITY_CATALOG_SCHEMA_VERSION = "1.1.0"  # 1.1.0: render, output_profile (EPIC-044)
+CAPABILITY_CATALOG_SCHEMA_VERSION = "1.2.0"  # 1.2.0: the scene search's pins (EPIC-059)
 KINDS = ("bootstrap", "retrieval", "classic", "ai", "verifier", "record", "render")
-PROFILE_KINDS = ("search_profile", "matching_profile", "sgv_profile", "output_profile")
+PROFILE_KINDS_2_1 = ("search_profile", "matching_profile", "sgv_profile", "output_profile")
+# EPIC-059 Lote 4 (ADR-068 D8): the scene search pins its profile, its request and the
+# recipes of the alternative references by SHA-256, as every other profile.
+PROFILE_KINDS = (
+    *PROFILE_KINDS_2_1,
+    "scene_search_profile",
+    "scene_search_request",
+    "reference_recipes",
+)
 RASTER = "georeferenced_raster"
 SEARCH_ONLY = ("reference_candidates",)
 CAPABILITY_KEYS = (

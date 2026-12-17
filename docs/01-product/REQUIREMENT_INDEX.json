@@ -10596,7 +10596,7 @@
         "EPIC-059"
       ],
       "evidence_or_test": "test_guided_bounded_search_ranking_uncertainty_reproducible",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Providers/Geo",
       "file": "REQ-SRC-004-busca-espaciotemporal-usa-aoi-epoca-incerteza-expansao-limitada-orcament.md",
       "owning_context": "BC-016",

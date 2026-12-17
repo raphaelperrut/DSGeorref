@@ -5,10 +5,10 @@
     "sha256": "e97adb497086bd374ec0425dcd6494aa003a2141fa7155565568f5d4a7a68b49"
   },
   "capability_catalog": {
-    "version": "1.2.0",
-    "sha256": "fca31bdccaa2e41608258056ba73e3d9ba2e3e6dc22281f1d13eba3837c32401"
+    "version": "1.3.0",
+    "sha256": "d2459454e9d5b80f5a4934d5ae621e6f0f94bb0ef9fc2c84da3c28ca047508e1"
   },
-  "context_sha256": "b41355a0b27894c441a4273406ccba232228cfd3f2dc30660d862b1253dd1ca2",
+  "context_sha256": "dbf481939af258b9e9bad8001e34400da3e314e0309993b3be0dd1b1e254ba84",
   "decisions": [
     {
       "capability": "janela-do-manifesto@1.0.0",
@@ -30,6 +30,27 @@
       "eligible": true,
       "reasons": [],
       "eligible_when": "A folha da carta (MI ou INOM) da foto é conhecida e há um perfil de busca fixado."
+    },
+    {
+      "capability": "busca-espacotemporal@1.0.0",
+      "stage": "reference_search",
+      "kind": "retrieval",
+      "eligible": false,
+      "reasons": [
+        {
+          "code": "missing_precondition",
+          "detail": "approximate_location"
+        },
+        {
+          "code": "profile_not_pinned",
+          "detail": "scene_search_profile"
+        },
+        {
+          "code": "network_not_allowed",
+          "detail": null
+        }
+      ],
+      "eligible_when": "A foto tem área aproximada, o perfil da busca está fixado e o plano permite rede."
     },
     {
       "capability": "classico@1.0.0",
@@ -82,5 +103,5 @@
     }
   ],
   "blocked_stages": [],
-  "sha256": "e6298402a28efd81a517abf14184dccc4ff4e66e6a83eac9291568943626b8a2"
+  "sha256": "1d0703493cc7fe8c345699ff7849497c22eb34d393d5f5d50e745611a209366a"
 }

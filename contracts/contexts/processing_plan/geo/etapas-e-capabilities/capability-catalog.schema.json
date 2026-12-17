@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/processing-plan/capability-catalog/1.1.0",
+  "$id": "https://dsgeorref.local/processing-plan/capability-catalog/1.2.0",
   "title": "DSGeorref — catálogo de capabilities do ProcessingPlan",
-  "description": "EPIC-029 Lote 1 (REQ-AI-008, REQ-AI-010, ADR-051). Cada capability é um contrato versionado que declara, antes de qualquer execução: etapa, tipo, entradas, pré-condições, saídas, o tipo de perfil que exige, o orçamento e, em palavras, quando é elegível. Bootstrap, busca e IA são capabilities dentro de etapas, nunca modos próprios (REQ-UX-002). O schema já impõe: busca e bootstrap só produzem reference_candidates (nunca GCP, homografia nem aceite); só um verificador aceita; IA nunca dá veredito e exige classic_failure. O domínio confere o resto contra o catálogo de etapas: etapa existente, saídas permitidas pela etapa, pré-condições entre as entradas e entradas vindas de fora ou de etapa anterior. O catálogo oficial fica em infra/processing-plan/capability-catalog.json. Desde 1.1.0 (EPIC-044 Lote 3): o tipo render, que só produz georeferenced_raster e exige acceptance (só foto aceita pelo SGV vira raster), e o perfil output_profile.",
+  "description": "EPIC-029 Lote 1 (REQ-AI-008, REQ-AI-010, ADR-051). Cada capability é um contrato versionado que declara, antes de qualquer execução: etapa, tipo, entradas, pré-condições, saídas, o tipo de perfil que exige, o orçamento e, em palavras, quando é elegível. Bootstrap, busca e IA são capabilities dentro de etapas, nunca modos próprios (REQ-UX-002). O schema já impõe: busca e bootstrap só produzem reference_candidates (nunca GCP, homografia nem aceite); só um verificador aceita; IA nunca dá veredito e exige classic_failure. O domínio confere o resto contra o catálogo de etapas: etapa existente, saídas permitidas pela etapa, pré-condições entre as entradas e entradas vindas de fora ou de etapa anterior. O catálogo oficial fica em infra/processing-plan/capability-catalog.json. Desde 1.1.0 (EPIC-044 Lote 3): o tipo render, que só produz georeferenced_raster e exige acceptance (só foto aceita pelo SGV vira raster), e o perfil output_profile. Desde 1.2.0 (EPIC-059 Lote 4, ADR-068 D8): os tipos scene_search_profile, scene_search_request e reference_recipes, fixados pelo SHA-256 como os demais perfis.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.1.0"
+      "const": "1.2.0"
     },
     "catalog_version": {
       "type": "string",
@@ -142,6 +142,9 @@
             "matching_profile",
             "sgv_profile",
             "output_profile",
+            "scene_search_profile",
+            "scene_search_request",
+            "reference_recipes",
             null
           ]
         },

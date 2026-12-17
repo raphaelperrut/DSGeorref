@@ -16,10 +16,12 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..catalog import PlanError, digest
-from ..catalog.capabilities import PROFILE_KINDS
-from ..catalog.fields import keys, version
+from ..catalog.capabilities import PROFILE_KINDS, PROFILE_KINDS_2_1
+from ..catalog.fields import keys
 
-PLAN_SCHEMA_VERSION = "2.1.0"  # 2.1.0: profiles.output_profile (EPIC-044)
+PLAN_SCHEMA_VERSION = "2.2.0"  # 2.2.0: the scene search's pins (EPIC-059)
+# A stored 2.1.0 plan stays readable: 2.2.0 only adds profile kinds (ADR-068 D8).
+READ_VERSIONS = {"2.1.0": PROFILE_KINDS_2_1, PLAN_SCHEMA_VERSION: PROFILE_KINDS}
 STRATEGIES = ("classic-first",)
 STATES = ("draft", "validated", "superseded")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -89,9 +91,9 @@ def _pins(record: Mapping[str, Any], where: str) -> None:
     for pin in catalogs.values():
         pin = keys(pin, ("version", "sha256"), f"{where}: catalogs")
         _match(pin["sha256"], HEX64, where, "sha256 do catálogo")
-    profiles = record["profiles"]
-    if not isinstance(profiles, Mapping) or any(k not in PROFILE_KINDS for k in profiles):
-        raise PlanError(f"{where}: profiles usa só {', '.join(PROFILE_KINDS)}")
+    profiles, kinds = record["profiles"], READ_VERSIONS[record["schema_version"]]
+    if not isinstance(profiles, Mapping) or any(k not in kinds for k in profiles):
+        raise PlanError(f"{where}: profiles usa só {', '.join(kinds)}")
     for value in profiles.values():
         _match(value, HEX64, where, "sha256 do perfil")
     budget = keys(record["budgets"], ("work_units_per_item", "network"), f"{where}: budgets")
@@ -131,7 +133,8 @@ def parse_plan(document: Any) -> ProcessingPlan:
     """Shape only; `plan_violations` checks the plan against the catalogs."""
     where = "ProcessingPlan"
     record = keys(document, PLAN_KEYS, where)
-    version(record, PLAN_SCHEMA_VERSION, where)
+    if record.get("schema_version") not in READ_VERSIONS:
+        raise PlanError(f"{where}: schema_version deve ser {' ou '.join(READ_VERSIONS)}")
     _fields(record, where)
     if record["digest"] != content_digest(record):
         raise PlanError(f"{where}: digest não confere com o conteúdo")

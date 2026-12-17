@@ -78,6 +78,10 @@ cada foto, a época, a incerteza e um orçamento, e tem de ser explicável e rep
 - **D8 — ProcessingPlan.** O plano passa à versão 2.2.0, só com acréscimos: guarda o pedido e
   o perfil da busca pelo SHA-256. Entra a capability `busca-espacotemporal@1.0.0`. A política de
   aquisição continua no EPIC-060.
+
+  Implementação (Lote 4): os tipos de perfil `scene_search_profile`, `scene_search_request`
+  e `reference_recipes` (catálogo de capabilities 1.3.0, contexto e pedido 1.2.0). A
+  capability é a única que usa a rede; um plano 2.1.0 guardado continua legível.
 - **D9 — Ordem das referências de uma foto** (a confirmar no benchmark): CBERS, depois cada
   vizinha sozinha, depois a fonte alternativa e, por último, o mosaico das vizinhas.
 - **D10 — Benchmark** no AST-10: a busca na MI-1991 com a época das fotos, a

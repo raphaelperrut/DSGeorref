@@ -19,7 +19,7 @@ from ...domain.plan import REQUEST_SCHEMA_VERSION, ProcessingPlan
 from ...domain.planner import CONTEXT_SCHEMA_VERSION
 from .errors import ApiError
 
-PROFILE = re.compile(r"^(search_profile|matching_profile|sgv_profile):([a-f0-9]{64})$")
+PROFILE = re.compile(rf"^({'|'.join(PROFILE_KINDS)}):([a-f0-9]{{64}})$")
 MAX_ASSETS = 1000
 MIN_KEY, MAX_KEY = 16, 128
 # input_snapshot_id: a name-based UUID of the project and the sorted input digests.

@@ -223,9 +223,10 @@ def test_versioned_schema_registry_reader_writer_compatibility_window_and_unknow
 
     # ProcessingPlan (EPIC-029 Lote 3) and FailureDiagnostic (EPIC-030 Lote 2) moved to
     # 2.0.0; no 1.0.0 plan or diagnostic was ever persisted. ProcessingPlan 2.1.0
-    # (EPIC-044 Lote 3) is additive (profiles.output_profile): same major.
+    # (EPIC-044 Lote 3) is additive (profiles.output_profile): same major; so is 2.2.0
+    # (EPIC-059 Lote 4: the scene search's pins).
     for path, semver in (
-        (PROCESSING_PLAN_PATH, "2.1.0"),
+        (PROCESSING_PLAN_PATH, "2.2.0"),
         (QUALITY_REPORT_PATH, "1.0.0"),
         (FAILURE_DIAGNOSTIC_PATH, "2.0.0"),  # EPIC-030 Lote 2
     ):
