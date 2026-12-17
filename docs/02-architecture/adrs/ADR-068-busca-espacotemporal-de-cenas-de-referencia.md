@@ -103,3 +103,17 @@ cada foto, a época, a incerteza e um orçamento, e tem de ser explicável e rep
 - O lote tem a sua referência escolhida e explicada, com o custo previsto antes de baixar.
 - As fontes antigas (SPOT, MSS, GLS1975) aparecem no ranking mesmo sem credencial, com o que
   falta para usá-las.
+
+## Emenda de 17/12/2026: a ponte temporal (D11 a D15)
+
+Decidido pelo Owner depois da rodada sem ponte no AST-10 e das cenas SPOT de 1988 que ele baixou. Essas cenas vêm no nível 1A, com 4 pontos de controle nos cantos; segundo o CNES, a posição tem cerca de 500 m RMS.
+
+- **D11:** toda referência que não é a CBERS-4A é casada primeiro com a CBERS-4A do lote e só então serve às fotos não georreferenciadas.
+- **D12:** a CBERS-4A é recortada na posição aproximada da cena (grade ou pontos de controle), mais um buffer por fonte declarado na receita, maior que o erro de posição dela.
+- **D13:** a ponte vale só com o SGV aceitando. O deslocamento medido é registrado. Ponte recusada tira a cena, sem travar o lote.
+- **D14:** a cena aceita é reprojetada pela homografia para o CRS e a grade da CBERS-4A, sem ortorretificar. Assim os gabaritos não mudam de coordenadas.
+- **D15:** a fonte `spot-xs` (XS1 + XS2) se soma à `spot-pan`.
+
+A ponte usa só o fluxo padrão inicial (casamento, homografia, SGV), sem vizinhas, grafo, mosaico nem outras fontes.
+
+O benchmark (Lote 7) compara com e sem ponte.

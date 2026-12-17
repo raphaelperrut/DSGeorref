@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-bridge/1.0.0",
+  "title": "reference-bridge 1.0.0",
+  "description": "A ponte de uma cena antiga à CBERS-4A do lote (EPIC-059 Lote 6a, ADR-068 D11–D15): a CBERS-4A recortada na posição aproximada da cena (grade ou pontos de controle) mais bridge.buffer_m da receita; o casamento pelo fluxo padrão inicial (casamento, homografia, SGV; sem vizinhas, grafo, mosaico, outras fontes nem ortorretificação); aceita só com o SGV aceitando, quando a cena é reprojetada pela homografia para o CRS e a grade da CBERS-4A e o deslocamento (posição própria × ponte) é registrado. Ponte não aceita: a cena sai com o motivo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scene_id",
+    "source_id",
+    "scene",
+    "cbers",
+    "window",
+    "buffer_m",
+    "matching_profile",
+    "verdict",
+    "accepted",
+    "reason",
+    "homography",
+    "shift_m",
+    "output"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "scene_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+    },
+    "scene": {
+      "type": "object",
+      "required": [
+        "file",
+        "sha256",
+        "position"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "position": {
+          "enum": [
+            "grid",
+            "gcps"
+          ]
+        }
+      }
+    },
+    "cbers": {
+      "type": "object",
+      "required": [
+        "asset_id",
+        "sha256",
+        "crs"
+      ],
+      "properties": {
+        "asset_id": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "crs": {
+          "type": "string",
+          "pattern": "^EPSG:[0-9]+$"
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "required": [
+        "crs",
+        "bounds"
+      ],
+      "properties": {
+        "crs": {
+          "type": "string"
+        },
+        "bounds": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "buffer_m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 50000
+    },
+    "matching_profile": {
+      "type": "object",
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string"
+        },
+        "profile_version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "accepted",
+        "reviewable",
+        "rejected",
+        "not_estimated"
+      ]
+    },
+    "accepted": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "homography": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "shift_m": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "median",
+            "max"
+          ],
+          "properties": {
+            "median": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          }
+        }
+      ]
+    },
+    "output": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "sha256",
+            "crs",
+            "gsd_m"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "crs": {
+              "type": "string"
+            },
+            "gsd_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

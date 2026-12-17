@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/reference-recipes/1.0.0",
-  "title": "reference-recipes 1.0.0",
-  "description": "Receita radiométrica de cada fonte alternativa (EPIC-059 Lote 3, ADR-068 D7): o cinza é a soma ponderada de bandas visíveis (nunca o infravermelho próximo), cada uma do arquivo da cena ou de um arquivo irmão (troca do primeiro 'de' de siblings que aparece no nome pelo 'para'); stretch nos percentis dos pixels válidos para 1..255 (0 é nodata); source é a fonte declarada no manifesto do corpus. A CLAHE é a da preparação do perfil de casamento.",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-recipes/1.1.0",
+  "title": "reference-recipes 1.1.0",
+  "description": "Receita radiométrica de cada fonte alternativa (EPIC-059 Lote 3, ADR-068 D7): o cinza é a soma ponderada de bandas visíveis (nunca o infravermelho próximo), cada uma do arquivo da cena ou de um arquivo irmão (troca do primeiro 'de' de siblings que aparece no nome pelo 'para'); stretch nos percentis dos pixels válidos para 1..255 (0 é nodata); source é a fonte declarada no manifesto do corpus. A CLAHE é a da preparação do perfil de casamento. Desde 1.1.0 (EPIC-059 Lote 6a, ADR-068 D11–D12): bridge.buffer_m por receita, a margem em metros em volta da posição aproximada da cena com que a CBERS-4A é recortada para a ponte (maior que o erro de posição da fonte); a 1.0.0 continua legível, sem ponte declarada.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -13,7 +13,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "recipes_id": {
       "type": "string",
@@ -145,9 +148,45 @@
                 }
               }
             }
+          },
+          "bridge": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "buffer_m"
+            ],
+            "properties": {
+              "buffer_m": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50000
+              }
+            }
           }
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "recipes": {
+            "items": {
+              "required": [
+                "bridge"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }

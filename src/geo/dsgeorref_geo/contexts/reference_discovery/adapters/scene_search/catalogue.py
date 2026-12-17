@@ -9,7 +9,8 @@ EPIC-058 gateway decides for its asset under the policy (`requires_authorization
 account source such as the USGS MSS: found, never downloaded without the Owner). Items
 without a date or a footprint, or whose id is not one the catalogue keeps, are left out.
 A source in a local folder answers from its index (`local-scenes`), each GeoTIFF's
-footprint read from the file; it is `available`. A source that cannot be searched
+footprint read from the file (its grid, or the control points of a level 1A scene); it is
+`available`. A source that cannot be searched
 (`none`, a refusal of the policy, an unusable answer) answers nothing and says why
 (`notes`): one source never stops the search.
 """
@@ -19,16 +20,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import pyproj
-import rasterio
 from rasterio.errors import RasterioError
 
 from ...domain.scenes import Scene, Source
 from ...domain.scenes.catalogues import Catalogue, LocalScene
-from ...domain.sources import Budget, EgressPolicy, SourceError, StacConfig, StacItem
+from ...domain.sources import Budget, EgressPolicy, StacConfig, StacItem
 from ..sources.addresses import Refused
 from ..sources.gateway import SourceGateway
 from ..sources.stac import StacProvider
+from .positioning import position
 
 Box = tuple[float, float, float, float]
 WGS84 = "EPSG:4326"
@@ -68,14 +68,8 @@ def _overlaps(footprint: Sequence[tuple[float, float]], box: Box) -> bool:
 
 
 def _footprint(path: Path) -> tuple[tuple[float, float], ...]:
-    with rasterio.open(path) as raster:
-        if raster.crs is None:
-            raise SourceError(f"{path.name}: sem CRS")
-        crs = raster.crs.to_string()
-        left, bottom, right, top = raster.bounds
-    to_wgs = pyproj.Transformer.from_crs(crs, WGS84, always_xy=True)
-    w, s, e, n = to_wgs.transform_bounds(left, bottom, right, top, densify_pts=21)
-    return ((w, s), (e, s), (e, n), (w, n), (w, s))
+    """By the file's grid, or by its control points (a level 1A scene, EPIC-059 Lote 6a)."""
+    return position(path).footprint
 
 
 class CatalogueFetch:
