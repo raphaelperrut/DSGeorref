@@ -30,7 +30,7 @@ upstream copyright/license texts required for redistribution.
 | npm | @oasdiff-js/oasdiff-js | 1.0.0 | Apache-2.0 | development |
 | npm | @types/react | 19.2.14 | MIT | development |
 | npm | @types/react-dom | 19.2.3 | MIT | development |
-| npm | vite | 8.1.6 | MIT | development |
+| npm | vite | 8.1.7 | MIT | development |
 | npm | yaml | 2.8.3 | ISC | development |
 
 The generated OpenAPI client includes the Fetch runtime from @hey-api/openapi-ts 0.97.3. The local compatibility patch modifies templates from that release. Both retain Hey API's upstream copyright and [MIT license](LICENSES/MIT.txt).
