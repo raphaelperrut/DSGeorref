@@ -19,11 +19,13 @@ against them (alternative_manifest.py), so that `georef-run --pair` runs only th
 `--out` is a new folder inside the corpus root: `referencias/`, `gabaritos/` (the ground
 truth carried to the scene's CRS), `manifest.json` and `prepared.json`. A matching profile
 whose `working_gsd_m` is not finer than the reference's resolution fits it (README).
-Exit 0 every chosen alternative scene prepared; 3 some left out (written); 1 unusable input.
+Exit 0 every chosen alternative scene prepared; 3 some left out (written); 1 unusable input
+(nothing left in --out, even when the derived manifest is refused after the references).
 """
 
 import json
 import math
+import shutil
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -200,11 +202,12 @@ def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, An
         except (SceneError, corpus.CorpusError, OSError, ValueError) as error:
             left.append({"scene_id": scene_id, "source_id": scene["source_id"],
                          "reason": str(error)})  # fmt: skip
+    out = derived.root / derived.folder
     try:
         document = derived.checked()
     except corpus.CorpusError as error:
+        shutil.rmtree(out, ignore_errors=True)  # new and empty before: nothing half written
         return {"ok": False, "problems": [f"manifesto derivado inválido: {error}"]}, UNUSABLE
-    out = derived.root / derived.folder
     out.mkdir(parents=True, exist_ok=True)
     text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
     (out / "manifest.json").write_text(text, encoding="utf-8")

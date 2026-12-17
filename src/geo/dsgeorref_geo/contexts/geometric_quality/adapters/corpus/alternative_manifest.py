@@ -6,7 +6,8 @@ positive pair of a photo the scene covers, a new pair `<pair>-<source>` (`-2`, `
 second scene of the same source) with the same target, kind, strata and location, the
 whole prepared file as its reference window, and its ground truth: the same homologous points, the
 reference coordinates carried exactly to the scene's CRS (they are map coordinates,
-ADR-041), in a new file. Nothing of the original is changed: the files of the new entries
+ADR-041), in a new file; the scene's decade is declared among the strata when the lot had
+none of it. Nothing of the original is changed: the files of the new entries
 are under the output folder, inside the corpus root, so every path stays relative to it.
 """
 
@@ -111,7 +112,12 @@ class Derived:
         if ref.asset_id in self.ids:
             raise corpus.CorpusError(f"asset já existe no manifesto: {ref.asset_id}")
         self.ids.add(ref.asset_id)
-        self.document["assets"].append(_asset(ref))
+        asset = _asset(ref)
+        decades = self.document["strata"].setdefault("decade", [])
+        if asset["decade"] not in decades:  # a scene of a decade the lot has not: declared
+            decades.append(asset["decade"])
+            decades.sort()
+        self.document["assets"].append(asset)
 
     def _pair_id(self, pair_id: str, source_id: str) -> str:
         base = f"{pair_id}-{source_id}"[:MAX_ID]

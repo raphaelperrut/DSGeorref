@@ -61,7 +61,9 @@ def _landsat(folder: Path, reference: Path) -> Path:
     return red
 
 
-def _search(tmp_path: Path, pair: Any, red: Path, url: str | None = None) -> tuple[Path, Path]:
+def _search(
+    tmp_path: Path, pair: Any, red: Path, url: str | None = None, date: str = "1985-12-19"
+) -> tuple[Path, Path]:
     """A search whose only scene is the TM, found at step 1 (the CBERS-4A has nothing)."""
     area = _lonlat(pair.bounds)
     request = {
@@ -73,7 +75,7 @@ def _search(tmp_path: Path, pair: Any, red: Path, url: str | None = None) -> tup
     }  # fmt: skip
     w, s, e, n = area
     big = ((w - 0.05, s - 0.05), (e + 0.05, s - 0.05), (e + 0.05, n + 0.05), (w - 0.05, n + 0.05))
-    scene = Scene(TM, "landsat-tm", "1985-12-19T00:00:00Z", 10.0, (*big, big[0]),
+    scene = Scene(TM, "landsat-tm", f"{date}T00:00:00Z", 10.0, (*big, big[0]),
                   url or str(red), red.stat().st_size, "available")  # fmt: skip
 
     def fetch(source: Any, *_: Any) -> list[Scene]:
@@ -325,3 +327,63 @@ def test_the_ast10_search_script_calls_only_commands_of_the_cli() -> None:
     assert '"--exclude-tried", "cbers4a-wpm-pan"' in script
     assert '"--download", "--catalogues", $Catalogos, "--policy", $Politica' in script
     assert "+ $Selecao" in script and "--pair" in script
+
+
+def test_a_scene_of_a_decade_the_lot_has_not_is_declared_among_the_strata(
+    tmp_path: Path, pair: Any
+) -> None:
+    """The AST-10 run of 17/12/2026: a TM of 1998 made the derived manifest invalid (the
+    decade 1990 was not among the lot's strata); now it is declared there."""
+    manifest, root = build_corpus(tmp_path, pair)
+    assert 1990 not in _load(manifest)["strata"]["decade"]
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red, date="1998-09-06")
+    options = _options(request, manifest, root)
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.OK and report["pairs"] == [NEW_PAIR], report
+    derived = _load(Path(options["out"]) / "manifest.json")
+    assert 1990 in derived["strata"]["decade"] and derived["strata"]["decade"] == sorted(
+        derived["strata"]["decade"]
+    )
+    asset = next(a for a in derived["assets"] if a["source_id"] == "landsat-tm")
+    assert (asset["decade"], asset["acquired"]) == (1990, "1998-09-06")
+
+
+def test_without_acquisition_years_the_epoch_is_the_photos_decade(
+    tmp_path: Path, pair: Any
+) -> None:
+    """The AST-10 manifest gives only the decade of its photos: the epoch is that decade, so
+    the ranking still prefers the oldest scene (the run of 17/12/2026 had no epoch)."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import scene_request as sr
+
+    manifest, _ = build_corpus(tmp_path, pair)
+    document = _load(manifest)
+    for asset in document["assets"]:
+        asset.pop("acquired", None)
+    manifest.write_text(json.dumps(document), encoding="utf-8")
+    lot = _lot(tmp_path, [{"image_id": TARGET, "usable": False, "direct_status": "rejected"}])
+    out = tmp_path / "pedido.json"
+    report, code = sr.request_file(lot, {"manifest": manifest, "out": out})
+    decade = next(a["decade"] for a in document["assets"] if a["asset_id"] == TARGET)
+    assert code == sr.OK and _load(out)["epoch"] == [decade, decade + 9], report
+
+
+def test_a_refused_derived_manifest_leaves_nothing_in_the_output(
+    tmp_path: Path, pair: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The references are written before the derived manifest is checked: when the check
+    refuses it, nothing of them is left, so the same --out can be used again."""
+    from dsgeorref_geo.contexts.geometric_quality.domain import corpus
+
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red)
+    options = _options(request, manifest, root)
+
+    def refuse(self: Any) -> Any:
+        raise corpus.CorpusError("recusado no teste")
+
+    monkeypatch.setattr(ar.Derived, "checked", refuse)
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.UNUSABLE and "recusado no teste" in report["problems"][0]
+    assert not Path(options["out"]).exists()

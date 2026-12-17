@@ -10,7 +10,8 @@ usable result (`lot-results` 1.0.0, EPIC-057): each one by its asset id, with
   `--uncertainty-m`, 1000 m by default); without either, `unknown` (the search refuses it);
 - the sources it already tried without success: a photo with a direct attempt excludes the
   `--exclude-tried` sources (the CBERS-4A of the lot, D9: an alternative source next).
-The epoch is `--epoch`, or the years the manifest gives for the photos' acquisition.
+The epoch is `--epoch`, or the years the manifest gives for the photos' acquisition, or,
+without them, their decades (1960 gives 1960 to 1969).
 Exit 0 written; 3 no photo to search (nothing written); 1 unusable input.
 """
 
@@ -56,12 +57,12 @@ def _epoch(manifest: Mapping[str, Any], photos: list[str], given: Any) -> list[i
         if start > end:
             raise corpus.CorpusError("--epoch: o início vem antes do fim")
         return [start, end]
-    years = [
-        int(str(a["acquired"])[:4])
-        for a in manifest["assets"]
-        if a["asset_id"] in photos and a.get("acquired")
-    ]
-    return [min(years), max(years)] if years else None
+    assets = [a for a in manifest["assets"] if a["asset_id"] in photos]
+    years = [int(str(a["acquired"])[:4]) for a in assets if a.get("acquired")]
+    if years:
+        return [min(years), max(years)]
+    decades = [int(a["decade"]) for a in assets if a.get("decade") is not None]
+    return [min(decades), max(decades) + 9] if decades else None
 
 
 def request_file(lot_path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
