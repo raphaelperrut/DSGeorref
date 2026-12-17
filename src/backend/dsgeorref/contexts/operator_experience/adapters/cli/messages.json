@@ -1527,6 +1527,18 @@
     "arg.scene_uncertainty": {
       "en": "uncertainty of an area from a candidate, metres (default 1000)",
       "pt-BR": "incerteza da área vinda de um candidato, em metros (padrão 1000)"
+    },
+    "arg.scene_bridge_profile": {
+      "en": "matching profile of the bridge of each old scene to the lot's CBERS-4A (default: the bridge is made)",
+      "pt-BR": "perfil de casamento da ponte de cada cena antiga à CBERS-4A do lote (padrão: a ponte é feita)"
+    },
+    "arg.scene_bridge_sgv": {
+      "en": "SGV profile that accepts or not each bridge",
+      "pt-BR": "perfil do SGV que aceita ou não cada ponte"
+    },
+    "arg.scene_no_bridge": {
+      "en": "use the scenes where their own position puts them, without the bridge (to compare)",
+      "pt-BR": "usa as cenas onde a própria posição as põe, sem a ponte (para comparar)"
     }
   },
   "argparse": {

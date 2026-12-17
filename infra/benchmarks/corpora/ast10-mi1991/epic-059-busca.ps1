@@ -9,7 +9,11 @@
 #    e GLS1975 só pelas pastas de -Pastas), com o GeoPackage e as URLs;
 # 3. reference-prepare --download: as cenas alternativas escolhidas baixadas pelo gateway (com
 #    andamento) para -Cenas, preparadas pela receita e postas num manifesto derivado, dentro
-#    da raiz do corpus (-Corpus\alternativas\<nome>);
+#    da raiz do corpus (-Corpus\alternativas\<nome>). Desde o Lote 6b cada cena antiga é
+#    casada antes com a CBERS-4A do lote (a ponte, ADR-068 D11-D15: homografia só, fluxo
+#    padrão inicial, aceita só pelo SGV; o registro de cada ponte em pontes\); -SemPonte usa
+#    as cenas como vêm, para comparar. Uma foto que a cena cobre com menos de 95% de pixels
+#    válidos fica sem par, com a cobertura no motivo;
 # 4. se houver pares novos: o casamento da IA (USAC_MAGSAC 5 px) só desses pares, com um
 #    perfil cuja resolução de trabalho não é mais fina que a da referência; o SGV 0.3.0; e a
 #    avaliação contra o gabarito levado ao CRS da cena.
@@ -23,7 +27,7 @@
 #     -Cascata C:\Users\DGEO2CGEO\Documents\epic-050-cascata `
 #     -Lote C:\Users\DGEO2CGEO\Documents\epic-057-lote-020 `
 #     -Saida C:\Users\DGEO2CGEO\Documents\epic-059-busca `
-#     [-Pastas "gls1975=D:\gls1975", "spot-pan=D:\spot"]
+#     [-Pastas "spot-xs=E:\SPOT", "gls1975=D:\gls1975"] [-SemPonte]
 
 param(
     [Parameter(Mandatory = $true)][string]$Corpus,
@@ -35,7 +39,9 @@ param(
     [string[]]$Pastas = @(),
     [string]$Nome = "epic-059",
     [int]$Threads = 4,
-    [string[]]$Particoes = @("development", "validation_protected")
+    [string[]]$Particoes = @("development", "validation_protected"),
+    [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json",
+    [switch]$SemPonte
 )
 
 $ErrorActionPreference = "Stop"
@@ -49,10 +55,10 @@ $env:DSGEOREF_CORPUS_ROOT = $Corpus
 $Py = ".venv\Scripts\python"
 
 $Manifesto = "infra\benchmarks\corpora\ast10-mi1991\corpus-manifest.json"
-$PerfilBusca = "infra\discovery-profiles\busca-espacotemporal-0.1.0.json"
+$PerfilBusca = "infra\discovery-profiles\busca-espacotemporal-0.2.0.json"
 $Catalogos = "infra\sources\busca-de-cenas\catalogos-de-cenas.json"
 $Politica = "infra\sources\busca-de-cenas\egress-policy.json"
-$Receitas = "infra\discovery-profiles\receitas-de-referencia-0.1.0.json"
+$Receitas = "infra\discovery-profiles\receitas-de-referencia-0.2.0.json"
 $PerfilIA = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-0.3.0.example.json"
 $SGV = "infra\quality-profiles\official\profiles\sgv-aerofoto-historica@0.3.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
@@ -63,6 +69,8 @@ if (Test-Path $Saida) { throw "$Saida já existe: escolha outra -Saida" }
 if (-not $Cenas) { $Cenas = "$Saida\cenas" }
 $Pasta = @()
 foreach ($p in $Pastas) { $Pasta += @("--folder", $p) }
+$Ponte = @("--bridge-profile", $PerfilPonte, "--sgv-profile", $SGV)
+if ($SemPonte) { $Ponte = @("--no-bridge") }
 
 function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
     Write-Host "== $Comando $Arquivo"
@@ -93,7 +101,7 @@ foreach ($Particao in $Particoes) {
 
     $Alternativas = "$Corpus\alternativas\$Nome-$Particao"
     if (Test-Path $Alternativas) { throw "$Alternativas já existe: escolha outro -Nome" }
-    $null = Ops "reference-prepare" "$Dir\reference-prepare.json" @("$Dir\busca", "--request", $Pedido, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $Alternativas, "--root", $Corpus, "--scenes", $Cenas, "--download", "--catalogues", $Catalogos, "--policy", $Politica)
+    $null = Ops "reference-prepare" "$Dir\reference-prepare.json" (@("$Dir\busca", "--request", $Pedido, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $Alternativas, "--root", $Corpus, "--scenes", $Cenas, "--download", "--catalogues", $Catalogos, "--policy", $Politica) + $Ponte)
     $Preparo = Get-Content -Raw -Encoding utf8 "$Alternativas\prepared.json" | ConvertFrom-Json
     $Pares = @($Preparo.pairs)
     if ($Pares.Count -eq 0) {

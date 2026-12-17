@@ -67,6 +67,16 @@ def _overlaps(footprint: Sequence[tuple[float, float]], box: Box) -> bool:
     return min(xs) <= box[2] and max(xs) >= box[0] and min(ys) <= box[3] and max(ys) >= box[1]
 
 
+def resolve(folder: Path, name: str) -> Path:
+    """The file of the index in the folder, whatever the case of its name (EPIC-059 Lote 6b:
+    the SWH delivers `.TIF`; a file system that tells the cases apart would miss it)."""
+    path = folder / name
+    if path.exists():
+        return path
+    found = [p for p in path.parent.glob("*") if p.name.lower() == path.name.lower()]
+    return found[0] if len(found) == 1 else path
+
+
 def _footprint(path: Path) -> tuple[tuple[float, float], ...]:
     """By the file's grid, or by its control points (a level 1A scene, EPIC-059 Lote 6a)."""
     return position(path).footprint
@@ -158,7 +168,7 @@ class CatalogueFetch:
             day = local.datetime[:10]
             if day < first[:10] or (last != ".." and day > last[:10]):
                 continue
-            path = folder / local.file
+            path = resolve(folder, local.file)
             footprint = _footprint(path)
             if not _overlaps(footprint, box):
                 continue

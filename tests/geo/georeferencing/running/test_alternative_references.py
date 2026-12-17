@@ -7,6 +7,7 @@ synthetic world of the pair, in UTM zone 23 north (as the USGS publishes it): th
 grid as the reference 10 000 km to the north, so the carried points are known exactly."""
 
 import json
+import warnings
 from pathlib import Path
 from typing import Any
 
@@ -17,15 +18,22 @@ import pytest
 import rasterio
 from conftest import CORPUS, POSITIVE, build_corpus, matching_profile, run
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import alternative_references as ar
+from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.positioning import (
+    position as scene_position,
+)
 from dsgeorref_geo.contexts.reference_discovery.domain.scenes import (
     Scene,
     SceneError,
     result_document,
 )
+from dsgeorref_geo.contexts.reference_discovery.domain.scenes.catalogues import (
+    parse_local_scenes,
+)
 from dsgeorref_geo.contexts.reference_discovery.domain.scenes.recipes import (
     parse_recipes,
     sibling,
 )
+from rasterio.errors import NotGeoreferencedWarning
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 SEARCH = ROOT / "contracts/contexts/reference_discovery/geo/busca-espacotemporal"
@@ -64,10 +72,17 @@ def _landsat(folder: Path, reference: Path) -> Path:
 
 
 def _search(
-    tmp_path: Path, pair: Any, red: Path, url: str | None = None, date: str = "1985-12-19"
+    tmp_path: Path,
+    pair: Any,
+    red: Path,
+    url: str | None = None,
+    date: str = "1985-12-19",
+    inset: float = 0.0,
 ) -> tuple[Path, Path]:
-    """A search whose only scene is the TM, found at step 1 (the CBERS-4A has nothing)."""
-    area = _lonlat(pair.bounds)
+    """A search whose only scene is the TM, found at step 1 (the CBERS-4A has nothing); the
+    photo's area `inset` metres inside the reference (room for a scene placed off)."""
+    w, s, e, n = pair.bounds
+    area = _lonlat((w + inset, s + inset, e - inset, n - inset))
     request = {
         "schema_version": "1.0.0",
         "lot_id": "lote-teste",
@@ -101,6 +116,7 @@ def _options(request: Path, manifest: Path, root: Path, **more: Any) -> dict[str
         "recipes": str(RECIPES),
         "out": str(root / "alternativas" / "busca-teste"),
         "root": root,
+        "no_bridge": True,  # the reference as the catalogue places it (Lotes 3 to 5a)
         **more,
     }
 
@@ -229,7 +245,7 @@ def test_ops_reference_prepare_runs_from_the_cli(tmp_path: Path, pair: Any) -> N
     options = _options(request, manifest, root)
     args = [str(search), "--request", str(request), "--profile", str(PROFILE)]
     args += ["--manifest", str(manifest), "--recipes", str(RECIPES), "--out", options["out"]]
-    code, report = run(*args, "--root", str(root), command="reference-prepare")
+    code, report = run(*args, "--root", str(root), "--no-bridge", command="reference-prepare")
     assert code == ar.OK and report["pairs"] == [NEW_PAIR], report
     saved = _load(Path(options["out"]) / "prepared.json")
     assert (
@@ -327,8 +343,12 @@ def test_the_ast10_search_script_calls_only_commands_of_the_cli() -> None:
                       "georef-estimation-sweep", "georef-verify", "georef-evaluate"}  # fmt: skip
     assert all(f"ops {c}" in contract["local_commands"] for c in called)
     assert '"--exclude-tried", "cbers4a-wpm-pan"' in script
-    assert '"--download", "--catalogues", $Catalogos, "--policy", $Politica' in script
+    assert '"--download", "--catalogues", $Catalogos, "--policy", $Politica) + $Ponte' in script
     assert "+ $Selecao" in script and "--pair" in script
+    for flag in ("--bridge-profile", "--sgv-profile", "--no-bridge"):  # Lote 6b
+        assert f'"{flag}"' in script
+    for path in re.findall(r'"((?:infra|contracts)\\[^"$]+\.json)"', script):
+        assert (ROOT / path.replace("\\", "/")).is_file(), path
 
 
 def test_a_scene_of_a_decade_the_lot_has_not_is_declared_among_the_strata(
@@ -432,3 +452,198 @@ def test_a_lot_id_with_an_underscore_becomes_the_request_id(tmp_path: Path, pair
     report, code = sr.request_file(lot, {"manifest": manifest, "out": out})
     assert code == sr.OK, report
     assert _load(out)["lot_id"] == report["lot_id"] == "ast10-validation-protected-2"
+
+
+# EPIC-059 Lote 6b: the bridge to the CBERS-4A (ADR-068 D11-D15) and the valid coverage.
+RECIPES_02 = ROOT / "infra/discovery-profiles/receitas-de-referencia-0.2.0.json"
+PROFILE_02 = ROOT / "infra/discovery-profiles/busca-espacotemporal-0.2.0.json"
+SGV = ROOT / "contracts/contexts/geometric_quality/geo/strong-geometric-verifier"
+SHIFT_M = 300.0  # the TM's own position, off by this much to the east
+INSET = 400.0  # the photo's area that far inside the world, so a scene off by 300 m covers it
+
+
+def _shifted_landsat(folder: Path, reference: Path, east: float = SHIFT_M) -> Path:
+    red = _landsat(folder, reference)
+    for path in (red, red.with_name(f"{TM}_SR_B2.tif")):
+        with rasterio.open(path, "r+") as dst:
+            t = dst.transform
+            dst.transform = rasterio.Affine(t.a, t.b, t.c + east, t.d, t.e, t.f)
+    return red
+
+
+def _bridged(tmp_path: Path, **more: Any) -> dict[str, Any]:
+    return {"no_bridge": False, "recipes": str(RECIPES_02),
+            "bridge_profile": str(matching_profile(tmp_path)),
+            "sgv_profile": str(SGV / "examples/sgv-profile.example.json"), **more}  # fmt: skip
+
+
+def test_the_bridge_puts_the_old_scene_where_the_cbers_says_and_records_why(
+    tmp_path: Path, pair: Any
+) -> None:
+    """A TM whose own position is 300 m off is matched to the CBERS-4A first: accepted by
+    the SGV, the shift is measured, the scene is warped onto the CBERS-4A's grid, and the
+    photo matched against it lands on the ground truth."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _shifted_landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red, inset=INSET)
+    options = _options(request, manifest, root, **_bridged(tmp_path))
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.OK, report
+    (made,) = report["prepared"]
+    assert made["bridge"]["verdict"] == "accepted" and made["crs"] == "EPSG:32723"
+    assert made["bridge"]["shift_m"]["median"] == pytest.approx(SHIFT_M, abs=15)
+    out = Path(options["out"])
+    record = _load(out / made["bridge"]["record"])
+    jsonschema.validate(record, _load(SEARCH / "reference-bridge.schema.json"))
+    assert record["scene"]["position"] == "grid" and record["buffer_m"] == 500.0
+    assert record["matching_profile"]["working_gsd_m"] >= 2.0
+    assert made["coverage"][TARGET] >= 0.95
+    candidates = tmp_path / "candidatos"
+    args = [str(out / "manifest.json"), "--profile", str(matching_profile(tmp_path))]
+    code, _ = run(*args, "--out", str(candidates), "--root", str(root), "--pair", NEW_PAIR)
+    assert code == 0
+    args = [str(out / "manifest.json"), "--candidates", str(candidates), "--root", str(root)]
+    _, evaluated = run(*args, command="georef-evaluate")
+    row = next(p for p in evaluated["pairs"] if p["pair_id"] == NEW_PAIR)
+    assert row["rmse_m"] < 10.0, row  # the 300 m are gone
+
+
+def test_without_the_bridge_the_shift_stays(tmp_path: Path, pair: Any) -> None:
+    """The same scene as the catalogue places it: the photo inherits the 300 m."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _shifted_landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red, inset=INSET)
+    options = _options(request, manifest, root)
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.OK and report["prepared"][0]["bridge"] is None
+    out, candidates = Path(options["out"]), tmp_path / "candidatos"
+    args = [str(out / "manifest.json"), "--profile", str(matching_profile(tmp_path))]
+    run(*args, "--out", str(candidates), "--root", str(root), "--pair", NEW_PAIR)
+    args = [str(out / "manifest.json"), "--candidates", str(candidates), "--root", str(root)]
+    _, evaluated = run(*args, command="georef-evaluate")
+    row = next(p for p in evaluated["pairs"] if p["pair_id"] == NEW_PAIR)
+    assert row["rmse_m"] == pytest.approx(SHIFT_M, abs=20), row
+
+
+def test_a_bridge_the_sgv_does_not_accept_leaves_the_scene_out(tmp_path: Path, pair: Any) -> None:
+    """A scene of another place (its own position says here): the bridge finds nothing that
+    the SGV accepts, the scene is left out with the reason and its record, the lot goes on."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    for path in (red, red.with_name(f"{TM}_SR_B2.tif")):
+        with rasterio.open(path, "r+") as dst:
+            shape = (dst.height, dst.width)
+            dst.write(np.random.default_rng(7).integers(1, 60000, shape, dtype=np.uint16), 1)
+    search, request = _search(tmp_path, pair, red)
+    options = _options(request, manifest, root, **_bridged(tmp_path))
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.PARTIAL and report["prepared"] == [] and report["pairs"] == []
+    reason = report["left_out"][0]["reason"]
+    assert reason.startswith("ponte ") and "pontes/" in reason
+    name = reason.split("pontes/")[1].rstrip(")")
+    record = _load(Path(options["out"]) / "pontes" / name)
+    assert record["accepted"] is False and record["output"] is None
+
+
+def test_the_bridge_needs_its_profiles_and_buffers(tmp_path: Path, pair: Any) -> None:
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red)
+    for more, problem in (
+        ({"no_bridge": False, "recipes": str(RECIPES_02)}, "--bridge-profile"),
+        (_bridged(tmp_path, recipes=str(RECIPES)), "bridge.buffer_m"),
+    ):
+        report, code = ar.prepare_file(search, _options(request, manifest, root, **more))
+        assert code == ar.UNUSABLE and problem in report["problems"][0], report
+
+
+def test_a_photo_the_scene_covers_too_little_gets_no_pair(tmp_path: Path, pair: Any) -> None:
+    """The AST-10 run of 17/12/2026: the 03709 had 18% of valid pixels in its TM. Below the
+    search's minimum coverage (95%) the pair is not made, and the reason says how much."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    for path in (red, red.with_name(f"{TM}_SR_B2.tif")):
+        with rasterio.open(path, "r+") as dst:
+            data = dst.read(1)
+            data[:, data.shape[1] // 3 :] = 0  # two thirds of the scene without data
+            dst.write(data, 1)
+    search, request = _search(tmp_path, pair, red)
+    options = _options(request, manifest, root)
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.PARTIAL and report["pairs"] == [], report
+    assert report["left_out"][0]["reason"].startswith("cobertura válida abaixo de 95%")
+    assert not list((Path(options["out"]) / "referencias").glob("*.tif"))
+
+
+def test_a_level_1a_scene_enters_only_through_the_bridge(tmp_path: Path, pair: Any) -> None:
+    """A SPOT XS file without a grid, positioned by four corner points 500 m off: without the
+    bridge it is refused; with it, it becomes the photo's reference on the CBERS-4A grid."""
+    from rasterio.control import GroundControlPoint
+
+    manifest, root = build_corpus(tmp_path, pair)
+    with rasterio.open(pair.reference) as src:
+        world, size = src.read(1), src.width
+        corners = [src.transform * (c, r) for c, r in
+                   ((0, 0), (src.width, 0), (src.width, src.height), (0, src.height))]  # fmt: skip
+    to_degrees = pyproj.Transformer.from_crs("EPSG:32723", "EPSG:4326", always_xy=True)
+    points = []
+    for (x, y), (c, r) in zip(corners, ((0, 0), (size, 0), (size, size), (0, size)),
+                              strict=True):  # fmt: skip
+        lon, lat = to_degrees.transform(x + 500.0, y)
+        points.append(GroundControlPoint(row=r, col=c, x=lon, y=lat))
+    folder = tmp_path / "spot"
+    folder.mkdir()
+    spot = folder / "cena_XS.TIF"
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", NotGeoreferencedWarning)
+        with rasterio.open(spot, "w", driver="GTiff", width=size, height=size, count=3,
+                           dtype="uint8") as dst:  # fmt: skip
+            for band in (1, 2, 3):
+                dst.write(world, band)
+            dst.gcps = (points, "EPSG:4326")
+    w, s, e, n = pair.bounds
+    area = _lonlat((w + 600.0, s + 600.0, e - 600.0, n - 600.0))  # room for the 500 m
+    request = {"schema_version": "1.0.0", "lot_id": "lote-teste", "epoch": [1964, 1967],
+               "photos": [{"photo_id": TARGET, "area": {"kind": "bbox", "bounds": area},
+                           "uncertainty_m": 100.0, "exclude_sources": []}]}  # fmt: skip
+    footprint = scene_position(spot).footprint
+    scene = Scene("cena", "spot-xs", "1988-07-18", None, footprint, str(spot),
+                  spot.stat().st_size, "available")  # fmt: skip
+
+    def fetch(source: Any, *_: Any) -> list[Scene]:
+        return [scene] if source.source_id == "spot-xs" else []
+
+    head = {"search_id": "busca-spot", "created_at": "2026-12-17T00:00:00+00:00"}
+    document = result_document(head, request, _load(PROFILE_02), fetch)
+    search = tmp_path / "busca"
+    search.mkdir()
+    (search / "reference-search.json").write_text(json.dumps(document), encoding="utf-8")
+    request_path = tmp_path / "pedido.json"
+    request_path.write_text(json.dumps(request), encoding="utf-8")
+    plain = _options(request_path, manifest, root, profile=str(PROFILE_02), recipes=str(RECIPES_02))
+    report, code = ar.prepare_file(search, plain)
+    assert code == ar.PARTIAL and "precisa da ponte" in report["left_out"][0]["reason"]
+    bridged = plain | _bridged(tmp_path) | {"out": str(root / "alternativas" / "spot")}
+    report, code = ar.prepare_file(search, bridged)
+    assert code == ar.OK, report
+    (made,) = report["prepared"]
+    assert made["bridge"]["verdict"] == "accepted" and made["pairs"] == [f"{POSITIVE}-spot-xs"]
+    assert made["bridge"]["shift_m"]["median"] == pytest.approx(500.0, abs=30)
+    record = _load(Path(bridged["out"]) / made["bridge"]["record"])
+    assert record["scene"]["position"] == "gcps" and record["buffer_m"] == 2000.0
+
+
+def test_a_local_index_finds_the_file_whatever_the_case_of_its_extension(tmp_path: Path) -> None:
+    """Asked by the Owner (17/12/2026): the SWH delivers `.TIF`; the index may say either."""
+    from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.catalogue import resolve
+
+    (tmp_path / "cena.TIF").write_bytes(b"x")
+    index = {"schema_version": "1.0.0", "source_id": "spot-xs",
+             "scenes": [{"scene_id": "a", "file": "cena.tif", "datetime": "1988-07-18",
+                         "cloud": None},
+                        {"scene_id": "b", "file": "cena.TIF", "datetime": "1988-07-18",
+                         "cloud": None}]}  # fmt: skip
+    jsonschema.validate(index, _load(SEARCH / "local-scenes.schema.json"))
+    assert [s.file for s in parse_local_scenes(index, "spot-xs")] == ["cena.tif", "cena.TIF"]
+    assert resolve(tmp_path, "cena.tif").name == "cena.TIF"
+    assert resolve(tmp_path, "cena.TIF").name == "cena.TIF"
