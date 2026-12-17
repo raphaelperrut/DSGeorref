@@ -16,6 +16,7 @@ Exit 0 written; 3 no photo to search (nothing written); 1 unusable input.
 """
 
 import json
+import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,13 @@ from .checking import load
 OK, NOTHING, UNUSABLE = 0, 3, 1
 WGS84 = "EPSG:4326"
 CANDIDATE_UNCERTAINTY_M = 1000.0
+NOT_ID = re.compile(r"[^a-z0-9-]+")
+
+
+def lot_slug(lot_id: str) -> str:
+    """The lot's id as the request takes it (lowercase, digits and hyphens): the AST-10
+    partitions have an underscore (`ast10-validation_protected-2`)."""
+    return NOT_ID.sub("-", lot_id.lower()).strip("-")
 
 
 def _degrees(crs: str, box: tuple[float, float, float, float]) -> list[float]:
@@ -92,12 +100,12 @@ def request_file(lot_path: Path, options: Mapping[str, Any]) -> tuple[dict[str, 
             return {"ok": True, "photos": [], "written": None}, NOTHING
         ids = [p["photo_id"] for p in photos]
         epoch = _epoch(manifest, ids, options.get("epoch"))
-        request = {"schema_version": "1.0.0", "lot_id": lot["lot_id"], "epoch": epoch,
+        request = {"schema_version": "1.0.0", "lot_id": lot_slug(lot["lot_id"]), "epoch": epoch,
                    "photos": photos}  # fmt: skip
         parse_scene_request(request)
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(request, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return {"ok": True, "lot_id": lot["lot_id"], "epoch": epoch, "photos": rows,
+    return {"ok": True, "lot_id": request["lot_id"], "epoch": epoch, "photos": rows,
             "written": str(out)}, OK  # fmt: skip

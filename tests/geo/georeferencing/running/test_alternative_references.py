@@ -417,3 +417,18 @@ def test_the_lot_masks_serve_the_derived_manifest(prepared: dict, tmp_path: Path
             asset["sha256"] = "0" * 64  # other bytes: the masks are not theirs
     with pytest.raises(corpus.CorpusError, match="outro corpus"):
         masks_of(masks, corpus.parse(other))
+
+
+def test_a_lot_id_with_an_underscore_becomes_the_request_id(tmp_path: Path, pair: Any) -> None:
+    """The AST-10 run of 17/12/2026: `ast10-validation_protected-2` was refused as the
+    request's lot_id; it becomes `ast10-validation-protected-2`."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import scene_request as sr
+
+    manifest, _ = build_corpus(tmp_path, pair)
+    rows = [{"image_id": TARGET, "usable": False, "direct_status": "rejected"}]
+    lot = tmp_path / "lot-results.json"
+    lot.write_text(json.dumps({"lot_id": "ast10-validation_protected-2", "photos": rows}), "utf-8")
+    out = tmp_path / "pedido.json"
+    report, code = sr.request_file(lot, {"manifest": manifest, "out": out})
+    assert code == sr.OK, report
+    assert _load(out)["lot_id"] == report["lot_id"] == "ast10-validation-protected-2"
