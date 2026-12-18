@@ -59,6 +59,9 @@ def _bridge(**changes: Any) -> br.Bridge:
         "homography": [[19.8, 0.4, 190850.0], [-0.5, -20.1, 8595200.0], [0.0, 0.0, 1.0]],
         "shift_m": {"median": 412.3, "max": 655.0},
         "output": {"sha256": "d" * 64, "crs": "EPSG:32723", "gsd_m": 20.0},
+        "applied": True,
+        "used": True,
+        "correction": "cena sem grade: posta pela comparação com a CBERS-4A",
     }  # fmt: skip
     return br.Bridge(**(values | changes))
 
@@ -90,12 +93,15 @@ def test_the_bridge_record_is_written_and_read_back() -> None:
     assert accepted["accepted"] is True
     assert br.parse_bridge(accepted).document() == accepted
     assert _load(CONTRACT / "examples/reference-bridge.example.json") == accepted
-    left = _bridge(verdict="reviewable", reason="ponte revisável pelo SGV", output=None)
+    left = _bridge(verdict="reviewable", reason="ponte revisável pelo SGV", output=None,
+                   applied=False, used=False,
+                   correction="cena sem grade e comparação não aceita: fica fora")  # fmt: skip
     document = left.document()
     jsonschema.validate(document, schema)
     assert document["accepted"] is False and br.parse_bridge(document) == left
     missing = _bridge(verdict="not_estimated", reason="ponte sem estimativa: too_few_matches",
-                      homography=None, shift_m=None, output=None)  # fmt: skip
+                      homography=None, shift_m=None, output=None, applied=False, used=False,
+                      correction="cena sem grade e comparação não aceita: fica fora")  # fmt: skip
     assert br.parse_bridge(missing.document()) == missing
     for broken in (
         accepted | {"accepted": False},  # the flag does not follow from the verdict
@@ -105,9 +111,37 @@ def test_the_bridge_record_is_written_and_read_back() -> None:
         accepted | {"homography": [[1.0, 0.0], [0.0, 1.0]]},
         accepted | {"scene": accepted["scene"] | {"position": "metadata"}},
         accepted | {"schema_version": "2.0.0"},
+        accepted | {"applied": False},  # warped but not applied
+        document | {"used": True},  # a scene without a grid placed by a refused comparison
+        accepted | {"correction": None},
     ):
         with pytest.raises(sc.SceneError):
             br.parse_bridge(broken)
+
+
+def test_the_correction_is_applied_only_when_the_comparison_shows_it_is_needed() -> None:
+    """D21 (17/12/2026): every scene is compared with the CBERS-4A; a scene with a grid is
+    corrected only when the SGV accepts and it is more than a pixel off; one without a grid
+    always needs it, and without an accepted comparison it is left out."""
+    tm = {"median": 14.8, "max": 34.7}  # the TM of the AST-10 run: half a pixel
+    assert br.correct("grid", "accepted", tm, 30.0)[:2] == (True, False)
+    assert br.correct("grid", "accepted", {"median": 45.0, "max": 60.0}, 30.0)[:2] == (True, True)
+    assert br.correct("grid", "reviewable", None, 30.0)[:2] == (True, False)
+    assert br.correct("gcps", "accepted", {"median": 4.0, "max": 9.0}, 20.0)[:2] == (True, True)
+    used, applied, why = br.correct("gcps", "rejected", None, 20.0)
+    assert (used, applied) == (False, False) and "fica fora" in why
+    with pytest.raises(sc.SceneError):
+        br.correct("metadata", "accepted", tm, 30.0)
+
+
+def test_a_1_0_0_record_is_still_read() -> None:
+    old = {k: v for k, v in _bridge().document().items()
+           if k not in ("applied", "used", "correction")} | {"schema_version": "1.0.0"}  # fmt: skip
+    jsonschema.validate(old, _load(CONTRACT / "reference-bridge.schema.json"))
+    read = br.parse_bridge(old)
+    assert read.applied and read.used and read.correction is None
+    with pytest.raises(sc.SceneError):
+        br.parse_bridge(old | {"applied": True})
 
 
 def test_the_recipes_declare_the_bridge_buffer_of_each_source() -> None:

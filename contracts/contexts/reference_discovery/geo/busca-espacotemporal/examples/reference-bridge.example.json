@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "scene_id": "013-018_S1_709-376-0_1988-07-18-13-30-29_HRV-1_X_E2_TT",
   "source_id": "spot-xs",
   "scene": {
@@ -55,5 +55,8 @@
     "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
     "crs": "EPSG:32723",
     "gsd_m": 20.0
-  }
+  },
+  "applied": true,
+  "used": true,
+  "correction": "cena sem grade: posta pela comparação com a CBERS-4A"
 }

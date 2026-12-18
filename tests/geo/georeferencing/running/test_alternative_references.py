@@ -78,9 +78,11 @@ def _search(
     url: str | None = None,
     date: str = "1985-12-19",
     inset: float = 0.0,
+    others: tuple[Scene, ...] = (),
 ) -> tuple[Path, Path]:
-    """A search whose only scene is the TM, found at step 1 (the CBERS-4A has nothing); the
-    photo's area `inset` metres inside the reference (room for a scene placed off)."""
+    """A search whose only chosen scene is the TM, found at step 1 (the CBERS-4A has
+    nothing), `others` seen beside it; the photo's area `inset` metres inside the reference
+    (room for a scene placed off)."""
     w, s, e, n = pair.bounds
     area = _lonlat((w + inset, s + inset, e - inset, n - inset))
     request = {
@@ -96,7 +98,7 @@ def _search(
                   url or str(red), red.stat().st_size, "available")  # fmt: skip
 
     def fetch(source: Any, *_: Any) -> list[Scene]:
-        return [scene] if source.source_id == "landsat-tm" else []
+        return [scene, *others] if source.source_id == "landsat-tm" else []
 
     head = {"search_id": "busca-teste", "created_at": "2026-12-17T00:00:00+00:00"}
     document = result_document(head, request, _load(PROFILE), fetch)
@@ -498,6 +500,7 @@ def test_the_bridge_puts_the_old_scene_where_the_cbers_says_and_records_why(
     assert code == ar.OK, report
     (made,) = report["prepared"]
     assert made["bridge"]["verdict"] == "accepted" and made["crs"] == "EPSG:32723"
+    assert made["bridge"]["applied"] is True and "corrigida" in made["bridge"]["correction"]
     assert made["bridge"]["shift_m"]["median"] == pytest.approx(SHIFT_M, abs=15)
     out = Path(options["out"])
     record = _load(out / made["bridge"]["record"])
@@ -532,9 +535,11 @@ def test_without_the_bridge_the_shift_stays(tmp_path: Path, pair: Any) -> None:
     assert row["rmse_m"] == pytest.approx(SHIFT_M, abs=20), row
 
 
-def test_a_bridge_the_sgv_does_not_accept_leaves_the_scene_out(tmp_path: Path, pair: Any) -> None:
-    """A scene of another place (its own position says here): the bridge finds nothing that
-    the SGV accepts, the scene is left out with the reason and its record, the lot goes on."""
+def test_a_scene_with_a_grid_the_comparison_does_not_place_stands_by_its_own_position(
+    tmp_path: Path, pair: Any
+) -> None:
+    """D21: a TM whose comparison the SGV does not accept (here it shows another place) is not
+    corrected, and stands where its own grid puts it; the record says why."""
     manifest, root = build_corpus(tmp_path, pair)
     red = _landsat(tmp_path / "landsat", pair.reference)
     for path in (red, red.with_name(f"{TM}_SR_B2.tif")):
@@ -544,12 +549,73 @@ def test_a_bridge_the_sgv_does_not_accept_leaves_the_scene_out(tmp_path: Path, p
     search, request = _search(tmp_path, pair, red)
     options = _options(request, manifest, root, **_bridged(tmp_path))
     report, code = ar.prepare_file(search, options)
-    assert code == ar.PARTIAL and report["prepared"] == [] and report["pairs"] == []
-    reason = report["left_out"][0]["reason"]
-    assert reason.startswith("ponte ") and "pontes/" in reason
-    name = reason.split("pontes/")[1].rstrip(")")
-    record = _load(Path(options["out"]) / "pontes" / name)
-    assert record["accepted"] is False and record["output"] is None
+    assert code == ar.OK, report
+    (made,) = report["prepared"]
+    assert made["bridge"]["verdict"] != "accepted" and made["bridge"]["applied"] is False
+    assert made["crs"] == "EPSG:32623"  # the scene's own grid, not the CBERS-4A's
+    record = _load(Path(options["out"]) / made["bridge"]["record"])
+    assert record["used"] is True and record["output"] is None
+    assert record["correction"].startswith("comparação não aceita")
+
+
+def test_a_scene_in_its_place_is_compared_and_not_corrected(tmp_path: Path, pair: Any) -> None:
+    """D21: the AST-10's TM was half a pixel off and its correction did not help; a scene the
+    comparison finds within a pixel of where it says it is stays as it is."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red)
+    options = _options(request, manifest, root, **_bridged(tmp_path))
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.OK, report
+    (made,) = report["prepared"]
+    assert made["bridge"]["verdict"] == "accepted" and made["bridge"]["applied"] is False
+    assert made["bridge"]["shift_m"]["median"] <= 2.0 and made["crs"] == "EPSG:32623"
+    assert "sem correção" in made["bridge"]["correction"]
+
+
+@pytest.mark.parametrize("bridged", [False, True])
+def test_a_photo_the_chosen_scene_covers_in_part_is_completed_by_another(
+    tmp_path: Path, pair: Any, bridged: bool
+) -> None:
+    """D20 (17/12/2026): the 03709 had 18% of valid pixels in its TM and the 11790 needed two
+    SPOT scenes. The chosen TM has data only on the west third; the search also saw another TM
+    of the same source, and the reference becomes both, covering the photo whole."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    for path in (red, red.with_name(f"{TM}_SR_B2.tif")):
+        with rasterio.open(path, "r+") as dst:
+            data = dst.read(1)
+            data[:, data.shape[1] // 3 :] = 0
+            dst.write(data, 1)
+    other_id = "LT05_L2SP_221069_19860104_20200917_02_T1"
+    other = _landsat(tmp_path / "vizinha", pair.reference)
+    for band in ("B3", "B2"):
+        other.with_name(f"{TM}_SR_{band}.tif").rename(other.with_name(f"{other_id}_SR_{band}.tif"))
+    other = other.with_name(f"{other_id}_SR_B3.tif")
+    w, s, e, n = _lonlat(pair.bounds)
+    ring = ((w - 0.05, s - 0.05), (e + 0.05, s - 0.05), (e + 0.05, n + 0.05), (w - 0.05, n + 0.05))
+    neighbour = Scene(other_id, "landsat-tm", "1986-01-04T00:00:00Z", 30.0, (*ring, ring[0]),
+                      str(other), other.stat().st_size, "available")  # fmt: skip
+    search, request = _search(tmp_path, pair, red, inset=200.0, others=(neighbour,))
+    assert _load(search / "reference-search.json")["chosen"] == [TM]
+    options = _options(request, manifest, root, **(_bridged(tmp_path) if bridged else {}))
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.OK, report
+    (made,) = report["prepared"]
+    assert made["coverage"][TARGET] == 1.0 and made["left"] == []
+    (joined,) = made["mosaic"]
+    assert (joined["scene_id"], joined["used"]) == (other_id, True)
+    assert (joined["bridge"] is None) is not bridged  # each piece compared on its own
+    out = Path(options["out"])
+    assert (out / "pecas" / f"{made['asset_id']}.tif").is_file()
+    candidates = tmp_path / "candidatos"
+    args = [str(out / "manifest.json"), "--profile", str(matching_profile(tmp_path))]
+    code, _ = run(*args, "--out", str(candidates), "--root", str(root), "--pair", NEW_PAIR)
+    assert code == 0
+    args = [str(out / "manifest.json"), "--candidates", str(candidates), "--root", str(root)]
+    _, evaluated = run(*args, command="georef-evaluate")
+    row = next(p for p in evaluated["pairs"] if p["pair_id"] == NEW_PAIR)
+    assert row["rmse_m"] < 10.0, row
 
 
 def test_the_bridge_needs_its_profiles_and_buffers(tmp_path: Path, pair: Any) -> None:
@@ -574,7 +640,7 @@ def test_a_photo_the_scene_covers_too_little_gets_no_pair(tmp_path: Path, pair: 
             data = dst.read(1)
             data[:, data.shape[1] // 3 :] = 0  # two thirds of the scene without data
             dst.write(data, 1)
-    search, request = _search(tmp_path, pair, red)
+    search, request = _search(tmp_path, pair, red)  # no other scene to complete it
     options = _options(request, manifest, root)
     report, code = ar.prepare_file(search, options)
     assert code == ar.PARTIAL and report["pairs"] == [], report
