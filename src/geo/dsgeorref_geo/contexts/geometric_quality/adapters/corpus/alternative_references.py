@@ -31,15 +31,10 @@ Exit 0 every chosen alternative scene prepared; 3 some left out (written); 1 unu
 import json
 import math
 import shutil
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
-
-import numpy as np
-import pyproj
-import rasterio
-from rasterio.features import geometry_mask
 
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.downloading import (
@@ -113,6 +108,7 @@ def _skip(scene: Mapping[str, Any], recipes: Recipes) -> str | None:
 
 
 def _pairs(manifest: Mapping[str, Any], photo_id: str) -> list[Mapping[str, Any]]:
+    """The photo's positive pairs against the lot's reference (never a derived one)."""
     return [
         p
         for p in manifest["pairs"]
@@ -163,7 +159,7 @@ def _complete(
 ) -> tuple[Any, dict[str, float], list[dict[str, Any]]]:
     """D20: (what stands, coverage by photo, the scenes tried to complete it)."""
     areas, box = inputs["covered"], inputs["box"]
-    coverage = {p["id"]: _coverage(path, p["area"]["bounds"]) for p in areas}
+    coverage = {p["id"]: am.coverage(path, p["area"]["bounds"]) for p in areas}
     lacking = [p["area"]["bounds"] for p in areas if coverage[p["id"]] < am.FULL]
     if not lacking:
         return made, coverage, []
@@ -186,7 +182,7 @@ def _complete(
         tried.append({"scene_id": extra["scene_id"], "used": True,
                       "bridge": _bridge_note(bridged, name)})  # fmt: skip
         made = am.mosaic(pieces, box, path)
-        coverage = {p["id"]: _coverage(path, p["area"]["bounds"]) for p in areas}
+        coverage = {p["id"]: am.coverage(path, p["area"]["bounds"]) for p in areas}
         if all(v >= am.FULL for v in coverage.values()):
             break
     if len(pieces) == 1:
@@ -194,35 +190,23 @@ def _complete(
     return made, coverage, tried
 
 
-def _coverage(path: Path, bounds: Sequence[float]) -> float:
-    """The share of a photo's area (a box in degrees, its own shape in the reference's CRS,
-    not the rectangle around it) the reference covers with valid pixels."""
-    west, south, east, north = bounds
-    steps = [float(f) for f in np.linspace(0.0, 1.0, 21)]
-    ring = [(west + (east - west) * f, south) for f in steps]
-    ring += [(east, south + (north - south) * f) for f in steps]
-    ring += [(east - (east - west) * f, north) for f in steps]
-    ring += [(west, north - (north - south) * f) for f in steps]
-    with rasterio.open(path) as src:
-        to_ref = pyproj.Transformer.from_crs("EPSG:4326", src.crs.to_wkt(), always_xy=True)
-        xs, ys = to_ref.transform([p[0] for p in ring], [p[1] for p in ring])
-        window = rasterio.windows.from_bounds(min(xs), min(ys), max(xs), max(ys),
-                                              transform=src.transform)  # fmt: skip
-        window = window.round_offsets().round_lengths()
-        data = src.read(1, window=window, boundless=True, fill_value=0)
-        shape = {"type": "Polygon", "coordinates": [list(zip(xs, ys, strict=True))]}
-        inside = ~geometry_mask([shape], data.shape, src.window_transform(window))
-    return float((data[inside] > 0).mean()) if inside.any() else 0.0
+def _covered(scene: Mapping[str, Any], inputs: Mapping[str, Any]) -> Any:
+    """(the photos the scene covers, the areas of those still without a reference of its
+    source, that source's paired photos)."""
+    photos = [p for p in inputs["photos"] if scene["scene_id"] in p["covered_by"]]
+    done = inputs["paired"].setdefault(scene["source_id"], set())
+    areas = [inputs["areas"][p["photo_id"]] for p in photos
+             if p["photo_id"] in inputs["areas"] and p["photo_id"] not in done]  # fmt: skip
+    if not areas:
+        raise SceneError("nenhuma foto com área coberta pela cena")
+    return photos, areas, done
 
 
 def _one(scene: Mapping[str, Any], inputs: Mapping[str, Any], derived: Derived) -> dict[str, Any]:
     """Prepares one chosen scene, completed by more of its source when it does not cover a
     photo whole (D20), and adds its pairs (raises SceneError to leave it out)."""
     recipes: Recipes = inputs["recipes"]
-    photos = [p for p in inputs["photos"] if scene["scene_id"] in p["covered_by"]]
-    areas = [inputs["areas"][p["photo_id"]] for p in photos if p["photo_id"] in inputs["areas"]]
-    if not areas:
-        raise SceneError("nenhuma foto com área coberta pela cena")
+    photos, areas, done = _covered(scene, inputs)
     inputs = {**inputs, "covered": areas, "box": _box(areas, recipes.margin_m)}
     name = asset_id(scene["scene_id"])
     path = f"{derived.folder}/referencias/{name}.tif"
@@ -240,9 +224,9 @@ def _one(scene: Mapping[str, Any], inputs: Mapping[str, Any], derived: Derived) 
                     str(scene["datetime"])[:10], made.bounds)  # fmt: skip
     derived.add_source(ref.source_id, own["recipe"].source)
     derived.add_reference(ref)
-    pairs = [
-        derived.add_pair(pair, ref) for p in kept for pair in _pairs(derived.document, p["id"])
-    ]
+    pairs = [derived.add_pair(pair, ref) for p in kept
+             for pair in _pairs(inputs["original"], p["id"])]  # fmt: skip
+    done.update(p["id"] for p in kept)
     return {
         "scene_id": scene["scene_id"], "source_id": ref.source_id, "asset_id": name,
         "crs": made.crs, "gsd_m": made.gsd_m, "valid_fraction": round(made.valid_fraction, 4),
@@ -251,6 +235,14 @@ def _one(scene: Mapping[str, Any], inputs: Mapping[str, Any], derived: Derived) 
         "left": [p["id"] for p in areas if p not in kept],
         "pairs": pairs, "bridge": _bridge_note(bridged, name), "mosaic": tried,
     }  # fmt: skip
+
+
+def _already(scene: Mapping[str, Any], inputs: Mapping[str, Any]) -> bool:
+    """Every photo the scene covers already has a reference of its source (D20: a photo is
+    paired once per source; the scene may be a piece of that reference)."""
+    done = inputs["paired"].get(scene["source_id"], set())
+    covered = [p["photo_id"] for p in inputs["photos"] if scene["scene_id"] in p["covered_by"]]
+    return bool(covered) and all(c in done for c in covered)
 
 
 def _bridge_settings(options: Mapping[str, Any], recipes: Recipes) -> BridgeSettings:
@@ -263,15 +255,6 @@ def _bridge_settings(options: Mapping[str, Any], recipes: Recipes) -> BridgeSett
         homography.parse_profile(load(Path(options["bridge_profile"]), "perfil da ponte")),
         sgv.parse_sgv_profile(load(Path(options["sgv_profile"]), "perfil do SGV da ponte")),
     )
-
-
-def _max_cloud(profile: Any) -> dict[str, float]:
-    """The cloud a source's scenes may have in the search's steps: the most a step allows."""
-    found: dict[str, float] = {}
-    for step in profile.steps:
-        for source in step.sources:
-            found[source] = max(found.get(source, 0.0), step.max_cloud)
-    return found
 
 
 def _inputs(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], Derived]:
@@ -309,14 +292,35 @@ def _inputs(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], D
         "downloads": downloads,
         "bridge": None if options.get("no_bridge") else _bridge_settings(options, recipes),
         "min_coverage": search_profile.min_coverage,
-        "max_cloud": _max_cloud(search_profile),
+        "max_cloud": am.max_cloud(search_profile),
         "photos": document["photos"],
         "areas": areas,
         "recipes": recipes,
         "scenes": scenes,
+        "original": manifest_doc,
+        "paired": {},  # source -> photos with a reference of it: a photo is paired once
     }
     folder = out.relative_to(root.resolve()).as_posix()
     return inputs, Derived(manifest_doc, root.resolve(), folder)
+
+
+def _each(scene: Mapping[str, Any], inputs: Mapping[str, Any], derived: Derived,
+          into: tuple[list[Any], list[Any], list[Any]]) -> None:  # fmt: skip
+    """One chosen scene: prepared, left out with the reason, or already covered (D20)."""
+    prepared, left, joined = into
+    where = {"scene_id": scene["scene_id"], "source_id": scene["source_id"]}
+    if reason := _skip(scene, inputs["recipes"]):
+        left.append(where | {"reason": reason})
+        return
+    if _already(scene, inputs):
+        joined.append(scene["scene_id"])  # its photos have this source's reference (mosaic)
+        return
+    try:
+        prepared.append(_one(scene, inputs, derived))
+    except (SceneError, corpus.CorpusError, OSError, ValueError) as error:
+        left.append(where | {"reason": str(error)})
+    except (KeyError, TypeError) as error:  # one scene never stops the lot
+        left.append(where | {"reason": f"erro interno ({type(error).__name__}: {error})"})
 
 
 def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
@@ -327,17 +331,11 @@ def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, An
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     by_id = {s["scene_id"]: s for s in inputs["document"]["scenes"]}
-    prepared, left = [], []
+    prepared: list[dict[str, Any]] = []
+    left: list[dict[str, Any]] = []
+    joined: list[str] = []
     for scene_id in inputs["document"]["chosen"]:
-        scene = by_id[scene_id]
-        if reason := _skip(scene, inputs["recipes"]):
-            left.append({"scene_id": scene_id, "source_id": scene["source_id"], "reason": reason})
-            continue
-        try:
-            prepared.append(_one(scene, inputs, derived))
-        except (SceneError, corpus.CorpusError, OSError, ValueError) as error:
-            left.append({"scene_id": scene_id, "source_id": scene["source_id"],
-                         "reason": str(error)})  # fmt: skip
+        _each(by_id[scene_id], inputs, derived, (prepared, left, joined))
     out = derived.root / derived.folder
     try:
         document = derived.checked()
@@ -353,6 +351,7 @@ def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, An
         "recipes_id": inputs["recipes"].recipes_id,
         "prepared": prepared,
         "left_out": left,
+        "already_covered": joined,
         "pairs": [p for r in prepared for p in r["pairs"]],
         "downloaded": [] if inputs["downloads"] is None else inputs["downloads"].done,
         "files": [

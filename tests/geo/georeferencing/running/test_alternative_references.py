@@ -721,3 +721,59 @@ def test_a_local_index_finds_the_file_whatever_the_case_of_its_extension(tmp_pat
     assert [s.file for s in parse_local_scenes(index, "spot-xs")] == ["cena.tif", "cena.TIF"]
     assert resolve(tmp_path, "cena.tif").name == "cena.TIF"
     assert resolve(tmp_path, "cena.TIF").name == "cena.TIF"
+
+
+def test_a_photo_two_chosen_scenes_cover_is_paired_once(tmp_path: Path, pair: Any) -> None:
+    """The Owner's run of 18/12/2026: the 11790 was covered by both SPOT scenes the search
+    chose; the first became the mosaic of the two, and the second tried to pair the photo
+    again (`KeyError` on the derived pair). A photo gets one reference per source."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    other_id = "LT05_L2SP_221069_19851219_20200918_02_T1"
+    other = _landsat(tmp_path / "vizinha", pair.reference)
+    for band in ("B3", "B2"):
+        other.with_name(f"{TM}_SR_{band}.tif").rename(other.with_name(f"{other_id}_SR_{band}.tif"))
+    other = other.with_name(f"{other_id}_SR_B3.tif")
+    for path, keep_west in ((red, True), (other, False)):  # each has data on half of it
+        for band in (path, path.with_name(path.name.replace("_SR_B3", "_SR_B2"))):
+            with rasterio.open(band, "r+") as dst:
+                data = dst.read(1)
+                half = data.shape[1] // 2
+                if keep_west:
+                    data[:, half:] = 0
+                else:
+                    data[:, :half] = 0
+                dst.write(data, 1)
+    w, s, e, n = _lonlat(pair.bounds)
+    middle = (w + e) / 2
+    west = ((w - 0.05, s - 0.05), (middle + 0.001, s - 0.05), (middle + 0.001, n + 0.05),
+            (w - 0.05, n + 0.05))  # fmt: skip
+    east = ((middle - 0.001, s - 0.05), (e + 0.05, s - 0.05), (e + 0.05, n + 0.05),
+            (middle - 0.001, n + 0.05))  # fmt: skip
+    first = Scene(TM, "landsat-tm", "1985-12-19T00:00:00Z", 10.0, (*west, west[0]), str(red),
+                  red.stat().st_size, "available")  # fmt: skip
+    second = Scene(other_id, "landsat-tm", "1985-12-19T00:00:00Z", 10.0, (*east, east[0]),
+                   str(other), other.stat().st_size, "available")  # fmt: skip
+    request = {"schema_version": "1.0.0", "lot_id": "lote-teste", "epoch": [1964, 1967],
+               "photos": [{"photo_id": TARGET, "area": {"kind": "bbox",
+                                                         "bounds": _lonlat(pair.bounds)},
+                           "uncertainty_m": 0.0, "exclude_sources": []}]}  # fmt: skip
+
+    def fetch(source: Any, *_: Any) -> list[Scene]:
+        return [first, second] if source.source_id == "landsat-tm" else []
+
+    head = {"search_id": "busca-teste", "created_at": "2026-12-18T00:00:00+00:00"}
+    document = result_document(head, request, _load(PROFILE), fetch)
+    assert sorted(document["chosen"]) == sorted([TM, other_id])  # both chosen
+    search = tmp_path / "busca"
+    search.mkdir()
+    (search / "reference-search.json").write_text(json.dumps(document), encoding="utf-8")
+    pedido = tmp_path / "pedido.json"
+    pedido.write_text(json.dumps(request), encoding="utf-8")
+    options = _options(pedido, manifest, root)
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.OK, report
+    (made,) = report["prepared"]
+    assert made["pairs"] == [NEW_PAIR] and made["coverage"][TARGET] >= 0.95
+    assert [m["used"] for m in made["mosaic"]] == [True]
+    assert len(report["already_covered"]) == 1
