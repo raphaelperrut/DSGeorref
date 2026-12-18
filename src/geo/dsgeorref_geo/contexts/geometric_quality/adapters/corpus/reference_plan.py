@@ -14,13 +14,16 @@
 - A source without a catalogue to list from (`none`, as the SPOT World Heritage): at least
   the areas of the photos still waiting for it, with the epoch and resolution that serve.
 - The time: the bytes to download at `--speed-mb-s` (default 0.4, measured on the INPE in the
-  AST-10 runs), per source and in all.
+  AST-10 runs), per source and in all, apart for the scenes surely needed (chosen, behind an
+  account) and those the mosaic may need (`possible`: downloaded one at a time, only while a
+  photo is not covered whole; the Owner's run of 18/12/2026 was shown both as missing).
 Writes `plano.json`, `plano.gpkg` (EPSG:4326; layers `areas`, the photos still to cover, and
 `cenas`, the scenes, coloured by what to do) and `baixar-<fonte>.txt`, the URLs.
 
-Asked (D18, with a terminal): download now, or the operator has (or will download) the scenes
-into a folder: the answer, `decision` (`download` or `folder`) and `scenes`, goes into the
-report for the AST-10 script to follow. Without a terminal, `download`.
+Asked (D18, with a terminal, when a scene surely needed is missing; the mosaic's possible ones
+alone are downloaded if needed, unasked): download now, or the operator has (or will
+download) the scenes into a folder: the answer, `decision` (`download` or `folder`) and
+`scenes`, goes into the report for the AST-10 script to follow. Without a terminal, `download`.
 Exit 0 nothing missing or decided to download; 3 something left to the operator; 1 unusable.
 """
 
@@ -170,20 +173,28 @@ def _listless(catalogues: Mapping[str, Any], profile: Mapping[str, Any]) -> dict
 
 
 def _summary(rows: list[dict[str, Any]], speed: float) -> dict[str, Any]:
+    """The scenes surely needed (chosen, behind an account) and those that may be (the
+    mosaic's, downloaded one by one and only while a photo is not covered whole)."""
     by: dict[str, dict[str, Any]] = {}
     for row in rows:
         entry = by.setdefault(row["source_id"], {"have": 0, "download": 0, "account": 0,
-                                                 "bytes": 0, "unknown_size": 0})  # fmt: skip
+                                                 "bytes": 0, "possible_bytes": 0,
+                                                 "unknown_size": 0})  # fmt: skip
         entry[row["action"]] += 1
-        if row["action"] != "have":
-            if row["bytes"] is None:
-                entry["unknown_size"] += 1
-            else:
-                entry["bytes"] += row["bytes"]
+        if row["action"] == "have":
+            continue
+        if row["bytes"] is None:
+            entry["unknown_size"] += 1
+        else:
+            entry["possible_bytes" if row["role"] == "possible" else "bytes"] += row["bytes"]
+    per_minute = speed * 1e6 * 60
     for entry in by.values():
-        entry["minutes"] = round(entry["bytes"] / (speed * 1e6) / 60, 1)
-    total = sum(e["bytes"] for e in by.values())
-    return {"by_source": by, "bytes": total, "minutes": round(total / (speed * 1e6) / 60, 1),
+        entry["minutes"] = round(entry["bytes"] / per_minute, 1)
+        entry["possible_minutes"] = round(entry["possible_bytes"] / per_minute, 1)
+    sure = sum(e["bytes"] for e in by.values())
+    maybe = sum(e["possible_bytes"] for e in by.values())
+    return {"by_source": by, "bytes": sure, "minutes": round(sure / per_minute, 1),
+            "possible_bytes": maybe, "possible_minutes": round(maybe / per_minute, 1),
             "speed_mb_s": speed}  # fmt: skip
 
 
@@ -223,23 +234,28 @@ def _write(out: Path, report: Mapping[str, Any], rows: list[dict[str, Any]],
 
 def _decide(summary: Mapping[str, Any], rows: list[dict[str, Any]], scenes: Path | None,
             ask: Ask) -> dict[str, Any]:  # fmt: skip
-    """D18: download now, or the operator's folder (asked when there is something to fetch)."""
-    missing = [r for r in rows if r["action"] != "have"]
-    if not missing:
-        return {"decision": "folder", "scenes": None if scenes is None else str(scenes)}
-    must = any(r["action"] == "account" for r in missing)
-    question = (f"Faltam {len(missing)} cenas, {summary['bytes'] / 1e6:.0f} MB, cerca de "
+    """D18: download now, or the operator's folder (asked when a scene surely needed is
+    missing; the mosaic's possible scenes alone are downloaded only if needed, unasked)."""
+    folder = None if scenes is None else str(scenes)
+    sure = [r for r in rows if r["action"] != "have" and r["role"] != "possible"]
+    maybe = [r for r in rows if r["action"] != "have" and r["role"] == "possible"]
+    if not sure:
+        return {"decision": "download" if maybe else "folder", "scenes": folder}
+    must = any(r["action"] == "account" for r in sure)
+    question = (f"Faltam {len(sure)} cenas, {summary['bytes'] / 1e6:.0f} MB, cerca de "
                 f"{summary['minutes']:.0f} min a {summary['speed_mb_s']} MB/s"
-                f"{' (algumas exigem login no provedor)' if must else ''}. "
-                "1) baixar agora  2) já tenho ou vou baixar eu mesmo "
-                "(plano.gpkg e baixar-*.txt)")  # fmt: skip
+                f"{' (algumas exigem login no provedor)' if must else ''}")  # fmt: skip
+    if maybe:
+        question += (f"; e até {len(maybe)} para completar o mosaico, "
+                     f"{summary['possible_bytes'] / 1e6:.0f} MB, cerca de "
+                     f"{summary['possible_minutes']:.0f} min, só se forem precisas")  # fmt: skip
+    question += ". 1) baixar agora  2) já tenho ou vou baixar eu mesmo (plano.gpkg e baixar-*.txt)"
     answer = ask(question, "1").strip()
     if answer not in ("1", "2"):
         raise SceneError(f"resposta inválida: {answer} (1 ou 2)")
     if answer == "1":
-        return {"decision": "download", "scenes": None if scenes is None else str(scenes)}
-    folder = ask("Pasta das cenas", None if scenes is None else str(scenes)).strip()
-    return {"decision": "folder", "scenes": folder}
+        return {"decision": "download", "scenes": folder}
+    return {"decision": "folder", "scenes": ask("Pasta das cenas", folder).strip()}
 
 
 def _read(search: Path, options: Mapping[str, Any]) -> Any:
