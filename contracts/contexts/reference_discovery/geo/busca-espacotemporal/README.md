@@ -191,3 +191,8 @@ O que entra:
 - `reference-cascade` 1.0.0: as rodadas, as tentativas por foto e a que vale. O leitor refaz a escolha e recusa o documento cuja escolha difere. O exemplo é o lote de validação do AST-10 depois do Landsat TM (rodada de 17/12/2026), com uma rodada SPOT ilustrativa.
 - `ops reference-next` (o pedido da rodada seguinte, ligado à busca da rodada pelo `request_sha256`) e `ops reference-cascade`, CLI 1.78.0.
 
+## Lote 6d: mosaico por fonte e ponte condicional (ADR-068 D20, D21)
+
+- `reference-bridge` 1.1.0: a comparação com a CBERS-4A é feita para toda cena; `applied` diz se a correção foi aplicada, `used` se a cena ficou como referência e `correction` o porquê. `output` só existe quando aplicada. O leitor aceita a 1.0.0, em que toda ponte aceita era aplicada.
+- O `prepared.json` lista, por referência, `mosaic` (as cenas tentadas para completar as fotos, usadas ou com o motivo) e `left` (as fotos cobertas abaixo do mínimo, sem par).
+

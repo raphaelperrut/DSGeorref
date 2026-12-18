@@ -11,11 +11,12 @@
 #    (o GLS1975 é só da triagem de lote de área desconhecida);
 # 3. reference-prepare --download: as cenas alternativas escolhidas baixadas pelo gateway (com
 #    andamento) para -Cenas, preparadas pela receita e postas num manifesto derivado, dentro
-#    da raiz do corpus (-Corpus\alternativas\<nome>). Desde o Lote 6b cada cena antiga é
-#    casada antes com a CBERS-4A do lote (a ponte, ADR-068 D11-D15: homografia só, fluxo
-#    padrão inicial, aceita só pelo SGV; o registro de cada ponte em pontes\); -SemPonte usa
-#    as cenas como vêm, para comparar. Uma foto que a cena cobre com menos de 95% de pixels
-#    válidos fica sem par, com a cobertura no motivo;
+#    da raiz do corpus (-Corpus\alternativas\<nome>). Cada cena é comparada com a CBERS-4A
+#    do lote e corrigida só quando precisa (a ponte, ADR-068 D11-D15 e D21: cena sem grade
+#    sempre; cena com grade só se estiver a mais de 1 pixel; o registro em pontes\);
+#    -SemPonte usa as cenas como vêm, para comparar. Uma foto que a cena não cobre inteira é
+#    completada por mais cenas da mesma fonte, em mosaico (D20; as peças em pecas\); a que
+#    ainda fica com menos de 95% de pixels válidos fica sem par, com a cobertura no motivo;
 # 4. se houver pares novos: o casamento da IA (USAC_MAGSAC 5 px) só desses pares, com um
 #    perfil cuja resolução de trabalho não é mais fina que a da referência; o SGV 0.3.0; e a
 #    avaliação contra o gabarito levado ao CRS da cena;

@@ -8,11 +8,13 @@
 3. the standard initial flow only: matching (the bridge's profile, at a working resolution
    never finer than the scene's), homography, SGV; no neighbours, graph, mosaic, other
    source or orthorectification;
-4. accepted by the SGV only: the grey warped by the homography onto the CBERS-4A's CRS, over
-   the photos' area, at the scene's resolution (nodata 0), and the shift between where the
-   scene's own position and the bridge put a 5x5 grid of its pixels.
-Writes `pontes/<asset>.{alvo.tif,candidate.json,verdict.json,json}` and, accepted, the
-reference; returns the `reference-bridge` record and, accepted, what was written.
+4. accepted by the SGV: the shift between where the scene's own position and the bridge put
+   a 5x5 grid of its pixels;
+5. the correction only when needed (Lote 6d, D21, `bridge.correct`): a scene without a grid,
+   or one whose median shift is more than one pixel, is warped by the homography onto the
+   CBERS-4A's CRS, over the photos' area, at the scene's resolution (nodata 0).
+Writes `pontes/<asset>.{alvo.tif,candidate.json,verdict.json,json}` and, corrected, the
+reference; returns the `reference-bridge` 1.1.0 record and, corrected, what was written.
 """
 
 import hashlib
@@ -236,10 +238,17 @@ def _record(scene: Mapping[str, Any], cbers: Cbers, window: Box, settings: Bridg
 
 
 def bridge_scene(
-    scene: Mapping[str, Any], area: Box, cbers: Cbers, settings: BridgeSettings, out: Path
+    scene: Mapping[str, Any],
+    area: Box,
+    cbers: Cbers,
+    settings: BridgeSettings,
+    out: Path,
+    reference: Path,
 ) -> tuple[br.Bridge, Prepared | None]:
     """`scene`: scene_id, source_id, paths, recipe, position, asset (the reference's id);
-    `area`: the covered photos' area, degrees, already grown by the recipe's margin."""
+    `area`: the covered photos' area, degrees, already grown by the recipe's margin. The
+    comparison's files go to `out/pontes`; the corrected scene, when the correction is
+    applied (D21), to `reference` (else None: the caller prepares it as it is)."""
     folder, name = out / "pontes", scene["asset"]
     target, mapper, width, height, terrain = _target(
         scene, area, cbers, folder / f"{name}.alvo.tif"
@@ -258,16 +267,18 @@ def bridge_scene(
         _write(folder / f"{name}.verdict.json", judged)
         verdict = (str(judged["verdict"]), br.decide(str(judged["verdict"])))
     record = _record(scene, cbers, window, settings, verdict, gsd)
-    made, shift, output = None, None, None
+    shift = None
     if verdict[0] == "accepted":
         points = np.array(br.sample(width, height), float)
         shift = br.shift([tuple(p) for p in mapper(points)],
                          [tuple(p) for p in _project(matrix, points)])  # fmt: skip
-        made = _warp(target, matrix, _grow(area, 0.0, cbers.crs), gsd, cbers.crs,
-                     out / "referencias" / f"{name}.tif")  # fmt: skip
-        output = {"sha256": _sha(out / "referencias" / f"{name}.tif"), "crs": cbers.crs,
-                  "gsd_m": round(gsd, 3)}  # fmt: skip
-    record |= {"homography": matrix, "shift_m": shift, "output": output}
+    used, applied, why = br.correct(scene["position"].kind, verdict[0], shift, gsd)
+    made, output = None, None
+    if applied:
+        made = _warp(target, matrix, _grow(area, 0.0, cbers.crs), gsd, cbers.crs, reference)
+        output = {"sha256": _sha(reference), "crs": cbers.crs, "gsd_m": round(gsd, 3)}
+    record |= {"homography": matrix, "shift_m": shift, "output": output, "applied": applied,
+               "used": used, "correction": why}  # fmt: skip
     parsed = br.parse_bridge({"schema_version": br.BRIDGE_VERSION, **record,
                               "accepted": verdict[0] == "accepted"})  # fmt: skip
     _write(folder / f"{name}.json", parsed.document())

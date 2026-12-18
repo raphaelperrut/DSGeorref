@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/reference-bridge/1.0.0",
-  "title": "reference-bridge 1.0.0",
-  "description": "A ponte de uma cena antiga à CBERS-4A do lote (EPIC-059 Lote 6a, ADR-068 D11–D15): a CBERS-4A recortada na posição aproximada da cena (grade ou pontos de controle) mais bridge.buffer_m da receita; o casamento pelo fluxo padrão inicial (casamento, homografia, SGV; sem vizinhas, grafo, mosaico, outras fontes nem ortorretificação); aceita só com o SGV aceitando, quando a cena é reprojetada pela homografia para o CRS e a grade da CBERS-4A e o deslocamento (posição própria × ponte) é registrado. Ponte não aceita: a cena sai com o motivo.",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-bridge/1.1.0",
+  "title": "reference-bridge 1.1.0",
+  "description": "A ponte de uma cena antiga à CBERS-4A do lote (EPIC-059 Lote 6a, ADR-068 D11–D15): a CBERS-4A recortada na posição aproximada da cena (grade ou pontos de controle) mais bridge.buffer_m da receita; o casamento pelo fluxo padrão inicial (casamento, homografia, SGV; sem vizinhas, grafo, mosaico, outras fontes nem ortorretificação); aceita só com o SGV aceitando, quando a cena é reprojetada pela homografia para o CRS e a grade da CBERS-4A e o deslocamento (posição própria × ponte) é registrado. Ponte não aceita: a cena sai com o motivo. Desde a 1.1.0 (Lote 6d, D21): a comparação é feita para toda cena e a correção só é aplicada quando necessária — cena sem grade (nível 1A) sempre, e sai se o SGV não aceita; cena com grade só quando o SGV aceita e o deslocamento mediano passa de 1 pixel da cena, senão fica na própria posição. applied (corrigida), used (usada como referência) e correction (por quê) registram a decisão; output só existe quando aplicada.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -23,7 +23,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "scene_id": {
       "type": "string",
@@ -209,6 +212,55 @@
           }
         }
       ]
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "used": {
+      "type": "boolean"
+    },
+    "correction": {
+      "type": "string",
+      "minLength": 1
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "applied",
+          "used",
+          "correction"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "applied"
+              ]
+            },
+            {
+              "required": [
+                "used"
+              ]
+            },
+            {
+              "required": [
+                "correction"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
 }

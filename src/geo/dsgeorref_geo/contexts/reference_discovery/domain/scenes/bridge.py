@@ -10,6 +10,15 @@ other source, no orthorectification), and only then stands for the photos:
 - accepted, it is warped by the homography onto the CBERS-4A's CRS and grid (D14), and its
   shift (where its own position put it against where the bridge puts it) is recorded.
 `reference-bridge` 1.0.0 is that record, one per scene (D15).
+
+Since 1.1.0 (Lote 6d, D21, the Owner's decision of 17/12/2026: a Landsat TM of the BDC came
+out 15 m off and its bridge did not help) the comparison is made for every scene, and the
+correction is applied only when it is needed (`correct`): a scene without a grid (level 1A,
+control points only) always needs it, and is left out when the SGV does not accept it; a
+scene with a grid is corrected when the SGV accepts the comparison and the median shift is
+more than one pixel of the scene, and otherwise stands where its own position puts it.
+`applied`, `used` and `correction` record that decision; the warped output exists only when
+applied.
 """
 
 import re
@@ -21,7 +30,8 @@ from ..search import SearchError
 from ..search.fields import ID, field, number, text
 from .errors import SceneError
 
-BRIDGE_VERSION = "1.0.0"
+BRIDGE_VERSION = "1.1.0"
+READ = ("1.0.0", BRIDGE_VERSION)
 POSITIONS = ("grid", "gcps")
 VERDICTS = ("accepted", "reviewable", "rejected", "not_estimated")
 SHA = re.compile(r"^[a-f0-9]{64}$")
@@ -43,6 +53,9 @@ class Bridge:
     homography: list[list[float]] | None  # scene pixel -> CBERS-4A map
     shift_m: dict[str, float] | None  # median, max
     output: dict[str, Any] | None  # sha256, crs, gsd_m: the warped scene
+    applied: bool = False  # the correction warped the scene (1.1.0)
+    used: bool = False  # the scene stands as a reference (corrected or by its own position)
+    correction: str | None = None  # why it was, or was not, corrected (1.1.0)
 
     @property
     def accepted(self) -> bool:
@@ -55,7 +68,8 @@ class Bridge:
                 "matching_profile": self.matching_profile, "verdict": self.verdict,
                 "accepted": self.accepted, "reason": self.reason,
                 "homography": self.homography, "shift_m": self.shift_m,
-                "output": self.output}  # fmt: skip
+                "output": self.output, "applied": self.applied, "used": self.used,
+                "correction": self.correction}  # fmt: skip
 
 
 def decide(verdict: str, failure: str | None = None) -> str | None:
@@ -67,6 +81,29 @@ def decide(verdict: str, failure: str | None = None) -> str | None:
     if verdict == "not_estimated":
         return f"{NO_MATCH}: {failure or 'sem homografia'}"
     return f"ponte {'revisável' if verdict == 'reviewable' else 'rejeitada'} pelo SGV"
+
+
+def correct(
+    position: str, verdict: str, shift_m: Mapping[str, float] | None, gsd_m: float
+) -> tuple[bool, bool, str]:
+    """D21: (used, applied, why). Without a grid only an accepted comparison places the
+    scene; with one, the correction is applied only when the SGV accepts the comparison and
+    the median shift is more than one pixel of the scene."""
+    if position not in POSITIONS:
+        raise SceneError(f"posição desconhecida: {position}")
+    if verdict not in VERDICTS:
+        raise SceneError(f"veredito desconhecido: {verdict}")
+    accepted = verdict == "accepted" and shift_m is not None
+    if position == "gcps":
+        if accepted:
+            return True, True, "cena sem grade: posta pela comparação com a CBERS-4A"
+        return False, False, "cena sem grade e comparação não aceita: fica fora"
+    if not accepted:
+        return True, False, "comparação não aceita pelo SGV: usada pela própria posição"
+    median = float(shift_m["median"]) if shift_m else 0.0
+    if median > gsd_m:
+        return True, True, f"deslocamento mediano {median:g} m > 1 pixel ({gsd_m:g} m): corrigida"
+    return True, False, f"deslocamento mediano {median:g} m <= 1 pixel ({gsd_m:g} m): sem correção"
 
 
 def sample(width: int, height: int, per_side: int = SAMPLE) -> list[tuple[float, float]]:
@@ -117,8 +154,9 @@ def _matrix(raw: Any, where: str) -> list[list[float]] | None:
 
 def _bridge(raw: Any) -> Bridge:
     where = "reference-bridge"
-    if text(raw, "schema_version", where) != BRIDGE_VERSION:
-        raise SearchError(f"{where}: schema_version deve ser {BRIDGE_VERSION}")
+    version = text(raw, "schema_version", where)
+    if version not in READ:
+        raise SearchError(f"{where}: schema_version deve ser um de {', '.join(READ)}")
     scene = field(raw, "scene", Mapping, where)
     if text(scene, "position", f"{where}.scene") not in POSITIONS:
         raise SearchError(f"{where}.scene: position deve ser um de {', '.join(POSITIONS)}")
@@ -135,8 +173,8 @@ def _bridge(raw: Any) -> Bridge:
         raise SearchError(f"{where}: accepted e reason não seguem do veredito")
     homography = _matrix(raw.get("homography"), where)
     output = raw.get("output")
-    if (verdict == "accepted") != (output is not None) or (output and homography is None):
-        raise SearchError(f"{where}: só a ponte aceita tem saída, e com a homografia")
+    applied, used, correction = _decision(raw, version, str(scene["position"]))
+    _output_follows(applied, verdict, output, homography)
     return Bridge(
         text(raw, "scene_id", where),
         text(raw, "source_id", where, ID),
@@ -150,7 +188,35 @@ def _bridge(raw: Any) -> Bridge:
         homography,
         raw.get("shift_m"),
         None if output is None else dict(output),
+        applied,
+        used,
+        correction,
     )
+
+
+def _output_follows(applied: bool, verdict: str, output: Any, homography: Any) -> None:
+    where = "reference-bridge"
+    if applied != (output is not None) or (output and homography is None):
+        raise SearchError(f"{where}: só a correção aplicada tem saída, e com a homografia")
+    if applied and verdict != "accepted":
+        raise SearchError(f"{where}: correção aplicada sem a comparação aceita")
+
+
+def _decision(raw: Any, version: str, position: str) -> tuple[bool, bool, str | None]:
+    """(applied, used, correction): 1.0.0 had no choice, an accepted bridge was applied."""
+    where = "reference-bridge"
+    if version == "1.0.0":
+        if any(k in raw for k in ("applied", "used", "correction")):
+            raise SearchError(f"{where}: applied, used e correction só desde a 1.1.0")
+        accepted = raw.get("verdict") == "accepted"
+        return accepted, accepted, None
+    applied, used = raw.get("applied"), raw.get("used")
+    if not isinstance(applied, bool) or not isinstance(used, bool):
+        raise SearchError(f"{where}: applied e used são booleanos")
+    correction = text(raw, "correction", where)
+    if (applied and not used) or (position == "gcps" and used != applied):
+        raise SearchError(f"{where}: applied e used não seguem da posição da cena")
+    return applied, used, correction
 
 
 def parse_bridge(raw: Any) -> Bridge:

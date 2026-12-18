@@ -133,3 +133,13 @@ Decidido pelo Owner depois da rodada sem ponte, em que o Landsat TM resolveu tr�
 
 Implementação da cascata (Lote 6c, CLI 1.78.0): perfil de busca 0.3.0 com um degrau por fonte; `ops reference-next` e `ops reference-cascade` (`reference-cascade` 1.0.0); o roteiro do AST-10 roda as rodadas em sequência.
 
+## Emenda de 17/12/2026 (23h35): mosaico por fonte e ponte condicional (D20, D21)
+
+Decidido pelo Owner depois da rodada da cascata: na validação, a ponte do TM foi aceita com 14,8 m de deslocamento mediano (meio pixel) e não melhorou o RMSE; a 11790 precisava das duas cenas SPOT (77% e 38%); a 03709 tinha 18% no TM escolhido.
+
+- **D20, mosaico por fonte:** quando a cena escolhida não cobre 100% da foto com pixels válidos, o sistema junta mais cenas da mesma fonte até cobrir 100%. Sem chegar a 100%, a referência vale para a foto coberta com 95% ou mais; abaixo, a foto fica sem par e o motivo traz a cobertura. Vale para todas as fontes.
+- **D21, ponte condicional:** toda cena é comparada com a CBERS-4A, e a correção só é aplicada quando a comparação mostra que ela é necessária. Cena sem grade (nível 1A) sempre precisa dela, e fica fora se o SGV não aceita a comparação. Cena com grade é corrigida quando o SGV aceita e o deslocamento mediano passa de 1 pixel da cena; senão fica na própria posição.
+- A ordem dos lotes mudou: 6d é este, 6e o preparo dos downloads (D18).
+
+Implementação (Lote 6d, CLI 1.79.0): `reference-bridge` 1.1.0 (`applied`, `used`, `correction`; lê a 1.0.0); `alternative_mosaic.py` (até 3 cenas a mais, as do mesmo dia primeiro, depois as datas mais próximas; cada peça preparada e comparada por si; os pixels da cena escolhida primeiro); a cobertura passa a ser medida na forma da área da foto no CRS da referência, e não no retângulo em volta dela.
+
