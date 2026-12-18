@@ -20,6 +20,11 @@
 # 4. se houver pares novos: o casamento da IA (USAC_MAGSAC 5 px) só desses pares, com um
 #    perfil cuja resolução de trabalho não é mais fina que a da referência; o SGV 0.3.0; e a
 #    avaliação contra o gabarito levado ao CRS da cena;
+#    Antes do preparo (Lote 6e, D18), reference-plan mostra por fonte as cenas que a rodada
+#    precisa, o tamanho e o tempo estimado, e pergunta: 1) baixar agora, 2) as cenas já estão
+#    (ou estarão) numa pasta sua. Em rodada-N\plano ficam plano.gpkg (as áreas e as cenas),
+#    baixar-<fonte>.txt e, para fonte com login (MSS), indice-<fonte>.json, que vai junto das
+#    cenas baixadas como dsgeorref-scenes.json para entrar na próxima vez por -Pastas;
 # 5. a cascata (Lote 6c, D16 e D17): reference-next leva à rodada seguinte só as fotos que o
 #    SGV não aceitou, sem as fontes que cada uma já tentou, e os passos 2 a 4 se repetem
 #    (rodada-1, rodada-2...; até -MaxRodadas) até não sobrar foto; no fim, reference-cascade
@@ -35,7 +40,7 @@
 #     -Cascata C:\Users\DGEO2CGEO\Documents\epic-050-cascata `
 #     -Lote C:\Users\DGEO2CGEO\Documents\epic-057-lote-020 `
 #     -Saida C:\Users\DGEO2CGEO\Documents\epic-059-busca `
-#     [-Pastas "spot-xs=E:\SPOT", "landsat-mss=D:\mss"] [-SemPonte] [-MaxRodadas 4]
+#     [-Pastas "spot-xs=E:\SPOT", "landsat-mss=D:\mss"] [-SemPonte] [-MaxRodadas 4] [-SemPerguntar]
 
 param(
     [Parameter(Mandatory = $true)][string]$Corpus,
@@ -50,7 +55,8 @@ param(
     [string[]]$Particoes = @("development", "validation_protected"),
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json",
     [switch]$SemPonte,
-    [int]$MaxRodadas = 4
+    [int]$MaxRodadas = 4,
+    [switch]$SemPerguntar
 )
 
 $ErrorActionPreference = "Stop"
@@ -78,6 +84,8 @@ if (Test-Path $Saida) { throw "$Saida já existe: escolha outra -Saida" }
 if (-not $Cenas) { $Cenas = "$Saida\cenas" }
 $Pasta = @()
 foreach ($p in $Pastas) { $Pasta += @("--folder", $p) }
+$Perguntar = @()
+if ($SemPerguntar) { $Perguntar = @("--no-ask") }
 $Ponte = @("--bridge-profile", $PerfilPonte, "--sgv-profile", $SGV)
 if ($SemPonte) { $Ponte = @("--no-bridge") }
 
@@ -119,7 +127,13 @@ foreach ($Particao in $Particoes) {
 
         $Alternativas = "$Corpus\alternativas\$Nome-$Particao-$k"
         if (Test-Path $Alternativas) { throw "$Alternativas já existe: escolha outro -Nome" }
-        $null = Ops "reference-prepare" "$R\reference-prepare.json" (@("$R\busca", "--request", $Atual, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $Alternativas, "--root", $Corpus, "--scenes", $Cenas, "--download", "--catalogues", $Catalogos, "--policy", $Politica) + $Ponte)
+        # D18: antes de baixar, o que a rodada precisa e quanto tempo leva; pergunta se baixa
+        # agora ou se as cenas estão (ou estarão) numa pasta sua (-SemPerguntar: baixa).
+        $null = Ops "reference-plan" "$R\reference-plan.json" (@("$R\busca", "--request", $Atual, "--recipes", $Receitas, "--catalogues", $Catalogos, "--profile", $PerfilBusca, "--out", "$R\plano", "--scenes", $Cenas) + $Perguntar)
+        $plano = Get-Content -Raw -Encoding utf8 "$R\reference-plan.json" | ConvertFrom-Json
+        $Baixar = @("--scenes", $Cenas, "--download", "--catalogues", $Catalogos, "--policy", $Politica)
+        if ($plano.decision -eq "folder" -and $plano.scenes) { $Baixar = @("--scenes", $plano.scenes) }
+        $null = Ops "reference-prepare" "$R\reference-prepare.json" (@("$R\busca", "--request", $Atual, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $Alternativas, "--root", $Corpus) + $Baixar + $Ponte)
         $Pares = @()
         if (Test-Path "$Alternativas\prepared.json") {
             $Preparo = Get-Content -Raw -Encoding utf8 "$Alternativas\prepared.json" | ConvertFrom-Json

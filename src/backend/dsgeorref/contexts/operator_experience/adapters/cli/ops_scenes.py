@@ -4,13 +4,15 @@ scenes of a lot, searched on their catalogues with a profile, under an egress po
 their recipes, with the corpus manifest that matches the photos against them (Lote 5a: with
 `--download`, the missing files through the gateway); `ops reference-request` (Lote 5a):
 the search request of the photos a lot left without a usable result; `ops reference-next`
-and `ops reference-cascade` (Lote 6c, D16, D17): the cascade of sources, round by round.
+and `ops reference-cascade` (Lote 6c, D16, D17): the cascade of sources, round by round;
+`ops reference-plan` (Lote 6e, D18): what a round needs to download, how long, and asks.
 
 REQUEST --profile FILE --catalogues FILE --policy FILE --out DIR [--folder SOURCE=DIR ...]
 [--search-id ID] [--audit FILE]. The search is geo code (reference_discovery
 adapters/scene_search/command.py); exit 0 every photo with an area covered, 3 some not, 1
 unusable input."""
 
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -18,12 +20,14 @@ SEARCH = "dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.comma
 PREPARE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.alternative_references"
 REQUEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.scene_request"
 CASCADE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.cascade"
+PLAN = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.reference_plan"
 SCENE_MODULES = {
     "reference-search": SEARCH,
     "reference-prepare": PREPARE,
     "reference-request": REQUEST,
     "reference-next": CASCADE,
     "reference-cascade": CASCADE,
+    "reference-plan": PLAN,
 }
 SCENE_CALLS: dict[str, Any] = {
     "reference-search": lambda mod, a: mod.reference_search_file(
@@ -73,6 +77,19 @@ SCENE_CALLS: dict[str, Any] = {
         Path(a.request),
         {"search": a.search, "out": a.out, "manifest": a.manifest, "verdicts": a.verdicts},
     ),
+    "reference-plan": lambda mod, a: mod.plan_file(
+        Path(a.search),
+        {
+            "request": a.request,
+            "recipes": a.recipes,
+            "catalogues": a.catalogues,
+            "profile": a.profile,
+            "out": a.out,
+            "scenes": a.scenes,
+            "speed_mb_s": a.speed_mb_s,
+        },
+        _ask if sys.stdin.isatty() and not a.no_ask else mod.no_terminal,
+    ),
     "reference-cascade": lambda mod, a: mod.cascade_file(
         Path(a.request), a.round or [], {"out": a.out}
     ),
@@ -106,6 +123,9 @@ def scene_arguments(action: str, leaf: Any, m: Any) -> None:
         leaf.add_argument("--exclude-tried", action="append", help=m("arg.scene_tried"))
         leaf.add_argument("--uncertainty-m", type=float, help=m("arg.scene_uncertainty"))
         return
+    if action == "reference-plan":
+        _plan_arguments(leaf, m)
+        return
     if action in ("reference-next", "reference-cascade"):
         _cascade_arguments(action, leaf, m)
         return
@@ -132,3 +152,19 @@ def _cascade_arguments(action: str, leaf: Any, m: Any) -> None:
     leaf.add_argument("--search", required=True, help=m("arg.cascade_search"))
     leaf.add_argument("--manifest", help=m("arg.cascade_manifest"))
     leaf.add_argument("--verdicts", help=m("arg.cascade_verdicts"))
+
+
+def _ask(question: str, default: str | None) -> str:
+    """Asks on the terminal (prompt on stderr: the report stays alone on stdout)."""
+    hint = f" [{default}]" if default is not None else ""
+    print(f"{question}{hint}: ", end="", file=sys.stderr, flush=True)
+    return sys.stdin.readline().strip() or (default or "")
+
+
+def _plan_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("search", help=m("arg.plan_search"))
+    for flag in ("--request", "--recipes", "--catalogues", "--profile", "--out"):
+        leaf.add_argument(flag, required=True, help=m(f"arg.plan_{flag[2:]}"))
+    leaf.add_argument("--scenes", help=m("arg.plan_scenes"))
+    leaf.add_argument("--speed-mb-s", type=float, help=m("arg.plan_speed"))
+    leaf.add_argument("--no-ask", action="store_true", help=m("arg.plan_no_ask"))
