@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/reference-cascade/1.0.0",
+  "title": "reference-cascade 1.0.0",
+  "description": "A cascata de fontes de referência de um lote (EPIC-059 Lote 6c, ADR-068 D16 e D17): rodada por rodada (CBERS-4A, Landsat TM, SPOT, Landsat MSS), cada uma só com as fotos que a anterior não resolveu; por foto, as tentativas de todas as rodadas, julgadas pelo SGV, e a que vale: o melhor veredito (aceita antes de revisável; rejeitada nunca vale), depois o menor erro de transferência (mediana), depois a rodada mais cedo. O gabarito nunca escolhe. O leitor refaz a escolha e recusa um documento cuja escolha difere.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "lot_id",
+    "rounds",
+    "photos",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "lot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rounds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "round",
+          "manifest_sha256",
+          "sgv_profile"
+        ],
+        "properties": {
+          "round": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "manifest_sha256": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sgv_profile": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo_id",
+          "attempts",
+          "chosen"
+        ],
+        "properties": {
+          "photo_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attempts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "round",
+                "source_id",
+                "pair_id",
+                "verdict",
+                "transfer_error_p50_m"
+              ],
+              "properties": {
+                "round": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "source_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "pair_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "verdict": {
+                  "enum": [
+                    "accepted",
+                    "reviewable",
+                    "rejected"
+                  ]
+                },
+                "transfer_error_p50_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "chosen": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "round",
+                  "pair_id",
+                  "source_id",
+                  "verdict"
+                ],
+                "properties": {
+                  "round": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "pair_id": {
+                    "type": "string"
+                  },
+                  "source_id": {
+                    "type": "string"
+                  },
+                  "verdict": {
+                    "enum": [
+                      "accepted",
+                      "reviewable"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "photos",
+        "accepted",
+        "reviewable",
+        "without_result",
+        "by_source"
+      ],
+      "properties": {
+        "photos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reviewable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "without_result": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_source": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1539,6 +1539,38 @@
     "arg.scene_no_bridge": {
       "en": "use the scenes where their own position puts them, without the bridge (to compare)",
       "pt-BR": "usa as cenas onde a própria posição as põe, sem a ponte (para comparar)"
+    },
+    "cmd.ops.reference-next": {
+      "en": "the request of the next round of the cascade of sources (CBERS-4A, Landsat TM, SPOT, MSS): the photos the round did not resolve, each excluding the sources it tried; an accepted photo is never redone",
+      "pt-BR": "o pedido da próxima rodada da cascata de fontes (CBERS-4A, Landsat TM, SPOT, MSS): as fotos que a rodada não resolveu, cada uma excluindo as fontes que já tentou; foto aceita nunca é refeita"
+    },
+    "cmd.ops.reference-cascade": {
+      "en": "every round's attempts by photo and the one that counts: the best SGV verdict, then the smallest transfer error (reference-cascade 1.0.0)",
+      "pt-BR": "as tentativas de cada rodada por foto e a que vale: o melhor veredito do SGV, depois o menor erro de transferência (reference-cascade 1.0.0)"
+    },
+    "arg.cascade_request": {
+      "en": "the round's search request (reference-cascade: the first round's)",
+      "pt-BR": "o pedido de busca da rodada (reference-cascade: o da primeira rodada)"
+    },
+    "arg.cascade_out": {
+      "en": "the file to write (new)",
+      "pt-BR": "o arquivo a gravar (novo)"
+    },
+    "arg.cascade_round": {
+      "en": "MANIFEST VERDICTS of a round, in order (- - for a round without pairs), repeatable",
+      "pt-BR": "MANIFESTO VEREDITOS de uma rodada, em ordem (- - para rodada sem pares), repetível"
+    },
+    "arg.cascade_search": {
+      "en": "the round's search folder (or its reference-search.json)",
+      "pt-BR": "a pasta da busca da rodada (ou o reference-search.json dela)"
+    },
+    "arg.cascade_manifest": {
+      "en": "the round's derived manifest (with --verdicts; absent when it prepared no pair)",
+      "pt-BR": "o manifesto derivado da rodada (com --verdicts; ausente quando não preparou par)"
+    },
+    "arg.cascade_verdicts": {
+      "en": "the SGV's verdicts folder of the round's pairs (georef-verify)",
+      "pt-BR": "a pasta dos vereditos do SGV dos pares da rodada (georef-verify)"
     }
   },
   "argparse": {

@@ -121,3 +121,15 @@ Implementação (Lote 6b, CLI 1.77.0): `ops reference-prepare` faz a ponte por p
 Também no Lote 6b, pedido do Owner depois da rodada sem ponte: uma foto que a referência preparada cobre com menos pixels válidos que o `min_coverage` do perfil de busca (95%) não ganha par, e o motivo traz a cobertura. Completar a área com mais cenas (a vizinha da mesma passagem, em mosaico) fica para o Lote 6c.
 
 O benchmark (Lote 7) compara com e sem ponte.
+
+## Emenda de 17/12/2026: a cascata de fontes (D16 a D19)
+
+Decidido pelo Owner depois da rodada sem ponte, em que o Landsat TM resolveu três fotos da validação (uma aceita, duas revisáveis) e não resolveu a 03709.
+
+- **D16:** a ordem é CBERS-4A → Landsat TM → SPOT → Landsat MSS. O Landsat vem antes porque é mais fácil de baixar. Cada rodada leva só as fotos que a anterior não resolveu (revisável, rejeitada, sem par por cobertura, ponte recusada), sem as fontes que cada uma já tentou. Foto aceita nunca é refeita.
+- **D17:** com resultado em mais de uma fonte, vale o melhor veredito do SGV, depois o menor erro de transferência, depois a rodada mais cedo. O gabarito só avalia.
+- **D18:** antes de baixar, a interface mostra cenas, tamanho e tempo estimado; pergunta se o usuário já tem as cenas e onde; senão oferece o download ou o GPKG com as áreas do lote e a lista de cenas por sensor, para o usuário baixar e informar as pastas. Sensor sem catálogo listável: o GPKG traz pelo menos as áreas. (Lote 6d.)
+- **D19:** o GLS1975 sai da cascata de referência; é usado só na triagem de um lote de área desconhecida (EPIC-098), que acha as áreas prováveis e devolve o lote ao ciclo normal.
+
+Implementação da cascata (Lote 6c, CLI 1.78.0): perfil de busca 0.3.0 com um degrau por fonte; `ops reference-next` e `ops reference-cascade` (`reference-cascade` 1.0.0); o roteiro do AST-10 roda as rodadas em sequência.
+

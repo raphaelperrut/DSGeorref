@@ -340,7 +340,8 @@ def test_the_ast10_search_script_calls_only_commands_of_the_cli() -> None:
     contract = _load(next(cli.glob("*/cli.json")))
     called = set(re.findall(r'Ops "([a-z-]+)"', script))
     assert called == {"reference-request", "reference-search", "reference-prepare",
-                      "georef-estimation-sweep", "georef-verify", "georef-evaluate"}  # fmt: skip
+                      "georef-estimation-sweep", "georef-verify", "georef-evaluate",
+                      "reference-next", "reference-cascade"}  # fmt: skip
     assert all(f"ops {c}" in contract["local_commands"] for c in called)
     assert '"--exclude-tried", "cbers4a-wpm-pan"' in script
     assert '"--download", "--catalogues", $Catalogos, "--policy", $Politica) + $Ponte' in script
