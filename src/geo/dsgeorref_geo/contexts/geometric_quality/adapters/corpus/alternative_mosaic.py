@@ -22,6 +22,7 @@ from typing import Any
 import numpy as np
 import pyproj
 import rasterio
+from rasterio.features import geometry_mask
 from rasterio.transform import Affine
 from rasterio.warp import Resampling, reproject
 
@@ -104,3 +105,33 @@ def mosaic(pieces: Sequence[Path], box: Box, out: Path) -> Prepared:
     xmax, ymin = transform * (width, height)
     return Prepared(f"EPSG:{crs.to_epsg()}", abs(transform.a), width, height,
                     float((joined > 0).mean()), (transform.c, ymin, xmax, transform.f))  # fmt: skip
+
+
+def coverage(path: Path, bounds: Sequence[float]) -> float:
+    """The share of a photo's area (a box in degrees, its own shape in the reference's CRS,
+    not the rectangle around it) the reference covers with valid pixels."""
+    west, south, east, north = bounds
+    steps = [float(f) for f in np.linspace(0.0, 1.0, 21)]
+    ring = [(west + (east - west) * f, south) for f in steps]
+    ring += [(east, south + (north - south) * f) for f in steps]
+    ring += [(east - (east - west) * f, north) for f in steps]
+    ring += [(west, north - (north - south) * f) for f in steps]
+    with rasterio.open(path) as src:
+        to_ref = pyproj.Transformer.from_crs("EPSG:4326", src.crs.to_wkt(), always_xy=True)
+        xs, ys = to_ref.transform([p[0] for p in ring], [p[1] for p in ring])
+        window = rasterio.windows.from_bounds(min(xs), min(ys), max(xs), max(ys),
+                                              transform=src.transform)  # fmt: skip
+        window = window.round_offsets().round_lengths()
+        data = src.read(1, window=window, boundless=True, fill_value=0)
+        shape = {"type": "Polygon", "coordinates": [list(zip(xs, ys, strict=True))]}
+        inside = ~geometry_mask([shape], data.shape, src.window_transform(window))
+    return float((data[inside] > 0).mean()) if inside.any() else 0.0
+
+
+def max_cloud(profile: Any) -> dict[str, float]:
+    """The cloud a source's scenes may have in the search's steps: the most a step allows."""
+    found: dict[str, float] = {}
+    for step in profile.steps:
+        for source in step.sources:
+            found[source] = max(found.get(source, 0.0), step.max_cloud)
+    return found
