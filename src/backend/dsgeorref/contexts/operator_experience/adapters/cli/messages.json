@@ -1571,6 +1571,46 @@
     "arg.cascade_verdicts": {
       "en": "the SGV's verdicts folder of the round's pairs (georef-verify)",
       "pt-BR": "a pasta dos vereditos do SGV dos pares da rodada (georef-verify)"
+    },
+    "cmd.ops.reference-plan": {
+      "en": "before downloading: the scenes a round needs by source (chosen, possible for the mosaic, behind an account), sizes and estimated time, the areas of sources without a catalogue; asks whether to download now or use the operator's folder",
+      "pt-BR": "antes de baixar: as cenas que a rodada precisa por fonte (escolhidas, possíveis para o mosaico, atrás de login), tamanhos e tempo estimado, as áreas das fontes sem catálogo; pergunta se baixa agora ou usa a pasta do operador"
+    },
+    "arg.plan_search": {
+      "en": "the round's search folder (or its reference-search.json)",
+      "pt-BR": "a pasta da busca da rodada (ou o reference-search.json dela)"
+    },
+    "arg.plan_request": {
+      "en": "the round's search request",
+      "pt-BR": "o pedido de busca da rodada"
+    },
+    "arg.plan_recipes": {
+      "en": "the reference recipes (the bands of each source)",
+      "pt-BR": "as receitas de referência (as bandas de cada fonte)"
+    },
+    "arg.plan_catalogues": {
+      "en": "the scene catalogues (sources without a catalogue get their areas)",
+      "pt-BR": "os catálogos de cenas (fontes sem catálogo recebem as áreas)"
+    },
+    "arg.plan_profile": {
+      "en": "the search profile of the round",
+      "pt-BR": "o perfil de busca da rodada"
+    },
+    "arg.plan_out": {
+      "en": "new folder: plano.json, plano.gpkg, baixar-<fonte>.txt, indice-<fonte>.json",
+      "pt-BR": "pasta nova: plano.json, plano.gpkg, baixar-<fonte>.txt, indice-<fonte>.json"
+    },
+    "arg.plan_scenes": {
+      "en": "the folder of the scenes already downloaded (what is there is not counted)",
+      "pt-BR": "a pasta das cenas já baixadas (o que está lá não entra na conta)"
+    },
+    "arg.plan_speed": {
+      "en": "download speed in MB/s for the estimate (default 0.4)",
+      "pt-BR": "velocidade de download em MB/s para a estimativa (padrão 0,4)"
+    },
+    "arg.plan_no_ask": {
+      "en": "do not ask: download (as without a terminal)",
+      "pt-BR": "não pergunta: baixa (como sem terminal)"
     }
   },
   "argparse": {

@@ -108,7 +108,7 @@ COMMANDS: tuple[str, ...] = (
         "georef-search",
         "georef-search-evaluate",
         *("georef-verify", "georef-provenance", "georef-results"),
-        *("reference-next", "reference-cascade"),
+        *("reference-next", "reference-cascade", "reference-plan"),
         *("output-grid", "georef-render", "cog-validate", "georef-render-demo"),
         *("mask-build", "mask-preview", "mask-correct", "modelpack-probe", "reference-prepare"),
         *("metadata-regions", "metadata-extract", "metadata-review", "metadata-capture"),

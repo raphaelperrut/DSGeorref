@@ -343,10 +343,11 @@ def test_the_ast10_search_script_calls_only_commands_of_the_cli() -> None:
     called = set(re.findall(r'Ops "([a-z-]+)"', script))
     assert called == {"reference-request", "reference-search", "reference-prepare",
                       "georef-estimation-sweep", "georef-verify", "georef-evaluate",
-                      "reference-next", "reference-cascade"}  # fmt: skip
+                      "reference-next", "reference-cascade", "reference-plan"}  # fmt: skip
     assert all(f"ops {c}" in contract["local_commands"] for c in called)
     assert '"--exclude-tried", "cbers4a-wpm-pan"' in script
-    assert '"--download", "--catalogues", $Catalogos, "--policy", $Politica) + $Ponte' in script
+    assert '"--download", "--catalogues", $Catalogos, "--policy", $Politica)' in script
+    assert "+ $Baixar + $Ponte)" in script and '$plano.decision -eq "folder"' in script
     assert "+ $Selecao" in script and "--pair" in script
     for flag in ("--bridge-profile", "--sgv-profile", "--no-bridge"):  # Lote 6b
         assert f'"{flag}"' in script

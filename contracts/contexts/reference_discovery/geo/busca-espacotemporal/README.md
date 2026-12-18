@@ -196,3 +196,7 @@ O que entra:
 - `reference-bridge` 1.1.0: a comparação com a CBERS-4A é feita para toda cena; `applied` diz se a correção foi aplicada, `used` se a cena ficou como referência e `correction` o porquê. `output` só existe quando aplicada. O leitor aceita a 1.0.0, em que toda ponte aceita era aplicada.
 - O `prepared.json` lista, por referência, `mosaic` (as cenas tentadas para completar as fotos, usadas ou com o motivo) e `left` (as fotos cobertas abaixo do mínimo, sem par).
 
+## Lote 6e: o plano de download (ADR-068 D18)
+
+`ops reference-plan` não tem contrato próprio: o `plano.json` é o relatório do comando. Para uma fonte com login, o `indice-<fonte>.json` segue o `local-scenes` 1.0.0, para ser salvo como `dsgeorref-scenes.json` junto das cenas baixadas.
+
