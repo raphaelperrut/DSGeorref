@@ -140,3 +140,35 @@ def test_an_answer_that_is_not_an_option_is_refused(tmp_path: Path) -> None:
     report, code = rp.plan_file(search, _options(tmp_path, pedido), _answers("3"))
     assert code == rp.UNUSABLE and "resposta inválida" in report["problems"][0]
     assert rp.no_terminal("baixar?", "1") == "1"
+
+
+NEIGHBOUR = "LT05_L2SP_222069_19900502_20200915_02_T1"
+
+
+def _neighbour() -> Scene:
+    url = f"https://data.inpe.br/bdc/landsat/{NEIGHBOUR}/{NEIGHBOUR}_SR_B3.tif"
+    return Scene(NEIGHBOUR, "landsat-tm", "1990-05-02T13:00:00Z", 30.0, BIG, url, 50_000_000,
+                 "available")  # fmt: skip
+
+
+def test_the_scenes_the_mosaic_may_need_are_counted_apart(tmp_path: Path) -> None:
+    """The Owner's run of 18/12/2026: the plan showed 2 scenes, 241 MB, missing, but the
+    chosen TM and the one that had completed the photo were already in the folder; the other
+    two were only the mosaic's possible ones, downloaded one at a time and only if needed."""
+    search, pedido = _search(tmp_path, {"landsat-tm": [_tm(), _neighbour()]})
+    ask = _answers("1")
+    report, code = rp.plan_file(search, _options(tmp_path, pedido), ask)
+    assert code == rp.OK, report
+    roles = {r["scene_id"]: r["role"] for r in report["scenes_needed"]}
+    assert roles == {TM: "chosen", NEIGHBOUR: "possible"}
+    summary = report["summary"]
+    assert (summary["bytes"], summary["possible_bytes"]) == (120_000_000, 100_000_000)
+    assert "e até 1 para completar o mosaico, 100 MB" in ask.asked[0]
+    folder = tmp_path / "cenas"
+    folder.mkdir()
+    for f in next(r for r in report["scenes_needed"] if r["scene_id"] == TM)["files"]:
+        (folder / f["name"]).write_bytes(b"x")
+    options = _options(tmp_path, pedido, out=str(tmp_path / "plano-2"), scenes=str(folder))
+    report, code = rp.plan_file(search, options, _never)  # the chosen one is there: no question
+    assert code == rp.OK and report["decision"] == "download", report
+    assert report["summary"]["bytes"] == 0 and report["summary"]["possible_bytes"] == 100_000_000
