@@ -472,10 +472,16 @@ def _shifted_landsat(folder: Path, reference: Path, east: float = SHIFT_M) -> Pa
     return red
 
 
+# The SGV the AST-10 script gives the bridge: it measures the useful area by the analysis mask,
+# which for a scene is its valid data (the Owner's run of 17/12/2026 refused every bridge for
+# want of a photo's mask).
+OFFICIAL_SGV = ROOT / "infra/quality-profiles/official/profiles/sgv-aerofoto-historica@0.3.0.json"
+
+
 def _bridged(tmp_path: Path, **more: Any) -> dict[str, Any]:
     return {"no_bridge": False, "recipes": str(RECIPES_02),
             "bridge_profile": str(matching_profile(tmp_path)),
-            "sgv_profile": str(SGV / "examples/sgv-profile.example.json"), **more}  # fmt: skip
+            "sgv_profile": str(OFFICIAL_SGV), **more}  # fmt: skip
 
 
 def test_the_bridge_puts_the_old_scene_where_the_cbers_says_and_records_why(

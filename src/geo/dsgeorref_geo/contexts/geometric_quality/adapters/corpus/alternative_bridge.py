@@ -115,7 +115,9 @@ def _grey(paths: Sequence[Path], recipe: Recipe, window: Window | None) -> np.nd
 
 
 def _target(scene: Mapping[str, Any], area: Box, cbers: Cbers, out: Path) -> Any:
-    """(grey target path, pixels -> CBERS map, width, height) of the scene's part to match."""
+    """(grey target path, pixels -> CBERS map, width, height, terrain) of the scene's part to
+    match. The terrain, the bounding box of its valid pixels, is the useful area an SGV
+    profile that measures by the analysis mask asks for: a scene's mask is its data."""
     paths, recipe, position = scene["paths"], scene["recipe"], scene["position"]
     with rasterio.open(paths[0]) as raster:
         if position.kind == "gcps":
@@ -133,7 +135,12 @@ def _target(scene: Mapping[str, Any], area: Box, cbers: Cbers, out: Path) -> Any
     with rasterio.open(out, "w", driver="GTiff", width=image.shape[1], height=image.shape[0],
                        count=1, dtype="uint8", nodata=0) as dst:  # fmt: skip
         dst.write(image, 1)
-    return out, mapper, image.shape[1], image.shape[0]
+    rows, cols = np.nonzero(image)
+    height, width = image.shape
+    if not len(rows):
+        return out, mapper, width, height, (0.0, 0.0, float(width), float(height))
+    terrain = (float(cols.min()), float(rows.min()), float(cols.max() + 1), float(rows.max() + 1))
+    return out, mapper, width, height, terrain
 
 
 def _grow(area: Box, metres: float, crs: str) -> Box:
@@ -234,7 +241,9 @@ def bridge_scene(
     """`scene`: scene_id, source_id, paths, recipe, position, asset (the reference's id);
     `area`: the covered photos' area, degrees, already grown by the recipe's margin."""
     folder, name = out / "pontes", scene["asset"]
-    target, mapper, width, height = _target(scene, area, cbers, folder / f"{name}.alvo.tif")
+    target, mapper, width, height, terrain = _target(
+        scene, area, cbers, folder / f"{name}.alvo.tif"
+    )
     buffer_m = float(scene["recipe"].bridge_buffer_m or 0.0)
     window, gsd = _measure(mapper, width, height, buffer_m)
     candidate = _match(target, gsd, cbers, window, settings, name)
@@ -244,7 +253,8 @@ def bridge_scene(
         failure = (candidate.get("failure") or {}).get("code")
         verdict: tuple[str, str | None] = ("not_estimated", br.decide("not_estimated", failure))
     else:
-        judged = sgv.verdict_document(sgv.verify(candidate, settings.sgv, gsd, cbers.crs))
+        found = sgv.verify(candidate, settings.sgv, gsd, cbers.crs, None, terrain)
+        judged = sgv.verdict_document(found)
         _write(folder / f"{name}.verdict.json", judged)
         verdict = (str(judged["verdict"]), br.decide(str(judged["verdict"])))
     record = _record(scene, cbers, window, settings, verdict, gsd)
