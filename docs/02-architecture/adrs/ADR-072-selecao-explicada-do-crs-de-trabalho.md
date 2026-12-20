@@ -38,6 +38,14 @@ O REQ-CRS-001 (espaços de coordenadas) e o REQ-RAS-001 (validade raster) já es
 - **Empate:** zonas N e S do mesmo fuso têm a mesma escala. O empate vai para o hemisfério da área e depois para o menor código.
 - **Código:** domínio em `reference_discovery/domain/crs/selection.py`; medição em `reference_discovery/adapters/crs_selection.py`.
 
+## Notas de implementação (Lote 2)
+
+- **Eixos (REQ-CRS-002):** em vez de mover as ~20 transformações para um módulo só, o teste `test_explicit_axis_order_and_adapter_normalization` lê o código (AST) e exige `always_xy=True` em toda construção de `Transformer` e `TransformerGroup`, e nenhum `pyproj.transform`. O efeito é o mesmo: uma transformação nova sem ordem de eixos explícita quebra a suíte. O teste também confere as fronteiras: EPSG:4326 e EPSG:4674 (latitude primeiro pela autoridade) entram com x primeiro, o rasterio usa a mesma ordem, e a ida e volta da entrega fecha.
+- **Precisão (REQ-CRS-003):** `test_units_precision_tolerance_and_no_premature_rounding` exige:
+  - float32 só nos módulos de pixel (lista fechada no teste: pontos e grades do OpenCV, descritores, amostras de raster). Um northing SIRGAS 2000 / UTM em float32 erra até meio metro;
+  - toda tolerância espacial dos perfis oficiais com a unidade no nome (`_m`, `_px`, `_deg`, `_ppm`, `_ratio`...) ou declarada na tabela do teste, com o espaço (5 casos: fator do resíduo e espaçamento dos GCPs, crescimento da área, limiar dos componentes, peso da resolução);
+  - nenhum `round` nos adaptadores de transformação. Arredondar fica para quem grava documentos.
+
 ## Consequências
 
 - O CRS de trabalho de cada área fica registrado com o motivo e pode ser conferido de volta (o documento é recalculado dos candidatos).
