@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "crs-de-trabalho@0.1.0",
+  "family": "sirgas2000-utm",
+  "max_distortion_ppm": 2500,
+  "area_of_use_margin_deg": 3,
+  "target_crs": "EPSG:4674",
+  "provisional": true,
+  "note": "EPIC-093 (ADR-072, D4 e D7): SIRGAS 2000 / UTM como CRS métrico de trabalho, a zona de menor distorção que cobre a área (a área de uso de cada zona com 3° de margem: quem decide até onde a zona serve é a distorção), até 2500 ppm (1:400); entrega em EPSG:4674. Provisório até o benchmark do Lote 3."
+}
