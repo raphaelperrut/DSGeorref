@@ -47,6 +47,10 @@ A variante vem depois que a cascata do plano pai rodou inteira (referência exte
 - `ops plan-show` mostra a linhagem de uma variante e, com `--parent PLANO`, recalcula o `plan-variant.json` ao lado dela.
 - A taxonomia de falhas é Published Language do BC-012: a CLI a lê e passa o motivo ao BC-004, que não importa o BC-012.
 
+## Benchmark (Lote 3)
+
+`infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-065-variantes.json`: plano pai com as quatro fotos sem resultado da cascata da CBERS; o `lot-retry` sugere a variante pelo código do SGV, levado ao código da taxonomia pela origem (BC-007); três variantes aceitas na ordem da rodada final do EPIC-059 (fonte alternativa, casador de IA, outro perfil de IA); a quarta recusada pelo orçamento; seis negativos recusados.
+
 ## Consequências
 
 - ProcessingPlan 2.4.0 é aditivo: planos 2.1.0 a 2.3.0 continuam legíveis.

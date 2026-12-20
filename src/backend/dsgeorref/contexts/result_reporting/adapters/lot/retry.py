@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from ...domain import lot as lr
-from ...domain.taxonomy import Taxonomy
+from ...domain.taxonomy import Entry, Taxonomy
 from ..results.reading import Unusable, file_sha256, load
 from ..taxonomy.loading import official_taxonomy
 
@@ -76,7 +76,16 @@ VARIANT = (
     "ops plan-variant <PLANO> --catalog <CATALOGO> --reason {code} --out <NOVO_PLANO> "
     "--set <TIPO>=<SHA256> {images}"
 )
-TAXONOMY_REASONS = ("sgv_rejected", "failed")  # reasons that carry a taxonomy code
+TAXONOMY_REASONS = ("sgv_rejected", "failed")  # reasons that carry a failure code
+
+
+def _entry(reason: str, taxonomy: Taxonomy) -> Entry | None:
+    """`failed:<code>` carries the taxonomy code; `sgv_rejected:<code>` the SGV's own code
+    (BC-007, e.g. insufficient_evidence), found through the taxonomy's source."""
+    kind, _, code = reason.partition(":")
+    if kind not in TAXONOMY_REASONS:
+        return None
+    return taxonomy.entry(code) or (taxonomy.of("BC-007", code) if kind == "sgv_rejected" else None)
 
 
 def variants(rows: Sequence[Mapping[str, Any]], taxonomy: Taxonomy) -> list[dict[str, Any]]:
@@ -86,10 +95,9 @@ def variants(rows: Sequence[Mapping[str, Any]], taxonomy: Taxonomy) -> list[dict
     """
     by_code: dict[str, list[str]] = {}
     for row in rows:
-        kind, _, code = row["reason"].partition(":")
-        entry = taxonomy.entry(code) if kind in TAXONOMY_REASONS else None
+        entry = _entry(row["reason"], taxonomy)
         if entry is not None and entry.retryability == "new_attempt":
-            by_code.setdefault(code, []).append(row["image_id"])
+            by_code.setdefault(entry.code, []).append(row["image_id"])
     return [
         {
             "reason": code,
