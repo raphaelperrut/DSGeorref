@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0.0",
+  "lot_id": "ast10-validation-protected",
+  "policy_sha256": "7feb811942295422dc3837cdc4b67e97e92a28e18a10849a6a28cc7c3e23a11b",
+  "entries": [
+    {
+      "seq": 1,
+      "scene_id": "LT05_L2SP_221069_19900425_20200915_02_T1",
+      "source_id": "landsat-tm",
+      "state": "searched",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "search_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "seq": 2,
+      "scene_id": "LT05_L2SP_221069_19900425_20200915_02_T1",
+      "source_id": "landsat-tm",
+      "state": "selected",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "search_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "seq": 3,
+      "scene_id": "LT05_L2SP_221069_19900425_20200915_02_T1",
+      "source_id": "landsat-tm",
+      "state": "previewed",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "preview_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    },
+    {
+      "seq": 4,
+      "scene_id": "LT05_L2SP_221069_19900425_20200915_02_T1",
+      "source_id": "landsat-tm",
+      "state": "consented",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "consent_sha256": "1078e4fe401b525c63273d1137804251497d8b4330ced85d5bc9e56ba144beb8"
+      }
+    },
+    {
+      "seq": 5,
+      "scene_id": "LT05_L2SP_221069_19900425_20200915_02_T1",
+      "source_id": "landsat-tm",
+      "state": "downloaded",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "availability": "available"
+      }
+    },
+    {
+      "seq": 6,
+      "scene_id": "LT05_L2SP_221069_19900425_20200915_02_T1",
+      "source_id": "landsat-tm",
+      "state": "used",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "reference_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+      }
+    },
+    {
+      "seq": 7,
+      "scene_id": "013-018_S1_XS",
+      "source_id": "spot-xs",
+      "state": "searched",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "search_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "seq": 8,
+      "scene_id": "013-018_S1_XS",
+      "source_id": "spot-xs",
+      "state": "selected",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "search_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "seq": 9,
+      "scene_id": "013-018_S1_XS",
+      "source_id": "spot-xs",
+      "state": "provided",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      }
+    },
+    {
+      "seq": 10,
+      "scene_id": "SPOT5_HRG_2004_PAGA",
+      "source_id": "spot-xs",
+      "state": "searched",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "search_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "seq": 11,
+      "scene_id": "SPOT5_HRG_2004_PAGA",
+      "source_id": "spot-xs",
+      "state": "blocked",
+      "at": "2026-12-20T00:30:00-03:00",
+      "evidence": {
+        "reason": "paid_blocked"
+      }
+    }
+  ]
+}

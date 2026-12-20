@@ -10622,7 +10622,7 @@
         "EPIC-060"
       ],
       "evidence_or_test": "test_free_acquisition_policy_states_fail_closed_paid_ambiguous",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Providers/Security",
       "file": "REQ-SRC-005-pesquisa-selecao-download-e-uso-de-referencia-sao-estados-distintos-aqui.md",
       "owning_context": "BC-004",
