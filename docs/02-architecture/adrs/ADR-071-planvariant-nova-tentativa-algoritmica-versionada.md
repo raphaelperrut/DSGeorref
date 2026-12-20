@@ -32,6 +32,7 @@ Faltava a tentativa algorítmica com registro: o que mudou, por quê e a partir 
 - **D4:** orçamento contra laço: no máximo 3 variantes em sequência desde o raiz (`revision` ≤ 4). O número é parâmetro (`max_variants`).
 - **D5 (Lote 2):** `ops plan-variant PLAN --catalog DIR --reason CÓDIGO --set tipo=sha256 ...` grava a variante e o `plan-variant`. O `plan-show` mostra a cadeia.
 - **D5a (Lote 2):** o `lot-retry` sugere a variante como próximo passo das fotos cujo motivo pede outro algoritmo.
+  - Implementação: `plan_variants` no relatório do `lot-retry`, um comando `ops plan-variant` por código de falha (`sgv_rejected:<código>` ou `failed:<código>`) com `retryability` `new_attempt` na taxonomia. O catálogo de próximos passos do `lot-results` (`steps_version` 1.0.0) não muda, para os resultados de lote já gravados continuarem legíveis.
 - **D6:** as contagens do lote ficam como estão: o `lot-results` já separa as fotos por origem.
 - **D7:** um teste de comportamento para o REQ-BEX-005, além do teste de contrato.
 - **D8 (Lote 3):** benchmark com variantes de um plano real, um caso aceito e os negativos recusados.
@@ -39,6 +40,12 @@ Faltava a tentativa algorítmica com registro: o que mudou, por quê e a partir 
 ## Quando entra
 
 A variante vem depois que a cascata do plano pai rodou inteira (referência externa, vizinhas, mosaico e fontes alternativas) e sobraram fotos sem resultado. Ela não roda sozinha: o operador a cria.
+
+## Implementação do Lote 2
+
+- `ops plan-variant PLANO --catalog DIR --reason CÓDIGO --out DIR [--set TIPO=SHA256] [--unset TIPO] [--capability ID@VERSÃO] [--image ASSET]`: `--capability` entra no lugar da capability da mesma etapa. Saída 0 gravada, 3 recusada, 1 entrada inutilizável.
+- `ops plan-show` mostra a linhagem de uma variante e, com `--parent PLANO`, recalcula o `plan-variant.json` ao lado dela.
+- A taxonomia de falhas é Published Language do BC-012: a CLI a lê e passa o motivo ao BC-004, que não importa o BC-012.
 
 ## Consequências
 

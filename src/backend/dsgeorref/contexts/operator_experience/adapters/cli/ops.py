@@ -53,7 +53,8 @@ eligibility planner over the stage and capability catalogs of a folder; exit 0 e
 stage has an eligible capability, 3 some stage is blocked, 1 unusable;
 `ops plan-create REQUEST --catalog DIR` (Lote 3) plans a ProcessingPlan 2.0.0, exit 0
 planned, 3 blocked, 1 unusable; `ops plan-show PLAN --catalog DIR` checks a plan and prints
-it with its execution snapshot, exit 0 sound, 1 unusable;
+it with its execution snapshot, exit 0 sound, 1 unusable; `ops plan-variant` (EPIC-065) in
+`ops_plans`;
 `ops source-*` (EPIC-027/058) in `ops_sources`; camera-, project-, reference- and provisional-
 (EPIC-111/053/054) in `ops_ortho`;
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
@@ -86,6 +87,7 @@ from typing import IO, Any
 from .language import Messages
 from .ops_ortho import ORTHO_CALLS, ORTHO_FAMILIES, ORTHO_MODULES
 from .ops_outputs import FAMILIES, output, results
+from .ops_plans import planning
 from .ops_sources import SOURCE_CALLS, SOURCE_MODULES
 
 JOBS = "dsgeorref.contexts.job_orchestration.adapters.messaging.commands"
@@ -130,6 +132,7 @@ COMMANDS: tuple[str, ...] = (
         *("reference-graph-sensitivity", "provisional-components", "lot-results", "lot-retry"),
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
         *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
+        "plan-variant",
     ),
 )
 
@@ -374,26 +377,5 @@ def provenance(args: Any, out: IO[str] | None) -> int:
     from dsgeorref.contexts.artifact_provenance.adapters.provenance.checking import check_folder
 
     report, code = check_folder(Path(args.folder), _path(args.assets))
-    print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
-    return code
-
-
-def planning(action: str, args: Any, out: IO[str] | None) -> int:
-    """`ops plan-eligibility|plan-create|plan-show FILE --catalog DIR` (EPIC-029 Lotes 2
-    and 3): pure BC-004 code."""
-    from dsgeorref.contexts.processing_plan.adapters.plan.commands import (
-        plan_create_file,
-        plan_show_file,
-    )
-    from dsgeorref.contexts.processing_plan.adapters.planner.eligibility_file import (
-        eligibility_file,
-    )
-
-    run_file = {
-        "plan-eligibility": eligibility_file,
-        "plan-create": plan_create_file,
-        "plan-show": plan_show_file,
-    }[action]
-    report, code = run_file(Path(args.document), Path(args.catalog))
     print(json.dumps(report, indent=2, ensure_ascii=False), file=out)
     return code

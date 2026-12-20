@@ -234,6 +234,7 @@ def test_the_subset_to_try_again(document: dict[str, Any], tmp_path: Path) -> No
     assert [s["action"] for s in report["steps"]] == [
         "review_and_approve", "approve_neighbour", "alternative_source"
     ]  # fmt: skip
+    assert report["plan_variants"] == []  # b2: a graph reason, no taxonomy code
     assert lt.retry_file(tmp_path, {"reasons": ["budget_exhausted"]})[1] == 3
     path.write_text(json.dumps({**document, "status": "succeeded"}), encoding="utf-8")
     assert lt.retry_file(path, {})[1] == 1
@@ -293,3 +294,29 @@ def test_the_ast10_lot_benchmark_follows_from_its_lot_results() -> None:
         kept = [r for r in first["photos"] if r["usable"]]
         assert kept == [r for r in second["photos"] if r["usable"]], name  # successes kept
         assert second["changes"]["kept_usable"] == len(kept)
+
+
+def test_lot_retry_suggests_a_plan_variant_for_failures_that_ask_for_another_algorithm() -> None:
+    """EPIC-065 Lote 2 (ADR-071 D5a): one PlanVariant per taxonomy code whose retryability is
+    new_attempt; technical (auto_retry), hopeless (never) and graph reasons get none."""
+    from dsgeorref.contexts.result_reporting.adapters.lot import retry as lt
+    from dsgeorref.contexts.result_reporting.adapters.taxonomy.loading import official_taxonomy
+
+    rows = [
+        {"image_id": "p1", "reason": "sgv_rejected:verification.inaccurate_fit"},
+        {"image_id": "p2", "reason": "failed:matching.too_few_correspondences"},
+        {"image_id": "p3", "reason": "sgv_rejected:verification.inaccurate_fit"},
+        {"image_id": "p4", "reason": "failed:execution.handler_crashed"},
+        {"image_id": "p5", "reason": "failed:input.unavailable"},
+        {"image_id": "p6", "reason": "budget_exhausted"},
+        {"image_id": "p7", "reason": "no_candidate:verification.inaccurate_fit"},
+    ]
+    found = lt.variants(rows, official_taxonomy())
+    assert [(v["reason"], v["photos"]) for v in found] == [
+        ("verification.inaccurate_fit", ["p1", "p3"]),
+        ("matching.too_few_correspondences", ["p2"]),
+    ]
+    assert found[0]["command"] == (
+        "ops plan-variant <PLANO> --catalog <CATALOGO> --reason verification.inaccurate_fit "
+        "--out <NOVO_PLANO> --set <TIPO>=<SHA256> --image p1 --image p3"
+    )

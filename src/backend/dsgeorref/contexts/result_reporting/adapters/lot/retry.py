@@ -9,8 +9,9 @@ colon: `evidence_mismatch` takes `evidence_mismatch:pose`); each kind of filter 
 values of one kind add up. For the subset: its photos, the next steps of the catalog with the
 commands (the graph's folder in place of `<GRAFO>` when given) and, for the photos the graph
 left without a result, the retry of the graph for them alone (`reference-graph --previous
---photos`, which keeps everything else as it was). Writes nothing. Exit 0 a subset, 3 nothing
-to try again, 1 unusable lot result.
+--photos`, which keeps everything else as it was) and, since EPIC-065, the PlanVariants for
+the photos whose failure code asks for another algorithm (`plan_variants`). Writes nothing.
+Exit 0 a subset, 3 nothing to try again, 1 unusable lot result.
 """
 
 from collections.abc import Collection, Mapping, Sequence
@@ -18,7 +19,9 @@ from pathlib import Path
 from typing import Any
 
 from ...domain import lot as lr
+from ...domain.taxonomy import Taxonomy
 from ..results.reading import Unusable, file_sha256, load
+from ..taxonomy.loading import official_taxonomy
 
 NOTHING, UNUSABLE = 3, 1
 FILE = "lot-results.json"
@@ -69,6 +72,35 @@ def _graph_retry(rows: Sequence[Mapping[str, Any]], graph: str | None) -> str | 
     return again if graph is None or again is None else again.replace("<GRAFO>", graph)
 
 
+VARIANT = (
+    "ops plan-variant <PLANO> --catalog <CATALOGO> --reason {code} --out <NOVO_PLANO> "
+    "--set <TIPO>=<SHA256> {images}"
+)
+TAXONOMY_REASONS = ("sgv_rejected", "failed")  # reasons that carry a taxonomy code
+
+
+def variants(rows: Sequence[Mapping[str, Any]], taxonomy: Taxonomy) -> list[dict[str, Any]]:
+    """EPIC-065 (ADR-071 D5a): the photos whose failure asks for another algorithm (a code
+    the taxonomy says only a new attempt changes), one PlanVariant per code, after the cascade
+    ran. A code whose retryability is auto_retry or never, or a reason with no code, gets none.
+    """
+    by_code: dict[str, list[str]] = {}
+    for row in rows:
+        kind, _, code = row["reason"].partition(":")
+        entry = taxonomy.entry(code) if kind in TAXONOMY_REASONS else None
+        if entry is not None and entry.retryability == "new_attempt":
+            by_code.setdefault(code, []).append(row["image_id"])
+    return [
+        {
+            "reason": code,
+            "photos": photos,
+            "description": "criar uma variante do plano: outro algoritmo para estas fotos",
+            "command": VARIANT.format(code=code, images=" ".join(f"--image {p}" for p in photos)),
+        }
+        for code, photos in by_code.items()
+    ]
+
+
 def retry_file(path: Path, filters: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
     """`filters`: components, states, reasons (collections) and graph (a folder or None)."""
     file = path / FILE if path.is_dir() else path
@@ -91,5 +123,6 @@ def retry_file(path: Path, filters: Mapping[str, Any]) -> tuple[dict[str, Any], 
         ],
         "steps": steps(rows, graph),
         "graph_retry": _graph_retry(rows, graph),
+        "plan_variants": variants(rows, official_taxonomy()),
     }
     return report, 0 if rows else NOTHING
