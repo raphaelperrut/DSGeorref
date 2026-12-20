@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "parent": {
+    "plan_id": "0193b1a0-0000-7000-8000-000000000001",
+    "digest": "39a9a4dc1e96100befbebc743b7d36499153b0019235880ff0eb7b8ece50e682",
+    "revision": 1
+  },
+  "variant": {
+    "plan_id": "5b0f6f3e-2d1c-4c5e-9a3a-7d2e1f0b6c41",
+    "digest": "84e63dc88005b28312c468109a0e1a2513bd4334c7b00d46e346d4df615e7a51",
+    "revision": 2
+  },
+  "root": "39a9a4dc1e96100befbebc743b7d36499153b0019235880ff0eb7b8ece50e682",
+  "reason": {
+    "code": "matching.too_few_correspondences",
+    "taxonomy_version": "1.2.0"
+  },
+  "changes": [
+    {
+      "field": "inputs",
+      "before": [
+        "0193b1a0-0000-7000-8000-00000000000a",
+        "0193b1a0-0000-7000-8000-00000000000b"
+      ],
+      "after": [
+        "0193b1a0-0000-7000-8000-00000000000b"
+      ]
+    },
+    {
+      "field": "profiles.matching_profile",
+      "before": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003",
+      "after": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    }
+  ],
+  "budget": {
+    "max_variants": 3,
+    "used": 1
+  }
+}

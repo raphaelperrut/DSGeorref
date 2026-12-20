@@ -133,7 +133,7 @@ def test_the_request_is_validated_before_anything_is_planned(api):
 
 def test_the_provider_policy_pins_the_acquisition_policy(api):
     """EPIC-060 Lote 2 (ADR-069 D6): `providerPolicy` is the SHA-256 of the acquisition
-    policy, pinned in the plan as `acquisition_policy` (2.3.0); it may not disagree with the
+    policy, pinned in the plan as `acquisition_policy` (since 2.3.0); it may not disagree with the
     same pin given in `profileIds`."""
     project = api.project(editor="editor")
     asset = api.asset(project)
@@ -148,7 +148,7 @@ def test_the_provider_policy_pins_the_acquisition_policy(api):
             "SELECT document FROM planning.processing_plans WHERE id = %s",
             (plan["planId"],),
         ).fetchone()
-    assert row[0]["schema_version"] == "2.3.0"
+    assert row[0]["schema_version"] == "2.4.0"
     assert row[0]["profiles"]["acquisition_policy"] == policy
     both = [*PROFILES, f"acquisition_policy:{'8' * 64}"]
     body = {"assetIds": [asset], "profileIds": both, "providerPolicy": policy}

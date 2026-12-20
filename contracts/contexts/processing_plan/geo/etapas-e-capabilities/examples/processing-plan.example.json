@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.3.0",
+  "schema_version": "2.4.0",
   "id": "0193b1a0-0000-7000-8000-000000000001",
   "project_id": "0193b1a0-0000-7000-8000-000000000002",
   "input_snapshot_id": "0193b1a0-0000-7000-8000-000000000003",
@@ -47,5 +47,5 @@
   "eligibility_sha256": "ec1cbb70cfc75230c3f239cf8e9b0daacba22415d656ea55e1c086208813c23b",
   "state": "validated",
   "revision": 1,
-  "digest": "818fc05acee2cbc659c982edf73f0ae2e1ac2bfbbf56d092f1bb39665edd14bd"
+  "digest": "39a9a4dc1e96100befbebc743b7d36499153b0019235880ff0eb7b8ece50e682"
 }
