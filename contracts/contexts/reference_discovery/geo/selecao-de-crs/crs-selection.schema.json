@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/crs-selection/1.0.0",
+  "title": "CrsSelection",
+  "description": "EPIC-093 (ADR-072, REQ-CRS-004, ADR-041). A escolha explicada do CRS métrico de trabalho de uma área (graus, EPSG:4674, longitude primeiro): selected com o CRS, a ordem dos eixos, a unidade, a distorção máxima e o motivo; ou refused com o motivo de cada candidato. Os candidatos são os CRS da família do perfil cuja área de uso (com a margem) toca a área, medidos com o pyproj (cobertura, projetado em metros, hemisfério, distorção numa grade 5 x 5); com requested, só o CRS pedido, conferido pelas mesmas regras. EPSG:3857 nunca é CRS de trabalho. Lido de volta, o documento precisa ser exatamente o que os candidatos medidos dão sob o perfil.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "area",
+    "requested",
+    "state",
+    "working",
+    "target",
+    "reason",
+    "candidates"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string"
+    },
+    "area": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "west",
+        "south",
+        "east",
+        "north"
+      ],
+      "properties": {
+        "west": {
+          "type": "number"
+        },
+        "south": {
+          "type": "number"
+        },
+        "east": {
+          "type": "number"
+        },
+        "north": {
+          "type": "number"
+        }
+      }
+    },
+    "requested": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state": {
+      "enum": [
+        "selected",
+        "refused"
+      ]
+    },
+    "working": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "crs",
+            "name",
+            "axis_order",
+            "unit",
+            "max_distortion_ppm"
+          ],
+          "properties": {
+            "crs": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "axis_order": {
+              "const": "easting_northing"
+            },
+            "unit": {
+              "const": "metre"
+            },
+            "max_distortion_ppm": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crs",
+        "axis_order",
+        "unit"
+      ],
+      "properties": {
+        "crs": {
+          "type": "string",
+          "pattern": "^EPSG:[0-9]{4,6}$"
+        },
+        "axis_order": {
+          "const": "longitude_latitude"
+        },
+        "unit": {
+          "const": "degree"
+        }
+      }
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "crs",
+          "name",
+          "projected",
+          "unit",
+          "covers_area",
+          "hemisphere",
+          "max_distortion_ppm",
+          "chosen",
+          "why_not"
+        ],
+        "properties": {
+          "crs": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "projected": {
+            "type": "boolean"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "covers_area": {
+            "type": "boolean"
+          },
+          "hemisphere": {
+            "enum": [
+              "south",
+              "north",
+              null
+            ]
+          },
+          "max_distortion_ppm": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "chosen": {
+            "type": "boolean"
+          },
+          "why_not": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

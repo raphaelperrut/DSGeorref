@@ -365,3 +365,9 @@ contracts/contexts/georeferencing/geo/pontos-de-controle/ground-control-points.s
 contracts/contexts/georeferencing/geo/pontos-de-controle/examples/ground-control-points.example.json,BC-011,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/pontos-de-controle/examples/ground-control-points-v2.example.json,BC-011,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/pontos-de-controle/gcp-export.schema.json,BC-011,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/selecao-de-crs/README.md,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/selecao-de-crs/crs-selection-profile.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/selecao-de-crs/crs-selection.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/selecao-de-crs/examples/crs-selection-profile.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/selecao-de-crs/examples/crs-selection.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/selecao-de-crs/examples/crs-selection-recusada.example.json,BC-005,contexts,VERSIONED,NO

@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "crs-de-trabalho@0.1.0",
+  "area": {
+    "west": -50.0,
+    "south": -20.0,
+    "east": -44.0,
+    "north": -19.0
+  },
+  "requested": null,
+  "state": "refused",
+  "working": null,
+  "target": {
+    "crs": "EPSG:4674",
+    "axis_order": "longitude_latitude",
+    "unit": "degree"
+  },
+  "reason": "nenhum CRS de sirgas2000-utm serve: EPSG:31982 a área de uso do CRS, com 3° de margem, não cobre a área; EPSG:31983 distorção de 3032 ppm acima do limite de 2500 ppm; EPSG:31984 a área de uso do CRS, com 3° de margem, não cobre a área",
+  "candidates": [
+    {
+      "crs": "EPSG:31982",
+      "name": "SIRGAS 2000 / UTM zone 22S",
+      "projected": true,
+      "unit": "metre",
+      "covers_area": false,
+      "hemisphere": "south",
+      "max_distortion_ppm": null,
+      "chosen": false,
+      "why_not": "a área de uso do CRS, com 3° de margem, não cobre a área"
+    },
+    {
+      "crs": "EPSG:31983",
+      "name": "SIRGAS 2000 / UTM zone 23S",
+      "projected": true,
+      "unit": "metre",
+      "covers_area": true,
+      "hemisphere": "south",
+      "max_distortion_ppm": 3032.142,
+      "chosen": false,
+      "why_not": "distorção de 3032 ppm acima do limite de 2500 ppm"
+    },
+    {
+      "crs": "EPSG:31984",
+      "name": "SIRGAS 2000 / UTM zone 24S",
+      "projected": true,
+      "unit": "metre",
+      "covers_area": false,
+      "hemisphere": "south",
+      "max_distortion_ppm": null,
+      "chosen": false,
+      "why_not": "a área de uso do CRS, com 3° de margem, não cobre a área"
+    }
+  ]
+}

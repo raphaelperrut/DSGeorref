@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/crs-selection-profile/1.0.0",
+  "title": "CrsSelectionProfile",
+  "description": "EPIC-093 (ADR-072, REQ-CRS-004). Como escolher o CRS métrico de trabalho: a família (SIRGAS 2000 / UTM), a distorção máxima de escala |k - 1| na área em ppm, a margem em graus com que a área de uso de cada CRS da família é aceita (uma zona UTM serve um pouco além dos seus 6°; a distorção decide até onde) e o CRS de entrega.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "family",
+    "max_distortion_ppm",
+    "area_of_use_margin_deg",
+    "target_crs"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "family": {
+      "enum": [
+        "sirgas2000-utm"
+      ]
+    },
+    "max_distortion_ppm": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "exclusiveMaximum": 100000
+    },
+    "area_of_use_margin_deg": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 6
+    },
+    "target_crs": {
+      "type": "string",
+      "pattern": "^EPSG:[0-9]{4,6}$"
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}
