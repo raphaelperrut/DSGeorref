@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/processing-plan/2.3.0",
+  "$id": "https://dsgeorref.local/contracts/processing-plan/2.4.0",
   "title": "ProcessingPlan",
-  "description": "EPIC-029 Lote 3 (REQ-UX-002, ADR-051), substitui o esboço 1.0.0. Plano imutável: projeto, snapshot de entrada, cada imagem pelo SHA-256, estratégia, os catálogos de etapas e capabilities usados (versão e SHA-256), as capabilities que compõe (exatamente uma por etapa, na ordem das etapas: bootstrap, busca e IA são capabilities, nunca modos próprios), os perfis fixados pelo SHA-256, o orçamento e o SHA-256 do relatório de elegibilidade que o justificou. digest é o SHA-256 do JSON canônico sem id, state, revision e digest: o mesmo pedido sempre planeja o mesmo digest. O domínio (BC-004) confere ainda o digest e o plano contra os catálogos. Escrito por `dsgeorref ops plan-create`, conferido por `ops plan-show`. 2.1.0 (EPIC-044 Lote 3, aditiva): profiles pode fixar output_profile, o perfil de saída da etapa output; output_profile_id diz o perfil por id@versão. Desde 2.2.0 (EPIC-059 Lote 4, ADR-068 D8): os tipos scene_search_profile, scene_search_request e reference_recipes, fixados pelo SHA-256 como os demais perfis. Desde 2.3.0 (EPIC-060 Lote 2, ADR-069 D6): o tipo acquisition_policy, o SHA-256 da política de aquisição que o plano fixa (na API-004, pelo providerPolicy).",
+  "description": "EPIC-029 Lote 3 (REQ-UX-002, ADR-051), substitui o esboço 1.0.0. Plano imutável: projeto, snapshot de entrada, cada imagem pelo SHA-256, estratégia, os catálogos de etapas e capabilities usados (versão e SHA-256), as capabilities que compõe (exatamente uma por etapa, na ordem das etapas: bootstrap, busca e IA são capabilities, nunca modos próprios), os perfis fixados pelo SHA-256, o orçamento e o SHA-256 do relatório de elegibilidade que o justificou. digest é o SHA-256 do JSON canônico sem id, state, revision e digest: o mesmo pedido sempre planeja o mesmo digest. O domínio (BC-004) confere ainda o digest e o plano contra os catálogos. Escrito por `dsgeorref ops plan-create`, conferido por `ops plan-show`. 2.1.0 (EPIC-044 Lote 3, aditiva): profiles pode fixar output_profile, o perfil de saída da etapa output; output_profile_id diz o perfil por id@versão. Desde 2.2.0 (EPIC-059 Lote 4, ADR-068 D8): os tipos scene_search_profile, scene_search_request e reference_recipes, fixados pelo SHA-256 como os demais perfis. Desde 2.3.0 (EPIC-060 Lote 2, ADR-069 D6): o tipo acquisition_policy, o SHA-256 da política de aquisição que o plano fixa (na API-004, pelo providerPolicy). Desde 2.4.0 (EPIC-065 Lote 1, ADR-071 D2): variant_of opcional, numa PlanVariant, a nova tentativa algorítmica de outro plano: o digest do plano que ela varia e o do plano raiz da sequência (revision >= 2); entra no digest. O documento plan-variant diz o motivo e o que mudou.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -25,7 +25,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "2.3.0"
+      "const": "2.4.0"
     },
     "id": {
       "type": "string",
@@ -211,6 +211,24 @@
     "digest": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "variant_of": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "root"
+      ],
+      "properties": {
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "root": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
     }
   }
 }

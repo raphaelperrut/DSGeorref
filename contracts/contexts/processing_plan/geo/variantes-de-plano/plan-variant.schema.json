@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/plan-variant/1.0.0",
+  "title": "PlanVariant",
+  "description": "EPIC-065 Lote 1 (ADR-071, REQ-BEX-005, ADR-038). Uma nova tentativa algorítmica e versionada de um ProcessingPlan, depois que a cascata do plano pai rodou: o plano pai, o plano variante (ProcessingPlan 2.4.0 com variant_of, revision do pai + 1), o plano raiz da sequência, o motivo (código da taxonomia de falhas com retryability new_attempt, e a versão da taxonomia), cada mudança (campo, antes e depois: capabilities, profiles.<tipo>, budgets.<campo>, output_profile_id, inputs pelos asset_id e catalogs.<nome>) e o orçamento (no máximo max_variants variantes em sequência desde o raiz; used = revision - 1). Recusada quando nada do algoritmo muda, quando muda o SGV (profiles.sgv_profile ou quality_profile_id), quando o motivo é auto_retry (retry técnico), never ou fora da taxonomia, quando entra imagem que o pai não tinha ou o orçamento acabou. Recalculada dos dois planos ao ser lida.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "parent",
+    "variant",
+    "root",
+    "reason",
+    "changes",
+    "budget"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "parent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_id",
+        "digest",
+        "revision"
+      ],
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan_id",
+        "digest",
+        "revision"
+      ],
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "root": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "taxonomy_version"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+        },
+        "taxonomy_version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "field",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "pattern": "^(capabilities|inputs|output_profile_id|(profiles|budgets|catalogs)\\.[a-z_]+)$"
+          },
+          "before": {},
+          "after": {}
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_variants",
+        "used"
+      ],
+      "properties": {
+        "max_variants": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}

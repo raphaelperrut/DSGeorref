@@ -1,4 +1,4 @@
-"""The ProcessingPlan 2.0.0 (EPIC-029 Lote 3, REQ-UX-002, ADR-051).
+"""The ProcessingPlan 2.x (EPIC-029 Lote 3, REQ-UX-002, ADR-051).
 
 A plan is immutable: the project and the input snapshot it is for, each input image by
 SHA-256, the strategy, the catalogs it was planned against (version and SHA-256), the
@@ -7,7 +7,8 @@ are capabilities, never modes of their own), the profiles pinned by SHA-256, the
 and the SHA-256 of the eligibility report that justified it. `digest` is the SHA-256 of the
 canonical content, without the plan id, state and revision: the same request always plans
 the same digest. A plan parses fail-closed and writes back exactly the document it was
-read from (lossless round trip).
+read from (lossless round trip). Since 2.4.0 a PlanVariant (EPIC-065, ADR-071) carries
+`variant_of`, inside the content digest.
 """
 
 import re
@@ -19,14 +20,16 @@ from ..catalog import PlanError, digest
 from ..catalog.capabilities import PIN_KINDS, PROFILE_KINDS, PROFILE_KINDS_2_1
 from ..catalog.fields import keys
 
-PLAN_SCHEMA_VERSION = "2.3.0"  # 2.3.0: the acquisition policy's pin (EPIC-060, ADR-069 D6)
-# Stored 2.1.0 and 2.2.0 plans stay readable: each version only adds profile kinds
-# (ADR-068 D8: the scene search's pins; ADR-069 D6: the acquisition policy).
+PLAN_SCHEMA_VERSION = "2.4.0"  # 2.4.0: a PlanVariant says what it varies (EPIC-065, ADR-071)
+# Stored 2.1.0 to 2.3.0 plans stay readable: each version only adds (ADR-068 D8: the scene
+# search's pins; ADR-069 D6: the acquisition policy; ADR-071 D2: `variant_of`).
 READ_VERSIONS = {
     "2.1.0": PROFILE_KINDS_2_1,
     "2.2.0": PROFILE_KINDS,
+    "2.3.0": PIN_KINDS,
     PLAN_SCHEMA_VERSION: PIN_KINDS,
 }
+OPTIONAL = {PLAN_SCHEMA_VERSION: ("variant_of",)}  # an optional key, by version
 STRATEGIES = ("classic-first",)
 STATES = ("draft", "validated", "superseded")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -134,13 +137,30 @@ def _fields(record: Mapping[str, Any], where: str) -> None:
         raise PlanError(f"{where}: revision deve ser inteiro >= 1")
 
 
+def _variant_of(value: Any, where: str) -> None:
+    """ADR-071 D2: the plan it varies and the first plan of the chain, by digest."""
+    record = keys(value, ("digest", "root"), f"{where}: variant_of")
+    _match(record["digest"], HEX64, where, "variant_of.digest")
+    _match(record["root"], HEX64, where, "variant_of.root")
+
+
+def _record(document: Any, where: str) -> Mapping[str, Any]:
+    version = document.get("schema_version") if isinstance(document, Mapping) else None
+    if version not in READ_VERSIONS:
+        raise PlanError(f"{where}: schema_version deve ser {' ou '.join(READ_VERSIONS)}")
+    present = tuple(k for k in OPTIONAL.get(version, ()) if k in document)
+    return keys(document, (*PLAN_KEYS, *present), where)
+
+
 def parse_plan(document: Any) -> ProcessingPlan:
     """Shape only; `plan_violations` checks the plan against the catalogs."""
     where = "ProcessingPlan"
-    record = keys(document, PLAN_KEYS, where)
-    if record.get("schema_version") not in READ_VERSIONS:
-        raise PlanError(f"{where}: schema_version deve ser {' ou '.join(READ_VERSIONS)}")
+    record = _record(document, where)
     _fields(record, where)
+    if "variant_of" in record:
+        _variant_of(record["variant_of"], where)
+        if record["revision"] < 2:
+            raise PlanError(f"{where}: uma variante tem revision >= 2")
     if record["digest"] != content_digest(record):
         raise PlanError(f"{where}: digest não confere com o conteúdo")
     return ProcessingPlan(dict(record))

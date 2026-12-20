@@ -116,7 +116,7 @@ def test_guided_bounded_search_ranking_uncertainty_reproducible() -> None:
     recipes = _json(RECIPES)
     document = _plan(found, recipes)
     jsonschema.validate(document, _json(PLAN_SCHEMA))
-    assert document["schema_version"] == "2.3.0"
+    assert document["schema_version"] == "2.4.0"
     assert document["capabilities"][0] == "busca-espacotemporal@1.0.0"
     assert document["budgets"]["network"] is True
     assert document["profiles"]["scene_search_profile"] == found["profile"]["sha256"]
