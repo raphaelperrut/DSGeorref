@@ -1,0 +1,473 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/ground-control-points/1.0.0",
+  "title": "DSGeorref — GCPs tipados e versionados de um par",
+  "description": "EPIC-063 (ADR-070, ADR-048, ADR-041; REQ-GCP-002, REQ-CRS-001). Uma versão imutável dos GCPs de um par. A versão 1 vem da seleção do EPIC-052 (<par>.gcps.json); as mudanças do operador fazem a versão seguinte, que aponta a anterior pelo SHA-256. Cada ponto tem id estável, origem (automatic ou operator), estado (used, discarded com o motivo da seleção, rejected com o motivo do operador, withdrawn para ponto do operador retirado) e histórico. Coordenadas medidas no pixel da foto (canto superior esquerdo, coluna e linha) e no CRS métrico de trabalho da referência; derivadas no CRS do produto (target), em WGS 84 (discovery, longitude e latitude) e em EPSG:3857 (display). Cada espaço declara CRS, ordem dos eixos e unidade; transforms guarda a cadeia: pixel -> reference pela homografia do candidato, reference -> derivados pela operação pyproj (always_xy).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "set_id",
+    "version",
+    "previous_sha256",
+    "created_at",
+    "created_by",
+    "provenance",
+    "spaces",
+    "transforms",
+    "points",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "set_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_sha256": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "origin",
+        "candidate_sha256"
+      ],
+      "properties": {
+        "origin": {
+          "enum": [
+            "automatic_selection",
+            "operator_import"
+          ]
+        },
+        "candidate_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "selection_sha256": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          ]
+        },
+        "photo_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "reference_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profile": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "source": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "spaces": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pixel",
+        "reference",
+        "target",
+        "discovery",
+        "display"
+      ],
+      "properties": {
+        "pixel": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "crs",
+            "axis_order",
+            "unit",
+            "convention",
+            "width",
+            "height"
+          ],
+          "properties": {
+            "crs": {
+              "type": "null"
+            },
+            "axis_order": {
+              "const": "column_row"
+            },
+            "unit": {
+              "const": "pixel"
+            },
+            "convention": {
+              "const": "target_pixel_corner_origin"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "reference": {
+          "type": "object",
+          "required": [
+            "crs",
+            "axis_order",
+            "unit"
+          ],
+          "properties": {
+            "crs": {
+              "type": "string",
+              "pattern": "^EPSG:[0-9]{4,6}$"
+            },
+            "axis_order": {
+              "enum": [
+                "easting_northing"
+              ]
+            },
+            "unit": {
+              "const": "metre"
+            }
+          },
+          "additionalProperties": false
+        },
+        "target": {
+          "type": "object",
+          "required": [
+            "crs",
+            "axis_order",
+            "unit"
+          ],
+          "properties": {
+            "crs": {
+              "type": "string",
+              "pattern": "^EPSG:[0-9]{4,6}$"
+            },
+            "axis_order": {
+              "enum": [
+                "easting_northing",
+                "longitude_latitude"
+              ]
+            },
+            "unit": {
+              "enum": [
+                "metre",
+                "degree"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "discovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "crs",
+            "axis_order",
+            "unit"
+          ],
+          "properties": {
+            "crs": {
+              "const": "EPSG:4326"
+            },
+            "axis_order": {
+              "const": "longitude_latitude"
+            },
+            "unit": {
+              "const": "degree"
+            }
+          }
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "crs",
+            "axis_order",
+            "unit"
+          ],
+          "properties": {
+            "crs": {
+              "const": "EPSG:3857"
+            },
+            "axis_order": {
+              "const": "easting_northing"
+            },
+            "unit": {
+              "const": "metre"
+            }
+          }
+        }
+      }
+    },
+    "transforms": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "method"
+        ],
+        "properties": {
+          "from": {
+            "enum": [
+              "pixel",
+              "reference"
+            ]
+          },
+          "to": {
+            "enum": [
+              "reference",
+              "target",
+              "discovery",
+              "display"
+            ]
+          },
+          "method": {
+            "enum": [
+              "homography",
+              "pyproj"
+            ]
+          },
+          "candidate_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "operation": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "point_id",
+          "origin",
+          "state",
+          "reason",
+          "pixel",
+          "reference",
+          "target",
+          "discovery",
+          "display",
+          "residual_m",
+          "history"
+        ],
+        "properties": {
+          "point_id": {
+            "type": "string",
+            "pattern": "^gcp-[a-f0-9]{16}$"
+          },
+          "origin": {
+            "enum": [
+              "automatic",
+              "operator"
+            ]
+          },
+          "state": {
+            "enum": [
+              "used",
+              "discarded",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "pixel": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "reference": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "target": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "discovery": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "display": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number"
+            }
+          },
+          "residual_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "history": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "change"
+              ],
+              "properties": {
+                "version": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "change": {
+                  "enum": [
+                    "selected",
+                    "discarded",
+                    "moved",
+                    "rejected",
+                    "reinstated",
+                    "added",
+                    "withdrawn"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "points",
+        "used",
+        "discarded",
+        "rejected",
+        "withdrawn",
+        "operator",
+        "by_reason"
+      ],
+      "properties": {
+        "points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "discarded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "withdrawn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "operator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "by_reason": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "estimator_outlier",
+            "high_residual",
+            "cell_quota",
+            "too_close"
+          ],
+          "properties": {
+            "estimator_outlier": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "high_residual": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cell_quota": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "too_close": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}
