@@ -356,3 +356,7 @@ contracts/contexts/reference_discovery/geo/aquisicao/acquisition-ledger.schema.j
 contracts/contexts/reference_discovery/geo/aquisicao/examples/acquisition-policy.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/aquisicao/examples/acquisition-consent.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/aquisicao/examples/acquisition-ledger.example.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/pontos-de-controle/README.md,BC-011,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/pontos-de-controle/ground-control-points.schema.json,BC-011,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/pontos-de-controle/examples/ground-control-points.example.json,BC-011,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/pontos-de-controle/examples/ground-control-points-v2.example.json,BC-011,contexts,VERSIONED,NO

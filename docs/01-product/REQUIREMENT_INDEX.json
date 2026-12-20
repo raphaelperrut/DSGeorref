@@ -2860,7 +2860,7 @@
         "EPIC-093"
       ],
       "evidence_or_test": "test_pixel_reference_target_discovery_coordinate_roundtrip",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-CRS-001-o-dominio-separa-pixel-origem-referencia-crs-metrico-de-trabalho-alvo-de.md",
       "owning_context": "BC-011",
