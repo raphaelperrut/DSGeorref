@@ -1609,8 +1609,20 @@
       "pt-BR": "velocidade de download em MB/s para a estimativa (padrão 0,4)"
     },
     "arg.plan_no_ask": {
-      "en": "do not ask: download (as without a terminal)",
-      "pt-BR": "não pergunta: baixa (como sem terminal)"
+      "en": "do not ask: no consent is given; only what the acquisition policy downloads by itself (as without a terminal)",
+      "pt-BR": "não pergunta: não há consentimento; só baixa o que a política de aquisição baixa sozinha (como sem terminal)"
+    },
+    "arg.acquisition_policy": {
+      "en": "the acquisition policy (acquisition-policy 1.0.0, e.g. infra/discovery-profiles/aquisicao-0.1.0.json)",
+      "pt-BR": "a política de aquisição (acquisition-policy 1.0.0, por exemplo infra/discovery-profiles/aquisicao-0.1.0.json)"
+    },
+    "arg.plan_by": {
+      "en": "who consents to the download (asked when missing)",
+      "pt-BR": "quem autoriza o download (perguntado quando falta)"
+    },
+    "arg.scene_plan": {
+      "en": "the folder of the round's reference-plan (plano.json, aquisicao.json, consentimento.json)",
+      "pt-BR": "a pasta do reference-plan da rodada (plano.json, aquisicao.json, consentimento.json)"
     }
   },
   "argparse": {

@@ -116,7 +116,7 @@ def test_guided_bounded_search_ranking_uncertainty_reproducible() -> None:
     recipes = _json(RECIPES)
     document = _plan(found, recipes)
     jsonschema.validate(document, _json(PLAN_SCHEMA))
-    assert document["schema_version"] == "2.2.0"
+    assert document["schema_version"] == "2.3.0"
     assert document["capabilities"][0] == "busca-espacotemporal@1.0.0"
     assert document["budgets"]["network"] is True
     assert document["profiles"]["scene_search_profile"] == found["profile"]["sha256"]
@@ -139,6 +139,7 @@ def test_a_stored_2_1_0_plan_is_still_read() -> None:
     may not use the new kinds."""
     document = _json(PLANNING / "examples/processing-plan.example.json")
     document["schema_version"] = "2.1.0"
+    document["profiles"].pop("acquisition_policy")  # 2.3.0 (EPIC-060)
     document["digest"] = plan.content_digest(document)
     assert plan.parse_plan(document).document["schema_version"] == "2.1.0"
     document["profiles"]["scene_search_profile"] = "0" * 64

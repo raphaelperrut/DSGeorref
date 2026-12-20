@@ -1,6 +1,7 @@
-"""`dsgeorref ops reference-plan BUSCA --request FILE --recipes FILE --catalogues FILE --out DIR
-[--scenes DIR] [--speed-mb-s N]` (EPIC-059 Lote 6e, ADR-068 D18, the Owner's decision of
-17/12/2026): before downloading, what a round of the search needs and how long it takes.
+"""`dsgeorref ops reference-plan BUSCA --request FILE --recipes FILE --catalogues FILE
+--out DIR --acquisition-policy FILE [--by NOME] [--scenes DIR] [--speed-mb-s N]` (EPIC-059
+Lote 6e, ADR-068 D18, the Owner's decision of 17/12/2026): before downloading, what a round
+of the search needs and how long it takes.
 
 - By source, the scenes to have: the chosen ones and those that may complete a photo they do
   not cover whole (the mosaic, D20: `possible`), each with its files (the recipe's bands),
@@ -20,10 +21,17 @@
 Writes `plano.json`, `plano.gpkg` (EPSG:4326; layers `areas`, the photos still to cover, and
 `cenas`, the scenes, coloured by what to do) and `baixar-<fonte>.txt`, the URLs.
 
-Asked (D18, with a terminal, when a scene surely needed is missing; the mosaic's possible ones
-alone are downloaded if needed, unasked): download now, or the operator has (or will
-download) the scenes into a folder: the answer, `decision` (`download` or `folder`) and
-`scenes`, goes into the report for the AST-10 script to follow. Without a terminal, `download`.
+The acquisition policy (EPIC-060 Lote 2, ADR-069, acquiring.py) decides each scene shown:
+`have` (a file here or the operator's folder, D7), `automatic` (free, authorised, of known
+size, within the policy's limits, D4), `needs_consent`, `operator` (behind an account), or
+`blocked` (paid or ambiguous, in every mode, D5) and `not_acquired` (mode `none`). The preview
+is bound to the policy by `preview_sha256`; `aquisicao.json` starts the round's ledger.
+Asked (D18, with a terminal, only when a scene needs consent): 1) download now, written as the
+operator's consent (`consentimento.json`: by `--by` or asked, when, the preview's and the
+policy's SHA-256 and the scenes); 2) the operator has (or will download) the scenes into a
+folder. The answer, `decision` (`download` or `folder`) and `scenes`, goes into the report for
+the AST-10 script to follow. Without a terminal, no consent: `folder` (D4, never silent);
+only the scenes the policy downloads by itself go `download` unasked.
 Exit 0 nothing missing or decided to download; 3 something left to the operator; 1 unusable.
 """
 
@@ -42,6 +50,7 @@ from dsgeorref_geo.contexts.reference_discovery.domain.scenes.recipes import (
     sibling,
 )
 
+from . import acquiring as acq
 from . import alternative_mosaic as am
 from .checking import load
 
@@ -85,7 +94,7 @@ def _row(scene: Mapping[str, Any], role: str, recipes: Recipes, have: Path | Non
         "source_id": scene["source_id"], "scene_id": scene["scene_id"],
         "date": str(scene["datetime"])[:10],
         "path_row": f"{found.group(1)}/{found.group(2)}" if found else "",
-        "role": role, "action": action,
+        "role": role, "action": action, "availability": scene["availability"],
         "files": [{"name": n, "url": None if local else f"{folder}/{n}"} for n in names],
         "bytes": None if size is None else int(size) * len(names),
         "footprint": scene["footprint"],
@@ -250,20 +259,23 @@ def _question(summary: Mapping[str, Any], sure: list[Any], maybe: list[Any]) -> 
 
 def _decide(summary: Mapping[str, Any], rows: list[dict[str, Any]], scenes: Path | None,
             ask: Ask) -> dict[str, Any]:  # fmt: skip
-    """D18: download now, or the operator's folder (asked when a scene surely needed is
-    missing; the mosaic's possible scenes alone are downloaded only if needed, unasked)."""
+    """D18 under the policy (ADR-069 D4): asked only when a scene needs consent; the scenes
+    the policy downloads by itself go unasked. `consent`: the scenes consented to."""
     folder = None if scenes is None else str(scenes)
-    sure = [r for r in rows if r["action"] != "have" and r["role"] != "possible"]
-    maybe = [r for r in rows if r["action"] != "have" and r["role"] == "possible"]
-    if not sure:
-        return {"decision": "download" if maybe else "folder", "scenes": folder}
-    question = _question(summary, sure, maybe)
-    answer = ask(question, "1").strip()
+    gets = [r for r in rows if r["acquisition"]["action"] in acq.GETS]
+    needs = [r for r in gets if r["acquisition"]["action"] == "needs_consent"]
+    if not needs:
+        return {"decision": "download" if gets else "folder", "scenes": folder, "consent": []}
+    sure = [r for r in needs if r["role"] != "possible"]
+    question = _question(summary, sure, [r for r in needs if r["role"] == "possible"])
+    answer = ask(question, "2").strip()  # never a silent consent (D4)
     if answer not in ("1", "2"):
         raise SceneError(f"resposta inválida: {answer} (1 ou 2)")
     if answer == "1":
-        return {"decision": "download", "scenes": folder}
-    return {"decision": "folder", "scenes": ask("Pasta das cenas", folder).strip()}
+        consent = [r["scene_id"] for r in needs]
+        return {"decision": "download", "scenes": folder, "consent": consent}
+    given = ask("Pasta das cenas", folder or "").strip() or None
+    return {"decision": "folder", "scenes": given, "consent": []}
 
 
 def _read(search: Path, options: Mapping[str, Any]) -> Any:
@@ -279,23 +291,32 @@ def _read(search: Path, options: Mapping[str, Any]) -> Any:
     if speed <= 0:
         raise SceneError("--speed-mb-s deve ser positivo")
     have = None if options.get("scenes") is None else Path(options["scenes"])
-    return document, request, recipes, listless, out, speed, have
+    if not options.get("acquisition_policy"):
+        raise SceneError("falta --acquisition-policy (a política de aquisição, ADR-069)")
+    policy = acq.read_policy(Path(options["acquisition_policy"]))
+    return document, request, recipes, listless, out, speed, have, policy
 
 
 def plan_file(search: Path, options: Mapping[str, Any], ask: Ask) -> tuple[dict[str, Any], int]:
-    """`options`: request, recipes, catalogues, profile, out, scenes, speed_mb_s."""
+    """`options`: request, recipes, catalogues, profile, out, scenes, speed_mb_s,
+    acquisition_policy, by."""
     try:
-        document, request, recipes, listless, out, speed, have = _read(search, options)
+        document, request, recipes, listless, out, speed, have, policy = _read(search, options)
         rows = _scenes(document, request, recipes, have)
         known = {r["scene_id"] for r in rows}
         rows += [r for r in _locked(document, recipes, have) if r["scene_id"] not in known]
+        acq.decide_rows(rows, policy[0])
         waiting = _waiting(document, request, listless)
         summary = _summary(rows, speed)
+        head = acq.plan_head(request, document, policy[1], rows)
         decision = _decide(summary, rows, have, ask)
+        by = acq.who(options.get("by"), ask, bool(decision["consent"]))
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     accounts = {r["source_id"] for r in rows if r["action"] == "account"}
-    report = {"ok": True, "search_id": document.get("search_id"), **decision,
+    report = {"ok": True, "search_id": document.get("search_id"),
+              **{k: v for k, v in decision.items() if k != "consent"},
+              "acquisition": acq.plan_note(policy[0], head, by),
               "summary": summary,
               "portals": {s: PORTALS.get(s, "") for s in sorted({*listless, *accounts})},
               "scenes_needed": [{k: v for k, v in r.items() if k != "footprint"} for r in rows],
@@ -304,6 +325,7 @@ def plan_file(search: Path, options: Mapping[str, Any], ask: Ask) -> tuple[dict[
                         "indice-<fonte>.json"]}  # fmt: skip
     _write(out, report, rows, waiting)
     _indexes(rows, out)
+    report["acquisition"]["states"] = acq.close_plan(out, head, rows, decision, by)
     left = decision["decision"] == "folder" and any(r["action"] != "have" for r in rows)
     return report, LEFT if left or waiting else OK
 

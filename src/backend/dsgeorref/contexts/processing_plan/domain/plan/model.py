@@ -16,12 +16,17 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..catalog import PlanError, digest
-from ..catalog.capabilities import PROFILE_KINDS, PROFILE_KINDS_2_1
+from ..catalog.capabilities import PIN_KINDS, PROFILE_KINDS, PROFILE_KINDS_2_1
 from ..catalog.fields import keys
 
-PLAN_SCHEMA_VERSION = "2.2.0"  # 2.2.0: the scene search's pins (EPIC-059)
-# A stored 2.1.0 plan stays readable: 2.2.0 only adds profile kinds (ADR-068 D8).
-READ_VERSIONS = {"2.1.0": PROFILE_KINDS_2_1, PLAN_SCHEMA_VERSION: PROFILE_KINDS}
+PLAN_SCHEMA_VERSION = "2.3.0"  # 2.3.0: the acquisition policy's pin (EPIC-060, ADR-069 D6)
+# Stored 2.1.0 and 2.2.0 plans stay readable: each version only adds profile kinds
+# (ADR-068 D8: the scene search's pins; ADR-069 D6: the acquisition policy).
+READ_VERSIONS = {
+    "2.1.0": PROFILE_KINDS_2_1,
+    "2.2.0": PROFILE_KINDS,
+    PLAN_SCHEMA_VERSION: PIN_KINDS,
+}
 STRATEGIES = ("classic-first",)
 STATES = ("draft", "validated", "superseded")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")

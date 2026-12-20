@@ -39,3 +39,13 @@ Faltavam três coisas:
 - Nenhum estado e nenhuma capacidade compram nada.
 - Os parâmetros (modo, fontes, limites) ficam no perfil, nunca no código.
 - A ADR-047 continua dona do boundary de providers e cache. Esta ADR detalha a aquisição governada que a ADR-047 exige.
+
+## Implementação
+
+- **Lote 1 (PR #1290):** domínio, contratos, perfil padrão e REQ-SRC-005.
+- **Lote 2 (CLI 1.83.0):**
+  - `ops reference-plan --acquisition-policy FILE [--by NOME]` decide cada cena da prévia pela política e prende a prévia a ela (`preview_sha256`). Só pergunta quando alguma cena pede consentimento. Responder 1 grava `consentimento.json`. Sem terminal, nada é consentido. O registro da rodada começa em `aquisicao.json`.
+  - `ops reference-prepare --download` exige `--plan` e `--acquisition-policy`, e recusa outra política ou um plano alterado depois da prévia. Só baixa o que a política baixa sozinha ou o que o consentimento cobre, e continua o registro (baixada ou fornecida, depois usada).
+  - Código em `geometric_quality/adapters/corpus/acquiring.py`.
+  - ProcessingPlan 2.3.0, com pedido e contexto 1.3.0: o tipo `acquisition_policy` em `profiles`. Na API-004, `providerPolicy` é o SHA-256 da política e vira esse pin; ele não pode discordar de um `acquisition_policy:` em `profileIds`. Planos 2.1.0 e 2.2.0 guardados continuam legíveis.
+  - O roteiro do AST-10 ganhou `-Aquisicao` e `-Quem`.

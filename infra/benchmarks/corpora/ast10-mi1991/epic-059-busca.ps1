@@ -26,7 +26,13 @@
 #    precisa, o tamanho e o tempo estimado, e pergunta: 1) baixar agora, 2) as cenas já estão
 #    (ou estarão) numa pasta sua. Em rodada-N\plano ficam plano.gpkg (as áreas e as cenas),
 #    baixar-<fonte>.txt e, para fonte com login (MSS), indice-<fonte>.json, que vai junto das
-#    cenas baixadas como dsgeorref-scenes.json para entrar na próxima vez por -Pastas;
+#    cenas baixadas como dsgeorref-scenes.json para entrar na próxima vez por -Pastas.
+#    Desde o EPIC-060 Lote 2 (ADR-069), a política de aquisição (-Aquisicao, padrão
+#    aquisicao-0.1.0: prévia com consentimento) decide cada cena: paga ou ambígua nunca é
+#    baixada; com login fica para você; o resto só com o seu consentimento (responder 1 grava
+#    plano\consentimento.json com -Quem e a hora) ou, com uma política automatic, sozinho
+#    dentro dos limites. -SemPerguntar não consente nada. O registro da rodada fica em
+#    plano\aquisicao.json e continua no aquisicao.json das alternativas;
 # 5. a cascata (Lote 6c, D16 e D17): reference-next leva à rodada seguinte só as fotos que o
 #    SGV não aceitou, sem as fontes que cada uma já tentou, e os passos 2 a 4 se repetem
 #    (rodada-1, rodada-2...; até -MaxRodadas) até não sobrar foto; no fim, reference-cascade
@@ -60,6 +66,8 @@ param(
     [switch]$SemPonte,
     [int]$MaxRodadas = 4,
     [switch]$SemPerguntar,
+    [string]$Aquisicao = "infra\discovery-profiles\aquisicao-0.1.0.json",
+    [string]$Quem = "",
     [string]$Projeto = ""
 )
 
@@ -90,6 +98,8 @@ $Pasta = @()
 foreach ($p in $Pastas) { $Pasta += @("--folder", $p) }
 $Perguntar = @()
 if ($SemPerguntar) { $Perguntar = @("--no-ask") }
+$PoliticaAquisicao = @("--acquisition-policy", $Aquisicao)
+if ($Quem) { $Perguntar += @("--by", $Quem) }
 $Ponte = @("--bridge-profile", $PerfilPonte, "--sgv-profile", $SGV)
 if ($SemPonte) { $Ponte = @("--no-bridge") }
 
@@ -132,11 +142,15 @@ foreach ($Particao in $Particoes) {
         $Alternativas = "$Corpus\alternativas\$Nome-$Particao-$k"
         if (Test-Path $Alternativas) { throw "$Alternativas já existe: escolha outro -Nome" }
         # D18: antes de baixar, o que a rodada precisa e quanto tempo leva; pergunta se baixa
-        # agora ou se as cenas estão (ou estarão) numa pasta sua (-SemPerguntar: baixa).
-        $null = Ops "reference-plan" "$R\reference-plan.json" (@("$R\busca", "--request", $Atual, "--recipes", $Receitas, "--catalogues", $Catalogos, "--profile", $PerfilBusca, "--out", "$R\plano", "--scenes", $Cenas) + $Perguntar)
+        # agora (o seu consentimento) ou se as cenas estão (ou estarão) numa pasta sua
+        # (-SemPerguntar: nada é consentido; só o que a política baixa sozinha).
+        $null = Ops "reference-plan" "$R\reference-plan.json" (@("$R\busca", "--request", $Atual, "--recipes", $Receitas, "--catalogues", $Catalogos, "--profile", $PerfilBusca, "--out", "$R\plano", "--scenes", $Cenas) + $PoliticaAquisicao + $Perguntar)
         $plano = Get-Content -Raw -Encoding utf8 "$R\reference-plan.json" | ConvertFrom-Json
-        $Baixar = @("--scenes", $Cenas, "--download", "--catalogues", $Catalogos, "--policy", $Politica)
-        if ($plano.decision -eq "folder" -and $plano.scenes) { $Baixar = @("--scenes", $plano.scenes) }
+        $DaRodada = @("--plan", "$R\plano") + $PoliticaAquisicao
+        $Baixar = @("--scenes", $Cenas, "--download", "--catalogues", $Catalogos, "--policy", $Politica) + $DaRodada
+        if ($plano.decision -eq "folder") {
+            $Baixar = @("--scenes", $(if ($plano.scenes) { $plano.scenes } else { $Cenas })) + $DaRodada
+        }
         $null = Ops "reference-prepare" "$R\reference-prepare.json" (@("$R\busca", "--request", $Atual, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $Alternativas, "--root", $Corpus) + $Baixar + $Ponte)
         $Pares = @()
         if (Test-Path "$Alternativas\prepared.json") {

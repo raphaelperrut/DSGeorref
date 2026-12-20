@@ -7,6 +7,7 @@ synthetic world of the pair, in UTM zone 23 north (as the USGS publishes it): th
 grid as the reference 10 000 km to the north, so the carried points are known exactly."""
 
 import json
+import shutil
 import warnings
 from pathlib import Path
 from typing import Any
@@ -18,6 +19,7 @@ import pytest
 import rasterio
 from conftest import CORPUS, POSITIVE, build_corpus, matching_profile, run
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import alternative_references as ar
+from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import reference_plan as rp
 from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.positioning import (
     position as scene_position,
 )
@@ -40,6 +42,8 @@ SEARCH = ROOT / "contracts/contexts/reference_discovery/geo/busca-espacotemporal
 PROFILE = ROOT / "infra/discovery-profiles/busca-espacotemporal-0.1.0.json"
 RECIPES = ROOT / "infra/discovery-profiles/receitas-de-referencia-0.1.0.json"
 MASKS = ROOT / "contracts/contexts/georeferencing/geo/mascara-analitica"
+ACQUISITION_POLICY = ROOT / "infra/discovery-profiles/aquisicao-0.1.0.json"
+ACQUISITION = ROOT / "contracts/contexts/reference_discovery/geo/aquisicao"
 MASK_PROFILE = MASKS / "examples/mask-profile.example.json"
 TARGET = "faixa-a-alvo-1"
 NEW_PAIR = f"{POSITIVE}-landsat-tm"
@@ -297,11 +301,26 @@ def test_ops_reference_request_asks_for_the_photos_left_without_result(
     assert code == sr.UNUSABLE
 
 
+def _round_plan(tmp_path: Path, search: Path, request: Path, answer: str, name: str) -> Path:
+    """The round's reference-plan (EPIC-060 Lote 2): the policy's preview and, answered 1,
+    the operator's consent."""
+    out = tmp_path / name
+    options = {"request": str(request), "recipes": str(RECIPES), "profile": str(PROFILE),
+               "catalogues": str(ROOT / "infra/sources/busca-de-cenas/catalogos-de-cenas.json"),
+               "out": str(out), "scenes": None, "acquisition_policy": str(ACQUISITION_POLICY),
+               "by": "raphaelperrut"}  # fmt: skip
+    answers = iter([answer, ""])
+    rp.plan_file(search, options, lambda question, default: next(answers))
+    return out
+
+
 def test_reference_prepare_downloads_what_a_catalogue_scene_lacks(
     tmp_path: Path, pair: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """--download hands the scene's own file and its sibling to the gateway (the downloader is
-    tested on the local mirror in tests/geo/reference_discovery); then it is prepared."""
+    tested on the local mirror in tests/geo/reference_discovery); then it is prepared. Since
+    EPIC-060 Lote 2 (ADR-069) only what the round's plan shows and the operator consented to,
+    and the ledger goes on: downloaded, then used."""
     manifest, root = build_corpus(tmp_path, pair)
     served = _landsat(tmp_path / "servidor", pair.reference)
     asked: list[list[str]] = []
@@ -316,7 +335,7 @@ def test_reference_prepare_downloads_what_a_catalogue_scene_lacks(
             self.folder.mkdir(parents=True, exist_ok=True)
             for name in names:
                 (self.folder / name).write_bytes((served.parent / name).read_bytes())
-                self.done.append({"file": name})
+                self.done.append({"scene_id": scene["scene_id"], "file": name})
 
     monkeypatch.setattr(ar, "SceneDownloads", Downloads)
     search, request = _search(tmp_path, pair, served, f"https://data.inpe.br/x/{served.name}")
@@ -326,9 +345,44 @@ def test_reference_prepare_downloads_what_a_catalogue_scene_lacks(
     assert code == ar.UNUSABLE and "--catalogues" in report["problems"][0]
     full = without | {"catalogues": "c.json", "policy": "p.json"}
     report, code = ar.prepare_file(search, full)
+    assert code == ar.UNUSABLE and "--plan" in report["problems"][0]  # never without the policy
+    refused = full | {"plan": str(_round_plan(tmp_path, search, request, "2", "plano-2")),
+                      "acquisition_policy": str(ACQUISITION_POLICY)}  # fmt: skip
+    report, code = ar.prepare_file(search, refused)
+    assert code == ar.PARTIAL and asked == [], report
+    assert "sem consentimento" in report["left_out"][0]["reason"]
+    shutil.rmtree(Path(options["out"]))
+    plan = _round_plan(tmp_path, search, request, "1", "plano-1")
+    consented = {"plan": str(plan), "acquisition_policy": str(ACQUISITION_POLICY)}
+    report, code = ar.prepare_file(search, full | consented)
     assert code == ar.OK and report["pairs"] == [NEW_PAIR], report
     assert asked == [[served.name, f"{TM}_SR_B2.tif"]]
     assert [d["file"] for d in report["downloaded"]] == asked[0]
+    assert report["acquisition"]["states"] == {TM: "used"}
+    ledger = _load(Path(options["out"]) / "aquisicao.json")
+    jsonschema.validate(ledger, _load(ACQUISITION / "acquisition-ledger.schema.json"))
+    assert [e["state"] for e in ledger["entries"]] == [
+        "searched", "selected", "previewed", "consented", "downloaded", "used"]  # fmt: skip
+
+
+def test_a_plan_of_another_policy_or_edited_after_its_preview_is_refused(
+    tmp_path: Path, pair: Any
+) -> None:
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red)
+    plan = _round_plan(tmp_path, search, request, "1", "plano")
+    options = _options(request, manifest, root) | {"plan": str(plan)}
+    other = tmp_path / "outra.json"
+    other.write_text(json.dumps(_load(ACQUISITION_POLICY) | {"mode": "automatic"}), "utf-8")
+    report, code = ar.prepare_file(search, options | {"acquisition_policy": str(other)})
+    assert code == ar.UNUSABLE and "não é a do plano" in report["problems"][0]
+    shown = _load(plan / "plano.json")
+    shown["scenes_needed"][0]["bytes"] = 1  # a smaller download than the one consented to
+    (plan / "plano.json").write_text(json.dumps(shown), "utf-8")
+    own = {"acquisition_policy": str(ACQUISITION_POLICY)}
+    report, code = ar.prepare_file(search, options | own)
+    assert code == ar.UNUSABLE and "mudou depois da prévia" in report["problems"][0]
 
 
 def test_the_ast10_search_script_calls_only_commands_of_the_cli() -> None:
@@ -778,3 +832,19 @@ def test_a_photo_two_chosen_scenes_cover_is_paired_once(tmp_path: Path, pair: An
     assert made["pairs"] == [NEW_PAIR] and made["coverage"][TARGET] >= 0.95
     assert [m["used"] for m in made["mosaic"]] == [True]
     assert len(report["already_covered"]) == 1
+
+
+def test_a_scene_of_the_operator_folder_is_provided_not_acquired(tmp_path: Path, pair: Any) -> None:
+    """ADR-069 D7: the operator's folder is no acquisition: no consent, and the ledger says it
+    was provided, then used."""
+    manifest, root = build_corpus(tmp_path, pair)
+    red = _landsat(tmp_path / "landsat", pair.reference)
+    search, request = _search(tmp_path, pair, red)
+    plan = _round_plan(tmp_path, search, request, "1", "plano")
+    assert not (plan / "consentimento.json").exists()
+    options = _options(request, manifest, root) | {
+        "plan": str(plan), "acquisition_policy": str(ACQUISITION_POLICY)}  # fmt: skip
+    report, code = ar.prepare_file(search, options)
+    assert code == ar.OK and report["acquisition"]["states"] == {TM: "used"}, report
+    ledger = _load(Path(options["out"]) / "aquisicao.json")
+    assert [e["state"] for e in ledger["entries"]][-2:] == ["provided", "used"]

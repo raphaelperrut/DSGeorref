@@ -21,7 +21,7 @@ from ...domain.catalog.capabilities import PROFILE_KINDS
 from ...domain.plan import Blocked, ProcessingPlan, build_plan, execution_snapshot, parse_plan
 from ...domain.planner import CONTEXT_SCHEMA_VERSION, eligibility, parse_context
 from .errors import ApiError
-from .requests import asset_ids, idempotency_key, plan_request, profile_pins
+from .requests import asset_ids, idempotency_key, plan_request, profile_pins, provider_policy
 
 CREATE = "post_projects_projectid_processing_plans"
 # Looks the given assets of a project up in BC-003: id -> SHA-256 of the ready ones.
@@ -66,11 +66,8 @@ class Plans:
         self, credential: Any, key: Any, project: UUID, body: Mapping[str, Any]
     ) -> ProcessingPlan:
         key = idempotency_key(key)
-        ids, pins = asset_ids(body.get("assetIds")), profile_pins(body.get("profileIds"))
-        if body.get("providerPolicy") is not None:
-            raise ApiError(
-                "validation_failed", "providerPolicy: aquisição automática é do EPIC-060"
-            )
+        ids = asset_ids(body.get("assetIds"))
+        pins = provider_policy(body.get("providerPolicy"), profile_pins(body.get("profileIds")))
         actor = self.access.authorize(credential, "processing_plan:create", project, mutation=True)
         found = self.assets(project, ids)
         if any(i not in found for i in ids):

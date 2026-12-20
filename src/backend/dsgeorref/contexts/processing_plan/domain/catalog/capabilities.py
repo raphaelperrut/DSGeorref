@@ -36,6 +36,9 @@ PROFILE_KINDS = (
     "scene_search_request",
     "reference_recipes",
 )
+# EPIC-060 Lote 2 (ADR-069 D6): a plan also pins the acquisition policy by SHA-256. No
+# capability asks for it as its profile: it rules what the scene search may download.
+PIN_KINDS = (*PROFILE_KINDS, "acquisition_policy")
 RASTER = "georeferenced_raster"
 SEARCH_ONLY = ("reference_candidates",)
 CAPABILITY_KEYS = (
