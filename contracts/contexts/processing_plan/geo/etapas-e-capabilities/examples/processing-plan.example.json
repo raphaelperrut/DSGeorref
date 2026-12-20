@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.2.0",
+  "schema_version": "2.3.0",
   "id": "0193b1a0-0000-7000-8000-000000000001",
   "project_id": "0193b1a0-0000-7000-8000-000000000002",
   "input_snapshot_id": "0193b1a0-0000-7000-8000-000000000003",
@@ -34,6 +34,7 @@
     "proveniencia@1.0.0"
   ],
   "profiles": {
+    "acquisition_policy": "7feb811942295422dc3837cdc4b67e97e92a28e18a10849a6a28cc7c3e23a11b",
     "matching_profile": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003",
     "output_profile": "f81b97b9cacc53a9c39eef391f696f296a07c91da47f01d36fbc8e0595bde8e9",
     "search_profile": "68ee5f4795c8345fa64fce7c42b59cfa08a12f624007824626613a35180d38d1",
@@ -43,8 +44,8 @@
     "work_units_per_item": 8,
     "network": false
   },
-  "eligibility_sha256": "1d0703493cc7fe8c345699ff7849497c22eb34d393d5f5d50e745611a209366a",
+  "eligibility_sha256": "ec1cbb70cfc75230c3f239cf8e9b0daacba22415d656ea55e1c086208813c23b",
   "state": "validated",
   "revision": 1,
-  "digest": "2c0753a499fd3cbcd1e9e11d1b8f17db307a693f0685a969e3057aa7afcf3a12"
+  "digest": "818fc05acee2cbc659c982edf73f0ae2e1ac2bfbbf56d092f1bb39665edd14bd"
 }

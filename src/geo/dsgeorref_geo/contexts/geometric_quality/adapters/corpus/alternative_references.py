@@ -1,6 +1,7 @@
 """`dsgeorref ops reference-prepare BUSCA --request FILE --profile FILE --manifest FILE
 --recipes FILE --out DIR [--root DIR] [--scenes DIR] [--download --catalogues FILE --policy FILE
-[--audit FILE]]` (EPIC-059 Lote 3, ADR-068 D7, D9; download, Lote 5a).
+--plan DIR --acquisition-policy FILE [--audit FILE]]` (EPIC-059 Lote 3, ADR-068 D7, D9;
+download, Lote 5a; under the acquisition policy, EPIC-060 Lote 2, ADR-069).
 
 Makes the scenes a search chose (`reference-search` 1.0.0 in BUSCA, checked against its
 request and profile) the references of the photos they cover, by each source's recipe
@@ -14,6 +15,11 @@ against them (alternative_manifest.py), so that `georef-run --pair` runs only th
   or refused, is left out with the reason.
 - The area kept is the union of the covered photos' areas, grown by the recipe's margin and
   each photo's uncertainty; the reference stays in the scene's CRS and resolution.
+- `--download` takes only what the round's plan (`reference-plan`, `--plan`) shows and the
+  acquisition policy allows: by itself (`automatic`), or with the operator's consent to that
+  very preview (`consentimento.json`); a paid or ambiguous scene never (acquiring.py). With
+  `--plan`, the round's ledger goes on in `aquisicao.json`: downloaded, or provided by the
+  operator's folder, then used.
 - Every scene is compared with the CBERS-4A and corrected only when needed (Lote 6d, D21,
   alternative_bridge.py), unless `--no-bridge`.
 - A photo the scene does not cover whole is completed by more scenes of its source, joined on
@@ -57,6 +63,7 @@ from dsgeorref_geo.contexts.reference_discovery.domain.scenes.recipes import (
 
 from ...domain import corpus, sgv
 from . import alternative_mosaic as am
+from .acquiring import permits_for
 from .alternative_bridge import BridgeSettings, Cbers, bridge_scene
 from .alternative_manifest import Derived, Reference, asset_id, file_digest
 from .checking import corpus_root, load
@@ -92,7 +99,13 @@ def _files(scene: Mapping[str, Any], inputs: Mapping[str, Any]) -> list[Path]:
     recipe = inputs["recipes"].recipes[scene["source_id"]]
     paths = [own.with_name(sibling(own.name, band)) for band in recipe.bands]
     if inputs["downloads"] is not None and urlparse(url).scheme in ("http", "https"):
+        lacking = [p for p in paths if not p.is_file()]
+        refusal = inputs["permits"].refusal(scene["scene_id"]) if lacking else None
+        if refusal:
+            raise SceneError(refusal)
         inputs["downloads"].fetch(scene, list(dict.fromkeys(p.name for p in paths)))
+    if inputs["permits"] is not None:
+        inputs["permits"].files[scene["scene_id"]] = paths[0]
     missing = [p.name for p in paths if not p.is_file()]
     if missing:
         raise SceneError(f"arquivo ausente: {', '.join(missing)}")
@@ -285,11 +298,13 @@ def _inputs(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], D
         downloads = SceneDownloads(
             Path(options["catalogues"]), profile, Path(options["policy"]), scenes, options
         )
+    permits = permits_for(options)  # --download never without the round's plan (ADR-069)
     recipes = parse_recipes(load(Path(options["recipes"]), "receitas"))
     search_profile = parse_source_profile(load(Path(options["profile"]), "perfil da busca"))
     inputs = {
         "document": document,
         "downloads": downloads,
+        "permits": permits,
         "bridge": None if options.get("no_bridge") else _bridge_settings(options, recipes),
         "min_coverage": search_profile.min_coverage,
         "max_cloud": am.max_cloud(search_profile),
@@ -354,6 +369,7 @@ def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, An
         "already_covered": joined,
         "pairs": [p for r in prepared for p in r["pairs"]],
         "downloaded": [] if inputs["downloads"] is None else inputs["downloads"].done,
+        "acquisition": None,
         "files": [
             "manifest.json",
             "prepared.json",
@@ -363,6 +379,8 @@ def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, An
             "pecas/",
         ],
     }
+    if inputs["permits"] is not None:  # the ledger goes on (ADR-069 D2)
+        report["acquisition"] = inputs["permits"].report(out, prepared, report["downloaded"])
     (out / "prepared.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

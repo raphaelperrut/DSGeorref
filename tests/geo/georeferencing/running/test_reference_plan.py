@@ -21,6 +21,8 @@ PROFILE = ROOT / "infra/discovery-profiles/busca-espacotemporal-0.3.0.json"
 RECIPES = ROOT / "infra/discovery-profiles/receitas-de-referencia-0.2.0.json"
 CATALOGUES = ROOT / "infra/sources/busca-de-cenas/catalogos-de-cenas.json"
 CONTRACT = ROOT / "contracts/contexts/reference_discovery/geo/busca-espacotemporal"
+POLICY = ROOT / "infra/discovery-profiles/aquisicao-0.1.0.json"
+ACQUISITION = ROOT / "contracts/contexts/reference_discovery/geo/aquisicao"
 AREA = [-47.80, -13.60, -47.70, -13.50]
 BIG = ((-47.9, -13.7), (-47.6, -13.7), (-47.6, -13.4), (-47.9, -13.4), (-47.9, -13.7))
 TM = "LT05_L2SP_221069_19900425_20200915_02_T1"
@@ -55,7 +57,8 @@ def _search(tmp_path: Path, scenes: dict[str, list[Scene]]) -> tuple[Path, Path]
 def _options(tmp_path: Path, pedido: Path, **more: Any) -> dict[str, Any]:
     return {"request": str(pedido), "recipes": str(RECIPES), "catalogues": str(CATALOGUES),
             "profile": str(PROFILE), "out": str(tmp_path / "plano"), "scenes": None,
-            "speed_mb_s": 0.5, **more}  # fmt: skip
+            "speed_mb_s": 0.5, "acquisition_policy": str(POLICY), "by": "raphaelperrut",
+            **more}  # fmt: skip
 
 
 def _tm() -> Scene:
@@ -116,11 +119,10 @@ def test_scenes_behind_an_account_and_sources_without_a_catalogue(tmp_path: Path
     mss = Scene(MSS, "landsat-mss", "1978-03-11T12:00:00Z", 0.0, BIG, MSS_URL, None,
                 "requires_authorization")  # fmt: skip  # the USGS gives no size
     search, pedido = _search(tmp_path, {"landsat-mss": [mss]})
-    ask = _answers("2", "D:/mss")
-    report, code = rp.plan_file(search, _options(tmp_path, pedido), ask)
-    assert code == rp.LEFT, report
-    assert "Faltam 1 cenas, tamanho desconhecido" in ask.asked[0]  # was "0 MB" on 18/12
+    report, code = rp.plan_file(search, _options(tmp_path, pedido), _never)  # nothing to consent
+    assert code == rp.LEFT and report["decision"] == "folder", report
     (row,) = report["scenes_needed"]
+    assert row["acquisition"]["action"] == "operator"  # behind an account: the operator's (D5)
     assert (row["scene_id"], row["role"], row["action"]) == (MSS, "account", "account")
     assert "EarthExplorer" in report["portals"]["landsat-mss"]
     (waiting,) = report["areas_without_catalogue"]
@@ -171,6 +173,95 @@ def test_the_scenes_the_mosaic_may_need_are_counted_apart(tmp_path: Path) -> Non
     for f in next(r for r in report["scenes_needed"] if r["scene_id"] == TM)["files"]:
         (folder / f["name"]).write_bytes(b"x")
     options = _options(tmp_path, pedido, out=str(tmp_path / "plano-2"), scenes=str(folder))
-    report, code = rp.plan_file(search, options, _never)  # the chosen one is there: no question
+    ask = _answers("1")  # the chosen one is there; the possible one still needs consent
+    report, code = rp.plan_file(search, options, ask)
     assert code == rp.OK and report["decision"] == "download", report
+    assert "Faltam 1 cenas" not in ask.asked[0] and "para completar o mosaico" in ask.asked[0]
     assert report["summary"]["bytes"] == 0 and report["summary"]["possible_bytes"] == 100_000_000
+
+
+# EPIC-060 Lote 2 (ADR-069): the acquisition policy decides each scene shown, the operator's
+# consent is bound to that very preview, and the round's ledger starts here.
+
+PAID = Scene("SPOT_PAGA", "landsat-tm", "1990-04-25T13:00:00Z", 0.0, BIG,
+             "https://exemplo.com/SPOT_PAGA_SR_B3.tif", 10, "paid_blocked")  # fmt: skip
+
+
+def _policy(tmp_path: Path, **change: Any) -> str:
+    path = tmp_path / "politica.json"
+    path.write_text(json.dumps(_load(POLICY) | change), encoding="utf-8")
+    return str(path)
+
+
+def test_the_consent_is_written_for_the_preview_and_the_ledger_starts(tmp_path: Path) -> None:
+    search, pedido = _search(tmp_path, {"landsat-tm": [_tm()]})
+    report, code = rp.plan_file(search, _options(tmp_path, pedido), _answers("1"))
+    assert code == rp.OK and report["decision"] == "download"
+    head, out = report["acquisition"], tmp_path / "plano"
+    assert (head["mode"], head["consent"]) == ("preview_consent", "consentimento.json")
+    consent = _load(out / "consentimento.json")
+    jsonschema.validate(consent, _load(ACQUISITION / "acquisition-consent.schema.json"))
+    assert consent["scenes"] == [TM] and consent["by"] == "raphaelperrut"
+    assert consent["preview_sha256"] == head["preview_sha256"]
+    assert consent["policy_sha256"] == head["policy_sha256"]
+    ledger = _load(out / "aquisicao.json")
+    jsonschema.validate(ledger, _load(ACQUISITION / "acquisition-ledger.schema.json"))
+    assert [e["state"] for e in ledger["entries"]] == [
+        "searched", "selected", "previewed", "consented"]  # fmt: skip
+    assert head["states"] == {TM: "consented"}
+
+
+def test_without_a_terminal_nothing_is_consented(tmp_path: Path) -> None:
+    """D4: never a silent consent; the scene is left to the operator's folder."""
+    search, pedido = _search(tmp_path, {"landsat-tm": [_tm()]})
+    report, code = rp.plan_file(search, _options(tmp_path, pedido), rp.no_terminal)
+    assert code == rp.LEFT and report["decision"] == "folder", report
+    assert report["acquisition"]["consent"] is None
+    assert not (tmp_path / "plano" / "consentimento.json").exists()
+    assert report["acquisition"]["states"] == {TM: "not_acquired"}
+
+
+def test_an_automatic_policy_downloads_unasked_within_its_limits(tmp_path: Path) -> None:
+    search, pedido = _search(tmp_path, {"landsat-tm": [_tm()]})
+    options = _options(tmp_path, pedido, acquisition_policy=_policy(tmp_path, mode="automatic"))
+    report, code = rp.plan_file(search, options, _never)
+    assert code == rp.OK and report["decision"] == "download", report
+    assert report["scenes_needed"][0]["acquisition"]["action"] == "automatic"
+    assert report["acquisition"]["consent"] is None
+    small = {"max_scenes": 20, "max_bytes": 100_000_000}  # the TM's two bands are 120 MB
+    policy = _policy(tmp_path, mode="automatic", limits=small)
+    options = _options(tmp_path, pedido, out=str(tmp_path / "plano-2"), acquisition_policy=policy)
+    ask = _answers("1")
+    report, _ = rp.plan_file(search, options, ask)
+    assert report["scenes_needed"][0]["acquisition"]["action"] == "needs_consent" and ask.asked
+
+
+def test_a_scene_of_unknown_size_asks_and_says_so(tmp_path: Path) -> None:
+    unknown = Scene(TM, "landsat-tm", "1990-04-25T13:00:00Z", 10.0, BIG, TM_URL, None,
+                    "available")  # fmt: skip
+    search, pedido = _search(tmp_path, {"landsat-tm": [unknown]})
+    options = _options(tmp_path, pedido, acquisition_policy=_policy(tmp_path, mode="automatic"))
+    ask = _answers("2", "D:/tm")
+    report, _ = rp.plan_file(search, options, ask)
+    assert "Faltam 1 cenas, tamanho desconhecido" in ask.asked[0]  # was "0 MB" on 18/12
+    assert report["scenes_needed"][0]["acquisition"]["action"] == "needs_consent"
+
+
+@pytest.mark.parametrize("mode", ["none", "preview_consent", "automatic"])
+def test_a_paid_scene_is_blocked_in_every_mode(tmp_path: Path, mode: str) -> None:
+    search, pedido = _search(tmp_path, {"landsat-tm": [PAID]})
+    options = _options(tmp_path, pedido, acquisition_policy=_policy(tmp_path, mode=mode))
+    document = _load(search / "reference-search.json")
+    document["chosen"] = ["SPOT_PAGA"]  # as if the search had chosen it
+    (search / "reference-search.json").write_text(json.dumps(document), encoding="utf-8")
+    report, _ = rp.plan_file(search, options, _never)
+    (row,) = report["scenes_needed"]
+    assert row["acquisition"] == {"action": "blocked", "reason": "paid_blocked"}
+    assert report["acquisition"]["states"] == {"SPOT_PAGA": "blocked"}
+
+
+def test_a_policy_is_required(tmp_path: Path) -> None:
+    search, pedido = _search(tmp_path, {"landsat-tm": [_tm()]})
+    options = _options(tmp_path, pedido, acquisition_policy=None)
+    report, code = rp.plan_file(search, options, _never)
+    assert code == rp.UNUSABLE and "acquisition-policy" in report["problems"][0]

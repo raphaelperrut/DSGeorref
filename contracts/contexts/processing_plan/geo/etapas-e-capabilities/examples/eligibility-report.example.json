@@ -8,7 +8,7 @@
     "version": "1.3.0",
     "sha256": "d2459454e9d5b80f5a4934d5ae621e6f0f94bb0ef9fc2c84da3c28ca047508e1"
   },
-  "context_sha256": "dbf481939af258b9e9bad8001e34400da3e314e0309993b3be0dd1b1e254ba84",
+  "context_sha256": "f3e8f2753db311868645fa64d1bfe7c739e49cff8aadf5cb22033f414728fef3",
   "decisions": [
     {
       "capability": "janela-do-manifesto@1.0.0",
@@ -103,5 +103,5 @@
     }
   ],
   "blocked_stages": [],
-  "sha256": "1d0703493cc7fe8c345699ff7849497c22eb34d393d5f5d50e745611a209366a"
+  "sha256": "ec1cbb70cfc75230c3f239cf8e9b0daacba22415d656ea55e1c086208813c23b"
 }

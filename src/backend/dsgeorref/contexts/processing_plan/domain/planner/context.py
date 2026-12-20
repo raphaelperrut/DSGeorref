@@ -14,10 +14,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..catalog import EVIDENCE, PlanError, StageCatalog, digest
-from ..catalog.capabilities import PROFILE_KINDS
+from ..catalog.capabilities import PIN_KINDS
 from ..catalog.fields import keys, names, version
 
-CONTEXT_SCHEMA_VERSION = "1.2.0"  # 1.2.0: the scene search's pins (EPIC-059)
+CONTEXT_SCHEMA_VERSION = "1.3.0"  # 1.3.0: the acquisition policy's pin (EPIC-060)
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 
 
@@ -32,8 +32,8 @@ class PlanningContext:
 
 
 def _profiles(record: Any, where: str) -> dict[str, str]:
-    if not isinstance(record, Mapping) or any(k not in PROFILE_KINDS for k in record):
-        raise PlanError(f"{where}: profiles usa só {', '.join(PROFILE_KINDS)}")
+    if not isinstance(record, Mapping) or any(k not in PIN_KINDS for k in record):
+        raise PlanError(f"{where}: profiles usa só {', '.join(PIN_KINDS)}")
     if any(not isinstance(v, str) or not HEX64.match(v) for v in record.values()):
         raise PlanError(f"{where}: cada perfil é fixado pelo SHA-256")
     return dict(sorted(record.items()))

@@ -4,8 +4,9 @@ The frozen POST /projects/{projectId}/processing-plans carries only `assetIds`,
 `profileIds` and `providerPolicy`. The rest of the planning context comes from the
 instance's planning profile (a design choice of this lot, under D6): the stages every
 plan wants, the evidence the instance guarantees for each image and the budget per image. Each
-profile id is `kind:sha256` (search_profile, matching_profile or sgv_profile).
-`providerPolicy` must be null: automatic acquisition is EPIC-060.
+profile id is `kind:sha256`, one per kind. `providerPolicy` (EPIC-060 Lote 2, ADR-069 D6)
+is null or the SHA-256 of the `acquisition-policy` the plan pins (`acquisition_policy`): the
+same pin as `acquisition_policy:sha256` in `profileIds`, which may not disagree with it.
 """
 
 import re
@@ -14,12 +15,13 @@ from collections.abc import Mapping
 from typing import Any
 from uuid import UUID
 
-from ...domain.catalog.capabilities import PROFILE_KINDS
+from ...domain.catalog.capabilities import PIN_KINDS
 from ...domain.plan import REQUEST_SCHEMA_VERSION, ProcessingPlan
 from ...domain.planner import CONTEXT_SCHEMA_VERSION
 from .errors import ApiError
 
-PROFILE = re.compile(rf"^({'|'.join(PROFILE_KINDS)}):([a-f0-9]{{64}})$")
+HEX64 = re.compile(r"^[a-f0-9]{64}$")
+PROFILE = re.compile(rf"^({'|'.join(PIN_KINDS)}):([a-f0-9]{{64}})$")
 MAX_ASSETS = 1000
 MIN_KEY, MAX_KEY = 16, 128
 # input_snapshot_id: a name-based UUID of the project and the sorted input digests.
@@ -48,7 +50,7 @@ def profile_pins(value: Any) -> dict[str, str]:
     """`kind:sha256` entries, one per kind."""
     if value is None:
         return {}
-    if not isinstance(value, list) or len(value) > len(PROFILE_KINDS):
+    if not isinstance(value, list) or len(value) > len(PIN_KINDS):
         raise ApiError("validation_failed", "profileIds")
     matches = [PROFILE.match(v) if isinstance(v, str) else None for v in value]
     if any(m is None for m in matches):
@@ -57,6 +59,17 @@ def profile_pins(value: Any) -> dict[str, str]:
     if len(pins) != len(value):
         raise ApiError("validation_failed", "profileIds: um por tipo")
     return dict(sorted(pins.items()))
+
+
+def provider_policy(value: Any, pins: Mapping[str, str]) -> dict[str, str]:
+    """The pins with the acquisition policy of `providerPolicy` (null: as they are)."""
+    if value is None:
+        return dict(pins)
+    if not isinstance(value, str) or not HEX64.match(value):
+        raise ApiError("validation_failed", "providerPolicy: sha256 da política de aquisição")
+    if pins.get("acquisition_policy", value) != value:
+        raise ApiError("validation_failed", "providerPolicy difere de acquisition_policy")
+    return dict(sorted({**pins, "acquisition_policy": value}.items()))
 
 
 def plan_request(

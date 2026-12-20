@@ -131,6 +131,30 @@ def test_the_request_is_validated_before_anything_is_planned(api):
     assert missing.status_code == 404
 
 
+def test_the_provider_policy_pins_the_acquisition_policy(api):
+    """EPIC-060 Lote 2 (ADR-069 D6): `providerPolicy` is the SHA-256 of the acquisition
+    policy, pinned in the plan as `acquisition_policy` (2.3.0); it may not disagree with the
+    same pin given in `profileIds`."""
+    project = api.project(editor="editor")
+    asset = api.asset(project)
+    policy = "7" * 64
+    response = api.plan("editor", project, {"assetIds": [asset], "profileIds": PROFILES,
+                                            "providerPolicy": policy})  # fmt: skip
+    assert response.status_code == 201, response.body
+    plan = response.json()["data"]
+    assert f"acquisition_policy:{policy}" in plan["profileIds"]
+    with psycopg.connect(api.env.dsn) as connection:
+        row = connection.execute(
+            "SELECT document FROM planning.processing_plans WHERE id = %s",
+            (plan["planId"],),
+        ).fetchone()
+    assert row[0]["schema_version"] == "2.3.0"
+    assert row[0]["profiles"]["acquisition_policy"] == policy
+    both = [*PROFILES, f"acquisition_policy:{'8' * 64}"]
+    body = {"assetIds": [asset], "profileIds": both, "providerPolicy": policy}
+    assert api.plan("editor", project, body).status_code == 422
+
+
 def test_capabilities_are_listed_for_administrators(api):
     response = api.http.get("/api/v1/capabilities", headers=api.headers("admin"))
     assert response.status_code == 200, response.body

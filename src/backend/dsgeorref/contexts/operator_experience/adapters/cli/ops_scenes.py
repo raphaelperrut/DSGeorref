@@ -5,7 +5,8 @@ their recipes, with the corpus manifest that matches the photos against them (Lo
 `--download`, the missing files through the gateway); `ops reference-request` (Lote 5a):
 the search request of the photos a lot left without a usable result; `ops reference-next`
 and `ops reference-cascade` (Lote 6c, D16, D17): the cascade of sources, round by round;
-`ops reference-plan` (Lote 6e, D18): what a round needs to download, how long, and asks.
+`ops reference-plan` (Lote 6e, D18): what a round needs to download, how long, and asks;
+under the acquisition policy, with the operator's consent (EPIC-060 Lote 2, ADR-069).
 
 REQUEST --profile FILE --catalogues FILE --policy FILE --out DIR [--folder SOURCE=DIR ...]
 [--search-id ID] [--audit FILE]. The search is geo code (reference_discovery
@@ -60,6 +61,8 @@ SCENE_CALLS: dict[str, Any] = {
             "no_bridge": a.no_bridge,
             "bridge_profile": a.bridge_profile,
             "sgv_profile": a.sgv_profile,
+            "plan": a.plan,
+            "acquisition_policy": a.acquisition_policy,
         },
     ),
     "reference-request": lambda mod, a: mod.request_file(
@@ -87,6 +90,8 @@ SCENE_CALLS: dict[str, Any] = {
             "out": a.out,
             "scenes": a.scenes,
             "speed_mb_s": a.speed_mb_s,
+            "acquisition_policy": a.acquisition_policy,
+            "by": a.by,
         },
         _ask if sys.stdin.isatty() and not a.no_ask else mod.no_terminal,
     ),
@@ -113,6 +118,8 @@ def scene_arguments(action: str, leaf: Any, m: Any) -> None:
         leaf.add_argument("--bridge-profile", help=m("arg.scene_bridge_profile"))
         leaf.add_argument("--sgv-profile", help=m("arg.scene_bridge_sgv"))
         leaf.add_argument("--no-bridge", action="store_true", help=m("arg.scene_no_bridge"))
+        leaf.add_argument("--plan", help=m("arg.scene_plan"))
+        leaf.add_argument("--acquisition-policy", help=m("arg.acquisition_policy"))
         return
     if action == "reference-request":
         leaf.add_argument("lot", help=m("arg.scene_lot"))
@@ -168,3 +175,5 @@ def _plan_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--scenes", help=m("arg.plan_scenes"))
     leaf.add_argument("--speed-mb-s", type=float, help=m("arg.plan_speed"))
     leaf.add_argument("--no-ask", action="store_true", help=m("arg.plan_no_ask"))
+    leaf.add_argument("--acquisition-policy", required=True, help=m("arg.acquisition_policy"))
+    leaf.add_argument("--by", help=m("arg.plan_by"))
