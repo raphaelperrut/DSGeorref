@@ -46,6 +46,11 @@ O REQ-CRS-001 (espaços de coordenadas) e o REQ-RAS-001 (validade raster) já es
   - toda tolerância espacial dos perfis oficiais com a unidade no nome (`_m`, `_px`, `_deg`, `_ppm`, `_ratio`...) ou declarada na tabela do teste, com o espaço (5 casos: fator do resíduo e espaçamento dos GCPs, crescimento da área, limiar dos componentes, peso da resolução);
   - nenhum `round` nos adaptadores de transformação. Arredondar fica para quem grava documentos.
 
+## Notas de implementação (Lote 3)
+
+- **Uso (D5):** o único lugar que escolhia o CRS de trabalho à mão era o preparo das referências em CRS geográfico (`preparing.utm`, o mosaico MSS do Owner em EPSG:4674), que pegava a zona UTM WGS 84 do centro. Agora é `working_crs(box)`, pela seleção: SIRGAS 2000 / UTM. A seleção fica ao lado do raster como `<arquivo>.crs-selection.json`; área sem zona que sirva é recusada (`SceneError`, a cena fica de fora e o lote segue). As referências já projetadas (CBERS, TM, SPOT) continuam no CRS delas.
+- **Benchmark (D6):** `infra/benchmarks/crs/benchmark-epic-093-crs.json`. Nove áreas: AST-10 (23S, 258 ppm), divisa 23/24 (1223 ppm), Equador (22N, 1374), Belém (22S, 718), Boa Vista (20N, 482), Acre (18S, 947), Noronha (25S, 362), Chuí (22S, 263) e uma faixa de 600 km recusada. No AST-10, o mesmo ponto em EPSG:32723 e em EPSG:31983 fica a 0,000 m (o pyproj trata SIRGAS 2000 e WGS 84 como coincidentes): a troca não move nada.
+
 ## Consequências
 
 - O CRS de trabalho de cada área fica registrado com o motivo e pode ser conferido de volta (o documento é recalculado dos candidatos).

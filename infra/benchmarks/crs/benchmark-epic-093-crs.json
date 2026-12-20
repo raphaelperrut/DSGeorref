@@ -1,0 +1,73 @@
+{
+ "schema_version": "1.0.0",
+ "benchmark": "epic-093-crs",
+ "epic": "EPIC-093",
+ "issue": 510,
+ "profile": "infra/crs-profiles/crs-de-trabalho-0.1.0.json",
+ "areas": {
+  "ast10-mi1991": {
+   "state": "selected",
+   "crs": "EPSG:31983",
+   "max_distortion_ppm": 258,
+   "candidates": 2,
+   "reason": "menor distorção entre os CRS de sirgas2000-utm que cobrem a área: 258 ppm (limite 2500)"
+  },
+  "divisa-23-24": {
+   "state": "selected",
+   "crs": "EPSG:31983",
+   "max_distortion_ppm": 1223,
+   "candidates": 2,
+   "reason": "menor distorção entre os CRS de sirgas2000-utm que cobrem a área: 1223 ppm (limite 2500)"
+  },
+  "equador-22": {
+   "state": "selected",
+   "crs": "EPSG:31976",
+   "max_distortion_ppm": 1374,
+   "candidates": 3,
+   "reason": "menor distorção entre os CRS de sirgas2000-utm que cobrem a área: 1374 ppm (limite 2500)"
+  },
+  "belem": {
+   "state": "selected",
+   "crs": "EPSG:31982",
+   "max_distortion_ppm": 718,
+   "candidates": 3,
+   "reason": "menor distorção entre os CRS de sirgas2000-utm que cobrem a área: 718 ppm (limite 2500)"
+  },
+  "boa-vista": {
+   "state": "selected",
+   "crs": "EPSG:31974",
+   "max_distortion_ppm": 482,
+   "candidates": 4,
+   "reason": "menor distorção entre os CRS de sirgas2000-utm que cobrem a área: 482 ppm (limite 2500)"
+  },
+  "acre-18": {
+   "state": "selected",
+   "crs": "EPSG:31978",
+   "max_distortion_ppm": 947,
+   "candidates": 2,
+   "reason": "menor distorção entre os CRS de sirgas2000-utm que cobrem a área: 947 ppm (limite 2500)"
+  },
+  "noronha": {
+   "state": "selected",
+   "crs": "EPSG:31985",
+   "max_distortion_ppm": 362,
+   "candidates": 1,
+   "reason": "menor distorção entre os CRS de sirgas2000-utm que cobrem a área: 362 ppm (limite 2500)"
+  },
+  "chui": {
+   "state": "selected",
+   "crs": "EPSG:31982",
+   "max_distortion_ppm": 263,
+   "candidates": 2,
+   "reason": "menor distorção entre os CRS de sirgas2000-utm que cobrem a área: 263 ppm (limite 2500)"
+  },
+  "faixa-600-km": {
+   "state": "refused",
+   "crs": null,
+   "max_distortion_ppm": null,
+   "candidates": 3,
+   "reason": "nenhum CRS de sirgas2000-utm serve: EPSG:31982 a área de uso do CRS, com 3° de margem, não cobre a área; EPSG:31983 distorção de 3032 ppm acima do limite de 2500 ppm; EPSG:31984 a área de uso do CRS, com 3° de margem, não cobre a área"
+  }
+ },
+ "ast10_wgs84_to_sirgas_m": 0.0
+}

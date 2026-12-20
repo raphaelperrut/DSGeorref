@@ -18,9 +18,12 @@ import pytest
 import rasterio
 from conftest import build_corpus, matching_profile, run
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import alternative_references as ar
-from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.preparing import utm
+from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.preparing import (
+    working_crs,
+)
 from dsgeorref_geo.contexts.reference_discovery.domain.scenes import (
     Scene,
+    SceneError,
     parse_source_profile,
     result_document,
 )
@@ -143,9 +146,13 @@ def test_the_mosaic_source_stands_in_for_the_mss_scenes_of_the_cascade() -> None
     assert recipe.bridge_buffer_m == 1000.0
 
 
-def test_utm_zone_of_an_area() -> None:
-    assert utm((-47.9, -15.8, -47.8, -15.7)).to_epsg() == 32723  # Brasília
-    assert utm((-60.1, 2.7, -60.0, 2.9)).to_epsg() == 32620  # Boa Vista, north
+def test_the_working_crs_of_an_area_is_chosen_by_the_crs_selection() -> None:
+    """EPIC-093 (ADR-072, D5): SIRGAS 2000 / UTM, the least distorted zone, explained."""
+    crs, selection = working_crs((-47.9, -15.8, -47.8, -15.7))  # Brasília
+    assert crs.to_epsg() == 31983 and selection["state"] == "selected"
+    assert working_crs((-60.1, 2.7, -60.0, 2.9))[0].to_epsg() == 31974  # Boa Vista, north
+    with pytest.raises(SceneError, match="nenhum CRS de trabalho"):
+        working_crs((-50.0, -20.0, -44.0, -19.0))  # 600 km across zones
 
 
 @pytest.mark.parametrize("bridge", [False, True])
@@ -154,9 +161,12 @@ def test_the_mosaic_part_is_carried_to_utm_and_matched(
 ) -> None:
     report, root, out = _prepare(tmp_path, pair, bridge)
     (made,) = report["prepared"]
-    assert made["source_id"] == SOURCE and made["crs"] == "EPSG:32723"  # not EPSG:4674
+    assert made["source_id"] == SOURCE and made["crs"] == "EPSG:31983"  # not EPSG:4674
     assert made["gsd_m"] == pytest.approx(2.0, rel=0.1)  # metres, not degrees
     assert made["coverage"][TARGET] >= 0.95
+    selections = list(Path(root).rglob("*.crs-selection.json"))  # why SIRGAS 2000 / UTM 23S
+    assert selections and all(json.loads(s.read_text())["working"]["crs"] == "EPSG:31983"
+                              for s in selections)  # fmt: skip
     if bridge:
         assert made["bridge"]["verdict"] == "accepted" and made["bridge"]["applied"] is False
     (pair_id,) = report["pairs"]
