@@ -310,11 +310,14 @@ def test_lot_retry_suggests_a_plan_variant_for_failures_that_ask_for_another_alg
         {"image_id": "p5", "reason": "failed:input.unavailable"},
         {"image_id": "p6", "reason": "budget_exhausted"},
         {"image_id": "p7", "reason": "no_candidate:verification.inaccurate_fit"},
+        {"image_id": "p8", "reason": "sgv_rejected:insufficient_evidence"},  # the SGV's code
+        {"image_id": "p9", "reason": "failed:insufficient_evidence"},  # not a taxonomy code
     ]
     found = lt.variants(rows, official_taxonomy())
     assert [(v["reason"], v["photos"]) for v in found] == [
         ("verification.inaccurate_fit", ["p1", "p3"]),
         ("matching.too_few_correspondences", ["p2"]),
+        ("verification.insufficient_evidence", ["p8"]),
     ]
     assert found[0]["command"] == (
         "ops plan-variant <PLANO> --catalog <CATALOGO> --reason verification.inaccurate_fit "

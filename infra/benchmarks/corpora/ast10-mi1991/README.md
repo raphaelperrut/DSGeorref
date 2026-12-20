@@ -601,3 +601,19 @@ As buscas de cada rodada ficam em `epic-060-aquisicao/`. O teste `tests/geo/geor
   - o `.points` sai igual nas duas máquinas;
   - o arquivo salvo pelo QGIS gera aqui a mesma v2.
 - Em `epic-063-gcps/` ficam a v1 da 11797, o `.points` exportado e o editado no QGIS.
+
+## EPIC-065: PlanVariant, a nova tentativa algorítmica
+
+### `benchmark-epic-065-variantes.json` (20/12/2026, sem rodada do Owner)
+
+- **Plano pai:** as quatro fotos que a cascata da CBERS deixou sem resultado (03709, 11790, 11791, 11797), pelo SHA-256 do corpus, com o SGV oficial 0.3.0.
+- **`lot-retry`:** sugere uma variante para 03709, 11790 e 11797, recusadas pelo SGV com `insufficient_evidence` contra as vizinhas (EPIC-053). O código do SGV vira o código da taxonomia (`verification.insufficient_evidence`, `new_attempt`). A 11791 não recebe sugestão: o motivo dela é `no_candidate`, sem código de falha.
+- **Variantes aceitas**, na ordem do que a rodada final do EPIC-059 fez:
+  1. outra fonte de referência: busca espaçotemporal, com o perfil 0.4.0, as receitas 0.3.0 e a rede;
+  2. o casador de IA, com o perfil `matching-profile-ia-0.3.0` e o orçamento que ele custa (40 unidades por foto);
+  3. outro perfil de IA (0.2.0).
+
+  A quarta variante em sequência é recusada pelo orçamento (3).
+- **Recusadas:** o mesmo plano só com menos fotos; outro SGV (0.1.0); motivo técnico (`acquisition.timeout`); motivo sem saída (`acquisition.paid_blocked`); código fora da taxonomia; foto que o pai não tinha.
+- **Teste** (`tests/geo/georeferencing/running/test_plan_variant_benchmark.py`): o benchmark é exatamente o que o domínio deriva dos arquivos do repo, com os perfis fixados pelo digest canônico.
+- **Correção achada aqui:** o `lot-retry` do Lote 2 procurava o código do `sgv_rejected:<código>` direto na taxonomia, mas esse é o código do SGV (BC-007); agora ele é achado pela origem na taxonomia.

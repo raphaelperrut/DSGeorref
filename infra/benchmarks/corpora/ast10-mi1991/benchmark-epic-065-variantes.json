@@ -1,0 +1,480 @@
+{
+ "schema_version": "1.0.0",
+ "benchmark": "epic-065-variantes",
+ "epic": "EPIC-065",
+ "issue": 229,
+ "description": "EPIC-065 Lote 3 (ADR-071 D8, REQ-BEX-005): the PlanVariant on the AST-10.\n\nThe four photos the CBERS cascade left without a result (03709, 11790, 11791, 11797: refused\nby the SGV with `insufficient_evidence` against their neighbours, benchmarks of EPIC-053 and\nEPIC-057) are the parent plan's images, by the corpus SHA-256. `lot-retry` suggests a variant\nfor the SGV's code (`verification.insufficient_evidence`, new_attempt). The accepted variants\nfollow what the EPIC-059 run did: another reference source (the spatiotemporal scene search,\nwith its profile, the recipes and the network), then the AI matcher with its profile and the\nbudget it costs, then another AI profile; a fourth is past the budget. The negatives are\nrefused: the same plan again, another SGV, a technical or a hopeless reason, an image the\nparent does not have. Profiles are pinned by the canonical digest of the repo files. The\nbenchmark is exactly what this module derives.",
+ "pins": {
+  "matching_ia_030": {
+   "path": "contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-0.3.0.example.json",
+   "digest": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f"
+  },
+  "matching_ia_020": {
+   "path": "contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-0.2.0.example.json",
+   "digest": "fbb2a74c85fc7717ce4539a649efccc7a9f9cbd4050f24f7dfffb4d479b9737d"
+  },
+  "scene_search_profile": {
+   "path": "infra/discovery-profiles/busca-espacotemporal-0.4.0.json",
+   "digest": "b8ac8fc6bc0f17387476addf5bf56fc4e1d76ef71672ddf9c4bad206ef1b7e71"
+  },
+  "reference_recipes": {
+   "path": "infra/discovery-profiles/receitas-de-referencia-0.3.0.json",
+   "digest": "0420e96e70a7c0a352e166e9813856c7bba0aa832cbb3e0e4fa2a60ab543ad8b"
+  },
+  "sgv_030": {
+   "path": "infra/quality-profiles/official/profiles/sgv-aerofoto-historica@0.3.0.json",
+   "digest": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+  },
+  "sgv_010": {
+   "path": "infra/quality-profiles/official/profiles/sgv-aerofoto-historica@0.1.0.json",
+   "digest": "ed7d5c12a634a20977d4e663d2061e32acef5540bf7f5339e59ffea64066554e"
+  }
+ },
+ "parent": {
+  "schema_version": "2.4.0",
+  "id": "23086dee-2b29-5e50-9202-44ceecbd3aff",
+  "project_id": "0193b1a0-0000-7000-8000-000000000002",
+  "input_snapshot_id": "0193b1a0-0000-7000-8000-000000000003",
+  "inputs": [
+   {
+    "asset_id": "4213d625-1f0a-5d69-9733-2ab8cfc0650e",
+    "sha256": "2625ab49a69467a1540772433829a18b838ed7914a61c2649e5ce0a5f8e083f7"
+   },
+   {
+    "asset_id": "6ec34411-4adf-56c1-ab46-1f07d82b2cd8",
+    "sha256": "137b62c88a03ebc17595d567f12132a18354320a3b7afc91cae5e679cf14f432"
+   },
+   {
+    "asset_id": "6f412e51-88a6-51d6-bcdd-318f5834991b",
+    "sha256": "d5bca2e4e42889eb87e4ae7ad32044a6d3e49d200a85bfce68f5a601655f004d"
+   },
+   {
+    "asset_id": "756f8d2a-64a6-5507-b9bd-1ba07cf3acb2",
+    "sha256": "4cbc9a1a206c51c27280166b7148fb7fc94753daf603e68aa2e43c6733b2beb0"
+   }
+  ],
+  "strategy": "classic-first",
+  "quality_profile_id": "sgv-aerofoto-historica@0.3.0",
+  "output_profile_id": "saida-cog-historica@0.1.0",
+  "catalogs": {
+   "stage": {
+    "version": "1.1.0",
+    "sha256": "e97adb497086bd374ec0425dcd6494aa003a2141fa7155565568f5d4a7a68b49"
+   },
+   "capability": {
+    "version": "1.3.0",
+    "sha256": "d2459454e9d5b80f5a4934d5ae621e6f0f94bb0ef9fc2c84da3c28ca047508e1"
+   }
+  },
+  "capabilities": [
+   "busca-provavel@1.0.0",
+   "classico@1.0.0",
+   "sgv@1.0.0",
+   "cog-canonico@1.0.0",
+   "proveniencia@1.0.0"
+  ],
+  "profiles": {
+   "acquisition_policy": "7feb811942295422dc3837cdc4b67e97e92a28e18a10849a6a28cc7c3e23a11b",
+   "matching_profile": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003",
+   "output_profile": "f81b97b9cacc53a9c39eef391f696f296a07c91da47f01d36fbc8e0595bde8e9",
+   "search_profile": "68ee5f4795c8345fa64fce7c42b59cfa08a12f624007824626613a35180d38d1",
+   "sgv_profile": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+  },
+  "budgets": {
+   "work_units_per_item": 8,
+   "network": false
+  },
+  "eligibility_sha256": "ec1cbb70cfc75230c3f239cf8e9b0daacba22415d656ea55e1c086208813c23b",
+  "state": "validated",
+  "revision": 1,
+  "digest": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b"
+ },
+ "lot_retry": [
+  {
+   "reason": "verification.insufficient_evidence",
+   "photos": [
+    "ast10-03709",
+    "ast10-11790",
+    "ast10-11797"
+   ],
+   "description": "criar uma variante do plano: outro algoritmo para estas fotos",
+   "command": "ops plan-variant <PLANO> --catalog <CATALOGO> --reason verification.insufficient_evidence --out <NOVO_PLANO> --set <TIPO>=<SHA256> --image ast10-03709 --image ast10-11790 --image ast10-11797"
+  }
+ ],
+ "variants": [
+  {
+   "plan": {
+    "schema_version": "2.4.0",
+    "id": "b30c1298-52fd-548d-983f-16c8077b655f",
+    "project_id": "0193b1a0-0000-7000-8000-000000000002",
+    "input_snapshot_id": "0193b1a0-0000-7000-8000-000000000003",
+    "inputs": [
+     {
+      "asset_id": "4213d625-1f0a-5d69-9733-2ab8cfc0650e",
+      "sha256": "2625ab49a69467a1540772433829a18b838ed7914a61c2649e5ce0a5f8e083f7"
+     },
+     {
+      "asset_id": "6ec34411-4adf-56c1-ab46-1f07d82b2cd8",
+      "sha256": "137b62c88a03ebc17595d567f12132a18354320a3b7afc91cae5e679cf14f432"
+     },
+     {
+      "asset_id": "6f412e51-88a6-51d6-bcdd-318f5834991b",
+      "sha256": "d5bca2e4e42889eb87e4ae7ad32044a6d3e49d200a85bfce68f5a601655f004d"
+     },
+     {
+      "asset_id": "756f8d2a-64a6-5507-b9bd-1ba07cf3acb2",
+      "sha256": "4cbc9a1a206c51c27280166b7148fb7fc94753daf603e68aa2e43c6733b2beb0"
+     }
+    ],
+    "strategy": "classic-first",
+    "quality_profile_id": "sgv-aerofoto-historica@0.3.0",
+    "output_profile_id": "saida-cog-historica@0.1.0",
+    "catalogs": {
+     "stage": {
+      "version": "1.1.0",
+      "sha256": "e97adb497086bd374ec0425dcd6494aa003a2141fa7155565568f5d4a7a68b49"
+     },
+     "capability": {
+      "version": "1.3.0",
+      "sha256": "d2459454e9d5b80f5a4934d5ae621e6f0f94bb0ef9fc2c84da3c28ca047508e1"
+     }
+    },
+    "capabilities": [
+     "busca-espacotemporal@1.0.0",
+     "classico@1.0.0",
+     "sgv@1.0.0",
+     "cog-canonico@1.0.0",
+     "proveniencia@1.0.0"
+    ],
+    "profiles": {
+     "acquisition_policy": "7feb811942295422dc3837cdc4b67e97e92a28e18a10849a6a28cc7c3e23a11b",
+     "matching_profile": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003",
+     "output_profile": "f81b97b9cacc53a9c39eef391f696f296a07c91da47f01d36fbc8e0595bde8e9",
+     "search_profile": "68ee5f4795c8345fa64fce7c42b59cfa08a12f624007824626613a35180d38d1",
+     "sgv_profile": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95",
+     "scene_search_profile": "b8ac8fc6bc0f17387476addf5bf56fc4e1d76ef71672ddf9c4bad206ef1b7e71",
+     "reference_recipes": "0420e96e70a7c0a352e166e9813856c7bba0aa832cbb3e0e4fa2a60ab543ad8b"
+    },
+    "budgets": {
+     "work_units_per_item": 8,
+     "network": true
+    },
+    "eligibility_sha256": "ec1cbb70cfc75230c3f239cf8e9b0daacba22415d656ea55e1c086208813c23b",
+    "state": "validated",
+    "revision": 2,
+    "variant_of": {
+     "digest": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b",
+     "root": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b"
+    },
+    "digest": "accde9254d1608a8dfbeb8e04f7f0583a1eab5a64333416d018a6103569ab1ab"
+   },
+   "plan_variant": {
+    "schema_version": "1.0.0",
+    "parent": {
+     "plan_id": "23086dee-2b29-5e50-9202-44ceecbd3aff",
+     "digest": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b",
+     "revision": 1
+    },
+    "variant": {
+     "plan_id": "b30c1298-52fd-548d-983f-16c8077b655f",
+     "digest": "accde9254d1608a8dfbeb8e04f7f0583a1eab5a64333416d018a6103569ab1ab",
+     "revision": 2
+    },
+    "root": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b",
+    "reason": {
+     "code": "verification.insufficient_evidence",
+     "taxonomy_version": "1.2.0"
+    },
+    "changes": [
+     {
+      "field": "budgets.network",
+      "before": false,
+      "after": true
+     },
+     {
+      "field": "capabilities",
+      "before": [
+       "busca-provavel@1.0.0",
+       "classico@1.0.0",
+       "sgv@1.0.0",
+       "cog-canonico@1.0.0",
+       "proveniencia@1.0.0"
+      ],
+      "after": [
+       "busca-espacotemporal@1.0.0",
+       "classico@1.0.0",
+       "sgv@1.0.0",
+       "cog-canonico@1.0.0",
+       "proveniencia@1.0.0"
+      ]
+     },
+     {
+      "field": "profiles.reference_recipes",
+      "before": null,
+      "after": "0420e96e70a7c0a352e166e9813856c7bba0aa832cbb3e0e4fa2a60ab543ad8b"
+     },
+     {
+      "field": "profiles.scene_search_profile",
+      "before": null,
+      "after": "b8ac8fc6bc0f17387476addf5bf56fc4e1d76ef71672ddf9c4bad206ef1b7e71"
+     }
+    ],
+    "budget": {
+     "max_variants": 3,
+     "used": 1
+    }
+   }
+  },
+  {
+   "plan": {
+    "schema_version": "2.4.0",
+    "id": "bbe9dc8a-4bec-582a-b49b-ee9c34c22c2a",
+    "project_id": "0193b1a0-0000-7000-8000-000000000002",
+    "input_snapshot_id": "0193b1a0-0000-7000-8000-000000000003",
+    "inputs": [
+     {
+      "asset_id": "4213d625-1f0a-5d69-9733-2ab8cfc0650e",
+      "sha256": "2625ab49a69467a1540772433829a18b838ed7914a61c2649e5ce0a5f8e083f7"
+     },
+     {
+      "asset_id": "6ec34411-4adf-56c1-ab46-1f07d82b2cd8",
+      "sha256": "137b62c88a03ebc17595d567f12132a18354320a3b7afc91cae5e679cf14f432"
+     },
+     {
+      "asset_id": "6f412e51-88a6-51d6-bcdd-318f5834991b",
+      "sha256": "d5bca2e4e42889eb87e4ae7ad32044a6d3e49d200a85bfce68f5a601655f004d"
+     },
+     {
+      "asset_id": "756f8d2a-64a6-5507-b9bd-1ba07cf3acb2",
+      "sha256": "4cbc9a1a206c51c27280166b7148fb7fc94753daf603e68aa2e43c6733b2beb0"
+     }
+    ],
+    "strategy": "classic-first",
+    "quality_profile_id": "sgv-aerofoto-historica@0.3.0",
+    "output_profile_id": "saida-cog-historica@0.1.0",
+    "catalogs": {
+     "stage": {
+      "version": "1.1.0",
+      "sha256": "e97adb497086bd374ec0425dcd6494aa003a2141fa7155565568f5d4a7a68b49"
+     },
+     "capability": {
+      "version": "1.3.0",
+      "sha256": "d2459454e9d5b80f5a4934d5ae621e6f0f94bb0ef9fc2c84da3c28ca047508e1"
+     }
+    },
+    "capabilities": [
+     "busca-espacotemporal@1.0.0",
+     "ia-lightglue@1.0.0",
+     "sgv@1.0.0",
+     "cog-canonico@1.0.0",
+     "proveniencia@1.0.0"
+    ],
+    "profiles": {
+     "acquisition_policy": "7feb811942295422dc3837cdc4b67e97e92a28e18a10849a6a28cc7c3e23a11b",
+     "matching_profile": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f",
+     "output_profile": "f81b97b9cacc53a9c39eef391f696f296a07c91da47f01d36fbc8e0595bde8e9",
+     "search_profile": "68ee5f4795c8345fa64fce7c42b59cfa08a12f624007824626613a35180d38d1",
+     "sgv_profile": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95",
+     "scene_search_profile": "b8ac8fc6bc0f17387476addf5bf56fc4e1d76ef71672ddf9c4bad206ef1b7e71",
+     "reference_recipes": "0420e96e70a7c0a352e166e9813856c7bba0aa832cbb3e0e4fa2a60ab543ad8b"
+    },
+    "budgets": {
+     "work_units_per_item": 40,
+     "network": true
+    },
+    "eligibility_sha256": "ec1cbb70cfc75230c3f239cf8e9b0daacba22415d656ea55e1c086208813c23b",
+    "state": "validated",
+    "revision": 3,
+    "variant_of": {
+     "digest": "accde9254d1608a8dfbeb8e04f7f0583a1eab5a64333416d018a6103569ab1ab",
+     "root": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b"
+    },
+    "digest": "cebbfa36ce9285596d52246da1f6becdb3d02460e121f3592b0d1cfaf9460365"
+   },
+   "plan_variant": {
+    "schema_version": "1.0.0",
+    "parent": {
+     "plan_id": "b30c1298-52fd-548d-983f-16c8077b655f",
+     "digest": "accde9254d1608a8dfbeb8e04f7f0583a1eab5a64333416d018a6103569ab1ab",
+     "revision": 2
+    },
+    "variant": {
+     "plan_id": "bbe9dc8a-4bec-582a-b49b-ee9c34c22c2a",
+     "digest": "cebbfa36ce9285596d52246da1f6becdb3d02460e121f3592b0d1cfaf9460365",
+     "revision": 3
+    },
+    "root": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b",
+    "reason": {
+     "code": "verification.insufficient_evidence",
+     "taxonomy_version": "1.2.0"
+    },
+    "changes": [
+     {
+      "field": "budgets.work_units_per_item",
+      "before": 8,
+      "after": 40
+     },
+     {
+      "field": "capabilities",
+      "before": [
+       "busca-espacotemporal@1.0.0",
+       "classico@1.0.0",
+       "sgv@1.0.0",
+       "cog-canonico@1.0.0",
+       "proveniencia@1.0.0"
+      ],
+      "after": [
+       "busca-espacotemporal@1.0.0",
+       "ia-lightglue@1.0.0",
+       "sgv@1.0.0",
+       "cog-canonico@1.0.0",
+       "proveniencia@1.0.0"
+      ]
+     },
+     {
+      "field": "profiles.matching_profile",
+      "before": "0ea6661bc606bff7e2c6ca3eb0488d364160b0be7a5559fc7dabc7c7c04c0003",
+      "after": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f"
+     }
+    ],
+    "budget": {
+     "max_variants": 3,
+     "used": 2
+    }
+   }
+  },
+  {
+   "plan": {
+    "schema_version": "2.4.0",
+    "id": "dd6fd1e0-75f5-5565-9dd6-94c0e4084d05",
+    "project_id": "0193b1a0-0000-7000-8000-000000000002",
+    "input_snapshot_id": "0193b1a0-0000-7000-8000-000000000003",
+    "inputs": [
+     {
+      "asset_id": "4213d625-1f0a-5d69-9733-2ab8cfc0650e",
+      "sha256": "2625ab49a69467a1540772433829a18b838ed7914a61c2649e5ce0a5f8e083f7"
+     },
+     {
+      "asset_id": "6ec34411-4adf-56c1-ab46-1f07d82b2cd8",
+      "sha256": "137b62c88a03ebc17595d567f12132a18354320a3b7afc91cae5e679cf14f432"
+     },
+     {
+      "asset_id": "6f412e51-88a6-51d6-bcdd-318f5834991b",
+      "sha256": "d5bca2e4e42889eb87e4ae7ad32044a6d3e49d200a85bfce68f5a601655f004d"
+     },
+     {
+      "asset_id": "756f8d2a-64a6-5507-b9bd-1ba07cf3acb2",
+      "sha256": "4cbc9a1a206c51c27280166b7148fb7fc94753daf603e68aa2e43c6733b2beb0"
+     }
+    ],
+    "strategy": "classic-first",
+    "quality_profile_id": "sgv-aerofoto-historica@0.3.0",
+    "output_profile_id": "saida-cog-historica@0.1.0",
+    "catalogs": {
+     "stage": {
+      "version": "1.1.0",
+      "sha256": "e97adb497086bd374ec0425dcd6494aa003a2141fa7155565568f5d4a7a68b49"
+     },
+     "capability": {
+      "version": "1.3.0",
+      "sha256": "d2459454e9d5b80f5a4934d5ae621e6f0f94bb0ef9fc2c84da3c28ca047508e1"
+     }
+    },
+    "capabilities": [
+     "busca-espacotemporal@1.0.0",
+     "ia-lightglue@1.0.0",
+     "sgv@1.0.0",
+     "cog-canonico@1.0.0",
+     "proveniencia@1.0.0"
+    ],
+    "profiles": {
+     "acquisition_policy": "7feb811942295422dc3837cdc4b67e97e92a28e18a10849a6a28cc7c3e23a11b",
+     "matching_profile": "fbb2a74c85fc7717ce4539a649efccc7a9f9cbd4050f24f7dfffb4d479b9737d",
+     "output_profile": "f81b97b9cacc53a9c39eef391f696f296a07c91da47f01d36fbc8e0595bde8e9",
+     "search_profile": "68ee5f4795c8345fa64fce7c42b59cfa08a12f624007824626613a35180d38d1",
+     "sgv_profile": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95",
+     "scene_search_profile": "b8ac8fc6bc0f17387476addf5bf56fc4e1d76ef71672ddf9c4bad206ef1b7e71",
+     "reference_recipes": "0420e96e70a7c0a352e166e9813856c7bba0aa832cbb3e0e4fa2a60ab543ad8b"
+    },
+    "budgets": {
+     "work_units_per_item": 40,
+     "network": true
+    },
+    "eligibility_sha256": "ec1cbb70cfc75230c3f239cf8e9b0daacba22415d656ea55e1c086208813c23b",
+    "state": "validated",
+    "revision": 4,
+    "variant_of": {
+     "digest": "cebbfa36ce9285596d52246da1f6becdb3d02460e121f3592b0d1cfaf9460365",
+     "root": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b"
+    },
+    "digest": "0e04683673125979155eb6e193e2de0053dfdd14c061d9f6e1a88d46e59eeb93"
+   },
+   "plan_variant": {
+    "schema_version": "1.0.0",
+    "parent": {
+     "plan_id": "bbe9dc8a-4bec-582a-b49b-ee9c34c22c2a",
+     "digest": "cebbfa36ce9285596d52246da1f6becdb3d02460e121f3592b0d1cfaf9460365",
+     "revision": 3
+    },
+    "variant": {
+     "plan_id": "dd6fd1e0-75f5-5565-9dd6-94c0e4084d05",
+     "digest": "0e04683673125979155eb6e193e2de0053dfdd14c061d9f6e1a88d46e59eeb93",
+     "revision": 4
+    },
+    "root": "ddb3178ef6b9a4baa85a70d37f22048aa84b31653f3cc82e44bce0b4bffcbf3b",
+    "reason": {
+     "code": "verification.insufficient_evidence",
+     "taxonomy_version": "1.2.0"
+    },
+    "changes": [
+     {
+      "field": "profiles.matching_profile",
+      "before": "99e54301f34e25ecb568062a6b49fe9bfb4190675cc704457df98b6358e1ff1f",
+      "after": "fbb2a74c85fc7717ce4539a649efccc7a9f9cbd4050f24f7dfffb4d479b9737d"
+     }
+    ],
+    "budget": {
+     "max_variants": 3,
+     "used": 3
+    }
+   }
+  }
+ ],
+ "budget_spent": "orçamento de variantes esgotado: 3 a partir do plano raiz",
+ "refusals": [
+  {
+   "case": "mesmo plano, só as fotos",
+   "reason": "verification.insufficient_evidence",
+   "refused": "a variante não muda nada do algoritmo: seria o mesmo plano de novo"
+  },
+  {
+   "case": "outro SGV",
+   "reason": "verification.insufficient_evidence",
+   "refused": "a variante não muda o SGV (profiles.sgv_profile)"
+  },
+  {
+   "case": "motivo técnico",
+   "reason": "acquisition.timeout",
+   "refused": "motivo acquisition.timeout é retry técnico: o mesmo plano, não variante"
+  },
+  {
+   "case": "motivo sem saída",
+   "reason": "acquisition.paid_blocked",
+   "refused": "motivo acquisition.paid_blocked: a taxonomia diz que nova tentativa não muda"
+  },
+  {
+   "case": "motivo fora da taxonomia",
+   "reason": "insufficient_evidence",
+   "refused": "motivo insufficient_evidence fora da taxonomia de falhas"
+  },
+  {
+   "case": "foto fora do plano",
+   "reason": "verification.insufficient_evidence",
+   "refused": "imagem fora do plano original: 712c16cf-e49e-57be-80c0-77406f0e4ed7"
+  }
+ ],
+ "outcome": {
+  "source": "benchmark-epic-059-busca.json",
+  "note": "A rodada final do EPIC-059 (19/12) fez o que as variantes 1 e 2 descrevem (referência alternativa pela busca espaçotemporal e o casador de IA): as quatro fotos passaram a ter produto."
+ }
+}
