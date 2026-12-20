@@ -517,3 +517,39 @@ Componentes provisórios do perfil 0.2.0; grafo de dois saltos com mosaico do EP
 - Nas duas partições, as utilizáveis do `lote-2` são idênticas às do `lote-1` e o check do grafo novo voltou limpo.
 - Na nova tentativa, a 03709 passou a `budget_exhausted`: com a faixa inteira como candidata, o orçamento acabou antes. O próximo passo sugerido virou `widen`.
 - Na primeira rodada, com os componentes do perfil 0.1.0, cada foto ficou num componente próprio.
+
+## EPIC-059: busca espaçotemporal de cenas e fontes alternativas
+
+`epic-059-busca.ps1` (ADR-068, ADR-062 D22) parte do resultado do lote do EPIC-057 e só trata as fotos que ficaram sem resultado utilizável. Para cada partição:
+1. `reference-request` monta o pedido de busca dessas fotos.
+2. A cascata de fontes roda rodada a rodada (D16): Landsat TM, depois SPOT, depois Landsat MSS. Cada rodada leva só as fotos que o SGV não aceitou e passa por estes passos:
+   - `reference-search` busca as cenas;
+   - `reference-plan` mostra o que baixar e quanto tempo leva (D18);
+   - `reference-prepare` prepara as referências. A cena é comparada com a CBERS-4A e corrigida só quando precisa (D21), e o mosaico de cenas da mesma fonte cobre a foto inteira (D20);
+   - a varredura da IA, o SGV, o `camera-fit` e a avaliação com o projeto (`-Projeto`) rodam em seguida.
+3. `reference-cascade` grava a tentativa que vale por foto (D17).
+
+### Rodada final do Owner (19/12/2026): `benchmark-epic-059-busca.json`
+
+Perfil de busca 0.3.0 e receitas 0.2.0. SGV 0.3.0, ortofoto 0.3.0 (revisável vira ortofoto, D22). SPOT 1 XS e Landsat 1 MSS vêm de pastas locais.
+
+| Foto | Antes | Fonte escolhida | Veredito | Homografia | Produto |
+|---|---|---|---|---|---|
+| 03709 (dev) | sem resultado | Landsat TM, mosaico de 2 cenas de maio de 1989 | revisável | 76,0 m | **ortofoto, 34,6 m** |
+| 11790 (val) | sem resultado | Landsat TM 25/04/1990 | revisável | 54,4 m | **ortofoto, 19,5 m** |
+| 11791 (val) | sem resultado | Landsat TM 25/04/1990 | revisável | 74,4 m | **ortofoto, 22,4 m** |
+| 11797 (val) | sem resultado | Landsat TM 25/04/1990 | aceita | 35,2 m | homografia (relevo abaixo de 200 m) |
+
+- As 4 fotos sem resultado no lote passaram a ter produto: 1 de 1 em dev e 3 de 3 em val.
+- **SPOT:**
+  - a ponte achou as duas cenas ~450 m fora do lugar (o CNES informa ~500 m) e as corrigiu;
+  - o mosaico das duas cobriu 100% da 11790 e da 11791;
+  - a 11790 foi rejeitada (câmera a 21,3 m, mas rejeitada nunca vira produto) e a 11791 ficou revisável, com ortofoto a 20,8 m.
+- **MSS:**
+  - a L1TP de 1972 cobriu as duas fotos da validação (ortofoto a 37,4 m e 48,1 m) e só 80% da 03709 (fora);
+  - não houve rodada MSS em dev, porque a 03709 já tinha resultado.
+- **A tentativa que vale (D17)** foi o TM nas três revisáveis. O critério é o erro de transferência do SGV, nunca o gabarito. No gabarito, a ortofoto do TM ficou melhor que a do MSS nas duas e só 1,6 m pior que a do SPOT na 11791 (22,4 contra 20,8 m).
+- **Rodadas anteriores (17 e 18/12)**, que motivaram as decisões D20 a D22:
+  - sem ponte: a 03709 tinha só 18% de pixels válidos no TM;
+  - ponte sempre aplicada: o TM estava a meio pixel da CBERS e a correção piorou o resultado;
+  - mosaico: a 03709 passou a revisável a 76 m.
