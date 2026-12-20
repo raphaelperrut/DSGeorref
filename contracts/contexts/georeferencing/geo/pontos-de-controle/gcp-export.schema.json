@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/gcp-export/1.0.0",
+  "title": "DSGeorref — manifesto da exportação de uma versão dos GCPs",
+  "description": "EPIC-063 Lote 2 (ADR-070 D6, REQ-GCP-002). Gravado como <set>-v<N>.gcp-export.json ao lado dos arquivos de uma versão dos GCPs tipados: o documento ground-control-points (JSON), GeoPackage (camada gcps, no CRS da referência, com estilo QGIS por estado), GeoJSON (WGS 84), CSV (todos os espaços) e .points do Georreferenciador do QGIS. Cada arquivo com formato, tamanho e SHA-256; os espaços de coordenadas da versão; o SHA-256 canônico da versão exportada.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "set_id",
+    "version",
+    "gcps_sha256",
+    "created_at",
+    "created_by",
+    "spaces",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "set_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "gcps_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "spaces": {
+      "type": "object",
+      "required": [
+        "pixel",
+        "reference",
+        "target",
+        "discovery",
+        "display"
+      ]
+    },
+    "files": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "format",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "enum": [
+              "ground_control_points",
+              "geopackage",
+              "geojson",
+              "csv",
+              "qgis_points"
+            ]
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    }
+  }
+}

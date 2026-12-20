@@ -47,3 +47,11 @@ A ADR-048 já decidia que GCPs têm ciclo de vida, proveniência, incerteza e ex
 - O domínio fica em `georeferencing/domain/control_points`: `from_selection`, `next_version`, `check_versions` e `parse_control_points`. Ele não transforma coordenadas: recebe a projeção injetada pelo adaptador `georeferencing/adapters/control_points.py` (`build`, `projector`, `roundtrip`).
 - A homografia não é reajustada pelos GCPs (ADR-045 D1, EPIC-052).
 - O `gcp-selection` 1.0.0 continua sendo o que a execução grava. A versão 1 dos GCPs tipados sai dele.
+
+## Implementação
+
+- **Lote 1 (PR #1294):** domínio, contrato `ground-control-points` 1.0.0 e adaptador pyproj; REQ-CRS-001.
+- **Lote 2 (CLI 1.84.0):**
+  - `ops gcps-export` e `ops gcps-import` (`georeferencing/adapters/control_points_command.py` e `control_points_files.py`), com o manifesto `gcp-export` 1.0.0.
+  - O GeoPackage do produto ganhou camadas de ponto e a leitura de volta (`read_points`).
+  - REQ-GCP-002 aceito.

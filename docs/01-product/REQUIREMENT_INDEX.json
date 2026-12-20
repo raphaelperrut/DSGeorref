@@ -4839,7 +4839,7 @@
         "EPIC-063"
       ],
       "evidence_or_test": "test_gcp_lifecycle_roundtrip_exports_provenance",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-GCP-002-gcps-possuem-lifecycle-tipado-versao-proveniencia-e-exports-geopackage-g.md",
       "owning_context": "BC-012",

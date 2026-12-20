@@ -588,6 +588,46 @@
       "en": "the project (georef-project), whose rule decides each usable photo's product",
       "pt-BR": "o projeto (georef-project), cuja regra decide o produto de cada foto utilizável"
     },
+    "cmd.ops.gcps-export": {
+      "en": "export a run's typed, versioned GCPs (GeoPackage, GeoJSON, CSV, QGIS .points, manifest)",
+      "pt-BR": "exporta os GCPs tipados e versionados de uma execução (GeoPackage, GeoJSON, CSV, .points do QGIS, manifesto)"
+    },
+    "cmd.ops.gcps-import": {
+      "en": "read back a GCP file edited (in QGIS, say) as the next version",
+      "pt-BR": "lê de volta um arquivo de GCPs editado (no QGIS, por exemplo) como a versão seguinte"
+    },
+    "arg.gcps_run": {
+      "en": "the run folder (candidates <pair>.json and selections <pair>.gcps.json)",
+      "pt-BR": "a pasta da execução (candidatos <par>.json e seleções <par>.gcps.json)"
+    },
+    "arg.gcps_out": {
+      "en": "the folder the files are written to (never over a file)",
+      "pt-BR": "a pasta onde os arquivos são gravados (nunca por cima de um arquivo)"
+    },
+    "arg.gcps_pair": {
+      "en": "only this pair (repeatable)",
+      "pt-BR": "só este par (pode repetir)"
+    },
+    "arg.gcps_target_crs": {
+      "en": "the product's CRS for the target coordinates (default EPSG:4674)",
+      "pt-BR": "o CRS do produto para as coordenadas target (padrão EPSG:4674)"
+    },
+    "arg.gcps_version": {
+      "en": "a version of the typed GCPs (ground-control-points 1.0.0)",
+      "pt-BR": "uma versão dos GCPs tipados (ground-control-points 1.0.0)"
+    },
+    "arg.gcps_by": {
+      "en": "who made the version",
+      "pt-BR": "quem fez a versão"
+    },
+    "arg.gcps_edited": {
+      "en": "the edited file (.gpkg, .geojson, .csv or .points)",
+      "pt-BR": "o arquivo editado (.gpkg, .geojson, .csv ou .points)"
+    },
+    "arg.gcps_reason": {
+      "en": "the reason for points switched off when the file has none",
+      "pt-BR": "o motivo dos pontos desligados quando o arquivo não traz um"
+    },
     "cmd.ops.lot-retry": {
       "en": "which photos of a lot result to try again (by component, state or reason) and the commands, with the retry of the graph for those photos alone",
       "pt-BR": "quais fotos de um resultado do lote tentar de novo (por componente, estado ou motivo) e os comandos, com a nova tentativa do grafo só para elas"

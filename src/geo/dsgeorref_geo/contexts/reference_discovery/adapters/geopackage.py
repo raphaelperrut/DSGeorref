@@ -1,7 +1,8 @@
 """A small GeoPackage 1.3 writer (EPIC-054 Lote 3, D6) on the standard library's SQLite:
-polygon and line layers in one CRS, with text, integer and real attributes, and a QGIS
+polygon, line and point layers in one CRS, with text, integer and real attributes, and a QGIS
 style per layer (table `layer_styles`) that colours features by one attribute. No GDAL in
-the product: the file is written by the rules of the OGC standard (12-128r18)."""
+the product: the file is written by the rules of the OGC standard (12-128r18). Points and
+`read_points` (EPIC-063 Lote 2): the GCPs go out and come back from QGIS."""
 
 import re
 import sqlite3
@@ -24,13 +25,15 @@ WIDTH = '<prop k="line_width" v="0.6"/>'
 @dataclass(frozen=True)
 class Layer:
     name: str
-    kind: str  # POLYGON or LINESTRING
+    kind: str  # POLYGON, LINESTRING or POINT
     fields: tuple[tuple[str, type], ...]
     features: tuple[tuple[tuple[Point, ...], Mapping[str, object]], ...]
     style: tuple[str, Mapping[str, str]] | None = None  # attribute, colour by value
 
 
 def _blob(srs_id: int, kind: str, points: Sequence[Point]) -> bytes:
+    if kind == "POINT":  # no envelope (flags 0b001: little endian)
+        return b"GP" + bytes((0, 0b001)) + struct.pack("<iBI2d", srs_id, 1, 1, *points[0])
     xs, ys = [p[0] for p in points], [p[1] for p in points]
     envelope = (min(xs), max(xs), min(ys), max(ys))
     header = b"GP" + bytes((0, 0b011)) + struct.pack("<i4d", srs_id, *envelope)
@@ -73,16 +76,20 @@ def _base(db: sqlite3.Connection, srs_id: int) -> None:
     db.executemany("INSERT INTO gpkg_spatial_ref_sys VALUES (?, ?, ?, ?, ?, NULL)", rows)
 
 
+SYMBOLS = {  # kind: symbol type, symbol layer, colour key, extra properties
+    "POLYGON": ("fill", "SimpleFill", "color", OUTLINE),
+    "LINESTRING": ("line", "SimpleLine", "line_color", WIDTH),
+    "POINT": ("marker", "SimpleMarker", "color", '<prop k="size" v="3"/>' + OUTLINE),
+}
+
+
 def _qml(attribute: str, colours: Mapping[str, str], kind: str) -> str:
-    symbol = "fill" if kind == "POLYGON" else "line"
-    layer = "SimpleFill" if kind == "POLYGON" else "SimpleLine"
-    key = "color" if kind == "POLYGON" else "line_color"
+    symbol, layer, key, extra = SYMBOLS[kind]
     categories, symbols = [], []
     for i, (value, colour) in enumerate(sorted(colours.items())):
         rgb = ",".join(str(int(colour[k : k + 2], 16)) for k in (1, 3, 5))
         named = f'"{escape(value)}"'
         categories.append(f'<category render="true" symbol="{i}" value={named} label={named}/>')
-        extra = OUTLINE if kind == "POLYGON" else WIDTH
         symbols.append(
             f'<symbol type="{symbol}" name="{i}" alpha="0.45"><layer class="{layer}">'
             f'<prop k="{key}" v="{rgb},255"/>{extra}</layer></symbol>'
@@ -134,6 +141,42 @@ def _register(db: sqlite3.Connection, srs_id: int, layer: Layer) -> None:
             " VALUES ('', '', ?, 'geom', ?, ?, 1)",
             (layer.name, layer.name, qml),
         )
+
+
+def _point(blob: bytes) -> Point:
+    """The point of a GeoPackage geometry blob (any envelope, either byte order)."""
+    if blob[:2] != b"GP":
+        raise ValueError("geometria fora do padrão GeoPackage")
+    flags = blob[3]
+    envelope = {0: 0, 1: 32, 2: 48, 3: 48, 4: 64}[(flags >> 1) & 0b111]
+    wkb = blob[8 + envelope :]
+    order = "<" if wkb[0] == 1 else ">"
+    kind = struct.unpack(order + "I", wkb[1:5])[0]
+    if kind % 1000 != 1:
+        raise ValueError("a geometria não é um ponto")
+    x, y = struct.unpack(order + "2d", wkb[5:21])
+    return float(x), float(y)
+
+
+def read_points(path: Path, layer: str) -> tuple[int, list[tuple[Point, dict[str, object]]]]:
+    """The EPSG code and the features (point, attributes) of a point layer, as QGIS may have
+    left it after an edit."""
+    if not NAME.match(layer):
+        raise ValueError(f"camada inválida: {layer}")
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        found = db.execute("SELECT srs_id FROM gpkg_geometry_columns WHERE table_name = ?",
+                           (layer,)).fetchone()  # fmt: skip
+        if found is None:
+            raise ValueError(f"camada {layer} ausente")
+        cursor = db.execute(f'SELECT * FROM "{layer}" ORDER BY fid')  # nosec B608 - NAME above
+        names = [d[0] for d in cursor.description]
+        rows = [dict(zip(names, row, strict=True)) for row in cursor]
+    finally:
+        db.close()
+    features = [(_point(r.pop("geom")), {k: v for k, v in r.items() if k != "fid"})
+                for r in rows]  # fmt: skip
+    return int(found[0]), features
 
 
 def write_geopackage(path: Path, srs_id: int, layers: Sequence[Layer]) -> None:

@@ -23,3 +23,22 @@ Exemplos (gerados pelos testes em `tests/geo/georeferencing/control_points/test_
 - `ground-control-points-v2.example.json`: a versão 2, com um ponto movido, um rejeitado, um reintegrado e um acrescentado.
 
 Aplicar uma versão nova (nova homografia, nova tentativa e SGV) é do fluxo de edição (ADR-048, SPEC-002), não deste contrato.
+
+## Exportação e volta (Lote 2, CLI 1.84.0)
+
+- `dsgeorref ops gcps-export EXECUCAO --out PASTA [--pair ID] [--target-crs EPSG] [--gcps VERSAO] [--by NOME]` grava, por par, estes arquivos:
+  - `<set>-v<N>.json`: a versão;
+  - `.gpkg`: camada `gcps`, no CRS da referência, colorida por estado no QGIS;
+  - `.geojson`: em WGS 84;
+  - `.csv`: com todos os espaços;
+  - `.points`: o arquivo do Georreferenciador do QGIS (linha `#CRS:`, depois mapX, mapY, sourceX, menos a linha e enable);
+  - o manifesto `<set>-v<N>.gcp-export.json` (`gcp-export.schema.json` 1.0.0), com formato, tamanho e SHA-256 de cada arquivo.
+- `dsgeorref ops gcps-import ARQUIVO --gcps VERSAO --out PASTA --by NOME [--reason TEXTO]` lê de volta um desses arquivos editado e grava a versão seguinte. As mudanças entram assim:
+  - ponto usado desligado vira `rejected`;
+  - ponto descartado ou rejeitado ligado vira `reinstated`;
+  - coordenada medida alterada vira `moved`;
+  - linha sem id conhecido vira `added`;
+  - estado `withdrawn` retira um ponto do operador.
+- O `.points` não tem id: as linhas seguem a ordem da versão, e uma linha a mais é um ponto novo.
+- Ponto apagado do arquivo, ou movido e trocado de estado ao mesmo tempo, é recusado.
+- Sem nenhuma mudança, nada é gravado (saída 3).
