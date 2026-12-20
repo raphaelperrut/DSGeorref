@@ -68,12 +68,18 @@ class ProductChooser:
         return dict(document), pose, _sha(path)
 
     def choose(
-        self, candidates: Path, pair_id: str, poses: Path | None = None, accepted: bool = True
+        self,
+        candidates: Path,
+        pair_id: str,
+        poses: Path | None = None,
+        accepted: bool = True,
+        reviewable: bool = False,
     ) -> Product:
-        """`accepted`: the SGV's verdict (the renderer only asks for accepted photos)."""
+        """`accepted`, `reviewable`: the SGV's verdict (a reviewable photo may become an
+        orthophoto when the project's ortho profile lets it through, D22)."""
         found = self.pose(candidates, pair_id, poses)
         if found is None:
-            if not accepted:
+            if not accepted and not (reviewable and self.project.ortho.accept_reviewable):
                 return Product("homography", "homography_not_accepted")
             return Product("homography", "camera_implausible")
         document, pose, sha = found
@@ -85,6 +91,7 @@ class ProductChooser:
             None if dem is None else float(dem["coverage"]),
             document["relief_m"],
             gates if pose is not None else None,
+            reviewable,
         )
         if decision.product != "orthophoto":
             return Product(decision.product, decision.reason, pose_sha256=sha)

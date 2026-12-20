@@ -41,6 +41,7 @@
 #     -Lote C:\Users\DGEO2CGEO\Documents\epic-057-lote-020 `
 #     -Saida C:\Users\DGEO2CGEO\Documents\epic-059-busca `
 #     [-Pastas "spot-xs=E:\SPOT", "landsat-mss=D:\mss"] [-SemPonte] [-MaxRodadas 4] [-SemPerguntar]
+#     [-Projeto projetos\mi1991-030.json]   (project-setup com o perfil de ortofoto 0.3.0)
 
 param(
     [Parameter(Mandatory = $true)][string]$Corpus,
@@ -56,7 +57,8 @@ param(
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json",
     [switch]$SemPonte,
     [int]$MaxRodadas = 4,
-    [switch]$SemPerguntar
+    [switch]$SemPerguntar,
+    [string]$Projeto = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -162,7 +164,15 @@ foreach ($Particao in $Particoes) {
             $varredura = Get-Content "$R\ia\sweep.json" -Raw | ConvertFrom-Json
             $Cand = "$R\ia\$($varredura.variants[0].folder)"
             $null = Ops "georef-verify" "$R\verify.json" @($Derivado, "--candidates", $Cand, "--sgv-profile", $SGV, "--out", "$R\vereditos", "--masks", $Mascaras, "--root", $Corpus)
-            $null = Ops "georef-evaluate" "$R\evaluate.json" @($Derivado, "--candidates", $Cand, "--verdicts", "$R\vereditos", "--root", $Corpus)
+            # Lote 7 (ADR-062 D22): com -Projeto, a câmera de cada foto aceita ou revisável
+            # (camera-fit, ao lado dos candidatos) e a avaliação com o produto da regra; o
+            # perfil de ortofoto 0.3.0 deixa a revisável virar ortofoto dentro da tolerância.
+            $ComProjeto = @()
+            if ($Projeto) {
+                $null = Ops "camera-fit" "$R\camera.json" @($Cand, "--project", $Projeto)
+                $ComProjeto = @("--project", $Projeto)
+            }
+            $null = Ops "georef-evaluate" "$R\evaluate.json" (@($Derivado, "--candidates", $Cand, "--verdicts", "$R\vereditos", "--root", $Corpus) + $ComProjeto)
             $Rodadas += @("--round", $Derivado, "$R\vereditos")
             $Julgados = @("--manifest", $Derivado, "--verdicts", "$R\vereditos")
         }

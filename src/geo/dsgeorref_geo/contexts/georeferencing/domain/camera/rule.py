@@ -12,13 +12,19 @@ code (1.1.0 adds `fit`, how the pose is fitted, EPIC-111 Lote 2):
   `max_median_reprojection_px` and at least `min_points` points;
 - `dem`: the terrain model must cover at least `min_coverage` of the area.
 
+Since 1.2.0 (EPIC-059 Lote 7, ADR-062 D22, the Owner's decision of 19/12/2026)
+`accept_reviewable`: a homography the SGV sent to review may still become an orthophoto when
+everything else of the rule passes (terrain model, relief, camera within the tolerance); a
+rejected one never does. 1.1.0 is read as `accept_reviewable: false`.
+
 `choose` walks the rule in order and stops at the first answer:
-1. the SGV did not accept the homography: `homography` (`homography_not_accepted`), since
-   the orthophoto only comes from an accepted homography;
+1. the SGV did not accept the homography (and it is not a reviewable one the profile lets
+   through): `homography` (`homography_not_accepted`), since the orthophoto only comes from
+   an accepted homography, or a reviewable one under `accept_reviewable`;
 2. no terrain model, or not enough coverage: `homography` (`dem_missing`);
 3. relief below the threshold: `homography` (`relief_below_threshold`);
 4. a camera gate failed, or no pose at all: `homography` (`camera_implausible`);
-5. otherwise: `orthophoto` (`orthophoto`).
+5. otherwise: `orthophoto` (`orthophoto`, or `orthophoto_reviewable` for a reviewable one).
 """
 
 import math
@@ -29,7 +35,8 @@ from typing import Any
 from ..homography.errors import GeoreferencingError
 from ..homography.fields import choice, field, integer, number, section
 
-ORTHO_PROFILE_VERSION = "1.1.0"
+ORTHO_PROFILE_VERSION = "1.2.0"
+READ = ("1.1.0", ORTHO_PROFILE_VERSION)
 KEYS = {"schema_version", "profile_id", "provisional", "fit", "relief", "camera", "dem"}
 FIT_KEYS = {"points", "threshold_px", "confidence", "max_iterations", "focal_steps"}
 CAMERA_KEYS = {"altitude_m", "max_tilt_deg", "max_median_reprojection_px", "min_points"}
@@ -39,6 +46,7 @@ REASONS = (
     "relief_below_threshold",
     "camera_implausible",
     "orthophoto",
+    "orthophoto_reviewable",
 )
 
 
@@ -63,6 +71,7 @@ class OrthoProfile:
     max_median_reprojection_px: float
     min_points: int
     min_coverage: float
+    accept_reviewable: bool = False  # 1.2.0, D22
 
 
 @dataclass(frozen=True)
@@ -100,10 +109,15 @@ def _fit(record: Mapping[str, Any], where: str) -> Fit:
 
 def parse_ortho_profile(document: Any) -> OrthoProfile:
     w = "perfil de ortofoto"
-    if not isinstance(document, Mapping) or set(document) != KEYS:
-        raise GeoreferencingError(f"{w}: chaves devem ser exatamente {', '.join(sorted(KEYS))}")
-    if document["schema_version"] != ORTHO_PROFILE_VERSION:
-        raise GeoreferencingError(f"{w}: schema_version deve ser {ORTHO_PROFILE_VERSION}")
+    version = document.get("schema_version") if isinstance(document, Mapping) else None
+    keys = KEYS | ({"accept_reviewable"} if version == ORTHO_PROFILE_VERSION else set())
+    if not isinstance(document, Mapping) or set(document) != keys:
+        raise GeoreferencingError(f"{w}: chaves devem ser exatamente {', '.join(sorted(keys))}")
+    if version not in READ:
+        raise GeoreferencingError(f"{w}: schema_version deve ser um de {', '.join(READ)}")
+    reviewable = document.get("accept_reviewable", False)
+    if not isinstance(reviewable, bool):
+        raise GeoreferencingError(f"{w}: accept_reviewable deve ser booleano")
     relief = section(document, "relief", w)
     camera = section(document, "camera", w)
     dem = section(document, "dem", w)
@@ -124,6 +138,7 @@ def parse_ortho_profile(document: Any) -> OrthoProfile:
         number(camera, "max_median_reprojection_px", f"{w}.camera", 0.0, 1e4, open_low=True),
         integer(camera, "min_points", f"{w}.camera", 4),
         number(dem, "min_coverage", f"{w}.dem", 0.0, 1.0, open_low=True),
+        reviewable,
     )
 
 
@@ -149,8 +164,11 @@ def choose(
     coverage: float | None,
     relief_m: float | None,
     gates: list[Gate] | None,
+    reviewable: bool = False,
 ) -> Decision:
-    if not homography_accepted:
+    """`reviewable`: the SGV sent the homography to review (not accepted, not rejected)."""
+    through = not homography_accepted and reviewable and profile.accept_reviewable
+    if not homography_accepted and not through:
         return Decision("homography", "homography_not_accepted")
     if coverage is None or not coverage >= profile.min_coverage:
         return Decision("homography", "dem_missing")
@@ -158,4 +176,4 @@ def choose(
         return Decision("homography", "relief_below_threshold")
     if not gates or not all(g.passed for g in gates):
         return Decision("homography", "camera_implausible")
-    return Decision("orthophoto", "orthophoto")
+    return Decision("orthophoto", "orthophoto_reviewable" if through else "orthophoto")

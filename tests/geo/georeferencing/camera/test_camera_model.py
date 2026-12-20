@@ -151,7 +151,7 @@ def test_the_rule_of_the_product_in_order() -> None:
         ("homography", "camera_implausible"),
         ("orthophoto", "orthophoto"),
     ]
-    assert {a.reason for a in answers} == set(cam.REASONS)
+    assert {a.reason for a in answers} == set(cam.REASONS) - {"orthophoto_reviewable"}
     nan = cam.camera_gates(profile, math.nan, math.nan, math.nan, 0)
     assert not any(g.passed for g in nan)
 
@@ -189,3 +189,37 @@ def test_the_camera_pose_example_agrees_with_its_schema() -> None:
         example["rotation"], example["centre"], example["focal_px"], example["principal_point"]
     )
     assert pose.tilt_deg == pytest.approx(0.0) and pose.altitude_m == 9600.0
+
+
+def test_a_reviewable_homography_becomes_an_orthophoto_only_where_the_profile_says() -> None:
+    """ADR-062 D22 (the Owner's decision of 19/12/2026): with `accept_reviewable` (profile
+    0.3.0) a homography the SGV sent to review becomes an orthophoto when everything else of
+    the rule passes; a rejected one never does; without it (0.2.0) nothing changes."""
+    document = _load(ORTHO.with_name("ortorretificacao-0.3.0.json"))
+    jsonschema.validate(document, _load(CONTRACT / "ortho-profile.schema.json"))
+    lets = cam.parse_ortho_profile(document)
+    old = cam.parse_ortho_profile(_load(ORTHO))
+    assert lets.accept_reviewable and not old.accept_reviewable
+    good = cam.camera_gates(lets, 9650.0, 1.2, 3.1, 480)
+    low = cam.camera_gates(lets, 9650.0, 1.2, 25.0, 480)  # reprojection out of tolerance
+    answers = [
+        cam.choose(lets, False, 1.0, 600.0, good, reviewable=True),
+        cam.choose(lets, False, 1.0, 600.0, low, reviewable=True),
+        cam.choose(lets, False, 1.0, 104.0, good, reviewable=True),
+        cam.choose(lets, False, 1.0, 600.0, good),  # rejected
+        cam.choose(old, False, 1.0, 600.0, good, reviewable=True),
+        cam.choose(lets, True, 1.0, 600.0, good),
+    ]
+    assert [(a.product, a.reason) for a in answers] == [
+        ("orthophoto", "orthophoto_reviewable"),
+        ("homography", "camera_implausible"),
+        ("homography", "relief_below_threshold"),
+        ("homography", "homography_not_accepted"),
+        ("homography", "homography_not_accepted"),
+        ("orthophoto", "orthophoto"),
+    ]
+    for wrong in ({k: v for k, v in document.items() if k != "accept_reviewable"},
+                  {**_load(ORTHO), "accept_reviewable": True},
+                  {**document, "accept_reviewable": "sim"}):  # fmt: skip
+        with pytest.raises(GeoreferencingError):
+            cam.parse_ortho_profile(wrong)

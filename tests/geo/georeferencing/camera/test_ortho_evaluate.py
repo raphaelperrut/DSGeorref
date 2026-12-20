@@ -50,15 +50,19 @@ def test_camera_and_chosen_product_on_the_ground_truth(scene, tmp_path: Path) ->
     gcp = _truth(tmp_path / "mdt" / "dsgeorref-mirror.json")
     homography = round(_homography_rmse(run, gcp), 1)
     accepted = {"pair_id": "sintetico-positivo", "rmse_m": homography}
-    _row(accepted, gcp, (run, None), chooser, True)
+    _row(accepted, gcp, (run, None), chooser, "accepted")
     camera = accepted["camera"]["rmse_m"]
     assert camera < 5.0 < homography  # the relief the homography cannot follow
     assert accepted["camera_plausible"]
     assert accepted["product"] == {"product": "orthophoto", "reason": "orthophoto"}
     assert accepted["product_rmse_m"] == camera
     rejected = {"pair_id": "sintetico-positivo", "rmse_m": homography}
-    _row(rejected, gcp, (run, None), chooser, False)  # no orthophoto from a rejected homography
+    _row(rejected, gcp, (run, None), chooser, "rejected")  # never from a rejected homography
     assert rejected["product"]["reason"] == "homography_not_accepted"
+    reviewable = {"pair_id": "sintetico-positivo", "rmse_m": homography}
+    _row(reviewable, gcp, (run, None), chooser, "reviewable")  # ADR-062 D22, profile 0.3.0
+    assert reviewable["product"] == {"product": "orthophoto", "reason": "orthophoto_reviewable"}
+    assert reviewable["product_rmse_m"] == camera
     assert rejected["product_rmse_m"] == homography and rejected["camera"]["rmse_m"] == camera
     summary = ortho_summary([accepted, rejected, {"pair_id": "sem-gabarito"}])
     assert summary["pairs"] == 2 and summary["plausible"] == 2

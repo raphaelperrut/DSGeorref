@@ -107,3 +107,8 @@ homografia, da câmera e do escolhido pela regra (`chosen_by_rule`), em quantos 
 ganha e quantos recebem a ortofoto. `--poses` aponta a pasta do `camera-fit --out` (padrão: a
 dos candidatos). O roteiro `infra/benchmarks/corpora/ast10-mi1991/epic-111-orto.ps1` roda
 tudo no AST-10, com putatives e com inliers (D4).
+
+## ortho-profile 1.2.0 (EPIC-059 Lote 7, ADR-062 D22)
+
+`accept_reviewable` (obrigatório na 1.2.0, ausente na 1.1.0): com `true`, uma homografia revisável pelo SGV vira ortofoto se passar em todo o resto da regra, com o motivo `orthophoto_reviewable`; rejeitada nunca. `infra/ortho-profiles/ortorretificacao-0.3.0.json` liga a opção e é o padrão do `ops project-setup`.
+

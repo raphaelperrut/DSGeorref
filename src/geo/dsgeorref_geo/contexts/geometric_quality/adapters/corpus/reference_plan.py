@@ -29,7 +29,7 @@ Exit 0 nothing missing or decided to download; 3 something left to the operator;
 
 import json
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -62,11 +62,6 @@ SCENE_FIELDS = (
     *(("role", str), ("action", str), ("mb", float), ("url", str)),
 )
 AREA_FIELDS = (("photo_id", str), ("sources", str), ("epoch", str), ("note", str))
-
-
-def _ring(bounds: Sequence[float]) -> tuple[tuple[float, float], ...]:
-    w, s, e, n = bounds
-    return ((w, s), (e, s), (e, n), (w, n), (w, s))
 
 
 def _files(scene: Mapping[str, Any], recipes: Recipes) -> list[str]:
@@ -220,16 +215,37 @@ def _write(out: Path, report: Mapping[str, Any], rows: list[dict[str, Any]],
     (out / "plano.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
                                     encoding="utf-8")  # fmt: skip
     _lists(out, rows)
-    areas = tuple((_ring(w["bounds"]), {"photo_id": w["photo_id"],
-                                        "sources": ", ".join(w["sources"]),
-                                        "epoch": "-".join(str(y) for y in w["epoch"]),
-                                        "note": w["note"]})
-                  for w in waiting)  # fmt: skip
+    areas = []
+    for w in waiting:
+        west, south, east, north = w["bounds"]
+        ring = ((west, south), (east, south), (east, north), (west, north), (west, south))
+        values = {"photo_id": w["photo_id"], "sources": ", ".join(w["sources"]),
+                  "epoch": "-".join(str(y) for y in w["epoch"]), "note": w["note"]}  # fmt: skip
+        areas.append((ring, values))
     write_geopackage(out / "plano.gpkg", 4326, [
-        Layer("areas", "POLYGON", AREA_FIELDS, areas),
+        Layer("areas", "POLYGON", AREA_FIELDS, tuple(areas)),
         Layer("cenas", "POLYGON", SCENE_FIELDS, tuple(_scene_feature(r) for r in rows),
               ("action", COLOURS)),
     ])  # fmt: skip
+
+
+def _question(summary: Mapping[str, Any], sure: list[Any], maybe: list[Any]) -> str:
+    must = any(r["action"] == "account" for r in sure)
+    unknown = sum(r["bytes"] is None for r in sure)
+    size = "tamanho desconhecido"
+    if unknown < len(sure):
+        size = (f"{summary['bytes'] / 1e6:.0f} MB, cerca de {summary['minutes']:.0f} min a "
+                f"{summary['speed_mb_s']} MB/s")  # fmt: skip
+    if 0 < unknown < len(sure):
+        size += f" (mais {unknown} de tamanho desconhecido)"
+    question = (f"Faltam {len(sure)} cenas, {size}"
+                f"{' (algumas exigem login no provedor)' if must else ''}")  # fmt: skip
+    if maybe:
+        question += (f"; e até {len(maybe)} para completar o mosaico, "
+                     f"{summary['possible_bytes'] / 1e6:.0f} MB, cerca de "
+                     f"{summary['possible_minutes']:.0f} min, só se forem precisas")  # fmt: skip
+    question += ". 1) baixar agora  2) já tenho ou vou baixar eu mesmo (plano.gpkg e baixar-*.txt)"
+    return question
 
 
 def _decide(summary: Mapping[str, Any], rows: list[dict[str, Any]], scenes: Path | None,
@@ -241,15 +257,7 @@ def _decide(summary: Mapping[str, Any], rows: list[dict[str, Any]], scenes: Path
     maybe = [r for r in rows if r["action"] != "have" and r["role"] == "possible"]
     if not sure:
         return {"decision": "download" if maybe else "folder", "scenes": folder}
-    must = any(r["action"] == "account" for r in sure)
-    question = (f"Faltam {len(sure)} cenas, {summary['bytes'] / 1e6:.0f} MB, cerca de "
-                f"{summary['minutes']:.0f} min a {summary['speed_mb_s']} MB/s"
-                f"{' (algumas exigem login no provedor)' if must else ''}")  # fmt: skip
-    if maybe:
-        question += (f"; e até {len(maybe)} para completar o mosaico, "
-                     f"{summary['possible_bytes'] / 1e6:.0f} MB, cerca de "
-                     f"{summary['possible_minutes']:.0f} min, só se forem precisas")  # fmt: skip
-    question += ". 1) baixar agora  2) já tenho ou vou baixar eu mesmo (plano.gpkg e baixar-*.txt)"
+    question = _question(summary, sure, maybe)
     answer = ask(question, "1").strip()
     if answer not in ("1", "2"):
         raise SceneError(f"resposta inválida: {answer} (1 ou 2)")

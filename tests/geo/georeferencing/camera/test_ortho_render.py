@@ -279,3 +279,29 @@ def test_a_project_whose_terrain_index_changed_is_refused(
     index.write_text(index.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     with pytest.raises(GeoreferencingError, match="project-setup"):
         ProductChooser(project)
+
+
+def test_a_reviewable_photo_is_rendered_only_as_an_orthophoto(
+    scene: dict[str, Any], tmp_path: Path
+) -> None:
+    """ADR-062 D22: under a project whose ortho profile lets reviewable homographies through
+    (the default since 0.3.0), a reviewable photo with a plausible pose is rendered as an
+    orthophoto; without the orthophoto it is not rendered; a rejected one never is."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.rendering import _product
+
+    project, run = _project(scene, tmp_path)
+    chooser = ProductChooser(project)
+    assert chooser.project.ortho.accept_reviewable
+    pose = (run, "sintetico-positivo")
+    product, reason = _product("reviewable", False, chooser, pose)
+    assert reason is None and (product.product, product.reason) == (
+        "orthophoto", "orthophoto_reviewable")  # fmt: skip
+    assert _product("rejected", False, chooser, pose) == (
+        None, "veredito rejected: só foto aceita pelo SGV vira COG")  # fmt: skip
+    assert _product("reviewable", False, None, pose)[0] is None
+    good = _load(run / "sintetico-positivo.camera.json")
+    (run / "sintetico-positivo.camera.json").write_text(
+        json.dumps(good | {"relief_m": 50.0}), encoding="utf-8"
+    )
+    product, reason = _product("reviewable", False, chooser, pose)
+    assert product is None and reason == "veredito reviewable sem ortofoto (relief_below_threshold)"
