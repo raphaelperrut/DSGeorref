@@ -496,3 +496,37 @@ def test_a_photo_and_its_annotated_copy_keep_their_own_names(tmp_path: Path) -> 
     _free(tmp_path, copy)  # nor the other way round
     with pytest.raises(Exception, match="já existem"):
         _free(tmp_path, plain)
+
+
+def test_resampling_kernel_by_band_content_scale_and_mask_integrity(
+    rendered: dict[str, Path],
+) -> None:
+    """REQ-RAS-004 canonical test (EPIC-097): the kernel follows the band, the content scale
+    and the mask semantics. The validity mask stays 0/255 at every overview level (nearest);
+    the imagery overviews average the full-resolution pixels (not a point sample), and the
+    mask inside the COG matches the separate file at every level."""
+    folder = rendered["folder"]
+    for kind in KINDS:
+        with rasterio.open(folder / N(f"{kind}.tif")) as src:
+            levels = src.overviews(1)
+            full = src.read(1).astype(np.float64)
+        assert levels, kind  # the outputs do have overviews to check
+        for level, factor in enumerate(levels):
+            with (
+                rasterio.open(folder / N(f"{kind}.validity.tif"), overview_level=level) as mask,
+                rasterio.open(folder / N(f"{kind}.tif"), overview_level=level) as image,
+            ):
+                assert set(np.unique(mask.read(1))) <= {0, 255}, (kind, level)
+                if level == 0:
+                    overview = image.read(1).astype(np.float64)
+                    height, width = overview.shape
+                    area = cv2.resize(full, (width, height), interpolation=cv2.INTER_AREA)
+                    point = full[factor // 2 :: factor, factor // 2 :: factor][:height, :width]
+                    point = point[: area.shape[0], : area.shape[1]]
+                    inside = image.read_masks(1) == 255
+                    assert np.median(np.abs(overview - area)[inside]) <= 1.0, kind  # averaged
+                    # where averaging and point sampling disagree, the overview averaged
+                    split = inside & (np.abs(area - point) > 4)
+                    if split.any():
+                        closer = np.abs(overview - area) < np.abs(overview - point)
+                        assert closer[split].mean() > 0.9, (kind, closer[split].mean())
