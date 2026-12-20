@@ -1,0 +1,214 @@
+{
+  "schema_version": "1.1.0",
+  "recipes_id": "receitas-de-referencia-0.3.0",
+  "margin_m": 2000,
+  "recipes": [
+    {
+      "source_id": "landsat-tm",
+      "bands": [
+        {
+          "weight": 0.5,
+          "band": 1,
+          "siblings": []
+        },
+        {
+          "weight": 0.5,
+          "band": 1,
+          "siblings": [
+            [
+              "_SR_B3.",
+              "_SR_B2."
+            ],
+            [
+              "_B3.",
+              "_B2."
+            ]
+          ]
+        }
+      ],
+      "stretch": [
+        2,
+        98
+      ],
+      "source": {
+        "kind": "alternative_historical_satellite",
+        "provider": "Landsat 4/5 TM, Collection 2 nível 2 (USGS), distribuído pelo Brazil Data Cube do INPE",
+        "custodian": "INPE (Brazil Data Cube) e USGS",
+        "rights": {
+          "license": "NOASSERTION",
+          "owner": "U.S. Geological Survey",
+          "access_basis": "Landsat em domínio público (USGS), sem custo",
+          "known_restrictions": "NONE_KNOWN",
+          "attribution": "Landsat, cortesia do U.S. Geological Survey"
+        }
+      },
+      "bridge": {
+        "buffer_m": 500
+      }
+    },
+    {
+      "source_id": "landsat-mss",
+      "bands": [
+        {
+          "weight": 0.5,
+          "band": 1,
+          "siblings": []
+        },
+        {
+          "weight": 0.5,
+          "band": 1,
+          "siblings": [
+            [
+              "_B2.",
+              "_B1."
+            ],
+            [
+              "_B5.",
+              "_B4."
+            ]
+          ]
+        }
+      ],
+      "stretch": [
+        2,
+        98
+      ],
+      "source": {
+        "kind": "alternative_historical_satellite",
+        "provider": "Landsat 1–5 MSS, Collection 2 nível 1 (USGS)",
+        "custodian": "USGS EROS",
+        "rights": {
+          "license": "NOASSERTION",
+          "owner": "U.S. Geological Survey",
+          "access_basis": "Landsat em domínio público (USGS), sem custo",
+          "known_restrictions": "NONE_KNOWN",
+          "attribution": "Landsat, cortesia do U.S. Geological Survey"
+        }
+      },
+      "bridge": {
+        "buffer_m": 1000
+      }
+    },
+    {
+      "source_id": "gls1975",
+      "bands": [
+        {
+          "weight": 1.0,
+          "band": 1,
+          "siblings": []
+        }
+      ],
+      "stretch": [
+        2,
+        98
+      ],
+      "source": {
+        "kind": "alternative_historical_satellite",
+        "provider": "Global Land Survey 1975 (Landsat MSS ortorretificado, USGS/NASA)",
+        "custodian": "USGS EROS",
+        "rights": {
+          "license": "NOASSERTION",
+          "owner": "U.S. Geological Survey",
+          "access_basis": "Landsat em domínio público (USGS), sem custo",
+          "known_restrictions": "NONE_KNOWN",
+          "attribution": "Landsat, cortesia do U.S. Geological Survey"
+        }
+      },
+      "bridge": {
+        "buffer_m": 500
+      }
+    },
+    {
+      "source_id": "spot-pan",
+      "bands": [
+        {
+          "weight": 1.0,
+          "band": 1,
+          "siblings": []
+        }
+      ],
+      "stretch": [
+        2,
+        98
+      ],
+      "source": {
+        "kind": "alternative_historical_satellite",
+        "provider": "SPOT 1–3 pancromático, nível 1A (SPOT World Heritage)",
+        "custodian": "CNES",
+        "rights": {
+          "license": "etalab-2.0",
+          "owner": "CNES",
+          "access_basis": "Programa SPOT World Heritage do CNES, com conta",
+          "known_restrictions": "NONE_KNOWN",
+          "attribution": "SPOT images acquired by CNES's Spot World Heritage Programme"
+        }
+      },
+      "bridge": {
+        "buffer_m": 2000
+      }
+    },
+    {
+      "source_id": "spot-xs",
+      "bands": [
+        {
+          "weight": 0.5,
+          "band": 1,
+          "siblings": []
+        },
+        {
+          "weight": 0.5,
+          "band": 2,
+          "siblings": []
+        }
+      ],
+      "stretch": [
+        2,
+        98
+      ],
+      "source": {
+        "kind": "alternative_historical_satellite",
+        "provider": "SPOT 1–3 multiespectral XS, nível 1A (SPOT World Heritage)",
+        "custodian": "CNES",
+        "rights": {
+          "license": "etalab-2.0",
+          "owner": "CNES",
+          "access_basis": "Programa SPOT World Heritage do CNES, com conta",
+          "known_restrictions": "NONE_KNOWN",
+          "attribution": "SPOT images acquired by CNES's Spot World Heritage Programme"
+        }
+      },
+      "bridge": {
+        "buffer_m": 2000
+      }
+    },
+    {
+      "source_id": "landsat-mss-mosaico",
+      "bands": [
+        {
+          "weight": 1.0,
+          "band": 1,
+          "siblings": []
+        }
+      ],
+      "stretch": [
+        2,
+        98
+      ],
+      "source": {
+        "kind": "alternative_historical_satellite",
+        "provider": "Mosaico Landsat 1–3 MSS do Brasil, cinza (B4 + B5) equalizado, EPSG:4674, montado pelo Owner com 388 cenas L1TP e 13 L1GS reajustadas pelas vizinhas (USGS Collection 2 nível 1)",
+        "custodian": "USGS EROS (cenas); Owner (mosaico)",
+        "rights": {
+          "license": "NOASSERTION",
+          "owner": "U.S. Geological Survey",
+          "access_basis": "Landsat em domínio público (USGS), sem custo",
+          "known_restrictions": "NONE_KNOWN",
+          "attribution": "Landsat, cortesia do U.S. Geological Survey"
+        }
+      },
+      "bridge": {
+        "buffer_m": 1000
+      }
+    }
+  ]
+}

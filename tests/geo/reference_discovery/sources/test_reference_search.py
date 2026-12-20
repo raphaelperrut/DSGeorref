@@ -175,6 +175,7 @@ def test_the_search_configurations_agree_with_their_schemas() -> None:
         "spot-pan": "none",
         "spot-xs": "none",  # EPIC-059 Lote 6a
         "gls1975": "none",
+        "landsat-mss-mosaico": "none",  # the Owner's MSS mosaic, a local folder (20/12)
     }
     for source_id, catalogue in found.items():  # every provider named exists and agrees
         if catalogue.kind == "stac":

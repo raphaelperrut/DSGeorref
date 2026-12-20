@@ -1,0 +1,2030 @@
+{
+  "mosaic": "Mosaico_Landsat_MSS_Brasil_Cinza_8bits_Equalizado_EPSG4674.tif",
+  "built_by": "Owner, 20/12/2026",
+  "description": "Mosaico Landsat 1–3 MSS do Brasil em cinza (B4 + B5), equalizado, 8 bits, 0 = sem dado, EPSG:4674, pixel 0,00054° (~60 m), 77856 × 75549, tiles de 512. Seleção por órbita e ponto WRS-1: menor nuvem, depois a data mais antiga (catálogo STAC LandsatLook, USGS, coleção landsat-c2l1). As L1GS sem L1TP da mesma órbita e ponto foram reajustadas pelo Owner às vizinhas.",
+  "scenes": [
+    {
+      "product_id": "LM01_L1GS_230068_19750416_20250619_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_237061_19760610_20250627_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_239068_19721106_20200909_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_240069_19721107_20200909_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_241059_19751217_20250623_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_241069_19730718_20250616_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_243059_19730807_20250617_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_243069_19730807_20250617_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_244058_19730808_20250617_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1GS_245059_19720919_20200909_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM01_L1TP_001059_19750911_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001060_19750911_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001061_19731009_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001062_19731009_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001063_19730903_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001064_19730903_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001065_19730903_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001066_19750420_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001067_19750613_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_001068_19730130_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_002060_19750930_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_002061_19750930_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_002062_19750930_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_002063_19750930_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_002065_19730904_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_002066_19730904_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_002067_19730904_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_002068_19730904_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_003060_19750510_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_003061_19750510_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_003062_19751001_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_003063_19750721_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_003064_19751019_20250622_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_003065_19730905_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_003066_19730905_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_003067_19730905_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_004059_19731205_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_004060_19731205_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_004063_19750704_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_004064_19750616_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_004065_19750616_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_004066_19730906_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_004067_19730906_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_005064_19751003_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_005065_19760206_20250623_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_005066_19740622_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_229065_19750415_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_230064_19760621_20250628_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_231063_19750610_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_231064_19750610_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_231066_19760112_20250623_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_231071_19730322_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_231072_19730304_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_231073_19730304_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_231074_19760112_20250623_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_231075_19730918_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_232065_19730919_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_232066_19731007_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_232067_19731025_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_232072_19731007_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_232073_19730919_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_232074_19730919_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_232075_19730919_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233064_19751209_20250622_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233065_19751209_20250622_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233066_19731113_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233067_19731113_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233069_19750525_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233072_19730815_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233073_19730815_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233075_19751209_20250622_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_233076_19750823_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234064_19731009_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234065_19730903_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234066_19730903_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234067_19730903_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234068_19750526_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234069_19720908_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234070_19730921_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234071_19720926_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234072_19730816_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234073_19750315_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234074_19730921_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_234075_19750613_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235062_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235064_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235065_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235066_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235067_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235068_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235069_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235070_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235071_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235072_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235073_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235074_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235075_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_235076_19720909_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236062_19750615_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236065_19730923_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236066_19720910_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236067_19720910_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236068_19730923_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236069_19730923_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236070_19730731_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236071_19720910_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236072_19720910_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236074_19720910_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236075_19720910_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236079_19760329_20250627_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236080_19730905_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236080_19750615_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236081_19730923_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_236082_19730923_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237063_19750616_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237064_19750616_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237065_19740621_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237066_19730801_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237067_19730801_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237068_19730801_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237069_19740621_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237070_19730801_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237071_19730801_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237072_19730924_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237073_19730801_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237074_19730924_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237075_19730924_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237076_19750511_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237080_19730924_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237081_19730924_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237082_19730924_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_237083_19731012_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238065_19740622_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238067_19721123_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238068_19740622_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238069_19730522_20250616_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238070_19730907_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238071_19750424_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238072_19750424_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238073_19750617_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238075_19721018_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238076_19730221_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238077_19730907_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238078_19730907_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238079_19730907_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238080_19730907_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238081_19730907_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238082_19730925_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_238083_19740622_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239069_19750425_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239070_19740130_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239071_19750407_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239072_19750425_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239073_19750407_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239074_19750407_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239075_19730222_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239076_19721019_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239077_19730222_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239078_19730222_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239079_19730222_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239080_19730312_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239080_19730523_20250616_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239081_19730523_20250616_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_239082_19721106_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240062_19730804_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240064_19730804_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240068_19760526_20250627_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240070_19721020_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240071_19721020_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240072_19721020_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240073_19750514_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240074_19750514_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240075_19730223_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240076_19730223_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240077_19730223_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240078_19730223_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240079_19730223_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240080_19730223_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240081_19730223_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_240082_19730804_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241061_19751111_20250622_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241067_19730805_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241068_19730910_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241070_19750322_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241071_19721021_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241072_19750708_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241074_19730314_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241076_19721214_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241076_19730224_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241077_19730314_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241080_19730224_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_241081_19731121_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242065_19750919_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242067_19721022_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242068_19721022_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242071_19721022_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242072_19730315_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242073_19730315_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242074_19730315_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242075_19730315_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_242076_19731122_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243063_19750622_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243064_19750622_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243065_19750710_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243066_19750216_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243067_19721023_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243068_19730912_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243070_19750216_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243073_19730316_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_243075_19731018_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_244066_19750623_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_244067_19730913_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_244072_19730913_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_245060_19730914_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_245061_19720919_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_245062_19730914_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_245067_19730914_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_245068_19730914_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246059_19761005_20250701_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246060_19761005_20250701_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246063_19730828_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246064_19730828_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246066_19750713_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246067_19720902_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246068_19720728_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246070_19720728_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_246071_19720728_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_247062_19760620_20250628_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_247063_19731004_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_247064_19731004_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_247065_19740701_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_247066_19740701_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_247067_19720729_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_247068_19730829_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248058_19751013_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248059_19720730_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248060_19720730_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248061_19720730_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248062_19720730_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248063_19760621_20250628_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248064_19720730_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248065_19720730_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248066_19730830_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248067_19730830_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_248069_19730830_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249058_19730304_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249060_19720731_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249061_19720731_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249062_19720731_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249063_19720731_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249064_19720731_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249065_19750628_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249066_19720905_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249067_19720905_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249068_19730322_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_249069_19730831_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_250060_19721012_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_250061_19721012_20200909_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251058_19751016_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251059_19750910_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251060_19750910_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251061_19730920_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251062_19750910_20250621_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251063_19730920_20250618_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251065_19750612_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251066_19750612_20250620_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM01_L1TP_251067_19750525_20250619_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1GS_241060_19771004_20250717_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM02_L1GS_242058_19750805_20250702_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM02_L1GS_245058_19771113_20250718_02_T2",
+      "level": "L1GS",
+      "adjusted_by_owner": true
+    },
+    {
+      "product_id": "LM02_L1TP_001057_19790108_20200906_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_002059_19770119_20250706_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_002064_19750729_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_003058_19770225_20250707_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_003059_19770225_20250708_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_006065_19750802_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_229066_19751214_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_230065_19780127_20250720_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_230066_19790528_20250724_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_231065_19761104_20250704_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_231067_19761210_20250705_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_231068_19761210_20250705_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_231069_19770819_20250715_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_231070_19770608_20250712_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_232064_19750726_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_232068_19761105_20250704_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_232069_19770715_20250713_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_232070_19770329_20250709_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_232071_19770715_20250713_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_232076_19750813_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_233062_19810731_20250815_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_233063_19790618_20250726_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_233070_19771207_20250719_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_233071_19770117_20250706_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_233074_19770312_20250709_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_234062_19791005_20250729_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_234063_19770804_20250715_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_234076_19750216_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_234077_19750216_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_235063_19750816_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_235077_19770101_20250706_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_235079_19780201_20250721_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_236063_19750730_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_236064_19750817_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_236073_19770207_20250707_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_236076_19750413_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_236077_19761109_20200907_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_236078_19750712_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_237062_19770614_20250712_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_237077_19750607_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_237078_19750607_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_237079_19750607_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_238061_19810525_20250811_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_238062_19810525_20250811_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_238063_19770615_20250712_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_238064_19750801_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_238066_19750714_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_238074_19750608_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_239061_19790624_20250726_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_239062_19770616_20250712_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_239063_19770616_20250712_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_239064_19750907_20250703_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_239065_19750802_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_239066_19750715_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_239067_19770616_20250828_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_240061_19771126_20250719_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_240063_19750803_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_240065_19750803_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_240066_19790414_20250722_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_240067_19790414_20250722_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_241062_19761027_20250703_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_241063_19760623_20200907_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_241064_19750804_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_241065_19750804_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_241066_19750804_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_241073_19750524_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_241075_19750524_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242059_19770812_20250715_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242060_19790609_20250726_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242061_19770707_20250713_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242062_19810827_20250816_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242063_19750805_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242064_19750805_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242066_19750805_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242069_19770725_20250721_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_242070_19790416_20250722_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_243060_19810828_20250816_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_243061_19810828_20250816_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_243062_19790610_20250726_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_243071_19770708_20250713_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_243072_19770602_20250712_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_243074_19750526_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244059_19790909_20250728_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244060_19750807_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244061_19750807_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244062_19810513_20250814_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244063_19750807_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244064_19750807_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244065_19750807_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244068_19790611_20250726_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244069_19790418_20250722_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244070_19770621_20250712_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_244071_19750720_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_245063_19750808_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_245064_19750808_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_245065_19750808_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_245066_19750808_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_245069_19810426_20250810_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_245070_19750615_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_245071_19750721_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_246058_19791104_20250731_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_246061_19761101_20250704_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_246062_19761101_20250704_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_246065_19750809_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_246069_19780212_20250721_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_247060_19761208_20250705_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_247061_19761102_20250704_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_247069_19750617_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_248068_19750618_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_249056_19810903_20250817_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_249057_19790827_20250727_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_249059_19750830_20250703_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250057_19770329_20250709_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250058_19771031_20250718_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250059_19780216_20250721_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250062_19750831_20250703_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250063_19761105_20250704_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250064_19750813_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250065_19750813_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250066_19750813_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250067_19750620_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_250068_19750620_20200908_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_251057_19771101_20250718_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM02_L1TP_251064_19750814_20250702_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM03_L1TP_001058_19790117_20250731_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM03_L1TP_005063_19780812_20250725_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM03_L1TP_230067_19790326_20250802_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM03_L1TP_232063_19780613_20250722_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM03_L1TP_233068_19780912_20250727_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM03_L1TP_240060_19780814_20250725_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    },
+    {
+      "product_id": "LM03_L1TP_247059_19781014_20250728_02_T2",
+      "level": "L1TP",
+      "adjusted_by_owner": false
+    }
+  ],
+  "left_out": [
+    {
+      "product_id": "LM01_L1GS_230073_19731110_20250618_02_T2",
+      "reason": "L1GS que o Owner não conseguiu ajustar pelas vizinhas (muito deslocada)"
+    },
+    {
+      "product_id": "LM01_L1GS_243057_19751026_20250622_02_T2",
+      "reason": "L1GS que o Owner não conseguiu ajustar pelas vizinhas (muito deslocada)"
+    },
+    {
+      "product_id": "LM01_L1GS_243058_19761002_20250701_02_T2",
+      "reason": "L1GS que o Owner não conseguiu ajustar pelas vizinhas (muito deslocada)"
+    },
+    {
+      "product_id": "LM02_L1GS_228063_19770412_20250710_02_T2",
+      "reason": "L1GS que o Owner não conseguiu ajustar pelas vizinhas (muito deslocada)"
+    }
+  ]
+}
