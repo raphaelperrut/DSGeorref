@@ -2890,7 +2890,7 @@
         "EPIC-093"
       ],
       "evidence_or_test": "test_explicit_axis_order_and_adapter_normalization",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/API",
       "file": "REQ-CRS-002-toda-coordenada-fora-de-espaco-fechado-possui-crs-e-convencao-de-eixos-e.md",
       "owning_context": "BC-001",
@@ -2920,7 +2920,7 @@
         "EPIC-093"
       ],
       "evidence_or_test": "test_units_precision_tolerance_and_no_premature_rounding",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-CRS-003-calculos-usam-dupla-precisao-e-toda-tolerancia-declara-espaco-unidade-e.md",
       "owning_context": "BC-007",
