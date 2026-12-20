@@ -1,6 +1,7 @@
 """EPIC-111 Lote 3: the first interaction of a georeferencing project, with the camera and the
 terrain model and its data (ADR-062, D3; the Owner's decisions E1 to E3)."""
 
+import hashlib
 import io
 import json
 import shutil
@@ -101,10 +102,15 @@ def test_ast10_with_fathomdem_on_the_first_interaction(dem_folder: Path, tmp_pat
 
     again, _ = project_setup_file(tmp_path / "outra.json", {}, ask, ROOT)
     assert again["dem"]["index_reused"]  # same record: no second pass over the bytes
+    index = dem_folder / "dsgeorref-mirror.json"
+    before = _load(index)
     forced, _ = project_setup_file(tmp_path / "outra.json", {"reindex": True}, ask, ROOT)
     assert not forced["dem"]["index_reused"]
-    assert forced["dem"]["mirror_sha256"] == document["dem"]["mirror_sha256"]  # same bytes
-    index = dem_folder / "dsgeorref-mirror.json"
+    after = _load(index)  # same tiles, same bytes; only the index's created_at may differ
+    assert {k: v for k, v in after.items() if k != "created_at"} == {
+        k: v for k, v in before.items() if k != "created_at"
+    }
+    assert forced["dem"]["mirror_sha256"] == hashlib.sha256(index.read_bytes()).hexdigest()
     index.write_text(index.read_text(encoding="utf-8") + "\n", encoding="utf-8")  # it changed
     summary, code = camera_fit_file(
         tmp_path / "run", None, None, None, project=tmp_path / "projeto.json"
