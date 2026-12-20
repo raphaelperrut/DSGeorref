@@ -55,3 +55,7 @@ A ADR-048 já decidia que GCPs têm ciclo de vida, proveniência, incerteza e ex
   - `ops gcps-export` e `ops gcps-import` (`georeferencing/adapters/control_points_command.py` e `control_points_files.py`), com o manifesto `gcp-export` 1.0.0.
   - O GeoPackage do produto ganhou camadas de ponto e a leitura de volta (`read_points`).
   - REQ-GCP-002 aceito.
+- **Lote 3:** benchmark `benchmark-epic-063-gcps.json`, a partir da rodada do Owner de 20/12/2026.
+  - Foram exportados os GCPs reais da validação do EPIC-060.
+  - O `.points` foi conferido no Georreferenciador do QGIS (CRS lido da linha `#CRS`; erro médio de 5,63 px na transformação projetiva).
+  - Uma edição feita no QGIS foi importada como v2.
