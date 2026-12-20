@@ -1,0 +1,476 @@
+{
+ "benchmark_id": "ast10-mi1991-epic-063-gcps",
+ "epic": "EPIC-063 (#423)",
+ "adr": "ADR-070",
+ "requirements": [
+  "REQ-GCP-002",
+  "REQ-CRS-001"
+ ],
+ "created_at": "2026-12-20",
+ "run": {
+  "by": "Owner (raphaelperrut), 20/12/2026, 14h25–14h45",
+  "cli": "1.84.0",
+  "source": "C:\\Users\\DGEO2CGEO\\Documents\\epic-060-aquisicao\\validation_protected\\rodada-1\\ia\\usac_magsac-5px (candidatos e seleções TM da rodada do EPIC-060)",
+  "out": "C:\\Users\\DGEO2CGEO\\Documents\\epic-063-gcps",
+  "command": "ops gcps-export <execução> --out <pasta> --by raphaelperrut"
+ },
+ "pairs": [
+  {
+   "set_id": "ast10-11790-positivo-landsat-tm",
+   "candidate_sha256": "f2ddcfcb80ff41a9aeb78c1b314a12abccdaa87664759da98b20b6a0b9f75fb6",
+   "homography": [
+    [
+     1.2469150854781452,
+     3.492622117978527,
+     201604.10056795197
+    ],
+    [
+     9.05334029795499,
+     -27.603101923236743,
+     -1469516.4746280904
+    ],
+    [
+     -6.152888720818177e-06,
+     1.6983928935099463e-05,
+     1.0
+    ]
+   ],
+   "summary": {
+    "points": 278,
+    "used": 81,
+    "discarded": 197,
+    "rejected": 0,
+    "withdrawn": 0,
+    "operator": 0,
+    "by_reason": {
+     "estimator_outlier": 25,
+     "high_residual": 17,
+     "cell_quota": 129,
+     "too_close": 26
+    }
+   },
+   "manifest": {
+    "schema_version": "1.0.0",
+    "set_id": "ast10-11790-positivo-landsat-tm",
+    "version": 1,
+    "gcps_sha256": "d71e4e4c4b0f3bf90274c48afc323ccbe0bc32c7a521eb008a0a8775927a5c28",
+    "created_at": "2026-12-20T14:28:19-03:00",
+    "created_by": "raphaelperrut",
+    "spaces": {
+     "pixel": {
+      "crs": null,
+      "axis_order": "column_row",
+      "unit": "pixel",
+      "convention": "target_pixel_corner_origin",
+      "width": 5400,
+      "height": 5280
+     },
+     "reference": {
+      "crs": "EPSG:32623",
+      "axis_order": "easting_northing",
+      "unit": "metre"
+     },
+     "target": {
+      "crs": "EPSG:4674",
+      "axis_order": "longitude_latitude",
+      "unit": "degree"
+     },
+     "discovery": {
+      "crs": "EPSG:4326",
+      "axis_order": "longitude_latitude",
+      "unit": "degree"
+     },
+     "display": {
+      "crs": "EPSG:3857",
+      "axis_order": "easting_northing",
+      "unit": "metre"
+     }
+    },
+    "files": [
+     {
+      "name": "ast10-11790-positivo-landsat-tm-v1.json",
+      "format": "ground_control_points",
+      "bytes": 192475,
+      "sha256": "2030ff089775012048237c85b34f250c878c6c3f26aefd6108fd72fc4fe5896a"
+     },
+     {
+      "name": "ast10-11790-positivo-landsat-tm-v1.gpkg",
+      "format": "geopackage",
+      "bytes": 81920,
+      "sha256": "d872b1af6f7184b48c6c9b25c1537be1b7e1b220f6921ef7c3dba801cbfa164c"
+     },
+     {
+      "name": "ast10-11790-positivo-landsat-tm-v1.geojson",
+      "format": "geojson",
+      "bytes": 145917,
+      "sha256": "7de80b522e8f2a992b42d9b010b44d4edd4198ceb60f152a2ad7fc8b12fbbbfe"
+     },
+     {
+      "name": "ast10-11790-positivo-landsat-tm-v1.csv",
+      "format": "csv",
+      "bytes": 61642,
+      "sha256": "c420cacacae6db124d33d1511fb4abe9f64e571a1751edc083c0ae96d207e884"
+     },
+     {
+      "name": "ast10-11790-positivo-landsat-tm-v1.points",
+      "format": "qgis_points",
+      "bytes": 14700,
+      "sha256": "108ea8f70c4b0b2972f1ef8d4e6d7f829a2f2731f94659f0390b59a6ca8318b6"
+     }
+    ]
+   },
+   "roundtrip": {
+    "target": 7.105e-15,
+    "target_back_m": 1.073e-09,
+    "discovery": 7.105e-15,
+    "discovery_back_m": 1.073e-09,
+    "display": 9.313e-10,
+    "display_back_m": 1.147e-09,
+    "pixel_back_px": 2.64e-10
+   }
+  },
+  {
+   "set_id": "ast10-11791-positivo-landsat-tm",
+   "candidate_sha256": "e7622ca90a2ee670be933e810c20fe5299b618e3c89fa5130c41f36bfd0433d9",
+   "homography": [
+    [
+     1.5030795764637253,
+     1.441847146326739,
+     201181.69185352957
+    ],
+    [
+     7.397071454383681,
+     -12.220304154467403,
+     -1464119.5732704299
+    ],
+    [
+     -4.9773940492208925e-06,
+     6.577445162484965e-06,
+     1.0
+    ]
+   ],
+   "summary": {
+    "points": 321,
+    "used": 76,
+    "discarded": 245,
+    "rejected": 0,
+    "withdrawn": 0,
+    "operator": 0,
+    "by_reason": {
+     "estimator_outlier": 37,
+     "high_residual": 31,
+     "cell_quota": 155,
+     "too_close": 22
+    }
+   },
+   "manifest": {
+    "schema_version": "1.0.0",
+    "set_id": "ast10-11791-positivo-landsat-tm",
+    "version": 1,
+    "gcps_sha256": "1c89c12b969760e7f53dd99afca048c53c60955357950fb728d1d23a0cfe3333",
+    "created_at": "2026-12-20T14:28:19-03:00",
+    "created_by": "raphaelperrut",
+    "spaces": {
+     "pixel": {
+      "crs": null,
+      "axis_order": "column_row",
+      "unit": "pixel",
+      "convention": "target_pixel_corner_origin",
+      "width": 5400,
+      "height": 5280
+     },
+     "reference": {
+      "crs": "EPSG:32623",
+      "axis_order": "easting_northing",
+      "unit": "metre"
+     },
+     "target": {
+      "crs": "EPSG:4674",
+      "axis_order": "longitude_latitude",
+      "unit": "degree"
+     },
+     "discovery": {
+      "crs": "EPSG:4326",
+      "axis_order": "longitude_latitude",
+      "unit": "degree"
+     },
+     "display": {
+      "crs": "EPSG:3857",
+      "axis_order": "easting_northing",
+      "unit": "metre"
+     }
+    },
+    "files": [
+     {
+      "name": "ast10-11791-positivo-landsat-tm-v1.json",
+      "format": "ground_control_points",
+      "bytes": 222182,
+      "sha256": "cc7716aa2bbb60312533b17186809a0ae4d27ba4460126d723352913efd58062"
+     },
+     {
+      "name": "ast10-11791-positivo-landsat-tm-v1.gpkg",
+      "format": "geopackage",
+      "bytes": 86016,
+      "sha256": "fe0681189226b3d591796e9aa12fbf4f66a9a3927bf1c177118e82fb1ee9d962"
+     },
+     {
+      "name": "ast10-11791-positivo-landsat-tm-v1.geojson",
+      "format": "geojson",
+      "bytes": 168845,
+      "sha256": "b90ca27dc9275fa079fd5ae3d9d685f525e4e60bf5be575a7d606be12fa614ca"
+     },
+     {
+      "name": "ast10-11791-positivo-landsat-tm-v1.csv",
+      "format": "csv",
+      "bytes": 71536,
+      "sha256": "f5daa90d595fe9dd43b370c2ca6ab5caf312ed86324df1f7257c64ab915642f9"
+     },
+     {
+      "name": "ast10-11791-positivo-landsat-tm-v1.points",
+      "format": "qgis_points",
+      "bytes": 16743,
+      "sha256": "8f33c9278d40ca95422b3c9a4423c645deff693e28b98cd928ef72058daeb589"
+     }
+    ]
+   },
+   "roundtrip": {
+    "target": 7.105e-15,
+    "target_back_m": 1.048e-09,
+    "discovery": 7.105e-15,
+    "discovery_back_m": 1.048e-09,
+    "display": 9.313e-10,
+    "display_back_m": 1.259e-09,
+    "pixel_back_px": 1.997e-10
+   }
+  },
+  {
+   "set_id": "ast10-11797-positivo-landsat-tm",
+   "candidate_sha256": "904936a895df092fad23b0fd6e9b289fc9ad9d92ea46d46b4e7186e40c23164e",
+   "homography": [
+    [
+     3.098525815873708,
+     0.9552610878329427,
+     199728.10113774534
+    ],
+    [
+     -3.3000061268974274,
+     -9.194414272968855,
+     -1428343.7662331366
+    ],
+    [
+     2.3100800987803835e-06,
+     4.579866882673836e-06,
+     1.0
+    ]
+   ],
+   "summary": {
+    "points": 590,
+    "used": 120,
+    "discarded": 470,
+    "rejected": 0,
+    "withdrawn": 0,
+    "operator": 0,
+    "by_reason": {
+     "estimator_outlier": 40,
+     "high_residual": 60,
+     "cell_quota": 332,
+     "too_close": 38
+    }
+   },
+   "manifest": {
+    "schema_version": "1.0.0",
+    "set_id": "ast10-11797-positivo-landsat-tm",
+    "version": 1,
+    "gcps_sha256": "2ff578a98a9fdd5070d7eed34bc9c86f29b9ed59ca3815ca96a6c9cc9e82fb92",
+    "created_at": "2026-12-20T14:28:20-03:00",
+    "created_by": "raphaelperrut",
+    "spaces": {
+     "pixel": {
+      "crs": null,
+      "axis_order": "column_row",
+      "unit": "pixel",
+      "convention": "target_pixel_corner_origin",
+      "width": 5400,
+      "height": 5280
+     },
+     "reference": {
+      "crs": "EPSG:32623",
+      "axis_order": "easting_northing",
+      "unit": "metre"
+     },
+     "target": {
+      "crs": "EPSG:4674",
+      "axis_order": "longitude_latitude",
+      "unit": "degree"
+     },
+     "discovery": {
+      "crs": "EPSG:4326",
+      "axis_order": "longitude_latitude",
+      "unit": "degree"
+     },
+     "display": {
+      "crs": "EPSG:3857",
+      "axis_order": "easting_northing",
+      "unit": "metre"
+     }
+    },
+    "files": [
+     {
+      "name": "ast10-11797-positivo-landsat-tm-v1.json",
+      "format": "ground_control_points",
+      "bytes": 406223,
+      "sha256": "12998057e467b388774a6a575f58d65662ec7121440081146dd48e0ece660ff7"
+     },
+     {
+      "name": "ast10-11797-positivo-landsat-tm-v1.gpkg",
+      "format": "geopackage",
+      "bytes": 122880,
+      "sha256": "6108253cefe63b2e947edc1eefe7d8713462b2f7f864724c7324918c3f940d38"
+     },
+     {
+      "name": "ast10-11797-positivo-landsat-tm-v1.geojson",
+      "format": "geojson",
+      "bytes": 310382,
+      "sha256": "998b70a2197fb92fe4c77b1eaf6aa8ca0e4121deee772f59ab6ec7e5851f0720"
+     },
+     {
+      "name": "ast10-11797-positivo-landsat-tm-v1.csv",
+      "format": "csv",
+      "bytes": 131479,
+      "sha256": "550a2c6080da7a741785417f35d59bdbb091485ac34414bf1d05dc48f417e8b7"
+     },
+     {
+      "name": "ast10-11797-positivo-landsat-tm-v1.points",
+      "format": "qgis_points",
+      "bytes": 29547,
+      "sha256": "cac39f6625d01d9495e2a2aca453771a0f8ed861f9a570087dcf5a01c9028475"
+     }
+    ]
+   },
+   "roundtrip": {
+    "target": 7.105e-15,
+    "target_back_m": 1.13e-09,
+    "discovery": 7.105e-15,
+    "discovery_back_m": 1.13e-09,
+    "display": 9.313e-10,
+    "display_back_m": 1.211e-09,
+    "pixel_back_px": 2.458e-10
+   }
+  }
+ ],
+ "qgis": {
+  "photo": "E:\\AST10\\mi_1991\\selecionadas\\Voo-usaf-11797.tif",
+  "file": "ast10-11797-positivo-landsat-tm-v1.points",
+  "crs_read_from_points": "EPSG:32623 (o Georreferenciador preencheu o Target CRS pela linha #CRS)",
+  "points_on_photo": "todos dentro do quadro da foto, sobre o terreno; usados marcados",
+  "mean_error_px": {
+   "linear": 16.9759,
+   "projective": 5.6302
+  },
+  "note": "Conferência visual do Owner no Georreferenciador do QGIS. Com a transformação projetiva (a homografia), o erro médio de 5,6 px (~15 m a ~2,6 m/px) é da mesma ordem dos resíduos do sistema; o resto é relevo (a foto vai para a ortofoto)."
+ },
+ "edit": {
+  "file": "ast10-11797-editado.points",
+  "sha256": "501f9f2cbfee0c1b851e083419820f40a547e1b7d4bd32909294b1f00cf44d66",
+  "made_in": "Georreferenciador do QGIS: desmarcado o ID 10, marcado o ID 125 (descartado, resíduo 68 px na projetiva), um ponto arrastado na foto; salvo como .points",
+  "command": "ops gcps-import ast10-11797-editado.points --gcps ast10-11797-positivo-landsat-tm-v1.json --by raphaelperrut --reason \"conferido no georreferenciador\"",
+  "result": {
+   "version": 2,
+   "changes": {
+    "rejected": 1,
+    "moved": 1,
+    "reinstated": 1
+   }
+  },
+  "v2_sha256": "5fcb41e251425e2feb2a73f7db40052bad8383b2ed27ae47286fa01c3483669f",
+  "v2_summary": {
+   "points": 590,
+   "used": 120,
+   "discarded": 469,
+   "rejected": 1,
+   "withdrawn": 0,
+   "operator": 0,
+   "by_reason": {
+    "estimator_outlier": 39,
+    "high_residual": 60,
+    "cell_quota": 332,
+    "too_close": 38
+   }
+  },
+  "changed": {
+   "gcp-e1d42ac19e3bfe9c": {
+    "state": "rejected",
+    "reason": "conferido no georreferenciador",
+    "pixel": [
+     1282.057,
+     2817.181
+    ],
+    "reference": [
+     203190.0,
+     -1435710.0
+    ],
+    "history": [
+     {
+      "version": 1,
+      "change": "selected"
+     },
+     {
+      "version": 2,
+      "change": "rejected"
+     }
+    ]
+   },
+   "gcp-897d6786a6d04f45": {
+    "state": "used",
+    "reason": null,
+    "pixel": [
+     1460.5128205128208,
+     2304.615384615384
+    ],
+    "reference": [
+     203520.0,
+     -1434300.0
+    ],
+    "history": [
+     {
+      "version": 1,
+      "change": "selected"
+     },
+     {
+      "version": 2,
+      "change": "moved"
+     }
+    ]
+   },
+   "gcp-54394d2b905a63b5": {
+    "state": "used",
+    "reason": null,
+    "pixel": [
+     2002.845,
+     620.134
+    ],
+    "reference": [
+     205170.0,
+     -1429920.0
+    ],
+    "history": [
+     {
+      "version": 1,
+      "change": "discarded"
+     },
+     {
+      "version": 2,
+      "change": "reinstated"
+     }
+    ]
+   }
+  }
+ },
+ "summary": {
+  "pairs": 3,
+  "points": 1189,
+  "used": 277,
+  "files_per_pair": 5,
+  "edited_versions": 1
+ }
+}

@@ -585,3 +585,19 @@ As buscas de cada rodada ficam em `epic-060-aquisicao/`. O teste `tests/geo/geor
   | 11791 | ortofoto, 48,6 m | ortofoto, 48,1 m |
 
   A tentativa que vale continua sendo o TM nas três fotos.
+
+## EPIC-063: GCPs tipados, espaços de coordenadas e exports com volta
+
+### Rodada do Owner (20/12/2026): `benchmark-epic-063-gcps.json`
+
+- **Exportação:** `ops gcps-export` (CLI 1.84.0) sobre os candidatos e seleções TM da validação da rodada do EPIC-060 (11790, 11791, 11797). São 1189 pontos, 277 usados, com cinco arquivos e um manifesto por foto.
+- **Conferência no QGIS** (Georreferenciador, sobre `Voo-usaf-11797.tif`):
+  - o `.points` abriu com o CRS lido sozinho da linha `#CRS` (EPSG:32623);
+  - todos os pontos caíram dentro do quadro da foto, sobre o terreno, com os usados marcados;
+  - erro médio de 16,98 px na transformação linear e **5,63 px na projetiva** (a homografia; ~15 m), da mesma ordem dos resíduos do sistema. O resto é relevo.
+- **Edição no QGIS:** desmarcado o ID 10, marcado o ID 125 (descartado, resíduo de 68 px), um ponto arrastado na foto. `ops gcps-import` gerou a **v2** com `rejected: 1`, `moved: 1` e `reinstated: 1`, conferida contra a v1 e com o arquivo do QGIS na proveniência.
+- **Teste** (`tests/geo/georeferencing/control_points/test_gcps_benchmark.py`):
+  - as coordenadas derivadas gravadas no Windows do Owner conferem com as calculadas aqui (diferença ≤ 1e-9);
+  - o `.points` sai igual nas duas máquinas;
+  - o arquivo salvo pelo QGIS gera aqui a mesma v2.
+- Em `epic-063-gcps/` ficam a v1 da 11797, o `.points` exportado e o editado no QGIS.
