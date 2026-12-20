@@ -1,0 +1,544 @@
+{
+  "benchmark_id": "benchmark-epic-059-busca",
+  "epic": "EPIC-059 (#421)",
+  "adr": [
+    "ADR-068 (D1-D21)",
+    "ADR-062 D22"
+  ],
+  "corpus": "ast10-mi1991",
+  "run": {
+    "date": "2026-12-19",
+    "folder": "C:\\Users\\DGEO2CGEO\\Documents\\epic-059-final",
+    "script": "infra/benchmarks/corpora/ast10-mi1991/epic-059-busca.ps1",
+    "search_profile": "infra/discovery-profiles/busca-espacotemporal-0.3.0.json",
+    "recipes": "infra/discovery-profiles/receitas-de-referencia-0.2.0.json",
+    "sgv": "sgv-aerofoto-historica@0.3.0",
+    "ortho_profile": "ortorretificacao-0.3.0 (accept_reviewable, D22)",
+    "local_folders": {
+      "spot-xs": "E:\\SPOT (2 cenas SPOT 1 XS nível 1A, 18/07/1988)",
+      "landsat-mss": "E:\\mss (3 cenas Landsat 1 MSS, 1972-1973, B4 e B5)"
+    },
+    "matcher": "disk-lightglue-onnx 1.0.0, USAC_MAGSAC 5 px"
+  },
+  "partitions": {
+    "development": {
+      "cascade": {
+        "schema_version": "1.0.0",
+        "lot_id": "ast10-development-2",
+        "rounds": [
+          {
+            "round": 1,
+            "manifest_sha256": "b3fc2add91c777fa1cfb27c518bc1bd49b2fbaf674fdbb4b8371e7b1783e6e2d",
+            "sgv_profile": {
+              "profile_id": "sgv-aerofoto-historica",
+              "profile_version": "0.3.0",
+              "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+            }
+          },
+          {
+            "round": 2,
+            "manifest_sha256": null,
+            "sgv_profile": null
+          },
+          {
+            "round": 3,
+            "manifest_sha256": null,
+            "sgv_profile": null
+          }
+        ],
+        "photos": [
+          {
+            "photo_id": "ast10-03709",
+            "attempts": [
+              {
+                "round": 1,
+                "source_id": "landsat-tm",
+                "pair_id": "ast10-03709-positivo-landsat-tm",
+                "verdict": "reviewable",
+                "transfer_error_p50_m": 47.147
+              }
+            ],
+            "chosen": {
+              "round": 1,
+              "pair_id": "ast10-03709-positivo-landsat-tm",
+              "source_id": "landsat-tm",
+              "verdict": "reviewable"
+            }
+          }
+        ],
+        "summary": {
+          "photos": 1,
+          "accepted": 0,
+          "reviewable": 1,
+          "without_result": 0,
+          "by_source": {
+            "landsat-tm": 1
+          }
+        }
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "prepared": [
+            {
+              "scene_id": "LT05_L2SP_222069_19890515_20200916_02_T1",
+              "source_id": "landsat-tm",
+              "crs": "EPSG:32622",
+              "gsd_m": 30.0,
+              "coverage": {
+                "ast10-03709": 1.0
+              },
+              "pairs": [
+                "ast10-03709-positivo-landsat-tm"
+              ],
+              "bridge": {
+                "verdict": "reviewable",
+                "shift_m": null,
+                "applied": false,
+                "correction": "comparação não aceita pelo SGV: usada pela própria posição"
+              },
+              "mosaic": [
+                {
+                  "scene_id": "LT05_L2SP_221069_19890508_20200916_02_T1",
+                  "used": true
+                }
+              ]
+            }
+          ],
+          "left_out": [],
+          "pairs": [
+            {
+              "pair_id": "ast10-03709-positivo-landsat-tm",
+              "verdict": "reviewable",
+              "rmse_m": 76.0,
+              "camera_plausible": true,
+              "product": {
+                "product": "orthophoto",
+                "reason": "orthophoto_reviewable"
+              },
+              "product_rmse_m": 34.6,
+              "camera_rmse_m": 34.6
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "prepared": [],
+          "left_out": [
+            {
+              "scene_id": "013-018_S1_709-376-0_1988-07-18-13-30-29_HRV-1_X_E2_TT",
+              "source_id": "spot-xs",
+              "reason": "cobertura válida abaixo de 95%: ast10-03709 25%"
+            },
+            {
+              "scene_id": "LM01_L1TP_237069_19720911_20200909_02_T2",
+              "source_id": "landsat-mss",
+              "reason": "cobertura válida abaixo de 95%: ast10-03709 80%"
+            }
+          ],
+          "pairs": []
+        },
+        {
+          "round": 3,
+          "prepared": [],
+          "left_out": [],
+          "pairs": []
+        }
+      ]
+    },
+    "validation_protected": {
+      "cascade": {
+        "schema_version": "1.0.0",
+        "lot_id": "ast10-validation-protected-2",
+        "rounds": [
+          {
+            "round": 1,
+            "manifest_sha256": "96ff7329c656f39d651a4afa7ff7f05e34e2d505de2386152812254b9c80401e",
+            "sgv_profile": {
+              "profile_id": "sgv-aerofoto-historica",
+              "profile_version": "0.3.0",
+              "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+            }
+          },
+          {
+            "round": 2,
+            "manifest_sha256": "96e52438ac50d6b1901177dd17e50383f3de1c277e828eb3753af6d5faba0157",
+            "sgv_profile": {
+              "profile_id": "sgv-aerofoto-historica",
+              "profile_version": "0.3.0",
+              "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+            }
+          },
+          {
+            "round": 3,
+            "manifest_sha256": "6b0f6e532fbaf38bb2df8cbdbac483fac81cbb35fa2e67c4bc6b9fdb06524e27",
+            "sgv_profile": {
+              "profile_id": "sgv-aerofoto-historica",
+              "profile_version": "0.3.0",
+              "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+            }
+          },
+          {
+            "round": 4,
+            "manifest_sha256": null,
+            "sgv_profile": null
+          }
+        ],
+        "photos": [
+          {
+            "photo_id": "ast10-11790",
+            "attempts": [
+              {
+                "round": 1,
+                "source_id": "landsat-tm",
+                "pair_id": "ast10-11790-positivo-landsat-tm",
+                "verdict": "reviewable",
+                "transfer_error_p50_m": 37.193
+              },
+              {
+                "round": 2,
+                "source_id": "spot-xs",
+                "pair_id": "ast10-11790-positivo-spot-xs",
+                "verdict": "rejected",
+                "transfer_error_p50_m": 38.591
+              },
+              {
+                "round": 3,
+                "source_id": "landsat-mss",
+                "pair_id": "ast10-11790-positivo-landsat-mss",
+                "verdict": "reviewable",
+                "transfer_error_p50_m": 61.898
+              }
+            ],
+            "chosen": {
+              "round": 1,
+              "pair_id": "ast10-11790-positivo-landsat-tm",
+              "source_id": "landsat-tm",
+              "verdict": "reviewable"
+            }
+          },
+          {
+            "photo_id": "ast10-11791",
+            "attempts": [
+              {
+                "round": 1,
+                "source_id": "landsat-tm",
+                "pair_id": "ast10-11791-positivo-landsat-tm",
+                "verdict": "reviewable",
+                "transfer_error_p50_m": 29.72
+              },
+              {
+                "round": 2,
+                "source_id": "spot-xs",
+                "pair_id": "ast10-11791-positivo-spot-xs",
+                "verdict": "reviewable",
+                "transfer_error_p50_m": 41.958
+              },
+              {
+                "round": 3,
+                "source_id": "landsat-mss",
+                "pair_id": "ast10-11791-positivo-landsat-mss",
+                "verdict": "reviewable",
+                "transfer_error_p50_m": 77.62
+              }
+            ],
+            "chosen": {
+              "round": 1,
+              "pair_id": "ast10-11791-positivo-landsat-tm",
+              "source_id": "landsat-tm",
+              "verdict": "reviewable"
+            }
+          },
+          {
+            "photo_id": "ast10-11797",
+            "attempts": [
+              {
+                "round": 1,
+                "source_id": "landsat-tm",
+                "pair_id": "ast10-11797-positivo-landsat-tm",
+                "verdict": "accepted",
+                "transfer_error_p50_m": 25.785
+              }
+            ],
+            "chosen": {
+              "round": 1,
+              "pair_id": "ast10-11797-positivo-landsat-tm",
+              "source_id": "landsat-tm",
+              "verdict": "accepted"
+            }
+          }
+        ],
+        "summary": {
+          "photos": 3,
+          "accepted": 1,
+          "reviewable": 2,
+          "without_result": 0,
+          "by_source": {
+            "landsat-tm": 3
+          }
+        }
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "prepared": [
+            {
+              "scene_id": "LT05_L2SP_221069_19900425_20200915_02_T1",
+              "source_id": "landsat-tm",
+              "crs": "EPSG:32623",
+              "gsd_m": 30.0,
+              "coverage": {
+                "ast10-11790": 1.0,
+                "ast10-11791": 1.0,
+                "ast10-11797": 1.0
+              },
+              "pairs": [
+                "ast10-11790-positivo-landsat-tm",
+                "ast10-11791-positivo-landsat-tm",
+                "ast10-11797-positivo-landsat-tm"
+              ],
+              "bridge": {
+                "verdict": "accepted",
+                "shift_m": {
+                  "median": 14.8,
+                  "max": 34.7
+                },
+                "applied": false,
+                "correction": "deslocamento mediano 14.8 m <= 1 pixel (30 m): sem correção"
+              },
+              "mosaic": []
+            }
+          ],
+          "left_out": [],
+          "pairs": [
+            {
+              "pair_id": "ast10-11790-positivo-landsat-tm",
+              "verdict": "reviewable",
+              "rmse_m": 54.4,
+              "camera_plausible": true,
+              "product": {
+                "product": "orthophoto",
+                "reason": "orthophoto_reviewable"
+              },
+              "product_rmse_m": 19.5,
+              "camera_rmse_m": 19.5
+            },
+            {
+              "pair_id": "ast10-11791-positivo-landsat-tm",
+              "verdict": "reviewable",
+              "rmse_m": 74.4,
+              "camera_plausible": true,
+              "product": {
+                "product": "orthophoto",
+                "reason": "orthophoto_reviewable"
+              },
+              "product_rmse_m": 22.4,
+              "camera_rmse_m": 22.4
+            },
+            {
+              "pair_id": "ast10-11797-positivo-landsat-tm",
+              "verdict": "accepted",
+              "rmse_m": 35.2,
+              "camera_plausible": true,
+              "product": {
+                "product": "homography",
+                "reason": "relief_below_threshold"
+              },
+              "product_rmse_m": 35.2,
+              "camera_rmse_m": 37.8
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "prepared": [
+            {
+              "scene_id": "014-018_S1_709-377-0_1988-07-18-13-30-38_HRV-1_X_E2_TT",
+              "source_id": "spot-xs",
+              "crs": "EPSG:32723",
+              "gsd_m": 20.012854985337974,
+              "coverage": {
+                "ast10-11790": 1.0,
+                "ast10-11791": 1.0
+              },
+              "pairs": [
+                "ast10-11790-positivo-spot-xs",
+                "ast10-11791-positivo-spot-xs"
+              ],
+              "bridge": {
+                "verdict": "accepted",
+                "shift_m": {
+                  "median": 459.6,
+                  "max": 473.5
+                },
+                "applied": true,
+                "correction": "cena sem grade: posta pela comparação com a CBERS-4A"
+              },
+              "mosaic": [
+                {
+                  "scene_id": "013-018_S1_709-376-0_1988-07-18-13-30-29_HRV-1_X_E2_TT",
+                  "used": true
+                }
+              ]
+            }
+          ],
+          "left_out": [],
+          "pairs": [
+            {
+              "pair_id": "ast10-11790-positivo-spot-xs",
+              "verdict": "rejected",
+              "rmse_m": 57.4,
+              "camera_plausible": true,
+              "product": {
+                "product": "homography",
+                "reason": "homography_not_accepted"
+              },
+              "product_rmse_m": 57.4,
+              "camera_rmse_m": 21.3
+            },
+            {
+              "pair_id": "ast10-11791-positivo-spot-xs",
+              "verdict": "reviewable",
+              "rmse_m": 65.7,
+              "camera_plausible": true,
+              "product": {
+                "product": "orthophoto",
+                "reason": "orthophoto_reviewable"
+              },
+              "product_rmse_m": 20.8,
+              "camera_rmse_m": 20.8
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "prepared": [
+            {
+              "scene_id": "LM01_L1TP_237069_19720911_20200909_02_T2",
+              "source_id": "landsat-mss",
+              "crs": "EPSG:32623",
+              "gsd_m": 60.0,
+              "coverage": {
+                "ast10-11790": 1.0,
+                "ast10-11791": 1.0
+              },
+              "pairs": [
+                "ast10-11790-positivo-landsat-mss",
+                "ast10-11791-positivo-landsat-mss"
+              ],
+              "bridge": {
+                "verdict": "rejected",
+                "shift_m": null,
+                "applied": false,
+                "correction": "comparação não aceita pelo SGV: usada pela própria posição"
+              },
+              "mosaic": []
+            }
+          ],
+          "left_out": [],
+          "pairs": [
+            {
+              "pair_id": "ast10-11790-positivo-landsat-mss",
+              "verdict": "reviewable",
+              "rmse_m": 52.4,
+              "camera_plausible": true,
+              "product": {
+                "product": "orthophoto",
+                "reason": "orthophoto_reviewable"
+              },
+              "product_rmse_m": 37.4,
+              "camera_rmse_m": 37.4
+            },
+            {
+              "pair_id": "ast10-11791-positivo-landsat-mss",
+              "verdict": "reviewable",
+              "rmse_m": 53.3,
+              "camera_plausible": true,
+              "product": {
+                "product": "orthophoto",
+                "reason": "orthophoto_reviewable"
+              },
+              "product_rmse_m": 48.1,
+              "camera_rmse_m": 48.1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "history": [
+    {
+      "run": "epic-059-sem-ponte",
+      "date": "2026-12-17",
+      "note": "TM sem ponte: 03709 rejeitada 251,6 m (18% de pixels válidos na cena); 11797 aceita 35,2 m, 11790 revisável 54,4 m, 11791 revisável 74,4 m"
+    },
+    {
+      "run": "epic-059-cascata",
+      "date": "2026-12-17",
+      "note": "ponte sempre aplicada: TM 14,8 m fora (meio pixel), 11797 39,8 m e 11791 aceita a 84,7 m (pior); levou à D21 (correção só quando precisa)"
+    },
+    {
+      "run": "epic-059-mosaico-2",
+      "date": "2026-12-18",
+      "note": "mosaico (D20): 03709 com dois TM de maio de 1989, revisável 76,0 m; SPOT corrigido ~450 m, mosaico das duas cenas; levou à D22 (ortofoto de revisável)"
+    }
+  ],
+  "before": {
+    "development": {
+      "ast10-03709": "sem resultado (CBERS direto 97,5 m, grafo recusado)"
+    },
+    "validation_protected": {
+      "ast10-11790": "sem resultado (CBERS direto, grafo e mosaico do grafo)",
+      "ast10-11791": "sem resultado (CBERS direto, grafo e mosaico do grafo)",
+      "ast10-11797": "sem resultado (CBERS direto, grafo e mosaico do grafo)"
+    }
+  },
+  "summary": {
+    "development": {
+      "photos": {
+        "ast10-03709": {
+          "source_id": "landsat-tm",
+          "verdict": "reviewable",
+          "homography_rmse_m": 76.0,
+          "product": "orthophoto",
+          "product_rmse_m": 34.6,
+          "usable": true
+        }
+      },
+      "usable_before": 0,
+      "usable_after": 1,
+      "median_product_rmse_m": 34.6
+    },
+    "validation_protected": {
+      "photos": {
+        "ast10-11790": {
+          "source_id": "landsat-tm",
+          "verdict": "reviewable",
+          "homography_rmse_m": 54.4,
+          "product": "orthophoto",
+          "product_rmse_m": 19.5,
+          "usable": true
+        },
+        "ast10-11791": {
+          "source_id": "landsat-tm",
+          "verdict": "reviewable",
+          "homography_rmse_m": 74.4,
+          "product": "orthophoto",
+          "product_rmse_m": 22.4,
+          "usable": true
+        },
+        "ast10-11797": {
+          "source_id": "landsat-tm",
+          "verdict": "accepted",
+          "homography_rmse_m": 35.2,
+          "product": "homography",
+          "product_rmse_m": 35.2,
+          "usable": true
+        }
+      },
+      "usable_before": 0,
+      "usable_after": 3,
+      "median_product_rmse_m": 22.4
+    }
+  }
+}
