@@ -14,7 +14,9 @@ is published (producing.py), the verdict itself (`sgv-verdict.json`) and the pub
 request (EPIC-046 Lote 3): `ops artifactset-publish OUT --request
 OUT/<name>_georref.publication-request.json --root ROOT` makes it an ArtifactSet, the SGV gate
 reading that verdict. Only accepted photos become COGs: a rejected or
-reviewable one is listed in `not_rendered` with its verdict, never rendered.
+reviewable one is listed in `not_rendered` with its verdict, never rendered; since EPIC-059
+Lote 7 (ADR-062 D22) a reviewable one becomes an orthophoto when the project's ortho profile
+lets it through (`accept_reviewable`) and the rule chooses the orthophoto for it.
 
 With `--project FILE` (EPIC-111 Lote 4, ADR-062), the rule of the project chooses the
 product of each accepted photo from the `<pair>.camera.json` of `ops camera-fit`: the
@@ -154,14 +156,13 @@ def _render_all(
                 skipped[pair_id] = found
                 continue
             candidate, verdict = _accepted(found, pair_id)
-            if verdict["verdict"] != "accepted" and not found.approved:
-                reason = f"veredito {verdict['verdict']}: só foto aceita pelo SGV vira COG"
+            pose = found.pose or (folders[0], pair_id)
+            product, reason = _product(verdict["verdict"], found.approved, chooser, pose)
+            if reason is not None:
                 skipped[pair_id] = reason
                 continue
             photo = files.locate(assets[pairs[pair_id].target_asset_id].path)
             lineage = _lineage(manifest, run, found, pair_id)
-            pose = found.pose or (folders[0], pair_id)
-            product = None if chooser is None else chooser.choose(*pose)
             stem = PurePosixPath(assets[pairs[pair_id].target_asset_id].path).stem
             made = render_photo(
                 photo, candidate, profile, capture, target, lineage,
@@ -173,6 +174,23 @@ def _render_all(
         except (ValueError, OSError, KeyError) as error:  # GeoreferencingError, CorpusError...
             apart.append(f"{pair_id}: {error}")
     return rendered, skipped, apart
+
+
+def _product(
+    verdict: str, approved: bool, chooser: ProductChooser | None, pose: Any
+) -> tuple[Any, str | None]:
+    """(the product, or why the photo is not rendered). An accepted (or approved) photo gets
+    the rule's product; a reviewable one is rendered only as an orthophoto, when the
+    project's ortho profile lets it through (ADR-062 D22); the rest are not rendered."""
+    if verdict == "accepted" or approved:
+        return (None if chooser is None else chooser.choose(*pose)), None
+    reason = f"veredito {verdict}: só foto aceita pelo SGV vira COG"
+    if verdict != "reviewable" or chooser is None or not chooser.project.ortho.accept_reviewable:
+        return None, reason
+    product = chooser.choose(pose[0], pose[1], None, False, True)
+    if product.product != "orthophoto":
+        return None, f"veredito reviewable sem ortofoto ({product.reason})"
+    return product, None
 
 
 def _chosen(run: Mapping[str, Any], wanted: Iterable[str]) -> list[Mapping[str, Any]]:

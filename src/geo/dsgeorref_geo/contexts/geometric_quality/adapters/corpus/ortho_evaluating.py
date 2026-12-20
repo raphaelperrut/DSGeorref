@@ -66,10 +66,11 @@ def _row(
     gcp: GcpFile,
     folders: tuple[Path, Path | None],
     chooser: ProductChooser,
-    accepted: bool,
+    verdict: str,
 ) -> None:
     pair_id = row["pair_id"]
-    product = chooser.choose(folders[0], pair_id, folders[1], accepted)
+    accepted = verdict == "accepted"
+    product = chooser.choose(folders[0], pair_id, folders[1], accepted, verdict == "reviewable")
     found = chooser.pose(folders[0], pair_id, folders[1])
     pose = None if found is None else found[1]
     row["camera"] = None if pose is None else _camera(chooser, pose, gcp)
@@ -119,9 +120,8 @@ def add_ortho(
         gcp = gcps.get(pair.gcp_set_id or "")
         if pair.kind != "positive" or gcp is None or row.get("status") != "estimated":
             continue
-        accepted = row.get("verdict", "accepted") == "accepted"
         try:
-            _row(row, gcp, folders, chooser, accepted)
+            _row(row, gcp, folders, chooser, str(row.get("verdict", "accepted")))
         except (OSError, ValueError, KeyError, MirrorRefused) as error:
             problems.append(f"{row['pair_id']}: câmera: {error}")
     split_of = target_splits(manifest)

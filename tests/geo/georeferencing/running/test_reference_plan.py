@@ -113,11 +113,13 @@ def test_scenes_behind_an_account_and_sources_without_a_catalogue(tmp_path: Path
     """The AST-10's 03709 (17/12/2026): the USGS listed 239 MSS scenes, all behind a login, and
     the SPOT has no catalogue: the plan names the best MSS with the portal and the index to
     save beside them, and gives the SPOT at least the area."""
-    mss = Scene(MSS, "landsat-mss", "1978-03-11T12:00:00Z", 0.0, BIG, MSS_URL, 30_000_000,
-                "requires_authorization")  # fmt: skip
+    mss = Scene(MSS, "landsat-mss", "1978-03-11T12:00:00Z", 0.0, BIG, MSS_URL, None,
+                "requires_authorization")  # fmt: skip  # the USGS gives no size
     search, pedido = _search(tmp_path, {"landsat-mss": [mss]})
-    report, code = rp.plan_file(search, _options(tmp_path, pedido), _answers("2", "D:/mss"))
+    ask = _answers("2", "D:/mss")
+    report, code = rp.plan_file(search, _options(tmp_path, pedido), ask)
     assert code == rp.LEFT, report
+    assert "Faltam 1 cenas, tamanho desconhecido" in ask.asked[0]  # was "0 MB" on 18/12
     (row,) = report["scenes_needed"]
     assert (row["scene_id"], row["role"], row["action"]) == (MSS, "account", "account")
     assert "EarthExplorer" in report["portals"]["landsat-mss"]

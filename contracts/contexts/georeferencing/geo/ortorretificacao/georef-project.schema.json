@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dsgeorref.local/georeferencing/georef-project/1.0.0",
   "title": "DSGeorref — configuração de georreferenciamento de um projeto",
-  "description": "EPIC-111 Lote 3 (ADR-062, D3, E1–E3). O que `ops project-setup` pergunta na primeira interação e o que os comandos de ortorretificação leem com `--project`. `kind` ast10 usa o perfil de câmera do AST-10 (fixed); other estima a focal das fotos (estimated). `camera` e `ortho` vêm embutidos (camera-profile 1.0.0 e ortho-profile 1.1.0; o SHA-256 de cada um é o do JSON canônico, chaves ordenadas e sem espaços). `dem` aponta o índice do espelho local e o seu SHA-256, que precisa conferir quando um comando roda, e resume para quem lê o nome, a licença, a atribuição e a codificação do MDT. Banco, API e tela vêm quando o georreferenciamento rodar como job de um projeto (E3).",
+  "description": "EPIC-111 Lote 3 (ADR-062, D3, E1–E3). O que `ops project-setup` pergunta na primeira interação e o que os comandos de ortorretificação leem com `--project`. `kind` ast10 usa o perfil de câmera do AST-10 (fixed); other estima a focal das fotos (estimated). `camera` e `ortho` vêm embutidos (camera-profile 1.0.0 e ortho-profile 1.1.0 ou 1.2.0; o SHA-256 de cada um é o do JSON canônico, chaves ordenadas e sem espaços). `dem` aponta o índice do espelho local e o seu SHA-256, que precisa conferir quando um comando roda, e resume para quem lê o nome, a licença, a atribuição e a codificação do MDT. Banco, API e tela vêm quando o georreferenciamento rodar como job de um projeto (E3).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -43,7 +43,7 @@
     },
     "ortho": {
       "type": "object",
-      "description": "ortho-profile 1.1.0"
+      "description": "ortho-profile 1.1.0 ou 1.2.0"
     },
     "dem": {
       "type": "object",

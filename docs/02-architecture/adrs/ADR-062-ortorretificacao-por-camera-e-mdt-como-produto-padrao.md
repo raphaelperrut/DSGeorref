@@ -98,3 +98,14 @@ câmera e o MDT usado seguem perfis, contratos e issues.
 - o benchmark do EPIC-111 compara ortofoto, homografia e produto escolhido em development e
   validation_protected;
 - contratos, perfis, testes e evidências vão versionados no mesmo commit candidato.
+
+## Emenda de 19/12/2026: ortofoto de homografia revisável (D22)
+
+Decidido pelo Owner no fechamento do EPIC-059. Na rodada do EPIC-111, fotos revisáveis tinham a câmera em 11 a 35 m e ficavam na homografia, de ~100 m, porque a regra exigia o aceite do SGV. Na cascata de fontes do EPIC-059, as fotos recuperadas saíram quase todas revisáveis.
+
+- Uma homografia **revisável** pelo SGV pode virar **ortofoto** quando passa em todo o resto da regra: MDT cobrindo a área, relevo de pelo menos o limiar do perfil e câmera dentro da tolerância (altitude, inclinação, reprojeção mediana, número de pontos). O motivo registrado é `orthophoto_reviewable`, e a proveniência leva o veredito do SGV.
+- Uma revisável que não passa continua sem produto. Ela não cai na homografia, porque a homografia dela não foi aceita. **Rejeitada nunca vira produto.**
+- A regra é opção do perfil: `ortho-profile` 1.2.0, `accept_reviewable`. O `ortorretificacao-0.3.0` a liga e passa a ser o padrão do `ops project-setup`. Projetos com o 0.2.0 (1.1.0) seguem como antes.
+- O `georef-render --project` passa a renderizar a revisável, só como ortofoto. O `georef-evaluate --project` mede a câmera e o produto também das revisáveis.
+- Fica para depois: o resultado do lote (`lot-results`) ainda conta como utilizável só a aceita, a aprovada e a recuperada pelo grafo.
+
