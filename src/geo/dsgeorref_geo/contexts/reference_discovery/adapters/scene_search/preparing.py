@@ -8,10 +8,13 @@ stretched between the recipe's percentiles of the valid pixels to 1..255; 0 is n
 The bounds of what is written are the window of the pairs matched against it.
 Written as a one-band uint8 GeoTIFF in the scene's CRS (an EPSG code), at its resolution.
 A scene in a geographic CRS (the Owner's Brazil-wide MSS mosaic, EPSG:4674) is the exception:
-its part is carried, bilinear, to the WGS 84 UTM zone of the box's centre, at the square
-pixel that keeps its resolution, since what uses a reference measures it in metres.
+its part is carried, bilinear, to the working CRS of the box (EPIC-093: SIRGAS 2000 / UTM, the
+least distorted zone, chosen by the CRS selection and written beside the raster as
+`<file>.crs-selection.json`), at the square pixel that keeps its resolution, since what uses a
+reference measures it in metres.
 """
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -27,10 +30,12 @@ from rasterio.windows import Window, from_bounds
 
 from ...domain.scenes import SceneError
 from ...domain.scenes.recipes import Recipe
+from ..crs_selection import load_profile, select_working
 
 Box = tuple[float, float, float, float]
 WGS84 = "EPSG:4326"
 MIN_SIDE = 16
+CRS_PROFILE = Path(__file__).resolve().parents[7] / "infra/crs-profiles/crs-de-trabalho-0.1.0.json"
 
 
 @dataclass(frozen=True)
@@ -83,21 +88,27 @@ def _read(paths: list[Path], recipe: Recipe, box: Box) -> tuple[NDArray[np.float
     return np.where(valid, total, np.nan), profile
 
 
-def utm(box: Box) -> CRS:
-    """The WGS 84 UTM zone of the box's centre (degrees)."""
-    lon, lat = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-    zone = min(int((lon + 180) // 6) + 1, 60)
-    return CRS.from_epsg((32700 if lat < 0 else 32600) + zone)
+def working_crs(box: Box) -> tuple[CRS, dict[str, Any]]:
+    """The working CRS of the box (degrees), chosen and explained by the CRS selection
+    (EPIC-093, ADR-072): SIRGAS 2000 / UTM, the least distorted zone; SceneError when no
+    zone serves the box."""
+    profile = load_profile(CRS_PROFILE)
+    area = dict(zip(("west", "south", "east", "north"), box, strict=True))
+    selection = select_working(area, profile)
+    if selection["working"] is None:
+        raise SceneError(f"nenhum CRS de trabalho para a área: {selection['reason']}")
+    return CRS.from_user_input(selection["working"]["crs"]), selection
 
 
 def _projected(
     grey: NDArray[np.float64], profile: dict[str, Any], box: Box
 ) -> tuple[NDArray[np.float64], dict[str, Any]]:
-    """`grey` as it is, or on the UTM zone of `box` when its CRS is geographic."""
+    """`grey` as it is, or on the working CRS of `box` when its CRS is geographic (the
+    selection goes with the profile, to be written beside the raster)."""
     crs = profile["crs"]
     if not crs.is_geographic:
         return grey, profile
-    target = utm(box)
+    target, selection = working_crs(box)
     height, width = grey.shape
     bounds = array_bounds(height, width, profile["transform"])
     west, south, east, north = bounds[0], bounds[1], bounds[2], bounds[3]
@@ -109,7 +120,7 @@ def _projected(
               src_nodata=np.nan, dst_transform=transform, dst_crs=target, dst_nodata=np.nan,
               resampling=Resampling.bilinear)  # fmt: skip
     return out, {"crs": target, "transform": transform, "width": int(new_width),
-                 "height": int(new_height)}  # fmt: skip
+                 "height": int(new_height), "selection": selection}  # fmt: skip
 
 
 def stretch(grey: NDArray[np.float64], recipe: Recipe) -> NDArray[np.uint8]:
@@ -126,8 +137,12 @@ def stretch(grey: NDArray[np.float64], recipe: Recipe) -> NDArray[np.uint8]:
 
 def prepare(paths: list[Path], recipe: Recipe, box: Box, out: Path) -> Prepared:
     grey, profile = _projected(*_read(paths, recipe, box), box)
+    selection = profile.pop("selection", None)
     image = stretch(grey, recipe)
     out.parent.mkdir(parents=True, exist_ok=True)
+    if selection is not None:  # why this CRS (crs-selection 1.0.0), beside the raster
+        sidecar = out.with_name(out.name + ".crs-selection.json")
+        sidecar.write_text(json.dumps(selection, indent=2, ensure_ascii=False) + "\n", "utf-8")
     with rasterio.open(
         out, "w", driver="GTiff", count=1, dtype="uint8", nodata=0, compress="deflate",
         **profile,
