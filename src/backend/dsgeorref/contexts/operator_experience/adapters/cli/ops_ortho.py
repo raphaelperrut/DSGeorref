@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .ops_gcps import GCPS_CALLS, GCPS_MODULES, gcps_arguments
 from .ops_graph import GRAPH_CALLS, GRAPH_MODULES, graph_arguments
 from .ops_lot import LOT_CALLS, LOT_MODULES, lot_arguments
 from .ops_scenes import SCENE_CALLS, SCENE_MODULES, scene_arguments
@@ -65,12 +66,14 @@ ORTHO_CALLS: dict[str, Any] = {
     ),
     "project-setup": _setup,
 }
-ORTHO_FAMILIES = ("camera-", "project-", "reference-", "provisional-", "lot-")  # 111, 053-057
+ORTHO_FAMILIES = ("camera-", "project-", "reference-", "provisional-", "lot-", "gcps-")
 ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP, **GRAPH_MODULES, **LOT_MODULES}
 ORTHO_MODULES |= SCENE_MODULES  # EPIC-059: the reference scene search
 ORTHO_CALLS |= GRAPH_CALLS  # EPIC-053: the reference graph shares this family
 ORTHO_CALLS |= LOT_CALLS  # EPIC-057: the lot result too
 ORTHO_CALLS |= SCENE_CALLS
+ORTHO_MODULES |= GCPS_MODULES  # EPIC-063: the typed GCPs, out and back
+ORTHO_CALLS |= GCPS_CALLS
 
 
 def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
@@ -83,6 +86,9 @@ def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
         return
     if action.startswith("lot-"):
         lot_arguments(leaf, action, m)
+        return
+    if action.startswith("gcps-"):
+        gcps_arguments(leaf, action, m)
         return
     if action == "camera-fit":
         leaf.add_argument("run", help=m("arg.cam_run"))
