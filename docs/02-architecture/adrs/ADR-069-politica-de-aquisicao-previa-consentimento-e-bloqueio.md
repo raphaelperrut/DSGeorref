@@ -49,3 +49,7 @@ Faltavam três coisas:
   - Código em `geometric_quality/adapters/corpus/acquiring.py`.
   - ProcessingPlan 2.3.0, com pedido e contexto 1.3.0: o tipo `acquisition_policy` em `profiles`. Na API-004, `providerPolicy` é o SHA-256 da política e vira esse pin; ele não pode discordar de um `acquisition_policy:` em `profileIds`. Planos 2.1.0 e 2.2.0 guardados continuam legíveis.
   - O roteiro do AST-10 ganhou `-Aquisicao` e `-Quem`.
+- **Lote 3:** benchmark `infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-060-aquisicao.json`, a partir da rodada do Owner de 20/12/2026 em `preview_consent`.
+  - Os modos `none` e `automatic` são refeitos sobre as mesmas buscas.
+  - Os negativos (pago, custo desconhecido, sem classe, sem registro de direitos) ficam bloqueados nos três modos.
+  - Corrigido: o nome de arquivo de uma pasta local no Windows agora é lido igual em qualquer sistema, para o SHA-256 da prévia não mudar de máquina.
