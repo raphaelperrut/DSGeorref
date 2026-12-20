@@ -1169,8 +1169,8 @@
       "pt-BR": "pedido de plano (plan-request.schema.json)"
     },
     "arg.plan_show": {
-      "en": "ProcessingPlan 2.0.0 (contracts/domain/processing-plan.schema.json)",
-      "pt-BR": "ProcessingPlan 2.0.0 (contracts/domain/processing-plan.schema.json)"
+      "en": "ProcessingPlan 2.x (contracts/domain/processing-plan.schema.json)",
+      "pt-BR": "ProcessingPlan 2.x (contracts/domain/processing-plan.schema.json)"
     },
     "cmd.ops.georef-results": {
       "en": "export one result per image of a georeferencing run, success or failure, to results.json and results.csv",
@@ -1663,6 +1663,50 @@
     "arg.scene_plan": {
       "en": "the folder of the round's reference-plan (plano.json, aquisicao.json, consentimento.json)",
       "pt-BR": "a pasta do reference-plan da rodada (plano.json, aquisicao.json, consentimento.json)"
+    },
+    "cmd.ops.plan-variant": {
+      "en": "make a PlanVariant: a new versioned algorithmic attempt of a plan, after its cascade ran (EPIC-065)",
+      "pt-BR": "cria uma PlanVariant: nova tentativa algorítmica e versionada de um plano, depois que a cascata dele rodou (EPIC-065)"
+    },
+    "arg.plan_variant": {
+      "en": "the ProcessingPlan to vary (the parent)",
+      "pt-BR": "o ProcessingPlan a variar (o pai)"
+    },
+    "arg.variant_parent": {
+      "en": "the parent plan of a variant: its plan-variant.json is checked against the two plans",
+      "pt-BR": "o plano pai de uma variante: o plan-variant.json dela é conferido contra os dois planos"
+    },
+    "arg.variant_reason": {
+      "en": "code of the failure taxonomy whose retryability is new_attempt (e.g. matching.too_few_correspondences)",
+      "pt-BR": "código da taxonomia de falhas com retryability new_attempt (ex.: matching.too_few_correspondences)"
+    },
+    "arg.variant_out": {
+      "en": "new or empty folder for processing-plan.json and plan-variant.json",
+      "pt-BR": "pasta nova ou vazia para processing-plan.json e plan-variant.json"
+    },
+    "arg.variant_set": {
+      "en": "pin a profile: KIND=SHA256 (e.g. matching_profile=...); repeatable; the sgv_profile is refused",
+      "pt-BR": "fixa um perfil: TIPO=SHA256 (ex.: matching_profile=...); pode repetir; o sgv_profile é recusado"
+    },
+    "arg.variant_unset": {
+      "en": "drop a profile pin of the parent; repeatable",
+      "pt-BR": "tira um perfil fixado no pai; pode repetir"
+    },
+    "arg.variant_capability": {
+      "en": "capability (id@version) that takes the place of the plan's one of the same stage; repeatable",
+      "pt-BR": "capability (id@versão) que entra no lugar da do plano na mesma etapa; pode repetir"
+    },
+    "arg.variant_image": {
+      "en": "keep only this image of the plan (its asset id; the ones that failed); repeatable",
+      "pt-BR": "mantém só esta imagem do plano (o asset id; as que falharam); pode repetir"
+    },
+    "arg.variant_max_variants": {
+      "en": "variants in sequence from the root plan (default 3)",
+      "pt-BR": "variantes em sequência desde o plano raiz (padrão 3)"
+    },
+    "arg.variant_taxonomy": {
+      "en": "failure taxonomy (default the official infra/diagnostics/failure-taxonomy.json)",
+      "pt-BR": "taxonomia de falhas (padrão: a oficial infra/diagnostics/failure-taxonomy.json)"
     }
   },
   "argparse": {

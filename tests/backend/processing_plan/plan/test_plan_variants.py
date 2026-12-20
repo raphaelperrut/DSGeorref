@@ -153,3 +153,81 @@ def test_variant_of_needs_2_4_0_and_a_later_revision() -> None:
     stored["schema_version"] = "2.3.0"
     stored["digest"] = plan.content_digest(stored)
     assert plan.parse_plan(stored).document["schema_version"] == "2.3.0"
+
+
+def _cli(*argv: str) -> tuple[int, Any]:
+    import io
+
+    from dsgeorref.contexts.operator_experience.adapters.cli import main
+
+    out, err = io.StringIO(), io.StringIO()
+    argv_all = ["ops", *argv, "--catalog", str(ROOT / "infra/processing-plan")]
+    code = main.main(argv_all, {"DSGEOREF_LANGUAGE": "pt-BR"}, out, err)
+    return code, json.loads(out.getvalue())
+
+
+def test_ops_plan_variant_writes_the_variant_and_plan_show_follows_its_lineage(
+    tmp_path: Path,
+) -> None:
+    """EPIC-065 Lote 2 (ADR-071 D5): `ops plan-variant` writes the variant and its document;
+    `ops plan-show` shows the lineage and, with --parent, checks the document; the failure
+    taxonomy decides the reason (a technical code is refused with exit 3)."""
+    parent = tmp_path / "pai.json"
+    parent.write_text(json.dumps(PARENT.document), encoding="utf-8")
+    out = tmp_path / "variante"
+    code, report = _cli(
+        "plan-variant", str(parent), "--reason", NEW.code, "--out", str(out),
+        "--set", f"matching_profile={'c' * 64}", "--image", FAILED,
+    )  # fmt: skip
+    assert code == 0, report
+    child = _json(out / "processing-plan.json")
+    document = _json(out / "plan-variant.json")
+    assert report["variant"] == document and document["reason"]["code"] == NEW.code
+    assert document["reason"]["taxonomy_version"] == "1.2.0"
+    assert child["variant_of"]["digest"] == PARENT.digest
+    assert [c["field"] for c in document["changes"]] == ["inputs", "profiles.matching_profile"]
+    code, shown = _cli("plan-show", str(out / "processing-plan.json"), "--parent", str(parent))
+    assert code == 0, shown
+    lineage = shown["lineage"]
+    assert lineage["variant_of"] == PARENT.digest and lineage["variants_in_sequence"] == 1
+    assert lineage["plan_variant"] == document and lineage["checked_against_parent"] is True
+    assert "lineage" not in _cli("plan-show", str(parent))[1]
+    # a document that does not match the two plans
+    forged = {**document, "changes": document["changes"][1:]}  # hides the narrowed images
+    (out / "plan-variant.json").write_text(json.dumps(forged), encoding="utf-8")
+    assert _cli("plan-show", str(out / "processing-plan.json"), "--parent", str(parent))[0] == 1
+    # refused by the domain: exit 3; unusable input (non-empty --out): exit 1
+    code, refused = _cli(
+        "plan-variant", str(parent), "--reason", "execution.handler_crashed",
+        "--out", str(tmp_path / "outra"), "--set", f"matching_profile={'c' * 64}",
+    )  # fmt: skip
+    assert code == 3 and "retry técnico" in refused["refused"][0]
+    code, _ = _cli(
+        "plan-variant", str(parent), "--reason", NEW.code, "--out", str(out),
+        "--set", f"matching_profile={'d' * 64}",
+    )  # fmt: skip
+    assert code == 1
+
+
+def test_ops_plan_variant_swaps_a_capability_of_the_same_stage(tmp_path: Path) -> None:
+    parent = tmp_path / "pai.json"
+    parent.write_text(json.dumps(PARENT.document), encoding="utf-8")
+    code, report = _cli(
+        "plan-variant", str(parent), "--reason", NEW.code, "--out", str(tmp_path / "v"),
+        "--capability", "inexistente@1.0.0",
+    )  # fmt: skip
+    assert code == 1 and "fora do catálogo" in report["problems"][0]
+    code, report = _cli(
+        "plan-variant", str(parent), "--reason", NEW.code, "--out", str(tmp_path / "v"),
+        "--capability", "janela-do-manifesto@1.0.0",
+    )  # fmt: skip
+    assert code == 0, report
+    changed = report["variant"]["changes"]
+    assert [c["field"] for c in changed] == ["capabilities"]
+    assert changed[0]["after"] == ["janela-do-manifesto@1.0.0", *PARENT.capabilities[1:]]
+    # the catalogs still decide: the AI matcher costs more than the plan's budget
+    code, report = _cli(
+        "plan-variant", str(parent), "--reason", NEW.code, "--out", str(tmp_path / "ia"),
+        "--capability", "ia-lightglue@1.0.0",
+    )  # fmt: skip
+    assert code == 3 and "custa mais que o orçamento" in report["refused"][0]
