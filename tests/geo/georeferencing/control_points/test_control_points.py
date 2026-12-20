@@ -64,8 +64,10 @@ def _edited() -> dict[str, Any]:
 
 def _comparable(document: dict[str, Any]) -> dict[str, Any]:
     """The example as any machine writes it: the pyproj operation text and the last digits of
-    a derived coordinate depend on the PROJ build (the CI's is not this one)."""
+    a derived coordinate depend on the PROJ build (the CI's is not this one), and so does the
+    SHA-256 of the earlier version (check_versions checks the link)."""
     document = copy.deepcopy(document)
+    document["previous_sha256"] = None  # the SHA-256 of a version with those digits
     for step in document["transforms"]:
         step.pop("operation", None)
     for point in document["points"]:
