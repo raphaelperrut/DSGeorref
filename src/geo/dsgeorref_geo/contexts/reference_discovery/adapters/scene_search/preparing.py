@@ -7,6 +7,9 @@ never resampled), a pixel is valid when every band is, the grey is the weighted 
 stretched between the recipe's percentiles of the valid pixels to 1..255; 0 is nodata.
 The bounds of what is written are the window of the pairs matched against it.
 Written as a one-band uint8 GeoTIFF in the scene's CRS (an EPSG code), at its resolution.
+A scene in a geographic CRS (the Owner's Brazil-wide MSS mosaic, EPSG:4674) is the exception:
+its part is carried, bilinear, to the WGS 84 UTM zone of the box's centre, at the square
+pixel that keeps its resolution, since what uses a reference measures it in metres.
 """
 
 from dataclasses import dataclass
@@ -17,6 +20,9 @@ import numpy as np
 import pyproj
 import rasterio
 from numpy.typing import NDArray
+from rasterio.crs import CRS
+from rasterio.transform import array_bounds
+from rasterio.warp import Resampling, calculate_default_transform, reproject
 from rasterio.windows import Window, from_bounds
 
 from ...domain.scenes import SceneError
@@ -77,6 +83,35 @@ def _read(paths: list[Path], recipe: Recipe, box: Box) -> tuple[NDArray[np.float
     return np.where(valid, total, np.nan), profile
 
 
+def utm(box: Box) -> CRS:
+    """The WGS 84 UTM zone of the box's centre (degrees)."""
+    lon, lat = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    zone = min(int((lon + 180) // 6) + 1, 60)
+    return CRS.from_epsg((32700 if lat < 0 else 32600) + zone)
+
+
+def _projected(
+    grey: NDArray[np.float64], profile: dict[str, Any], box: Box
+) -> tuple[NDArray[np.float64], dict[str, Any]]:
+    """`grey` as it is, or on the UTM zone of `box` when its CRS is geographic."""
+    crs = profile["crs"]
+    if not crs.is_geographic:
+        return grey, profile
+    target = utm(box)
+    height, width = grey.shape
+    bounds = array_bounds(height, width, profile["transform"])
+    west, south, east, north = bounds[0], bounds[1], bounds[2], bounds[3]
+    transform, new_width, new_height = calculate_default_transform(
+        crs, target, width, height, west, south, east, north
+    )
+    out = np.full((int(new_height), int(new_width)), np.nan)
+    reproject(source=grey, destination=out, src_transform=profile["transform"], src_crs=crs,
+              src_nodata=np.nan, dst_transform=transform, dst_crs=target, dst_nodata=np.nan,
+              resampling=Resampling.bilinear)  # fmt: skip
+    return out, {"crs": target, "transform": transform, "width": int(new_width),
+                 "height": int(new_height)}  # fmt: skip
+
+
 def stretch(grey: NDArray[np.float64], recipe: Recipe) -> NDArray[np.uint8]:
     valid = ~np.isnan(grey)
     if not valid.any():
@@ -90,7 +125,7 @@ def stretch(grey: NDArray[np.float64], recipe: Recipe) -> NDArray[np.uint8]:
 
 
 def prepare(paths: list[Path], recipe: Recipe, box: Box, out: Path) -> Prepared:
-    grey, profile = _read(paths, recipe, box)
+    grey, profile = _projected(*_read(paths, recipe, box), box)
     image = stretch(grey, recipe)
     out.parent.mkdir(parents=True, exist_ok=True)
     with rasterio.open(

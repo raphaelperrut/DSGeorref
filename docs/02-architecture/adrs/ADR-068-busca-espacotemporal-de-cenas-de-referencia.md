@@ -145,3 +145,13 @@ Implementação (Lote 6d, CLI 1.79.0): `reference-bridge` 1.1.0 (`applied`, `use
 
 Implementação da D18 (Lote 6e, CLI 1.80.0): `ops reference-plan`, rodado entre a busca e o preparo de cada rodada. Por fonte, lista as cenas escolhidas, as que podem completar uma foto pelo mosaico e as mais bem ranqueadas que ficaram de fora por exigir login (até 3 por fonte, como o MSS do USGS). Cada cena traz os arquivos, o tamanho, a data, a órbita/ponto do Landsat, a URL e a ação: já tem, baixar ou login, com o portal. Para fontes sem catálogo (SPOT), traz pelo menos as áreas das fotos que ainda as esperam. Também estima os minutos de download (0,4 MB/s por padrão, medido no INPE). Grava `plano.gpkg`, `baixar-<fonte>.txt` e, para fonte com login, `indice-<fonte>.json`, o índice local que vai junto das cenas baixadas. Com terminal, pergunta: 1) baixar agora; 2) as cenas estão, ou estarão, numa pasta do operador. A resposta vai no relatório, e o roteiro do AST-10 a segue.
 
+
+## Emenda de 20/12/2026: o mosaico MSS do Brasil no lugar das cenas MSS (D23)
+
+- **D23, decisão do Owner:** o último degrau da cascata (D16) passa a ser o mosaico Landsat 1–3 MSS do Brasil montado pelo Owner, e não as cenas MSS do USGS, que exigem login. O mosaico tem 401 cenas: 388 L1TP e 13 L1GS reajustadas pelo Owner às vizinhas. Quatro L1GS que ele não conseguiu ajustar ficaram fora. É cinza (B4 + B5), equalizado, 8 bits, com 0 = sem dado, em EPSG:4674 e pixel de ~60 m. O mesmo mosaico substitui o GLS1975 na triagem nacional (D19, EPIC-098).
+- Fonte `landsat-mss-mosaico`, com acesso `mirror` e só por pasta local (`--folder`). O índice da pasta tem o mosaico como uma cena só, com data nominal de 1975: dentro do degrau não há outra cena com que competir.
+- Receita de uma banda (o arquivo já é cinza) com o realce de sempre e buffer de 1 km na ponte. A ponte compara cada recorte com a CBERS-4A como em toda fonte (D21): o mosaico mistura cenas, anos e os ajustes do Owner.
+- Cena em CRS geográfico: o recorte da área das fotos é levado, por interpolação bilinear, à zona UTM (WGS 84) do centro da área, com pixel quadrado que mantém a resolução. Tudo que usa a referência a mede em metros.
+- A proveniência (as cenas e quais o Owner ajustou) fica em `infra/sources/mosaico-mss-brasil/cenas.json`.
+
+Implementação: perfil de busca 0.4.0, catálogos 0.3.0, receitas 0.3.0 e `preparing.utm`. O roteiro do AST-10 passa ao perfil 0.4.0 e às receitas 0.3.0.

@@ -7,7 +7,9 @@
 #    excluída para quem já a tentou (D9: fonte alternativa em seguida);
 # 2. reference-search: as cenas nos catálogos (CBERS-4A e Landsat TM do INPE, MSS do USGS; SPOT
 #    só pelas pastas de -Pastas), com o GeoPackage e as URLs. Desde o Lote 6c (D16 e D19), o
-#    perfil 0.3.0 tem um degrau por fonte, na ordem Landsat TM, SPOT e MSS, e sem o GLS1975
+#    perfil tem um degrau por fonte, na ordem Landsat TM, SPOT e MSS, e sem o GLS1975. Desde
+#    20/12/2026 (perfil 0.4.0), o MSS é o mosaico do Brasil do Owner, numa pasta local
+#    (-Pastas "landsat-mss-mosaico=E:\landsat_mss_brasil"), no lugar das cenas do USGS
 #    (o GLS1975 é só da triagem de lote de área desconhecida);
 # 3. reference-prepare --download: as cenas alternativas escolhidas baixadas pelo gateway (com
 #    andamento) para -Cenas, preparadas pela receita e postas num manifesto derivado, dentro
@@ -40,7 +42,7 @@
 #     -Cascata C:\Users\DGEO2CGEO\Documents\epic-050-cascata `
 #     -Lote C:\Users\DGEO2CGEO\Documents\epic-057-lote-020 `
 #     -Saida C:\Users\DGEO2CGEO\Documents\epic-059-busca `
-#     [-Pastas "spot-xs=E:\SPOT", "landsat-mss=D:\mss"] [-SemPonte] [-MaxRodadas 4] [-SemPerguntar]
+#     [-Pastas "spot-xs=E:\SPOT", "landsat-mss-mosaico=E:\landsat_mss_brasil"] [-SemPonte] [-MaxRodadas 4] [-SemPerguntar]
 #     [-Projeto projetos\mi1991-030.json]   (project-setup com o perfil de ortofoto 0.3.0)
 
 param(
@@ -72,10 +74,10 @@ $env:DSGEOREF_CORPUS_ROOT = $Corpus
 $Py = ".venv\Scripts\python"
 
 $Manifesto = "infra\benchmarks\corpora\ast10-mi1991\corpus-manifest.json"
-$PerfilBusca = "infra\discovery-profiles\busca-espacotemporal-0.3.0.json"
+$PerfilBusca = "infra\discovery-profiles\busca-espacotemporal-0.4.0.json"
 $Catalogos = "infra\sources\busca-de-cenas\catalogos-de-cenas.json"
 $Politica = "infra\sources\busca-de-cenas\egress-policy.json"
-$Receitas = "infra\discovery-profiles\receitas-de-referencia-0.2.0.json"
+$Receitas = "infra\discovery-profiles\receitas-de-referencia-0.3.0.json"
 $PerfilIA = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-0.3.0.example.json"
 $SGV = "infra\quality-profiles\official\profiles\sgv-aerofoto-historica@0.3.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
@@ -118,7 +120,7 @@ foreach ($Particao in $Particoes) {
     }
 
     # A cascata (D16): cada rodada só com as fotos que a anterior não resolveu, sem as fontes
-    # que cada uma já tentou. O perfil 0.3.0 tem um degrau por fonte: Landsat TM, SPOT, MSS.
+    # que cada uma já tentou. O perfil 0.4.0 tem um degrau por fonte: Landsat TM, SPOT, mosaico MSS.
     $Atual = $Pedido
     $Rodadas = @()
     for ($k = 1; $k -le $MaxRodadas; $k++) {

@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "source_id": "landsat-mss-mosaico",
+  "scenes": [
+    {
+      "scene_id": "mosaico-mss-brasil-equalizado",
+      "file": "Mosaico_Landsat_MSS_Brasil_Cinza_8bits_Equalizado_EPSG4674.tif",
+      "datetime": "1975-01-01",
+      "cloud": null
+    }
+  ]
+}

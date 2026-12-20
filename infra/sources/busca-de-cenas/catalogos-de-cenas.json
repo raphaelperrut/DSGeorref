@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "catalogues_id": "catalogos-de-cenas-0.2.0",
+  "catalogues_id": "catalogos-de-cenas-0.3.0",
   "sources": [
     {
       "source_id": "cbers4a-wpm-pan",
@@ -43,6 +43,11 @@
       "source_id": "gls1975",
       "kind": "none",
       "reason": "GLS1975 (USGS/NASA): sem catálogo STAC; use --folder gls1975=PASTA com as cenas baixadas"
+    },
+    {
+      "source_id": "landsat-mss-mosaico",
+      "kind": "none",
+      "reason": "mosaico MSS do Brasil montado pelo Owner, numa pasta local: use --folder landsat-mss-mosaico=PASTA (índice dsgeorref-scenes.json com o mosaico como uma cena só)"
     }
   ]
 }
