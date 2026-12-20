@@ -74,7 +74,10 @@ AREA_FIELDS = (("photo_id", str), ("sources", str), ("epoch", str), ("note", str
 
 
 def _files(scene: Mapping[str, Any], recipes: Recipes) -> list[str]:
-    own = Path(urlparse(str(scene["url"])).path).name
+    """The scene's files by name. A local path may be a Windows one (`E:\\SPOT\\x.TIF`, as the
+    operator's folder index gives it): its name is the same on any machine, so the preview and
+    its SHA-256 are too (EPIC-060 Lote 3)."""
+    own = re.split(r"[\\/]", urlparse(str(scene["url"])).path)[-1]
     recipe = recipes.recipes[scene["source_id"]]
     return list(dict.fromkeys(sibling(own, band) for band in recipe.bands))
 

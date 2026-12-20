@@ -553,3 +553,35 @@ Perfil de busca 0.3.0 e receitas 0.2.0. SGV 0.3.0, ortofoto 0.3.0 (revisável vi
   - sem ponte: a 03709 tinha só 18% de pixels válidos no TM;
   - ponte sempre aplicada: o TM estava a meio pixel da CBERS e a correção piorou o resultado;
   - mosaico: a 03709 passou a revisável a 76 m.
+
+## EPIC-060: política de aquisição, prévia, consentimento e registro
+
+### Rodada do Owner (20/12/2026): `benchmark-epic-060-aquisicao.json`
+
+A rodada usou CLI 1.83.0, perfil de busca 0.4.0, receitas 0.3.0 e a política `aquisicao-0.1.0` no modo `preview_consent`. SPOT e o mosaico MSS do Owner vêm de pastas locais. A pasta das cenas começou vazia, para a pergunta de consentimento aparecer.
+
+As buscas de cada rodada ficam em `epic-060-aquisicao/`. O teste `tests/geo/georeferencing/running/test_acquisition_benchmark.py` refaz cada plano sobre essas buscas.
+
+| Rodada | Ao vivo (`preview_consent`) | `automatic` (replay) | `none` (replay) |
+|---|---|---|---|
+| dev 1, TM | pergunta; Owner respondeu 1; 4 cenas consentidas, 2 baixadas e usadas (escolhida e peça do mosaico) | 4 cenas baixadas sem perguntar (dentro de 20 cenas e 5 GB) | nada baixado; 4 não adquiridas |
+| dev 2, SPOT e mosaico MSS | pasta do Owner: SPOT fornecido (25% de cobertura, fora); mosaico usado | igual | igual (a pasta não é aquisição) |
+| val 1, TM | pergunta; Owner respondeu 1; 4 consentidas, 1 baixada e usada | 4 baixadas sem perguntar | nada baixado |
+| val 2, SPOT | duas cenas da pasta, as duas usadas | igual | igual |
+| val 3, mosaico MSS | usado | igual | igual |
+
+- **Refeito no teste:**
+  - a prévia `preview_consent` tem o mesmo SHA-256 da rodada ao vivo;
+  - o consentimento confere com a prévia e a política;
+  - os registros de cada plano e de cada preparo são válidos e só de acréscimo (os do preparo começam pelos do plano).
+- **Negativos:** cenas paga, de custo desconhecido, sem classe e sem registro de direitos, postas entre as escolhidas de cada rodada com cenas: ficam **bloqueadas nos três modos (60 casos)**, mesmo respondendo 1. O consentimento ao vivo não vale para a prévia alterada.
+- **Achado corrigido:** o nome de arquivo de uma pasta local no Windows (`E:\SPOT\...`) não era lido igual no Linux, e o SHA-256 da prévia mudava de máquina para máquina. Agora o nome é o mesmo em qualquer sistema.
+- **Mosaico MSS do Owner** (primeira rodada, no lugar das cenas MSS; produto no gabarito):
+
+  | Foto | Mosaico MSS | Cenas MSS de 1972 (rodada final do 059) |
+  |---|---|---|
+  | 03709 | ortofoto, 73,5 m | só 80% de cobertura (fora) |
+  | 11790 | rejeitada (homografia, 54,2 m) | ortofoto, 37,4 m |
+  | 11791 | ortofoto, 48,6 m | ortofoto, 48,1 m |
+
+  A tentativa que vale continua sendo o TM nas três fotos.
