@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/acquisition-policy/1.0.0",
+  "title": "acquisition-policy 1.0.0",
+  "description": "EPIC-060 (ADR-069 D1, D4, D5). Como um lote pode adquirir cenas de referência. mode: none (nada é baixado; a prévia ainda é feita), preview_consent (a prévia, e o download só com um consentimento preso a ela; padrão) ou automatic (sem pergunta quando toda cena a baixar é gratuita, autorizada, de tamanho conhecido e cabe nos limites). sources: as fontes de que o lote pode adquirir. limits: max_scenes e max_bytes de uma prévia para o modo automatic (null: sem limite). Nenhum modo compra: cena paga ou ambígua fica bloqueada.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_id",
+    "provisional",
+    "mode",
+    "sources",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "policy_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.-]{1,79}$"
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "mode": {
+      "enum": [
+        "none",
+        "preview_consent",
+        "automatic"
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_scenes",
+        "max_bytes"
+      ],
+      "properties": {
+        "max_scenes": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_bytes": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

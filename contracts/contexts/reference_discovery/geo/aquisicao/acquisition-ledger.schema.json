@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/acquisition-ledger/1.0.0",
+  "title": "acquisition-ledger 1.0.0",
+  "description": "EPIC-060 (ADR-069 D2, REQ-SRC-005). Registro só de acréscimo dos estados de cada cena de referência de um lote: buscada, selecionada, em prévia, consentida, baixada (ou fornecida pelo operador), usada; ou bloqueada / não adquirida. O leitor confere a ordem das transições e as evidências (SHA-256 da busca, da prévia, do consentimento e do arquivo); um download só de cena que o gateway achou available, e só depois do consentimento ou com a política automática.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "lot_id",
+    "policy_sha256",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "lot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seq",
+          "scene_id",
+          "source_id",
+          "state",
+          "at",
+          "evidence"
+        ],
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scene_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "state": {
+            "enum": [
+              "searched",
+              "selected",
+              "previewed",
+              "consented",
+              "downloaded",
+              "provided",
+              "used",
+              "blocked",
+              "not_acquired"
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "evidence": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

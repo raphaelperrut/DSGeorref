@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/acquisition-consent/1.0.0",
+  "title": "acquisition-consent 1.0.0",
+  "description": "EPIC-060 (ADR-069 D3). O consentimento para baixar: quem e quando, preso ao SHA-256 da prévia exata (o plano do reference-plan), ao SHA-256 da política de aquisição e às cenas que pediam consentimento. Uma prévia que mudou tem outro SHA-256 e o consentimento não vale.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "preview_sha256",
+    "policy_sha256",
+    "scenes",
+    "by",
+    "at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "preview_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "policy_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

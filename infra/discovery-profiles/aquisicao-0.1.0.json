@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "aquisicao-0.1.0",
+  "provisional": true,
+  "mode": "preview_consent",
+  "sources": [
+    "cbers4a-wpm-pan",
+    "landsat-tm",
+    "spot-pan",
+    "spot-xs",
+    "landsat-mss"
+  ],
+  "limits": {
+    "max_scenes": 20,
+    "max_bytes": 5000000000
+  }
+}

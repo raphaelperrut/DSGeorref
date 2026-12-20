@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0.0",
+  "preview_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "policy_sha256": "7feb811942295422dc3837cdc4b67e97e92a28e18a10849a6a28cc7c3e23a11b",
+  "scenes": [
+    "LT05_L2SP_221069_19900425_20200915_02_T1",
+    "LT05_L2SP_222069_19890515_20200916_02_T1"
+  ],
+  "by": "raphaelperrut",
+  "at": "2026-12-20T00:30:00-03:00"
+}
