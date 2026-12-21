@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/relative-mosaic/1.0.0",
+  "title": "RelativeMosaic",
+  "description": "EPIC-098 (ADR-073, ADR-049, ADR-050; REQ-MOS-001, 003 e 006). O mosaico relativo de um conjunto de fotos, sem georreferência: as fotos (SHA-256 e tamanho), as sobreposições com evidência (inliers), as pontes fracas cortadas, e um mosaico por componente com duas ou mais fotos: a foto raiz, a qualidade do alinhamento global (resíduo de cada sobreposição em pixels de trabalho, fotos dobradas), built ou refused com o motivo, o raster (SHA-256, tamanho), a homografia de cada foto (pixels da resolução plena) para o mosaico, os pixels que cada foto deu e a proveniência por tile (a pilha de fotos que cobre o tile e os pixels escolhidos de cada uma). Fotos sem sobreposição ficam em left_out com o motivo. O raster analítico nunca mistura fotos (costuras); só a prévia é suavizada.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "photos",
+    "pairs",
+    "weak_bridges_dropped",
+    "mosaics",
+    "left_out"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "file",
+          "sha256",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "width": {
+            "type": "integer"
+          },
+          "height": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a",
+          "b",
+          "inliers"
+        ],
+        "properties": {
+          "a": {
+            "type": "string"
+          },
+          "b": {
+            "type": "string"
+          },
+          "inliers": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "weak_bridges_dropped": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a",
+          "b",
+          "inliers"
+        ],
+        "properties": {
+          "a": {
+            "type": "string"
+          },
+          "b": {
+            "type": "string"
+          },
+          "inliers": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "mosaics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "photos",
+          "root",
+          "quality",
+          "state",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^componente-[0-9]+$"
+          },
+          "photos": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string"
+            }
+          },
+          "root": {
+            "type": "string"
+          },
+          "quality": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "edges",
+              "residual_median_px",
+              "residual_max_px",
+              "folded",
+              "passes"
+            ],
+            "properties": {
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "a",
+                    "b",
+                    "inliers",
+                    "residual_px"
+                  ],
+                  "properties": {
+                    "a": {
+                      "type": "string"
+                    },
+                    "b": {
+                      "type": "string"
+                    },
+                    "inliers": {
+                      "type": "integer"
+                    },
+                    "residual_px": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "residual_median_px": {
+                "type": "number"
+              },
+              "residual_max_px": {
+                "type": "number"
+              },
+              "folded": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "passes": {
+                "type": "boolean"
+              }
+            }
+          },
+          "state": {
+            "enum": [
+              "built",
+              "refused"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "raster": {
+            "type": "string"
+          },
+          "raster_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "to_mosaic": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "chosen_pixels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "tiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tile",
+                "pixels",
+                "stack",
+                "chosen"
+              ],
+              "properties": {
+                "tile": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "pixels": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "stack": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "chosen": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "dense_sources": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "left_out": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo",
+          "reason"
+        ],
+        "properties": {
+          "photo": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

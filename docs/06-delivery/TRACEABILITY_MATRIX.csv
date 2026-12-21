@@ -182,12 +182,12 @@ REQ-LOG-001,FUNCIONAL,P0,ADR-032,EPIC-039/EPIC-076,STORY-0236/STORY-0475,test_lo
 REQ-MAT-001,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-047,STORY-0104/STORY-0284,test_pyramid_tile_coordinate_roundtrip_refinement,ACCEPTED
 REQ-MCH-001,FUNCIONAL,P0,ADR-055,EPIC-023/EPIC-050,STORY-0134/STORY-0307,test_hybrid_matcher_escalation_provenance_no_ai_installation,ACCEPTED
 REQ-MET-001,NAO_FUNCIONAL,P1,ADR-054,EPIC-039/EPIC-077,STORY-0746/STORY-0482,test_metric_cardinality_budget_and_signal_retention,PENDING
-REQ-MOS-001,FUNCIONAL,P1,ADR-049,EPIC-018/EPIC-098,STORY-0097/STORY-0607,test_relative_mosaic_is_optional_post_batch_and_non_blocking,PENDING
+REQ-MOS-001,FUNCIONAL,P1,ADR-049,EPIC-018/EPIC-098,STORY-0097/STORY-0607,test_relative_mosaic_is_optional_post_batch_and_non_blocking,ACCEPTED
 REQ-MOS-002,FUNCIONAL,P1,ADR-040,EPIC-055/EPIC-098,STORY-0338/STORY-0606,test_budgeted_neighbor_graph_disconnected_components_and_singletons,ACCEPTED
-REQ-MOS-003,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0138/STORY-0607,test_global_relative_alignment_cycle_drift_foldover_and_weak_bridge_split,PENDING
+REQ-MOS-003,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0138/STORY-0607,test_global_relative_alignment_cycle_drift_foldover_and_weak_bridge_split,ACCEPTED
 REQ-MOS-004,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-098,STORY-0104/STORY-0606,test_out_of_core_pair_tile_rendering_ram_disk_quotas_and_resume,PENDING
 REQ-MOS-005,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0141/STORY-0610,test_leave_one_out_non_circular_reference_and_independent_sgv,PENDING
-REQ-MOS-006,FUNCIONAL,P0,ADR-049,EPIC-095/EPIC-098,STORY-0585/STORY-0606,test_overlap_source_stack_seamline_analytical_preview_blend_and_provenance,PENDING
+REQ-MOS-006,FUNCIONAL,P0,ADR-049,EPIC-095/EPIC-098,STORY-0585/STORY-0606,test_overlap_source_stack_seamline_analytical_preview_blend_and_provenance,ACCEPTED
 REQ-MSK-001,FUNCIONAL,P0,ADR-042,EPIC-024/EPIC-045,STORY-0730/STORY-0269,test_near_black_white_border_excluded_without_crop,ACCEPTED
 REQ-MSK-002,FUNCIONAL,P0,ADR-040,EPIC-037/EPIC-045,STORY-0743/STORY-0269,test_marginal_metadata_pixels_preserved_and_classified,ACCEPTED
 REQ-MSK-003,FUNCIONAL,P0,ADR-055,EPIC-032/EPIC-045,STORY-0192/STORY-0268,test_adaptive_mask_preview_correction_versioning,ACCEPTED

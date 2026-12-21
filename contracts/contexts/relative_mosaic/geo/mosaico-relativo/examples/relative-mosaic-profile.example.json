@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "mosaico-relativo@0.1.0",
+  "work_scale": 4,
+  "features": 6000,
+  "ratio": 0.75,
+  "ransac_px": 4.0,
+  "min_pair_inliers": 60,
+  "min_bridge_inliers": 100,
+  "max_edge_residual_px": 30.0,
+  "frame_margin_ratio": 0.04,
+  "tile_px": 2048,
+  "provisional": true,
+  "note": "EPIC-098 (ADR-073): valores do teste das 14 fotos do AST-10 de 20/12 (1/4 da resolução, SIFT 6000, MAGSAC 4 px, sobreposição com 60 inliers ou mais; desacordo mediano 5 px e pior 22 px depois do ajuste global, pelo relevo). Provisório até o benchmark."
+}

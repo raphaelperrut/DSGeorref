@@ -5911,7 +5911,7 @@
         "EPIC-098"
       ],
       "evidence_or_test": "test_relative_mosaic_is_optional_post_batch_and_non_blocking",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Jobs",
       "file": "REQ-MOS-001-a-recuperacao-por-mosaico-relativo-e-opcional-posterior-ao-lote-e-nao-bl.md",
       "owning_context": "BC-010",
@@ -5967,7 +5967,7 @@
         "EPIC-098"
       ],
       "evidence_or_test": "test_global_relative_alignment_cycle_drift_foldover_and_weak_bridge_split",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-MOS-003-a-geometria-relativa-usa-evidencia-par-a-par-original-otimizacao-global.md",
       "owning_context": "BC-007",
@@ -6050,7 +6050,7 @@
         "EPIC-098"
       ],
       "evidence_or_test": "test_overlap_source_stack_seamline_analytical_preview_blend_and_provenance",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-MOS-006-sobreposicoes-preservam-a-pilha-de-fontes-seamlines-selecionam-fontes-an.md",
       "owning_context": "BC-006",
