@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/relative-mosaic/1.0.0",
+  "$id": "https://dsgeorref.local/contracts/relative-mosaic/1.1.0",
   "title": "RelativeMosaic",
-  "description": "EPIC-098 (ADR-073, ADR-049, ADR-050; REQ-MOS-001, 003 e 006). O mosaico relativo de um conjunto de fotos, sem georreferência: as fotos (SHA-256 e tamanho), as sobreposições com evidência (inliers), as pontes fracas cortadas, e um mosaico por componente com duas ou mais fotos: a foto raiz, a qualidade do alinhamento global (resíduo de cada sobreposição em pixels de trabalho, fotos dobradas), built ou refused com o motivo, o raster (SHA-256, tamanho), a homografia de cada foto (pixels da resolução plena) para o mosaico, os pixels que cada foto deu e a proveniência por tile (a pilha de fotos que cobre o tile e os pixels escolhidos de cada uma). Fotos sem sobreposição ficam em left_out com o motivo. O raster analítico nunca mistura fotos (costuras); só a prévia é suavizada.",
+  "description": "EPIC-098 (ADR-073, ADR-049, ADR-050; REQ-MOS-001, 003 e 006). O mosaico relativo de um conjunto de fotos, sem georreferência: as fotos (SHA-256 e tamanho), as sobreposições com evidência (inliers), as pontes fracas cortadas, e um mosaico por componente com duas ou mais fotos: a foto raiz, a qualidade do alinhamento global (resíduo de cada sobreposição em pixels de trabalho, fotos dobradas), built ou refused com o motivo, o raster (SHA-256, tamanho), a homografia de cada foto (pixels da resolução plena) para o mosaico, os pixels que cada foto deu e a proveniência por tile (a pilha de fotos que cobre o tile e os pixels escolhidos de cada uma). Fotos sem sobreposição ficam em left_out com o motivo. O raster analítico nunca mistura fotos (costuras); só a prévia é suavizada. Desde 1.1.0 (EPIC-098 Lote 2): o mosaico é canônico e virtual (este documento: o caminho absoluto, o SHA-256 e a homografia de cada foto); o raster é uma materialização feita tile a tile, fora da memória, retomável e sob demanda (ops relative-mosaic-render); a proveniência é hierárquica: por tile e por região de 4 x 4 tiles (regions); o mapa por pixel só sob demanda.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -12,11 +12,12 @@
     "pairs",
     "weak_bridges_dropped",
     "mosaics",
-    "left_out"
+    "left_out",
+    "materialization"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "profile": {
       "type": "object",
@@ -45,7 +46,8 @@
           "file",
           "sha256",
           "width",
-          "height"
+          "height",
+          "path"
         ],
         "properties": {
           "name": {
@@ -63,6 +65,10 @@
           },
           "height": {
             "type": "integer"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }
@@ -293,6 +299,43 @@
               "string",
               "null"
             ]
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "region",
+                "tiles",
+                "stack",
+                "chosen"
+              ],
+              "properties": {
+                "region": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "tiles": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "stack": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "chosen": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -313,6 +356,29 @@
           "reason": {
             "type": "string"
           }
+        }
+      }
+    },
+    "materialization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "seams",
+        "tile_px",
+        "frame_margin_ratio"
+      ],
+      "properties": {
+        "seams": {
+          "const": "nearest_centre"
+        },
+        "tile_px": {
+          "type": "integer",
+          "minimum": 256
+        },
+        "frame_margin_ratio": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
         }
       }
     }

@@ -185,8 +185,8 @@ REQ-MET-001,NAO_FUNCIONAL,P1,ADR-054,EPIC-039/EPIC-077,STORY-0746/STORY-0482,tes
 REQ-MOS-001,FUNCIONAL,P1,ADR-049,EPIC-018/EPIC-098,STORY-0097/STORY-0607,test_relative_mosaic_is_optional_post_batch_and_non_blocking,ACCEPTED
 REQ-MOS-002,FUNCIONAL,P1,ADR-040,EPIC-055/EPIC-098,STORY-0338/STORY-0606,test_budgeted_neighbor_graph_disconnected_components_and_singletons,ACCEPTED
 REQ-MOS-003,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0138/STORY-0607,test_global_relative_alignment_cycle_drift_foldover_and_weak_bridge_split,ACCEPTED
-REQ-MOS-004,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-098,STORY-0104/STORY-0606,test_out_of_core_pair_tile_rendering_ram_disk_quotas_and_resume,PENDING
-REQ-MOS-005,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0141/STORY-0610,test_leave_one_out_non_circular_reference_and_independent_sgv,PENDING
+REQ-MOS-004,FUNCIONAL,P0,ADR-044,EPIC-019/EPIC-098,STORY-0104/STORY-0606,test_out_of_core_pair_tile_rendering_ram_disk_quotas_and_resume,ACCEPTED
+REQ-MOS-005,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-098,STORY-0141/STORY-0610,test_leave_one_out_non_circular_reference_and_independent_sgv,ACCEPTED
 REQ-MOS-006,FUNCIONAL,P0,ADR-049,EPIC-095/EPIC-098,STORY-0585/STORY-0606,test_overlap_source_stack_seamline_analytical_preview_blend_and_provenance,ACCEPTED
 REQ-MSK-001,FUNCIONAL,P0,ADR-042,EPIC-024/EPIC-045,STORY-0730/STORY-0269,test_near_black_white_border_excluded_without_crop,ACCEPTED
 REQ-MSK-002,FUNCIONAL,P0,ADR-040,EPIC-037/EPIC-045,STORY-0743/STORY-0269,test_marginal_metadata_pixels_preserved_and_classified,ACCEPTED
@@ -266,12 +266,12 @@ REQ-REV-003,FUNCIONAL,P0,ADR-048,EPIC-024/EPIC-049/EPIC-062,STORY-0138/STORY-029
 REQ-REV-004,FUNCIONAL,P1,ADR-048,EPIC-062/EPIC-064,STORY-0388/STORY-0399,test_review_queue_explainable_priority_no_bulk_approval,PENDING
 REQ-RMQ-001,FUNCIONAL,P0,ADR-036,EPIC-040/EPIC-103,STORY-0239/STORY-0641,test_relative_mosaic_resource_preflight_budgets_admission_and_no_quality_relaxation,PENDING
 REQ-RMQ-002,NAO_FUNCIONAL,P0,ADR-009,EPIC-049/EPIC-103,STORY-0297/STORY-0641,test_persistence_classes_recomputability_lineage_retention_and_resume,PENDING
-REQ-RMQ-003,FUNCIONAL,P1,ADR-036,EPIC-098/EPIC-103,STORY-0607/STORY-0642,test_virtual_canonical_preview_and_on_demand_tiled_materialization,PENDING
+REQ-RMQ-003,FUNCIONAL,P1,ADR-036,EPIC-098/EPIC-103,STORY-0607/STORY-0642,test_virtual_canonical_preview_and_on_demand_tiled_materialization,ACCEPTED
 REQ-RMQ-004,FUNCIONAL,P0,ADR-039,EPIC-075/EPIC-103,STORY-0470/STORY-0641,test_quota_pinning_dependency_aware_eviction_dry_run_and_recompute_plan,PENDING
 REQ-RMR-001,FUNCIONAL,P1,ADR-050,EPIC-037/EPIC-070/EPIC-102,STORY-0743/STORY-0439/STORY-0634,test_relative_mosaic_report_snapshots_current_view_and_history,PENDING
 REQ-RMR-002,FUNCIONAL,P1,ADR-042,EPIC-032/EPIC-102,STORY-0191/STORY-0635,test_multiscale_graph_raster_source_heatmap_lod_and_incremental_loading,PENDING
 REQ-RMR-003,FUNCIONAL,P1,ADR-050,EPIC-037/EPIC-102,STORY-0223/STORY-0634,test_layered_summary_technical_visual_reproducibility_export_profiles,PENDING
-REQ-RMR-004,FUNCIONAL,P1,ADR-050,EPIC-098/EPIC-102,STORY-0606/STORY-0634,test_hierarchical_tile_region_provenance_and_dense_on_demand_limits,PENDING
+REQ-RMR-004,FUNCIONAL,P1,ADR-050,EPIC-098/EPIC-102,STORY-0606/STORY-0634,test_hierarchical_tile_region_provenance_and_dense_on_demand_limits,ACCEPTED
 REQ-RMV-001,FUNCIONAL,P0,ADR-050,EPIC-024/EPIC-101,STORY-0136/STORY-0626,test_relative_mosaic_quality_profile_independent_hard_and_reviewable_gates,PENDING
 REQ-RMV-002,FUNCIONAL,P0,ADR-050,EPIC-024/EPIC-101,STORY-0731/STORY-0627,test_cycle_basis_budgeted_long_cycle_sampling_drift_percentiles_and_localization,PENDING
 REQ-RMV-003,FUNCIONAL,P0,ADR-050,EPIC-056/EPIC-101,STORY-0345/STORY-0627,test_bridge_articulation_leverage_removal_sensitivity_and_component_split,ACCEPTED

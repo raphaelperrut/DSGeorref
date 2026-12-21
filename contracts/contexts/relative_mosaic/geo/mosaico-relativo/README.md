@@ -12,8 +12,21 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
 6. **Proveniência por tile** (`tile_px`): a pilha de fotos que cobre o tile e quantos pixels cada uma deu. Com `--dense`, também o mapa por pixel (`fontes.tif`, 255 fora).
 7. **Prévia** (`previa.jpg`): só ela pode parecer suavizada.
 
+## Mosaico virtual e materialização (Lote 2)
+
+- **O mosaico canônico é o documento** (`relative-mosaic` 1.1.0): caminho absoluto, SHA-256 e homografia de cada foto, tamanho da tela e regra das costuras (`materialization`). O raster é só uma materialização dele.
+- **Fora da memória:** a materialização é feita tile a tile (`tile_px`). Para cada tile, só as fotos que chegam nele são abertas, e de cada uma só a janela necessária é lida.
+- **Quota de disco** (`--quota-gb`, padrão 50): conferida antes de gravar qualquer coisa. O mapa por pixel também conta.
+- **Retomada:** cada tile feito fica em `materializacao.json`, e `--resume` continua uma rodada interrompida.
+- **`ops relative-mosaic-render`:** materializa o documento sob demanda.
+  - `--tiles TX,TY ...`: só os tiles pedidos.
+  - `--without FOTO`: a referência sem uma das fotos, feita só das outras (*leave-one-out*). É recusada se a foto aparecer em algum tile.
+  - Antes de tudo, cada foto é conferida pelo SHA-256: se mudou, a materialização é recusada.
+  - Grava `referencia.json` com o SHA-256 do documento, as fotos usadas e a proveniência.
+- **Proveniência hierárquica:** por tile e por região de 4 × 4 tiles (`regions`). O mapa por pixel (`fontes.tif`, uint16, 65535 fora) só sai com `--dense`.
+
 | Arquivo | O que é |
 |---|---|
 | `relative-mosaic-profile.schema.json` | o perfil (1.0.0) |
-| `relative-mosaic.schema.json` | o `mosaico-relativo.json` (1.0.0) |
+| `relative-mosaic.schema.json` | o `mosaico-relativo.json` (1.1.0) |
 | `examples/relative-mosaic-profile.example.json` | igual ao perfil oficial `infra/mosaic-profiles/mosaico-relativo-0.1.0.json` |

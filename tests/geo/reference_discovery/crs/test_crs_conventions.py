@@ -37,7 +37,7 @@ PIXEL_FLOAT32 = {
     "georeferencing/adapters/vision/estimation.py",  # pixel points given to OpenCV
     "georeferencing/adapters/vision/features.py",  # RootSIFT descriptors
     "relative_mosaic/adapters/aligning.py",  # SIFT points and descriptors, work pixels
-    "relative_mosaic/adapters/rendering.py",  # remap grids and seam weights, pixels
+    "relative_mosaic/adapters/materializing.py",  # remap grids and seam weights, pixels
 }
 TRANSFORM_ADAPTERS = (
     "reference_discovery/adapters/crs.py",
