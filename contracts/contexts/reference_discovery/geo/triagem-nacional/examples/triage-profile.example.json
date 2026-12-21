@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "triagem-nacional-0.1.0",
+  "provisional": true,
+  "note": "EPIC-098 Lote 3 (ADR-073 D5). Mosaico grosso a 60 m (Landsat MSS), fino a 30 m (Landsat TM). O estágio grosso passa adiante 5% das folhas (nunca menos de 40); o relatório traz as 20 melhores. Provisório até o benchmark com as 14 fotos do teste do Owner.",
+  "coarse_m": 60.0,
+  "fine_m": 30.0,
+  "keep_fraction": 0.05,
+  "keep_min": 40,
+  "report_top": 20,
+  "scale_tolerance_ratio": 0.25,
+  "ratio": 0.8,
+  "ransac_px": 2.0,
+  "sheet_features": 3000,
+  "query_features": 4000,
+  "min_inliers": 8
+}

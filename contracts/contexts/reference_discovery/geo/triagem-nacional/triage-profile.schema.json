@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/triage-profile/1.0.0",
+  "title": "TriageProfile",
+  "description": "EPIC-098 Lote 3 (ADR-073 D5). Resoluções do mosaico grosso e do fino (metros por pixel), quanto o estágio grosso passa adiante (fração, nunca menos que keep_min), quantas candidatas o relatório traz, a tolerância de escala da similaridade (fração de 1), a razão de Lowe, o limiar do RANSAC (pixels da resolução do estágio), as feições por folha e da consulta e o mínimo de inliers. fine_m não pode ser maior que coarse_m.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "coarse_m",
+    "fine_m",
+    "keep_fraction",
+    "keep_min",
+    "report_top",
+    "scale_tolerance_ratio",
+    "ratio",
+    "ransac_px",
+    "sheet_features",
+    "query_features",
+    "min_inliers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "coarse_m": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 500
+    },
+    "fine_m": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 500
+    },
+    "keep_fraction": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 1
+    },
+    "keep_min": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10000
+    },
+    "report_top": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "scale_tolerance_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.9
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 0.95
+    },
+    "ransac_px": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 20
+    },
+    "sheet_features": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 50000
+    },
+    "query_features": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 50000
+    },
+    "min_inliers": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 1000
+    }
+  }
+}

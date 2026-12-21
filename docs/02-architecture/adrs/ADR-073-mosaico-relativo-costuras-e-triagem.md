@@ -35,6 +35,15 @@ Em 20/12 isso foi feito por script avulso num teste com 14 fotos do AST-10, e o 
 - **Referência sem uma foto (`--without`):** a materialização exclui a foto, e o `non_circular` recusa se ela aparecer em algum tile. A referência é só uma entrada: a foto continua estimando a própria homografia e passando pelo próprio SGV, como contra qualquer referência. O documento não traz veredito.
 - **Nas 14 fotos:** 76 s com o renderizador novo (antes, 129 s). O mesmo mosaico, a menos do cinza (média das bandas em vez da luminância do OpenCV; diferença média de 2,5 níveis).
 
+## Implementação do Lote 3 (D5)
+
+- **Contexto:** BC-005 (`reference_discovery`), que não importa BC-008. A triagem lê o raster do mosaico relativo como uma entrada comum, pelo documento.
+- **Grade MI:** `mi_100k_brasil.gpkg` (DSGTools, 3.055 folhas) embutido em `reference_discovery/data/`. Lido só pelo envelope de cada geometria, sem GDAL.
+- **Estágios:** o mosaico reduzido a `coarse_m` (60 m) contra o MSS; a fração `keep_fraction` (5%, nunca menos de `keep_min`) contra o TM a `fine_m` (30 m). Cada folha vira uma janela em pixels quase quadrados (correção de cos(lat) no x), com feições SIFT em cache (`.npz` por folha).
+- **Escore:** inliers de uma similaridade (rotação livre, escala dentro de `scale_tolerance_ratio`) contra a folha com as 8 vizinhas. O casamento só conta para a folha que contém o centro do mosaico. Sem isso, as vizinhas empatam com a folha certa.
+- **Saída:** `triagem.json` (reference-triage 1.0.0) e `triagem.gpkg` (`candidatas`, `pegadas`). `--truth` só mede a posição das folhas conhecidas.
+- **Perfil:** `infra/triage-profiles/triagem-nacional-0.1.0.json`, provisório até o benchmark com as 14 fotos.
+
 ## Consequências
 
 - O mosaico relativo é BC-008 e nunca georreferencia nada sozinho. A âncora vem da triagem e do casamento de cada foto, e cada foto continua passando pelo próprio SGV.

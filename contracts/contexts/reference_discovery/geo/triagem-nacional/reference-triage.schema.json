@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/reference-triage/1.0.0",
+  "title": "ReferenceTriage",
+  "description": "EPIC-098 Lote 3 (ADR-073 D5). O triagem.json: o mosaico relativo (raster, SHA-256, pixel no terreno), os mosaicos nacionais, quantas folhas MI foram vistas, quantas o estágio grosso passou adiante, as candidatas do estágio fino em ordem (pegada em lon/lat SIRGAS 2000, EPSG:4674) e as 50 melhores do estágio grosso. A triagem só descarta: o operador confirma. truth só mede a posição de folhas conhecidas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "mosaic",
+    "national",
+    "sheets",
+    "kept_after_coarse",
+    "candidates",
+    "coarse_top",
+    "truth"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "mosaic": {
+      "type": "object",
+      "required": [
+        "raster",
+        "sha256",
+        "gsd_m"
+      ],
+      "properties": {
+        "raster": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "gsd_m": {
+          "type": "number"
+        }
+      }
+    },
+    "national": {
+      "type": "object",
+      "required": [
+        "coarse",
+        "fine"
+      ],
+      "properties": {
+        "coarse": {
+          "type": "string"
+        },
+        "fine": {
+          "type": "string"
+        }
+      }
+    },
+    "sheets": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "kept_after_coarse": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "position",
+          "fid",
+          "mi",
+          "inom",
+          "inliers_coarse",
+          "inliers_fine",
+          "scale",
+          "rotation_deg",
+          "footprint"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "fid": {
+            "type": "integer"
+          },
+          "mi": {
+            "type": "string"
+          },
+          "inom": {
+            "type": "string"
+          },
+          "inliers_coarse": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inliers_fine": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scale": {
+            "type": "number"
+          },
+          "rotation_deg": {
+            "type": "number"
+          },
+          "footprint": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "coarse_top": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "position",
+          "mi",
+          "inliers"
+        ]
+      }
+    },
+    "truth": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "sheets",
+            "coarse",
+            "fine"
+          ],
+          "properties": {
+            "sheets": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "coarse": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "fine": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

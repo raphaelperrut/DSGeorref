@@ -38,6 +38,7 @@ PIXEL_FLOAT32 = {
     "georeferencing/adapters/vision/features.py",  # RootSIFT descriptors
     "relative_mosaic/adapters/aligning.py",  # SIFT points and descriptors, work pixels
     "relative_mosaic/adapters/materializing.py",  # remap grids and seam weights, pixels
+    "reference_discovery/adapters/triage.py",  # SIFT points and descriptors; metres in float64
 }
 TRANSFORM_ADAPTERS = (
     "reference_discovery/adapters/crs.py",
@@ -53,6 +54,7 @@ PROFILES = (
     "infra/discovery-profiles/*.json",
     "infra/cameras/*.json",
     "infra/mosaic-profiles/*.json",
+    "infra/triage-profiles/*.json",
     "contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/"
     "matching-profile*.json",
 )
