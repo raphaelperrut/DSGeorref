@@ -666,6 +666,12 @@
       "title": "ortorretificação por padrão com MDT e modelo de câmera, com a homografia como reserva pelo relevo",
       "sprint": "SPRINT-006",
       "domain": "GEO"
+    },
+    {
+      "id": "EPIC-112",
+      "title": "casador semi-denso LoFTR para a busca nacional da triagem e para pares entre épocas",
+      "sprint": "SPRINT-007",
+      "domain": "GEO"
     }
   ],
   "edges": [
@@ -1807,6 +1813,16 @@
     {
       "from": "EPIC-058",
       "to": "EPIC-111",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-050",
+      "to": "EPIC-112",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-098",
+      "to": "EPIC-112",
       "type": "blocks"
     }
   ]
