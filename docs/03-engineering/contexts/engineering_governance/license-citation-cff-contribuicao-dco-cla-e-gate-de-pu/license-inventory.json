@@ -93,6 +93,11 @@
     ".webp",
     ".zip"
   ],
-  "asset_records": [],
+  "asset_records": [
+    {
+      "path": "src/geo/dsgeorref_geo/contexts/reference_discovery/data/mi_100k_brasil.gpkg",
+      "license": "AGPL-3.0-or-later"
+    }
+  ],
   "unknown_or_ambiguous": "REJECT"
 }

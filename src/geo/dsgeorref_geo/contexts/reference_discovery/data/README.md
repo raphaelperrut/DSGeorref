@@ -17,3 +17,13 @@ código INOM de cada uma. Só os códigos: a caixa de cada folha sai do cálculo
 - **Carga:** `adapters/sheet_table.py` recusa a tabela inteira se qualquer linha falhar.
 
 Para atualizar, gere de novo a partir de um gpkg conferido, mantendo as colunas e esta nota.
+
+# Grade MI 1:100.000 (GeoPackage)
+
+`mi_100k_brasil.gpkg`: as 3.055 folhas 1:100.000 do Brasil, camada `mi_100k_brasil`
+(polígonos, colunas `inom` e `mi`, EPSG:4674), usada pela triagem nacional
+(`adapters/triage.py`, EPIC-098 Lote 3).
+
+- **Origem:** gerado pelo Owner com o plugin DSGTools do QGIS e conferido por ele.
+  SHA-256: `7c3314e33ef629978d59c3e8a713ad716e5dcf33f5f1bcb4a38d76dfe5a3b13c`.
+- **Leitura:** só o envelope de cada geometria (cabeçalho GeoPackage), sem GDAL.

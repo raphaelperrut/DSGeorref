@@ -1755,6 +1755,42 @@
     "arg.mosaic_quota": {
       "en": "disk quota in GB checked before writing (default 50)",
       "pt-BR": "quota de disco em GB conferida antes de gravar (padrão 50)"
+    },
+    "cmd.ops.reference-triage": {
+      "en": "where a relative mosaic probably falls in Brazil: MI 1:100,000 sheets ranked on a coarse then a fine national mosaic (EPIC-098)",
+      "pt-BR": "onde um mosaico relativo provavelmente cai no Brasil: folhas MI 1:100.000 ranqueadas num mosaico nacional grosso e depois num fino (EPIC-098)"
+    },
+    "arg.triage_gsd": {
+      "en": "ground pixel of the mosaic in metres (e.g. 2.54 for 1:60,000 scanned at 600 dpi)",
+      "pt-BR": "pixel no terreno do mosaico em metros (ex.: 2,54 para 1:60.000 escaneada a 600 dpi)"
+    },
+    "arg.triage_coarse": {
+      "en": "coarse national mosaic (e.g. Landsat MSS of Brazil, EPSG:4674), read in place",
+      "pt-BR": "mosaico nacional grosso (ex.: Landsat MSS do Brasil, EPSG:4674), lido no lugar"
+    },
+    "arg.triage_fine": {
+      "en": "fine national mosaic (e.g. Landsat TM of Brazil, EPSG:4674), read in place",
+      "pt-BR": "mosaico nacional fino (ex.: Landsat TM do Brasil, EPSG:4674), lido no lugar"
+    },
+    "arg.triage_profile": {
+      "en": "the triage profile (official: infra/triage-profiles)",
+      "pt-BR": "o perfil da triagem (oficial: infra/triage-profiles)"
+    },
+    "arg.triage_out": {
+      "en": "folder for triagem.json and triagem.gpkg",
+      "pt-BR": "pasta para o triagem.json e o triagem.gpkg"
+    },
+    "arg.triage_sheets": {
+      "en": "GeoPackage of the MI sheets (default: the packaged MI 1:100,000 of Brazil)",
+      "pt-BR": "GeoPackage das folhas MI (padrão: o MI 1:100.000 do Brasil embutido)"
+    },
+    "arg.triage_cache": {
+      "en": "folder for the features of each sheet, reused by later runs (default: OUT/cache)",
+      "pt-BR": "pasta das feições de cada folha, reaproveitadas nas próximas execuções (padrão: OUT/cache)"
+    },
+    "arg.triage_truth": {
+      "en": "known MI sheets, only to measure their position in the ranking",
+      "pt-BR": "folhas MI conhecidas, só para medir a posição delas no ranking"
     }
   },
   "argparse": {

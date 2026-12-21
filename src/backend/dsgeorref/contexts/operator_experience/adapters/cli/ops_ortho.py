@@ -84,14 +84,17 @@ def ortho_arguments(leaf: Any, action: str, m: Any) -> None:
     if action in SCENE_MODULES:
         scene_arguments(action, leaf, m)
         return
+    if action in MOSAIC_MODULES:
+        mosaic_arguments(leaf, action, m)
+        return
     if action.startswith(("reference-", "provisional-")):
         graph_arguments(leaf, action, m)
         return
     if action.startswith("lot-"):
         lot_arguments(leaf, action, m)
         return
-    if action.startswith(("gcps-", "relative-")):
-        (gcps_arguments if action.startswith("gcps-") else mosaic_arguments)(leaf, action, m)
+    if action.startswith("gcps-"):
+        gcps_arguments(leaf, action, m)
         return
     if action == "camera-fit":
         leaf.add_argument("run", help=m("arg.cam_run"))

@@ -132,7 +132,7 @@ COMMANDS: tuple[str, ...] = (
         *("reference-graph-sensitivity", "provisional-components", "lot-results", "lot-retry"),
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
         *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
-        *("plan-variant", "relative-mosaic", "relative-mosaic-render"),
+        *("plan-variant", "relative-mosaic", "relative-mosaic-render", "reference-triage"),
     ),
 )
 
