@@ -41,8 +41,13 @@ Em 20/12 isso foi feito por script avulso num teste com 14 fotos do AST-10, e o 
 - **Grade MI:** `mi_100k_brasil.gpkg` (DSGTools, 3.055 folhas) embutido em `reference_discovery/data/`. Lido só pelo envelope de cada geometria, sem GDAL.
 - **Estágios:** o mosaico reduzido a `coarse_m` (60 m) contra o MSS; a fração `keep_fraction` (5%, nunca menos de `keep_min`) contra o TM a `fine_m` (30 m). Cada folha vira uma janela em pixels quase quadrados (correção de cos(lat) no x), com feições SIFT em cache (`.npz` por folha).
 - **Escore:** inliers de uma similaridade (rotação livre, escala dentro de `scale_tolerance_ratio`) contra a folha com as 8 vizinhas. O casamento só conta para a folha que contém o centro do mosaico. Sem isso, as vizinhas empatam com a folha certa.
-- **Saída:** `triagem.json` (reference-triage 1.0.0) e `triagem.gpkg` (`candidatas`, `pegadas`). `--truth` só mede a posição das folhas conhecidas.
+- **Saída:** `triagem.json` (reference-triage 1.0.0) e `triagem.gpkg` (`candidatas`, `pegadas` e `folhas`, com toda folha vista e o que cada busca fez dela). `--truth` só mede a posição das folhas conhecidas.
 - **Perfil:** `infra/triage-profiles/triagem-nacional-0.1.0.json`, provisório até o benchmark com as 14 fotos.
+
+## Benchmark (Lote 3c)
+
+- **14 fotos do AST-10 de Piracanjuba-GO, às cegas** (rodada do Owner em 20/12/2026; as folhas certas, MI 2336 e 2337, só entram na medição): as 3.055 folhas foram vistas e **nenhuma** teve casamento confirmado no MSS (0 inliers em todas), então nenhuma passou ao TM e não houve candidata. `infra/benchmarks/triage/benchmark-epic-098-triagem.json`.
+- **Leitura:** o SIFT não liga o mosaico das fotos de 1960 ao MSS de 60 m. A mesma área também não casou com o DISK+LightGlue contra CBERS, TM e SPOT. O comando e as saídas ficam como estão; o casador da triagem é trocado no **EPIC-112** (LoFTR, semi-denso). O perfil `triagem-nacional-0.1.0` segue provisório.
 
 ## Consequências
 

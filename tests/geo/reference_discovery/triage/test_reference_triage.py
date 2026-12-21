@@ -135,7 +135,15 @@ def test_national_triage_ranks_the_true_sheet_writes_candidates_and_reuses_the_c
     with sqlite3.connect(out / "triagem.gpkg") as db:
         tables = {r[0] for r in db.execute("SELECT table_name FROM gpkg_contents")}
         first = db.execute("SELECT mi FROM candidatas WHERE position = 1").fetchone()
-    assert tables == {"candidatas", "pegadas"} and first == ("T5",)
+        sheets = db.execute(
+            "SELECT mi, busca_mss, posicao_mss, busca_tm, posicao_tm FROM folhas"
+        ).fetchall()
+    assert tables == {"candidatas", "pegadas", "folhas"} and first == ("T5",)
+    # every sheet seen, with what each search made of it
+    assert len(sheets) == 9
+    assert ("T5", "selecionada", 1, "selecionada", 1) in sheets
+    others = [s for s in sheets if s[0] != "T5"]
+    assert all(s[1] == "descartada" and s[3] == "nao_avaliada" and s[4] == 0 for s in others)
     cached = sorted((out / "cache" / "coarse").glob("*.npz"))
     assert len(cached) == 9
     # a second run reads every sheet from the cache and gives the same ranking
