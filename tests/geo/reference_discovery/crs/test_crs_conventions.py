@@ -36,6 +36,8 @@ PIXEL_FLOAT32 = {
     "georeferencing/adapters/vision/matching.py",  # descriptor distances
     "georeferencing/adapters/vision/estimation.py",  # pixel points given to OpenCV
     "georeferencing/adapters/vision/features.py",  # RootSIFT descriptors
+    "relative_mosaic/adapters/aligning.py",  # SIFT points and descriptors, work pixels
+    "relative_mosaic/adapters/rendering.py",  # remap grids and seam weights, pixels
 }
 TRANSFORM_ADAPTERS = (
     "reference_discovery/adapters/crs.py",
@@ -50,6 +52,7 @@ PROFILES = (
     "infra/crs-profiles/*.json",
     "infra/discovery-profiles/*.json",
     "infra/cameras/*.json",
+    "infra/mosaic-profiles/*.json",
     "contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/"
     "matching-profile*.json",
 )

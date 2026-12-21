@@ -1707,6 +1707,26 @@
     "arg.variant_taxonomy": {
       "en": "failure taxonomy (default the official infra/diagnostics/failure-taxonomy.json)",
       "pt-BR": "taxonomia de falhas (padrão: a oficial infra/diagnostics/failure-taxonomy.json)"
+    },
+    "cmd.ops.relative-mosaic": {
+      "en": "the relative mosaic of a set of photos, without georeference, with seams and provenance per tile (EPIC-098)",
+      "pt-BR": "o mosaico relativo de um conjunto de fotos, sem georreferência, com costuras e proveniência por tile (EPIC-098)"
+    },
+    "arg.mosaic_photos": {
+      "en": "a folder of photos, or photo files",
+      "pt-BR": "uma pasta de fotos, ou arquivos de foto"
+    },
+    "arg.mosaic_profile": {
+      "en": "the relative-mosaic profile (official: infra/mosaic-profiles)",
+      "pt-BR": "o perfil do mosaico relativo (oficial: infra/mosaic-profiles)"
+    },
+    "arg.mosaic_out": {
+      "en": "new or empty folder for the mosaics and mosaico-relativo.json",
+      "pt-BR": "pasta nova ou vazia para os mosaicos e o mosaico-relativo.json"
+    },
+    "arg.mosaic_dense": {
+      "en": "also write the per-pixel source map (fontes.tif)",
+      "pt-BR": "grava também o mapa de fonte por pixel (fontes.tif)"
     }
   },
   "argparse": {

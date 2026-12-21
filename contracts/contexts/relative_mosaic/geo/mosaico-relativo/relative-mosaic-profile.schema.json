@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/relative-mosaic-profile/1.0.0",
+  "title": "RelativeMosaicProfile",
+  "description": "EPIC-098 (ADR-073, ADR-050). Como as fotos são casadas (SIFT a 1/work_scale, razão de Lowe, MAGSAC em pixels de trabalho), quantos inliers uma sobreposição precisa para ser evidência, quantos uma ponte única precisa para não ser cortada, o resíduo máximo de cada sobreposição depois do ajuste global (pixels de trabalho), a margem do quadro cortada e o lado dos tiles de proveniência (pixels da resolução plena).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "work_scale",
+    "features",
+    "ratio",
+    "ransac_px",
+    "min_pair_inliers",
+    "min_bridge_inliers",
+    "max_edge_residual_px",
+    "frame_margin_ratio",
+    "tile_px"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "work_scale": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+    },
+    "features": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 100000
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 0.95
+    },
+    "ransac_px": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 20
+    },
+    "min_pair_inliers": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 10000
+    },
+    "min_bridge_inliers": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 10000
+    },
+    "max_edge_residual_px": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 500
+    },
+    "frame_margin_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.2
+    },
+    "tile_px": {
+      "type": "integer",
+      "minimum": 256,
+      "maximum": 16384
+    }
+  }
+}
