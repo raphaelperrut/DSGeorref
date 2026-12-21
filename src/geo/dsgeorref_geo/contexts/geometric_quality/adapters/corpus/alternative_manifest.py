@@ -129,8 +129,16 @@ class Derived:
         return new
 
     def add_pair(self, pair: Mapping[str, Any], ref: Reference) -> str:
-        """The pair against the reference, with its ground truth carried to it."""
+        """The pair against the reference, with its ground truth carried to it (an operational
+        lot, manifest 1.2.0, has none: the pair goes without)."""
         new = self._pair_id(pair["pair_id"], ref.source_id)
+        window = {"crs": ref.crs, "bounds": [round(v, 3) for v in ref.bounds]}
+        if pair.get("gcp_set_id") is None:
+            self.document["pairs"].append(
+                {**pair, "pair_id": new, "reference_asset_id": ref.asset_id}
+                | {"reference_window": window}
+            )
+            return new
         entry = self.gcps[pair["gcp_set_id"]]
         original = json.loads((self.root / entry["path"]).read_text(encoding="utf-8"))
         if file_digest(self.root / entry["path"]) != entry["sha256"]:
@@ -141,7 +149,6 @@ class Derived:
         (self.root / path).write_text(text + "\n", encoding="utf-8")
         gcp = {**entry, "gcp_set_id": new, "reference_asset_id": ref.asset_id, "path": path}
         self.document["gcp_sets"].append(gcp | {"sha256": file_digest(self.root / path)})
-        window = {"crs": ref.crs, "bounds": [round(v, 3) for v in ref.bounds]}
         self.document["pairs"].append(
             {**pair, "pair_id": new, "reference_asset_id": ref.asset_id, "gcp_set_id": new}
             | {"reference_window": window}

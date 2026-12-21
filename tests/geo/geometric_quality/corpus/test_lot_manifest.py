@@ -101,3 +101,29 @@ def test_the_anchor_places_every_photo_of_the_relative_mosaic(lot: Path) -> None
     assert abs(gap - 10_000) < 5
     # a photo with no place is never paired; a lot with none is unusable
     assert lot_manifest_file([lot / "fotos"], _options(lot))[1] == 1
+
+
+def test_an_alternative_reference_pairs_an_operational_photo_without_ground_truth(
+    lot: Path,
+) -> None:
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.alternative_manifest import (
+        Derived,
+        Reference,
+    )
+
+    hint = [f"AST10_60k_R-39_5534={HINT[0]},{HINT[1]}"]
+    assert lot_manifest_file([lot / "fotos"], _options(lot, hints=hint))[1] == 0
+    document = json.loads((lot / "rodada/manifesto.json").read_text(encoding="utf-8"))
+    derived = Derived(document, lot, "alternativas/tm-1")
+    tm = Reference("lt05-221072-19840814", "landsat-tm", "alternativas/tm-1/referencias/tm.tif",
+                   "c" * 64, 10, UTM, 30.0, "1984-08-14", (1.0, 2.0, 3.0, 4.0))  # fmt: skip
+    derived.add_source("landsat-tm", {"kind": "alternative_historical_satellite",
+                                      "provider": "Landsat 5 TM", "custodian": "USGS",
+                                      "rights": document["sources"][1]["rights"],
+                                      "notes": "teste"})  # fmt: skip
+    derived.add_reference(tm)
+    new = derived.add_pair(document["pairs"][0], tm)
+    pair = next(p for p in derived.document["pairs"] if p["pair_id"] == new)
+    assert "gcp_set_id" not in pair and pair["reference_asset_id"] == tm.asset_id
+    assert pair["reference_window"]["bounds"] == [1.0, 2.0, 3.0, 4.0]
+    assert derived.document["gcp_sets"] == []

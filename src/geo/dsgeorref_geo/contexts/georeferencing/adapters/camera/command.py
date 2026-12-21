@@ -41,6 +41,7 @@ from .fitting import fit_pose
 OK, PROBLEMS, UNUSABLE = 0, 3, 1
 GRID = 41
 MARGIN_M = 1000.0
+MAX_FOOTPRINT_M = 200_000.0  # side of a footprint box no aerial photo reaches
 SKIP = (".gcps.json", ".camera.json")
 
 
@@ -68,7 +69,16 @@ def _area(candidate: dict[str, Any]) -> tuple[Any, Any, tuple[float, float, floa
         east.max() + MARGIN_M,
         north.max() + MARGIN_M,
     )
+    _plausible(box)
     return east, north, box
+
+
+def _plausible(box: tuple[float, float, float, float]) -> None:
+    """A footprint of hundreds of kilometres is a broken homography (a few inliers in a
+    corner): refused before the DEM is read, which would ask for a window of half the country
+    (lote de Piracanjuba, 21/12/2026: 53 GiB). An aerial photo covers a few tens of km."""
+    if box[2] - box[0] > MAX_FOOTPRINT_M or box[3] - box[1] > MAX_FOOTPRINT_M:
+        raise GeoreferencingError("pegada implausível: centenas de km (homografia quebrada)")
 
 
 def _points(candidate: dict[str, Any], path: Path, which: str) -> tuple[Any, Any]:

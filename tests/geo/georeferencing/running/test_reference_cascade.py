@@ -70,9 +70,20 @@ def _matched(tmp: Path, manifest: Path, root: Path, pairs: list[str]) -> Path:
     return verdicts
 
 
-@pytest.fixture
-def cascade(tmp_path: Path, pair: Any) -> dict[str, Any]:
+def _operational(manifest: Path) -> None:
+    """The same lot as an operational one (manifest 1.2.0): no ground truth at all."""
+    document = _load(manifest)
+    document.update(schema_version="1.2.0", purpose="operational", gcp_sets=[])
+    for p in document["pairs"]:
+        p.pop("gcp_set_id", None)
+    manifest.write_text(json.dumps(document), encoding="utf-8")
+
+
+@pytest.fixture(params=["benchmark", "operational"])
+def cascade(tmp_path: Path, pair: Any, request: pytest.FixtureRequest) -> dict[str, Any]:
     manifest, root = build_corpus(tmp_path, pair)
+    if request.param == "operational":  # a lot to deliver goes the same way (no ground truth)
+        _operational(manifest)
     red = _landsat(tmp_path / "landsat", pair.reference)
     for path in (red, red.with_name(f"{TM}_SR_B2.tif")):  # another place
         with rasterio.open(path, "r+") as dst:
