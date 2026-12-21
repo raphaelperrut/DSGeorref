@@ -30,7 +30,8 @@ from ..domain.quality import judge
 from .aligning import Photo, align, pairs, read_photo
 from .rendering import full_matrices, preview, render, write_json
 
-SCHEMA_VERSION = "1.0.0"
+SCHEMA_VERSION = "1.1.0"  # 1.1.0: photo paths, regions, materialization (Lote 2)
+GB = 1024**3
 EXTENSIONS = (".tif", ".tiff", ".png", ".jpg", ".jpeg")
 NOTHING, UNUSABLE = 3, 1
 
@@ -67,7 +68,7 @@ def _mosaic(
     by_name: Mapping[str, Photo],
     profile: MosaicProfile,
     out: Path,
-    dense: bool,
+    options: Mapping[str, Any],
 ) -> dict[str, Any]:
     sizes = {n: (float(by_name[n].work[0]), float(by_name[n].work[1])) for n in part}
     root, to_frame = align(part, edges, sizes)
@@ -89,7 +90,7 @@ def _mosaic(
     folder = out / entry["id"]
     folder.mkdir(parents=True)
     matrices = full_matrices(to_frame, profile.work_scale)
-    made = render([by_name[n] for n in part], matrices, profile, folder, dense)
+    made = render([by_name[n] for n in part], matrices, profile, folder, options)
     preview(folder / "mosaico.tif", folder / "previa.jpg")
     shift = np.asarray(made["shift"])
     return {
@@ -103,7 +104,8 @@ def _mosaic(
         "to_mosaic": {n: (shift @ matrices[n]).tolist() for n in part},
         "chosen_pixels": made["chosen"],
         "tiles": made["tiles"],
-        "dense_sources": f"{entry['id']}/fontes.tif" if dense else None,
+        "regions": made["regions"],
+        "dense_sources": f"{entry['id']}/fontes.tif" if options.get("dense") else None,
     }
 
 
@@ -121,7 +123,7 @@ def _load(
 def relative_mosaic_file(
     inputs: Sequence[Path], options: Mapping[str, Any]
 ) -> tuple[dict[str, Any], int]:
-    """`options`: profile (path), out (path), dense (bool)."""
+    """`options`: profile (path), out (path), dense (bool), quota_gb (disk quota, default 50)."""
     out = Path(options["out"])
     try:
         photos, profile, profile_sha = _load(inputs, options)
@@ -132,10 +134,13 @@ def relative_mosaic_file(
     found = pairs(photos, profile)
     kept = strong(found, by_name, profile.min_bridge_inliers)
     parts = components(by_name, kept)
-    dense = bool(options.get("dense"))
+    rendering = {
+        "dense": bool(options.get("dense")),
+        "quota_bytes": float(options.get("quota_gb") or 50) * GB,
+    }
     many = (p for p in parts if len(p) > 1)
     mosaics = [
-        _mosaic(k, part, kept, by_name, profile, out, dense) for k, part in enumerate(many, 1)
+        _mosaic(k, part, kept, by_name, profile, out, rendering) for k, part in enumerate(many, 1)
     ]
     document = _document(photos, profile, profile_sha, (found, kept), (mosaics, parts))
     write_json(out / "mosaico-relativo.json", document)
@@ -161,10 +166,16 @@ def _document(
     return {
         "schema_version": SCHEMA_VERSION,
         "profile": {"id": profile.profile_id, "sha256": profile_sha},
+        "materialization": {
+            "seams": "nearest_centre",
+            "tile_px": profile.tile_px,
+            "frame_margin_ratio": profile.frame_margin_ratio,
+        },
         "photos": [
             {
                 "name": p.name,
                 "file": p.path.name,
+                "path": str(p.path.resolve()),
                 "sha256": p.sha256,
                 "width": p.size[0],
                 "height": p.size[1],

@@ -175,7 +175,7 @@ def test_overlap_source_stack_seamline_analytical_preview_blend_and_provenance(
     valid = image > 0
     names = mosaic["photos"]
     assert set(np.unique(sources[valid])) <= set(range(len(names)))
-    assert np.all(sources[~valid] == 255)
+    assert np.all(sources[~valid] == 65535)
     # per tile: the stack has every photo that covers it, the chosen pixels add up
     tiles = mosaic["tiles"]
     assert any(len(t["stack"]) >= 3 for t in tiles)  # overlaps keep their sources
@@ -215,3 +215,143 @@ def test_the_profile_fails_closed() -> None:
     ):
         with pytest.raises(MosaicError):
             parse_profile({**official, **change})
+
+
+# --- EPIC-098 Lote 2: out of core, on demand, hierarchical provenance, leave-one-out ---
+
+
+def _render(built: tuple[dict[str, Any], Path], out: Path, **options: Any) -> tuple[Any, int]:
+    from dsgeorref_geo.contexts.relative_mosaic.adapters.render_command import render_file
+
+    return render_file(built[1], {"out": out, **options})
+
+
+def _read(path: Path) -> np.ndarray:
+    with rasterio.open(path) as src:
+        return src.read(1)
+
+
+def test_out_of_core_pair_tile_rendering_ram_disk_quotas_and_resume(
+    built: tuple[dict[str, Any], Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REQ-MOS-004 canonical test: the mosaic is made tile by tile, reading only the window of
+    each photo a tile needs; a disk quota is checked before writing; an interrupted run
+    resumes where it stopped and gives the same raster."""
+    from dsgeorref_geo.contexts.relative_mosaic.adapters import materializing
+
+    document, out = built
+    (mosaic,) = document["mosaics"]
+    full = _read(out / mosaic["raster"])
+    # windows only: every read is smaller than the photo it comes from
+    reads: list[tuple[int, int]] = []
+    original = materializing._window
+
+    def spy(source: Any, u: Any, v: Any) -> Any:
+        found = original(source, u, v)
+        reads.append((found[0].size, source.size[0] * source.size[1]))
+        return found
+
+    monkeypatch.setattr(materializing, "_window", spy)
+    report, code = _render(built, tmp_path / "inteiro")
+    assert code == 0, report
+    assert np.array_equal(_read(tmp_path / "inteiro" / "mosaico.tif"), full)
+    assert reads and all(size < photo for size, photo in reads)
+    monkeypatch.setattr(materializing, "_window", original)
+    # quota: refused before anything is written
+    report, code = _render(built, tmp_path / "quota", quota_gb=1e-6)
+    assert code == 1 and "quota" in report["problems"][0]
+    assert not (tmp_path / "quota" / "mosaico.tif").exists()
+    # resume: half the tiles, then the rest in the same folder, the same raster
+    tiles = [t["tile"] for t in mosaic["tiles"]]
+    first = [f"{x},{y}" for x, y in tiles[: len(tiles) // 2]]
+    assert _render(built, tmp_path / "retomada", tiles=first)[1] == 3  # partial
+    assert _render(built, tmp_path / "retomada")[1] == 1  # not new: needs --resume
+    report, code = _render(built, tmp_path / "retomada", resume=True)
+    assert code == 0 and report["complete"]
+    assert np.array_equal(_read(tmp_path / "retomada" / "mosaico.tif"), full)
+
+
+def test_virtual_canonical_preview_and_on_demand_tiled_materialization(
+    built: tuple[dict[str, Any], Path], tmp_path: Path
+) -> None:
+    """REQ-RMQ-003 canonical test: the document is the canonical, virtual mosaic and stays
+    unchanged; a materialization of any tiles is made on demand and is exactly those tiles of
+    the full one; photos that changed refuse it."""
+    document, out = built
+    (mosaic,) = document["mosaics"]
+    before = (out / "mosaico-relativo.json").read_bytes()
+    full = _read(out / mosaic["raster"])
+    (x, y) = mosaic["tiles"][-1]["tile"]
+    report, code = _render(built, tmp_path / "um-tile", tiles=[f"{x},{y}"])
+    assert code == 3 and report["tiles_made"] == 1
+    part = _read(tmp_path / "um-tile" / "mosaico.tif")
+    tile = document["materialization"]["tile_px"]
+    window = (slice(y * tile, (y + 1) * tile), slice(x * tile, (x + 1) * tile))
+    assert np.array_equal(part[window], full[window])
+    outside = np.ones(part.shape, bool)
+    outside[window] = False
+    assert not part[outside].any()  # nothing else was made
+    assert (out / "mosaico-relativo.json").read_bytes() == before
+    assert (out / mosaic["id"] / "previa.jpg").is_file()
+    changed = json.loads(before)
+    changed["photos"][0]["sha256"] = "0" * 64  # as if the photo had changed since
+    stale = tmp_path / "antigo.json"
+    stale.write_text(json.dumps(changed), encoding="utf-8")
+    report, code = _render((changed, stale), tmp_path / "foto-mudou")
+    assert code == 1 and "mudou" in report["problems"][0]
+
+
+def test_hierarchical_tile_region_provenance_and_dense_on_demand_limits(
+    built: tuple[dict[str, Any], Path], tmp_path: Path
+) -> None:
+    """REQ-RMR-004 canonical test: provenance per tile and per region (4 x 4 tiles), each
+    level adding up to the one below; the per-pixel map only on demand, and counted in the
+    disk quota."""
+    from dsgeorref_geo.contexts.relative_mosaic.adapters.materializing import REGION
+
+    document, _ = built
+    (mosaic,) = document["mosaics"]
+    for region in mosaic["regions"]:
+        rx, ry = region["region"]
+        inside = [
+            t
+            for t in mosaic["tiles"]
+            if t["tile"][0] // REGION == rx and t["tile"][1] // REGION == ry
+        ]
+        assert region["tiles"] == len(inside)
+        assert set(region["stack"]) == set().union(*(t["stack"] for t in inside))
+        for name, count in region["chosen"].items():
+            assert count == sum(t["chosen"].get(name, 0) for t in inside)
+    assert _render(built, tmp_path / "sem-denso")[1] == 0
+    assert not (tmp_path / "sem-denso" / "fontes.tif").exists()  # only on demand
+    width, height = mosaic["width"], mosaic["height"]
+    quota = width * height * 2 / 1024**3  # enough for the mosaic, not with the dense map
+    assert _render(built, tmp_path / "denso", dense=True, quota_gb=quota)[1] == 1
+    assert _render(built, tmp_path / "denso2", dense=True)[1] == 0
+    assert (tmp_path / "denso2" / "fontes.tif").exists()
+
+
+def test_leave_one_out_non_circular_reference_and_independent_sgv(
+    built: tuple[dict[str, Any], Path], tmp_path: Path
+) -> None:
+    """REQ-MOS-005 canonical test: the mosaic used as the reference of a photo is made
+    without that photo (leave-one-out), proven by its provenance; a reference that holds the
+    photo is refused; the photo still has to estimate and pass its own SGV (the reference is
+    an input, never a verdict)."""
+    from dsgeorref_geo.contexts.relative_mosaic.adapters.render_command import non_circular
+
+    document, _ = built
+    (mosaic,) = document["mosaics"]
+    photo = mosaic["photos"][2]
+    report, code = _render(built, tmp_path / "loo", without=photo, dense=True)
+    assert code == 0 and report["without"] == photo
+    reference = _json(tmp_path / "loo" / "referencia.json")
+    assert photo not in reference["photos_used"]
+    assert all(photo not in t["stack"] for t in reference["tiles"])
+    index = mosaic["photos"].index(photo)
+    assert not np.any(_read(tmp_path / "loo" / "fontes.tif") == index)
+    with pytest.raises(MosaicError, match="circular"):
+        non_circular(mosaic["tiles"], photo)  # the full mosaic holds the photo
+    assert _render(built, tmp_path / "x", without="desconhecida")[1] == 1
+    # an input, never a verdict: the reference says nothing about any photo's acceptance
+    assert not {"verdict", "accepted", "sgv"} & set(reference)

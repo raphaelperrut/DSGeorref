@@ -27,6 +27,14 @@ Em 20/12 isso foi feito por script avulso num teste com 14 fotos do AST-10, e o 
 - A otimização global usa Levenberg-Marquardt com Jacobiano numérico (só numpy e OpenCV; o SciPy não está no lock).
 - Até 32 fotos por mosaico neste lote: o mapa de pilha usa um bit por foto. O Lote 2 tira esse limite junto com a memória.
 
+## Notas de implementação (Lote 2)
+
+- **Materialização tile a tile** (`adapters/materializing.py`): para cada tile, só as fotos cuja pegada chega nele, e de cada uma só a janela necessária, lida pelo rasterio. O mapa de fontes passou a uint16, e o limite de 32 fotos caiu. O cinza é a média das bandas, igual nas fotos pancromáticas digitalizadas em RGB.
+- **Quota** antes de gravar. **Retomada** por `materializacao.json`, salvo a cada 16 tiles e no fim. As overviews só são feitas quando todos os tiles estão prontos.
+- **Documento 1.1.0:** caminho de cada foto e `materialization` (regra das costuras, `tile_px`, margem). É o mosaico canônico; `ops relative-mosaic-render` o materializa sob demanda e nunca o altera.
+- **Referência sem uma foto (`--without`):** a materialização exclui a foto, e o `non_circular` recusa se ela aparecer em algum tile. A referência é só uma entrada: a foto continua estimando a própria homografia e passando pelo próprio SGV, como contra qualquer referência. O documento não traz veredito.
+- **Nas 14 fotos:** 76 s com o renderizador novo (antes, 129 s). O mesmo mosaico, a menos do cinza (média das bandas em vez da luminância do OpenCV; diferença média de 2,5 níveis).
+
 ## Consequências
 
 - O mosaico relativo é BC-008 e nunca georreferencia nada sozinho. A âncora vem da triagem e do casamento de cada foto, e cada foto continua passando pelo próprio SGV.

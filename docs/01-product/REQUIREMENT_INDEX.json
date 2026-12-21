@@ -5994,7 +5994,7 @@
         "EPIC-098"
       ],
       "evidence_or_test": "test_out_of_core_pair_tile_rendering_ram_disk_quotas_and_resume",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Platform",
       "file": "REQ-MOS-004-descritores-matches-tiles-e-renderizacao-operam-fora-de-memoria-sob-reso.md",
       "owning_context": "BC-010",
@@ -6024,7 +6024,7 @@
         "EPIC-098"
       ],
       "evidence_or_test": "test_leave_one_out_non_circular_reference_and_independent_sgv",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-MOS-005-o-uso-posterior-como-referencia-e-nao-circular-e-cada-imagem-continua-ob.md",
       "owning_context": "BC-007",
@@ -8347,7 +8347,7 @@
         "EPIC-103"
       ],
       "evidence_or_test": "test_virtual_canonical_preview_and_on_demand_tiled_materialization",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-RMQ-003-o-mosaico-virtual-deve-permanecer-canonico-e-materializacoes-devem-ser-t.md",
       "owning_context": "BC-008",
@@ -8487,7 +8487,7 @@
         "EPIC-102"
       ],
       "evidence_or_test": "test_hierarchical_tile_region_provenance_and_dense_on_demand_limits",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-RMR-004-provenance-de-sobreposicao-deve-explicar-fontes-e-seamlines-de-forma-esc.md",
       "owning_context": "BC-008",

@@ -1727,6 +1727,34 @@
     "arg.mosaic_dense": {
       "en": "also write the per-pixel source map (fontes.tif)",
       "pt-BR": "grava também o mapa de fonte por pixel (fontes.tif)"
+    },
+    "cmd.ops.relative-mosaic-render": {
+      "en": "materialize the canonical relative mosaic on demand: tiles, resume, leave-one-out reference (EPIC-098)",
+      "pt-BR": "materializa o mosaico relativo canônico sob demanda: tiles, retomada, referência sem uma foto (EPIC-098)"
+    },
+    "arg.mosaic_document": {
+      "en": "the mosaico-relativo.json (or its folder)",
+      "pt-BR": "o mosaico-relativo.json (ou a pasta dele)"
+    },
+    "arg.mosaic_component": {
+      "en": "the mosaic to materialize (componente-N; default the first built)",
+      "pt-BR": "o mosaico a materializar (componente-N; padrão: o primeiro construído)"
+    },
+    "arg.mosaic_tiles": {
+      "en": "only these tiles, as TX,TY",
+      "pt-BR": "só estes tiles, como TX,TY"
+    },
+    "arg.mosaic_without": {
+      "en": "the leave-one-out reference of this photo: the mosaic made of the others",
+      "pt-BR": "a referência sem esta foto: o mosaico feito das outras"
+    },
+    "arg.mosaic_resume": {
+      "en": "continue an interrupted materialization in the same --out",
+      "pt-BR": "continua uma materialização interrompida no mesmo --out"
+    },
+    "arg.mosaic_quota": {
+      "en": "disk quota in GB checked before writing (default 50)",
+      "pt-BR": "quota de disco em GB conferida antes de gravar (padrão 50)"
     }
   },
   "argparse": {
