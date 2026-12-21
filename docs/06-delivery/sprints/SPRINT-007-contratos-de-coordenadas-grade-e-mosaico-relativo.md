@@ -2,7 +2,7 @@
 
 - **Estado:** `Planned`
 - **Cadência:** incremento limitado por evidência; WIP controlado pelo Tech Lead
-- **Épicos:** 6
+- **Épicos:** 7
 - **Dependências externas:** EPIC-044, EPIC-047, EPIC-063, EPIC-092
 
 ## Objetivo da sprint
@@ -17,6 +17,7 @@ Contratos de coordenadas, grade e mosaico relativo.
 - `EPIC-096` / `ISSUE-0096` — Seletor e validador de CRS
 - `EPIC-097` / `ISSUE-0097` — Grade, resolução e reamostragem
 - `EPIC-098` / `ISSUE-0098` — Mosaico relativo de recuperação
+- `EPIC-112` / `ISSUE-0112` — casador semi-denso LoFTR para a busca nacional da triagem e para pares entre épocas (incluído em 21/12/2026 pelo Owner, depois do EPIC-098)
 
 ## Gate de entrada
 
