@@ -16,6 +16,7 @@ from dsgeorref_geo.contexts.georeferencing.adapters.output.commands import outpu
 from dsgeorref_geo.contexts.georeferencing.adapters.output.crs import transforms
 from dsgeorref_geo.contexts.georeferencing.domain import homography as hg
 from dsgeorref_geo.contexts.georeferencing.domain import output as out
+from dsgeorref_geo.contexts.georeferencing.domain.output.resolution import lattice
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 GEO = ROOT / "contracts/contexts/georeferencing/geo"
@@ -201,3 +202,42 @@ def test_the_cli_and_the_example(tmp_path: Path) -> None:
     failed = GEO / "correspondencias-e-homografia/examples/homography-candidate-failed.example.json"
     assert output_grid_file(failed, profile)[1] == 3
     assert output_grid_file(tmp_path / "nada.json", profile)[1] == 1
+
+
+def test_resolution_native_information_jacobian_limits_and_no_false_superresolution() -> None:
+    """REQ-RAS-003 canonical test (EPIC-097): the output pixel comes from the photo's own
+    Jacobian, never from a finer wish; the reduction and the upsampling it implies are
+    measured everywhere on the photo and declared; beyond the profile's limits the output is
+    refused, so no detail is invented and none is thrown away silently."""
+    oblique = candidate(OBLIQUE, (1000, 800))
+    measured = out.measure(oblique.homography, (1000, 800), PROFILE.resolution)
+    x, y = lattice((1000, 800), PROFILE.resolution.samples_per_side)
+    gsd = out.local_gsd(oblique.homography, x, y)
+    # the declared ratios are exactly what the Jacobian gives on the lattice
+    assert measured.reduction_max == pytest.approx(float(np.max(measured.pixel_m / gsd)))
+    assert measured.upsampling_max == pytest.approx(float(np.max(gsd / measured.pixel_m)))
+    assert measured.gsd_min <= measured.pixel_m <= measured.gsd_max
+    # no false super-resolution: metadata promising a finer scan never makes the pixel finer
+    promised = grid_of(OBLIQUE, (1000, 800), scale_denominator=20000, scan_dpi=1200)
+    assert promised["resolution"]["pixel_size_m"] == pytest.approx(measured.pixel_m)
+    assert promised["resolution"]["expected_gsd_m"] < measured.pixel_m
+    assert promised["resolution"]["warnings"]  # the divergence is said, not obeyed
+    # upsampling beyond the limit (pixels the photo does not have) is refused
+    tight = copy.deepcopy(PROFILE_DOC)
+    tight["resolution"]["max_upsampling_ratio"] = 1.01
+    with pytest.raises(out.OutputRefused, match="superamostraria"):
+        out.measure(oblique.homography, (1000, 800), out.parse_output_profile(tight).resolution)
+
+
+def test_the_kernels_follow_band_scale_and_mask() -> None:
+    """REQ-RAS-004 (EPIC-097): imagery by the profile's kernel at full resolution and an
+    averaging kernel in the overviews; the validity mask nearest at every scale; a profile
+    with nearest imagery overviews is refused."""
+    found = out.kernels(PROFILE)
+    assert found.imagery == PROFILE.imagery_resampling
+    assert found.imagery_overviews == "average"
+    assert found.validity == found.validity_overviews == "nearest"
+    aliasing = copy.deepcopy(PROFILE_DOC)
+    aliasing["cog"]["overview_resampling"] = "nearest"
+    with pytest.raises(out.KernelRefused, match="nearest"):
+        out.kernels(out.parse_output_profile(aliasing))

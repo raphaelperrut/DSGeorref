@@ -179,3 +179,19 @@ def test_units_precision_tolerance_and_no_premature_rounding() -> None:
             n.lineno for n in ast.walk(tree) if isinstance(n, ast.Call) and _name(n) == "round"
         ]
         assert rounds == [], (name, rounds)
+
+
+def test_req_native_002() -> None:
+    """REQ-NATIVE-002 canonical test (ADR-041): typed pyproj governs CRSs and operations.
+    No other projection library and no hand-made projection formula: CRSs are pyproj CRS
+    objects named by EPSG, and a reprojection carries the pyproj operation it will use."""
+    from dsgeorref_geo.contexts.reference_discovery.adapters.crs import assess
+
+    for path in _python():
+        text = path.read_text(encoding="utf-8")
+        assert "osgeo" not in text and "import pyproj4" not in text, path
+        assert "32700 if" not in text and "32600 +" not in text, path  # hand-made UTM zones
+    found = assess("EPSG:4674", (-46.5, -16.0, -46.0, -15.5), "EPSG:31983")
+    assert found.state == "reproject" and found.source == "EPSG:4674"
+    assert found.operation and "UTM zone 23S" in found.operation  # pyproj's own operation
+    assert found.roundtrip_m is not None and found.roundtrip_m < 0.01

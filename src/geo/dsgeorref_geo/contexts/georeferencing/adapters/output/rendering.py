@@ -166,7 +166,7 @@ def write_intermediate(
                 grid,
                 homography,
                 (first, last),
-                profile.imagery_resampling,
+                out.kernels(profile).imagery,
                 to_technical,
                 locate,
             )
