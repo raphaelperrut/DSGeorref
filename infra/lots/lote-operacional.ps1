@@ -9,6 +9,10 @@
 # Rodada 2: todas, posicionadas pelo mosaico relativo a partir de uma âncora já estimada na
 # rodada 1 (-Ancora FOTO -AncoraRodada PASTA_DA_RODADA_1 -Mosaico mosaico-relativo.json).
 #
+# -GsdTrabalho M: o pixel de trabalho do casamento (o perfil da IA usa 8 m); com uma
+# referência mais grossa, como o Landsat TM a 30 m, use o pixel dela (como no EPIC-059).
+# O perfil derivado fica em -Saida, marcado como provisório.
+#
 # As fotos e as cenas ficam dentro de -Raiz (o manifesto guarda caminhos relativos a ela).
 # Roda na raiz do repositório, no PowerShell, com o ONNX Runtime e os pesos do pack.
 #
@@ -31,6 +35,7 @@ param(
     [string]$Mosaico = "",
     [string]$Lote = "lote-operacional",
     [double]$JanelaKm = 22,
+    [double]$GsdTrabalho = 0,
     [int]$Threads = 4
 )
 
@@ -61,6 +66,14 @@ function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
 }
 
 New-Item -ItemType Directory -Force $Saida | Out-Null
+if ($GsdTrabalho -gt 0) {
+    $perfil = Get-Content $PerfilIA -Raw | ConvertFrom-Json
+    $perfil.preparation.working_gsd_m = $GsdTrabalho
+    $perfil.provisional = $true
+    $PerfilIA = Join-Path (Resolve-Path $Saida) "perfil-ia.json"
+    # UTF-8 sem BOM: o Python lê o perfil com json.loads.
+    [System.IO.File]::WriteAllText($PerfilIA, ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
+}
 $Manifesto = "$Saida\manifesto.json"
 $Montar = @((Join-Path $Raiz $Fotos), "--root", $Raiz, "--decade", "$Decada", "--out", $Manifesto, "--lot-id", $Lote, "--window-km", "$JanelaKm")
 foreach ($c in $Cenas) { $Montar += @("--reference", (Join-Path $Raiz $c)) }
