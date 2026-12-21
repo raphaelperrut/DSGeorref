@@ -77,3 +77,7 @@
 | `STORY-0609` | `ISSUE-0719` | `TASK-0609` | Geoprocessamento | STORY-0605 |
 | `STORY-0610` | `ISSUE-0720` | `TASK-0610` | QA | STORY-0606, STORY-0607, STORY-0608, STORY-0609 |
 | `STORY-0611` | `ISSUE-0721` | `TASK-0611` | Reviewer | STORY-0610 |
+
+### EPIC-112 — casador semi-denso LoFTR para a busca nacional da triagem e para pares entre épocas
+
+Incluído em 21/12/2026 pelo Owner, para depois do EPIC-098. As histórias saem da proposta de lotes, que o Owner aprova antes da implementação. Depende do EPIC-050 (registry de matchers) e do EPIC-098 (triagem nacional).
