@@ -14,7 +14,8 @@ from collections.abc import Mapping
 from typing import Any
 
 from .records import (
-    SCHEMA_VERSION,
+    PURPOSES,
+    READ_VERSIONS,
     SPLITS,
     Asset,
     CorpusError,
@@ -135,8 +136,12 @@ def _splits(record: Document) -> tuple[Split, ...]:
 
 def parse(document: Document) -> Manifest:
     """Structural parse; raises CorpusError. Call `invariants.validate` before using it."""
-    if document.get("schema_version") != SCHEMA_VERSION:
-        raise CorpusError(f"schema_version deve ser {SCHEMA_VERSION}")
+    version = document.get("schema_version")
+    if version not in READ_VERSIONS:
+        raise CorpusError(f"schema_version deve ser uma de {', '.join(READ_VERSIONS)}")
+    purpose = document.get("purpose", "benchmark")
+    if purpose not in PURPOSES or (version == READ_VERSIONS[0] and "purpose" in document):
+        raise CorpusError("purpose deve ser benchmark ou operational (a partir da 1.2.0)")
     storage = _field(document, "storage", Mapping, "manifest")
     if storage.get("in_repository") is not False:
         raise CorpusError("os dados do corpus não podem estar no repositório")
@@ -152,4 +157,5 @@ def parse(document: Document) -> Manifest:
         pairs=tuple(_pair(r) for r in _field(document, "pairs", list, "manifest")),
         splits=_splits(_field(document, "splits", Mapping, "manifest")),
         digest=digest(document),
+        purpose=str(purpose),
     )

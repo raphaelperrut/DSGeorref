@@ -3,7 +3,9 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-SCHEMA_VERSION = "1.1.0"  # corpus manifest (1.1.0: pair.reference_window)
+SCHEMA_VERSION = "1.2.0"  # corpus manifest (1.1.0: pair.reference_window; 1.2.0: purpose)
+READ_VERSIONS = ("1.1.0", "1.2.0")
+PURPOSES = ("benchmark", "operational")
 GCP_SCHEMA_VERSION = "1.0.0"  # ground-truth file
 SPLITS = ("development", "validation_protected", "holdout_blind")
 
@@ -75,3 +77,4 @@ class Manifest:
     pairs: tuple[Pair, ...]
     splits: tuple[Split, ...]
     digest: str
+    purpose: str = "benchmark"  # 1.2.0: operational lots have no ground truth
