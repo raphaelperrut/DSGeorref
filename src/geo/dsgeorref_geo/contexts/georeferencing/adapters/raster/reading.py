@@ -97,7 +97,10 @@ def _gray(src: rasterio.DatasetReader, window: Window, shape: tuple[int, int]) -
         masked=True,
     )
     valid = ~np.ma.getmaskarray(data).any(axis=0)
-    values = sum(w * data[i].filled(0).astype(np.float64) for i, (_, w) in enumerate(weights))
+    values = np.asarray(
+        sum(w * data[i].filled(0).astype(np.float64) for i, (_, w) in enumerate(weights)),
+        dtype=np.float64,
+    )
     if not valid.any():
         raise NoValidPixels("nenhum pixel válido na área lida")
     if src.dtypes[0] != "uint8":

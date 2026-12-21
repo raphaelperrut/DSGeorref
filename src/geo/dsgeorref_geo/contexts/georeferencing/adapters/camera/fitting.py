@@ -53,7 +53,7 @@ def _attempt(
     found, _, rvec, tvec, inliers = cv2.solvePnPRansac(world, photo, k, None, params=_usac(fit))
     if not found or inliers is None or len(inliers) < MIN_POINTS:
         return None
-    kept = inliers.ravel()
+    kept = inliers.ravel().astype(np.intp)
     rvec, tvec = cv2.solvePnPRefineLM(world[kept], photo[kept], k, None, rvec, tvec)
     projected, _ = cv2.projectPoints(world[kept], rvec, tvec, k, None)
     errors = np.linalg.norm(projected.reshape(-1, 2) - photo[kept], axis=1)
