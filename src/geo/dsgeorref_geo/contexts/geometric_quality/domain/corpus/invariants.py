@@ -80,7 +80,8 @@ def _pair(manifest: Manifest, roles: dict[str, tuple[str, int]], pair: Pair) -> 
     elif pair.strata.get("decade") != target[1]:
         out.append(f"pair {pair.pair_id}: estrato de década difere da década do alvo")
     if pair.kind == "positive":
-        out += _gcp(manifest, pair.pair_id, pair.gcp_set_id, ends)
+        if not (_operational(manifest) and pair.gcp_set_id is None):
+            out += _gcp(manifest, pair.pair_id, pair.gcp_set_id, ends)
     elif pair.kind != "negative" or pair.negative_class not in ("easy", "hard"):
         out.append(f"pair {pair.pair_id}: negativo precisa de classe easy ou hard")
     elif pair.gcp_set_id is not None:
@@ -94,12 +95,20 @@ def _pairs(manifest: Manifest) -> list[str]:
     roles = {a.asset_id: (a.role, a.decade) for a in manifest.assets}
     for pair in manifest.pairs:
         out += _pair(manifest, roles, pair)
-    if not any(p.kind == "negative" for p in manifest.pairs):
+    if not _operational(manifest) and not any(p.kind == "negative" for p in manifest.pairs):
         out.append("o corpus precisa de pelo menos um par negativo")
     return out
 
 
+def _operational(manifest: Manifest) -> bool:
+    """1.2.0: an operational lot (photos to deliver, not a benchmark) needs no ground truth,
+    no negative and no positive in every split."""
+    return manifest.purpose == "operational"
+
+
 def _positives_per_split(manifest: Manifest, split_of: dict[str, str]) -> list[str]:
+    if _operational(manifest):
+        return []
     seen = {split_of.get(p.target_asset_id) for p in manifest.pairs if p.kind == "positive"}
     return [f"partição {s.name} sem par positivo" for s in manifest.splits if s.name not in seen]
 

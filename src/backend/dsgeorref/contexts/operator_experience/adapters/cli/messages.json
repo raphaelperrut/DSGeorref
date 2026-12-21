@@ -1791,6 +1791,54 @@
     "arg.triage_truth": {
       "en": "known MI sheets, only to measure their position in the ranking",
       "pt-BR": "folhas MI conhecidas, só para medir a posição delas no ranking"
+    },
+    "cmd.ops.lot-manifest": {
+      "en": "the manifest of an operational lot (corpus manifest 1.2.0): photos to deliver, without ground truth, each with its reference and window",
+      "pt-BR": "o manifesto de um lote operacional (manifesto de corpus 1.2.0): fotos para entregar, sem gabarito, cada uma com a sua referência e janela"
+    },
+    "arg.lotm_photos": {
+      "en": "the photos (.tif files or a folder), under --root",
+      "pt-BR": "as fotos (arquivos .tif ou uma pasta), dentro de --root"
+    },
+    "arg.lotm_reference": {
+      "en": "a reference scene (CBERS-4A WPM L4 BAND0), under --root; repeatable",
+      "pt-BR": "uma cena de referência (CBERS-4A WPM L4 BAND0), dentro de --root; pode repetir"
+    },
+    "arg.lotm_root": {
+      "en": "the lot's root folder: every path of the manifest is relative to it",
+      "pt-BR": "a pasta raiz do lote: todo caminho do manifesto é relativo a ela"
+    },
+    "arg.lotm_decade": {
+      "en": "the decade of the photos (e.g. 1960)",
+      "pt-BR": "a década das fotos (ex.: 1960)"
+    },
+    "arg.lotm_out": {
+      "en": "the manifest to write",
+      "pt-BR": "o manifesto a gravar"
+    },
+    "arg.lotm_gsd": {
+      "en": "approximate ground pixel of the photos in metres (default 2.54)",
+      "pt-BR": "pixel no terreno aproximado das fotos em metros (padrão 2,54)"
+    },
+    "arg.lotm_window": {
+      "en": "side of the search window in the reference, km (default 22)",
+      "pt-BR": "lado da janela de busca na referência, em km (padrão 22)"
+    },
+    "arg.lotm_hint": {
+      "en": "PHOTO=LON,LAT where the operator places a photo (EPSG:4674); repeatable",
+      "pt-BR": "FOTO=LON,LAT onde o operador põe uma foto (EPSG:4674); pode repetir"
+    },
+    "arg.lotm_anchor": {
+      "en": "a photo already georeferenced, to place the others through the relative mosaic",
+      "pt-BR": "uma foto já georreferenciada, para posicionar as outras pelo mosaico relativo"
+    },
+    "arg.lotm_anchor_candidate": {
+      "en": "the anchor's homography candidate (georef-run)",
+      "pt-BR": "o candidato de homografia da âncora (georef-run)"
+    },
+    "arg.lotm_mosaic": {
+      "en": "the mosaico-relativo.json that holds the anchor",
+      "pt-BR": "o mosaico-relativo.json que contém a âncora"
     }
   },
   "argparse": {

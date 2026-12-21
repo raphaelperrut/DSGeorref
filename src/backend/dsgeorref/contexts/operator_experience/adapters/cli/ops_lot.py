@@ -66,18 +66,53 @@ def _lot(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
 
 
 RETRY = "dsgeorref.contexts.result_reporting.adapters.lot.retry"
-LOT_MODULES = {"lot-results": LOT_VIEW, "lot-retry": RETRY}
+MANIFEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_manifest"
+LOT_MODULES = {"lot-results": LOT_VIEW, "lot-retry": RETRY, "lot-manifest": MANIFEST}
 LOT_CALLS: dict[str, Any] = {
     "lot-results": _lot,
     "lot-retry": lambda mod, a: mod.retry_file(  # EPIC-057 Lote 3
         Path(a.lot),
         {"components": a.component, "states": a.state, "reasons": a.reason, "graph": a.graph},
     ),
+    "lot-manifest": lambda mod, a: mod.lot_manifest_file(  # operational lot (manifest 1.2.0)
+        [Path(p) for p in a.photos],
+        {
+            "root": a.root,
+            "references": a.reference,
+            "decade": a.decade,
+            "out": a.out,
+            "lot_id": a.lot_id,
+            "gsd_m": a.gsd_m,
+            "window_km": a.window_km,
+            "hints": a.hint,
+            "anchor": a.anchor,
+            "anchor_candidate": a.anchor_candidate,
+            "mosaic": a.mosaic,
+        },
+    ),
 }
 
 
+def _manifest_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("photos", nargs="+", help=m("arg.lotm_photos"))
+    leaf.add_argument("--reference", action="append", required=True, help=m("arg.lotm_reference"))
+    leaf.add_argument("--root", required=True, help=m("arg.lotm_root"))
+    leaf.add_argument("--decade", type=int, required=True, help=m("arg.lotm_decade"))
+    leaf.add_argument("--out", required=True, help=m("arg.lotm_out"))
+    leaf.add_argument("--lot-id", help=m("arg.lot_id"))
+    leaf.add_argument("--gsd-m", type=float, default=2.54, help=m("arg.lotm_gsd"))
+    leaf.add_argument("--window-km", type=float, default=22.0, help=m("arg.lotm_window"))
+    leaf.add_argument("--hint", action="append", help=m("arg.lotm_hint"))
+    leaf.add_argument("--anchor", help=m("arg.lotm_anchor"))
+    leaf.add_argument("--anchor-candidate", help=m("arg.lotm_anchor_candidate"))
+    leaf.add_argument("--mosaic", help=m("arg.lotm_mosaic"))
+
+
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
-    """lot-results (EPIC-057 Lote 2) and lot-retry (Lote 3)."""
+    """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3) and lot-manifest (operational lot)."""
+    if action == "lot-manifest":
+        _manifest_arguments(leaf, m)
+        return
     if action == "lot-retry":
         leaf.add_argument("lot", help=m("arg.lot_lot"))
         leaf.add_argument("--component", action="append", help=m("arg.lot_component"))
