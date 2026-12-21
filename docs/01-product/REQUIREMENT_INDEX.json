@@ -8035,7 +8035,7 @@
         "EPIC-097"
       ],
       "evidence_or_test": "test_resolution_native_information_jacobian_limits_and_no_false_superresolution",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-RAS-003-a-resolucao-de-saida-preserva-informacao-nativa-respeita-limites-jacobia.md",
       "owning_context": "BC-007",
@@ -8060,7 +8060,7 @@
         "EPIC-097"
       ],
       "evidence_or_test": "test_resampling_kernel_by_band_content_scale_and_mask_integrity",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-RAS-004-o-kernel-de-reamostragem-e-escolhido-por-banda-escala-de-conteudo-e-sema.md",
       "owning_context": "BC-006",

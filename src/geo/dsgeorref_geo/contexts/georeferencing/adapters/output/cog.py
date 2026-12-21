@@ -26,7 +26,7 @@ def _options(profile: out.OutputProfile, width: int, height: int, dtype: str) ->
     options: dict[str, object] = {
         "BLOCKSIZE": cog.block_px,
         "COMPRESS": cog.compression,
-        "OVERVIEW_RESAMPLING": cog.overview_resampling.upper(),
+        "OVERVIEW_RESAMPLING": out.kernels(profile).imagery_overviews.upper(),
         "OVERVIEW_COUNT": out.overview_count(width, height, cog.overview_min_px),
         "BIGTIFF": "IF_SAFER",
     }
@@ -74,7 +74,7 @@ def write_validity(
     cog = {
         "BLOCKSIZE": profile.cog.block_px,
         "COMPRESS": "DEFLATE",
-        "OVERVIEW_RESAMPLING": "NEAREST",
+        "OVERVIEW_RESAMPLING": out.kernels(profile).validity_overviews.upper(),
         "OVERVIEW_COUNT": out.overview_count(width, height, profile.cog.overview_min_px),
         "BIGTIFF": "IF_SAFER",
     }

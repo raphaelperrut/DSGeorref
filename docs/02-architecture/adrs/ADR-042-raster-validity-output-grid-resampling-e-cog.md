@@ -65,3 +65,13 @@ Mudança que altere a autoridade, tecnologia estrutural, formato público, trust
 - **Matriz canônica:** `docs/07-assurance/ADR_APPLICABILITY_MATRIX.csv`
 - **Grafo de decisões:** `docs/02-architecture/ADR_DEPENDENCY_GRAPH.json`
 - **Revisão:** `docs/07-assurance/PHASE-D-ADR-REVIEW-REPORT.md`
+
+## Nota de implementação (EPIC-097, 20/12/2026)
+
+- **REQ-RAS-003:** a resolução de saída é a do Jacobiano da própria foto (`native_median`, EPIC-044), com redução e superamostragem medidas e declaradas em toda a foto e recusa além dos limites do perfil. Metadados de captura que prometem mais resolução só geram aviso, nunca afinam o pixel. Teste canônico: `test_resolution_native_information_jacobian_limits_and_no_false_superresolution` (`tests/geo/georeferencing/output/test_output_grid.py`).
+- **REQ-RAS-004:** uma regra só para os kernels (`georeferencing/domain/output/kernels.py`), lida pela renderização e pela escrita do COG:
+  - imagem em resolução plena: kernel do perfil;
+  - overviews da imagem: kernel de média do perfil (`nearest` é recusado);
+  - máscara de validade: `nearest` em todas as escalas.
+
+  Teste canônico: `test_resampling_kernel_by_band_content_scale_and_mask_integrity` (`tests/geo/georeferencing/running/test_georef_render.py`). Ele confere a máscara 0/255 em todos os níveis e as overviews da imagem pela média.
