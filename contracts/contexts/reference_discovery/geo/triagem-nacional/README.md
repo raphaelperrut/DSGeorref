@@ -13,7 +13,10 @@ folha MI 1:100.000 a folha.
   conta para a folha que contém o centro do mosaico. A fração melhor colocada passa ao
   estágio fino. As feições de cada folha ficam em cache e são reaproveitadas.
 - **Saída:** `triagem.json` (`reference-triage.schema.json`) e `triagem.gpkg` (camadas
-  `candidatas` e `pegadas`, EPSG:4674).
+  `candidatas`, `pegadas` e `folhas`, EPSG:4674). A camada `folhas` tem toda folha vista,
+  com o que cada busca fez dela: `busca_mss` (selecionada/descartada), `posicao_mss`,
+  `inliers_mss`, `busca_tm` (selecionada/reprovada/nao_avaliada), `posicao_tm` e
+  `inliers_tm` (0 onde não há).
 - **Regra:** a triagem só descarta. Quem aceita é o operador, e depois a cascata e o SGV de
   cada foto.
 - **Perfil:** `triage-profile.schema.json`; oficial em `infra/triage-profiles/`.
