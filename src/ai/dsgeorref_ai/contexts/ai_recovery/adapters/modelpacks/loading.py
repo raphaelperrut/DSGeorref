@@ -9,11 +9,14 @@ with the full report, so the refusal always says why.
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
+import numpy as np
 from dsgeorref_geo.contexts.georeferencing.domain.homography import MatcherUse
+from numpy.typing import NDArray
 
 from ...domain import (
     Found,
@@ -22,9 +25,29 @@ from ...domain import (
     parse_registry,
     verification_document,
 )
+from ..onnx import loftr
 from ..onnx.disk_lightglue import EXTRACTOR, MATCHER, DiskLightGlue
 
-RUNNERS = {"disk-lightglue": (EXTRACTOR, MATCHER)}
+Gray = NDArray[np.uint8]
+Points = NDArray[np.float64]
+
+
+class Runner(Protocol):
+    """A matcher built from a pack: what georeferencing calls, its budget and its runtime."""
+
+    version: str
+    settings: RunnerSettings
+
+    def match(
+        self, target: Gray, target_mask: Gray, reference: Gray, reference_mask: Gray
+    ) -> tuple[Points, Points, int, int]: ...
+
+
+Build = Callable[[dict[str, bytes], RunnerSettings, str], Runner]
+RUNNERS: dict[str, tuple[tuple[str, ...], Build]] = {
+    "disk-lightglue": ((EXTRACTOR, MATCHER), DiskLightGlue),
+    "loftr": ((loftr.FEATURES, loftr.COARSE, loftr.FINE), loftr.Loftr),
+}
 
 
 class PackRefused(RuntimeError):
@@ -36,7 +59,7 @@ class PackRefused(RuntimeError):
 
 @dataclass(frozen=True)
 class LoadedMatcher:
-    runner: DiskLightGlue
+    runner: Runner
     use: MatcherUse
     report: dict[str, Any]
     license: str  # SPDX of the pack
@@ -66,13 +89,14 @@ def load_matcher(
         if data is not None:
             models[item.name] = data
     report = verification_document(known, registry_sha, pack, manifest_sha, found)
-    needed = RUNNERS.get(pack.matcher_id, ())
-    if not report["ok"] or not needed or any(name not in models for name in needed):
-        raise PackRefused(report)
+    known_runner = RUNNERS.get(pack.matcher_id)
     matcher = known.matcher(pack.matcher_id)
-    if matcher is None:  # verified above; keeps the type checker honest
+    if not report["ok"] or known_runner is None or matcher is None:
         raise PackRefused(report)
-    runner = DiskLightGlue(models, settings, pack.runtime_min_version)
+    needed, build = known_runner
+    if any(name not in models for name in needed):
+        raise PackRefused(report)
+    runner = build(models, settings, pack.runtime_min_version)
     use = MatcherUse(
         matcher_id=matcher.matcher_id,
         matcher_version=matcher.matcher_version,

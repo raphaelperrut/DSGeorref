@@ -18,7 +18,7 @@ import jsonschema
 import pytest
 from dsgeorref.contexts.operator_experience.adapters.cli import main
 from dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.probing import modelpack_probe_file
-from dsgeorref_ai.contexts.ai_recovery.adapters.onnx import disk_lightglue
+from dsgeorref_ai.contexts.ai_recovery.adapters.onnx import disk_lightglue, runtime
 from dsgeorref_ai.contexts.ai_recovery.domain import (
     PackFile,
     RecoveryError,
@@ -100,7 +100,7 @@ def test_without_onnx_runtime_the_probe_says_so(
             raise ImportError(name)
         return import_module(name)
 
-    monkeypatch.setattr(disk_lightglue, "import_module", missing)
+    monkeypatch.setattr(runtime, "import_module", missing)
     report, code = modelpack_probe_file(*_fake_pack(tmp_path))
     assert code == 1 and "não está instalado" in report["problems"][0]
 
@@ -109,7 +109,7 @@ def test_an_old_runtime_is_refused_too(tmp_path: Path, monkeypatch: pytest.Monke
     class Old:
         __version__ = "1.15.0"
 
-    monkeypatch.setattr(disk_lightglue, "import_module", lambda name: Old())
+    monkeypatch.setattr(runtime, "import_module", lambda name: Old())
     report, code = modelpack_probe_file(*_fake_pack(tmp_path))
     assert code == 1 and "mais antigo que 1.16.0" in report["problems"][0]
 
@@ -118,7 +118,7 @@ def test_a_pack_that_fails_verification_never_builds_a_runner(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     built: list[str] = []
-    monkeypatch.setattr(disk_lightglue, "import_module", lambda name: built.append(name))
+    monkeypatch.setattr(runtime, "import_module", lambda name: built.append(name))
     manifest, folder, registry = _fake_pack(tmp_path)
     (folder / disk_lightglue.MATCHER).write_bytes(b"trocado depois de pinado\n")
     report, code = modelpack_probe_file(manifest, folder, registry)
@@ -139,7 +139,7 @@ def test_bytes_the_runtime_cannot_read_are_a_refused_pack(tmp_path: Path) -> Non
 
 def test_the_cli_takes_the_probe_options(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        disk_lightglue, "import_module", lambda name: (_ for _ in ()).throw(ImportError(name))
+        runtime, "import_module", lambda name: (_ for _ in ()).throw(ImportError(name))
     )
     manifest, folder, registry = _fake_pack(tmp_path)
     argv = [

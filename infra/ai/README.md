@@ -1,6 +1,6 @@
 # Registro oficial de casadores e ModelPacks (BC-009, EPIC-050)
 
-- `matcher-registry.json` (1.2.0): os casadores que a instância conhece e os ModelPacks que
+- `matcher-registry.json` (1.3.0): os casadores que a instância conhece e os ModelPacks que
   cada casador de IA pode usar. Contrato e regras:
   `contracts/contexts/ai_recovery/ai/registro-de-casadores/`.
 - `model-packs/disk-lightglue-onnx-1.0.0.json`: o manifesto do pack DISK + LightGlue, pinado
@@ -8,11 +8,14 @@
   (`infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-050-cascata.json`). Para voltar
   atrás, o pin passa a `disabled` (fica registrado e nunca roda) e o casador clássico
   segue intacto.
+- `model-packs/loftr-outdoor-onnx-1.0.0.json`: o manifesto do pack LoFTR (semi-denso,
+  ADR-074), `provisional` até o benchmark do EPIC-112 Lote 3.
 
 | Casador | Capability | Pack pinado | Status |
 |---|---|---|---|
 | `classico` | `classico@1.0.0` | nenhum (não usa modelo) | — |
 | `disk-lightglue` | `ia-lightglue@1.0.0` | `disk-lightglue-onnx` 1.0.0 | `promoted` |
+| `loftr` | `ia-loftr@1.0.0` | `loftr-outdoor-onnx` 1.0.0 | `provisional` |
 
 ## Instalar a IA (opcional)
 
@@ -54,6 +57,28 @@ A IA é uma instalação à parte: sem ela, tudo funciona com o casador clássic
    com deformação conhecida: passa quando as duas execuções dão os mesmos pares, com pelo
    menos 50 pares e os cantos a até 2 px. O teste real do pack roda com
    `DSGEOREF_MODELPACK_DIR=PASTA-DO-PACK`.
+
+## O pack do LoFTR
+
+Os três arquivos ONNX (63 MB) não são publicados por ninguém: saem dos pesos dos autores,
+uma vez, num ambiente à parte, que o produto nunca usa.
+
+1. Baixar `loftr_outdoor.ckpt` (46 MB, Apache-2.0) de
+   `https://huggingface.co/kornia/loftr/resolve/main/loftr_outdoor.ckpt`.
+2. Converter, para uma pasta fora do repositório:
+
+   ```bash
+   python tools/modelpacks/export_loftr_onnx.py loftr_outdoor.ckpt PASTA-DO-PACK
+   ```
+
+   A ferramenta confere o SHA-256 do checkpoint e mostra o de cada arquivo gerado. Os do
+   manifesto foram feitos com Python 3.13, torch 2.16.0, kornia 0.9.2 e onnx 1.24.0; com
+   outras versões os bytes podem mudar, e o `modelpack-verify` recusa os arquivos.
+3. Conferir e provar com `modelpack-verify` e `modelpack-probe`, como acima, com
+   `infra/ai/model-packs/loftr-outdoor-onnx-1.0.0.json`. O teste real roda com
+   `DSGEOREF_LOFTR_DIR=PASTA-DO-PACK`.
+
+A foto precisa caber em 832 px na resolução de trabalho: 20 m/px é o que o experimento usou.
 
 ## Usar a IA num corpus
 

@@ -26,6 +26,7 @@ oficial, `infra/processing-plan/capability-catalog.json`).
 |---|---|---|---|---|---|
 | `classico` | classic | `classico@1.0.0` | — | não | nenhum (não usa modelo) |
 | `disk-lightglue` | ai | `ia-lightglue@1.0.0` | `onnxruntime` | sim | `disk-lightglue-onnx` 1.0.0, `promoted` |
+| `loftr` | ai | `ia-loftr@1.0.0` | `onnxruntime` | sim | `loftr-outdoor-onnx` 1.0.0, `provisional` |
 
 Regras que o domínio confere:
 - ids de casador e capabilities não se repetem;
@@ -44,7 +45,8 @@ Regras que o domínio confere:
 ## O manifesto do ModelPack (2.0.0)
 
 Descreve os pesos arquivo por arquivo: nome simples (sem pasta), SHA-256, tamanho e o
-endereço https de onde veio. `sha256` é o digest do pack: SHA-256 do JSON canônico dos
+endereço https de onde veio (num arquivo convertido, como os do LoFTR, o do peso
+original). `sha256` é o digest do pack: SHA-256 do JSON canônico dos
 arquivos (`name`, `sha256` e `bytes`, ordenados por `name`, sem espaços). Um manifesto cujo
 digest não confere com os próprios arquivos é recusado.
 
@@ -91,6 +93,16 @@ descartados pelo georreferenciamento, seja o que for que o runner faça.
 O candidato de homografia feito por um casador de IA é a versão 1.3.0: ele diz qual
 casador, qual pack (id, versão e digest), qual runtime e versão, e passa pelo mesmo SGV
 que qualquer candidato. Quem decide quando a IA entra é o escalonamento do Lote 3.
+
+## O runner LoFTR (EPIC-112 Lote 1, ADR-074)
+
+Mesmo contrato, outro método: não procura pontos-chave, compara as imagens célula a célula
+(8 × 8 px). Diferenças:
+
+- a foto precisa caber em 832 px na resolução de trabalho; maior, o par é recusado com esse
+  motivo. A janela de referência pode ser maior: é cortada em ladrilhos;
+- `max_keypoints` limita as correspondências, as de maior confiança;
+- as contagens de feições são as células dentro de cada máscara.
 
 ## `ops modelpack-probe MANIFEST --dir PASTA --registry ARQUIVO [--keypoints N] [--threads N]`
 

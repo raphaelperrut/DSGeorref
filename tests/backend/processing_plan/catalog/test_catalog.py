@@ -64,6 +64,7 @@ def test_stage_capability_contract_preconditions_budget_reason() -> None:
         "busca-espacotemporal@1.0.0",  # catalog 1.3.0 (EPIC-059 Lote 4)
         "classico@1.0.0",
         "ia-lightglue@1.0.0",  # catalog 1.2.0 (EPIC-050 Lote 1)
+        "ia-loftr@1.0.0",  # catalog 1.4.0 (EPIC-112 Lote 1)
         "sgv@1.0.0",
         "cog-canonico@1.0.0",
         "proveniencia@1.0.0",

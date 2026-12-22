@@ -36,7 +36,7 @@ from dsgeorref_geo.contexts.georeferencing.domain import homography
 from ...domain import RecoveryError, RunnerSettings
 from ...domain.escalation import ESCALATION_SCHEMA_VERSION, Classic, Decision, pair_row, plan
 from ..modelpacks.loading import LoadedMatcher, PackRefused, load_matcher
-from ..onnx.disk_lightglue import ModelUnreadable, RuntimeUnavailable
+from ..onnx.runtime import ModelUnreadable, RuntimeUnavailable
 
 OK, PROBLEMS, UNUSABLE = 0, 3, 1
 REPORT = "escalation.json"

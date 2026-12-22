@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "registry_version": "1.2.0",
+  "registry_version": "1.3.0",
   "allowed_licenses": [
     "Apache-2.0",
     "BSD-3-Clause",
@@ -32,6 +32,24 @@
           "sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4",
           "status": "promoted",
           "note": "LightGlue-ONNX v1.0.0: disk.onnx e disk_lightglue_fused_cpu.onnx (DISK e LightGlue, Apache-2.0); promovido pelo benchmark do EPIC-050 Lote 4 no AST-10 (infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-050-cascata.json): 22 de 23 positivos com homografia, nenhum dos 11 negativos casado, nenhum falso aceite com o SGV 0.3.0"
+        }
+      ]
+    },
+    {
+      "matcher_id": "loftr",
+      "matcher_version": "1.0.0",
+      "kind": "ai",
+      "capability": "ia-loftr@1.0.0",
+      "summary": "LoFTR outdoor (semi-denso) em ONNX Runtime; para fotos e referências de épocas distantes, depois que o casador esparso não resolve.",
+      "runtime": "onnxruntime",
+      "opt_in": true,
+      "packs": [
+        {
+          "pack_id": "loftr-outdoor-onnx",
+          "pack_version": "1.0.0",
+          "sha256": "41cc1a3b4503fe31dd085f0e34d0ffb5e076b58ab58d6b0e8184a16613b38ecd",
+          "status": "provisional",
+          "note": "Pesos loftr_outdoor.ckpt dos autores (Apache-2.0), convertidos por tools/modelpacks/export_loftr_onnx.py; provisório até o benchmark do EPIC-112 Lote 3. Experimento do Lote 0 na issue #1312."
         }
       ]
     }
