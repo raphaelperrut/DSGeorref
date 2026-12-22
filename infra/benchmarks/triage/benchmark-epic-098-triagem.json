@@ -1,0 +1,299 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark": "epic-098-triagem",
+  "description": "Triagem nacional às cegas das 14 fotos do AST-10 de Piracanjuba-GO (faixas R-27 3839–3843 e R-39 5531–5539), rodada pelo Owner em 20/12/2026 com ops reference-triage sobre o mosaico relativo do sistema. As folhas certas só entram na medição.",
+  "run": {
+    "by": "raphaelperrut",
+    "date": "2026-12-20",
+    "command": "ops reference-triage",
+    "profile": "triagem-nacional-0.1.0",
+    "profile_sha256": "7e57bd73eabd4dfa3311770469aba3d0d4766cc268c5a2335cd9a4a31249875c"
+  },
+  "truth": [
+    {
+      "mi": "2336",
+      "inom": "SE-22-X-D-I"
+    },
+    {
+      "mi": "2337",
+      "inom": "SE-22-X-D-II"
+    }
+  ],
+  "report": {
+    "schema_version": "1.0.0",
+    "profile": "triagem-nacional-0.1.0",
+    "mosaic": {
+      "raster": "C:\\Users\\DGEO2CGEO\\Documents\\teste-nao-sei-onde\\mosaico-sistema\\componente-1\\mosaico.tif",
+      "sha256": "56db1536440432ae21fd325bc9a49ab9319cb8096db49bca06d3461f52fb6483",
+      "gsd_m": 2.54
+    },
+    "national": {
+      "coarse": "E:\\landsat_mss_brasil\\Mosaico_Landsat_MSS_Brasil_Cinza_8bits_Revisado_Equalizado_EPSG4674.tif",
+      "fine": "E:\\landsat_tm_brasil\\Mosaico_Landsat_TM_Brasil_Cinza_8bit_Equalizado_EPSG4674.tif"
+    },
+    "sheets": 3055,
+    "kept_after_coarse": 0,
+    "candidates": [],
+    "coarse_top": [
+      {
+        "position": 1,
+        "mi": "0001",
+        "inliers": 0
+      },
+      {
+        "position": 2,
+        "mi": "0002",
+        "inliers": 0
+      },
+      {
+        "position": 3,
+        "mi": "0002A",
+        "inliers": 0
+      },
+      {
+        "position": 4,
+        "mi": "0003",
+        "inliers": 0
+      },
+      {
+        "position": 5,
+        "mi": "0004",
+        "inliers": 0
+      },
+      {
+        "position": 6,
+        "mi": "0005",
+        "inliers": 0
+      },
+      {
+        "position": 7,
+        "mi": "0006",
+        "inliers": 0
+      },
+      {
+        "position": 8,
+        "mi": "0007",
+        "inliers": 0
+      },
+      {
+        "position": 9,
+        "mi": "0008",
+        "inliers": 0
+      },
+      {
+        "position": 10,
+        "mi": "0009",
+        "inliers": 0
+      },
+      {
+        "position": 11,
+        "mi": "0010",
+        "inliers": 0
+      },
+      {
+        "position": 12,
+        "mi": "0011",
+        "inliers": 0
+      },
+      {
+        "position": 13,
+        "mi": "0012",
+        "inliers": 0
+      },
+      {
+        "position": 14,
+        "mi": "0013",
+        "inliers": 0
+      },
+      {
+        "position": 15,
+        "mi": "0014",
+        "inliers": 0
+      },
+      {
+        "position": 16,
+        "mi": "0015",
+        "inliers": 0
+      },
+      {
+        "position": 17,
+        "mi": "0016",
+        "inliers": 0
+      },
+      {
+        "position": 18,
+        "mi": "0017",
+        "inliers": 0
+      },
+      {
+        "position": 19,
+        "mi": "0018",
+        "inliers": 0
+      },
+      {
+        "position": 20,
+        "mi": "0019",
+        "inliers": 0
+      },
+      {
+        "position": 21,
+        "mi": "0020",
+        "inliers": 0
+      },
+      {
+        "position": 22,
+        "mi": "0021",
+        "inliers": 0
+      },
+      {
+        "position": 23,
+        "mi": "0022",
+        "inliers": 0
+      },
+      {
+        "position": 24,
+        "mi": "0023",
+        "inliers": 0
+      },
+      {
+        "position": 25,
+        "mi": "0024",
+        "inliers": 0
+      },
+      {
+        "position": 26,
+        "mi": "0025",
+        "inliers": 0
+      },
+      {
+        "position": 27,
+        "mi": "0026",
+        "inliers": 0
+      },
+      {
+        "position": 28,
+        "mi": "0027",
+        "inliers": 0
+      },
+      {
+        "position": 29,
+        "mi": "0028",
+        "inliers": 0
+      },
+      {
+        "position": 30,
+        "mi": "0029",
+        "inliers": 0
+      },
+      {
+        "position": 31,
+        "mi": "0030",
+        "inliers": 0
+      },
+      {
+        "position": 32,
+        "mi": "0031",
+        "inliers": 0
+      },
+      {
+        "position": 33,
+        "mi": "0032",
+        "inliers": 0
+      },
+      {
+        "position": 34,
+        "mi": "0033",
+        "inliers": 0
+      },
+      {
+        "position": 35,
+        "mi": "0034",
+        "inliers": 0
+      },
+      {
+        "position": 36,
+        "mi": "0035",
+        "inliers": 0
+      },
+      {
+        "position": 37,
+        "mi": "0036",
+        "inliers": 0
+      },
+      {
+        "position": 38,
+        "mi": "0037",
+        "inliers": 0
+      },
+      {
+        "position": 39,
+        "mi": "0038",
+        "inliers": 0
+      },
+      {
+        "position": 40,
+        "mi": "0039",
+        "inliers": 0
+      },
+      {
+        "position": 41,
+        "mi": "0040",
+        "inliers": 0
+      },
+      {
+        "position": 42,
+        "mi": "0041",
+        "inliers": 0
+      },
+      {
+        "position": 43,
+        "mi": "0042",
+        "inliers": 0
+      },
+      {
+        "position": 44,
+        "mi": "0043",
+        "inliers": 0
+      },
+      {
+        "position": 45,
+        "mi": "0044",
+        "inliers": 0
+      },
+      {
+        "position": 46,
+        "mi": "0045",
+        "inliers": 0
+      },
+      {
+        "position": 47,
+        "mi": "0046",
+        "inliers": 0
+      },
+      {
+        "position": 48,
+        "mi": "0047",
+        "inliers": 0
+      },
+      {
+        "position": 49,
+        "mi": "0048",
+        "inliers": 0
+      },
+      {
+        "position": 50,
+        "mi": "0049",
+        "inliers": 0
+      }
+    ],
+    "truth": null
+  },
+  "result": {
+    "sheets_seen": 3055,
+    "max_coarse_inliers": 0,
+    "kept_after_coarse": 0,
+    "candidates": 0,
+    "truth_found": false
+  },
+  "conclusion": "O SIFT não dá sinal entre o mosaico das fotos de 1960 e o MSS de 60 m: nenhuma folha casou. O casador da triagem é trocado no EPIC-112 (LoFTR); o perfil segue provisório."
+}

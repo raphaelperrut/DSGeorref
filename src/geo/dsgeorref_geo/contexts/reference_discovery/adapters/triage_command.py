@@ -101,8 +101,47 @@ def _rectangle(bounds: Sequence[float]) -> tuple[tuple[float, float], ...]:
     return ((west, south), (east, south), (east, north), (west, north), (west, south))
 
 
+SHEET_FIELDS = (
+    ("mi", str),
+    ("inom", str),
+    ("busca_mss", str),
+    ("posicao_mss", int),
+    ("inliers_mss", int),
+    ("busca_tm", str),
+    ("posicao_tm", int),
+    ("inliers_tm", int),
+)
+
+
+def sheet_rows(
+    found: Mapping[str, Any], candidates: Sequence[Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    """Every sheet the triage saw and what each stage made of it: the coarse search
+    selected it (passed it to the fine one) or discarded it; the fine search selected it
+    (a reported candidate), failed it or never saw it. Positions are 0 where none."""
+    fine = {r["fid"]: r for r in found["fine"]}
+    chosen = {c["fid"] for c in candidates}
+    rows = []
+    for r in found["coarse"]:
+        seen = fine.get(r["fid"])
+        tm = "nao_avaliada" if seen is None else (
+            "selecionada" if r["fid"] in chosen else "reprovada"
+        )  # fmt: skip
+        rows.append({
+            "fid": r["fid"], "mi": r["mi"], "inom": r["inom"],
+            "busca_mss": "selecionada" if seen is not None else "descartada",
+            "posicao_mss": int(r["position"]), "inliers_mss": int(r["inliers"]),
+            "busca_tm": tm, "posicao_tm": int(seen["position"]) if seen else 0,
+            "inliers_tm": int(seen["inliers"]) if seen else 0,
+        })  # fmt: skip
+    return rows
+
+
 def _outputs(
-    out: Path, candidates: Sequence[Mapping[str, Any]], by_fid: Mapping[int, Sheet]
+    out: Path,
+    candidates: Sequence[Mapping[str, Any]],
+    by_fid: Mapping[int, Sheet],
+    rows: Sequence[Mapping[str, Any]],
 ) -> None:
     fields = (
         ("position", int),
@@ -129,6 +168,15 @@ def _outputs(
         [
             Layer("candidatas", "POLYGON", fields, sheets),
             Layer("pegadas", "POLYGON", (("position", int), ("mi", str)), feet),
+            Layer(
+                "folhas",
+                "POLYGON",
+                SHEET_FIELDS,
+                tuple(
+                    (_rectangle(by_fid[r["fid"]]["bounds"]), {k: r[k] for k, _ in SHEET_FIELDS})
+                    for r in rows
+                ),
+            ),
         ],
     )
 
@@ -255,7 +303,7 @@ def triage_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any],
     document = _report(given, options, found, candidates)
     text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
     (out / "triagem.json").write_text(text, encoding="utf-8")
-    _outputs(out, candidates, by_fid)
+    _outputs(out, candidates, by_fid, sheet_rows(found, candidates))
     keys = ("position", "mi", "inom", "inliers_fine")
     listed = [{k: c[k] for k in keys} for c in candidates]
     report = {
