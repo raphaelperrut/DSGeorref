@@ -22,8 +22,8 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ...domain import RecoveryError, RunnerSettings
-from ..onnx.disk_lightglue import DiskLightGlue, ModelUnreadable, RuntimeUnavailable
-from .loading import PackRefused, load_matcher
+from ..onnx.runtime import ModelUnreadable, RuntimeUnavailable
+from .loading import PackRefused, Runner, load_matcher
 
 PROBE_SCHEMA_VERSION = "1.0.0"
 OK, REFUSED, UNUSABLE = 0, 3, 1
@@ -56,7 +56,7 @@ def _corner_error(a: NDArray[np.float64], b: NDArray[np.float64]) -> float | Non
     return round(float(np.abs(error).max()), 3)
 
 
-def probe(runner: DiskLightGlue) -> dict[str, Any]:
+def probe(runner: Runner) -> dict[str, Any]:
     """The measurements of the probe on one runner."""
     first, second = scene()
     full = np.full(SHAPE, 255, np.uint8)

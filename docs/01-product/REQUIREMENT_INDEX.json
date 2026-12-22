@@ -404,6 +404,34 @@
       ]
     },
     {
+      "requirement_id": "REQ-AI-018",
+      "type": "FUNCIONAL",
+      "category": "AI",
+      "priority": "P1",
+      "statement": "Um casador semi-denso opcional entra só depois que o casador esparso não resolve o par, roda de um ModelPack pinado, produz só candidatos julgados pelo mesmo SGV e recusa, com motivo, a foto maior que o limite do modelo",
+      "owner": "ADR-074",
+      "governing_adrs": [
+        "ADR-074",
+        "ADR-009",
+        "ADR-051",
+        "ADR-052",
+        "ADR-055",
+        "ADR-048"
+      ],
+      "linked_epics": [
+        "EPIC-112"
+      ],
+      "evidence_or_test": "test_semi_dense_matcher_after_the_sparse_one_only_candidates",
+      "status": "PENDING",
+      "gate": "Definido pelo épico vinculado",
+      "file": "REQ-AI-018-um-casador-semi-denso-opcional-entra-so-depois-que-o-casador-esparso-nao-resolve.md",
+      "owning_context": "BC-009",
+      "consumer_contexts": [
+        "BC-009",
+        "BC-006"
+      ]
+    },
+    {
       "requirement_id": "REQ-AIE-001",
       "type": "FUNCIONAL",
       "category": "AIE",

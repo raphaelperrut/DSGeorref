@@ -81,9 +81,12 @@ def test_contracts_examples_and_official_registry(tmp_path: Path) -> None:
         jsonschema.Draft202012Validator.check_schema(_json(schema))
         jsonschema.validate(_json(document), _json(schema))
     official = parse_registry(_json(OFFICIAL))
-    assert [m.matcher_id for m in official.matchers] == ["classico", "disk-lightglue"]
-    classic, ai = official.matchers
-    assert classic.packs == () and [p.pack_id for p in ai.packs] == ["disk-lightglue-onnx"]
+    assert [m.matcher_id for m in official.matchers] == ["classico", "disk-lightglue", "loftr"]
+    assert [[p.pack_id for p in m.packs] for m in official.matchers] == [
+        [],
+        ["disk-lightglue-onnx"],
+        ["loftr-outdoor-onnx"],
+    ]
     # The example report is exactly what the command says about the example pack.
     report, code = modelpack_verify_file(EXAMPLE_MANIFEST, _pack(tmp_path), EXAMPLE_REGISTRY)
     assert code == 0 and report["verdict"] == "usable"
@@ -240,6 +243,7 @@ def test_independent_ai_capability_lifecycle_and_promotion(tmp_path: Path) -> No
     assert _verify(tmp_path, manifest, rolled)[1] == 0
     classic = parsed.matchers[0]
     assert classic.kind == "classic" and classic.packs == () and not classic.opt_in
-    # the official registry: the DISK + LightGlue pack was promoted by the EPIC-050 benchmark
+    # the official registry: the DISK + LightGlue pack was promoted by the EPIC-050 benchmark;
+    # the LoFTR pack is provisional until the EPIC-112 one
     official = parse_registry(_json(OFFICIAL))
-    assert [p.status for m in official.matchers for p in m.packs] == ["promoted"]
+    assert [p.status for m in official.matchers for p in m.packs] == ["promoted", "provisional"]

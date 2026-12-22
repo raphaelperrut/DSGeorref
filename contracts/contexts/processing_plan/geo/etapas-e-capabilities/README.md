@@ -28,6 +28,9 @@ pode ser feita** (REQ-AI-008, REQ-AI-010, ADR-051).
   - nova capability `busca-espacotemporal@1.0.0`, na etapa `reference_search`, logo depois da `busca-provavel`. É a única que usa a rede, então só é elegível com `budget.network: true`, com `approximate_location` e com `scene_search_profile` fixado;
   - o plano 2.2.0 só acrescenta os tipos. Um plano 2.1.0 guardado continua legível, mas não pode usar os tipos novos;
   - um plano feito com o catálogo 1.2.0 precisa ser planejado de novo.
+- **Catálogo de capabilities 1.4.0 (EPIC-112 Lote 1), sem mudar schema:** entra `ia-loftr`
+  (semi-densa, ADR-074), logo depois da `ia-lightglue`. Um plano feito com o catálogo 1.3.0
+  precisa ser planejado de novo.
 - Domínio: `src/backend/dsgeorref/contexts/processing_plan/domain/catalog/`,
   `domain/planner/` e `domain/plan/`.
 
@@ -55,6 +58,7 @@ etapa de saída (COG) entrou no catálogo 1.1.0, com o EPIC-044.
 | `busca-espacotemporal` | `reference_search` | retrieval (rede) | `approximate_location` | `scene_search_profile` |
 | `classico` | `matching` | classic | `reference_candidates` | `matching_profile` |
 | `ia-lightglue` | `matching` | ai | `reference_candidates`, `classic_failure` | `matching_profile` |
+| `ia-loftr` | `matching` | ai | `reference_candidates`, `classic_failure` | `matching_profile` |
 | `sgv` | `verification` | verifier | `homography` | `sgv_profile` |
 | `cog-canonico` | `output` | render | `acceptance` | `output_profile` |
 | `proveniencia` | `provenance` | record | `sgv_verdict` | — |
@@ -67,7 +71,7 @@ Cada capability declara, antes de rodar:
 - `eligible_when`: em palavras, quando ela é elegível.
 
 Bootstrap, busca e IA são capabilities dentro de etapas, nunca modos próprios
-(REQ-UX-002). A capability de IA (`ia-lightglue`, catálogo 1.2.0) só produz candidatos:
+(REQ-UX-002). As capabilities de IA (`ia-lightglue` e `ia-loftr`) só produzem candidatos:
 quem aceita continua sendo o SGV.
 
 ## Invariantes

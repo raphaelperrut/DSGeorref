@@ -17,17 +17,17 @@ For each pair of working images:
 A failure of the runtime on one pair (out of memory, say) is that pair's problem
 (`ExternalMatcherFailed`), never a crash of the whole batch.
 
-ONNX Runtime is imported only here, and only when a runner is built.
+ONNX Runtime is imported only in runtime.py, and only when a runner is built.
 """
 
-from importlib import import_module
 from typing import Any
 
 import numpy as np
 from dsgeorref_geo.contexts.georeferencing.domain.homography import ExternalMatcherFailed
 from numpy.typing import NDArray
 
-from ...domain import RunnerSettings, runtime_satisfies
+from ...domain import RunnerSettings
+from .runtime import sessions
 from .tiling import tiled_features
 
 EXTRACTOR = "disk.onnx"
@@ -35,44 +35,14 @@ MATCHER = "disk_lightglue_fused_cpu.onnx"
 Points = NDArray[np.float64]
 
 
-class RuntimeUnavailable(RuntimeError):
-    """ONNX Runtime is not installed, or older than the pack needs."""
-
-
-class ModelUnreadable(RuntimeError):
-    """The runtime could not build a session from the pack's bytes."""
-
-
-def onnxruntime(minimum: str) -> Any:
-    try:
-        module = import_module("onnxruntime")
-    except ImportError as error:
-        raise RuntimeUnavailable(
-            "onnxruntime não está instalado (instalação opcional, ver infra/ai/README.md)"
-        ) from error
-    version = str(getattr(module, "__version__", ""))
-    if not runtime_satisfies(version, minimum):
-        raise RuntimeUnavailable(f"onnxruntime {version or '?'} é mais antigo que {minimum}")
-    return module
-
-
 class DiskLightGlue:
     """Implements the external matcher of georeferencing (vision/correspondences.py)."""
 
     def __init__(self, models: dict[str, bytes], settings: RunnerSettings, minimum: str):
-        ort = onnxruntime(minimum)
-        options = ort.SessionOptions()
-        options.intra_op_num_threads = settings.threads
-        options.inter_op_num_threads = 1
-        options.log_severity_level = 3
-        cpu = ["CPUExecutionProvider"]
-        self.version = str(ort.__version__)
         self.settings = settings
-        try:
-            self._extractor = ort.InferenceSession(models[EXTRACTOR], options, providers=cpu)
-            self._matcher = ort.InferenceSession(models[MATCHER], options, providers=cpu)
-        except Exception as error:  # the runtime's own errors have no common public base
-            raise ModelUnreadable(f"o runtime não leu o modelo: {error}") from error
+        self.version, (self._extractor, self._matcher) = sessions(
+            models, (EXTRACTOR, MATCHER), settings.threads, minimum
+        )
 
     def _features(
         self, gray: NDArray[np.uint8], mask: NDArray[np.uint8]

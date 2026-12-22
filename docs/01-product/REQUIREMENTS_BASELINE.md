@@ -1,8 +1,8 @@
 # Baseline integral de requisitos
 
 - **Versão:** `2.6.0`
-- **Total:** `380` requisitos únicos
-- **Funcionais/contratuais:** `254`
+- **Total:** `381` requisitos únicos
+- **Funcionais/contratuais:** `255`
 - **Não funcionais:** `93`
 - **Governança:** `33`
 
@@ -25,6 +25,7 @@
 | `REQ-AI-015` | FUNCIONAL | P1 | O runtime de inferência monta pesos em modo somente leitura, valida assinatura e hash antes da execução e impede alteração persistente dos ModelPacks. | `ADR-051` | ADR-051, ADR-034, ADR-039, ADR-044, ADR-054, ADR-053 |
 | `REQ-AI-016` | FUNCIONAL | P1 | A interface explica quando a IA foi usada, qual capability e ModelPack foram selecionados, o motivo, custo, limitações e controles disponíveis, sem expor modos técnicos redundantes. | `ADR-051` | ADR-051, ADR-046 |
 | `REQ-AI-017` | FUNCIONAL | P1 | Capabilities experimentais, mesmo quando habilitadas em laboratório isolado, não podem publicar ArtifactSet aceito nem alterar o resultado vigente sem promoção formal. | `ADR-051` | ADR-051, ADR-018, ADR-039, ADR-044, ADR-041, ADR-049, ADR-053 |
+| `REQ-AI-018` | FUNCIONAL | P1 | Um casador semi-denso opcional entra só depois que o casador esparso não resolve o par, roda de um ModelPack pinado, produz só candidatos julgados pelo mesmo SGV e recusa, com motivo, a foto maior que o limite do modelo | `ADR-074` | ADR-074, ADR-009, ADR-051, ADR-052, ADR-055, ADR-048 |
 | `REQ-AIE-001` | FUNCIONAL | P1 | classificar falhas clássicas por taxonomia tipada e determinar elegibilidade neural de forma versionada | `AP-010` | ADR-051, ADR-002, ADR-018, ADR-028, ADR-036, ADR-034, ADR-046, ADR-039, ADR-044, ADR-047, ADR-048, ADR-054, ADR-041, ADR-049, ADR-050, ADR-053, ADR-026 |
 | `REQ-AIE-002` | FUNCIONAL | P1 | iniciar IA somente após baseline clássica, checkpoint e trigger controlado | `AP-010` | ADR-051, ADR-002, ADR-018, ADR-028, ADR-036, ADR-034, ADR-046, ADR-039, ADR-044, ADR-047, ADR-048, ADR-054, ADR-041, ADR-049, ADR-050, ADR-053, ADR-026 |
 | `REQ-AIE-003` | FUNCIONAL | P1 | selecionar ModelPack por recommender determinístico e capability-aware | `AP-010` | ADR-051, ADR-002, ADR-018, ADR-028, ADR-036, ADR-034, ADR-046, ADR-039, ADR-044, ADR-047, ADR-048, ADR-054, ADR-041, ADR-049, ADR-050, ADR-053, ADR-026 |

@@ -1,0 +1,40 @@
+{
+  "schema_version": "2.0.0",
+  "id": "loftr-outdoor-onnx",
+  "version": "1.0.0",
+  "matcher_id": "loftr",
+  "capabilities": [
+    "ia-loftr"
+  ],
+  "runtime": {
+    "engine": "onnxruntime",
+    "min_version": "1.16.0"
+  },
+  "license": {
+    "spdx": "Apache-2.0",
+    "source": "https://github.com/zju3dv/LoFTR/blob/df7ca80f917334b94cfbe32cc2901e09a80e70a8/LICENSE"
+  },
+  "files": [
+    {
+      "name": "loftr_features.onnx",
+      "sha256": "21e1b965bfc0555ee14b2572c98fdefd857d2b15754ffed6aac8bf4e9ecf6284",
+      "bytes": 40445215,
+      "url": "https://huggingface.co/kornia/loftr/resolve/main/loftr_outdoor.ckpt"
+    },
+    {
+      "name": "loftr_coarse.onnx",
+      "sha256": "71e9677b4405442c234dc116c77d5f717d67a2fc325207c6da011cd8c3da1616",
+      "bytes": 21249249,
+      "url": "https://huggingface.co/kornia/loftr/resolve/main/loftr_outdoor.ckpt"
+    },
+    {
+      "name": "loftr_fine.onnx",
+      "sha256": "e914b6553d9b3db8bd8280d0f943d5ad9e2dc33737ef098825a64275caf5e39f",
+      "bytes": 1643783,
+      "url": "https://huggingface.co/kornia/loftr/resolve/main/loftr_outdoor.ckpt"
+    }
+  ],
+  "sha256": "41cc1a3b4503fe31dd085f0e34d0ffb5e076b58ab58d6b0e8184a16613b38ecd",
+  "determinism_level": "BOUNDED_NONDETERMINISTIC",
+  "signature": null
+}
