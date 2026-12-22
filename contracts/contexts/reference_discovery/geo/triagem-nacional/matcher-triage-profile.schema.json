@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/triage-profile/2.0.0",
+  "title": "MatcherTriageProfile",
+  "description": "EPIC-112 Lote 2 (ADR-074 D3, D4). A triagem nacional com os casadores de IA, na ordem de matchers. Cada casador diz qual mosaico nacional usa, o pixel de trabalho, a margem em volta da folha, o limiar do RANSAC (pixels), o mínimo de inliers e quantas folhas passa ao seguinte; se não acha nenhuma, o seguinte vê todas. max_side_px é o maior lado do mosaico relativo que os casadores aceitam: acima dele, o pixel de trabalho cresce. budget_hours é o orçamento de tempo por execução. rotations_deg são os giros do mosaico que cada casador tenta (graus, sentido horário); do segundo casador em diante, somam-se ao giro que o anterior achou naquela folha.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "report_top",
+    "scale_tolerance_ratio",
+    "max_side_px",
+    "budget_hours",
+    "matchers"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "report_top": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "scale_tolerance_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.9
+    },
+    "max_side_px": {
+      "type": "integer",
+      "minimum": 64,
+      "maximum": 4096
+    },
+    "budget_hours": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1000
+    },
+    "matchers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "matcher_id",
+          "mosaic",
+          "gsd_m",
+          "margin_km",
+          "ransac_px",
+          "min_inliers",
+          "keep",
+          "rotations_deg"
+        ],
+        "properties": {
+          "matcher_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mosaic": {
+            "enum": [
+              "coarse",
+              "fine"
+            ]
+          },
+          "gsd_m": {
+            "type": "number",
+            "minimum": 5,
+            "maximum": 500
+          },
+          "margin_km": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "ransac_px": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 20
+          },
+          "min_inliers": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 1000
+          },
+          "keep": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "rotations_deg": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 36,
+            "uniqueItems": true,
+            "items": {
+              "type": "number",
+              "minimum": -180,
+              "maximum": 180
+            }
+          }
+        }
+      }
+    }
+  }
+}

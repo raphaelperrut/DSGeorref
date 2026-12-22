@@ -24,7 +24,7 @@ As posições do LoFTR concordam entre as três fontes. No AST-10 com gabarito e
 
 - **D1:** o degrau semi-denso é o **LoFTR outdoor** original (Apache-2.0). O MatchAnything e o EfficientLoFTR ficaram sem conclusão no Lote 0 e não entram.
 - **D2:** roda em ONNX Runtime, em CPU, como o DISK + LightGlue. O produto nunca importa PyTorch. Os pesos dos autores são convertidos uma vez por `tools/modelpacks/export_loftr_onnx.py`, e o resultado é um ModelPack com SHA-256 por arquivo. O pack entra como `provisional`; quem o promove é o benchmark do Lote 3.
-- **D3:** no georreferenciamento, o LoFTR entra depois que o DISK + LightGlue não resolve o par. Na triagem nacional entram os dois casadores (decisão do Owner em 22/12/2026), e o perfil declara quais e em que ordem. A ordem sai da medição do Lote 2 (LoFTR sozinho, DISK + LightGlue sozinho e os dois em sequência): posição da folha certa, folga para as erradas e tempo. As duas ligações são do Lote 2.
+- **D3:** no georreferenciamento, o LoFTR entra depois que o DISK + LightGlue não resolve o par. Na triagem nacional entram os dois casadores (decisão do Owner em 22/12/2026), e o perfil declara quais e em que ordem. Pela medição do Lote 2, o LoFTR vem primeiro e varre as folhas; o DISK + LightGlue confirma as melhores.
 - **D4:** na triagem, cada folha é casada com uma margem em volta, e o orçamento de tempo fica no perfil.
 - **D5:** a IA só ranqueia ou propõe candidatos. Quem julga é o SGV, o mesmo de sempre.
 - **D6:** o experimento do Lote 0 veio antes do código e decidiu a D1 e a D3.
@@ -39,6 +39,28 @@ As posições do LoFTR concordam entre as três fontes. No AST-10 com gabarito e
 - **Convenção de pixel:** o LoFTR põe o centro do pixel 0 em 0,5; o runner devolve a convenção do casamento (centro em 0,0).
 - **Equivalência:** em dois pares reais, as posições do runner diferem das do modelo original em no máximo 0,00004 px.
 - **Registro 1.3.0** (casador `loftr`) e **catálogo de capabilities 1.4.0** (`ia-loftr@1.0.0`). O casador esparso não mudou.
+
+## Implementação do Lote 2: a cascata
+
+- **Escalonamento:** o `georef-escalate` com o pack do LoFTR parte da rodada do DISK + LightGlue e dos vereditos dela (`escalation` 1.1.0, campo `checkpoint`). As regras são as do ADR-051: só escala o par sem homografia ou rejeitado pelo SGV; revisável vai para a pessoa.
+- **Pasta à parte:** a rodada do LoFTR tem candidatos, vereditos, proveniência e entrega próprios, porque a proveniência tem um casador por rodada. Na `reference-cascade` ela conta como mais uma tentativa, e a D17 do ADR-068 escolhe.
+- **Roteiros:** `-PackLoftr` no `lote-operacional.ps1` e no `lote-cascata.ps1`. Sem ele, nada muda.
+
+## Implementação do Lote 2: a triagem nacional
+
+Medição em 43 folhas MI em volta de Piracanjuba-GO, com o mosaico relativo das 14 fotos de 1964 e cenas Landsat MSS a 75 m/px. A folha certa é a 2336. Os números são inliers da similaridade (`infra/benchmarks/triage/benchmark-epic-112-triagem.json`):
+
+| Ordem | Folha certa | Segunda colocada | Posição da certa |
+|---|---|---|---|
+| DISK + LightGlue sozinho | 0 | 0 | não achou |
+| LoFTR sozinho | 38 | 9 | 1ª |
+| LoFTR e depois DISK + LightGlue, com o mosaico alinhado | 271 | 9 | 1ª |
+
+- **O DISK + LightGlue sozinho não serve de primeira busca.** O mosaico está cerca de 8° fora do norte. Nessa posição ele foi de 177 correspondências (Lote 0) a zero só com outra reamostragem da mesma cena. Alinhado, passou de 200 inliers.
+- **O segundo casador recebe o mosaico girado** pelo ângulo que o primeiro estimou naquela folha.
+- **Limite conhecido:** nesta área, o LoFTR só achou a folha com o mosaico entre uns 12° para um lado e 4° para o outro do norte. Um lote de orientação desconhecida precisa de mais giros em `rotations_deg`, e cada giro custa uma varredura inteira.
+- **Tempo:** cerca de 7,5 s por folha em duas CPUs, o que daria umas 6 h para as 3.055 folhas. A busca tem orçamento por execução e continua de onde parou.
+- **O que falta provar:** foi uma área só, e o país inteiro terá mais folhas parecidas. O Lote 3 mede.
 
 ## Consequências
 

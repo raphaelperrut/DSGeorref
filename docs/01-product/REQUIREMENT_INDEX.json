@@ -422,7 +422,7 @@
         "EPIC-112"
       ],
       "evidence_or_test": "test_semi_dense_matcher_after_the_sparse_one_only_candidates",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AI-018-um-casador-semi-denso-opcional-entra-so-depois-que-o-casador-esparso-nao-resolve.md",
       "owning_context": "BC-009",

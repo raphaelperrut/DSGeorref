@@ -37,3 +37,21 @@ def test_the_blind_triage_benchmark_follows_from_its_report() -> None:
     assert result["candidates"] == len(report["candidates"]) == 0
     shown = {c["mi"] for c in report["candidates"]}
     assert result["truth_found"] == any(t["mi"] in shown for t in bench["truth"])
+
+
+def test_the_order_of_the_matchers_follows_from_the_measurement() -> None:
+    """EPIC-112 Lote 2 (ADR-074 D3): the profile's order is the one measured, the true sheet
+    comes first, and the second matcher is what separates it from the others."""
+    bench = json.loads((BENCHMARK.parent / "benchmark-epic-112-triagem.json").read_text("utf-8"))
+    report, alone = bench["report"], bench["alone"]
+    schema = json.loads((CONTRACT / "matcher-triage.schema.json").read_text(encoding="utf-8"))
+    jsonschema.validate(report, schema)
+    path = ROOT / "infra/triage-profiles/triagem-nacional-0.2.0.json"
+    assert bench["run"]["profile_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    declared = [m["matcher_id"] for m in json.loads(path.read_text("utf-8"))["matchers"]]
+    assert [m["matcher_id"] for m in report["matchers"]] == declared == ["loftr", "disk-lightglue"]
+    assert report["complete"] and report["truth"]["candidates"]["2336"] == 1
+    assert alone["loftr"]["true_sheet_inliers"] > 3 * alone["loftr"]["best_wrong_inliers"]
+    assert alone["disk-lightglue"]["true_sheet_inliers"] == 0
+    best, *others = report["candidates"]
+    assert all(best["inliers"] > 20 * c["inliers"] for c in others)

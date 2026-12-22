@@ -200,3 +200,7 @@ O que entra:
 
 `ops reference-plan` não tem contrato próprio: o `plano.json` é o relatório do comando. Para uma fonte com login, o `indice-<fonte>.json` segue o `local-scenes` 1.0.0, para ser salvo como `dsgeorref-scenes.json` junto das cenas baixadas.
 
+## EPIC-112 Lote 2: dois casadores na cascata e SPOT até 2008
+
+- `busca-espacotemporal-0.5.0.json`: igual à 0.4.0, com as fontes `spot-pan` e `spot-xs` até 2008. A 0.4.0 fica para os benchmarks registrados com ela.
+- `ops reference-next` e `ops reference-request` aceitam `--verdicts` mais de uma vez (CLI 1.90.0), uma pasta por casador sobre os mesmos pares. Uma foto aceita em qualquer delas não segue adiante. Na `reference-cascade`, cada casador é uma rodada (`--round`) à parte.

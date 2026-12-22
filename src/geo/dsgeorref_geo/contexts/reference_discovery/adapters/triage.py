@@ -140,13 +140,24 @@ def _score(
         return {"inliers": 0}
     a = qpts[[g.trainIdx for g in good]]
     b = xy[[g.queryIdx for g in good]]
-    matrix, inliers = cv2.estimateAffinePartial2D(
-        a, b, method=cv2.RANSAC, maxIters=4000, ransacReprojThreshold=profile.ransac_px * target_m
+    return similarity(
+        a, b, profile.ransac_px * target_m, profile.scale_tolerance_ratio, profile.min_inliers
     )
+
+
+def similarity(
+    a: NDArray[Any], b: NDArray[Any], threshold_m: float, tolerance: float, fewest: int
+) -> dict[str, Any]:
+    """The similarity that takes `a` to `b` (metres), with its inliers; none when its scale
+    is off the tolerance or it has fewer than `fewest`."""
+    found: tuple[Any, Any] = cv2.estimateAffinePartial2D(
+        a, b, method=cv2.RANSAC, maxIters=4000, ransacReprojThreshold=threshold_m
+    )
+    matrix, inliers = found
     if matrix is None or inliers is None:
         return {"inliers": 0}
     scale = math.hypot(matrix[0, 0], matrix[1, 0])
-    if abs(scale - 1) > profile.scale_tolerance_ratio or int(inliers.sum()) < profile.min_inliers:
+    if abs(scale - 1) > tolerance or int(inliers.sum()) < fewest:
         return {"inliers": 0}
     return {
         "inliers": int(inliers.sum()),
@@ -156,7 +167,7 @@ def _score(
     }
 
 
-def _footprint(
+def footprint(
     result: Mapping[str, Any], centre: tuple[float, float], size_m: tuple[float, float]
 ) -> list[list[float]]:
     matrix = np.asarray(result["matrix"])

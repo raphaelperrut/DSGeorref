@@ -1,5 +1,5 @@
 {
-  "version": "1.89.0",
+  "version": "1.90.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -517,7 +517,8 @@
     "1.86.0": "EPIC-098 Lote 1 (ADR-073): ops relative-mosaic, the relative mosaic with global alignment, seams and provenance per tile",
     "1.87.0": "EPIC-098 Lote 2 (ADR-073): out-of-core tiled materialization with quota and resume, hierarchical provenance, ops relative-mosaic-render on demand and leave-one-out reference",
     "1.88.0": "EPIC-098 Lote 3 (ADR-073): ops reference-triage, the national triage by MI 1:100,000 sheet on coarse and fine national mosaics, with the MI grid of Brazil packaged",
-    "1.89.0": "ops lot-manifest: the operational lot (corpus manifest 1.2.0, positives without ground truth), placed by hint or by an anchor photo through the relative mosaic"
+    "1.89.0": "ops lot-manifest: the operational lot (corpus manifest 1.2.0, positives without ground truth), placed by hint or by an anchor photo through the relative mosaic",
+    "1.90.0": "ops georef-escalate: the LoFTR pack starts from the DISK + LightGlue run (--classic takes it); ops reference-next and reference-request take --verdicts more than once, one folder per matcher; ops reference-triage takes --modelpack and --pack-dir (repeatable), the national triage with the AI matchers of the profile 2.0.0 (EPIC-112 Lote 2)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

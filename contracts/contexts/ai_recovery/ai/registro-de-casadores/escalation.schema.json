@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/ai-recovery/escalation/1.0.0",
+  "$id": "https://dsgeorref.local/contracts/ai-recovery/escalation/1.1.0",
   "title": "DSGeorref — escalonamento para o casador de IA",
-  "description": "EPIC-050 Lote 3 (ADR-051, REQ-AIE-001, REQ-AIE-002, REQ-AIE-004, REQ-AIE-006, REQ-AIE-009; decisão D3 do Owner). O escalation.json do ops georef-escalate: cada par da rodada clássica, com o que o checkpoint clássico diz dele (status, falha, veredito do SGV e classe de falha), a decisão e o motivo em palavras. Só escalam classic_failed (o clássico não fez homografia) e sgv_rejected (o SGV rejeitou o candidato clássico); nunca depois de accepted ou reviewable, nem com classic_problem ou verdict_missing. Os elegíveis rodam com a IA até budget.max_pairs, na ordem do manifesto; o resto é over_budget. Sem ONNX Runtime ou com pack recusado, os elegíveis ficam unavailable e unavailable_reason diz por quê. ai é o resultado da IA no par (status, falha, correspondências, resíduos ou problema), presente só em escalated. Os candidatos de IA ficam na mesma pasta, com um run.json cujo runner é o modelo, e passam pelo mesmo georef-verify. ok é true quando nenhum par elegível ficou sem rodar (over_budget, unavailable) e nenhum par da IA teve problema.",
+  "description": "EPIC-050 Lote 3 (ADR-051, REQ-AIE-001, REQ-AIE-002, REQ-AIE-004, REQ-AIE-006, REQ-AIE-009; decisão D3 do Owner). O escalation.json do ops georef-escalate: cada par da rodada clássica, com o que o checkpoint clássico diz dele (status, falha, veredito do SGV e classe de falha), a decisão e o motivo em palavras. Só escalam classic_failed (o clássico não fez homografia) e sgv_rejected (o SGV rejeitou o candidato clássico); nunca depois de accepted ou reviewable, nem com classic_problem ou verdict_missing. Os elegíveis rodam com a IA até budget.max_pairs, na ordem do manifesto; o resto é over_budget. Sem ONNX Runtime ou com pack recusado, os elegíveis ficam unavailable e unavailable_reason diz por quê. ai é o resultado da IA no par (status, falha, correspondências, resíduos ou problema), presente só em escalated. Os candidatos de IA ficam na mesma pasta, com um run.json cujo runner é o modelo, e passam pelo mesmo georef-verify. ok é true quando nenhum par elegível ficou sem rodar (over_budget, unavailable) e nenhum par da IA teve problema. 1.1.0 (EPIC-112, ADR-074): checkpoint diz de que casador é a rodada de partida; para o casador semi-denso (LoFTR) é a do esparso (disk-lightglue), pelas mesmas regras, e classic descreve essa rodada.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,6 +10,7 @@
     "ok",
     "corpus_id",
     "corpus_digest",
+    "checkpoint",
     "classic",
     "capability",
     "available",
@@ -29,7 +30,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "ok": {
       "type": "boolean"
@@ -40,6 +41,13 @@
     "corpus_digest": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "checkpoint": {
+      "type": "string",
+      "enum": [
+        "classico",
+        "disk-lightglue"
+      ]
     },
     "classic": {
       "type": "object",

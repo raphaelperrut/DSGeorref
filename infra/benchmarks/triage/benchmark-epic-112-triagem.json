@@ -1,0 +1,681 @@
+{
+  "schema_version": "1.0.0",
+  "benchmark": "epic-112-triagem",
+  "description": "Ordem dos casadores da triagem nacional (ADR-074 D3): 43 folhas MI em volta de Piracanjuba-GO, com o mosaico relativo das 14 fotos do AST-10 (1964, 10 m/px) contra cenas Landsat MSS (banda 5). As folhas certas só entram na medição. É uma área só; a busca no Brasil inteiro é do Lote 3.",
+  "run": {
+    "by": "Claude, no ambiente de desenvolvimento (2 CPUs)",
+    "date": "2026-12-22",
+    "command": "ops reference-triage",
+    "profile": "triagem-nacional-0.2.0",
+    "profile_sha256": "0a9465057b6e5acf5815d80ee2c629f671e8b9edc1375870d05957d583e116c8"
+  },
+  "truth": [
+    {
+      "mi": "2336",
+      "inom": "SE-22-X-D-I"
+    },
+    {
+      "mi": "2337",
+      "inom": "SE-22-X-D-II"
+    }
+  ],
+  "alone": {
+    "disk-lightglue": {
+      "sheets": 43,
+      "seconds": 373.4,
+      "min_inliers": 4,
+      "true_sheet_inliers": 0,
+      "best_wrong_inliers": 0,
+      "position": null
+    },
+    "loftr": {
+      "sheets": 43,
+      "seconds": 313.4,
+      "min_inliers": 4,
+      "true_sheet_inliers": 38,
+      "best_wrong_inliers": 9,
+      "position": 1
+    }
+  },
+  "report": {
+    "schema_version": "2.0.0",
+    "profile": "triagem-nacional-0.2.0",
+    "mosaic": {
+      "raster": "mosaico-relativo-10m.tif",
+      "sha256": "bb39186db1d2a3eb32f691cfccfd2be9c0b4290893de92daba8e75ed25ae2ea6",
+      "gsd_m": 10.0
+    },
+    "national": {
+      "coarse": "mss-43-folhas.tif",
+      "fine": null
+    },
+    "sheets": 43,
+    "complete": true,
+    "matchers": [
+      {
+        "matcher_id": "loftr",
+        "mosaic": "coarse",
+        "margin_km": 3.4,
+        "ransac_px": 3.0,
+        "min_inliers": 8,
+        "keep": 40,
+        "rotations_deg": [
+          0.0
+        ],
+        "pack": {
+          "pack_id": "loftr-outdoor-onnx",
+          "pack_version": "1.0.0",
+          "pack_sha256": "41cc1a3b4503fe31dd085f0e34d0ffb5e076b58ab58d6b0e8184a16613b38ecd"
+        },
+        "working_gsd_m": 75.0,
+        "wanted": 43,
+        "seen": 43,
+        "complete": true,
+        "matched": 8,
+        "problems": 0,
+        "seconds": 271.6,
+        "top": [
+          {
+            "position": 1,
+            "mi": "2336",
+            "inliers": 38,
+            "matches": 297
+          },
+          {
+            "position": 2,
+            "mi": "2168",
+            "inliers": 9,
+            "matches": 241
+          },
+          {
+            "position": 3,
+            "mi": "2338",
+            "inliers": 9,
+            "matches": 222
+          },
+          {
+            "position": 4,
+            "mi": "2167",
+            "inliers": 8,
+            "matches": 254
+          },
+          {
+            "position": 5,
+            "mi": "2257",
+            "inliers": 8,
+            "matches": 223
+          },
+          {
+            "position": 6,
+            "mi": "2298",
+            "inliers": 8,
+            "matches": 242
+          },
+          {
+            "position": 7,
+            "mi": "2340",
+            "inliers": 8,
+            "matches": 240
+          },
+          {
+            "position": 8,
+            "mi": "2484",
+            "inliers": 8,
+            "matches": 175
+          },
+          {
+            "position": 9,
+            "mi": "2211",
+            "inliers": 0,
+            "matches": 204
+          },
+          {
+            "position": 10,
+            "mi": "2212",
+            "inliers": 0,
+            "matches": 217
+          },
+          {
+            "position": 11,
+            "mi": "2213",
+            "inliers": 0,
+            "matches": 267
+          },
+          {
+            "position": 12,
+            "mi": "2255",
+            "inliers": 0,
+            "matches": 227
+          },
+          {
+            "position": 13,
+            "mi": "2256",
+            "inliers": 0,
+            "matches": 218
+          },
+          {
+            "position": 14,
+            "mi": "2292",
+            "inliers": 0,
+            "matches": 198
+          },
+          {
+            "position": 15,
+            "mi": "2293",
+            "inliers": 0,
+            "matches": 196
+          },
+          {
+            "position": 16,
+            "mi": "2294",
+            "inliers": 0,
+            "matches": 240
+          },
+          {
+            "position": 17,
+            "mi": "2295",
+            "inliers": 0,
+            "matches": 229
+          },
+          {
+            "position": 18,
+            "mi": "2296",
+            "inliers": 0,
+            "matches": 262
+          },
+          {
+            "position": 19,
+            "mi": "2297",
+            "inliers": 0,
+            "matches": 205
+          },
+          {
+            "position": 20,
+            "mi": "2299",
+            "inliers": 0,
+            "matches": 219
+          },
+          {
+            "position": 21,
+            "mi": "2300",
+            "inliers": 0,
+            "matches": 201
+          },
+          {
+            "position": 22,
+            "mi": "2332",
+            "inliers": 0,
+            "matches": 135
+          },
+          {
+            "position": 23,
+            "mi": "2333",
+            "inliers": 0,
+            "matches": 220
+          },
+          {
+            "position": 24,
+            "mi": "2334",
+            "inliers": 0,
+            "matches": 227
+          },
+          {
+            "position": 25,
+            "mi": "2335",
+            "inliers": 0,
+            "matches": 208
+          },
+          {
+            "position": 26,
+            "mi": "2337",
+            "inliers": 0,
+            "matches": 255
+          },
+          {
+            "position": 27,
+            "mi": "2339",
+            "inliers": 0,
+            "matches": 198
+          },
+          {
+            "position": 28,
+            "mi": "2370",
+            "inliers": 0,
+            "matches": 221
+          },
+          {
+            "position": 29,
+            "mi": "2371",
+            "inliers": 0,
+            "matches": 239
+          },
+          {
+            "position": 30,
+            "mi": "2372",
+            "inliers": 0,
+            "matches": 199
+          },
+          {
+            "position": 31,
+            "mi": "2373",
+            "inliers": 0,
+            "matches": 205
+          },
+          {
+            "position": 32,
+            "mi": "2374",
+            "inliers": 0,
+            "matches": 204
+          },
+          {
+            "position": 33,
+            "mi": "2375",
+            "inliers": 0,
+            "matches": 209
+          },
+          {
+            "position": 34,
+            "mi": "2376",
+            "inliers": 0,
+            "matches": 221
+          },
+          {
+            "position": 35,
+            "mi": "2377",
+            "inliers": 0,
+            "matches": 242
+          },
+          {
+            "position": 36,
+            "mi": "2410",
+            "inliers": 0,
+            "matches": 226
+          },
+          {
+            "position": 37,
+            "mi": "2411",
+            "inliers": 0,
+            "matches": 254
+          },
+          {
+            "position": 38,
+            "mi": "2412",
+            "inliers": 0,
+            "matches": 247
+          },
+          {
+            "position": 39,
+            "mi": "2447",
+            "inliers": 0,
+            "matches": 196
+          },
+          {
+            "position": 40,
+            "mi": "2448",
+            "inliers": 0,
+            "matches": 233
+          },
+          {
+            "position": 41,
+            "mi": "2449",
+            "inliers": 0,
+            "matches": 216
+          },
+          {
+            "position": 42,
+            "mi": "2483",
+            "inliers": 0,
+            "matches": 176
+          },
+          {
+            "position": 43,
+            "mi": "2485",
+            "inliers": 0,
+            "matches": 192
+          }
+        ],
+        "truth": {
+          "2336": 1,
+          "2337": 26
+        }
+      },
+      {
+        "matcher_id": "disk-lightglue",
+        "mosaic": "coarse",
+        "margin_km": 3.4,
+        "ransac_px": 3.0,
+        "min_inliers": 10,
+        "keep": 40,
+        "rotations_deg": [
+          0.0
+        ],
+        "pack": {
+          "pack_id": "disk-lightglue-onnx",
+          "pack_version": "1.0.0",
+          "pack_sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4"
+        },
+        "working_gsd_m": 78.35,
+        "wanted": 8,
+        "seen": 8,
+        "complete": true,
+        "matched": 1,
+        "problems": 0,
+        "seconds": 71.8,
+        "top": [
+          {
+            "position": 1,
+            "mi": "2336",
+            "inliers": 233,
+            "matches": 521
+          },
+          {
+            "position": 2,
+            "mi": "2167",
+            "inliers": 0,
+            "matches": 0
+          },
+          {
+            "position": 3,
+            "mi": "2168",
+            "inliers": 0,
+            "matches": 0
+          },
+          {
+            "position": 4,
+            "mi": "2257",
+            "inliers": 0,
+            "matches": 0
+          },
+          {
+            "position": 5,
+            "mi": "2298",
+            "inliers": 0,
+            "matches": 0
+          },
+          {
+            "position": 6,
+            "mi": "2338",
+            "inliers": 0,
+            "matches": 0
+          },
+          {
+            "position": 7,
+            "mi": "2340",
+            "inliers": 0,
+            "matches": 0
+          },
+          {
+            "position": 8,
+            "mi": "2484",
+            "inliers": 0,
+            "matches": 0
+          }
+        ],
+        "truth": {
+          "2336": 1,
+          "2337": null
+        }
+      }
+    ],
+    "candidates": [
+      {
+        "position": 1,
+        "fid": 24,
+        "mi": "2336",
+        "inom": "SE-22-X-D-I",
+        "inliers": 271,
+        "inliers_by_matcher": {
+          "loftr": 38,
+          "disk-lightglue": 233
+        },
+        "scale": 0.9738,
+        "rotation_deg": -7.32,
+        "footprint": [
+          [
+            -49.21428277241223,
+            -17.026673893198783
+          ],
+          [
+            -48.99282567946564,
+            -16.999332090461085
+          ],
+          [
+            -48.92247517519235,
+            -17.52607039447182
+          ],
+          [
+            -49.14393226813895,
+            -17.553412197209518
+          ]
+        ]
+      },
+      {
+        "position": 2,
+        "fid": 41,
+        "mi": "2168",
+        "inom": "SD-22-Z-D-I",
+        "inliers": 9,
+        "inliers_by_matcher": {
+          "loftr": 9,
+          "disk-lightglue": 0
+        },
+        "scale": 0.987,
+        "rotation_deg": 11.68,
+        "footprint": [
+          [
+            -49.37772390086451,
+            -15.017500147459529
+          ],
+          [
+            -49.158356908517646,
+            -15.061565210025778
+          ],
+          [
+            -49.27058854948958,
+            -15.588668509287775
+          ],
+          [
+            -49.48995554183644,
+            -15.544603446721524
+          ]
+        ]
+      },
+      {
+        "position": 3,
+        "fid": 26,
+        "mi": "2338",
+        "inom": "SE-22-X-D-III",
+        "inliers": 9,
+        "inliers_by_matcher": {
+          "loftr": 9,
+          "disk-lightglue": 0
+        },
+        "scale": 1.0693,
+        "rotation_deg": -5.93,
+        "footprint": [
+          [
+            -48.44247788631944,
+            -16.98269099564836
+          ],
+          [
+            -48.19862294236712,
+            -16.95833830485991
+          ],
+          [
+            -48.13596342814947,
+            -17.538350161301324
+          ],
+          [
+            -48.37981837210179,
+            -17.562702852089775
+          ]
+        ]
+      },
+      {
+        "position": 4,
+        "fid": 39,
+        "mi": "2167",
+        "inom": "SD-22-Z-C-III",
+        "inliers": 8,
+        "inliers_by_matcher": {
+          "loftr": 8,
+          "disk-lightglue": 0
+        },
+        "scale": 1.1135,
+        "rotation_deg": 0.25,
+        "footprint": [
+          [
+            -50.005424528599285,
+            -14.980764510879194
+          ],
+          [
+            -49.7527178978802,
+            -14.981832644756581
+          ],
+          [
+            -49.755438384607224,
+            -15.589045687030472
+          ],
+          [
+            -50.008145015326306,
+            -15.587977553153085
+          ]
+        ]
+      },
+      {
+        "position": 5,
+        "fid": 14,
+        "mi": "2257",
+        "inom": "SE-22-X-B-II",
+        "inliers": 8,
+        "inliers_by_matcher": {
+          "loftr": 8,
+          "disk-lightglue": 0
+        },
+        "scale": 1.2108,
+        "rotation_deg": 1.6,
+        "footprint": [
+          [
+            -48.99264986303648,
+            -15.907132197336615
+          ],
+          [
+            -48.71660500399203,
+            -15.914591886563505
+          ],
+          [
+            -48.73569823642225,
+            -16.5746258968911
+          ],
+          [
+            -49.0117430954667,
+            -16.56716620766421
+          ]
+        ]
+      },
+      {
+        "position": 6,
+        "fid": 17,
+        "mi": "2298",
+        "inom": "SE-22-X-B-VI",
+        "inliers": 8,
+        "inliers_by_matcher": {
+          "loftr": 8,
+          "disk-lightglue": 0
+        },
+        "scale": 1.0869,
+        "rotation_deg": 15.27,
+        "footprint": [
+          [
+            -48.479350928451545,
+            -16.421269928380816
+          ],
+          [
+            -48.23958308591832,
+            -16.48437739852563
+          ],
+          [
+            -48.40152606804069,
+            -17.056191615650054
+          ],
+          [
+            -48.641293910573914,
+            -16.99308414550524
+          ]
+        ]
+      },
+      {
+        "position": 7,
+        "fid": 5,
+        "mi": "2340",
+        "inom": "SE-23-V-C-II",
+        "inliers": 8,
+        "inliers_by_matcher": {
+          "loftr": 8,
+          "disk-lightglue": 0
+        },
+        "scale": 1.1614,
+        "rotation_deg": 5.45,
+        "footprint": [
+          [
+            -47.50744304604453,
+            -16.928230841758985
+          ],
+          [
+            -47.24237511305133,
+            -16.952543357935106
+          ],
+          [
+            -47.30493125792412,
+            -17.583010558667926
+          ],
+          [
+            -47.569999190917315,
+            -17.558698042491805
+          ]
+        ]
+      },
+      {
+        "position": 8,
+        "fid": 37,
+        "mi": "2484",
+        "inom": "SE-22-Z-C-II",
+        "inliers": 8,
+        "inliers_by_matcher": {
+          "loftr": 8,
+          "disk-lightglue": 0
+        },
+        "scale": 0.9604,
+        "rotation_deg": -2.02,
+        "footprint": [
+          [
+            -50.365037687976745,
+            -18.996734948270202
+          ],
+          [
+            -50.142424897942284,
+            -18.989286939512464
+          ],
+          [
+            -50.12303927584845,
+            -19.512713702676017
+          ],
+          [
+            -50.3456520658829,
+            -19.520161711433754
+          ]
+        ]
+      }
+    ],
+    "truth": {
+      "sheets": [
+        "2336",
+        "2337"
+      ],
+      "candidates": {
+        "2336": 1,
+        "2337": null
+      }
+    }
+  }
+}

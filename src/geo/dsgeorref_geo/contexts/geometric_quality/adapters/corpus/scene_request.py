@@ -1,5 +1,5 @@
 """`dsgeorref ops reference-request LOT_RESULTS --manifest FILE --out FILE [--candidates DIR]
-[--epoch START END] [--exclude-tried SOURCE ...] [--uncertainty-m M] [--root DIR]`
+[--epoch START END] [--exclude-tried SOURCE ...] [--uncertainty-m M] [--verdicts DIR ...]`
 (EPIC-059 Lote 5a, ADR-068 D2, D9).
 
 The scene search request (`scene-search-request` 1.0.0) of the photos a lot left without a
@@ -12,6 +12,8 @@ usable result (`lot-results` 1.0.0, EPIC-057): each one by its asset id, with
   `--exclude-tried` sources (the CBERS-4A of the lot, D9: an alternative source next).
 The epoch is `--epoch`, or the years the manifest gives for the photos' acquisition, or,
 without them, their decades (1960 gives 1960 to 1969).
+With `--verdicts` (the lot's pairs matched again by the semi-dense matcher, EPIC-112), a photo
+accepted there is not searched for either.
 Exit 0 written; 3 no photo to search (nothing written); 1 unusable input.
 """
 
@@ -27,6 +29,7 @@ from dsgeorref_geo.contexts.reference_discovery.domain.scenes import parse_scene
 
 from ...domain import corpus
 from .bootstrap_attempt import footprint
+from .cascade import accepted_photos
 from .checking import load
 
 OK, NOTHING, UNUSABLE = 0, 3, 1
@@ -73,8 +76,14 @@ def _epoch(manifest: Mapping[str, Any], photos: list[str], given: Any) -> list[i
     return [min(decades), max(decades) + 9] if decades else None
 
 
+def _left(lot: Mapping[str, Any], options: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """The photos without a usable result, nor one accepted in `--verdicts` (EPIC-112)."""
+    solved = accepted_photos(Path(options["manifest"]), options.get("verdicts") or [])
+    return [p for p in lot["photos"] if not p["usable"] and p["image_id"] not in solved]
+
+
 def request_file(lot_path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
-    """`options`: manifest, out, candidates, epoch, exclude_tried, uncertainty_m."""
+    """`options`: manifest, out, candidates, epoch, exclude_tried, uncertainty_m, verdicts."""
     try:
         lot = load(lot_path, "lot-results")
         manifest = load(Path(options["manifest"]), "manifesto")
@@ -87,9 +96,7 @@ def request_file(lot_path: Path, options: Mapping[str, Any]) -> tuple[dict[str, 
         tried = sorted(set(options.get("exclude_tried") or []))
         positive = {p["target_asset_id"]: p for p in manifest["pairs"] if p["kind"] == "positive"}
         rows, photos = [], []
-        for photo in lot["photos"]:
-            if photo["usable"]:
-                continue
+        for photo in _left(lot, options):
             image = photo["image_id"]
             area, margin, origin = _area(positive.get(image), candidates, uncertainty)
             attempted = photo.get("direct_status") not in (None, "unreported")

@@ -6,19 +6,38 @@ the canonical mosaic, on demand, out of core, resumable, or the leave-one-out re
 photo (adapters/render_command.py). Exit 0 complete, 3 partial, 1 unusable.
 `ops reference-triage` (Lote 3, ADR-073 D5): where a relative mosaic probably
 falls in Brazil, by MI 1:100,000 sheet, coarse then fine national mosaic (geo
-reference_discovery adapters/triage_command.py). Exit 0 candidates, 3 none, 1 unusable."""
+reference_discovery adapters/triage_command.py); with --modelpack, by the AI matchers of the
+profile (EPIC-112 Lote 2). Exit 0 candidates, 3 none or incomplete, 1 unusable."""
 
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
 MOSAIC = "dsgeorref_geo.contexts.relative_mosaic.adapters.command"
 RENDER = "dsgeorref_geo.contexts.relative_mosaic.adapters.render_command"
 TRIAGE = "dsgeorref_geo.contexts.reference_discovery.adapters.triage_command"
+TRIAGE_AI = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.triaging"
 MOSAIC_MODULES = {
     "relative-mosaic": MOSAIC,
     "relative-mosaic-render": RENDER,
     "reference-triage": TRIAGE,
 }
+
+
+def _triage(module: Any, a: Any) -> Any:
+    """The classic triage; with --modelpack, BC-009 builds the matchers of the profile."""
+    names = ("gsd_m", "coarse", "fine", "profile", "out", "component", "sheets", "cache", "truth")
+    options = {name: getattr(a, name) for name in names}
+    if not a.modelpack:
+        return module.triage_file(Path(a.mosaic), options)
+    if a.registry is None or len(a.pack_dir or ()) != len(a.modelpack):
+        problem = "cada --modelpack exige um --pack-dir, na mesma ordem, e --registry"
+        return {"ok": False, "problems": [problem]}, 1
+    options |= {"keypoints": a.keypoints, "threads": a.threads}
+    packs = [(Path(m), Path(d)) for m, d in zip(a.modelpack, a.pack_dir, strict=True)]
+    return import_module(TRIAGE_AI).ai_triage_file(Path(a.mosaic), options, packs, Path(a.registry))
+
+
 MOSAIC_CALLS: dict[str, Any] = {
     "relative-mosaic": lambda mod, a: mod.relative_mosaic_file(
         [Path(p) for p in a.photos],
@@ -36,20 +55,7 @@ MOSAIC_CALLS: dict[str, Any] = {
             "quota_gb": a.quota_gb,
         },
     ),
-    "reference-triage": lambda mod, a: mod.triage_file(  # EPIC-098 Lote 3
-        Path(a.mosaic),
-        {
-            "gsd_m": a.gsd_m,
-            "coarse": a.coarse,
-            "fine": a.fine,
-            "profile": a.profile,
-            "out": a.out,
-            "component": a.component,
-            "sheets": a.sheets,
-            "cache": a.cache,
-            "truth": a.truth,
-        },
-    ),
+    "reference-triage": lambda mod, a: _triage(mod, a),  # EPIC-098 Lote 3, EPIC-112 Lote 2
 }
 
 
@@ -58,12 +64,17 @@ def _triage_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--component", help=m("arg.mosaic_component"))
     leaf.add_argument("--gsd-m", type=float, required=True, help=m("arg.triage_gsd"))
     leaf.add_argument("--coarse", required=True, help=m("arg.triage_coarse"))
-    leaf.add_argument("--fine", required=True, help=m("arg.triage_fine"))
+    leaf.add_argument("--fine", help=m("arg.triage_fine"))
     leaf.add_argument("--profile", required=True, help=m("arg.triage_profile"))
     leaf.add_argument("--out", required=True, help=m("arg.triage_out"))
     leaf.add_argument("--sheets", help=m("arg.triage_sheets"))
     leaf.add_argument("--cache", help=m("arg.triage_cache"))
     leaf.add_argument("--truth", nargs="+", help=m("arg.triage_truth"))
+    leaf.add_argument("--modelpack", action="append", help=m("arg.triage_modelpack"))
+    leaf.add_argument("--pack-dir", action="append", help=m("arg.triage_pack_dir"))
+    leaf.add_argument("--registry", help=m("arg.matcher_registry"))
+    leaf.add_argument("--keypoints", type=int, default=4096, help=m("arg.max_keypoints"))
+    leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
 
 
 def mosaic_arguments(leaf: Any, action: str, m: Any) -> None:

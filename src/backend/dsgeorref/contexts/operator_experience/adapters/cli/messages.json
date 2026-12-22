@@ -1568,6 +1568,10 @@
       "en": "uncertainty of an area from a candidate, metres (default 1000)",
       "pt-BR": "incerteza da área vinda de um candidato, em metros (padrão 1000)"
     },
+    "arg.scene_verdicts": {
+      "en": "folder of verdicts of another matcher over the same pairs of the lot (repeatable): the photos accepted there are not searched for",
+      "pt-BR": "pasta de vereditos de outro casador sobre os mesmos pares do lote (repetível): as fotos aceitas ali não são buscadas"
+    },
     "arg.scene_bridge_profile": {
       "en": "matching profile of the bridge of each old scene to the lot's CBERS-4A (default: the bridge is made)",
       "pt-BR": "perfil de casamento da ponte de cada cena antiga à CBERS-4A do lote (padrão: a ponte é feita)"
@@ -1787,6 +1791,14 @@
     "arg.triage_cache": {
       "en": "folder for the features of each sheet, reused by later runs (default: OUT/cache)",
       "pt-BR": "pasta das feições de cada folha, reaproveitadas nas próximas execuções (padrão: OUT/cache)"
+    },
+    "arg.triage_modelpack": {
+      "en": "ModelPack manifest of a matcher of the profile (repeatable); without it, the classic triage",
+      "pt-BR": "manifesto do ModelPack de um casador do perfil (repetível); sem ele, a triagem clássica"
+    },
+    "arg.triage_pack_dir": {
+      "en": "folder with the files of each --modelpack, in the same order",
+      "pt-BR": "pasta com os arquivos de cada --modelpack, na mesma ordem"
     },
     "arg.triage_truth": {
       "en": "known MI sheets, only to measure their position in the ranking",

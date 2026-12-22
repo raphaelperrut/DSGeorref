@@ -1,7 +1,7 @@
 """`dsgeorref ops reference-next` and `ops reference-cascade` (EPIC-059 Lote 6c, ADR-068 D16,
 D17).
 
-`reference-next PEDIDO --search DIR --out FILE [--manifest FILE --verdicts DIR]`: the request
+`reference-next PEDIDO --search DIR --out FILE [--manifest FILE --verdicts DIR ...]`: the request
 of the cascade's next round. A round is a request, its search (`reference-search.json`) and,
 when it prepared pairs, the derived manifest and the SGV's verdicts of those pairs
 (`georef-verify`). The photos it did not resolve go on, each excluding every source a chosen
@@ -73,8 +73,18 @@ def _attempts(
     return entry, found
 
 
+def accepted_photos(manifest: Path, verdicts: Sequence[str]) -> set[str]:
+    """The photos the SGV accepted in any of these folders: one per matcher that ran on the
+    manifest's pairs (EPIC-112: the sparse one, then the semi-dense one)."""
+    accepted: set[str] = set()
+    for folder in verdicts:
+        _, found = _attempts(manifest, Path(folder), 1)
+        accepted |= {k for k, v in found.items() if any(a.verdict == "accepted" for a in v)}
+    return accepted
+
+
 def next_file(previous: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
-    """`options`: search, out, manifest, verdicts (the last two together, or neither)."""
+    """`options`: search, out, manifest, verdicts (a list; the last two together, or neither)."""
     try:
         request = load(previous, "pedido")
         parse_scene_request(request)
@@ -86,12 +96,11 @@ def next_file(previous: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any
         if found.get("request_sha256") != digest(request):
             raise corpus.CorpusError("a busca não é a deste pedido (request_sha256)")
         tried = _tried(found)
-        if (options.get("manifest") is None) != (options.get("verdicts") is None):
+        if (options.get("manifest") is None) != (not options.get("verdicts")):
             raise corpus.CorpusError("--manifest e --verdicts vêm juntos")
         accepted: set[str] = set()
         if options.get("manifest") is not None:
-            _, found = _attempts(Path(options["manifest"]), Path(options["verdicts"]), 1)
-            accepted = {k for k, v in found.items() if any(a.verdict == "accepted" for a in v)}
+            accepted = accepted_photos(Path(options["manifest"]), options["verdicts"])
         kept, dropped = cs.next_photos(request["photos"], tried, accepted)
         if kept:
             following = {**request, "photos": kept}

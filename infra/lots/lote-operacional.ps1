@@ -36,6 +36,7 @@ param(
     [string]$Lote = "lote-operacional",
     [double]$JanelaKm = 22,
     [double]$GsdTrabalho = 0,
+    [string]$PackLoftr = "",
     [int]$Threads = 4
 )
 
@@ -52,6 +53,8 @@ $PerfilSaida = "contracts\contexts\georeferencing\geo\saida-cog\examples\output-
 $SGV = "infra\quality-profiles\official\profiles\sgv-aerofoto-historica@0.3.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
 $Registro = "infra\ai\matcher-registry.json"
+$PerfilLoftr = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-loftr-0.1.0.example.json"
+$ModelPackLoftr = "infra\ai\model-packs\loftr-outdoor-onnx-1.0.0.json"
 if (-not (Test-Path $Projeto)) { throw "projeto não encontrado: rode antes o ops project-setup" }
 
 function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
@@ -98,6 +101,24 @@ $Leitura = @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered)
 $null = Ops "georef-provenance" "$Saida\provenance.json" ($Leitura + @("--out", "$Saida\proveniencia"))
 $null = Ops "georef-results" "$Saida\georef-results.json" ($Leitura + @("--provenance", "$Saida\proveniencia\provenance", "--out", "$Saida\resultados", "--renders", "$Saida\entrega"))
 $null = Ops "lot-results" "$Saida\lot-results.json" ($Leitura + @("--results", "$Saida\resultados\results.json", "--project", $Projeto, "--out", "$Saida\lote", "--lot-id", $Lote))
+
+# O LoFTR (EPIC-112, ADR-074), só nos pares que o LightGlue não resolveu.
+if ($PackLoftr) {
+    $CandL = "$Saida\loftr"
+    $null = Ops "georef-escalate" "$Saida\escalonamento.json" @($Manifesto, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads")
+    $Esc = Get-Content -Raw -Encoding utf8 "$Saida\escalonamento.json" | ConvertFrom-Json
+    if (-not $Esc.available) { throw "o LoFTR não roda aqui: $($Esc.unavailable_reason)" }
+    if ($Esc.escalated -gt 0) {
+        $VeredL = "$Saida\vereditos-loftr"
+        $null = Ops "georef-verify" "$Saida\verify-loftr.json" @($Manifesto, "--candidates", $CandL, "--sgv-profile", $SGV, "--out", $VeredL, "--masks", $Mascaras)
+        $null = Ops "camera-fit" "$Saida\camera-loftr.json" @($CandL, "--project", $Projeto)
+        $null = Ops "georef-render" "$Saida\render-loftr.json" @($Manifesto, "--candidates", $CandL, "--verdicts", $VeredL, "--project", $Projeto, "--output-profile", $PerfilSaida, "--out", "$Saida\entrega-loftr")
+        $null = Ops "gcps-export" "$Saida\pontos-loftr.json" @($CandL, "--out", "$Saida\entrega-loftr\pontos")
+        $LeituraL = @($Manifesto, "--candidates", $CandL, "--verdicts", $VeredL)
+        $null = Ops "georef-provenance" "$Saida\provenance-loftr.json" ($LeituraL + @("--out", "$Saida\proveniencia-loftr"))
+        $null = Ops "georef-results" "$Saida\georef-results-loftr.json" ($LeituraL + @("--provenance", "$Saida\proveniencia-loftr\provenance", "--out", "$Saida\resultados-loftr", "--renders", "$Saida\entrega-loftr"))
+    }
+}
 
 Write-Host ""
 Write-Host "Pronto. Entrega em $Saida\entrega (GeoTIFF, relatórios e pontos); lote em $Saida\lote."

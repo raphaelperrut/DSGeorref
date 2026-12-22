@@ -4,6 +4,7 @@ The AI matcher here is a stand-in (RootSIFT dressed as the external matcher, as 
 Lote 2 test of the port), so no model nor ONNX Runtime is needed: what is checked is the
 escalation itself. The real pack is checked by `ops modelpack-probe`."""
 
+import dataclasses
 import json
 import shutil
 from pathlib import Path
@@ -32,6 +33,7 @@ SCHEMA = json.loads(
     ).read_text(encoding="utf-8")
 )
 PACK = ROOT / "infra/ai/model-packs/disk-lightglue-onnx-1.0.0.json"
+LOFTR = ROOT / "infra/ai/model-packs/loftr-outdoor-onnx-1.0.0.json"
 REGISTRY = ROOT / "infra/ai/matcher-registry.json"
 USE = MatcherUse(
     matcher_id="disk-lightglue",
@@ -332,3 +334,53 @@ def test_the_estimation_sweep_runs_over_the_ai_matcher(
     args[args.index(str(out))] = str(tmp_path / "outra")
     code, report = run(*args, command="georef-estimation-sweep")
     assert code == 1 and "sem ONNX Runtime" in report["problems"][0]
+
+
+def _judged(classic, candidates: Path, sgv: Path, out: Path) -> Path:
+    verify = [str(classic[1]), "--candidates", str(candidates), "--sgv-profile", str(sgv)]
+    code, _ = run(*verify, "--out", str(out), "--root", str(classic[2]), command="georef-verify")
+    assert code == 0
+    return out
+
+
+def test_semi_dense_matcher_after_the_sparse_one_only_candidates(
+    tmp_path: Path, classic, stand_in, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """REQ-AI-018: the semi-dense pack (LoFTR) starts from the sparse matcher's run, never
+    from the classic one; it runs only the pairs the SGV rejected there, from its pinned
+    pack, and writes candidates, never a verdict: the same georef-verify judges them. (The
+    photo over the model's limit is refused in test_loftr_runner.py.)"""
+    sparse = tmp_path / "esparso"
+    assert escalate(classic, "rejeitados", sparse)[0] == 0
+    strict = classic[0] / "sgv-estrito.json"
+    example = SGV / "examples/sgv-profile.example.json"
+    rejected = _judged(classic, sparse, strict, tmp_path / "rejeitados")
+    accepted = _judged(classic, sparse, example, tmp_path / "aceitos")
+    use = dataclasses.replace(USE, matcher_id="loftr", capability="ia-loftr@1.0.0",
+                              pack_id="loftr-outdoor-onnx")  # fmt: skip
+    profile = parse_profile(json.loads(classic[3].read_text(encoding="utf-8")))
+    loaded = LoadedMatcher(StandIn(profile), use, {}, "Apache-2.0")  # type: ignore[arg-type]
+    monkeypatch.setattr(escalation, "load_matcher", lambda *_args: loaded)
+
+    def semi_dense(checkpoint: Path, verdicts: Path, out: Path):
+        args = [str(classic[1]), "--classic", str(checkpoint), "--verdicts", str(verdicts)]
+        args += ["--profile", str(classic[3]), "--out", str(out), "--root", str(classic[2])]
+        args += ["--modelpack", str(LOFTR), "--pack-dir", str(tmp_path)]
+        return run(*args, "--registry", str(REGISTRY), command="georef-escalate")
+
+    out = tmp_path / "semi-denso"
+    code, report = semi_dense(sparse, rejected, out)
+    jsonschema.validate(report, SCHEMA)
+    assert code == 0 and report["checkpoint"] == "disk-lightglue" and report["escalated"] == 2
+    assert report["matcher"]["pack_id"] == "loftr-outdoor-onnx"
+    candidate = json.loads((out / f"{POSITIVE}.json").read_text(encoding="utf-8"))
+    assert candidate["matcher"]["matcher_id"] == "loftr"
+    assert not any("verdict" in p.name for p in out.iterdir())
+    _judged(classic, out, example, tmp_path / "vereditos")
+    # a pair the sparse matcher solved is never matched again
+    code, report = semi_dense(sparse, accepted, tmp_path / "nada")
+    assert code == 0 and report["escalated"] == 0
+    # the classic run is not its checkpoint, nor is its own run
+    for wrong in (classic[4], out):
+        code, answer = semi_dense(wrong, classic[0] / "rejeitados", tmp_path / wrong.name)
+        assert code == 1 and "disk-lightglue" in answer["problems"][0], answer

@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.0.0",
+  "profile_id": "triagem-nacional-0.2.0",
+  "provisional": true,
+  "note": "EPIC-112 Lote 2 (ADR-074 D3, D4). O LoFTR varre as folhas a 75 m (Landsat MSS); o DISK + LightGlue confirma as 40 melhores, com o mosaico girado pelo ângulo que o LoFTR achou. Ordem escolhida pela medição em 43 folhas em volta de Piracanjuba-GO. O LoFTR só acha a folha com o mosaico a poucos graus do norte: para um lote de orientação desconhecida, ponha mais giros em rotations_deg dele (cada giro custa uma varredura). Provisório até a busca no Brasil inteiro (Lote 3).",
+  "report_top": 20,
+  "scale_tolerance_ratio": 0.25,
+  "max_side_px": 832,
+  "budget_hours": 14.0,
+  "matchers": [
+    {
+      "matcher_id": "loftr",
+      "mosaic": "coarse",
+      "gsd_m": 75.0,
+      "margin_km": 3.4,
+      "ransac_px": 3.0,
+      "min_inliers": 8,
+      "keep": 40,
+      "rotations_deg": [
+        0
+      ]
+    },
+    {
+      "matcher_id": "disk-lightglue",
+      "mosaic": "coarse",
+      "gsd_m": 75.0,
+      "margin_km": 3.4,
+      "ransac_px": 3.0,
+      "min_inliers": 10,
+      "keep": 40,
+      "rotations_deg": [
+        0
+      ]
+    }
+  ]
+}

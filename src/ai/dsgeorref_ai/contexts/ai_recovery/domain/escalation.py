@@ -11,6 +11,11 @@ decides, and AI would only add a second candidate to a pair that already has one
 reviewing. A pair the classic run could not process, or without a verdict bound to its
 candidate, does not escalate: the classic baseline comes first, always.
 
+EPIC-112 (ADR-074) adds a rung: the checkpoint of the semi-dense matcher (LoFTR) is not the
+classic run but the sparse matcher's (DISK + LightGlue), under the very same rules. The
+report's `checkpoint` names it; the reasons keep their names (`classic_failed` is the
+failure of the checkpoint's matcher).
+
 The budget is the number of pairs (`max_pairs`), in manifest order; an eligible pair past
 it is `over_budget`, never silently dropped. Each decision carries its reason in words.
 """
@@ -21,7 +26,9 @@ from typing import Any
 
 from .fields import RecoveryError
 
-ESCALATION_SCHEMA_VERSION = "1.0.0"
+ESCALATION_SCHEMA_VERSION = "1.1.0"
+CLASSIC = "classico"
+CHECKPOINTS = {"loftr": "disk-lightglue"}  # ADR-074: the semi-dense matcher follows the sparse one
 ELIGIBLE = ("classic_failed", "sgv_rejected")
 NOT_ELIGIBLE = ("classic_accepted", "classic_reviewable", "classic_problem", "verdict_missing")
 DECISIONS = ("escalated", "not_eligible", "over_budget", "unavailable")
@@ -47,6 +54,12 @@ class Decision:
     eligible: bool
     reason: str  # one of ELIGIBLE or NOT_ELIGIBLE
     detail: str
+
+
+def checkpoint_of(matcher_id: str) -> str:
+    """The matcher whose run and verdicts must come before this one's: the sparse matcher
+    before the semi-dense one (REQ-AI-018), the classic before any other."""
+    return CHECKPOINTS.get(matcher_id, CLASSIC)
 
 
 def judge(pair: Classic) -> Decision:
