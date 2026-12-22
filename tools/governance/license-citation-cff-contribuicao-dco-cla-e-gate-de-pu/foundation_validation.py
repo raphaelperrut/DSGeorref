@@ -30,7 +30,7 @@ PYTHON_SUPPLEMENT = f"{PYTHON_GRAPH}/supplement-http-runtime-v1/supplement.json"
 APPROVED_PYTHON_DIGESTS = {
     f"{PYTHON_GRAPH}/approved-dependency-graph.yaml":
         "3a935da374f08cd79c4707577d699120c1fcf5fa31614ff978226e20661d756f",
-    PYTHON_SUPPLEMENT: "483032281257f0a7623ffaa46eabae0128964ea926ddb2d94dee9f91312f4f08",
+    PYTHON_SUPPLEMENT: "f35125eee2a39cd438263b68d88f6e6d403ccdf5657cd6bf1c70887f01d8d667",
     f"{PYTHON_INPUTS}/resolution-inputs.json":
         "9d2718f7d3d3838a2d0297003ca84289e4d1ac8a957c9cb2c3a12b30b4fc3326",
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/resolution-delta.json":
@@ -44,8 +44,11 @@ APPROVED_PYTHON_DIGESTS = {
     # metadata of the new versions, same wheel kinds as before.
     # 2026-12-14 (Dependabot #1242): fastapi 0.167.0, psycopg 3.3.10, sqlalchemy 2.1.10,
     # uvicorn 0.56.0 and ruff 0.17.7, same dependencies on Python 3.12; same procedure.
-    "pyproject.toml": "8efb2de28be558f7854b48d4e21003bd0dd84fa768934f6da3ceac311a8ee7a6",
-    "uv.lock": "d51ed0602cf848153806a71664148cb30cde5eafb2ea671047d89b3854eff6ab",
+    # 2026-12-21 (Dependabot #1311): fastapi 0.168.3, uvicorn 0.58.0, mypy 2.5.0, pyyaml
+    # 6.0.5 and ruff 0.17.8; mypy 2.5.0 raises its floors, so the pins of mypy-extensions
+    # (1.2.0), librt (0.17.0) and ast-serialize (0.13.1) follow; same procedure.
+    "pyproject.toml": "085277b19e56a579e2b20c6e258ec81dfa75f7554bdd07fd7c2b30ffa3933081",
+    "uv.lock": "8ec82a3db00ff179b7d609286ac93cdafa2700aafec99ae092d99ed66ffa2dcc",
 }
 
 EXPECTED_REQUIREMENTS = [

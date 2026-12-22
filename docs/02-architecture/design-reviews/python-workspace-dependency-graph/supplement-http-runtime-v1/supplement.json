@@ -12,16 +12,16 @@
   "historical_artifact_count_excluding_digest_manifest": 55,
   "composition": "historical selected minus removals, then explicit replacements and additions from resolution-delta.json; historical package metadata reused by reference for unchanged name/version",
   "direct_roots_additional": [
-    "fastapi==0.167.0",
-    "uvicorn==0.56.0",
+    "fastapi==0.168.3",
+    "uvicorn==0.58.0",
     "pydantic==2.14.4"
   ],
   "pins_reconciled": {
-    "mypy": "2.4.1",
+    "mypy": "2.5.0",
     "pytest": "9.2.0",
     "celery": "5.7.0",
     "cryptography": "51.0.1",
-    "ruff": "0.17.7",
+    "ruff": "0.17.8",
     "psycopg": "3.3.10",
     "billiard": "4.3.2",
     "kombu": "5.7.0",
@@ -30,7 +30,7 @@
     "alembic": "1.20.1",
     "pyjwt": "2.15.1",
     "sqlalchemy": "2.1.10",
-    "pyyaml": "6.0.4"
+    "pyyaml": "6.0.5"
   },
   "removals": [
     "tzdata"
@@ -68,7 +68,7 @@
       "alembic==1.20.1",
       "celery==5.7.0",
       "cryptography==51.0.1",
-      "fastapi==0.167.0",
+      "fastapi==0.168.3",
       "numpy==2.5.5",
       "opencv-python-headless==5.1.0.95",
       "psycopg[binary]==3.3.10",
@@ -77,13 +77,13 @@
       "pyproj==3.8.0",
       "rasterio==1.5.2",
       "sqlalchemy==2.1.10",
-      "uvicorn==0.56.0"
+      "uvicorn==0.58.0"
     ],
     "dev": [
       "jsonschema==4.26.0",
-      "mypy==2.4.1",
-      "pyyaml==6.0.4",
-      "ruff==0.17.7"
+      "mypy==2.5.0",
+      "pyyaml==6.0.5",
+      "ruff==0.17.8"
     ],
     "test": [
       "pytest==9.2.0"

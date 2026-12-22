@@ -6,6 +6,6 @@ typing_extensions==4.16.0
 PyJWT==2.15.1
 psycopg[binary]==3.3.10
 cryptography==51.0.1
-fastapi==0.167.0
+fastapi==0.168.3
 pydantic==2.14.4
-uvicorn==0.56.0
+uvicorn==0.58.0
