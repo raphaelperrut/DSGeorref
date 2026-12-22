@@ -40,6 +40,12 @@ As posições do LoFTR concordam entre as três fontes. No AST-10 com gabarito e
 - **Equivalência:** em dois pares reais, as posições do runner diferem das do modelo original em no máximo 0,00004 px.
 - **Registro 1.3.0** (casador `loftr`) e **catálogo de capabilities 1.4.0** (`ia-loftr@1.0.0`). O casador esparso não mudou.
 
+## Implementação do Lote 2: a cascata
+
+- **Escalonamento:** o `georef-escalate` com o pack do LoFTR parte da rodada do DISK + LightGlue e dos vereditos dela (`escalation` 1.1.0, campo `checkpoint`). As regras são as do ADR-051: só escala o par sem homografia ou rejeitado pelo SGV; revisável vai para a pessoa.
+- **Pasta à parte:** a rodada do LoFTR tem candidatos, vereditos, proveniência e entrega próprios, porque a proveniência tem um casador por rodada. Na `reference-cascade` ela conta como mais uma tentativa, e a D17 do ADR-068 escolhe.
+- **Roteiros:** `-PackLoftr` no `lote-operacional.ps1` e no `lote-cascata.ps1`. Sem ele, nada muda.
+
 ## Consequências
 
 - Um plano feito com o catálogo 1.3.0 precisa ser planejado de novo.

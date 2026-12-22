@@ -74,6 +74,7 @@ SCENE_CALLS: dict[str, Any] = {
             "epoch": a.epoch,
             "exclude_tried": a.exclude_tried or [],
             "uncertainty_m": a.uncertainty_m,
+            "verdicts": a.verdicts or [],
         },
     ),
     "reference-next": lambda mod, a: mod.next_file(
@@ -129,6 +130,7 @@ def scene_arguments(action: str, leaf: Any, m: Any) -> None:
         leaf.add_argument("--epoch", nargs=2, type=int, help=m("arg.scene_epoch"))
         leaf.add_argument("--exclude-tried", action="append", help=m("arg.scene_tried"))
         leaf.add_argument("--uncertainty-m", type=float, help=m("arg.scene_uncertainty"))
+        leaf.add_argument("--verdicts", action="append", help=m("arg.scene_verdicts"))
         return
     if action == "reference-plan":
         _plan_arguments(leaf, m)
@@ -158,7 +160,7 @@ def _cascade_arguments(action: str, leaf: Any, m: Any) -> None:
         return
     leaf.add_argument("--search", required=True, help=m("arg.cascade_search"))
     leaf.add_argument("--manifest", help=m("arg.cascade_manifest"))
-    leaf.add_argument("--verdicts", help=m("arg.cascade_verdicts"))
+    leaf.add_argument("--verdicts", action="append", help=m("arg.cascade_verdicts"))
 
 
 def _ask(question: str, default: str | None) -> str:

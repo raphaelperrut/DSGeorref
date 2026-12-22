@@ -116,3 +116,20 @@ def test_the_profile_tries_one_source_after_the_other_without_the_gls1975() -> N
         ("cbers4a-wpm-pan",), ("landsat-tm",), ("landsat-tm",), ("spot-pan", "spot-xs"),
         ("landsat-mss",)]  # fmt: skip
     assert "gls1975" not in {s for step in profile.steps for s in step.sources}
+
+
+def test_the_profile_0_5_takes_spot_scenes_until_the_end_of_the_archive_range() -> None:
+    """EPIC-112 (Owner, 22/12/2026): SPOT 1 to 4 scenes enter by their recording date, up to
+    the last year declared; nothing else changed from 0.4.0."""
+    old, new = (_load(PROFILES / f"busca-espacotemporal-{v}.json") for v in ("0.4.0", "0.5.0"))
+    profile = sc.parse_source_profile(new)
+    years = {s.source_id: s.years for s in profile.sources}
+    assert years["spot-pan"] == years["spot-xs"]
+    spot = [s for s in new["sources"] if s["source_id"].startswith("spot-")]
+    assert [s["years"][1] - s["years"][0] for s in spot] == [22, 22]
+    for document in (old, new):
+        document.pop("profile_version")
+        for source in document["sources"]:
+            if source["source_id"].startswith("spot-"):
+                source.pop("years")
+    assert old == new

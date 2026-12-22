@@ -11,7 +11,8 @@ REQ-AIE-006, REQ-AIE-008).
   1.1.0, que não era usado por nenhum código).
 - `modelpack-verification.schema.json` 1.0.0: o relatório do `ops modelpack-verify`.
 - `modelpack-probe.schema.json` 1.0.0 (Lote 2): o relatório do `ops modelpack-probe`.
-- `escalation.schema.json` 1.0.0 (Lote 3): o `escalation.json` do `ops georef-escalate`.
+- `escalation.schema.json` 1.1.0 (EPIC-050 Lote 3; EPIC-112 Lote 2): o `escalation.json` do
+  `ops georef-escalate`.
 - Exemplos em `examples/`. O pack de exemplo é fictício: dois arquivos pequenos de texto,
   só para mostrar o formato.
 - Domínio: `src/ai/dsgeorref_ai/contexts/ai_recovery/domain/`. Comando:
@@ -141,6 +142,11 @@ par da rodada clássica recebe uma decisão, com o motivo em palavras
 | `classic_problem` | não | o par não rodou no clássico ou não teve veredito utilizável |
 | `verdict_missing` | não | o candidato clássico não tem veredito do SGV |
 
+- **O segundo degrau (EPIC-112, ADR-074):** com o pack do LoFTR, o ponto de partida é a
+  rodada do DISK + LightGlue e os vereditos dela, pelas mesmas regras; `--classic` recebe
+  essa pasta e `checkpoint` diz qual foi. A rodada clássica é recusada como ponto de partida
+  do LoFTR, e a do LightGlue, como a dele próprio. O perfil é o
+  `matching-profile-ia-loftr-0.1.0.example.json`.
 - **Orçamento:** os elegíveis rodam na ordem do manifesto, até `--max-pairs` (padrão 100);
   o resto fica `over_budget`, nunca descartado em silêncio.
 - **Sem ONNX Runtime ou com o pack recusado:** os elegíveis ficam `unavailable`, com o

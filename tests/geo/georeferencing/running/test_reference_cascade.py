@@ -6,6 +6,7 @@ of the same place (step 4 of the profile 0.3.0, the TM excluded) and the SGV acc
 `ops reference-next` then has nothing left, and `ops reference-cascade` keeps the SPOT."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -175,3 +176,53 @@ def test_the_next_round_refuses_inputs_that_do_not_belong_together(
     code, answer = run(str(first[0] / "pedido.json"), "--round", "-", str(first[3]),
                        "--out", str(tmp_path / "c.json"), command="reference-cascade")  # fmt: skip
     assert code == 1, answer
+
+
+def test_the_verdicts_of_two_matchers_over_the_same_pairs_count_together(
+    tmp_path: Path, cascade: dict[str, Any]
+) -> None:
+    """EPIC-112 (ADR-074): when the semi-dense matcher tries again the pairs the sparse one
+    left, a photo either of them had accepted is not looked for any more; alone, the
+    rejection sends it on. `reference-request` does the same with the lot's own pairs."""
+    second = cascade["rounds"][1]
+    strict = _load(SGV / "examples/sgv-profile.example.json")
+    strict["hard_limits"]["min_inliers"] = 100000
+    (tmp_path / "estrito.json").write_text(json.dumps(strict), encoding="utf-8")
+    rejected = tmp_path / "rejeitados"
+    verify = [str(second[2]), "--candidates", str(second[0] / "candidatos")]
+    verify += ["--sgv-profile", str(tmp_path / "estrito.json"), "--out", str(rejected)]
+    run(*verify, "--root", str(cascade["root"]), command="georef-verify")
+    base = [str(second[0] / "pedido.json"), "--search", str(second[1])]
+    base += ["--manifest", str(second[2]), "--verdicts", str(rejected)]
+    code, answer = run(*base, "--out", str(tmp_path / "a.json"), command="reference-next")
+    assert code == 0 and len(answer["photos"]) == 1, answer
+    both = [*base, "--verdicts", str(second[3])]
+    code, answer = run(*both, "--out", str(tmp_path / "b.json"), command="reference-next")
+    assert code == 3 and answer["dropped"][0]["reason"].startswith("aceita pelo SGV")
+    lot = tmp_path / "lot-results.json"
+    row = {"image_id": TARGET, "usable": False, "direct_status": "rejected"}
+    lot.write_text(json.dumps({"lot_id": "lote-teste", "photos": [row]}), encoding="utf-8")
+    ask = [str(lot), "--manifest", str(second[2]), "--verdicts", str(rejected)]
+    code, answer = run(*ask, "--out", str(tmp_path / "c.json"), command="reference-request")
+    assert code == 0, answer
+    ask += ["--verdicts", str(second[3])]
+    code, answer = run(*ask, "--out", str(tmp_path / "d.json"), command="reference-request")
+    assert code == 3 and answer["photos"] == []
+
+
+def test_the_lot_scripts_put_the_semi_dense_matcher_after_the_sparse_one() -> None:
+    """EPIC-112: both scripts escalate from the sparse run and its verdicts, only when the
+    operator gives the pack; the cascade passes both verdict folders on; every command is in
+    the CLI contract and every file they name exists."""
+    contract = _load(next((ROOT / "contracts/contexts/operator_experience/cli").glob("*/cli.json")))
+    for name in ("lote-operacional", "lote-cascata"):
+        script = (ROOT / f"infra/lots/{name}.ps1").read_text(encoding="utf-8-sig")
+        called = set(re.findall(r'Ops "([a-z-]+)"', script))
+        assert "georef-escalate" in called
+        assert all(f"ops {c}" in contract["local_commands"] for c in called), called
+        assert '"--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr' in script
+        assert "if ($PackLoftr) {" in script and '[string]$PackLoftr = ""' in script
+        for path in re.findall(r'"((?:infra|contracts)\\[^"$]+\.json)"', script):
+            assert (ROOT / path.replace("\\", "/")).is_file(), path
+    assert '$Julgados += @("--verdicts", $VeredL)' in script
+    assert "busca-espacotemporal-0.5.0.json" in script

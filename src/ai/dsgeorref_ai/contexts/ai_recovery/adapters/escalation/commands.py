@@ -3,8 +3,9 @@
 [--max-pairs N] [--keypoints N] [--threads N]` (EPIC-050 Lote 3, ADR-051).
 
 The classic run (`ops georef-run`) and its verdicts (`ops georef-verify`) are the
-checkpoint. Every pair of that run is judged (domain/escalation.py): only a classic
-failure or an SGV rejection escalates, within `--max-pairs`. The eligible pairs then run
+checkpoint; for the semi-dense LoFTR pack it is the sparse matcher's run instead (`--classic`
+takes it, ADR-074). Every pair of that run is judged (domain/escalation.py): only a failure
+or an SGV rejection escalates, within `--max-pairs`. The eligible pairs then run
 again with the AI matcher, through the same pipeline (`georef-run` with an external run),
 into `--out`; a `georef-verify` of `--out` judges them like any other candidate.
 `escalation.json` in `--out` lists every pair of the classic run with its decision and
@@ -33,8 +34,16 @@ from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.masking import SUM
 from dsgeorref_geo.contexts.geometric_quality.domain import corpus
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 
-from ...domain import RecoveryError, RunnerSettings
-from ...domain.escalation import ESCALATION_SCHEMA_VERSION, Classic, Decision, pair_row, plan
+from ...domain import RecoveryError, RunnerSettings, parse_manifest
+from ...domain.escalation import (
+    CLASSIC,
+    ESCALATION_SCHEMA_VERSION,
+    Classic,
+    Decision,
+    checkpoint_of,
+    pair_row,
+    plan,
+)
 from ..modelpacks.loading import LoadedMatcher, PackRefused, load_matcher
 from ..onnx.runtime import ModelUnreadable, RuntimeUnavailable
 
@@ -59,15 +68,29 @@ def _same_sources(run: Mapping[str, Any], search: Path | None, masks: Path | Non
         )
 
 
+def _checkpoint(pack: Pack) -> str:
+    """The matcher that must have run before this pack's; a manifest that cannot be read
+    is told later, as an unavailable matcher."""
+    try:
+        return checkpoint_of(parse_manifest(load(pack[0], "manifesto do pack")).matcher_id)
+    except (ValueError, OSError):
+        return CLASSIC
+
+
 def _classic(
-    manifest_path: Path, folder: Path, verdicts: Path
+    manifest_path: Path, folder: Path, verdicts: Path, expected: str
 ) -> tuple[corpus.Manifest, dict[str, Any], list[Classic]]:
     manifest = corpus.validate(corpus.parse(load(manifest_path, "manifesto")))
     run = load(folder / "run.json", "run.json da rodada clássica")
     if not isinstance(run, dict) or run.get("corpus_digest") != manifest.digest:
         raise corpus.CorpusError("a rodada clássica é de outro corpus (corpus_digest)")
-    if run.get("runner", {}).get("kind") != "classic":
-        raise corpus.CorpusError("--classic precisa ser uma rodada do casador clássico")
+    runner = run.get("runner", {})
+    found = CLASSIC if runner.get("kind") == "classic" else runner.get("runner_id")
+    if found != expected:
+        raise corpus.CorpusError(
+            f"--classic precisa ser uma rodada do casador {expected}, que vem antes deste; "
+            f"esta é do {found}"
+        )
     candidates: dict[str, dict[str, Any]] = {}
     for row in run["pairs"]:
         if "problem" not in row:
@@ -175,12 +198,14 @@ def _header(
     folders: tuple[Path, Path],  # classic run, verdicts
     loaded: LoadedMatcher | None,
     budget: dict[str, int],
+    checkpoint: str,
 ) -> dict[str, Any]:
     classic, verdicts = folders
     return {
         "schema_version": ESCALATION_SCHEMA_VERSION,
         "corpus_id": manifest.corpus_id,
         "corpus_digest": manifest.digest,
+        "checkpoint": checkpoint,
         "classic": {
             "run_profile": run.get("profile"),
             "run_sha256": _sha(classic / "run.json"),
@@ -204,7 +229,8 @@ def escalate_file(
     started = time.monotonic()
     try:
         settings = RunnerSettings(options["keypoints"], options["threads"])
-        manifest, run, pairs = _classic(manifest_path, classic, verdicts)
+        checkpoint = _checkpoint(pack)
+        manifest, run, pairs = _classic(manifest_path, classic, verdicts, checkpoint)
         _same_sources(run, options.get("search"), options.get("masks"))
         if out.resolve() in (classic.resolve(), verdicts.resolve()) or (out / REPORT).exists():
             raise corpus.CorpusError("--out deve ser uma pasta nova, sem escalonamento anterior")
@@ -223,9 +249,8 @@ def escalate_file(
     rows = _rows(pairs, decisions, late, ai)
     count = _count(rows)
     budget = {"max_pairs": options["max_pairs"], "max_keypoints": settings.max_keypoints}
-    report = _header(
-        manifest, run, (classic, verdicts), loaded, budget | {"threads": settings.threads}
-    )
+    budget |= {"threads": settings.threads}
+    report = _header(manifest, run, (classic, verdicts), loaded, budget, checkpoint)
     report |= {
         "ok": count["over_budget"] + count["unavailable"] + count["ai_problems"] == 0,
         "available": loaded is not None or not chosen,

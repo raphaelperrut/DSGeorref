@@ -354,6 +354,7 @@ contracts/contexts/geometric_quality/geo/strong-geometric-verifier/examples/sgv-
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-0.2.0.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-0.3.0.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/matching-profile-ia-loftr-0.1.0.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/aquisicao/acquisition-policy.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/aquisicao/acquisition-consent.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/aquisicao/acquisition-ledger.schema.json,BC-005,contexts,VERSIONED,NO
