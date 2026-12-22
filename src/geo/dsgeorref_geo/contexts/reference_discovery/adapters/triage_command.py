@@ -20,26 +20,25 @@ from ..domain.triage import (
     ranked,
     truth_positions,
 )
-from .geopackage import Layer, write_geopackage
-from .triage import SHEETS, SIRGAS, Sheet, _cached, _footprint, _score, query, read_sheets
+from .triage import SHEETS, Sheet, _cached, _score, footprint, query, read_sheets
+from .triage_outputs import write_layers
 
 NEAR_DEG = 0.76  # a sheet and its 8 neighbours (sheets are 0.5 degree)
 PROGRESS = 100
 NOTHING, UNUSABLE = 3, 1
 
 
-def _centre(sheet: Sheet) -> tuple[float, float]:
+def centre_of(sheet: Sheet) -> tuple[float, float]:
     west, south, east, north = sheet["bounds"]
     return (west + east) / 2, (south + north) / 2
 
 
-def _owned(result: dict[str, Any], sheet: Sheet, context: Mapping[str, Any]) -> dict[str, Any]:
+def owned(result: dict[str, Any], sheet: Sheet, size_m: tuple[float, float]) -> dict[str, Any]:
     """A match counts for the sheet that holds the centre of the mosaic: the block of
     neighbours only lets a mosaic across a sheet border match whole."""
     if not result["inliers"]:
         return result
-    width, height = context["size_m"]
-    corners = _footprint(result, _centre(sheet), (width, height))
+    corners = footprint(result, centre_of(sheet), size_m)
     lon = sum(c[0] for c in corners) / 4
     lat = sum(c[1] for c in corners) / 4
     west, south, east, north = sheet["bounds"]
@@ -57,12 +56,12 @@ def stage(
     profile, target_m, q = context["profile"], context["target_m"], context["query"]
     cache = Path(context["cache"]) / name
     cache.mkdir(parents=True, exist_ok=True)
-    centres = np.array([_centre(s) for s in every])
+    centres = np.array([centre_of(s) for s in every])
     memory: dict[int, Any] = {}
     rows = []
     with rasterio.open(raster) as src:
         for k, sheet in enumerate(wanted, 1):
-            cx, cy = _centre(sheet)
+            cx, cy = centre_of(sheet)
             near = np.where(
                 (abs(centres[:, 0] - cx) < NEAR_DEG) & (abs(centres[:, 1] - cy) < NEAR_DEG)
             )[0]
@@ -75,7 +74,7 @@ def stage(
                     )
                 parts.append(memory[other["fid"]])
             block = (np.vstack([p["lonlat"] for p in parts]), np.vstack([p["desc"] for p in parts]))
-            result = _owned(_score(q, block, (cx, cy), profile, target_m), sheet, context)
+            result = owned(_score(q, block, (cx, cy), profile, target_m), sheet, context["size_m"])
             rows.append({"fid": sheet["fid"], "inom": sheet["inom"], "mi": sheet["mi"], **result})
             if len(memory) > 400:
                 memory.clear()
@@ -84,7 +83,7 @@ def stage(
     return rows
 
 
-def _mosaic(path: Path, component: str | None) -> tuple[Path, str]:
+def mosaic_of(path: Path, component: str | None) -> tuple[Path, str]:
     file = path / "mosaico-relativo.json" if path.is_dir() else path
     document = json.loads(file.read_text(encoding="utf-8"))
     built = [
@@ -96,11 +95,6 @@ def _mosaic(path: Path, component: str | None) -> tuple[Path, str]:
     return raster, hashlib.sha256(raster.read_bytes()).hexdigest()
 
 
-def _rectangle(bounds: Sequence[float]) -> tuple[tuple[float, float], ...]:
-    west, south, east, north = bounds
-    return ((west, south), (east, south), (east, north), (west, north), (west, south))
-
-
 SHEET_FIELDS = (
     ("mi", str),
     ("inom", str),
@@ -110,6 +104,15 @@ SHEET_FIELDS = (
     ("busca_tm", str),
     ("posicao_tm", int),
     ("inliers_tm", int),
+)
+
+
+CANDIDATE_FIELDS = (
+    ("position", int),
+    ("mi", str),
+    ("inom", str),
+    ("inliers_coarse", int),
+    ("inliers_fine", int),
 )
 
 
@@ -137,50 +140,6 @@ def sheet_rows(
     return rows
 
 
-def _outputs(
-    out: Path,
-    candidates: Sequence[Mapping[str, Any]],
-    by_fid: Mapping[int, Sheet],
-    rows: Sequence[Mapping[str, Any]],
-) -> None:
-    fields = (
-        ("position", int),
-        ("mi", str),
-        ("inom", str),
-        ("inliers_coarse", int),
-        ("inliers_fine", int),
-    )
-    sheets = tuple(
-        (_rectangle(by_fid[c["fid"]]["bounds"]), {k: c[k] for k, _ in fields}) for c in candidates
-    )
-    feet = tuple(
-        (
-            tuple(map(tuple, c["footprint"] + [c["footprint"][0]])),
-            {"position": c["position"], "mi": c["mi"]},
-        )
-        for c in candidates
-        if c.get("footprint")
-    )
-    (out / "triagem.gpkg").unlink(missing_ok=True)  # a new run replaces its own output
-    write_geopackage(
-        out / "triagem.gpkg",
-        SIRGAS,
-        [
-            Layer("candidatas", "POLYGON", fields, sheets),
-            Layer("pegadas", "POLYGON", (("position", int), ("mi", str)), feet),
-            Layer(
-                "folhas",
-                "POLYGON",
-                SHEET_FIELDS,
-                tuple(
-                    (_rectangle(by_fid[r["fid"]]["bounds"]), {k: r[k] for k, _ in SHEET_FIELDS})
-                    for r in rows
-                ),
-            ),
-        ],
-    )
-
-
 def _candidates(
     coarse: Sequence[Mapping[str, Any]],
     fine: Sequence[Mapping[str, Any]],
@@ -205,16 +164,18 @@ def _candidates(
                 "inliers_fine": row["inliers"],
                 "scale": row["scale"],
                 "rotation_deg": row["rotation_deg"],
-                "footprint": _footprint(row, centre, size_m),
+                "footprint": footprint(row, centre, size_m),
             }
         )
     return found
 
 
 def _inputs(path: Path, options: Mapping[str, Any]) -> dict[str, Any]:
-    raster, raster_sha = _mosaic(path, options.get("component"))
+    raster, raster_sha = mosaic_of(path, options.get("component"))
     profile = parse_profile(json.loads(Path(options["profile"]).read_text(encoding="utf-8")))
     sheets = read_sheets(Path(options.get("sheets") or SHEETS))
+    if not options.get("fine"):
+        raise TriageError("a triagem clássica precisa do mosaico nacional fino (--fine)")
     gsd = float(options["gsd_m"])
     if not 0.1 <= gsd <= 100:
         raise TriageError("--gsd-m entre 0,1 e 100")
@@ -303,7 +264,12 @@ def triage_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any],
     document = _report(given, options, found, candidates)
     text = json.dumps(document, indent=2, ensure_ascii=False) + "\n"
     (out / "triagem.json").write_text(text, encoding="utf-8")
-    _outputs(out, candidates, by_fid, sheet_rows(found, candidates))
+    write_layers(
+        out,
+        by_fid,
+        (CANDIDATE_FIELDS, candidates),
+        (SHEET_FIELDS, sheet_rows(found, candidates)),
+    )
     keys = ("position", "mi", "inom", "inliers_fine")
     listed = [{k: c[k] for k in keys} for c in candidates]
     report = {

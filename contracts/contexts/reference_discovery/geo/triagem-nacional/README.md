@@ -20,3 +20,23 @@ folha MI 1:100.000 a folha.
 - **Regra:** a triagem só descarta. Quem aceita é o operador, e depois a cascata e o SGV de
   cada foto.
 - **Perfil:** `triage-profile.schema.json`; oficial em `infra/triage-profiles/`.
+
+## Com os casadores de IA (EPIC-112 Lote 2, ADR-074)
+
+Com `--modelpack` e `--pack-dir` (repetíveis, na mesma ordem) e `--registry`, a triagem usa
+os casadores de IA que o perfil 2.0.0 declara, na ordem dele. Sem `--modelpack`, nada muda.
+
+- **Cada folha** é lida do mosaico nacional com uma margem em volta e casada com o mosaico
+  relativo inteiro. Vale a similaridade (rotação livre, escala perto de 1) e a folha que
+  contém o centro do mosaico. Folha quase sem imagem não é casada.
+- **Ordem:** o primeiro casador vê todas as folhas. O seguinte vê as `keep` melhores ou,
+  quando o primeiro não achou nenhuma, todas. As candidatas saem em ordem da soma dos inliers.
+- **Giro:** os casadores de IA só reconhecem o lugar com o mosaico a poucos graus do norte.
+  `rotations_deg` diz os giros que cada um tenta; do segundo em diante, somam-se ao giro que o
+  anterior achou naquela folha.
+- **Tempo:** `budget_hours` por execução. Cada folha casada fica no cache na hora; ao rodar de
+  novo o mesmo comando, a busca continua de onde parou. O `complete` diz se terminou.
+- **Saída:** `triagem.json` 2.0.0 (`matcher-triage.schema.json`) e o mesmo `triagem.gpkg`. Na
+  camada `folhas`, cada casador tem os campos `busca_`, `posicao_` e `inliers_` com o nome dele.
+- **Perfil:** `matcher-triage-profile.schema.json`; oficial em
+  `infra/triage-profiles/triagem-nacional-0.2.0.json`.

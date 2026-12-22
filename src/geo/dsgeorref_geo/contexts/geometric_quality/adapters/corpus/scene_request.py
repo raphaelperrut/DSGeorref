@@ -76,6 +76,12 @@ def _epoch(manifest: Mapping[str, Any], photos: list[str], given: Any) -> list[i
     return [min(decades), max(decades) + 9] if decades else None
 
 
+def _left(lot: Mapping[str, Any], options: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    """The photos without a usable result, nor one accepted in `--verdicts` (EPIC-112)."""
+    solved = accepted_photos(Path(options["manifest"]), options.get("verdicts") or [])
+    return [p for p in lot["photos"] if not p["usable"] and p["image_id"] not in solved]
+
+
 def request_file(lot_path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
     """`options`: manifest, out, candidates, epoch, exclude_tried, uncertainty_m, verdicts."""
     try:
@@ -89,11 +95,8 @@ def request_file(lot_path: Path, options: Mapping[str, Any]) -> tuple[dict[str, 
         uncertainty = float(options.get("uncertainty_m") or CANDIDATE_UNCERTAINTY_M)
         tried = sorted(set(options.get("exclude_tried") or []))
         positive = {p["target_asset_id"]: p for p in manifest["pairs"] if p["kind"] == "positive"}
-        solved = accepted_photos(Path(options["manifest"]), options.get("verdicts") or [])
         rows, photos = [], []
-        for photo in lot["photos"]:
-            if photo["usable"] or photo["image_id"] in solved:
-                continue
+        for photo in _left(lot, options):
             image = photo["image_id"]
             area, margin, origin = _area(positive.get(image), candidates, uncertainty)
             attempted = photo.get("direct_status") not in (None, "unreported")

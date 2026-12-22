@@ -379,4 +379,6 @@ contracts/contexts/relative_mosaic/geo/mosaico-relativo/examples/relative-mosaic
 contracts/contexts/reference_discovery/geo/triagem-nacional/README.md,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/triagem-nacional/reference-triage.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/triagem-nacional/triage-profile.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/triagem-nacional/matcher-triage-profile.schema.json,BC-005,contexts,VERSIONED,NO
+contracts/contexts/reference_discovery/geo/triagem-nacional/matcher-triage.schema.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/triagem-nacional/examples/triage-profile.example.json,BC-005,contexts,VERSIONED,NO
