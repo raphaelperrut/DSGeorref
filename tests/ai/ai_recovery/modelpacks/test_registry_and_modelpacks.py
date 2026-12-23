@@ -243,7 +243,7 @@ def test_independent_ai_capability_lifecycle_and_promotion(tmp_path: Path) -> No
     assert _verify(tmp_path, manifest, rolled)[1] == 0
     classic = parsed.matchers[0]
     assert classic.kind == "classic" and classic.packs == () and not classic.opt_in
-    # the official registry: the DISK + LightGlue pack was promoted by the EPIC-050 benchmark;
-    # the LoFTR pack is provisional until the EPIC-112 one
+    # the official registry: the DISK + LightGlue pack was promoted by the EPIC-050 benchmark,
+    # and the LoFTR one by the EPIC-112 one
     official = parse_registry(_json(OFFICIAL))
-    assert [p.status for m in official.matchers for p in m.packs] == ["promoted", "provisional"]
+    assert [p.status for m in official.matchers for p in m.packs] == ["promoted", "promoted"]

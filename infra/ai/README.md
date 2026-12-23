@@ -9,13 +9,14 @@
   atrás, o pin passa a `disabled` (fica registrado e nunca roda) e o casador clássico
   segue intacto.
 - `model-packs/loftr-outdoor-onnx-1.0.0.json`: o manifesto do pack LoFTR (semi-denso,
-  ADR-074), `provisional` até o benchmark do EPIC-112 Lote 3.
+  ADR-074), `promoted` pelo benchmark do EPIC-112 Lote 3
+  (`infra/benchmarks/corpora/ast10-mi1991/benchmark-epic-112-loftr.json`).
 
 | Casador | Capability | Pack pinado | Status |
 |---|---|---|---|
 | `classico` | `classico@1.0.0` | nenhum (não usa modelo) | — |
 | `disk-lightglue` | `ia-lightglue@1.0.0` | `disk-lightglue-onnx` 1.0.0 | `promoted` |
-| `loftr` | `ia-loftr@1.0.0` | `loftr-outdoor-onnx` 1.0.0 | `provisional` |
+| `loftr` | `ia-loftr@1.0.0` | `loftr-outdoor-onnx` 1.0.0 | `promoted` |
 
 ## Instalar a IA (opcional)
 

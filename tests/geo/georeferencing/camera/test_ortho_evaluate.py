@@ -106,3 +106,33 @@ def test_the_ast10_benchmark_summaries_follow_from_its_pairs() -> None:
             medians[split, points] = found["summary"]["median_rmse_m"]["camera"]
     for split in ("development", "validation_protected"):
         assert medians[split, "putatives"] < medians[split, "inliers"]
+
+
+def test_the_loftr_benchmark_supports_its_promotion() -> None:
+    """EPIC-112 Lote 3 (Owner's run, 23/12/2026): the summaries follow from the pairs, every
+    positive has a usable verdict and no negative is accepted or reviewable."""
+    root = Path(__file__).resolve().parents[4]
+    corpus = root / "infra/benchmarks/corpora/ast10-mi1991"
+    benchmark = json.loads((corpus / "benchmark-epic-112-loftr.json").read_text(encoding="utf-8"))
+    seen = {"positive": 0, "negative": 0}
+    for split in benchmark["splits"].values():
+        summary, pairs = split["summary"], split["pairs"]
+        good = [p for p in pairs if p["kind"] == "positive"]
+        rows = [
+            {
+                "rmse_m": p["homography_rmse_m"],
+                "camera": {"rmse_m": p["camera_rmse_m"]},
+                "camera_plausible": p["camera_plausible"],
+                "product": {"product": p["product"]},
+                "product_rmse_m": p["product_rmse_m"],
+            }
+            for p in good
+        ]
+        assert ortho_summary(rows) == summary["ortho"]
+        verdicts = [p["verdict"] for p in good]
+        assert verdicts.count("accepted") == summary["positives_accepted"]
+        assert set(verdicts) <= {"accepted", "reviewable"}
+        assert {p["verdict"] for p in pairs if p["kind"] == "negative"} == {"rejected"}
+        for pair in pairs:
+            seen[pair["kind"]] += 1
+    assert seen == {"positive": 23, "negative": 11}

@@ -94,6 +94,8 @@ O padrão do sistema é não ter gabarito, e muitas vezes nem a área. Na noite 
 - **A análise do Brasil fica guardada** (`reference-triage --features`): metade do tempo era o LoFTR reanalisar as mesmas folhas. Fica só o mapa grosso, em meia precisão (5,4 MB por folha, uns 16 GB). O mapa fino, que levaria a uns 150 GB, não é guardado: serve para acertar a posição dentro da célula, e quem posiciona é o DISK + LightGlue, nas 40 melhores. Em 43 folhas, a certa ficou com 36 inliers contra 10 (com o refino, 42 contra 9).
 - **Pixel fixo:** um mosaico comprido demais para o LoFTR vai em pedaços sobrepostos, julgados juntos. Antes o pixel crescia, e a análise guardada não serviria.
 - `lote-nacional.ps1` faz mosaico, busca e posição; `lote-cascata.ps1 -Posicoes` continua daí.
+- **Ponta a ponta:** com essas posições, a cascata do Owner de 23/12 aceitou as 14 fotos, as 14 em ortofoto, com 12 m de mediana entre vizinhas e 28 m no pior par.
+- **Promoção do pack:** no AST-10, contra o gabarito, o LoFTR estimou os 23 positivos (20 aceitos, 3 revisáveis) e nenhum dos 11 negativos foi aceito (`benchmark-epic-112-loftr.json`). O DISK + LightGlue tinha 22 estimados e 16 aceitos nos mesmos pares.
 - **Limites:** um lote só; mosaico a poucos graus do norte; as fotos têm de se sobrepor.
 
 ## Consequências
