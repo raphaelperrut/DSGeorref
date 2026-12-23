@@ -117,4 +117,11 @@ Nas 14 fotos de Piracanjuba, a ortofoto encaixava pior nas vizinhas que a homogr
 - A pose ganha a **afinidade da imagem** (proporção e cisalhamento), estimada por foto junto com a posição e a orientação. A focal e o ponto principal continuam os do perfil da câmera.
 - É opção do perfil: `ortho-profile` 1.3.0, `fit.refine`. O `ortorretificacao-0.4.0` a liga e passa a ser o padrão do `ops project-setup`. Projetos feitos com o 0.3.0 seguem como antes, até rodar o `project-setup` de novo.
 - No TM, a distância mediana entre vizinhas foi de 31,9 m pela homografia, 46,5 m pela câmera de pixel quadrado e 9,3 m pela câmera com afinidade.
-- O limite de relevo continua em 200 m. A medida sugere que 150 m seria melhor neste lote; mudar é decisão do Owner.
+- O limite de relevo do `ortorretificacao-0.4.0` continua em 200 m.
+
+## Emenda de 23/12/2026: ortofoto a partir de 150 m de relevo
+
+Decidido pelo Owner. O limite de 200 m vinha da câmera de pixel quadrado. Com a afinidade da imagem, a ortofoto encaixa melhor também em relevo menor: na mistura de CBERS e TM da segunda cascata de Piracanjuba, a distância mediana entre vizinhas foi de 32,2 m só com homografia, 25,2 m com o limite de 200 m e 13,9 m com o de 150 m. O relevo das 14 fotos vai de 158 a 235 m, então as 14 saem em ortofoto.
+
+- O `ortorretificacao-0.5.0` traz o limite de 150 m e passa a ser o padrão do `ops project-setup`. O resto é igual ao 0.4.0.
+- Medido num lote só, sem gabarito: o limite segue provisório. Abaixo de 150 m não foi medido.
