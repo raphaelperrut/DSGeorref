@@ -9,9 +9,10 @@ never overwritten (outputs are immutable: a new render goes to a new folder). On
 failure nothing is published and the staging folder is removed.
 
 Roles (REQ-CRS-006): `technical.tif` is the canonical output, in the CRS of the reference
-the homography maps to; `delivery.tif` (EPSG:4674) is a derivative of the same photo and
-homography, rendered straight from the original, never a replacement. Tags
-`DSGEOREF_ROLE` say which is which; both are in the same provenance, with the same inputs.
+the homography maps to, or in SIRGAS 2000 / UTM when the output profile says so (crs.py);
+`delivery.tif` (EPSG:4674) is a derivative of the same photo and homography, rendered
+straight from the original, never a replacement. Tags `DSGEOREF_ROLE` say which is which;
+both are in the same provenance, with the same inputs.
 
 Files: `output-grid.json`, `technical.tif`, `technical.validity.tif`, `delivery.tif`,
 `delivery.validity.tif`, `render.json` (what was made, by SHA-256), with a lineage,
@@ -22,7 +23,7 @@ to make the folder an immutable ArtifactSet; until then the folder is a work pro
 
 With `Names(stem)` (the photo's original name, `ops georef-render`), the files of every
 photo share one folder and carry that name: `<stem>_georref_epsg_<code>.tif` for each COG
-(the EPSG code of its CRS: the reference's for the technical one, 4674 for the delivery
+(the EPSG code of its CRS; 4674 for the delivery
 one), its `.validity.tif`, and `<stem>_georref.render.json`, `.provenance.json`,
 `.publication-request.json` and the rest. Each file is moved in only after all of the
 photo's files passed, and none of the photo's names may already be there.
@@ -40,7 +41,7 @@ from ...domain import homography as hg
 from ...domain import output as out
 from ..publication import REQUEST, write_request
 from .cog import write_cog, write_validity
-from .crs import transforms
+from .crs import output_transforms
 from .ortho import Product, area, dem_summary, lineage_of, locator
 from .ortho import tags as product_tags
 from .provenancing import now, provenance_digest, render_provenance
@@ -134,8 +135,10 @@ def _kind(
     if homography is None:
         raise out.OutputRefused("candidato sem homografia: nada a renderizar")
     grid = out.grid_from(document[kind])
-    crs = transforms(homography.frame.crs, profile.delivery_crs)
+    crs = output_transforms(homography, source.renderable.target_size, profile)
     to_technical = crs.to_technical if kind == "delivery" else None
+    if kind == "technical" and crs.technical is not None:
+        to_technical = crs.technical.to_map
     raw, mask_raw = staging / f"{kind}.raw.tif", staging / f"{kind}.mask.raw.tif"
     pose, dem = source.product.pose, None
     locate = None
@@ -179,12 +182,19 @@ def _publish(
         report["provenance_sha256"] = provenance_digest(document)
 
 
-def _terrain(product: Product, document: Mapping[str, Any]) -> tuple[Any, Any]:
-    """The terrain model over the technical grid, read once, when the orthophoto was chosen."""
-    if product.product != "orthophoto" or product.window is None or product.pose is None:
+def _terrain(source: Source, document: Mapping[str, Any], crs: out.Transforms) -> tuple[Any, Any]:
+    """The terrain model over the technical grid, in the homography's map CRS (the pose's),
+    read once, when the orthophoto was chosen."""
+    product, homography = source.product, source.renderable.homography
+    if (
+        homography is None
+        or product.product != "orthophoto"
+        or product.window is None
+        or product.pose is None
+    ):
         return None, None
     grid = out.grid_from(document["technical"])
-    terrain = product.window(area(grid), grid.crs)
+    terrain = product.window(area(grid, crs.technical), homography.frame.crs)
     return terrain, dem_summary(terrain.provenance)
 
 
@@ -202,11 +212,11 @@ def render_source(
     started, renderable = now(), source.renderable
     if renderable.homography is None:
         raise out.OutputRefused("candidato sem homografia: nada a renderizar")
-    names = names.bound(renderable.homography.frame.crs, profile.delivery_crs)
+    crs = output_transforms(renderable.homography, renderable.target_size, profile)
+    names = names.bound(crs.technical_crs(renderable.homography.frame.crs), profile.delivery_crs)
     _free(destination, names)
-    crs = transforms(renderable.homography.frame.crs, profile.delivery_crs)
     document = out.output_grid(renderable, source.sha256, profile, capture, crs)
-    terrain, dem = _terrain(source.product, document)
+    terrain, dem = _terrain(source, document, crs)
     if dem is not None and lineage is not None:
         inputs, policy = lineage_of(dem)
         lineage = {

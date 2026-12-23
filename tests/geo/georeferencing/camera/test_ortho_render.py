@@ -22,6 +22,7 @@ from dsgeorref_geo.contexts.georeferencing.adapters.camera.setup import (
     no_terminal,
     project_setup_file,
 )
+from dsgeorref_geo.contexts.georeferencing.adapters.output.crs import sirgas_utm
 from dsgeorref_geo.contexts.georeferencing.adapters.output.ortho import Product, locator
 from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
 from dsgeorref_geo.contexts.georeferencing.domain import camera as cam
@@ -305,3 +306,69 @@ def test_a_reviewable_photo_is_rendered_only_as_an_orthophoto(
     )
     product, reason = _product("reviewable", False, chooser, pose)
     assert product is None and reason == "veredito reviewable sem ortofoto (relief_below_threshold)"
+
+
+NORTH_M = 10_000_000.0  # the false northing of the southern zones
+SIRGAS = GEO / "saida-cog/examples/output-profile-0.2.0.example.json"
+
+
+def test_the_technical_grid_in_sirgas_utm_of_the_photos_hemisphere(scene: dict[str, Any]) -> None:
+    """EPIC-112 Lote 3: a photo matched against a scene in the northern zone (Landsat, with
+    negative northings) comes out in SIRGAS 2000 / UTM south, pixel by pixel what it is when
+    the reference is in the southern zone, as a homography and as an orthophoto (whose
+    terrain model is still read in the pose's CRS)."""
+    document = _load(SIRGAS)
+    jsonschema.validate(document, _load(GEO / "saida-cog/output-profile.schema.json"))
+    document["cog"].update(block_px=256, overview_min_px=128)
+    profile = out.parse_output_profile(document)
+    north = json.loads(json.dumps(scene["candidate"]))
+    south_crs = north["reference"]["crs"]
+    assert south_crs == "EPSG:32723"
+    text = json.dumps(north).replace("EPSG:32723", "EPSG:32623")
+    north = json.loads(text)
+    rows = north["homography"]
+    rows[1] = [a - NORTH_M * b for a, b in zip(rows[1], rows[2], strict=True)]
+    for name in ("window", "bounds"):
+        if isinstance(north["reference"].get(name), list):
+            north["reference"][name] = [
+                v - NORTH_M * (k % 2) for k, v in enumerate(north["reference"][name])
+            ]
+    flat = Flat(scene["reader"].window((215000, 8495000, 225000, 8505000), WORK).provenance)
+    down = np.array([[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]])
+    centre = (CENTRE[0], CENTRE[1] - NORTH_M, CENTRE[2])
+    asked = []
+
+    def window(bounds: Any, crs: str) -> Flat:
+        asked.append((bounds, crs))
+        return flat
+
+    pose = cam.pose_of(down, centre, FOCAL, (SIZE[0] / 2, SIZE[1] / 2))
+    ortho = Product("orthophoto", "orthophoto", pose, "a" * 64, window)
+    found = {}
+    for name, (candidate, product) in {
+        "sul": (scene["candidate"], None),
+        "norte": (north, None),
+        "norte-orto": (north, ortho),
+    }.items():
+        target = scene["base"] / f"sirgas-{name}"
+        render_photo(scene["photo"], candidate, profile, None, target, None, None, product)
+        with rasterio.open(target / "technical.tif") as src:
+            found[name] = (src.read(1), src.transform, src.crs.to_epsg())
+    assert {f[2] for f in found.values()} == {31983}
+    assert found["sul"][1].almost_equals(found["norte"][1], 1e-3)
+    assert found["norte"][1].f > 8_000_000
+    assert np.abs(found["sul"][0].astype(int) - found["norte"][0].astype(int)).max() <= 1
+    assert (found["norte-orto"][0] > 0).mean() > 0.5
+    ((left, bottom, right, top), crs), *_ = asked
+    assert crs == "EPSG:32623" and bottom < top < 0 and left < right
+
+
+def test_the_output_crs_is_only_changed_within_a_known_utm_zone() -> None:
+    assert sirgas_utm("EPSG:32622", -17.3) == sirgas_utm("EPSG:32722", -17.3) == "EPSG:31982"
+    assert sirgas_utm("EPSG:32620", 3.0) == "EPSG:31974"
+    for kept in ("EPSG:31983", "EPSG:5880", "EPSG:32633", "EPSG:29193"):
+        assert sirgas_utm(kept, -17.3) == kept
+    old = _load(OUTPUT)
+    old["grid"]["technical_crs"] = "reference"
+    with pytest.raises(ValueError, match="technical_crs"):
+        out.parse_output_profile(old)

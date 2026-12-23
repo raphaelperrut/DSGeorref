@@ -3,7 +3,8 @@ document the renderer follows (Lote 2).
 
 Two grids, each to be rendered straight from the original photo, in one resampling:
 - technical, the canonical one: the homography's map CRS (metres, the CRS the SGV
-  measured in), pixel of the native resolution;
+  measured in), or the one the profile asks for (`Transforms.technical`), pixel of the
+  native resolution;
 - delivery: EPSG:4674 (longitude, latitude in degrees), pixel sizes in degrees that keep
   the same ground resolution at the footprint's centre, along each axis.
 Both cover the photo's whole footprint, margins included: the outline is densified, so the
@@ -44,11 +45,25 @@ class Renderable(Protocol):
 
 
 @dataclass(frozen=True)
+class Technical:
+    """A technical CRS other than the homography's map CRS, and the way to and from it."""
+
+    crs: str
+    from_map: Transform
+    to_map: Transform
+
+
+@dataclass(frozen=True)
 class Transforms:
-    """Between the homography's map CRS (technical) and the delivery CRS (lon, lat)."""
+    """Between the homography's map CRS (technical) and the delivery CRS (lon, lat);
+    `technical` when the technical grid has a CRS of its own."""
 
     to_delivery: Transform
     to_technical: Transform
+    technical: Technical | None = None
+
+    def technical_crs(self, map_crs: str) -> str:
+        return map_crs if self.technical is None else self.technical.crs
 
 
 def _grid_document(grid: Grid, axis_order: str, unit: str) -> dict[str, Any]:
@@ -86,7 +101,11 @@ def grids(
     size = candidate.target_size
     east, north = to_map(homography, *boundary(size, profile.edge_samples))
     pixel = measured.pixel_m
-    technical = snapped(homography.frame.crs, east, north, pixel, pixel)
+    if crs.technical is None:
+        technical = snapped(homography.frame.crs, east, north, pixel, pixel)
+    else:
+        moved = crs.technical.from_map(east, north)
+        technical = snapped(crs.technical.crs, *moved, pixel, pixel)
     lon, lat = crs.to_delivery(east, north)
     centre = crs.to_delivery(*to_map(homography, np.array([size[0] / 2]), np.array([size[1] / 2])))
     dlon, dlat = _degrees(pixel, (float(centre[0][0]), float(centre[1][0])), crs)

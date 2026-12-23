@@ -5,7 +5,7 @@ define o perfil e as grades; o Lote 2 renderiza, grava os COGs e os valida; o Lo
 traz a proveniência, os papéis canônico e derivado, a etapa `output` do ProcessingPlan
 e a demonstração no AST-10.
 
-- `output-profile.schema.json` 1.0.0: o perfil de saída (OutputProfile).
+- `output-profile.schema.json` 1.1.0: o perfil de saída (OutputProfile). O 1.0.0 continua lido.
 - `capture-metadata.schema.json` 1.0.0: o que se sabe do voo e da digitalização, tudo
   opcional.
 - `output-grid.schema.json` 1.0.0: as grades que o renderizador segue.
@@ -42,7 +42,7 @@ Nunca se reprojeta um raster já reamostrado, porque isso perde nitidez e borra 
 
 | | Técnica (canônica) | Entrega |
 |---|---|---|
-| CRS | o da referência (UTM, EPSG:32723 no AST-10) | EPSG:4674 (SIRGAS 2000) |
+| CRS | o da referência (UTM, EPSG:32723 no AST-10) ou SIRGAS 2000 / UTM, pelo perfil | EPSG:4674 (SIRGAS 2000) |
 | Eixos | leste, norte (metros) | longitude, latitude (graus) |
 | Pixel | o nativo | em graus, com a mesma resolução em metros no centro da pegada, em cada eixo |
 
@@ -206,3 +206,15 @@ dsgeorref ops georef-render-demo MANIFESTO --output-profile PERFIL.json --out DE
 motivo da regra da ADR-062 (`not_requested` quando o render roda sem `--project`), o SHA-256
 da pose da câmera e, na ortofoto, o MDT com licença e atribuição. As tags `DSGEOREF_PRODUCT`
 e `DSGEOREF_PRODUCT_REASON` dizem o mesmo em cada COG. Ver `../ortorretificacao/README.md`.
+
+## CRS da grade técnica (EPIC-112 Lote 3)
+
+`grid.technical_crs`, do perfil 1.1.0:
+
+- `reference`: o CRS da referência do casamento, como na 1.0.0.
+- `sirgas2000-utm`: SIRGAS 2000 / UTM, no mesmo fuso e no hemisfério em que a foto está. O
+  Landsat vem sempre no fuso norte, com northing negativo no Brasil. Dentro do fuso só muda o
+  falso norte, então não há perda de resolução. Referência que não é UTM em WGS 84 ou SIRGAS
+  2000, ou fuso sem SIRGAS 2000, fica como está.
+
+`examples/output-profile-0.2.0.example.json` é o usado pelos roteiros de lote (`infra/lots`).

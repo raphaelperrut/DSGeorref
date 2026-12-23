@@ -49,7 +49,7 @@ $Py = ".venv\Scripts\python"
 
 $PerfilIA = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-0.3.0.example.json"
 $PerfilMascara = "contracts\contexts\georeferencing\geo\mascara-analitica\examples\mask-profile.example.json"
-$PerfilSaida = "contracts\contexts\georeferencing\geo\saida-cog\examples\output-profile.example.json"
+$PerfilSaida = "contracts\contexts\georeferencing\geo\saida-cog\examples\output-profile-0.2.0.example.json"
 $SGV = "infra\quality-profiles\official\profiles\sgv-aerofoto-historica@0.3.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
 $Registro = "infra\ai\matcher-registry.json"
@@ -102,7 +102,7 @@ $null = Ops "georef-provenance" "$Saida\provenance.json" ($Leitura + @("--out", 
 $null = Ops "georef-results" "$Saida\georef-results.json" ($Leitura + @("--provenance", "$Saida\proveniencia\provenance", "--out", "$Saida\resultados", "--renders", "$Saida\entrega"))
 $null = Ops "lot-results" "$Saida\lot-results.json" ($Leitura + @("--results", "$Saida\resultados\results.json", "--project", $Projeto, "--out", "$Saida\lote", "--lot-id", $Lote))
 
-# O LoFTR (EPIC-112, ADR-074), só nos pares que o LightGlue não resolveu.
+# O LoFTR (EPIC-112, ADR-074), só nos pares que o LightGlue não deixou aceitos.
 if ($PackLoftr) {
     $CandL = "$Saida\loftr"
     $null = Ops "georef-escalate" "$Saida\escalonamento.json" @($Manifesto, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads")

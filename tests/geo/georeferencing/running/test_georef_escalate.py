@@ -233,7 +233,8 @@ def test_ai_escalation_decision_01() -> None:
     for reason, pair in cases.items():
         decision = judge(pair)
         assert decision.reason == reason and decision.eligible == (reason in ELIGIBLE)
-    assert set(cases) == set(ELIGIBLE) | set(NOT_ELIGIBLE)
+    semi_dense = {"sparse_reviewable"}  # only on the semi-dense rung (EPIC-112)
+    assert set(cases) | semi_dense == set(ELIGIBLE) | set(NOT_ELIGIBLE)
     assert SCHEMA["properties"]["schema_version"]["const"] == ESCALATION_SCHEMA_VERSION
 
 
@@ -384,3 +385,12 @@ def test_semi_dense_matcher_after_the_sparse_one_only_candidates(
     for wrong in (classic[4], out):
         code, answer = semi_dense(wrong, classic[0] / "rejeitados", tmp_path / wrong.name)
         assert code == 1 and "disk-lightglue" in answer["problems"][0], answer
+
+
+def test_a_reviewable_pair_of_the_sparse_matcher_gets_the_semi_dense_one() -> None:
+    """EPIC-112 Lote 3: on the semi-dense rung a reviewable pair is tried again (the cascade
+    keeps the best verdict); an accepted one never is, and the classic rung is as it was."""
+    reviewable = judge(_pair(verdict="reviewable"), "disk-lightglue")
+    assert reviewable.eligible and reviewable.reason == "sparse_reviewable"
+    assert not judge(_pair(verdict="accepted"), "disk-lightglue").eligible
+    assert not judge(_pair(verdict="reviewable")).eligible

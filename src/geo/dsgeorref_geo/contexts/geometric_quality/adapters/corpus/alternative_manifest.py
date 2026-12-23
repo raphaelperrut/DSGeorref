@@ -3,11 +3,13 @@
 The manifest of the lot, unchanged, plus, for each alternative reference prepared: its
 source (the recipe's), its asset (role reference, in the scene's CRS), and, for each
 positive pair of a photo the scene covers, a new pair `<pair>-<source>` (`-2`, `-3` for a
-second scene of the same source) with the same target, kind, strata and location, the
-whole prepared file as its reference window, and its ground truth: the same homologous points, the
-reference coordinates carried exactly to the scene's CRS (they are map coordinates,
-ADR-041), in a new file; the scene's decade is declared among the strata when the lot had
-none of it. Nothing of the original is changed: the files of the new entries
+second scene of the same source) with the same target, kind, strata and location, its own
+reference window carried to the scene's CRS (EPIC-112 Lote 3: a prepared file covers every
+photo of the lot, and matching one photo against all of it floods the pair with wrong
+matches), or the whole prepared file when the pair has none, and its ground truth: the same
+homologous points, the reference coordinates carried exactly to the scene's CRS (they are map
+coordinates, ADR-041), in a new file; the scene's decade is declared among the strata when the
+lot had none of it. Nothing of the original is changed: the files of the new entries
 are under the output folder, inside the corpus root, so every path stays relative to it.
 """
 
@@ -40,7 +42,7 @@ class Reference:
     crs: str
     gsd_m: float
     acquired: str  # YYYY-MM-DD
-    bounds: tuple[float, float, float, float]  # of the file, its CRS: the pairs' window
+    bounds: tuple[float, float, float, float]  # of the file, its CRS
 
 
 def asset_id(scene_id: str) -> str:
@@ -90,6 +92,19 @@ def _gcp_document(original: Mapping[str, Any], gcp_id: str, ref: Reference) -> d
     }
 
 
+def _window(pair: Mapping[str, Any], ref: Reference) -> dict[str, Any]:
+    """The pair's own window in the scene's CRS, inside the file; the whole file when the
+    pair has no window, or when the file does not reach it."""
+    left, bottom, right, top = ref.bounds
+    if (own := pair.get("reference_window")) is not None:
+        move = pyproj.Transformer.from_crs(own["crs"], ref.crs, always_xy=True)
+        box = move.transform_bounds(*own["bounds"])
+        inside = (max(left, box[0]), max(bottom, box[1]), min(right, box[2]), min(top, box[3]))
+        if inside[0] < inside[2] and inside[1] < inside[3]:
+            left, bottom, right, top = inside
+    return {"crs": ref.crs, "bounds": [round(v, 3) for v in (left, bottom, right, top)]}
+
+
 class Derived:
     """The manifest document growing with the alternative references."""
 
@@ -132,7 +147,7 @@ class Derived:
         """The pair against the reference, with its ground truth carried to it (an operational
         lot, manifest 1.2.0, has none: the pair goes without)."""
         new = self._pair_id(pair["pair_id"], ref.source_id)
-        window = {"crs": ref.crs, "bounds": [round(v, 3) for v in ref.bounds]}
+        window = _window(pair, ref)
         if pair.get("gcp_set_id") is None:
             self.document["pairs"].append(
                 {**pair, "pair_id": new, "reference_asset_id": ref.asset_id}

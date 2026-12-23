@@ -75,3 +75,7 @@ Mudança que altere a autoridade, tecnologia estrutural, formato público, trust
   - máscara de validade: `nearest` em todas as escalas.
 
   Teste canônico: `test_resampling_kernel_by_band_content_scale_and_mask_integrity` (`tests/geo/georeferencing/running/test_georef_render.py`). Ele confere a máscara 0/255 em todos os níveis e as overviews da imagem pela média.
+
+## Nota de implementação (EPIC-112, 22/12/2026)
+
+- O perfil de saída 1.1.0 declara o CRS da grade técnica: o da referência ou SIRGAS 2000 / UTM, no mesmo fuso e no hemisfério da foto (pedido do Owner: a foto casada com o Landsat saía em UTM norte com northing negativo). A medida do SGV continua no CRS da referência; dentro do fuso, a diferença é só o falso norte.

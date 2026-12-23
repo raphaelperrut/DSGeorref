@@ -12,7 +12,7 @@
 #    reference-cascade grava a tentativa que vale por foto.
 #
 # Com -PackLoftr (EPIC-112, ADR-074), em cada rodada o LoFTR tenta de novo só os pares que o
-# LightGlue não resolveu, como uma tentativa à parte (rodada-N-loftr).
+# LightGlue não deixou aceitos, como uma tentativa à parte (rodada-N-loftr).
 #
 # Cada tentativa é entregue em -Saida\entrega\rodada-N (rodada-0 = CBERS) ou rodada-N-loftr.
 # cascata.json diz qual vale por foto (melhor veredito, depois menor erro de transferência),
@@ -63,7 +63,7 @@ $Politica = "infra\sources\busca-de-cenas\egress-policy.json"
 $Receitas = "infra\discovery-profiles\receitas-de-referencia-0.3.0.json"
 $Aquisicao = @("--acquisition-policy", "infra\discovery-profiles\aquisicao-0.1.0.json")
 $PerfilIA = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-0.3.0.example.json"
-$PerfilSaida = "contracts\contexts\georeferencing\geo\saida-cog\examples\output-profile.example.json"
+$PerfilSaida = "contracts\contexts\georeferencing\geo\saida-cog\examples\output-profile-0.2.0.example.json"
 $SGV = "infra\quality-profiles\official\profiles\sgv-aerofoto-historica@0.3.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
 $PerfilLoftr = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-loftr-0.1.0.example.json"

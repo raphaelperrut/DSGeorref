@@ -234,7 +234,7 @@ def escalate_file(
         _same_sources(run, options.get("search"), options.get("masks"))
         if out.resolve() in (classic.resolve(), verdicts.resolve()) or (out / REPORT).exists():
             raise corpus.CorpusError("--out deve ser uma pasta nova, sem escalonamento anterior")
-        decisions, chosen, late = plan(pairs, options["max_pairs"])
+        decisions, chosen, late = plan(pairs, options["max_pairs"], checkpoint)
         homography.parse_profile(load(profile, "perfil de casamento"))
         out.mkdir(parents=True, exist_ok=True)
     except (ValueError, KeyError, TypeError, OSError) as error:

@@ -12,9 +12,11 @@ reviewing. A pair the classic run could not process, or without a verdict bound 
 candidate, does not escalate: the classic baseline comes first, always.
 
 EPIC-112 (ADR-074) adds a rung: the checkpoint of the semi-dense matcher (LoFTR) is not the
-classic run but the sparse matcher's (DISK + LightGlue), under the very same rules. The
-report's `checkpoint` names it; the reasons keep their names (`classic_failed` is the
-failure of the checkpoint's matcher).
+classic run but the sparse matcher's (DISK + LightGlue). The report's `checkpoint` names it;
+the reasons keep their names (`classic_failed` is the failure of the checkpoint's matcher).
+On that rung a `reviewable` pair escalates too (`sparse_reviewable`, Lote 3): the attempt is
+kept apart and the cascade takes the best verdict, so the sparse result is never lost, and
+what the SGV accepted is never matched again.
 
 The budget is the number of pairs (`max_pairs`), in manifest order; an eligible pair past
 it is `over_budget`, never silently dropped. Each decision carries its reason in words.
@@ -26,10 +28,10 @@ from typing import Any
 
 from .fields import RecoveryError
 
-ESCALATION_SCHEMA_VERSION = "1.1.0"
+ESCALATION_SCHEMA_VERSION = "1.2.0"
 CLASSIC = "classico"
 CHECKPOINTS = {"loftr": "disk-lightglue"}  # ADR-074: the semi-dense matcher follows the sparse one
-ELIGIBLE = ("classic_failed", "sgv_rejected")
+ELIGIBLE = ("classic_failed", "sgv_rejected", "sparse_reviewable")
 NOT_ELIGIBLE = ("classic_accepted", "classic_reviewable", "classic_problem", "verdict_missing")
 DECISIONS = ("escalated", "not_eligible", "over_budget", "unavailable")
 MAX_PAIRS = 10000
@@ -62,7 +64,7 @@ def checkpoint_of(matcher_id: str) -> str:
     return CHECKPOINTS.get(matcher_id, CLASSIC)
 
 
-def judge(pair: Classic) -> Decision:
+def judge(pair: Classic, checkpoint: str = CLASSIC) -> Decision:
     """Is this pair eligible for the AI matcher, and why (or why not)?"""
     if pair.problem is not None:
         return Decision(pair.pair_id, False, "classic_problem", pair.problem)
@@ -77,15 +79,20 @@ def judge(pair: Classic) -> Decision:
     if pair.verdict == "accepted":
         detail = "o SGV aceitou o candidato clássico; a IA nunca entra depois de um aceite"
         return Decision(pair.pair_id, False, "classic_accepted", detail)
+    if checkpoint != CLASSIC:
+        detail = f"o SGV mandou o candidato do {checkpoint} para revisão: vale mais uma tentativa"
+        return Decision(pair.pair_id, True, "sparse_reviewable", detail)
     detail = "o SGV mandou o candidato clássico para revisão humana; quem decide é a pessoa"
     return Decision(pair.pair_id, False, "classic_reviewable", detail)
 
 
-def plan(pairs: list[Classic], max_pairs: int) -> tuple[list[Decision], list[str], list[str]]:
+def plan(
+    pairs: list[Classic], max_pairs: int, checkpoint: str = CLASSIC
+) -> tuple[list[Decision], list[str], list[str]]:
     """Every decision, the pairs to run (in order) and those past the budget."""
     if not 1 <= max_pairs <= MAX_PAIRS:
         raise RecoveryError(f"max_pairs deve ficar entre 1 e {MAX_PAIRS}")
-    decisions = [judge(p) for p in pairs]
+    decisions = [judge(p, checkpoint) for p in pairs]
     eligible = [d.pair_id for d in decisions if d.eligible]
     return decisions, eligible[:max_pairs], eligible[max_pairs:]
 
