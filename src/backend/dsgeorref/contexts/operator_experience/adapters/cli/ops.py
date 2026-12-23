@@ -134,6 +134,7 @@ COMMANDS: tuple[str, ...] = (
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
         *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
         *("plan-variant", "relative-mosaic", "relative-mosaic-render", "reference-triage"),
+        "neighbour-check",
     ),
 )
 

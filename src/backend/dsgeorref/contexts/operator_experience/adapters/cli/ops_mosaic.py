@@ -7,7 +7,10 @@ photo (adapters/render_command.py). Exit 0 complete, 3 partial, 1 unusable.
 `ops reference-triage` (Lote 3, ADR-073 D5): where a relative mosaic probably
 falls in Brazil, by MI 1:100,000 sheet, coarse then fine national mosaic (geo
 reference_discovery adapters/triage_command.py); with --modelpack, by the AI matchers of the
-profile (EPIC-112 Lote 2). Exit 0 candidates, 3 none or incomplete, 1 unusable."""
+profile (EPIC-112 Lote 2). Exit 0 candidates, 3 none or incomplete, 1 unusable.
+`ops neighbour-check` (EPIC-112 Lote 3, ADR-074): do the delivered photos agree where they
+overlap, and which attempt counts when one does not (geo relative_mosaic
+adapters/neighbour_command.py). Exit 0 all agree, 3 some do not, 1 unusable."""
 
 from importlib import import_module
 from pathlib import Path
@@ -17,7 +20,9 @@ MOSAIC = "dsgeorref_geo.contexts.relative_mosaic.adapters.command"
 RENDER = "dsgeorref_geo.contexts.relative_mosaic.adapters.render_command"
 TRIAGE = "dsgeorref_geo.contexts.reference_discovery.adapters.triage_command"
 TRIAGE_AI = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.triaging"
+NEIGHBOURS = "dsgeorref_geo.contexts.relative_mosaic.adapters.neighbour_command"
 MOSAIC_MODULES = {
+    "neighbour-check": NEIGHBOURS,
     "relative-mosaic": MOSAIC,
     "relative-mosaic-render": RENDER,
     "reference-triage": TRIAGE,
@@ -39,6 +44,10 @@ def _triage(module: Any, a: Any) -> Any:
 
 
 MOSAIC_CALLS: dict[str, Any] = {
+    "neighbour-check": lambda mod, a: mod.neighbour_file(  # EPIC-112 Lote 3
+        a.attempt,
+        {"profile": a.profile, "out": a.out, "request": a.request, "next": a.next},
+    ),
     "relative-mosaic": lambda mod, a: mod.relative_mosaic_file(
         [Path(p) for p in a.photos],
         {"profile": a.profile, "out": a.out, "dense": a.dense, "quota_gb": a.quota_gb},
@@ -77,7 +86,22 @@ def _triage_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
 
 
+def _neighbour_arguments(leaf: Any, m: Any) -> None:
+    names = ("NOME", "MANIFESTO", "VEREDITOS", "ENTREGA")
+    help_ = m("arg.neighbour_attempt")
+    leaf.add_argument(
+        "--attempt", nargs=4, action="append", required=True, metavar=names, help=help_
+    )
+    leaf.add_argument("--profile", required=True, help=m("arg.neighbour_profile"))
+    leaf.add_argument("--out", required=True, help=m("arg.neighbour_out"))
+    leaf.add_argument("--request", help=m("arg.neighbour_request"))
+    leaf.add_argument("--next", help=m("arg.neighbour_next"))
+
+
 def mosaic_arguments(leaf: Any, action: str, m: Any) -> None:
+    if action == "neighbour-check":
+        _neighbour_arguments(leaf, m)
+        return
     if action == "reference-triage":
         _triage_arguments(leaf, m)
         return

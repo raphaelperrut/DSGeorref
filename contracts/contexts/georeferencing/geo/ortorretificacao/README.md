@@ -112,3 +112,11 @@ tudo no AST-10, com putatives e com inliers (D4).
 
 `accept_reviewable` (obrigatório na 1.2.0, ausente na 1.1.0): com `true`, uma homografia revisável pelo SGV vira ortofoto se passar em todo o resto da regra, com o motivo `orthophoto_reviewable`; rejeitada nunca. `infra/ortho-profiles/ortorretificacao-0.3.0.json` liga a opção e é o padrão do `ops project-setup`.
 
+
+## Afinidade da imagem: camera-pose 1.1.0 e ortho-profile 1.3.0 (EPIC-112 Lote 3)
+
+Uma foto digitalizada nem sempre tem pixel quadrado: o papel encolhe e o escâner tem dois eixos. No rolo R-39 do AST-10, a escala na altura é cerca de 1,3% menor que na largura; no R-27, cerca de 0,1%. Uma câmera de pixel quadrado não explica isso e entorta a ortofoto nas bordas. A homografia não sofre, porque absorve a diferença.
+
+- **`fit.refine`** (obrigatório no perfil 1.3.0): depois do PnP, a pose e a afinidade são refinadas juntas, foto a foto, com peso pelo erro. `robust_px` é o erro em que um ponto pesa metade; `max_aspect_ratio` e `max_shear_ratio` são os limites da verificação `affinity`.
+- **`affinity`** (obrigatório na pose 1.1.0): `aspect` é a escala das linhas sobre a das colunas, menos 1; `shear`, quanto a coluna anda com a linha. A pose 1.0.0 continua lida, como pixel quadrado.
+- `infra/ortho-profiles/ortorretificacao-0.4.0.json` liga o refino, usa os inliers da homografia e tolera 30 px, coerente com referências de 10 a 30 m. É o padrão do `ops project-setup`. **Um projeto antigo leva a regra embutida: para usar esta, rode o `project-setup` de novo.**

@@ -25,8 +25,14 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
   - Grava `referencia.json` com o SHA-256 do documento, as fotos usadas e a proveniência.
 - **Proveniência hierárquica:** por tile e por região de 4 × 4 tiles (`regions`). O mapa por pixel (`fontes.tif`, uint16, 65535 fora) só sai com `--dense`.
 
+## Conferência entre vizinhas (EPIC-112 Lote 3, ADR-074)
+
+`ops neighbour-check --attempt NOME MANIFESTO VEREDITOS ENTREGA ... --profile --out [--request --next]` compara os GeoTIFFs entregues onde se sobrepõem, sem gabarito. Parte da escolha da cascata (D17), troca de tentativa a foto que não encaixa quando outra encaixa melhor, e diz qual vale por foto. Com `--next`, grava o pedido de mais uma rodada para as que continuam fora. Saída 0: todas encaixam ou não têm vizinha; 3: alguma não encaixa; 1: entrada inutilizável. Não vê um deslocamento comum a todas as fotos.
+
 | Arquivo | O que é |
 |---|---|
+| `neighbour-profile.schema.json` | o perfil da conferência (1.0.0); oficial em `infra/mosaic-profiles/vizinhas-0.1.0.json` |
+| `neighbour-check.schema.json` | o resultado da conferência (1.0.0) |
 | `relative-mosaic-profile.schema.json` | o perfil (1.0.0) |
 | `relative-mosaic.schema.json` | o `mosaico-relativo.json` (1.1.0) |
 | `examples/relative-mosaic-profile.example.json` | igual ao perfil oficial `infra/mosaic-profiles/mosaico-relativo-0.1.0.json` |

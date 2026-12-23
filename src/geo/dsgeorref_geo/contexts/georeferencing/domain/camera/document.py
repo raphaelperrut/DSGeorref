@@ -1,8 +1,10 @@
-"""The `camera-pose` 1.0.0 document (EPIC-111 Lote 2, ADR-062, D6, REQ-ORT-002).
+"""The `camera-pose` 1.1.0 document (EPIC-111 Lote 2, ADR-062, D6, REQ-ORT-002).
 
 Written as `<pair>.camera.json` next to the homography candidate it names by SHA-256 (the
 candidate and the SGV do not change). `pose_document` builds it from what the fit found;
-`parse_camera_pose` reads it back, failing closed, for the renderer (Lote 4).
+`parse_camera_pose` reads it back, failing closed, for the renderer (Lote 4). 1.1.0 (EPIC-112
+Lote 3) adds `affinity` {aspect, shear}, the image that has no square pixels; 1.0.0 is still
+read, as an image that has them.
 """
 
 from collections.abc import Mapping
@@ -13,7 +15,8 @@ from ..homography.errors import GeoreferencingError
 from .pinhole import Pose, pose_of
 from .rule import Gate
 
-CAMERA_POSE_VERSION = "1.0.0"
+CAMERA_POSE_VERSION = "1.1.0"
+SQUARE = "1.0.0"  # the version without affinity
 KEYS = {
     "schema_version",
     "pair_id",
@@ -77,6 +80,9 @@ def pose_document(record: PoseRecord) -> dict[str, Any]:
         "principal_point": [record.principal[0], record.principal[1]],
         "rotation": None if pose is None else [[float(v) for v in row] for row in pose.rotation],
         "centre": None if pose is None else [round(float(v), 3) for v in pose.centre],
+        "affinity": None
+        if pose is None
+        else {"aspect": round(pose.aspect, 8), "shear": round(pose.shear, 8)},
         "fit": None if pose is None else dict(record.fit or {}),
         "dem": None if record.dem is None else dict(record.dem),
         "relief_m": _round(record.relief_m, 1),
@@ -90,20 +96,25 @@ def pose_document(record: PoseRecord) -> dict[str, Any]:
 def parse_camera_pose(document: Any) -> tuple[Mapping[str, Any], Pose | None]:
     """The document, checked, and its pose (None for a failed fit)."""
     w = "pose da câmera"
-    if not isinstance(document, Mapping) or set(document) != KEYS:
-        raise GeoreferencingError(f"{w}: chaves devem ser exatamente as do camera-pose 1.0.0")
-    if document["schema_version"] != CAMERA_POSE_VERSION:
-        raise GeoreferencingError(f"{w}: schema_version deve ser {CAMERA_POSE_VERSION}")
+    version = document.get("schema_version") if isinstance(document, Mapping) else None
+    if version not in (SQUARE, CAMERA_POSE_VERSION):
+        raise GeoreferencingError(f"{w}: schema_version deve ser {SQUARE} ou {CAMERA_POSE_VERSION}")
+    if set(document) != KEYS | (set() if version == SQUARE else {"affinity"}):
+        raise GeoreferencingError(f"{w}: chaves devem ser exatamente as do camera-pose {version}")
     if document["status"] == "failed":
         if document["rotation"] is not None or document["plausible"]:
             raise GeoreferencingError(f"{w}: ajuste falho não tem pose nem é plausível")
         return document, None
     if document["status"] != "estimated":
         raise GeoreferencingError(f"{w}: status deve ser estimated ou failed")
+    found = {"aspect": 0.0, "shear": 0.0} if version == SQUARE else document["affinity"]
+    if not isinstance(found, Mapping) or set(found) != {"aspect", "shear"}:
+        raise GeoreferencingError(f"{w}: affinity deve ter aspect e shear")
     pose = pose_of(
         document["rotation"],
         document["centre"],
         document["focal_px"],
         document["principal_point"],
+        (found["aspect"], found["shear"]),
     )
     return document, pose

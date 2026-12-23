@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/camera-pose/1.0.0",
+  "$id": "https://dsgeorref.local/georeferencing/camera-pose/1.1.0",
   "title": "DSGeorref — pose da câmera de uma foto",
-  "description": "EPIC-111 (ADR-062, D6). Gravada como `<par>.camera.json` ao lado do candidato de homografia e ligada a ele pelo SHA-256 do arquivo do candidato; o candidato e o SGV não mudam. Mundo: (leste, norte, altura) no CRS do mapa da homografia, em metros. Câmera: x para a direita da foto, y para baixo, z no eixo óptico; `rotation` leva do mundo à câmera e `centre` é o centro de projeção. Pixel como área (ADR-041). `fit` diz como a pose foi ajustada; `dem`, de onde vieram as alturas; `gates`, as verificações de plausibilidade da regra do produto. Um ajuste que falhou tem `status` failed, motivo em `failure` e rotação, centro e ajuste nulos.",
+  "description": "EPIC-111 (ADR-062, D6). Gravada como `<par>.camera.json` ao lado do candidato de homografia e ligada a ele pelo SHA-256 do arquivo do candidato; o candidato e o SGV não mudam. Mundo: (leste, norte, altura) no CRS do mapa da homografia, em metros. Câmera: x para a direita da foto, y para baixo, z no eixo óptico; `rotation` leva do mundo à câmera e `centre` é o centro de projeção. Pixel como área (ADR-041). `fit` diz como a pose foi ajustada; `dem`, de onde vieram as alturas; `gates`, as verificações de plausibilidade da regra do produto. Um ajuste que falhou tem `status` failed, motivo em `failure` e rotação, centro e ajuste nulos. 1.1.0 (EPIC-112 Lote 3): `affinity` é a afinidade da imagem digitalizada, que nem sempre tem pixel quadrado: `aspect` é a escala das linhas sobre a das colunas, menos 1; `shear`, quanto a coluna anda com a linha.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -26,7 +26,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "pair_id": {
       "type": "string",
@@ -280,7 +283,8 @@
               "altitude",
               "tilt",
               "reprojection",
-              "points"
+              "points",
+              "affinity"
             ]
           },
           "value": {
@@ -297,6 +301,52 @@
     },
     "plausible": {
       "type": "boolean"
+    },
+    "affinity": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "aspect",
+            "shear"
+          ],
+          "properties": {
+            "aspect": {
+              "type": "number"
+            },
+            "shear": {
+              "type": "number"
+            }
+          }
+        }
+      ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "affinity"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "affinity"
+          ]
+        }
+      }
+    }
+  ]
 }

@@ -109,6 +109,10 @@ def _relief(
     return float(high - low), coverage
 
 
+DEM_KEYS = ("provider_id", "class_id", "mirror_sha256", "license", "attribution", "tiles")
+METHODS = {False: "pnp-usac-magsac", True: "pnp-usac-magsac+affine-refine"}
+
+
 class CameraRun:
     def __init__(
         self, profile: cam.CameraProfile, profile_sha: str, ortho: cam.OrthoProfile, mirror: Path
@@ -166,17 +170,7 @@ class CameraRun:
         heights = window.sample(ground[:, 0], ground[:, 1])
         found = fit_pose(photo, np.c_[ground, heights], principal, self.profile, self.ortho.fit)
         dem = {
-            **{
-                k: window.provenance[k]
-                for k in (
-                    "provider_id",
-                    "class_id",
-                    "mirror_sha256",
-                    "license",
-                    "attribution",
-                    "tiles",
-                )
-            },
+            **{k: window.provenance[k] for k in DEM_KEYS},
             "coverage": round(coverage, 4),
         }
         if found.pose is None:
@@ -191,14 +185,19 @@ class CameraRun:
                 gates=(),
             )
         fit = {
-            "method": "pnp-usac-magsac",
+            "method": METHODS[self.ortho.fit.refine is not None],
             "points": self.ortho.fit.points,
             "used": found.used,
             "total": found.total,
             "reprojection_px": {"median": round(found.median_px, 3), "p90": round(found.p90_px, 3)},
         }
         gates = cam.camera_gates(
-            self.ortho, found.pose.altitude_m, found.pose.tilt_deg, found.median_px, found.used
+            self.ortho,
+            found.pose.altitude_m,
+            found.pose.tilt_deg,
+            found.median_px,
+            found.used,
+            (found.pose.aspect, found.pose.shear),
         )
         return cam.PoseRecord(
             **base,
@@ -226,6 +225,8 @@ def _row(record: cam.PoseRecord) -> dict[str, Any]:
         "median_px": None if record.fit is None else record.fit["reprojection_px"]["median"],
         "altitude_m": None if pose is None else round(pose.altitude_m, 1),
         "tilt_deg": None if pose is None else round(pose.tilt_deg, 3),
+        "aspect": None if pose is None else round(pose.aspect, 5),
+        "shear": None if pose is None else round(pose.shear, 5),
         "focal_px": document["focal_px"],
     }
 

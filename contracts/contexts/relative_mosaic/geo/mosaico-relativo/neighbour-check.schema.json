@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/relative-mosaic/neighbour-check/1.0.0",
+  "title": "DSGeorref — conferência das fotos entregues com as vizinhas",
+  "description": "EPIC-112 Lote 3 (ADR-074). Sem gabarito: o mesmo ponto do terreno tem de ter a mesma coordenada em duas fotos que se sobrepõem. `photos`: a tentativa que vale por foto; `changed_from`, a que a cascata tinha escolhido, quando mudou; `mismatch_m`, a mediana, entre as vizinhas, da distância que 95% dos pontos comuns não passam (uma foto torta está certa numa parte, e a mediana dos pontos esconderia isso); `status`. `pairs`: cada sobreposição medida. Um deslocamento comum a todas as fotos não aparece aqui.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "photos",
+    "pairs",
+    "summary"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo_id",
+          "attempt",
+          "pair_id",
+          "source_id",
+          "verdict",
+          "changed_from",
+          "neighbours",
+          "mismatch_m",
+          "status"
+        ],
+        "properties": {
+          "photo_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attempt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pair_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verdict": {
+            "enum": [
+              "accepted",
+              "reviewable"
+            ]
+          },
+          "changed_from": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "neighbours": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mismatch_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "agrees",
+              "disagrees",
+              "no_neighbour"
+            ]
+          }
+        }
+      }
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "a",
+          "b",
+          "points",
+          "median_m",
+          "p95_m"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "minLength": 1
+          },
+          "b": {
+            "type": "string",
+            "minLength": 1
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "median_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "p95_m": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "photos",
+        "changed",
+        "agrees",
+        "disagrees",
+        "no_neighbour",
+        "median_m",
+        "worst_pair_m"
+      ],
+      "properties": {
+        "photos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "changed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "agrees": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "disagrees": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_neighbour": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "median_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "worst_pair_m": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

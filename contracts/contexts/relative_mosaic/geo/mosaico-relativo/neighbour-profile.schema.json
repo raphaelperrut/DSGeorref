@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/relative-mosaic/neighbour-profile/1.0.0",
+  "title": "DSGeorref — perfil da conferência entre vizinhas",
+  "description": "EPIC-112 Lote 3 (ADR-074). Como as fotos entregues são comparadas onde se sobrepõem: resolução de leitura (`gsd_m`), feições, casamento (`ratio`, `ransac_px`, largo o bastante para o relevo), pontos mínimos de um par e distância entre produtos que ainda são comparados. `max_mismatch_m`: acima disso a foto destoa das vizinhas. `min_gain_ratio`: quanto outra tentativa precisa melhorar para tomar o lugar. `frame_margin_ratio`: a borda cortada de cada foto, porque as marcas impressas da moldura são iguais em todas.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "gsd_m",
+    "frame_margin_ratio",
+    "features",
+    "ratio",
+    "ransac_px",
+    "min_points",
+    "search_margin_m",
+    "max_mismatch_m",
+    "min_gain_ratio"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gsd_m": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 100
+    },
+    "features": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 100000
+    },
+    "ratio": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 0.95
+    },
+    "ransac_px": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 100
+    },
+    "min_points": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 10000
+    },
+    "search_margin_m": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1000000.0
+    },
+    "max_mismatch_m": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100000.0
+    },
+    "min_gain_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.99
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "frame_margin_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.2
+    }
+  }
+}

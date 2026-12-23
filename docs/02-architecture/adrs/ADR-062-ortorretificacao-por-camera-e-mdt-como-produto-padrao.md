@@ -109,3 +109,12 @@ Decidido pelo Owner no fechamento do EPIC-059. Na rodada do EPIC-111, fotos revi
 - O `georef-render --project` passa a renderizar a revisável, só como ortofoto. O `georef-evaluate --project` mede a câmera e o produto também das revisáveis.
 - Fica para depois: o resultado do lote (`lot-results`) ainda conta como utilizável só a aceita, a aprovada e a recuperada pelo grafo.
 
+
+## Emenda de 22/12/2026: a imagem sem pixel quadrado (EPIC-112 Lote 3)
+
+Nas 14 fotos de Piracanjuba, a ortofoto encaixava pior nas vizinhas que a homografia. A imagem digitalizada do rolo R-39 tem a escala na altura cerca de 1,3% menor que na largura, e a câmera supunha pixel quadrado. Os valores estimados foto a foto são coerentes dentro de cada rolo e entre a CBERS e o TM.
+
+- A pose ganha a **afinidade da imagem** (proporção e cisalhamento), estimada por foto junto com a posição e a orientação. A focal e o ponto principal continuam os do perfil da câmera.
+- É opção do perfil: `ortho-profile` 1.3.0, `fit.refine`. O `ortorretificacao-0.4.0` a liga e passa a ser o padrão do `ops project-setup`. Projetos feitos com o 0.3.0 seguem como antes, até rodar o `project-setup` de novo.
+- No TM, a distância mediana entre vizinhas foi de 31,9 m pela homografia, 46,5 m pela câmera de pixel quadrado e 9,3 m pela câmera com afinidade.
+- O limite de relevo continua em 200 m. A medida sugere que 150 m seria melhor neste lote; mudar é decisão do Owner.
