@@ -73,13 +73,13 @@ def _full(image: Any) -> Any:
     return np.full(image.shape, 255, np.uint8)
 
 
-def test_the_pack_is_pinned_provisional_with_the_runner_files() -> None:
+def test_the_pack_is_pinned_promoted_with_the_runner_files() -> None:
     pack = parse_manifest(json.loads(PACK.read_text(encoding="utf-8")))
     registry = parse_registry(json.loads(REGISTRY.read_text(encoding="utf-8")))
     matcher = registry.matcher("loftr")
     assert matcher is not None and matcher.opt_in and matcher.capability == "ia-loftr@1.0.0"
     pin = matcher.pin(pack.pack_id, pack.version)
-    assert pin is not None and pin.sha256 == pack.sha256 and pin.status == "provisional"
+    assert pin is not None and pin.sha256 == pack.sha256 and pin.status == "promoted"
     assert {f.name for f in pack.files} == {loftr.FEATURES, loftr.COARSE, loftr.FINE}
     assert pack.license_spdx == "Apache-2.0"
 
@@ -172,3 +172,19 @@ def test_the_official_pack_runs_the_same_way_twice() -> None:
     report, code = modelpack_probe_file(PACK, Path(str(WEIGHTS)), REGISTRY)
     assert code == 0 and report["repeatable"] and report["matches"] >= 50
     assert report["corner_error_px"] <= 2.0
+
+
+def test_an_image_described_alone_matches_as_in_the_pair(monkeypatch: pytest.MonkeyPatch) -> None:
+    """EPIC-112 Lote 3: the national triage keeps the coarse map of each sheet. Without the
+    fine step the matches are the same cells, each at its corner."""
+    runner = _runner(monkeypatch)
+    image = _cells(12, 12)
+    a, b, _, _ = runner.match(image, _full(image), image, _full(image))
+    one = runner.describe(image, _full(image))
+    assert one["coarse"].dtype == np.float16 and one["cells"].shape == (12, 12)
+    c, d = runner.match_described(one, one)
+    assert np.array_equal(a, c) and np.array_equal(c, d)
+    assert np.abs(b - d).max() <= 8
+    large = np.zeros((900, 40), np.uint8)
+    with pytest.raises(ExternalMatcherFailed, match="832"):
+        runner.describe(large, large)

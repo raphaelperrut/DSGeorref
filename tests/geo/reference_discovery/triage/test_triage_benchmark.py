@@ -55,3 +55,24 @@ def test_the_order_of_the_matchers_follows_from_the_measurement() -> None:
     assert alone["disk-lightglue"]["true_sheet_inliers"] == 0
     best, *others = report["candidates"]
     assert all(best["inliers"] > 20 * c["inliers"] for c in others)
+
+
+def test_the_whole_country_is_searched_and_the_true_sheet_stands_out() -> None:
+    """EPIC-112 Lote 3: the blind search the SIFT could not make. The recorded result follows
+    the contract, and the positions follow from it by the product's own rule."""
+    from dsgeorref_geo.contexts.relative_mosaic.domain import placing
+
+    bench = json.loads((BENCHMARK.parent / "benchmark-epic-112-nacional.json").read_text("utf-8"))
+    report, positions = bench["report"], bench["positions"]
+    schema = json.loads((CONTRACT / "matcher-triage.schema.json").read_text(encoding="utf-8"))
+    jsonschema.validate(report, schema)
+    path = ROOT / "infra/triage-profiles/triagem-nacional-0.2.0.json"
+    assert bench["run"]["profile_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    assert report["complete"] and report["sheets"] == 3055
+    best, second = report["candidates"][:2]
+    assert best["mi"] == bench["truth"][0]["mi"] == positions["document"]["sheet"]["mi"]
+    assert best["inliers"] > 20 * second["inliers"]
+    assert placing.clear(report["candidates"], placing.MIN_LEAD) is None
+    errors = positions["error_m"]
+    assert set(errors) == {p["name"] for p in positions["document"]["photos"]}
+    assert max(errors.values()) < 11_000 - 7_200  # half the lot's window minus half a photo

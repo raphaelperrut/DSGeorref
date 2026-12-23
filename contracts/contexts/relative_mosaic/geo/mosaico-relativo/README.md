@@ -31,6 +31,7 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
 
 | Arquivo | O que é |
 |---|---|
+| `photo-positions.schema.json` | a posição aproximada de cada foto, pela folha que a triagem nacional achou (`ops relative-mosaic-place`, 1.0.0) |
 | `neighbour-profile.schema.json` | o perfil da conferência (1.0.0); oficial em `infra/mosaic-profiles/vizinhas-0.1.0.json` |
 | `neighbour-check.schema.json` | o resultado da conferência (1.0.0) |
 | `relative-mosaic-profile.schema.json` | o perfil (1.0.0) |

@@ -617,3 +617,13 @@ As buscas de cada rodada ficam em `epic-060-aquisicao/`. O teste `tests/geo/geor
 - **Recusadas:** o mesmo plano só com menos fotos; outro SGV (0.1.0); motivo técnico (`acquisition.timeout`); motivo sem saída (`acquisition.paid_blocked`); código fora da taxonomia; foto que o pai não tinha.
 - **Teste** (`tests/geo/georeferencing/running/test_plan_variant_benchmark.py`): o benchmark é exatamente o que o domínio deriva dos arquivos do repo, com os perfis fixados pelo digest canônico.
 - **Correção achada aqui:** o `lot-retry` do Lote 2 procurava o código do `sgv_rejected:<código>` direto na taxonomia, mas esse é o código do SGV (BC-007); agora ele é achado pela origem na taxonomia.
+
+## EPIC-112: o LoFTR contra o gabarito
+
+### `benchmark-epic-112-loftr.json` (23/12/2026, rodada do Owner com `epic-112-loftr.ps1`)
+
+- **Positivos:** 23 de 23 com homografia; 20 aceitos e 3 revisáveis pelo SGV 0.3.0. O DISK + LightGlue tinha 22 de 23, com 16 aceitos e 6 revisáveis.
+- **Negativos:** nenhum dos 11 aceito nem revisável.
+- **Erro mediano do produto:** 14,2 m em development e 17,6 m em validation_protected, com a câmera que estima a afinidade da imagem.
+- **Decisão:** o pack `loftr-outdoor-onnx` 1.0.0 passa a `promoted`. Na cascata, ele continua depois do DISK + LightGlue.
+- **Limite:** o SGV foi calibrado neste mesmo corpus; falta um holdout cego.

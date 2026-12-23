@@ -16,6 +16,7 @@ from ..domain.triage.matchers import MatcherStep
 from .triage import CLAHE, M_LAT, M_LON, Sheet
 from .triage_command import centre_of
 
+PIECE_STEP = 0.6  # of the longest side: neighbouring pieces share the rest
 Image = tuple[NDArray[np.uint8], NDArray[np.uint8]]  # grey, mask
 
 
@@ -31,17 +32,32 @@ def prepared(image: NDArray[np.uint8]) -> Image:
     return np.where(mask > 0, CLAHE.apply(grey.astype(np.uint8)), 0).astype(np.uint8), mask
 
 
-def query_image(
-    raster: Path, gsd_m: float, step: MatcherStep, longest: int, turned: bool
-) -> tuple[Image, float]:
-    """The mosaic at the step's pixel, or at the smallest one where it fits, in any turn when
-    the step turns it; and that pixel."""
+def query_image(raster: Path, gsd_m: float, step: MatcherStep) -> tuple[Image, float]:
+    """The mosaic at the step's pixel, and that pixel. A mosaic too long for the matcher is
+    cut (`pieces`), never made coarser: the analysis kept of Brazil is of one pixel."""
+    pixel = step.gsd_m
     with rasterio.open(raster) as src:
-        side = math.hypot(src.height, src.width) if turned else max(src.height, src.width)
-        pixel = max(step.gsd_m, side * gsd_m / (longest - 2 if turned else longest))
-        shape = [min(longest, max(8, round(n * gsd_m / pixel))) for n in (src.height, src.width)]
+        shape = [max(8, round(n * gsd_m / pixel)) for n in (src.height, src.width)]
         image = src.read(1, out_shape=tuple(shape), resampling=Resampling.average)
     return prepared(image.astype(np.uint8)), pixel
+
+
+def pieces(image: Image, longest: int) -> list[tuple[Image, tuple[int, int]]]:
+    """The image in overlapping pieces of up to `longest` px, each with where it starts
+    (column, row); a piece with no image is left out."""
+    step = max(1, round(longest * PIECE_STEP))
+
+    def starts(size: int) -> list[int]:
+        last = max(0, size - longest)
+        return [*range(0, last, step), last]
+
+    found = []
+    for top in starts(image[0].shape[0]):
+        for left in starts(image[0].shape[1]):
+            part = np.s_[top : top + longest, left : left + longest]
+            if (image[1][part] > 0).any():
+                found.append(((image[0][part], image[1][part]), (left, top)))
+    return found
 
 
 def turned_image(query: Image, degrees: float) -> tuple[Image, NDArray[np.float64]]:

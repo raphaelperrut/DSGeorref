@@ -3,8 +3,10 @@ ADR-074 D3, D4): the national triage with the AI matchers, in the order of the p
 (`triage-profile` 2.0.0; the rules are in domain/triage/matchers.py).
 
 The matchers come from outside (BC-009 builds them from their ModelPacks). Each sheet is read
-in place from the national mosaic, with the step's margin, at the step's pixel; when the
-mosaic would not fit in `max_side_px` there, the pixel grows until it does. A sheet with
+in place from the national mosaic, with the step's margin, at the step's pixel; a mosaic
+longer than `max_side_px` there goes in overlapping pieces, whose matches are judged together
+as one mosaic. With `--features DIR`, the first matcher keeps what it says of each sheet, and
+the next search only analyses its own mosaic (triage_features.py). A sheet with
 almost no image (the sea, a gap) is not matched. Each result is written to the cache as soon
 as it exists, so a run stopped by the budget or by hand goes on where it was; the cache is
 bound to the mosaic, the national raster, the pack and the step. Writes `triagem.json`
@@ -17,13 +19,12 @@ import json
 import sys
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
 import numpy as np
 import rasterio
-from numpy.typing import NDArray
 
 from ..domain.triage import TriageError, ranked, truth_positions
 from ..domain.triage.matchers import (
@@ -36,44 +37,29 @@ from ..domain.triage.matchers import (
 )
 from .triage import SHEETS, Sheet, footprint, read_sheets, similarity
 from .triage_command import NOTHING, UNUSABLE, centre_of, mosaic_of, owned
-from .triage_images import Image, query_image, sheet_image, turned_image
+from .triage_features import Arrays, Describer, FeatureStore
+from .triage_images import Image, query_image, sheet_image
 from .triage_outputs import write_layers
+from .triage_queries import Given, Query, Seen, pairs
 
 MIN_VALID_RATIO = 0.05  # of the sheet's window: below it there is nothing to match
 PROGRESS = 25
 
 
-class Matcher(Protocol):
-    """The external matcher of georeferencing: points in pixels, pixel 0 centred at 0.0."""
-
-    def match(
-        self, target: Any, target_mask: Any, reference: Any, reference_mask: Any
-    ) -> tuple[NDArray[np.float64], NDArray[np.float64], int, int]: ...
-
-
-@dataclass(frozen=True)
-class Given:
-    """A matcher and what identifies its weights (pack id, version and digest)."""
-
-    matcher: Matcher
-    pack: Mapping[str, str]
-
-
 def _once(
-    given: Given, query: Image, sheet: Image, turn: float, scale: tuple[float, MatcherStep, float]
+    given: Given, query: Query, sheet: Seen, turn: float, scale: tuple[float, MatcherStep, float]
 ) -> dict[str, Any]:
     """Inliers of a similarity from the mosaic (metres) to the ground (metres around the
     sheet's centre, y down). A failure of the matcher on one sheet is that sheet's."""
     pixel, step, tolerance = scale
-    turned, back = turned_image(query, turn)
     try:
-        a, b, _, _ = given.matcher.match(*turned, *sheet)
+        a, b, back = pairs(given, query, sheet, turn)
     except (ValueError, RuntimeError) as error:
         return {"inliers": 0, "matches": 0, "problem": str(error)}
     if len(a) < step.min_inliers:
         return {"inliers": 0, "matches": len(a)}
     original = np.c_[np.asarray(a), np.ones(len(a))] @ back.T
-    half = np.array([sheet[0].shape[1], sheet[0].shape[0]]) / 2
+    half = np.array([sheet.shape[1], sheet.shape[0]]) / 2
     ground = (np.asarray(b) + 0.5 - half) * pixel
     found = similarity((original + 0.5) * pixel, ground, step.ransac_px * pixel, tolerance,
                        step.min_inliers)  # fmt: skip
@@ -82,13 +68,13 @@ def _once(
 
 def _match(
     given: Given,
-    query: Image,
-    sheet: Image,
+    query: Query,
+    sheet: Seen | None,
     turns: Sequence[float],
     scale: tuple[float, MatcherStep, float],
 ) -> dict[str, Any]:
-    """The best of the turns; a sheet with almost no image is not matched."""
-    if (sheet[1] > 0).mean() < MIN_VALID_RATIO:
+    """The best of the turns; a sheet with almost no image (None) is not matched."""
+    if sheet is None:
         return {"inliers": 0, "matches": 0}
     tried = [_once(given, query, sheet, turn, scale) for turn in turns]
     return max(tried, key=lambda r: (r["inliers"], r["matches"]))
@@ -108,6 +94,61 @@ def _store(cache: Path, parts: Mapping[str, Any]) -> tuple[Path, dict[int, dict[
     return path, done
 
 
+def _seen(
+    src: Any,
+    sheet: Sheet,
+    step: MatcherStep,
+    store: FeatureStore | None,
+    describer: Describer | None,
+) -> Seen | None:
+    """The sheet as the matcher takes it; None when it has almost no image."""
+
+    def image() -> Image | None:
+        found = sheet_image(src, sheet, step.gsd_m, step.margin_km)
+        return found if (found[1] > 0).mean() >= MIN_VALID_RATIO else None
+
+    if store is None or describer is None:
+        found = image()
+        return None if found is None else Seen(found[0].shape, image=found)
+
+    def make() -> Arrays:
+        found = image()
+        if found is None:
+            return {"shape": np.zeros(2, np.int64)}
+        return {"shape": np.array(found[0].shape), **describer.describe(*found)}
+
+    arrays = store.of(sheet, make)
+    rows, cols = (int(n) for n in arrays["shape"])
+    return Seen((rows, cols), arrays=arrays) if rows else None
+
+
+def _opened(
+    step: MatcherStep, first: bool, context: Mapping[str, Any]
+) -> tuple[Query, FeatureStore | None, tuple[Path, dict[int, dict[str, Any]]], float]:
+    """What the step works with: the mosaic, what is kept of the sheets (only the first step,
+    which sees them all, and only of a matcher that can), and its results so far."""
+    profile, given = context["profile"], context["matchers"][step.matcher_id]
+    raster = Path(context["national"][step.mosaic])
+    image, pixel = query_image(context["raster"], context["gsd"], step)
+    stat = raster.stat()
+    national = [raster.name, stat.st_size, stat.st_mtime_ns]
+    describer = None
+    if first and context["features"] is not None and isinstance(given.matcher, Describer):
+        describer = given.matcher
+    parts = {"national": national, "pack": dict(given.pack)}
+    store = None
+    if describer is not None:
+        depends = {**parts, "gsd_m": step.gsd_m, "margin_km": step.margin_km}
+        store = FeatureStore(Path(context["features"]), step.matcher_id, depends)
+    results = _store(context["cache"], {
+        "mosaic": context["sha256"], "gsd": context["gsd"], **parts,
+        "described": describer is not None,
+        "step": {k: v for k, v in asdict(step).items() if k != "keep"},
+        "tolerance": profile.scale_tolerance_ratio, "longest": profile.max_side_px,
+    })  # fmt: skip
+    return Query(image, profile.max_side_px, describer), store, results, pixel
+
+
 def _run_step(
     step: MatcherStep,
     wanted: Sequence[Sheet],
@@ -117,16 +158,8 @@ def _run_step(
     """`before`: the turn the step before found for each sheet; None in the first step."""
     profile, given = context["profile"], context["matchers"][step.matcher_id]
     raster = Path(context["national"][step.mosaic])
-    query, pixel = query_image(context["raster"], context["gsd"], step, profile.max_side_px,
-                          before is not None or step.rotations_deg != (0.0,))  # fmt: skip
-    size_m = (query[0].shape[1] * pixel, query[0].shape[0] * pixel)
-    stat = raster.stat()
-    path, done = _store(context["cache"], {
-        "mosaic": context["sha256"], "gsd": context["gsd"], "pack": dict(given.pack),
-        "national": [raster.name, stat.st_size, stat.st_mtime_ns],
-        "step": {k: v for k, v in asdict(step).items() if k != "keep"},
-        "tolerance": profile.scale_tolerance_ratio, "pixel": pixel,
-    })  # fmt: skip
+    query, store, (path, done), pixel = _opened(step, before is None, context)
+    size_m = (query.image[0].shape[1] * pixel, query.image[0].shape[0] * pixel)
     rows, late = [], False
     with rasterio.open(raster) as src, path.open("a", encoding="utf-8") as log:
         for k, sheet in enumerate(wanted, 1):
@@ -138,8 +171,7 @@ def _run_step(
                     late = True
                     continue
                 started = time.monotonic()
-                image = sheet_image(src, sheet, pixel, step.margin_km)
-                found = _match(given, query, image, turns,
+                found = _match(given, query, _seen(src, sheet, step, store, query.describer), turns,
                                (pixel, step, profile.scale_tolerance_ratio))  # fmt: skip
                 row = {"fid": sheet["fid"], "inom": sheet["inom"], "mi": sheet["mi"],
                        **owned(found, sheet, size_m), "matches": found["matches"], "turns": turns,
@@ -151,7 +183,7 @@ def _run_step(
                 print(f"triagem {step.matcher_id}: {k}/{len(wanted)} folhas", file=sys.stderr,
                       flush=True)  # fmt: skip
     return {"step": step, "rows": ranked(rows), "wanted": len(wanted), "complete": not late,
-            "pixel": pixel, "size_m": size_m}  # fmt: skip
+            "pixel": pixel, "size_m": size_m, "described": store is not None}  # fmt: skip
 
 
 def _steps(sheets: Sequence[Sheet], context: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -213,6 +245,7 @@ def _step_report(result: Mapping[str, Any], given: Given, truth: Sequence[str]) 
         "working_gsd_m": round(result["pixel"], 3),
         "wanted": result["wanted"],
         "seen": len(rows),
+        "described": result["described"],
         "complete": result["complete"],
         "matched": sum(r["inliers"] > 0 for r in rows),
         "problems": sum("problem" in r for r in rows),
@@ -243,6 +276,7 @@ def _context(
     cache = Path(options.get("cache") or Path(options["out"]) / "cache")
     context = {"profile": profile, "matchers": matchers, "raster": raster, "sha256": sha,
                "gsd": float(options["gsd_m"]), "national": national, "cache": cache,
+               "features": options.get("features"),
                "deadline": time.monotonic() + profile.budget_hours * 3600}  # fmt: skip
     return context, read_sheets(Path(options.get("sheets") or SHEETS))
 

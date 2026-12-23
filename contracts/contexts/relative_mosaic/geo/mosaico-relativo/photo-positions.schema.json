@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/relative-mosaic/photo-positions/1.0.0",
+  "title": "DSGeorref — posição aproximada de cada foto",
+  "description": "EPIC-112 Lote 3 (ADR-074). Onde cada foto cai, pela folha que a triagem nacional achou e pelo lugar dela no mosaico relativo; o operador não diz a área. É só a janela inicial da cascata: não é georreferência. `chosen_by`: `lead`, a folha se destacou sozinha; `operator`, a pessoa escolheu. Coordenadas do centro da foto, em graus (EPSG:4674).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "triage",
+    "mosaic",
+    "sheet",
+    "chosen_by",
+    "photos",
+    "without_position"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "triage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "profile"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "mosaic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256",
+        "component"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "component": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mi",
+        "inom",
+        "inliers",
+        "inliers_by_matcher"
+      ],
+      "properties": {
+        "mi": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inom": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inliers": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "inliers_by_matcher": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "chosen_by": {
+      "enum": [
+        "lead",
+        "operator"
+      ]
+    },
+    "photos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "longitude",
+          "latitude"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        }
+      }
+    },
+    "without_position": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

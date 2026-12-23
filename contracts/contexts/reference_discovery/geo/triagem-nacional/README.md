@@ -40,3 +40,8 @@ os casadores de IA que o perfil 2.0.0 declara, na ordem dele. Sem `--modelpack`,
   camada `folhas`, cada casador tem os campos `busca_`, `posicao_` e `inliers_` com o nome dele.
 - **Perfil:** `matcher-triage-profile.schema.json`; oficial em
   `infra/triage-profiles/triagem-nacional-0.2.0.json`.
+
+## A análise do Brasil guardada e o mosaico comprido (EPIC-112 Lote 3)
+
+- `--features PASTA`: o que o primeiro casador diz de cada folha fica nessa pasta (LoFTR: 5,4 MB por folha, uns 16 GB). A busca seguinte só analisa o próprio mosaico. A pasta depende do mosaico nacional, do pack, do pixel e da margem: mudou um deles, uma pasta nova é feita. O `triagem.json` 2.1.0 diz em `described` se a folha foi comparada assim, sem o refino fino.
+- Um mosaico relativo maior que `max_side_px` no pixel do perfil vai em pedaços sobrepostos, com as correspondências julgadas juntas. O pixel não muda.

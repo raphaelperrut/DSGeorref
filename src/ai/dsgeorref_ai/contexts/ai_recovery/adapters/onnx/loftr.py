@@ -13,11 +13,16 @@ For each pair of working images:
    each one; a target cell keeps only its best score over the tiles;
 4. the matches off either mask are dropped and the `max_keypoints` best scores kept.
 
+For the national triage, the same images are compared again and again: `describe` gives the
+coarse map of one image, in half precision, and `match_described` compares two of them. With
+no fine map, a match is good to one cell (8 px), which is enough to rank sheets.
+
 LoFTR puts the centre of pixel 0 at 0.5; the runner gives the centre convention of the
 matching (pixel 0 at 0.0). A failure of the runtime on one pair is that pair's problem
 (`ExternalMatcherFailed`), never a crash of the whole batch.
 """
 
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -92,6 +97,34 @@ class Loftr:
         image, cells = _padded(gray, mask)
         coarse, fine = self._features.run(None, {"image": image[None, None]})
         return coarse, fine, cells
+
+    def describe(self, image: Gray, mask: Gray) -> dict[str, NDArray[Any]]:
+        if max(image.shape) > MAX_SIDE_PX:
+            raise ExternalMatcherFailed(f"o LoFTR aceita imagens de até {MAX_SIDE_PX} px")
+        try:
+            coarse, _, cells = self._maps(image, mask)
+        except Exception as error:  # out of memory or the runtime's own failure
+            raise ExternalMatcherFailed(f"o casador de IA falhou na imagem: {error}") from error
+        return {"coarse": np.asarray(coarse, np.float16), "cells": cells}
+
+    def match_described(
+        self, target: Mapping[str, NDArray[Any]], reference: Mapping[str, NDArray[Any]]
+    ) -> tuple[Points, Points]:
+        cells = target["cells"], reference["cells"]
+        feeds = {f"coarse{k}": np.asarray(m["coarse"], np.float32)
+                 for k, m in enumerate((target, reference))}  # fmt: skip
+        try:
+            tokens = self._coarse.run(None, feeds)
+        except Exception as error:
+            raise ExternalMatcherFailed(f"o casador de IA falhou neste par: {error}") from error
+        allowed = tuple(inside((c.shape[0], c.shape[1])) & c.ravel() for c in cells)
+        chosen = mutual_best(tokens[0][0], tokens[1][0], (allowed[0], allowed[1]))
+        best = np.sort(np.argsort(-chosen.score, kind="stable")[: self.settings.max_keypoints])
+        a, b = (
+            np.stack([n[best] % c.shape[1], n[best] // c.shape[1]], 1) * float(CELL) - 0.5
+            for n, c in zip((chosen.first, chosen.second), cells, strict=True)
+        )
+        return a, b
 
     def _match(
         self, target: Gray, target_mask: Gray, reference: Gray, reference_mask: Gray

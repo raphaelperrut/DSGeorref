@@ -1,7 +1,8 @@
 # Lote operacional pela cascata inteira (ADR-068 D16-D22), sem gabarito.
 #
 # 1. Rodada 0 (lote-operacional.ps1): todas as fotos contra a CBERS-4A, cada uma numa janela
-#    em volta da posição aproximada dela (-Dica "FOTO=LON,LAT", uma por foto).
+#    em volta da posição aproximada dela (-Dica "FOTO=LON,LAT", uma por foto; ou
+#    -Posicoes posicoes.json, o que lote-nacional.ps1 achou sozinho no Brasil).
 # 2. A cascata, como no EPIC-059: reference-request leva as fotos não aceitas; por rodada,
 #    reference-search nas pastas do operador (-Pastas "landsat-tm=DIR", "spot-pan=DIR", com
 #    o dsgeorref-scenes.json de cada uma), reference-plan, reference-prepare (cada cena
@@ -36,7 +37,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Pack,
     [Parameter(Mandatory = $true)][string]$Projeto,
     [Parameter(Mandatory = $true)][string]$Saida,
-    [Parameter(Mandatory = $true)][string[]]$Dica,
+    [string[]]$Dica = @(),
+    [string]$Posicoes = "",
     [string[]]$Pastas = @(),
     [string]$Lote = "lote-operacional",
     [double]$JanelaKm = 22,
@@ -49,6 +51,13 @@ param(
 $ErrorActionPreference = "Stop"
 if (Test-Path $Saida) { throw "$Saida já existe: escolha outra -Saida" }
 $Rodada0 = "$Saida\rodada-0"
+if ($Posicoes) {
+    $Cultura = [System.Globalization.CultureInfo]::InvariantCulture
+    foreach ($f in (Get-Content -Raw -Encoding utf8 $Posicoes | ConvertFrom-Json).photos) {
+        $Dica += "$($f.name)=$(([double]$f.longitude).ToString($Cultura)),$(([double]$f.latitude).ToString($Cultura))"
+    }
+}
+if ($Dica.Count -eq 0) { throw "diga onde o lote cai: -Dica por foto, ou -Posicoes (lote-nacional.ps1)" }
 & "$PSScriptRoot\lote-operacional.ps1" -Raiz $Raiz -Fotos $Fotos -Cenas $Cenas -Decada $Decada `
     -Pack $Pack -Projeto $Projeto -Saida $Rodada0 -Lote "$Lote-0" -JanelaKm $JanelaKm `
     -Threads $Threads -Dica $Dica -PackLoftr $PackLoftr

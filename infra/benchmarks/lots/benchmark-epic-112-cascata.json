@@ -1800,6 +1800,453 @@
     "median_m": 18.4,
     "worst_pair_m": 56.9
    }
+  },
+  "blind": {
+   "what": "os GeoTIFFs da terceira cascata do Owner, 14 ortofotos pelo TM",
+   "profile": {
+    "profile_id": "vizinhas@0.1.0",
+    "sha256": "7d476673a1c9d7a03a3ce4138aafe5fffb2e277b46743b7d7eace5a16f6f06b8"
+   },
+   "photos": [
+    {
+     "photo_id": "ast10-60k-r-27-3839",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-27-3839-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 4,
+     "mismatch_m": 28.8,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-27-3840",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-27-3840-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 6,
+     "mismatch_m": 22.1,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-27-3841",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-27-3841-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 8,
+     "mismatch_m": 26.5,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-27-3842",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-27-3842-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 7,
+     "mismatch_m": 20.4,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-27-3843",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-27-3843-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 6,
+     "mismatch_m": 23.5,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5531",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5531-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 5,
+     "mismatch_m": 23.2,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5532",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5532-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 7,
+     "mismatch_m": 29.2,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5533",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5533-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 8,
+     "mismatch_m": 24.3,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5534",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5534-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 7,
+     "mismatch_m": 26.2,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5535",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5535-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 6,
+     "mismatch_m": 20.1,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5536",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5536-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 5,
+     "mismatch_m": 32.9,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5537",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5537-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 4,
+     "mismatch_m": 23.1,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5538",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5538-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 3,
+     "mismatch_m": 21.9,
+     "status": "agrees"
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5539",
+     "attempt": "rodada-1-loftr",
+     "pair_id": "ast10-60k-r-39-5539-operacional-landsat-tm",
+     "source_id": "landsat-tm",
+     "verdict": "accepted",
+     "changed_from": null,
+     "neighbours": 2,
+     "mismatch_m": 23.5,
+     "status": "agrees"
+    }
+   ],
+   "pairs": [
+    {
+     "a": "ast10-60k-r-27-3839",
+     "b": "ast10-60k-r-27-3840",
+     "points": 987,
+     "median_m": 11.9,
+     "p95_m": 24.0
+    },
+    {
+     "a": "ast10-60k-r-27-3839",
+     "b": "ast10-60k-r-27-3841",
+     "points": 49,
+     "median_m": 28.0,
+     "p95_m": 38.2
+    },
+    {
+     "a": "ast10-60k-r-27-3839",
+     "b": "ast10-60k-r-39-5531",
+     "points": 384,
+     "median_m": 12.2,
+     "p95_m": 25.6
+    },
+    {
+     "a": "ast10-60k-r-27-3839",
+     "b": "ast10-60k-r-39-5532",
+     "points": 143,
+     "median_m": 15.2,
+     "p95_m": 31.9
+    },
+    {
+     "a": "ast10-60k-r-27-3840",
+     "b": "ast10-60k-r-27-3841",
+     "points": 1047,
+     "median_m": 10.1,
+     "p95_m": 21.0
+    },
+    {
+     "a": "ast10-60k-r-27-3840",
+     "b": "ast10-60k-r-27-3842",
+     "points": 60,
+     "median_m": 13.1,
+     "p95_m": 21.5
+    },
+    {
+     "a": "ast10-60k-r-27-3840",
+     "b": "ast10-60k-r-39-5531",
+     "points": 332,
+     "median_m": 7.9,
+     "p95_m": 19.1
+    },
+    {
+     "a": "ast10-60k-r-27-3840",
+     "b": "ast10-60k-r-39-5532",
+     "points": 427,
+     "median_m": 14.0,
+     "p95_m": 31.7
+    },
+    {
+     "a": "ast10-60k-r-27-3840",
+     "b": "ast10-60k-r-39-5533",
+     "points": 160,
+     "median_m": 12.7,
+     "p95_m": 22.8
+    },
+    {
+     "a": "ast10-60k-r-27-3841",
+     "b": "ast10-60k-r-27-3842",
+     "points": 1286,
+     "median_m": 10.4,
+     "p95_m": 19.9
+    },
+    {
+     "a": "ast10-60k-r-27-3841",
+     "b": "ast10-60k-r-27-3843",
+     "points": 49,
+     "median_m": 14.3,
+     "p95_m": 34.8
+    },
+    {
+     "a": "ast10-60k-r-27-3841",
+     "b": "ast10-60k-r-39-5531",
+     "points": 90,
+     "median_m": 13.8,
+     "p95_m": 20.9
+    },
+    {
+     "a": "ast10-60k-r-27-3841",
+     "b": "ast10-60k-r-39-5532",
+     "points": 356,
+     "median_m": 15.1,
+     "p95_m": 29.2
+    },
+    {
+     "a": "ast10-60k-r-27-3841",
+     "b": "ast10-60k-r-39-5533",
+     "points": 557,
+     "median_m": 11.4,
+     "p95_m": 26.7
+    },
+    {
+     "a": "ast10-60k-r-27-3841",
+     "b": "ast10-60k-r-39-5534",
+     "points": 257,
+     "median_m": 8.8,
+     "p95_m": 26.2
+    },
+    {
+     "a": "ast10-60k-r-27-3842",
+     "b": "ast10-60k-r-27-3843",
+     "points": 1130,
+     "median_m": 8.8,
+     "p95_m": 20.4
+    },
+    {
+     "a": "ast10-60k-r-27-3842",
+     "b": "ast10-60k-r-39-5532",
+     "points": 90,
+     "median_m": 13.4,
+     "p95_m": 22.8
+    },
+    {
+     "a": "ast10-60k-r-27-3842",
+     "b": "ast10-60k-r-39-5533",
+     "points": 469,
+     "median_m": 7.4,
+     "p95_m": 16.8
+    },
+    {
+     "a": "ast10-60k-r-27-3842",
+     "b": "ast10-60k-r-39-5534",
+     "points": 575,
+     "median_m": 12.8,
+     "p95_m": 28.0
+    },
+    {
+     "a": "ast10-60k-r-27-3842",
+     "b": "ast10-60k-r-39-5535",
+     "points": 198,
+     "median_m": 10.4,
+     "p95_m": 20.2
+    },
+    {
+     "a": "ast10-60k-r-27-3843",
+     "b": "ast10-60k-r-39-5533",
+     "points": 93,
+     "median_m": 16.2,
+     "p95_m": 26.7
+    },
+    {
+     "a": "ast10-60k-r-27-3843",
+     "b": "ast10-60k-r-39-5534",
+     "points": 390,
+     "median_m": 8.4,
+     "p95_m": 19.5
+    },
+    {
+     "a": "ast10-60k-r-27-3843",
+     "b": "ast10-60k-r-39-5535",
+     "points": 535,
+     "median_m": 7.4,
+     "p95_m": 20.1
+    },
+    {
+     "a": "ast10-60k-r-27-3843",
+     "b": "ast10-60k-r-39-5536",
+     "points": 222,
+     "median_m": 16.3,
+     "p95_m": 35.4
+    },
+    {
+     "a": "ast10-60k-r-39-5531",
+     "b": "ast10-60k-r-39-5532",
+     "points": 1622,
+     "median_m": 7.3,
+     "p95_m": 23.2
+    },
+    {
+     "a": "ast10-60k-r-39-5531",
+     "b": "ast10-60k-r-39-5533",
+     "points": 122,
+     "median_m": 12.4,
+     "p95_m": 28.7
+    },
+    {
+     "a": "ast10-60k-r-39-5532",
+     "b": "ast10-60k-r-39-5533",
+     "points": 1152,
+     "median_m": 11.9,
+     "p95_m": 23.9
+    },
+    {
+     "a": "ast10-60k-r-39-5532",
+     "b": "ast10-60k-r-39-5534",
+     "points": 69,
+     "median_m": 19.4,
+     "p95_m": 50.6
+    },
+    {
+     "a": "ast10-60k-r-39-5533",
+     "b": "ast10-60k-r-39-5534",
+     "points": 1460,
+     "median_m": 11.9,
+     "p95_m": 24.6
+    },
+    {
+     "a": "ast10-60k-r-39-5533",
+     "b": "ast10-60k-r-39-5535",
+     "points": 157,
+     "median_m": 7.6,
+     "p95_m": 13.6
+    },
+    {
+     "a": "ast10-60k-r-39-5534",
+     "b": "ast10-60k-r-39-5535",
+     "points": 1367,
+     "median_m": 5.0,
+     "p95_m": 12.7
+    },
+    {
+     "a": "ast10-60k-r-39-5534",
+     "b": "ast10-60k-r-39-5536",
+     "points": 101,
+     "median_m": 19.0,
+     "p95_m": 34.4
+    },
+    {
+     "a": "ast10-60k-r-39-5535",
+     "b": "ast10-60k-r-39-5536",
+     "points": 1304,
+     "median_m": 12.2,
+     "p95_m": 30.0
+    },
+    {
+     "a": "ast10-60k-r-39-5535",
+     "b": "ast10-60k-r-39-5537",
+     "points": 145,
+     "median_m": 14.6,
+     "p95_m": 24.3
+    },
+    {
+     "a": "ast10-60k-r-39-5536",
+     "b": "ast10-60k-r-39-5537",
+     "points": 1657,
+     "median_m": 4.5,
+     "p95_m": 13.1
+    },
+    {
+     "a": "ast10-60k-r-39-5536",
+     "b": "ast10-60k-r-39-5538",
+     "points": 111,
+     "median_m": 15.1,
+     "p95_m": 32.9
+    },
+    {
+     "a": "ast10-60k-r-39-5537",
+     "b": "ast10-60k-r-39-5538",
+     "points": 1493,
+     "median_m": 10.7,
+     "p95_m": 21.9
+    },
+    {
+     "a": "ast10-60k-r-39-5537",
+     "b": "ast10-60k-r-39-5539",
+     "points": 127,
+     "median_m": 17.0,
+     "p95_m": 28.8
+    },
+    {
+     "a": "ast10-60k-r-39-5538",
+     "b": "ast10-60k-r-39-5539",
+     "points": 1172,
+     "median_m": 6.1,
+     "p95_m": 18.1
+    }
+   ],
+   "summary": {
+    "photos": 14,
+    "changed": 0,
+    "agrees": 14,
+    "disagrees": 0,
+    "no_neighbour": 0,
+    "median_m": 12.2,
+    "worst_pair_m": 28.0
+   }
   }
  },
  "camera": {
@@ -1977,6 +2424,509 @@
    "never": {
     "median_m": 32.2,
     "worst_m": 64
+   }
+  }
+ },
+ "blind_cascade": {
+  "by": "Owner, no Windows, lote-cascata.ps1",
+  "date": "2026-12-23",
+  "what": "as mesmas 14 fotos, com as posições que a triagem nacional achou (benchmark-epic-112-nacional.json), sem o operador dizer a área; câmera com afinidade e ortofoto a partir de 150 m de relevo (ortorretificacao-0.5.0)",
+  "minutes": 95,
+  "products": {
+   "orthophoto": 14,
+   "homography": 0
+  },
+  "document_sha256": "8a2a87b1ba30e7d496d610f13b5a6296c9357fd31ba8aa5c4265ce175e54e7ba",
+  "document": {
+   "schema_version": "1.0.0",
+   "lot_id": "piracanjuba-loftr-3-0",
+   "rounds": [
+    {
+     "round": 1,
+     "manifest_sha256": "b2f9fd2ed5d6fe19c62dba0b4b4807ec0251102d8d657c3c12e8196f361f7302",
+     "sgv_profile": {
+      "profile_id": "sgv-aerofoto-historica",
+      "profile_version": "0.3.0",
+      "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+     }
+    },
+    {
+     "round": 2,
+     "manifest_sha256": "8204f6c72b50e9880d6e10e74b4a248ab6d498bdfff2c4d8c9d8cd003f3fb464",
+     "sgv_profile": {
+      "profile_id": "sgv-aerofoto-historica",
+      "profile_version": "0.3.0",
+      "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+     }
+    },
+    {
+     "round": 3,
+     "manifest_sha256": "8204f6c72b50e9880d6e10e74b4a248ab6d498bdfff2c4d8c9d8cd003f3fb464",
+     "sgv_profile": {
+      "profile_id": "sgv-aerofoto-historica",
+      "profile_version": "0.3.0",
+      "sha256": "76386d94685493776e9c20007990ecc696407adf0adf865442b0e81e3a372e95"
+     }
+    }
+   ],
+   "photos": [
+    {
+     "photo_id": "ast10-60k-r-27-3839",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-27-3839-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 31.333
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3839-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 57.189
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3839-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 27.14
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-27-3839-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-27-3840",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-27-3840-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 38.221
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3840-operacional-landsat-tm",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 65.688
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3840-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 31.9
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-27-3840-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-27-3841",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-27-3841-operacional",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 39.764
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3841-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": null
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3841-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 32.198
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-27-3841-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-27-3842",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-27-3842-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 34.795
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3842-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": null
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3842-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 29.748
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-27-3842-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-27-3843",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-27-3843-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 31.661
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3843-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 56.227
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-27-3843-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 26.73
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-27-3843-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5531",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5531-operacional",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 0.016
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5531-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": null
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5531-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 29.505
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5531-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5532",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5532-operacional",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 16.657
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5532-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": null
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5532-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 29.074
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5532-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5533",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5533-operacional",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 12.205
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5533-operacional-landsat-tm",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 65.392
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5533-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 27.362
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5533-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5534",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5534-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 31.146
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5534-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": null
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5534-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 27.731
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5534-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5535",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5535-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 33.597
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5535-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": null
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5535-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 27.013
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5535-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5536",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5536-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 34.964
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5536-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 0.0
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5536-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 29.158
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5536-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5537",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5537-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 32.262
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5537-operacional-landsat-tm",
+       "verdict": "rejected",
+       "transfer_error_p50_m": null
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5537-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 30.113
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5537-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5538",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5538-operacional",
+       "verdict": "rejected",
+       "transfer_error_p50_m": 35.883
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5538-operacional-landsat-tm",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 59.965
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5538-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 28.879
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5538-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    },
+    {
+     "photo_id": "ast10-60k-r-39-5539",
+     "attempts": [
+      {
+       "round": 1,
+       "source_id": "cbers4a-wpm-inpe",
+       "pair_id": "ast10-60k-r-39-5539-operacional",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 29.546
+      },
+      {
+       "round": 2,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5539-operacional-landsat-tm",
+       "verdict": "reviewable",
+       "transfer_error_p50_m": 57.293
+      },
+      {
+       "round": 3,
+       "source_id": "landsat-tm",
+       "pair_id": "ast10-60k-r-39-5539-operacional-landsat-tm",
+       "verdict": "accepted",
+       "transfer_error_p50_m": 26.431
+      }
+     ],
+     "chosen": {
+      "round": 3,
+      "pair_id": "ast10-60k-r-39-5539-operacional-landsat-tm",
+      "source_id": "landsat-tm",
+      "verdict": "accepted"
+     }
+    }
+   ],
+   "summary": {
+    "photos": 14,
+    "accepted": 14,
+    "reviewable": 0,
+    "without_result": 0,
+    "by_source": {
+     "landsat-tm": 14
+    }
    }
   }
  }

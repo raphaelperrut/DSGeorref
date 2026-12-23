@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/reference-triage/2.0.0",
+  "$id": "https://dsgeorref.local/contracts/reference-triage/2.1.0",
   "title": "MatcherTriage",
-  "description": "EPIC-112 Lote 2 (ADR-074 D3, D4). O triagem.json da triagem com os casadores de IA: o que cada casador viu (folhas pedidas e vistas, se terminou, tempo, as 50 melhores), e as candidatas em ordem da soma dos inliers dos casadores, com a pegada do mosaico em lon/lat SIRGAS 2000 (EPSG:4674). complete é false quando o orçamento de tempo parou a busca; a execução seguinte continua do cache. A triagem só descarta: o operador confirma. truth só mede a posição de folhas conhecidas.",
+  "description": "EPIC-112 Lote 2 (ADR-074 D3, D4). O triagem.json da triagem com os casadores de IA: o que cada casador viu (folhas pedidas e vistas, se terminou, tempo, as 50 melhores), e as candidatas em ordem da soma dos inliers dos casadores, com a pegada do mosaico em lon/lat SIRGAS 2000 (EPSG:4674). complete é false quando o orçamento de tempo parou a busca; a execução seguinte continua do cache. A triagem só descarta: o operador confirma. truth só mede a posição de folhas conhecidas. A 2.1.0 (EPIC-112 Lote 3) acrescenta `described` por casador.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,7 +18,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "2.0.0"
+      "enum": [
+        "2.0.0",
+        "2.1.0"
+      ]
     },
     "profile": {
       "type": "string",
@@ -239,6 +242,10 @@
               "minimum": -180,
               "maximum": 180
             }
+          },
+          "described": {
+            "type": "boolean",
+            "description": "EPIC-112 Lote 3: a folha foi comparada pela análise guardada do Brasil (--features), sem o refino fino."
           }
         }
       }
