@@ -244,6 +244,10 @@ def test_the_cascade_benchmark_follows_from_its_photos_and_pairs() -> None:
     assert [p["photo_id"] for p in runs["before"]["photos"] if p["status"] == "disagrees"] == [bent]
     assert [p["photo_id"] for p in runs["swap"]["photos"] if p["changed_from"]] == [bent]
     assert runs["after"]["summary"]["median_m"] < runs["before"]["summary"]["median_m"]
+    # the third cascade: no area given by anyone, every photo accepted and in agreement
+    blind = parse_cascade(document["blind_cascade"]["document"])["summary"]
+    assert blind["accepted"] == blind["photos"] == runs["blind"]["summary"]["agrees"] == 14
+    assert runs["blind"]["summary"]["worst_pair_m"] < runs["before"]["summary"]["median_m"]
     for fit in document["camera"]["fits"]:  # the same roll, the same scan
         low, high = (-0.015, -0.010) if "r-39" in fit["pair_id"] else (-0.004, 0.0)
         assert low < fit["aspect"] < high
