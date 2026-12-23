@@ -73,6 +73,39 @@ def _attempts(
     return entry, found
 
 
+def attempts_of(manifest: Path, verdicts: Path, number: int) -> dict[str, list[cs.Attempt]]:
+    """One run's judged attempts by photo (the neighbour check reads each of them)."""
+    return _attempts(manifest, verdicts, number)[1]
+
+
+def rank_of(attempt: cs.Attempt) -> int | None:
+    """The rank of the SGV's verdict, the smaller the better; None when it never counts."""
+    return cs.RANK.get(attempt.verdict)
+
+
+def best_of(attempts: Sequence[cs.Attempt]) -> cs.Attempt | None:
+    return cs.choose(attempts)  # D17
+
+
+def again_file(first: Path, tried: Mapping[str, set[str]], out: Path) -> list[str]:
+    """One more round for the photos of `tried` (photo to the sources it was tried with) that
+    are in the first request, accepted by the SGV or not; the ones written, none: no file."""
+    request = load(first, "pedido")
+    parse_scene_request(request)
+    if out.exists():
+        raise corpus.CorpusError(f"{out.name} já existe")
+    photos = [p for p in request["photos"] if p["photo_id"] in tried]
+    kept = [
+        {**p, "exclude_sources": sorted(set(p["exclude_sources"]) | tried[p["photo_id"]])}
+        for p in photos
+    ]
+    if kept:
+        following = {**request, "photos": kept}
+        parse_scene_request(following)
+        _write(out, following)
+    return [p["photo_id"] for p in kept]
+
+
 def accepted_photos(manifest: Path, verdicts: Sequence[str]) -> set[str]:
     """The photos the SGV accepted in any of these folders: one per matcher that ran on the
     manifest's pairs (EPIC-112: the sparse one, then the semi-dense one)."""

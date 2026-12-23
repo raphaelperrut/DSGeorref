@@ -7,6 +7,10 @@ refined by Levenberg-Marquardt on the inliers. For an `estimated` profile, `foca
 focal lengths between `min_px` and `max_px` are tried, and the one that keeps the most
 inliers wins (then the smaller median reprojection error).
 
+With `fit.refine` (ortho-profile 1.3.0) the pose is then refined together with the affinity of
+the image, over every point (refining.py); the points it counts as used are the ones within
+the threshold of the refined camera.
+
 The ground points are centred on their mean before the fit, for numerical conditioning;
 the pose returned is in world coordinates. Photo coordinates are pixel as area (ADR-041),
 and the principal point is in the same convention, so nothing moves by half a pixel.
@@ -19,6 +23,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from ...domain.camera import CameraProfile, Fit, Pose, pose_of
+from .refining import refined
 
 Array = NDArray[np.float64]
 MIN_POINTS = 6  # below this a robust PnP has nothing to vote with
@@ -94,4 +99,11 @@ def fit_pose(
     rotation, _ = cv2.Rodrigues(rvec)
     centre = origin - rotation.T @ tvec.ravel()
     pose = pose_of(rotation, centre, focal, principal)
+    if fit.refine is not None:
+        pose, errors = refined(photo, world + origin, pose, fit.refine.robust_px)
+        near = errors[errors <= fit.threshold_px]
+        if near.size == 0:
+            return PoseFit(None, focal, 0, total, np.nan, np.nan, "a câmera refinada não explica")
+        median, p90 = float(np.median(near)), float(np.percentile(near, 90))
+        return PoseFit(pose, focal, near.size, total, median, p90, None)
     return PoseFit(pose, focal, len(kept), total, median, p90, None)

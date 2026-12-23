@@ -1736,6 +1736,30 @@
       "en": "materialize the canonical relative mosaic on demand: tiles, resume, leave-one-out reference (EPIC-098)",
       "pt-BR": "materializa o mosaico relativo canônico sob demanda: tiles, retomada, referência sem uma foto (EPIC-098)"
     },
+    "arg.neighbour_attempt": {
+      "en": "a delivered attempt: its name, manifest, SGV verdicts and folder of GeoTIFFs (repeatable, in the cascade's order)",
+      "pt-BR": "uma tentativa entregue: nome, manifesto, vereditos do SGV e pasta dos GeoTIFFs (repetível, na ordem da cascata)"
+    },
+    "arg.neighbour_profile": {
+      "en": "the neighbour check profile",
+      "pt-BR": "o perfil da conferência entre vizinhas"
+    },
+    "arg.neighbour_out": {
+      "en": "where to write the neighbour-check document",
+      "pt-BR": "onde gravar o documento neighbour-check"
+    },
+    "arg.neighbour_request": {
+      "en": "the first request of the cascade",
+      "pt-BR": "o primeiro pedido da cascata"
+    },
+    "arg.neighbour_next": {
+      "en": "where to write the request of one more round, with the photos that still disagree",
+      "pt-BR": "onde gravar o pedido de mais uma rodada, com as fotos que ainda discordam"
+    },
+    "cmd.ops.neighbour-check": {
+      "en": "check the delivered photos against their neighbours, without ground truth, and choose the attempt that agrees (EPIC-112)",
+      "pt-BR": "confere as fotos entregues com as vizinhas, sem gabarito, e escolhe a tentativa que concorda (EPIC-112)"
+    },
     "arg.mosaic_document": {
       "en": "the mosaico-relativo.json (or its folder)",
       "pt-BR": "o mosaico-relativo.json (ou a pasta dele)"

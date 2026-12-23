@@ -72,6 +72,19 @@ Na primeira cascata completa das 14 fotos (22/12/2026), a CBERS usou a janela de
 
 **O que isso não resolve:** a janela depende de uma área aproximada, e o normal é não ter gabarito e nem sempre saber a área. Sem área conhecida, a posição de cada foto tem de sair da triagem nacional e do mosaico relativo, e uma busca numa área grande que ache um lugar coerente deve recentralizar a janela e casar de novo. Essa ligação ainda não existe.
 
+## Implementação do Lote 3: a conferência entre vizinhas
+
+Na segunda cascata do Owner (22/12/2026), o SGV aceitou as 14 fotos, e a 5536 ficou a até 158 m das vizinhas. O SGV julga cada foto contra a referência dela, e a rede de segurança seguinte, o gabarito, não existe num lote normal.
+
+- **Regra:** o mesmo ponto do terreno tem de ter a mesma coordenada em duas fotos que se sobrepõem. O `ops neighbour-check` compara os GeoTIFFs entregues, não os modelos, e por isso vale para ortofoto e homografia.
+- **Medida:** por par, a distância que 95% dos pontos comuns não passam; por foto, a mediana entre as vizinhas. A mediana dos pontos escondia a foto torta, que está certa numa parte e errada na outra.
+- **Moldura:** a borda da foto sai da comparação. As marcas impressas são iguais em todas as fotos e casavam fotos a 16 km uma da outra.
+- **Troca:** uma foto acima do limite passa a outra tentativa dela que encaixe pelo menos 20% melhor, nunca com veredito pior. Se nenhuma serve, ela volta às fontes que ainda não tentou, mesmo aceita, e a D16 ganha essa exceção. Se continuar fora, é nomeada para o operador.
+- **O que não vê:** um deslocamento comum a todas as fotos, e uma foto sem vizinha.
+- **Limite provisório:** 100 m, escolhido olhando este mesmo lote (a foto torta em 121 m, a pior das outras em 91 m). Falta conferir em outros.
+
+A causa da 5536 era a câmera da ortofoto, corrigida na ADR-062. Números em `infra/benchmarks/lots/benchmark-epic-112-cascata.json`.
+
 ## Consequências
 
 - Um plano feito com o catálogo 1.3.0 precisa ser planejado de novo.

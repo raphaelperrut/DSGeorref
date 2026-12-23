@@ -17,6 +17,11 @@ Since 1.2.0 (EPIC-059 Lote 7, ADR-062 D22, the Owner's decision of 19/12/2026)
 everything else of the rule passes (terrain model, relief, camera within the tolerance); a
 rejected one never does. 1.1.0 is read as `accept_reviewable: false`.
 
+Since 1.3.0 (EPIC-112 Lote 3) `fit.refine`: after the PnP, the pose and the affinity of the
+image (aspect and shear) are refined together over the points, each one weighted by its
+error (`robust_px`: where a point's weight halves), and the affinity must stay within
+`max_aspect_ratio` and `max_shear_ratio`. Older profiles have none: square pixels, as before.
+
 `choose` walks the rule in order and stops at the first answer:
 1. the SGV did not accept the homography (and it is not a reviewable one the profile lets
    through): `homography` (`homography_not_accepted`), since the orthophoto only comes from
@@ -35,10 +40,11 @@ from typing import Any
 from ..homography.errors import GeoreferencingError
 from ..homography.fields import choice, field, integer, number, section
 
-ORTHO_PROFILE_VERSION = "1.2.0"
-READ = ("1.1.0", ORTHO_PROFILE_VERSION)
+ORTHO_PROFILE_VERSION = "1.3.0"
+READ = ("1.1.0", "1.2.0", ORTHO_PROFILE_VERSION)
 KEYS = {"schema_version", "profile_id", "provisional", "fit", "relief", "camera", "dem"}
 FIT_KEYS = {"points", "threshold_px", "confidence", "max_iterations", "focal_steps"}
+REFINE_KEYS = {"robust_px", "max_aspect_ratio", "max_shear_ratio"}
 CAMERA_KEYS = {"altitude_m", "max_tilt_deg", "max_median_reprojection_px", "min_points"}
 REASONS = (
     "homography_not_accepted",
@@ -51,12 +57,20 @@ REASONS = (
 
 
 @dataclass(frozen=True)
+class Refine:
+    robust_px: float  # the error at which a point weighs half
+    max_aspect_ratio: float
+    max_shear_ratio: float
+
+
+@dataclass(frozen=True)
 class Fit:
     points: str  # putatives | inliers
     threshold_px: float
     confidence: float
     max_iterations: int
     focal_steps: int
+    refine: Refine | None = None  # 1.3.0
 
 
 @dataclass(frozen=True)
@@ -95,22 +109,34 @@ def _pair(record: Mapping[str, Any], key: str, where: str, high: float) -> tuple
     return float(numbers[0]), float(numbers[1])
 
 
-def _fit(record: Mapping[str, Any], where: str) -> Fit:
-    if set(record) != FIT_KEYS:
-        raise GeoreferencingError(f"{where}: chaves devem ser {', '.join(sorted(FIT_KEYS))}")
+def _refine(record: Mapping[str, Any], where: str) -> Refine:
+    if set(record) != REFINE_KEYS:
+        raise GeoreferencingError(f"{where}: chaves devem ser {', '.join(sorted(REFINE_KEYS))}")
+    return Refine(
+        number(record, "robust_px", where, 0.0, 1e4, open_low=True),
+        number(record, "max_aspect_ratio", where, 0.0, 0.2),
+        number(record, "max_shear_ratio", where, 0.0, 0.2),
+    )
+
+
+def _fit(record: Mapping[str, Any], where: str, refined: bool) -> Fit:
+    keys = FIT_KEYS | ({"refine"} if refined else set())
+    if set(record) != keys:
+        raise GeoreferencingError(f"{where}: chaves devem ser {', '.join(sorted(keys))}")
     return Fit(
         choice(record, "points", where, ("putatives", "inliers")),
         number(record, "threshold_px", where, 0.0, 1e4, open_low=True),
         number(record, "confidence", where, 0.0, 1.0, open_low=True),
         integer(record, "max_iterations", where, 1),
         integer(record, "focal_steps", where, 2),
+        _refine(section(record, "refine", where), f"{where}.refine") if refined else None,
     )
 
 
 def parse_ortho_profile(document: Any) -> OrthoProfile:
     w = "perfil de ortofoto"
     version = document.get("schema_version") if isinstance(document, Mapping) else None
-    keys = KEYS | ({"accept_reviewable"} if version == ORTHO_PROFILE_VERSION else set())
+    keys = KEYS | (set() if version == "1.1.0" else {"accept_reviewable"})
     if not isinstance(document, Mapping) or set(document) != keys:
         raise GeoreferencingError(f"{w}: chaves devem ser exatamente {', '.join(sorted(keys))}")
     if version not in READ:
@@ -130,7 +156,7 @@ def parse_ortho_profile(document: Any) -> OrthoProfile:
     return OrthoProfile(
         field(document, "profile_id", str, w),
         field(document, "provisional", bool, w),
-        _fit(section(document, "fit", w), f"{w}.fit"),
+        _fit(section(document, "fit", w), f"{w}.fit", version == ORTHO_PROFILE_VERSION),
         _pair(relief, "percentiles", f"{w}.relief", 100.0),
         number(relief, "min_m", f"{w}.relief", 0.0, 1e4),
         _pair(camera, "altitude_m", f"{w}.camera", 1e5),
@@ -143,10 +169,15 @@ def parse_ortho_profile(document: Any) -> OrthoProfile:
 
 
 def camera_gates(
-    profile: OrthoProfile, altitude_m: float, tilt_deg: float, median_px: float, points: int
+    profile: OrthoProfile,
+    altitude_m: float,
+    tilt_deg: float,
+    median_px: float,
+    points: int,
+    affinity: tuple[float, float] = (0.0, 0.0),
 ) -> list[Gate]:
     low, high = profile.altitude_m
-    return [
+    gates = [
         Gate("altitude", altitude_m, math.isfinite(altitude_m) and low <= altitude_m <= high),
         Gate("tilt", tilt_deg, math.isfinite(tilt_deg) and tilt_deg <= profile.max_tilt_deg),
         Gate(
@@ -156,6 +187,11 @@ def camera_gates(
         ),
         Gate("points", float(points), points >= profile.min_points),
     ]
+    if (refine := profile.fit.refine) is not None:
+        aspect, shear = (abs(v) for v in affinity)
+        inside = aspect <= refine.max_aspect_ratio and shear <= refine.max_shear_ratio
+        gates.append(Gate("affinity", max(aspect, shear), inside))
+    return gates
 
 
 def choose(

@@ -374,6 +374,8 @@ contracts/contexts/reference_discovery/geo/selecao-de-crs/examples/crs-selection
 contracts/contexts/reference_discovery/geo/selecao-de-crs/examples/crs-selection.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/selecao-de-crs/examples/crs-selection-recusada.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/README.md,BC-008,contexts,VERSIONED,NO
+contracts/contexts/relative_mosaic/geo/mosaico-relativo/neighbour-check.schema.json,BC-008,contexts,VERSIONED,NO
+contracts/contexts/relative_mosaic/geo/mosaico-relativo/neighbour-profile.schema.json,BC-008,contexts,VERSIONED,NO
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/relative-mosaic-profile.schema.json,BC-008,contexts,VERSIONED,NO
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/relative-mosaic.schema.json,BC-008,contexts,VERSIONED,NO
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/examples/relative-mosaic-profile.example.json,BC-008,contexts,VERSIONED,NO

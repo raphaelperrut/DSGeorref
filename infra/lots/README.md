@@ -10,7 +10,8 @@ do lote).
 - **`lote-cascata.ps1`:** a cascata inteira (CBERS, depois TM, SPOT com ponte e MSS pelas pastas do operador), com câmera e ortofoto em cada rodada.
 - **`-PackLoftr`:** pasta do ModelPack do LoFTR (EPIC-112). Em cada rodada, ele tenta de novo só
   os pares que o LightGlue não resolveu, e o resultado sai em `rodada-N-loftr`.
-- **`entrega\final`** (na cascata): por foto, só os arquivos da tentativa que vale. O `tentativas.txt` liga o número de cada tentativa da `cascata.json` à pasta dela.
+- **Conferência entre vizinhas** (na cascata, `ops neighbour-check`): compara as fotos entregues onde se sobrepõem, sem gabarito. A que não encaixa troca de tentativa ou volta às fontes que ainda não tentou, mesmo aceita. `vizinhas-N.json` guarda cada conferência, e o roteiro avisa no fim quais fotos continuam fora.
+- **`entrega\final`** (na cascata): por foto, só os arquivos da tentativa que vale na última conferência. O `tentativas.txt` liga o número de cada tentativa da `cascata.json` à pasta dela.
 - **Rodada 2:** todas, posicionadas pelo mosaico relativo (EPIC-098) a partir de uma foto
   estimada na rodada 1 (`-Ancora`, `-AncoraRodada`, `-Mosaico`).
 

@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "vizinhas@0.1.0",
+  "gsd_m": 10.0,
+  "frame_margin_ratio": 0.04,
+  "features": 6000,
+  "ratio": 0.75,
+  "ransac_px": 8.0,
+  "min_points": 30,
+  "search_margin_m": 3000.0,
+  "max_mismatch_m": 100.0,
+  "min_gain_ratio": 0.2,
+  "provisional": true,
+  "note": "EPIC-112 Lote 3 (ADR-074): valores das 14 fotos do AST-10 de Piracanjuba (22/12/2026). Na segunda cascata, a foto torta (5536) ficou em 121 m e a pior das outras em 91 m. Medido num lote só. Provisório até o benchmark."
+}

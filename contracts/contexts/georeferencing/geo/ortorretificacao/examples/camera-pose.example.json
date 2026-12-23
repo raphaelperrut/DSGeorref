@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "pair_id": "exemplo-03708",
   "candidate_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "camera_profile": {
@@ -40,6 +40,10 @@
     8500000.0,
     9600.0
   ],
+  "affinity": {
+    "aspect": -0.0131,
+    "shear": 0.0034
+  },
   "fit": {
     "method": "pnp-usac-magsac",
     "points": "putatives",

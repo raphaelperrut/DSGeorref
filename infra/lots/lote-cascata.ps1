@@ -15,8 +15,13 @@
 # LightGlue não deixou aceitos, como uma tentativa à parte (rodada-N-loftr).
 #
 # Cada tentativa é entregue em -Saida\entrega\rodada-N (rodada-0 = CBERS) ou rodada-N-loftr.
-# cascata.json diz qual vale por foto (melhor veredito, depois menor erro de transferência),
-# tentativas.txt liga o número de cada uma à pasta, e entrega\final reúne só as que valem.
+# cascata.json diz qual vale por foto (melhor veredito, depois menor erro de transferência) e
+# tentativas.txt liga o número de cada uma à pasta.
+#
+# No fim, neighbour-check (EPIC-112 Lote 3) compara as fotos entregues com as vizinhas, sem
+# gabarito. Uma foto que não encaixa troca de tentativa quando outra encaixa melhor; a que
+# continua fora volta às fontes que ainda não tentou, mesmo aceita pelo SGV, até -MaxRodadas.
+# vizinhas-N.json tem a conferência de cada vez, e entrega\final reúne só o que vale na última.
 #
 #   .\infra\lots\lote-cascata.ps1 -Raiz C:\...\piracanjuba -Fotos fotos `
 #     -Cenas cbers\A.tiff, cbers\B.tiff -Decada 1960 -Pack C:\...\disk-lightglue-onnx-1.0.0 `
@@ -69,6 +74,7 @@ $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
 $PerfilLoftr = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-loftr-0.1.0.example.json"
 $ModelPackLoftr = "infra\ai\model-packs\loftr-outdoor-onnx-1.0.0.json"
 $Registro = "infra\ai\matcher-registry.json"
+$PerfilVizinhas = "infra\mosaic-profiles\vizinhas-0.1.0.json"
 $Ponte = @("--bridge-profile", $PerfilPonte, "--sgv-profile", $SGV)
 $Pasta = @()
 foreach ($p in $Pastas) { $Pasta += @("--folder", $p) }
@@ -94,10 +100,33 @@ function Entregar([string]$Manifesto, [string]$Cand, [string]$Vered, [string]$R,
     $null = Ops "georef-results" "$R\georef-results$Sufixo.json" ($Leitura + @("--provenance", "$R\proveniencia$Sufixo\provenance", "--out", "$R\resultados$Sufixo", "--renders", $Saidas, "--root", $Raiz))
 }
 
+# As tentativas entregues, na ordem, para a conferência entre vizinhas.
+$Tentativas = @()
+$Conferida = @{ numero = 0; tentativas = 0; arquivo = ""; saida = 0 }
+
+# Confere as entregues entre si. Devolve o pedido de mais uma rodada, ou "" quando não há foto
+# a levar adiante ou nada mudou desde a última conferência.
+function Conferir() {
+    if ($Tentativas.Count -eq $Conferida.tentativas) { return "" }
+    $Conferida.numero++
+    $Conferida.tentativas = $Tentativas.Count
+    $n = $Conferida.numero
+    $Conferida.arquivo = "$Saida\vizinhas-$n.json"
+    $novo = "$Saida\pedido-vizinhas-$n.json"
+    $extra = @()
+    if (Test-Path $Pedido) { $extra = @("--request", $Pedido, "--next", $novo) }
+    $Conferida.saida = Ops "neighbour-check" "$Saida\vizinhas-resumo-$n.json" ($Tentativas + @("--profile", $PerfilVizinhas, "--out", $Conferida.arquivo) + $extra)
+    if (Test-Path $novo) { return $novo }
+    return ""
+}
+
 # A rodada 0 entregue: a CBERS.
 $Entrega = "$Saida\entrega"
 New-Item -ItemType Directory -Force $Entrega | Out-Null
-if (Test-Path "$Rodada0\entrega") { Copy-Item "$Rodada0\entrega" "$Entrega\rodada-0" -Recurse }
+if (Test-Path "$Rodada0\entrega") {
+    Copy-Item "$Rodada0\entrega" "$Entrega\rodada-0" -Recurse
+    $Tentativas += @("--attempt", "rodada-0", $Manifesto, "$Rodada0\vereditos", "$Entrega\rodada-0")
+}
 
 $Pedido = "$Saida\pedido.json"
 $DoLote = @("$Rodada0\lote\lot-results.json", "--manifest", $Manifesto, "--exclude-tried", "cbers4a-wpm-pan")
@@ -110,13 +139,19 @@ if (Test-Path "$Rodada0\vereditos-loftr") {
     Copy-Item "$Rodada0\entrega-loftr" "$Entrega\rodada-0-loftr" -Recurse
     $Rodadas += @("--round", $Manifesto, "$Rodada0\vereditos-loftr")
     $Entregues += "rodada-0-loftr"
+    $Tentativas += @("--attempt", "rodada-0-loftr", $Manifesto, "$Rodada0\vereditos-loftr", "$Entrega\rodada-0-loftr")
     if ($codigo -ne 3) {
         $Atual = "$Saida\pedido-1.json"
         $codigo = Ops "reference-request" "$Saida\reference-request-1.json" ($DoLote + @("--out", $Atual, "--verdicts", "$Rodada0\vereditos-loftr"))
         if ($codigo -eq 3) { Write-Host "   o LoFTR resolveu todas contra a CBERS; nada a buscar" }
     }
 }
-for ($k = 1; ($codigo -ne 3) -and ($k -le $MaxRodadas); $k++) {
+for ($k = 1; $k -le $MaxRodadas; $k++) {
+    if ($codigo -eq 3) {
+        $Atual = Conferir
+        if (-not $Atual) { break }
+        Write-Host "   fotos que não encaixam nas vizinhas voltam às fontes que ainda não tentaram"
+    }
     $R = "$Saida\rodada-$k"
     New-Item -ItemType Directory -Force $R | Out-Null
     Write-Host "-- rodada $k"
@@ -158,6 +193,7 @@ for ($k = 1; ($codigo -ne 3) -and ($k -le $MaxRodadas); $k++) {
         Entregar $Derivado $Cand $Vered $R "" "$Entrega\rodada-$k"
         $Rodadas += @("--round", $Derivado, $Vered)
         $Entregues += "rodada-$k"
+        $Tentativas += @("--attempt", "rodada-$k", $Derivado, $Vered, "$Entrega\rodada-$k")
         $Julgados = @("--manifest", $Derivado, "--verdicts", $Vered)
         if ($PackLoftr) {
             $CandL = "$R\loftr"
@@ -170,6 +206,7 @@ for ($k = 1; ($codigo -ne 3) -and ($k -le $MaxRodadas); $k++) {
                 Entregar $Derivado $CandL $VeredL $R "-loftr" "$Entrega\rodada-$k-loftr"
                 $Rodadas += @("--round", $Derivado, $VeredL)
                 $Entregues += "rodada-$k-loftr"
+                $Tentativas += @("--attempt", "rodada-$k-loftr", $Derivado, $VeredL, "$Entrega\rodada-$k-loftr")
                 $Julgados += @("--verdicts", $VeredL)
             }
         }
@@ -182,24 +219,28 @@ if ($Rodadas.Count -gt 0) {
     $null = Ops "reference-cascade" "$Saida\cascata-resumo.json" (@($Pedido, "--out", "$Saida\cascata.json") + $Rodadas)
 }
 
-# entrega\final: por foto, só os arquivos da tentativa que vale. Uma foto que não entrou na
-# cascata, ou que nela ficou sem resultado, vale o que a rodada 0 entregou.
+# entrega\final: por foto, só os arquivos da tentativa que vale, pela última conferência entre
+# vizinhas. Uma foto que ela não viu não tem arquivo georreferenciado em tentativa nenhuma.
+$null = Conferir
 $Final = "$Entrega\final"
 New-Item -ItemType Directory -Force $Final | Out-Null
 $n = 0
 $Entregues | ForEach-Object { $n++; "$n = $_" } | Out-File -Encoding utf8 "$Saida\tentativas.txt"
 $Vale = @{}
-if (Test-Path "$Saida\cascata.json") {
-    foreach ($foto in (Get-Content -Raw -Encoding utf8 "$Saida\cascata.json" | ConvertFrom-Json).photos) {
-        if ($foto.chosen) { $Vale[$foto.photo_id] = $foto.chosen }
+$Fora = @()
+if ($Conferida.arquivo) {
+    foreach ($foto in (Get-Content -Raw -Encoding utf8 $Conferida.arquivo | ConvertFrom-Json).photos) {
+        $Vale[$foto.photo_id] = $foto
+        if ($foto.status -eq "disagrees") { $Fora += "$($foto.photo_id) ($($foto.mismatch_m) m)" }
     }
 }
 $Sem = @()
 foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Json).assets | Where-Object { $_.role -eq "target" })) {
     $nome = [System.IO.Path]::GetFileNameWithoutExtension($alvo.path)
     $achada = $Vale[$alvo.asset_id]
-    $de = if ($achada) { $Entregues[$achada.round - 1] } else { "rodada-0" }
-    $par = if ($achada) { $achada.pair_id } else { "$($alvo.asset_id)-operacional" }
+    if (-not $achada) { $Sem += $nome; continue }
+    $de = $achada.attempt
+    $par = $achada.pair_id
     $arquivos = @(Get-ChildItem "$Entrega\$de" -File -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith("${nome}_georref") })
     if ($arquivos.Count -eq 0) { $Sem += $nome; continue }
     $arquivos | Copy-Item -Destination $Final
@@ -210,8 +251,9 @@ foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Jso
     }
     Write-Host "   $nome`: $de"
 }
+if ($Fora.Count -gt 0) { Write-Host "   confira: não encaixam nas vizinhas: $($Fora -join ', ')" }
 if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -join ', ')" }
 
 Write-Host ""
 Write-Host "Pronto. $Final tem o resultado que vale por foto; $Entrega tem também as outras tentativas."
-Write-Host "cascata.json diz a tentativa que vale por foto; tentativas.txt, a pasta de cada uma."
+Write-Host "vizinhas-N.json (a última) diz a tentativa que vale por foto e o encaixe com as vizinhas."

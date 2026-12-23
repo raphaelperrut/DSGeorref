@@ -32,6 +32,7 @@ CONTRACT = ROOT / "contracts/contexts/georeferencing/geo/ortorretificacao"
 SOURCES = ROOT / "contracts/contexts/reference_discovery/geo/gateway-de-fontes"
 AST10 = ROOT / "infra/cameras/ast10-kc1b.json"
 ORTHO = ROOT / "infra/ortho-profiles/ortorretificacao-0.2.0.json"
+AFFINE = ROOT / "infra/ortho-profiles/ortorretificacao-0.4.0.json"
 WORK = "EPSG:32723"
 SIZE = (5400, 5280)
 CENTRE = np.array([220000.0, 8500000.0, 9600.0])
@@ -64,17 +65,24 @@ def mirror(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return folder / "dsgeorref-mirror.json"
 
 
-def truth_pose(tilt_deg: float = 0.6) -> cam.Pose:
+def truth_pose(tilt_deg: float = 0.6, affinity: tuple[float, float] = (0.0, 0.0)) -> cam.Pose:
     down = np.array([[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]])
     t = math.radians(tilt_deg)
     tilt = np.array([[1, 0, 0], [0, math.cos(t), -math.sin(t)], [0, math.sin(t), math.cos(t)]])
-    return cam.pose_of(tilt @ down, CENTRE, 3600.0, (2700.0, 2640.0))
+    return cam.pose_of(tilt @ down, CENTRE, 3600.0, (2700.0, 2640.0), affinity)
 
 
-def write_run(run: Path, mirror: Path, *, gcps: bool = True, seed: int = 7) -> Path:
+def write_run(
+    run: Path,
+    mirror: Path,
+    *,
+    gcps: bool = True,
+    seed: int = 7,
+    affinity: tuple[float, float] = (0.0, 0.0),
+) -> Path:
     """A run folder with one estimated candidate (and its gcps.json) of the synthetic photo."""
     rng = np.random.default_rng(seed)
-    pose = truth_pose()
+    pose = truth_pose(affinity=affinity)
     column, row = rng.uniform(50, SIZE[0] - 50, 400), rng.uniform(50, SIZE[1] - 50, 400)
     box = (200000.0, 8480000.0, 240000.0, 8520000.0)
     window = ElevationReader(mirror).window(box, WORK)
@@ -116,7 +124,7 @@ def test_camera_pose_pnp_dem_heights_plausibility_gates_linked_document(
     """REQ-ORT-002: from every correspondence (outliers included) and the terrain model's
     heights, the PnP with USAC_MAGSAC recovers the pose to metres and the tilt to
     hundredths of a degree; the pose passes the profile's gates; `<pair>.camera.json`
-    (camera-pose 1.0.0) names the candidate file by SHA-256 and the terrain tiles by theirs,
+    (camera-pose 1.1.0) names the candidate file by SHA-256 and the terrain tiles by theirs,
     and the candidate is not touched."""
     candidate = write_run(tmp_path / "run", mirror)
     before = candidate.read_bytes()
@@ -204,3 +212,70 @@ def test_ops_camera_fit(mirror: Path, tmp_path: Path) -> None:
     args += ["--ortho", str(ORTHO), "--mirror", str(mirror)]
     assert cli.main(args, env={}, out=out) == 0
     assert json.loads(out.getvalue())["plausible"] == 1
+
+
+def _ground_error(document: Any, truth: cam.Pose, mirror: Path) -> float:
+    """The worst distance, on the ground, between the fitted camera and the true one."""
+    _, pose = cam.parse_camera_pose(document)
+    assert pose is not None
+    window = ElevationReader(mirror).window((200000.0, 8480000.0, 240000.0, 8520000.0), WORK)
+    column, row = (v.ravel() for v in np.meshgrid([200, 2700, 5200], [200, 2640, 5080]))
+    found, right = (
+        np.stack(p.to_ground(column, row, window.sample, iterations=30, start_m=700.0))
+        for p in (pose, truth)
+    )
+    return float(np.max(np.hypot(*(found - right))))
+
+
+def test_a_scan_without_square_pixels_is_fitted_with_its_affinity(
+    mirror: Path, tmp_path: Path
+) -> None:
+    """EPIC-112 Lote 3: the scans of roll R-39 are 1.3% shorter in height. The square camera
+    bends that photo by tens of metres; the refined one (ortho-profile 1.3.0) finds the
+    affinity and stays within a few metres. An affinity beyond the profile is not plausible."""
+    affinity = (-0.013, 0.004)
+    write_run(tmp_path / "run", mirror, affinity=affinity)
+    truth = truth_pose(affinity=affinity)
+    square = tmp_path / "quadrada.json"
+    document = _load(AFFINE)
+    del document["fit"]["refine"]
+    square.write_text(json.dumps(document | {"schema_version": "1.2.0"}), encoding="utf-8")
+    camera_fit_file(tmp_path / "run", AST10, square, mirror, tmp_path / "quadrada")
+    before = _load(tmp_path / "quadrada" / "sintetico-positivo.camera.json")
+    assert before["affinity"] == {"aspect": 0.0, "shear": 0.0}
+    assert _ground_error(before, truth, mirror) > 20.0
+    summary, code = camera_fit_file(tmp_path / "run", AST10, AFFINE, mirror, tmp_path / "afim")
+    fitted = _load(tmp_path / "afim" / "sintetico-positivo.camera.json")
+    jsonschema.validate(fitted, _load(CONTRACT / "camera-pose.schema.json"))
+    assert code == 0 and fitted["plausible"], fitted["gates"]
+    assert fitted["affinity"]["aspect"] == pytest.approx(affinity[0], abs=3e-4)
+    assert fitted["affinity"]["shear"] == pytest.approx(affinity[1], abs=3e-4)
+    assert summary["pairs"][0]["aspect"] == pytest.approx(affinity[0], abs=3e-4)
+    assert _ground_error(fitted, truth, mirror) < 5.0
+    assert fitted["gates"][-1]["gate"] == "affinity"
+    document["fit"]["refine"] = {"robust_px": 20, "max_aspect_ratio": 0.01, "max_shear_ratio": 0.02}
+    square.write_text(json.dumps(document), encoding="utf-8")
+    camera_fit_file(tmp_path / "run", AST10, square, mirror, tmp_path / "limite")
+    strict = _load(tmp_path / "limite" / "sintetico-positivo.camera.json")
+    assert not strict["plausible"] and not strict["gates"][-1]["passed"]
+
+
+def test_the_refinement_survives_wrong_points_and_old_documents_are_read(
+    mirror: Path, tmp_path: Path
+) -> None:
+    affinity = (-0.013, 0.004)
+    write_run(tmp_path / "run", mirror, affinity=affinity)
+    document = _load(AFFINE)
+    document["fit"]["points"] = "putatives"  # a fifth of them wrong by hundreds of metres
+    profile = tmp_path / "todas.json"
+    profile.write_text(json.dumps(document), encoding="utf-8")
+    camera_fit_file(tmp_path / "run", AST10, profile, mirror)
+    fitted = _load(tmp_path / "run" / "sintetico-positivo.camera.json")
+    assert _ground_error(fitted, truth_pose(affinity=affinity), mirror) < 10.0
+    old = {k: v for k, v in fitted.items() if k != "affinity"} | {"schema_version": "1.0.0"}
+    jsonschema.validate(old, _load(CONTRACT / "camera-pose.schema.json"))
+    _, pose = cam.parse_camera_pose(old)
+    assert pose is not None and (pose.aspect, pose.shear) == (0.0, 0.0)
+    for wrong in (old | {"schema_version": "1.1.0"}, fitted | {"schema_version": "1.0.0"}):
+        with pytest.raises(ValueError, match="chaves"):
+            cam.parse_camera_pose(wrong)

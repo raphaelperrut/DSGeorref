@@ -226,3 +226,13 @@ def test_the_lot_scripts_put_the_semi_dense_matcher_after_the_sparse_one() -> No
             assert (ROOT / path.replace("\\", "/")).is_file(), path
     assert '$Julgados += @("--verdicts", $VeredL)' in script
     assert "busca-espacotemporal-0.5.0.json" in script
+
+
+def test_the_cascade_script_delivers_what_the_neighbour_check_chose() -> None:
+    """EPIC-112 Lote 3: every delivered attempt goes to the check, a photo that disagrees goes
+    back to the loop, and `entrega\\final` follows the last check."""
+    script = (ROOT / "infra/lots/lote-cascata.ps1").read_text(encoding="utf-8-sig")
+    assert script.count('$Tentativas += @("--attempt", ') == 4
+    assert '"--profile", $PerfilVizinhas, "--out", $Conferida.arquivo' in script
+    assert script.index("$Atual = Conferir") < script.index("$null = Conferir")
+    assert "$de = $achada.attempt" in script
