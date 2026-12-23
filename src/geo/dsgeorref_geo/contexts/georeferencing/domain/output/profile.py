@@ -7,6 +7,8 @@ becomes the georeferenced raster, versioned and hashed.
   anywhere in the photo, and the tolerance against the GSD the capture metadata predicts;
 - grid: pixel as area, origin aligned to a multiple of the pixel, extent the photo's whole
   footprint (never clipped), the delivery CRS (EPSG:4674) and the edge densification;
+  since 1.1.0, the CRS of the technical grid (`technical_crs`): the reference's (all that
+  1.0.0 knows), or SIRGAS 2000 / UTM in the same zone and the photo's hemisphere;
 - resampling: imagery by profile, masks always nearest;
 - masks: no nodata value (0 is a valid grey in a historical photo); validity as an internal
   mask and a separate file;
@@ -23,7 +25,10 @@ from typing import Any
 from ..homography.errors import GeoreferencingError
 from ..homography.fields import choice, field, integer, number, section
 
-OUTPUT_PROFILE_SCHEMA_VERSION = "1.0.0"
+OUTPUT_PROFILE_SCHEMA_VERSION = "1.1.0"
+READ = ("1.0.0", OUTPUT_PROFILE_SCHEMA_VERSION)
+REFERENCE, SIRGAS_UTM = "reference", "sirgas2000-utm"
+TECHNICAL_CRS = (REFERENCE, SIRGAS_UTM)
 POLICIES = ("native_median",)
 IMAGERY_RESAMPLING = ("nearest", "bilinear", "cubic", "lanczos")
 COMPRESSIONS = ("DEFLATE", "JPEG")
@@ -68,6 +73,7 @@ class OutputProfile:
     provisional: bool
     resolution: Resolution
     delivery_crs: str
+    technical_crs: str  # reference | sirgas2000-utm
     edge_samples: int
     imagery_resampling: str
     cog: Cog
@@ -140,7 +146,7 @@ def parse_output_profile(document: Any) -> OutputProfile:
     w = "perfil de saída"
     if not isinstance(document, Mapping) or set(document) != set(KEYS):
         raise GeoreferencingError(f"{w}: chaves devem ser exatamente {', '.join(KEYS)}")
-    _const(document, "schema_version", OUTPUT_PROFILE_SCHEMA_VERSION, w)
+    version = choice(document, "schema_version", w, READ)
     grid, masks = section(document, "grid", w), section(document, "masks", w)
     resampling = section(document, "resampling", w)
     for key, value in (("pixel_anchor", "area"), ("alignment", "pixel_multiple")):
@@ -149,12 +155,18 @@ def parse_output_profile(document: Any) -> OutputProfile:
     _const(masks, "nodata", "none", f"{w}.masks")
     _const(masks, "validity", "internal_and_file", f"{w}.masks")
     _const(resampling, "mask", "nearest", f"{w}.resampling")
+    technical = REFERENCE
+    if version == OUTPUT_PROFILE_SCHEMA_VERSION:
+        technical = choice(grid, "technical_crs", f"{w}.grid", TECHNICAL_CRS)
+    elif "technical_crs" in grid:
+        raise GeoreferencingError(f"{w}.grid: technical_crs só existe desde a 1.1.0")
     return OutputProfile(
         profile_id=field(document, "profile_id", str, w),
         profile_version=field(document, "profile_version", str, w),
         provisional=field(document, "provisional", bool, w),
         resolution=_resolution(document),
         delivery_crs=choice(grid, "delivery_crs", f"{w}.grid", DELIVERY_CRS),
+        technical_crs=technical,
         edge_samples=integer(grid, "edge_samples", f"{w}.grid", 2, 4096),
         imagery_resampling=choice(resampling, "imagery", f"{w}.resampling", IMAGERY_RESAMPLING),
         cog=_cog(document),

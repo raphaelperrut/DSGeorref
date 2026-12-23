@@ -75,8 +75,17 @@ def locator(
     return locate
 
 
-def area(grid: out.Grid) -> tuple[float, float, float, float]:
+def area(
+    grid: out.Grid, technical: out.Technical | None = None
+) -> tuple[float, float, float, float]:
+    """The technical grid's bounds in the homography's map CRS, with a margin."""
     left, bottom, right, top = grid.bounds()
+    if technical is not None:
+        xs, ys = technical.to_map(
+            np.array([left, left, right, right]), np.array([bottom, top, bottom, top])
+        )
+        left, right = float(np.min(xs)), float(np.max(xs))
+        bottom, top = float(np.min(ys)), float(np.max(ys))
     return left - MARGIN_M, bottom - MARGIN_M, right + MARGIN_M, top + MARGIN_M
 
 

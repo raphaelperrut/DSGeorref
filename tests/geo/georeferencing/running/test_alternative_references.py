@@ -18,6 +18,7 @@ import pyproj
 import pytest
 import rasterio
 from conftest import CORPUS, POSITIVE, build_corpus, matching_profile, run
+from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import alternative_manifest as am
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import alternative_references as ar
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import reference_plan as rp
 from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.positioning import (
@@ -848,3 +849,21 @@ def test_a_scene_of_the_operator_folder_is_provided_not_acquired(tmp_path: Path,
     assert code == ar.OK and report["acquisition"]["states"] == {TM: "used"}, report
     ledger = _load(Path(options["out"]) / "aquisicao.json")
     assert [e["state"] for e in ledger["entries"]][-2:] == ["provided", "used"]
+
+
+def test_each_photo_is_matched_in_its_own_window_of_the_scene() -> None:
+    """EPIC-112 Lote 3: the prepared scene covers the whole lot; the derived pair keeps the
+    photo's window, in the scene's CRS (Landsat: northern zone) and inside the file. A pair
+    without a window, or one the file does not reach, takes the whole file."""
+    whole = (691695.0, -1944855.0, 722715.0, -1876815.0)
+    ref = am.Reference("cena", "landsat-tm", "c.tif", "a" * 64, 1, "EPSG:32622", 30.0,
+                       "1984-08-14", whole)  # fmt: skip
+    own = {"crs": "EPSG:32722", "bounds": [700000.0, 8070000.0, 717000.0, 8087000.0]}
+    window = am._window({"reference_window": own}, ref)
+    assert window["crs"] == "EPSG:32622"
+    assert window["bounds"] == pytest.approx([700000.0, -1930000.0, 717000.0, -1913000.0], abs=1)
+    edge = {"crs": "EPSG:32622", "bounds": [680000.0, -1930000.0, 697000.0, -1913000.0]}
+    assert am._window({"reference_window": edge}, ref)["bounds"][0] == whole[0]
+    far = {"crs": "EPSG:32622", "bounds": [100000.0, -1930000.0, 117000.0, -1913000.0]}
+    for pair in ({}, {"reference_window": None}, {"reference_window": far}):
+        assert am._window(pair, ref)["bounds"] == list(whole)

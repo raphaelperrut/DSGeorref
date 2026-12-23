@@ -255,6 +255,7 @@ contracts/contexts/georeferencing/geo/saida-cog/output-profile.schema.json,BC-00
 contracts/contexts/georeferencing/geo/saida-cog/capture-metadata.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/saida-cog/output-grid.schema.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/saida-cog/examples/output-profile.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/examples/output-profile-0.2.0.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/saida-cog/examples/capture-metadata.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/saida-cog/examples/output-grid.example.json,BC-006,contexts,VERSIONED,NO
 contracts/contexts/georeferencing/geo/mascara-analitica/README.md,BC-006,contexts,VERSIONED,NO

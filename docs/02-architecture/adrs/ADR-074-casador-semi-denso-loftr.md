@@ -62,6 +62,16 @@ Medição em 43 folhas MI em volta de Piracanjuba-GO, com o mosaico relativo das
 - **Tempo:** cerca de 7,5 s por folha em duas CPUs, o que daria umas 6 h para as 3.055 folhas. A busca tem orçamento por execução e continua de onde parou.
 - **O que falta provar:** foi uma área só, e o país inteiro terá mais folhas parecidas. O Lote 3 mede.
 
+## Implementação do Lote 3: a janela de cada foto
+
+Na primeira cascata completa das 14 fotos (22/12/2026), a CBERS usou a janela de 17 km de cada foto, mas o TM e o SPOT usaram o arquivo preparado inteiro (31 × 68 km, a área do lote). O LoFTR acertou o lugar, com 20 a 31 m de erro mediano, e mesmo assim o SGV rejeitou 8 dos 11 pares do TM, 7 deles só pela proporção de inliers (2% a 10%). O par derivado passa a levar a janela do par original para o CRS da cena. Os limites do SGV não mudaram.
+
+**A revisável do LightGlue também vai para o LoFTR** (`escalation` 1.2.0, motivo `sparse_reviewable`). Com a janela certa, o LightGlue deixou 6 fotos revisáveis no TM, com erro mediano de 53 a 64 m, e a regra do ADR-051 as tirava do LoFTR. Nesse degrau a tentativa fica à parte e a cascata escolhe o melhor veredito, então o resultado anterior não se perde. O que o SGV aceitou nunca é refeito, e o degrau do clássico para a IA não muda.
+
+**Ensaio com as correções** (22/12/2026, ambiente de desenvolvimento, mesmos comandos do roteiro, CBERS e depois TM): 14 de 14 fotos aceitas pelo SGV, 4 pela CBERS e 10 pelo TM, com erro mediano de transferência de 26 a 37 m. No TM, a proporção de inliers ficou entre 49% e 67%.
+
+**O que isso não resolve:** a janela depende de uma área aproximada, e o normal é não ter gabarito e nem sempre saber a área. Sem área conhecida, a posição de cada foto tem de sair da triagem nacional e do mosaico relativo, e uma busca numa área grande que ache um lugar coerente deve recentralizar a janela e casar de novo. Essa ligação ainda não existe.
+
 ## Consequências
 
 - Um plano feito com o catálogo 1.3.0 precisa ser planejado de novo.

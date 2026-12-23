@@ -16,7 +16,7 @@ from typing import Any
 
 from ...domain import homography as hg
 from ...domain import output as out
-from .crs import transforms
+from .crs import output_transforms
 from .validating import validate_cog
 
 OK, REFUSED, UNUSABLE = 0, 3, 1
@@ -40,11 +40,13 @@ def output_grid_file(
         capture = None
         if capture_path is not None:
             capture = out.parse_capture(_json(capture_path, "metadados de captura"))
-        crs = transforms(candidate.frame.crs, profile.delivery_crs)
     except hg.GeoreferencingError as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
     digest = out.canonical_digest(document)
     try:
+        if candidate.homography is None:
+            raise out.OutputRefused("candidato sem homografia: nada a renderizar")
+        crs = output_transforms(candidate.homography, candidate.target_size, profile)
         return out.output_grid(candidate, digest, profile, capture, crs), OK
     except out.OutputRefused as error:
         return {"ok": False, "problems": [str(error)]}, REFUSED

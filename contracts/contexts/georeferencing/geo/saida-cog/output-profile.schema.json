@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/georeferencing/output-profile/1.0.0",
+  "$id": "https://dsgeorref.local/georeferencing/output-profile/1.1.0",
   "title": "DSGeorref — OutputProfile",
-  "description": "EPIC-044 Lote 1 (ADR-042, REQ-OUT-001, REQ-RAS-001, REQ-RAS-002). Como uma homografia aceita vira o raster georreferenciado. Resolução: native_median, a mediana da resolução local da própria foto medida pelo Jacobiano da homografia, arredondada ao quantum, com limites de redução e de superamostragem em qualquer ponto da foto e a tolerância contra o GSD previsto pelos metadados de captura. Grade: pixel como área, origem em múltiplo do pixel, extensão igual à pegada inteira da foto (nunca recortada), entrega em EPSG:4674. Reamostragem da imagem pelo perfil, máscaras sempre por vizinho mais próximo. Sem valor de nodata: a validade fica numa máscara interna e num arquivo. COG: bloco potência de 2, DEFLATE (sem perda) ou JPEG com qualidade, overviews até ficar menor que overview_min_px. Nada tem default no código.",
+  "description": "EPIC-044 Lote 1 (ADR-042, REQ-OUT-001, REQ-RAS-001, REQ-RAS-002). Como uma homografia aceita vira o raster georreferenciado. Resolução: native_median, a mediana da resolução local da própria foto medida pelo Jacobiano da homografia, arredondada ao quantum, com limites de redução e de superamostragem em qualquer ponto da foto e a tolerância contra o GSD previsto pelos metadados de captura. Grade: pixel como área, origem em múltiplo do pixel, extensão igual à pegada inteira da foto (nunca recortada), entrega em EPSG:4674. Reamostragem da imagem pelo perfil, máscaras sempre por vizinho mais próximo. Sem valor de nodata: a validade fica numa máscara interna e num arquivo. COG: bloco potência de 2, DEFLATE (sem perda) ou JPEG com qualidade, overviews até ficar menor que overview_min_px. Nada tem default no código. 1.1.0 (EPIC-112 Lote 3): grid.technical_crs diz o CRS da grade técnica: reference, o da referência do casamento (o único da 1.0.0), ou sirgas2000-utm, o SIRGAS 2000 / UTM do mesmo fuso, no hemisfério em que a foto está.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,7 +18,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "profile_id": {
       "type": "string",
@@ -98,6 +101,12 @@
         "delivery_crs": {
           "enum": [
             "EPSG:4674"
+          ]
+        },
+        "technical_crs": {
+          "enum": [
+            "reference",
+            "sirgas2000-utm"
           ]
         },
         "edge_samples": {
@@ -218,5 +227,36 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "grid": {
+            "required": [
+              "technical_crs"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "grid": {
+            "not": {
+              "required": [
+                "technical_crs"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
 }
