@@ -1,0 +1,1381 @@
+{
+ "schema_version": "1.0.0",
+ "benchmark": "epic-112-triagem-nacional",
+ "description": "EPIC-112 Lote 3 (ADR-074): busca às cegas das 14 fotos de Piracanjuba-GO (AST-10, 1964) nas 3.055 folhas MI 1:100.000 do Brasil, contra o mosaico Landsat MSS do Owner, e a posição de cada foto que sai dela. A folha certa só foi usada para medir. A mesma busca com SIFT (benchmark-epic-098-triagem.json) não achou nenhuma folha.",
+ "run": {
+  "by": "Owner, no Windows",
+  "date": "2026-12-22/23",
+  "hours": 5.28,
+  "threads": 4,
+  "profile": "triagem-nacional-0.2.0",
+  "profile_sha256": "0a9465057b6e5acf5815d80ee2c629f671e8b9edc1375870d05957d583e116c8",
+  "report_sha256": "4e5cfe140f4000599b6aff183f604cb7a2a019fe1a081722a6e94e1b7c341652",
+  "note": "antes da análise guardada (--features) e dos pedaços"
+ },
+ "truth": [
+  {
+   "mi": "2336",
+   "inom": "SE-22-X-D-I"
+  }
+ ],
+ "report": {
+  "schema_version": "2.0.0",
+  "profile": "triagem-nacional-0.2.0",
+  "mosaic": {
+   "raster": "C:\\Users\\DGEO2CGEO\\Documents\\teste-nao-sei-onde\\mosaico-sistema\\componente-1\\mosaico.tif",
+   "sha256": "56db1536440432ae21fd325bc9a49ab9319cb8096db49bca06d3461f52fb6483",
+   "gsd_m": 2.54
+  },
+  "national": {
+   "coarse": "E:\\landsat_mss_brasil\\Mosaico_Landsat_MSS_Brasil_Cinza_8bits_Revisado_Equalizado_EPSG4674.tif",
+   "fine": null
+  },
+  "sheets": 3055,
+  "complete": true,
+  "matchers": [
+   {
+    "matcher_id": "loftr",
+    "mosaic": "coarse",
+    "margin_km": 3.4,
+    "ransac_px": 3.0,
+    "min_inliers": 8,
+    "keep": 40,
+    "rotations_deg": [
+     0.0
+    ],
+    "pack": {
+     "pack_id": "loftr-outdoor-onnx",
+     "pack_version": "1.0.0",
+     "pack_sha256": "41cc1a3b4503fe31dd085f0e34d0ffb5e076b58ab58d6b0e8184a16613b38ecd"
+    },
+    "working_gsd_m": 75.0,
+    "wanted": 3055,
+    "seen": 3055,
+    "complete": true,
+    "matched": 479,
+    "problems": 0,
+    "seconds": 18630.4,
+    "top": [
+     {
+      "position": 1,
+      "mi": "2336",
+      "inliers": 27,
+      "matches": 254
+     },
+     {
+      "position": 2,
+      "mi": "0294",
+      "inliers": 14,
+      "matches": 196
+     },
+     {
+      "position": 3,
+      "mi": "2881",
+      "inliers": 14,
+      "matches": 230
+     },
+     {
+      "position": 4,
+      "mi": "0975",
+      "inliers": 12,
+      "matches": 262
+     },
+     {
+      "position": 5,
+      "mi": "2098",
+      "inliers": 12,
+      "matches": 171
+     },
+     {
+      "position": 6,
+      "mi": "2440",
+      "inliers": 12,
+      "matches": 204
+     },
+     {
+      "position": 7,
+      "mi": "2989",
+      "inliers": 12,
+      "matches": 200
+     },
+     {
+      "position": 8,
+      "mi": "0221",
+      "inliers": 11,
+      "matches": 212
+     },
+     {
+      "position": 9,
+      "mi": "0236",
+      "inliers": 11,
+      "matches": 204
+     },
+     {
+      "position": 10,
+      "mi": "0282",
+      "inliers": 11,
+      "matches": 111
+     },
+     {
+      "position": 11,
+      "mi": "0610",
+      "inliers": 11,
+      "matches": 237
+     },
+     {
+      "position": 12,
+      "mi": "1041",
+      "inliers": 11,
+      "matches": 230
+     },
+     {
+      "position": 13,
+      "mi": "1108",
+      "inliers": 11,
+      "matches": 185
+     },
+     {
+      "position": 14,
+      "mi": "1186",
+      "inliers": 11,
+      "matches": 148
+     },
+     {
+      "position": 15,
+      "mi": "1561",
+      "inliers": 11,
+      "matches": 184
+     },
+     {
+      "position": 16,
+      "mi": "1756",
+      "inliers": 11,
+      "matches": 203
+     },
+     {
+      "position": 17,
+      "mi": "2008",
+      "inliers": 11,
+      "matches": 204
+     },
+     {
+      "position": 18,
+      "mi": "2105",
+      "inliers": 11,
+      "matches": 202
+     },
+     {
+      "position": 19,
+      "mi": "2307",
+      "inliers": 11,
+      "matches": 215
+     },
+     {
+      "position": 20,
+      "mi": "2559",
+      "inliers": 11,
+      "matches": 236
+     },
+     {
+      "position": 21,
+      "mi": "2596",
+      "inliers": 11,
+      "matches": 228
+     },
+     {
+      "position": 22,
+      "mi": "2663",
+      "inliers": 11,
+      "matches": 240
+     },
+     {
+      "position": 23,
+      "mi": "2792",
+      "inliers": 11,
+      "matches": 210
+     },
+     {
+      "position": 24,
+      "mi": "0113",
+      "inliers": 10,
+      "matches": 163
+     },
+     {
+      "position": 25,
+      "mi": "0162",
+      "inliers": 10,
+      "matches": 233
+     },
+     {
+      "position": 26,
+      "mi": "0181",
+      "inliers": 10,
+      "matches": 197
+     },
+     {
+      "position": 27,
+      "mi": "0247",
+      "inliers": 10,
+      "matches": 154
+     },
+     {
+      "position": 28,
+      "mi": "0301",
+      "inliers": 10,
+      "matches": 163
+     },
+     {
+      "position": 29,
+      "mi": "0385",
+      "inliers": 10,
+      "matches": 229
+     },
+     {
+      "position": 30,
+      "mi": "0410",
+      "inliers": 10,
+      "matches": 154
+     },
+     {
+      "position": 31,
+      "mi": "0599",
+      "inliers": 10,
+      "matches": 174
+     },
+     {
+      "position": 32,
+      "mi": "0606",
+      "inliers": 10,
+      "matches": 150
+     },
+     {
+      "position": 33,
+      "mi": "0656",
+      "inliers": 10,
+      "matches": 172
+     },
+     {
+      "position": 34,
+      "mi": "0674",
+      "inliers": 10,
+      "matches": 187
+     },
+     {
+      "position": 35,
+      "mi": "0752",
+      "inliers": 10,
+      "matches": 176
+     },
+     {
+      "position": 36,
+      "mi": "0895",
+      "inliers": 10,
+      "matches": 250
+     },
+     {
+      "position": 37,
+      "mi": "0900",
+      "inliers": 10,
+      "matches": 154
+     },
+     {
+      "position": 38,
+      "mi": "0951",
+      "inliers": 10,
+      "matches": 167
+     },
+     {
+      "position": 39,
+      "mi": "0956",
+      "inliers": 10,
+      "matches": 200
+     },
+     {
+      "position": 40,
+      "mi": "0978",
+      "inliers": 10,
+      "matches": 216
+     },
+     {
+      "position": 41,
+      "mi": "1283",
+      "inliers": 10,
+      "matches": 206
+     },
+     {
+      "position": 42,
+      "mi": "1359",
+      "inliers": 10,
+      "matches": 265
+     },
+     {
+      "position": 43,
+      "mi": "1408",
+      "inliers": 10,
+      "matches": 192
+     },
+     {
+      "position": 44,
+      "mi": "1433",
+      "inliers": 10,
+      "matches": 174
+     },
+     {
+      "position": 45,
+      "mi": "1702",
+      "inliers": 10,
+      "matches": 157
+     },
+     {
+      "position": 46,
+      "mi": "1730",
+      "inliers": 10,
+      "matches": 220
+     },
+     {
+      "position": 47,
+      "mi": "1736",
+      "inliers": 10,
+      "matches": 173
+     },
+     {
+      "position": 48,
+      "mi": "1888",
+      "inliers": 10,
+      "matches": 244
+     },
+     {
+      "position": 49,
+      "mi": "1906",
+      "inliers": 10,
+      "matches": 181
+     },
+     {
+      "position": 50,
+      "mi": "1924",
+      "inliers": 10,
+      "matches": 211
+     }
+    ],
+    "truth": {
+     "2336": 1,
+     "2337": 2492
+    }
+   },
+   {
+    "matcher_id": "disk-lightglue",
+    "mosaic": "coarse",
+    "margin_km": 3.4,
+    "ransac_px": 3.0,
+    "min_inliers": 10,
+    "keep": 40,
+    "rotations_deg": [
+     0.0
+    ],
+    "pack": {
+     "pack_id": "disk-lightglue-onnx",
+     "pack_version": "1.0.0",
+     "pack_sha256": "c4d73333ae3d2026c427165d4cf936873313b234e84038f272bae815e1297da4"
+    },
+    "working_gsd_m": 80.671,
+    "wanted": 40,
+    "seen": 40,
+    "complete": true,
+    "matched": 1,
+    "problems": 0,
+    "seconds": 370.8,
+    "top": [
+     {
+      "position": 1,
+      "mi": "2336",
+      "inliers": 417,
+      "matches": 751
+     },
+     {
+      "position": 2,
+      "mi": "0113",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 3,
+      "mi": "0162",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 4,
+      "mi": "0181",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 5,
+      "mi": "0221",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 6,
+      "mi": "0236",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 7,
+      "mi": "0247",
+      "inliers": 0,
+      "matches": 1
+     },
+     {
+      "position": 8,
+      "mi": "0282",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 9,
+      "mi": "0294",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 10,
+      "mi": "0301",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 11,
+      "mi": "0385",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 12,
+      "mi": "0410",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 13,
+      "mi": "0599",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 14,
+      "mi": "0606",
+      "inliers": 0,
+      "matches": 1
+     },
+     {
+      "position": 15,
+      "mi": "0610",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 16,
+      "mi": "0656",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 17,
+      "mi": "0674",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 18,
+      "mi": "0752",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 19,
+      "mi": "0895",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 20,
+      "mi": "0900",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 21,
+      "mi": "0951",
+      "inliers": 0,
+      "matches": 1
+     },
+     {
+      "position": 22,
+      "mi": "0956",
+      "inliers": 0,
+      "matches": 1
+     },
+     {
+      "position": 23,
+      "mi": "0975",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 24,
+      "mi": "0978",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 25,
+      "mi": "1041",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 26,
+      "mi": "1108",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 27,
+      "mi": "1186",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 28,
+      "mi": "1561",
+      "inliers": 0,
+      "matches": 2
+     },
+     {
+      "position": 29,
+      "mi": "1756",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 30,
+      "mi": "2008",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 31,
+      "mi": "2098",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 32,
+      "mi": "2105",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 33,
+      "mi": "2307",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 34,
+      "mi": "2440",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 35,
+      "mi": "2559",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 36,
+      "mi": "2596",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 37,
+      "mi": "2663",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 38,
+      "mi": "2792",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 39,
+      "mi": "2881",
+      "inliers": 0,
+      "matches": 0
+     },
+     {
+      "position": 40,
+      "mi": "2989",
+      "inliers": 0,
+      "matches": 0
+     }
+    ],
+    "truth": {
+     "2336": 1,
+     "2337": null
+    }
+   }
+  ],
+  "candidates": [
+   {
+    "position": 1,
+    "fid": 554,
+    "mi": "2336",
+    "inom": "SE-22-X-D-I",
+    "inliers": 444,
+    "inliers_by_matcher": {
+     "loftr": 27,
+     "disk-lightglue": 417
+    },
+    "scale": 0.9524,
+    "rotation_deg": -7.76,
+    "footprint": [
+     [
+      -49.21458282828968,
+      -17.021098369446243
+     ],
+     [
+      -48.99488805324628,
+      -16.992332288841865
+     ],
+     [
+      -48.91963706168242,
+      -17.523603765096947
+     ],
+     [
+      -49.13933183672582,
+      -17.552369845701328
+     ]
+    ]
+   },
+   {
+    "position": 2,
+    "fid": 1770,
+    "mi": "0294",
+    "inom": "SA-19-V-B-VI",
+    "inliers": 14,
+    "inliers_by_matcher": {
+     "loftr": 14,
+     "disk-lightglue": 0
+    },
+    "scale": 1.0097,
+    "rotation_deg": 3.51,
+    "footprint": [
+     [
+      -69.51953316961423,
+      -0.4757241171075066
+     ],
+     [
+      -69.29543923317723,
+      -0.48954510423861924
+     ],
+     [
+      -69.3299711150429,
+      -1.0569292895919367
+     ],
+     [
+      -69.5540650514799,
+      -1.043108302460824
+     ]
+    ]
+   },
+   {
+    "position": 3,
+    "fid": 1308,
+    "mi": "2881",
+    "inom": "SG-22-Z-B-IV",
+    "inliers": 14,
+    "inliers_by_matcher": {
+     "loftr": 14,
+     "disk-lightglue": 0
+    },
+    "scale": 1.0232,
+    "rotation_deg": -3.66,
+    "footprint": [
+     [
+      -49.46980815664096,
+      -26.51746339292578
+     ],
+     [
+      -49.21557545206051,
+      -26.50283877758098
+     ],
+     [
+      -49.17466001364071,
+      -27.077691993924894
+     ],
+     [
+      -49.42889271822116,
+      -27.092316609269698
+     ]
+    ]
+   },
+   {
+    "position": 4,
+    "fid": 2257,
+    "mi": "0975",
+    "inom": "SB-24-X-D-V",
+    "inliers": 12,
+    "inliers_by_matcher": {
+     "loftr": 12,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9543,
+    "rotation_deg": -3.5,
+    "footprint": [
+     [
+      -36.97386294287638,
+      -5.506035689943788
+     ],
+     [
+      -36.761016165948824,
+      -5.492984429652739
+     ],
+     [
+      -36.72824536266615,
+      -6.029226332389823
+     ],
+     [
+      -36.941092139593714,
+      -6.042277592680871
+     ]
+    ]
+   },
+   {
+    "position": 5,
+    "fid": 998,
+    "mi": "2098",
+    "inom": "SD-24-Y-B-II",
+    "inliers": 12,
+    "inliers_by_matcher": {
+     "loftr": 12,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9594,
+    "rotation_deg": 3.97,
+    "footprint": [
+     [
+      -39.83989002459642,
+      -13.966185145867406
+     ],
+     [
+      -39.620340582776755,
+      -13.981052828019736
+     ],
+     [
+      -39.658663625867774,
+      -14.519873095053585
+     ],
+     [
+      -39.87821306768744,
+      -14.505005412901255
+     ]
+    ]
+   },
+   {
+    "position": 6,
+    "fid": 703,
+    "mi": "2440",
+    "inom": "SE-22-Y-A-IV",
+    "inliers": 12,
+    "inliers_by_matcher": {
+     "loftr": 12,
+     "disk-lightglue": 0
+    },
+    "scale": 1.0034,
+    "rotation_deg": -5.33,
+    "footprint": [
+     [
+      -53.864516581345804,
+      -18.46494700813929
+     ],
+     [
+      -53.629935351522384,
+      -18.444079564870954
+     ],
+     [
+      -53.57488053982818,
+      -19.0065445914867
+     ],
+     [
+      -53.8094617696516,
+      -19.027412034755038
+     ]
+    ]
+   },
+   {
+    "position": 7,
+    "fid": 1205,
+    "mi": "2989",
+    "inom": "SH-22-Z-A-II",
+    "inliers": 12,
+    "inliers_by_matcher": {
+     "loftr": 12,
+     "disk-lightglue": 0
+    },
+    "scale": 0.8756,
+    "rotation_deg": -3.24,
+    "footprint": [
+     [
+      -50.54035489912337,
+      -29.990354446482858
+     ],
+     [
+      -50.31534585550071,
+      -29.979277389455074
+     ],
+     [
+      -50.28330992694363,
+      -30.471447634122505
+     ],
+     [
+      -50.508318970566286,
+      -30.482524691150285
+     ]
+    ]
+   },
+   {
+    "position": 8,
+    "fid": 3030,
+    "mi": "0221",
+    "inom": "NA-20-Z-C-V",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 1.0439,
+    "rotation_deg": 3.05,
+    "footprint": [
+     [
+      -62.464888338234765,
+      0.48545814963578515
+     ],
+     [
+      -62.23312250909859,
+      0.473043628945492
+     ],
+     [
+      -62.26413795762707,
+      -0.11380973828612123
+     ],
+     [
+      -62.49590378676324,
+      -0.10139521759582804
+     ]
+    ]
+   },
+   {
+    "position": 9,
+    "fid": 3053,
+    "mi": "0236",
+    "inom": "NA-21-Z-D-V",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 1.1463,
+    "rotation_deg": 2.04,
+    "footprint": [
+     [
+      -54.91085942445115,
+      0.6054205591304379
+     ],
+     [
+      -54.65616663300681,
+      0.5962715868761309
+     ],
+     [
+      -54.67902369572562,
+      -0.04863505370075283
+     ],
+     [
+      -54.93371648716995,
+      -0.03948608144644583
+     ]
+    ]
+   },
+   {
+    "position": 10,
+    "fid": 1642,
+    "mi": "0282",
+    "inom": "SA-22-V-A-II",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9835,
+    "rotation_deg": 8.16,
+    "footprint": [
+     [
+      -53.40147833359988,
+      0.160911879613146
+     ],
+     [
+      -53.185020197097835,
+      0.12967265808118594
+     ],
+     [
+      -53.26306577708159,
+      -0.4184201593300843
+     ],
+     [
+      -53.47952391358364,
+      -0.38718093779812424
+     ]
+    ]
+   },
+   {
+    "position": 11,
+    "fid": 2950,
+    "mi": "0610",
+    "inom": "SA-23-Z-C-II",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 1.0585,
+    "rotation_deg": 7.37,
+    "footprint": [
+     [
+      -44.37219053827568,
+      -2.9366233834526323
+     ],
+     [
+      -44.13841738798936,
+      -2.967020921898738
+     ],
+     [
+      -44.21448178776238,
+      -3.5580106168597223
+     ],
+     [
+      -44.448254938048706,
+      -3.5276130784136166
+     ]
+    ]
+   },
+   {
+    "position": 12,
+    "fid": 2609,
+    "mi": "1041",
+    "inom": "SB-23-Z-B-III",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9548,
+    "rotation_deg": 3.34,
+    "footprint": [
+     [
+      -42.39413799106868,
+      -5.959469666887999
+     ],
+     [
+      -42.18094048129821,
+      -5.971923777244418
+     ],
+     [
+      -42.21224057849667,
+      -6.508556876424551
+     ],
+     [
+      -42.42543808826714,
+      -6.496102766068133
+     ]
+    ]
+   },
+   {
+    "position": 13,
+    "fid": 2756,
+    "mi": "1108",
+    "inom": "SB-22-Z-B-VI",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 1.0899,
+    "rotation_deg": -9.3,
+    "footprint": [
+     [
+      -48.634203930767775,
+      -6.504550495990604
+     ],
+     [
+      -48.39339039580255,
+      -6.465138134872051
+     ],
+     [
+      -48.294239363284845,
+      -7.070680328985404
+     ],
+     [
+      -48.535052898250065,
+      -7.110092690103957
+     ]
+    ]
+   },
+   {
+    "position": 14,
+    "fid": 2872,
+    "mi": "1186",
+    "inom": "SB-22-Z-D-II",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9551,
+    "rotation_deg": 1.8,
+    "footprint": [
+     [
+      -48.84353365990793,
+      -6.949836585078829
+     ],
+     [
+      -48.62957051024802,
+      -6.956551050538762
+     ],
+     [
+      -48.64648043131026,
+      -7.493999916907832
+     ],
+     [
+      -48.86044358097017,
+      -7.4872854514479
+     ]
+    ]
+   },
+   {
+    "position": 15,
+    "fid": 1303,
+    "mi": "1561",
+    "inom": "SC-21-X-D-IV",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9129,
+    "rotation_deg": 13.6,
+    "footprint": [
+     [
+      -55.290487788210676,
+      -9.396853403964528
+     ],
+     [
+      -55.09031972829821,
+      -9.444911839912887
+     ],
+     [
+      -55.21214356575251,
+      -9.94444053598549
+     ],
+     [
+      -55.41231162566498,
+      -9.896382100037133
+     ]
+    ]
+   },
+   {
+    "position": 16,
+    "fid": 1989,
+    "mi": "1756",
+    "inom": "SC-21-Z-C-II",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9951,
+    "rotation_deg": -4.42,
+    "footprint": [
+     [
+      -56.44617875310161,
+      -10.979192933280224
+     ],
+     [
+      -56.22127148968012,
+      -10.962028216323015
+     ],
+     [
+      -56.17754881894733,
+      -11.520577823051246
+     ],
+     [
+      -56.402456082368815,
+      -11.537742540008457
+     ]
+    ]
+   },
+   {
+    "position": 17,
+    "fid": 396,
+    "mi": "2008",
+    "inom": "SD-24-V-D-III",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 1.1541,
+    "rotation_deg": 6.6,
+    "footprint": [
+     [
+      -39.23080129965319,
+      -12.92361994269161
+     ],
+     [
+      -38.968935008995835,
+      -12.953295900250865
+     ],
+     [
+      -39.04510197015575,
+      -13.59872124278671
+     ],
+     [
+      -39.3069682608131,
+      -13.569045285227455
+     ]
+    ]
+   },
+   {
+    "position": 18,
+    "fid": 893,
+    "mi": "2105",
+    "inom": "SD-21-Y-B-IV",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 1.0047,
+    "rotation_deg": 4.9,
+    "footprint": [
+     [
+      -58.28702686396497,
+      -14.425407401581106
+     ],
+     [
+      -58.05688434056453,
+      -14.44460639714041
+     ],
+     [
+      -58.106483621225394,
+      -15.008151014229306
+     ],
+     [
+      -58.336626144625825,
+      -14.988952018670002
+     ]
+    ]
+   },
+   {
+    "position": 19,
+    "fid": 429,
+    "mi": "2307",
+    "inom": "SE-23-X-A-VI",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9684,
+    "rotation_deg": -2.69,
+    "footprint": [
+     [
+      -43.90471205751658,
+      -16.49670489803302
+     ],
+     [
+      -43.68011877484848,
+      -16.486529538270727
+     ],
+     [
+      -43.653571337790396,
+      -17.03109769322689
+     ],
+     [
+      -43.8781646204585,
+      -17.041273052989183
+     ]
+    ]
+   },
+   {
+    "position": 20,
+    "fid": 329,
+    "mi": "2559",
+    "inom": "SF-22-X-A-I",
+    "inliers": 11,
+    "inliers_by_matcher": {
+     "loftr": 11,
+     "disk-lightglue": 0
+    },
+    "scale": 0.9902,
+    "rotation_deg": -3.91,
+    "footprint": [
+     [
+      -50.79030511607797,
+      -19.898034615477616
+     ],
+     [
+      -50.55619004001092,
+      -19.882917770919185
+     ],
+     [
+      -50.51593560785753,
+      -20.43908465894443
+     ],
+     [
+      -50.75005068392458,
+      -20.454201503502862
+     ]
+    ]
+   }
+  ],
+  "truth": {
+   "sheets": [
+    "2336",
+    "2337"
+   ],
+   "candidates": {
+    "2336": 1,
+    "2337": null
+   }
+  }
+ },
+ "positions": {
+  "document": {
+   "schema_version": "1.0.0",
+   "triage": {
+    "sha256": "4e5cfe140f4000599b6aff183f604cb7a2a019fe1a081722a6e94e1b7c341652",
+    "profile": "triagem-nacional-0.2.0"
+   },
+   "mosaic": {
+    "sha256": "b81a10b9e0e55aab30eca44df064001582cd3836316eb9c7532386d9928d5f94",
+    "component": "componente-1"
+   },
+   "sheet": {
+    "mi": "2336",
+    "inom": "SE-22-X-D-I",
+    "inliers": 444,
+    "inliers_by_matcher": {
+     "loftr": 27,
+     "disk-lightglue": 417
+    }
+   },
+   "chosen_by": "lead",
+   "photos": [
+    {
+     "name": "AST10_60k_R-27_3839",
+     "longitude": -49.08549,
+     "latitude": -17.48607
+    },
+    {
+     "name": "AST10_60k_R-27_3840",
+     "longitude": -49.0903,
+     "latitude": -17.43532
+    },
+    {
+     "name": "AST10_60k_R-27_3841",
+     "longitude": -49.09545,
+     "latitude": -17.38386
+    },
+    {
+     "name": "AST10_60k_R-27_3842",
+     "longitude": -49.09803,
+     "latitude": -17.33231
+    },
+    {
+     "name": "AST10_60k_R-27_3843",
+     "longitude": -49.10443,
+     "latitude": -17.28364
+    },
+    {
+     "name": "AST10_60k_R-39_5531",
+     "longitude": -49.00729,
+     "latitude": -17.45766
+    },
+    {
+     "name": "AST10_60k_R-39_5532",
+     "longitude": -49.01255,
+     "latitude": -17.40784
+    },
+    {
+     "name": "AST10_60k_R-39_5533",
+     "longitude": -49.02188,
+     "latitude": -17.35791
+    },
+    {
+     "name": "AST10_60k_R-39_5534",
+     "longitude": -49.02781,
+     "latitude": -17.30845
+    },
+    {
+     "name": "AST10_60k_R-39_5535",
+     "longitude": -49.03282,
+     "latitude": -17.26041
+    },
+    {
+     "name": "AST10_60k_R-39_5536",
+     "longitude": -49.03807,
+     "latitude": -17.21232
+    },
+    {
+     "name": "AST10_60k_R-39_5537",
+     "longitude": -49.04367,
+     "latitude": -17.1644
+    },
+    {
+     "name": "AST10_60k_R-39_5538",
+     "longitude": -49.04873,
+     "latitude": -17.1141
+    },
+    {
+     "name": "AST10_60k_R-39_5539",
+     "longitude": -49.05392,
+     "latitude": -17.06397
+    }
+   ],
+   "without_position": []
+  },
+  "what": "distância entre a posição achada e o centro do GeoTIFF que a cascata entregou para a mesma foto",
+  "error_m": {
+   "AST10_60k_R-27_3839": 106,
+   "AST10_60k_R-27_3840": 77,
+   "AST10_60k_R-27_3841": 85,
+   "AST10_60k_R-27_3842": 135,
+   "AST10_60k_R-27_3843": 108,
+   "AST10_60k_R-39_5531": 141,
+   "AST10_60k_R-39_5532": 57,
+   "AST10_60k_R-39_5533": 90,
+   "AST10_60k_R-39_5534": 48,
+   "AST10_60k_R-39_5535": 46,
+   "AST10_60k_R-39_5536": 169,
+   "AST10_60k_R-39_5537": 262,
+   "AST10_60k_R-39_5538": 337,
+   "AST10_60k_R-39_5539": 297
+  }
+ }
+}

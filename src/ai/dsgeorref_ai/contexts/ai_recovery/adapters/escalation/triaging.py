@@ -12,9 +12,9 @@ from pathlib import Path
 from typing import Any
 
 from dsgeorref_geo.contexts.reference_discovery.adapters.triage_matchers import (
-    Given,
     matcher_triage_file,
 )
+from dsgeorref_geo.contexts.reference_discovery.adapters.triage_queries import Given
 
 from ...domain import RunnerSettings
 from .commands import UNUSABLE, try_matcher

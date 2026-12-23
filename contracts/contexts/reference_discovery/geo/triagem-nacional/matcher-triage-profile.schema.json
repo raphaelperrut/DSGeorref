@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://dsgeorref.local/contracts/triage-profile/2.0.0",
   "title": "MatcherTriageProfile",
-  "description": "EPIC-112 Lote 2 (ADR-074 D3, D4). A triagem nacional com os casadores de IA, na ordem de matchers. Cada casador diz qual mosaico nacional usa, o pixel de trabalho, a margem em volta da folha, o limiar do RANSAC (pixels), o mínimo de inliers e quantas folhas passa ao seguinte; se não acha nenhuma, o seguinte vê todas. max_side_px é o maior lado do mosaico relativo que os casadores aceitam: acima dele, o pixel de trabalho cresce. budget_hours é o orçamento de tempo por execução. rotations_deg são os giros do mosaico que cada casador tenta (graus, sentido horário); do segundo casador em diante, somam-se ao giro que o anterior achou naquela folha.",
+  "description": "EPIC-112 Lote 2 (ADR-074 D3, D4). A triagem nacional com os casadores de IA, na ordem de matchers. Cada casador diz qual mosaico nacional usa, o pixel de trabalho, a margem em volta da folha, o limiar do RANSAC (pixels), o mínimo de inliers e quantas folhas passa ao seguinte; se não acha nenhuma, o seguinte vê todas. max_side_px é o maior lado de imagem que os casadores aceitam: um mosaico relativo mais comprido vai em pedaços sobrepostos, no mesmo pixel de trabalho (EPIC-112 Lote 3; antes, o pixel crescia). budget_hours é o orçamento de tempo por execução. rotations_deg são os giros do mosaico que cada casador tenta (graus, sentido horário); do segundo casador em diante, somam-se ao giro que o anterior achou naquela folha.",
   "type": "object",
   "additionalProperties": false,
   "required": [

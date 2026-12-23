@@ -13,10 +13,11 @@ import cv2
 import jsonschema
 import numpy as np
 import pytest
+from dsgeorref_geo.contexts.reference_discovery.adapters.triage_images import pieces
 from dsgeorref_geo.contexts.reference_discovery.adapters.triage_matchers import (
-    Given,
     matcher_triage_file,
 )
+from dsgeorref_geo.contexts.reference_discovery.adapters.triage_queries import Given
 from dsgeorref_geo.contexts.reference_discovery.domain.triage import TriageError
 from dsgeorref_geo.contexts.reference_discovery.domain.triage.matchers import (
     parse_matcher_profile,
@@ -49,6 +50,29 @@ class Sift:
         a = np.array([p[g.queryIdx].pt for g in good], np.float64).reshape(-1, 2)
         b = np.array([q[g.trainIdx].pt for g in good], np.float64).reshape(-1, 2)
         return a, b, len(p), len(q)
+
+
+class Describes(Sift):
+    """A matcher that also analyses one image alone, as LoFTR does (EPIC-112 Lote 3)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.described = 0
+
+    def describe(self, image: Any, mask: Any) -> Any:
+        self.described += 1
+        points, found = cv2.SIFT.create(nfeatures=3000).detectAndCompute(image, mask)
+        where = np.array([p.pt for p in points], np.float64).reshape(-1, 2)
+        return {"points": where, "found": np.zeros((0, 128)) if found is None else found}
+
+    def match_described(self, target: Any, reference: Any) -> Any:
+        d, e = (np.asarray(x["found"], "float32") for x in (target, reference))
+        if min(len(d), len(e)) < 2:
+            return np.zeros((0, 2)), np.zeros((0, 2))
+        found = cv2.BFMatcher(cv2.NORM_L2).knnMatch(d, e, k=2)
+        good = [m[0] for m in found if len(m) == 2 and m[0].distance < 0.8 * m[1].distance]
+        return (target["points"][[g.queryIdx for g in good]],
+                reference["points"][[g.trainIdx for g in good]])  # fmt: skip
 
 
 class Nothing(Sift):
@@ -202,3 +226,55 @@ def test_the_second_matcher_sees_the_mosaic_in_the_turn_the_first_one_found(
         only = {"loftr": Given(NorthOnly(), PACK)}
         report, _ = matcher_triage_file(world["mosaic"], options, only)
         assert [c["mi"] for c in report["candidates"]][:1] == found
+
+
+def test_what_is_kept_of_brazil_serves_the_next_search(world: dict[str, Any]) -> None:
+    """EPIC-112 Lote 3: the first search analyses the 9 sheets and keeps them; another lot
+    only analyses its own mosaic, and finds the same sheet. A damaged file is made again, and
+    another national mosaic never reads what was kept of this one."""
+    kept = world["root"] / "analise"
+    first = Describes()
+    report, code, out = _run(world, "guarda", first, Sift(), features=str(kept))
+    assert code == 0 and report["candidates"][0]["mi"] == "T5"
+    assert first.described == 10 and first.calls == 0  # 9 sheets and the mosaic
+    document = _load(out / "triagem.json")
+    jsonschema.validate(document, _load(CONTRACT / "matcher-triage.schema.json"))
+    assert [m["described"] for m in document["matchers"]] == [True, False]
+    (folder,) = kept.iterdir()
+    assert len(list(folder.glob("*.npz"))) == 9 and not list(folder.glob("*.parte"))
+    (folder / "3.npz").write_bytes(b"cortado")
+    second = Describes()
+    again, code, _ = _run(world, "reusa", second, Sift(), features=str(kept))
+    assert code == 0 and second.described == 2  # the damaged sheet and the mosaic
+    assert again["candidates"] == report["candidates"]
+    other = Describes()
+    raster = world["root"] / "outro.tif"
+    raster.write_bytes(Path(_options(world, "x")["coarse"]).read_bytes())
+    _run(world, "outro", other, Sift(), features=str(kept), coarse=str(raster))
+    assert other.described == 10 and len(list(kept.iterdir())) == 2
+
+
+@pytest.mark.parametrize("kind", [Sift, Describes])
+def test_a_long_mosaic_goes_in_pieces_at_the_same_pixel(world: dict[str, Any], kind: Any) -> None:
+    """The mosaic is 150 x 200 px at 100 m: with images of up to 120 px it goes in pieces, and
+    the sheet, the place and the pixel are the same."""
+    whole, _, _ = _run(world, f"inteiro-{kind.__name__}", kind(), Sift())
+    profile = _profile(world["root"], "pedacos.json", max_side_px=120)
+    keep = {"features": str(world["root"] / f"p-{kind.__name__}")}
+    report, code, out = _run(
+        world, f"pedacos-{kind.__name__}", kind(), Sift(), profile=profile, **keep
+    )
+    assert code == 0 and report["candidates"][0]["mi"] == "T5" == whole["candidates"][0]["mi"]
+    document = _load(out / "triagem.json")
+    assert {m["working_gsd_m"] for m in document["matchers"]} == {100.0}
+    lon, lat = document["candidates"][0]["footprint"][0]
+    assert abs(lon - (WEST + 0.67)) < 0.01 and abs(lat - (-14.5 - 0.69)) < 0.01
+
+
+def test_the_pieces_cover_the_image_and_overlap() -> None:
+    grey = np.full((250, 90), 200, np.uint8)
+    mask = np.full_like(grey, 255)
+    mask[:100] = 0  # the first piece has no image
+    found = pieces((grey, mask), 100)
+    assert [start for _, start in found] == [(0, 60), (0, 120), (0, 150)]
+    assert all(image.shape == (100, 90) for (image, _), _ in found)

@@ -20,7 +20,7 @@ from typing import Any
 from . import TriageError, ranked
 
 MATCHER_PROFILE_VERSION = "2.0.0"
-MATCHER_TRIAGE_VERSION = "2.0.0"
+MATCHER_TRIAGE_VERSION = "2.1.0"
 MOSAICS = ("coarse", "fine")
 MAX_TURNS = 36
 STEP_NUMBERS = {
@@ -56,7 +56,7 @@ class MatcherTriage:
     profile_id: str
     report_top: int
     scale_tolerance_ratio: float
-    max_side_px: int  # the largest side of the mosaic the matchers take
+    max_side_px: int  # the largest image the matchers take: a longer mosaic goes in pieces
     budget_hours: float
     steps: tuple[MatcherStep, ...]
 

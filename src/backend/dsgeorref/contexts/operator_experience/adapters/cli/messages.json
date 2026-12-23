@@ -1816,6 +1816,30 @@
       "en": "folder for the features of each sheet, reused by later runs (default: OUT/cache)",
       "pt-BR": "pasta das feições de cada folha, reaproveitadas nas próximas execuções (padrão: OUT/cache)"
     },
+    "arg.triage_features": {
+      "en": "folder where what the first matcher says of each sheet of Brazil is kept (about 16 GB), so the next searches only analyse their own mosaic",
+      "pt-BR": "pasta onde fica guardada a análise que o primeiro casador faz de cada folha do Brasil (uns 16 GB), para as próximas buscas analisarem só o próprio mosaico"
+    },
+    "arg.place_triage": {
+      "en": "the triage's folder or triagem.json (with the AI matchers)",
+      "pt-BR": "a pasta da triagem ou o triagem.json (com os casadores de IA)"
+    },
+    "arg.place_out": {
+      "en": "where to write the photo-positions document",
+      "pt-BR": "onde gravar o documento photo-positions"
+    },
+    "arg.place_candidate": {
+      "en": "the MI sheet the operator chose, when none stands out",
+      "pt-BR": "a folha MI que o operador escolheu, quando nenhuma se destaca"
+    },
+    "arg.place_min_lead": {
+      "en": "how many times the inliers of the second sheet the first must have",
+      "pt-BR": "quantas vezes os pontos da segunda folha a primeira precisa ter"
+    },
+    "cmd.ops.relative-mosaic-place": {
+      "en": "give each photo its approximate position from the sheet the national triage found (EPIC-112)",
+      "pt-BR": "dá a cada foto a posição aproximada, pela folha que a triagem nacional achou (EPIC-112)"
+    },
     "arg.triage_modelpack": {
       "en": "ModelPack manifest of a matcher of the profile (repeatable); without it, the classic triage",
       "pt-BR": "manifesto do ModelPack de um casador do perfil (repetível); sem ele, a triagem clássica"

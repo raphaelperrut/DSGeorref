@@ -85,6 +85,17 @@ Na segunda cascata do Owner (22/12/2026), o SGV aceitou as 14 fotos, e a 5536 fi
 
 A causa da 5536 era a câmera da ortofoto, corrigida na ADR-062. Números em `infra/benchmarks/lots/benchmark-epic-112-cascata.json`.
 
+## Implementação do Lote 3: do Brasil inteiro à posição de cada foto
+
+O padrão do sistema é não ter gabarito, e muitas vezes nem a área. Na noite de 22 para 23/12/2026, o Owner procurou as 14 fotos de Piracanjuba nas 3.055 folhas do Brasil: a 2336, a certa, ficou em 1º com 444 inliers contra 14 da segunda, em 5h15 (`benchmark-epic-112-nacional.json`).
+
+- **Posição de cada foto** (`ops relative-mosaic-place`): a folha dá onde caem os cantos do mosaico relativo, e o mosaico diz onde está cada foto nele. Nas 14, a posição saiu a 107 m do centro do produto final na mediana e a 337 m no pior caso, dentro da janela de 22 km da cascata.
+- **Só com folga:** a folha é aceita sozinha se todos os casadores a viram e ela tem 3 vezes os inliers da segunda. Senão, a pessoa escolhe. A posição é uma janela inicial, nunca uma georreferência.
+- **A análise do Brasil fica guardada** (`reference-triage --features`): metade do tempo era o LoFTR reanalisar as mesmas folhas. Fica só o mapa grosso, em meia precisão (5,4 MB por folha, uns 16 GB). O mapa fino, que levaria a uns 150 GB, não é guardado: serve para acertar a posição dentro da célula, e quem posiciona é o DISK + LightGlue, nas 40 melhores. Em 43 folhas, a certa ficou com 36 inliers contra 10 (com o refino, 42 contra 9).
+- **Pixel fixo:** um mosaico comprido demais para o LoFTR vai em pedaços sobrepostos, julgados juntos. Antes o pixel crescia, e a análise guardada não serviria.
+- `lote-nacional.ps1` faz mosaico, busca e posição; `lote-cascata.ps1 -Posicoes` continua daí.
+- **Limites:** um lote só; mosaico a poucos graus do norte; as fotos têm de se sobrepor.
+
 ## Consequências
 
 - Um plano feito com o catálogo 1.3.0 precisa ser planejado de novo.
