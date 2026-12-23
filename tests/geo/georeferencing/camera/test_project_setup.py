@@ -90,7 +90,7 @@ def test_ast10_with_fathomdem_on_the_first_interaction(dem_folder: Path, tmp_pat
     document = _load(tmp_path / "projeto.json")
     jsonschema.validate(document, _load(CONTRACT / "georef-project.schema.json"))
     project = cam.parse_georef_project(document)
-    assert project.camera.focal_px == 3600 and project.ortho.min_relief_m == 200
+    assert project.camera.focal_px == 3600 and project.ortho.min_relief_m == 150
 
     write_run(tmp_path / "run", dem_folder / "dsgeorref-mirror.json")
     summary, code = camera_fit_file(
