@@ -192,29 +192,40 @@ def test_an_image_described_alone_matches_as_in_the_pair(monkeypatch: pytest.Mon
 
 
 class Card:
-    """The arithmetic of dual_softmax.onnx, for where the runtime is not installed."""
+    """The arithmetic of the two graphs, for where the runtime is not installed."""
+
+    def __init__(self, share: bool) -> None:
+        self.share, self.sizes = share, set()  # type: ignore[var-annotated]
 
     def run(self, _: Any, feeds: dict[str, Any]) -> list[Any]:
-        scores = feeds["a"] @ feeds["b"].T * feeds["scale"]
-        rows, cols = (np.exp(scores - scores.max(k, keepdims=True)) for k in (1, 0))
-        share = rows / rows.sum(1, keepdims=True) * cols / cols.sum(0, keepdims=True)
+        self.sizes.add((feeds["a"].shape, feeds["b"].shape))
+        scores = feeds["a"] @ feeds["b"].T * feeds["scale"] + feeds["rows"] + feeds["cols"]
+        if not self.share:
+            return [np.logaddexp.reduce(scores, axis=0, keepdims=True)]
+        rows = np.logaddexp.reduce(scores, axis=1, keepdims=True)
+        share = np.exp(2 * scores - rows - feeds["total"])
         return [share.argmax(1), share.max(1), share.max(0)]
 
 
-def test_the_video_card_chooses_the_same_matches() -> None:
+def test_the_video_card_chooses_the_same_matches(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(coarse, "CARD_BLOCK", 128)
+    monkeypatch.setattr(coarse, "CARD_CELLS", 320)
     rng = np.random.default_rng(3)
     a = rng.normal(size=(300, CHANNELS)).astype(np.float32)
     b = (a[rng.permutation(300)][:280] + rng.normal(size=(280, CHANNELS)) * 0.3).astype(np.float32)
     allowed = rng.random(300) > 0.1, rng.random(280) > 0.1
     here = coarse.mutual_best(a, b, allowed)
     assert len(here.first) > 100
-    cards = [Card()]
+    stand_in = [Card(False), Card(True)]
+    cards: list[Any] = [stand_in]
     if importlib.util.find_spec("onnxruntime"):
         ort = importlib.import_module("onnxruntime")
         cpu = ["CPUExecutionProvider"]
-        cards.append(ort.InferenceSession(coarse.GRAPH.read_bytes(), providers=cpu))
+        cards.append([ort.InferenceSession(g.read_bytes(), providers=cpu) for g in coarse.GRAPHS])
     for card in cards:
         there = coarse.mutual_best_on_card(card, a, b, allowed)
         assert np.array_equal(here.first, there.first)
         assert np.array_equal(here.second, there.second)
         assert np.allclose(here.score, there.score, atol=1e-4)
+    # one size only, whatever the images: the card's memory does not grow
+    assert all(c.sizes == {((128, CHANNELS), (320, CHANNELS))} for c in stand_in)

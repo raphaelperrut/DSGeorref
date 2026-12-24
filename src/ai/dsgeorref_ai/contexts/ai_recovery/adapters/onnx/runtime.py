@@ -46,6 +46,19 @@ def device() -> str:
     return asked
 
 
+class OnCard:
+    """A session that gives the card its memory back after each run. The runtime keeps what it
+    took, and with images of many sizes it takes more each time, until the card is full and
+    works from the computer's memory, ten times slower."""
+
+    def __init__(self, ort: Any, session: Any) -> None:
+        self.session, self.options = session, ort.RunOptions()
+        self.options.add_run_config_entry("memory.enable_memory_arena_shrinkage", "gpu:0")
+
+    def run(self, names: Any, feeds: Any) -> Any:
+        return self.session.run(names, feeds, self.options)
+
+
 def _find_libraries(ort: Any) -> None:
     """The CUDA libraries installed with the runtime (`nvidia/*/bin` beside it): some are only
     asked for by name in the middle of a run, so the folders go to the search path too."""
@@ -68,14 +81,23 @@ def _providers(ort: Any, where: str) -> list[Any]:
             "(ver infra/ai/README.md)"
         )
     # the sizes of the images vary: no exhaustive search of convolutions for each new one
-    settings = {"cudnn_conv_algo_search": "HEURISTIC", "arena_extend_strategy": "kSameAsRequested"}
+    settings = {
+        "cudnn_conv_algo_search": "HEURISTIC",
+        "cudnn_conv_use_max_workspace": "0",
+        "arena_extend_strategy": "kSameAsRequested",
+    }
     return [(CUDA, settings), "CPUExecutionProvider"]
 
 
 def sessions(
-    models: dict[str, bytes], names: tuple[str, ...], threads: int, minimum: str
+    models: dict[str, bytes],
+    names: tuple[str, ...],
+    threads: int,
+    minimum: str,
+    steady: bool = False,
 ) -> tuple[str, list[Any]]:
-    """The runtime's version and one session per named model, in the order of the names."""
+    """The runtime's version and one session per named model, in the order of the names.
+    `steady`: what they are given always has the same size, so on a card they keep their memory."""
     ort = onnxruntime(minimum)
     options = ort.SessionOptions()
     options.intra_op_num_threads = threads
@@ -94,4 +116,7 @@ def sessions(
         )
     for session in built:  # the runtime goes back to the CPU by itself, and only prints it
         session.disable_fallback()
-    return f"{ort.__version__}+cuda" if where == "cuda" else str(ort.__version__), built
+    if where == "cpu":
+        return str(ort.__version__), built
+    kept = built if steady else [OnCard(ort, session) for session in built]
+    return f"{ort.__version__}+cuda", kept

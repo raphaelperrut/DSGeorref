@@ -198,6 +198,10 @@ class _Runtime:
     class SessionOptions:
         pass
 
+    class RunOptions:
+        def add_run_config_entry(self, key: str, value: str) -> None:
+            self.told = (key, value)
+
     def get_available_providers(self) -> list[str]:
         return (
             [runtime.CUDA, "CPUExecutionProvider"] if self.installed else ["CPUExecutionProvider"]
@@ -207,7 +211,11 @@ class _Runtime:
         self.asked.append(providers)
         used = [p if isinstance(p, str) else p[0] for p in providers]
         kept = used if self.answers else used[-1:]
-        told = {"get_providers": lambda _: kept, "disable_fallback": lambda _: self.kept.append(1)}
+        told = {
+            "get_providers": lambda _: kept,
+            "disable_fallback": lambda _: self.kept.append(1),
+            "run": lambda _, names, feeds, options=None: options,
+        }
         return type("Session", (), told)()
 
 
@@ -224,6 +232,9 @@ def test_the_models_run_on_the_card_only_when_asked(monkeypatch: pytest.MonkeyPa
     assert start(card, None)[0] == "1.26.0" and card.asked == [["CPUExecutionProvider"]]
     assert start(card, "cuda")[0] == "1.26.0+cuda" and card.asked[-1][0][0] == runtime.CUDA
     assert len(card.kept) == 2
+    # the card gets its memory back after each run
+    (session,) = start(card, "cuda")[1]
+    assert session.run(None, {}).told == ("memory.enable_memory_arena_shrinkage", "gpu:0")
     # never a silent return to the processor
     with pytest.raises(runtime.RuntimeUnavailable, match="onnxruntime-gpu"):
         start(_Runtime(installed=False, answers=True), "cuda")

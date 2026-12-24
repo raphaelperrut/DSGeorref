@@ -30,7 +30,7 @@ from dsgeorref_geo.contexts.georeferencing.domain.homography import ExternalMatc
 from numpy.typing import NDArray
 
 from ...domain import RunnerSettings
-from .coarse import GRAPH, Coarse, inside, mutual_best, mutual_best_on_card
+from .coarse import GRAPHS, Coarse, inside, mutual_best, mutual_best_on_card
 from .runtime import device, sessions
 
 FEATURES, COARSE, FINE = "loftr_features.onnx", "loftr_coarse.onnx", "loftr_fine.onnx"
@@ -82,8 +82,8 @@ class Loftr:
         self._features, self._coarse, self._fine = built
         self._card = None
         if device() == "cuda":
-            graph = {GRAPH.name: GRAPH.read_bytes()}
-            self._card = sessions(graph, (GRAPH.name,), settings.threads, minimum)[1][0]
+            graphs = {g.name: g.read_bytes() for g in GRAPHS}
+            self._card = sessions(graphs, tuple(graphs), settings.threads, minimum, True)[1]
 
     def match(
         self, target: Gray, target_mask: Gray, reference: Gray, reference_mask: Gray
