@@ -61,7 +61,7 @@ if ($Cuda) {
         Write-Host "=== teste da placa de vídeo: $($p[0])"
         $prova = & .venv\Scripts\python -m dsgeorref ops modelpack-probe "infra\ai\model-packs\$($p[0]).json" --dir $p[1] --registry infra\ai\matcher-registry.json | Out-String
         if ($LASTEXITCODE -ne 0) { throw "a placa de vídeo não passou no teste: $prova" }
-        $prova = $prova | ConvertFrom-Json
+        $prova = $prova.Substring($prova.IndexOf("{")) | ConvertFrom-Json
         Write-Host "   passou: ONNX Runtime $($prova.matcher.runtime_version), $($prova.matches) pontos, $($prova.seconds_two_runs) s"
     }
 }

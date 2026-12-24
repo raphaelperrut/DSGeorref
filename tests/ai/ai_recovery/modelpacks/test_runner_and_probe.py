@@ -188,7 +188,9 @@ class _Runtime:
     __version__ = "1.26.0"
 
     def __init__(self, installed: bool, answers: bool) -> None:
-        self.installed, self.answers, self.asked = installed, answers, []  # type: ignore[var-annotated]
+        self.installed, self.answers = installed, answers
+        self.asked: list[Any] = []
+        self.kept: list[int] = []  # the sessions that may not go back to the processor
 
     class SessionOptions:
         pass
@@ -202,7 +204,8 @@ class _Runtime:
         self.asked.append(providers)
         used = [p if isinstance(p, str) else p[0] for p in providers]
         kept = used if self.answers else used[-1:]
-        return type("Session", (), {"get_providers": lambda _: kept})()
+        told = {"get_providers": lambda _: kept, "disable_fallback": lambda _: self.kept.append(1)}
+        return type("Session", (), told)()
 
 
 def test_the_models_run_on_the_card_only_when_asked(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -217,6 +220,7 @@ def test_the_models_run_on_the_card_only_when_asked(monkeypatch: pytest.MonkeyPa
     card = _Runtime(installed=True, answers=True)
     assert start(card, None)[0] == "1.26.0" and card.asked == [["CPUExecutionProvider"]]
     assert start(card, "cuda")[0] == "1.26.0+cuda" and card.asked[-1][0][0] == runtime.CUDA
+    assert len(card.kept) == 2
     # never a silent return to the processor
     with pytest.raises(runtime.RuntimeUnavailable, match="onnxruntime-gpu"):
         start(_Runtime(installed=False, answers=True), "cuda")

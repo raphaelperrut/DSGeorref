@@ -8,6 +8,7 @@ it ran (`1.26.0+cuda`), so it is in every candidate, report and provenance."""
 
 import os
 from importlib import import_module
+from pathlib import Path
 from typing import Any
 
 from ...domain import runtime_satisfies
@@ -45,11 +46,22 @@ def device() -> str:
     return asked
 
 
+def _find_libraries(ort: Any) -> None:
+    """The CUDA libraries installed with the runtime (`nvidia/*/bin` beside it): some are only
+    asked for by name in the middle of a run, so the folders go to the search path too."""
+    if hasattr(ort, "__file__"):
+        beside = Path(ort.__file__).parents[1] / "nvidia"
+        folders = [str(f) for f in sorted(beside.glob("*/bin"))]
+        known = os.environ.get("PATH", "").split(os.pathsep)
+        os.environ["PATH"] = os.pathsep.join([f for f in folders if f not in known] + known)
+    if hasattr(ort, "preload_dlls"):
+        ort.preload_dlls()
+
+
 def _providers(ort: Any, where: str) -> list[Any]:
     if where == "cpu":
         return ["CPUExecutionProvider"]
-    if hasattr(ort, "preload_dlls"):  # the CUDA libraries installed with the runtime
-        ort.preload_dlls()
+    _find_libraries(ort)
     if CUDA not in ort.get_available_providers():
         raise RuntimeUnavailable(
             "o ONNX Runtime instalado não usa a placa de vídeo: instale o onnxruntime-gpu "
@@ -80,4 +92,6 @@ def sessions(
             "a placa de vídeo não respondeu ao ONNX Runtime: confira o driver da NVIDIA e o CUDA "
             "que o onnxruntime-gpu pede (ver infra/ai/README.md)"
         )
+    for session in built:  # the runtime goes back to the CPU by itself, and only prints it
+        session.disable_fallback()
     return f"{ort.__version__}+cuda" if where == "cuda" else str(ort.__version__), built

@@ -40,10 +40,11 @@ A IA é uma instalação à parte: sem ela, tudo funciona com o casador clássic
 
    ```bash
    uv pip uninstall --python .venv onnxruntime
-   uv pip install --python .venv "onnxruntime-gpu[cuda,cudnn]==1.26.0"
+   uv pip install --python .venv "onnxruntime-gpu[cuda,cudnn]==1.26.0" nvidia-cudnn-cu12==9.10.2.21
    ```
 
-   A 1.26.0 é a última com CUDA 12, para drivers da NVIDIA a partir do 528. Da 1.27.0 em
+   O cuDNN fica na 9.10: a 9.29 tem uma biblioteca a mais, que o ONNX Runtime 1.26 não carrega,
+   e falha na primeira convolução. A 1.26.0 é a última com CUDA 12, para drivers da NVIDIA a partir do 528. Da 1.27.0 em
    diante o CUDA é o 13, que pede driver 580 ou mais novo. `DSGEOREF_AI_DEVICE=cuda` liga a
    placa (nos roteiros, `-Cuda`); sem isso, tudo segue no processador, mesmo com esse pacote.
    Uma placa pedida que não responde é erro, nunca uma volta calada ao processador, e a versão
