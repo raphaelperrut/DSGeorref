@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/reference-discovery/stac-provider/1.0.0",
+  "$id": "https://dsgeorref.local/reference-discovery/stac-provider/1.1.0",
   "title": "DSGeorref — provider STAC de uma coleção",
-  "description": "EPIC-058 Lote 3 (D4, REQ-CRS-007). Uma coleção de uma API STAC: as capacidades do provider (1.1.0), a raiz da API, a coleção, o único asset tomado de cada item (no CBERS-4A WPM L4 do INPE, só a pancromática BAND0), a classe de ativo, os CRS aceitos desse provider e os limites de paginação. Um item que declara um CRS fora da lista é pulado; o CRS do arquivo baixado é conferido pelo gateway (crs_blocked).",
+  "description": "EPIC-058 Lote 3 (D4, REQ-CRS-007). Uma coleção de uma API STAC: as capacidades do provider (1.1.0), a raiz da API, a coleção, o único asset tomado de cada item (no CBERS-4A WPM L4 do INPE, só a pancromática BAND0), a classe de ativo, os CRS aceitos desse provider e os limites de paginação. Um item que declara um CRS fora da lista é pulado; o CRS do arquivo baixado é conferido pelo gateway (crs_blocked). Na 1.1.0, download_twin (EPIC-101, ADR-075 D15) diz outro endereço dos mesmos arquivos, que pede o e-mail de um usuário cadastrado; o e-mail vem da variável de ambiente e nunca é gravado.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -18,7 +18,10 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.1.0"
+      ]
     },
     "capabilities": {
       "type": "object",
@@ -59,6 +62,55 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 100
+    },
+    "download_twin": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "email_env"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "pattern": "^https://.+/$"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^https://.+/$"
+        },
+        "email_env": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": "1.1.0"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "download_twin"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "download_twin"
+          ]
+        }
+      }
+    }
+  ]
 }

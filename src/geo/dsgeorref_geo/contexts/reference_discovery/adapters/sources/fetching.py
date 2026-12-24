@@ -14,10 +14,12 @@
    decompression bombs), within the byte limit (declared and actual) and the total
    deadline, streaming to a part file in the quarantine folder; a server that sends
    nothing for `IDLE_S` seconds is a `timeout` (EPIC-058 Lote 4), and a `progress`
-   callback, when given, hears (bytes so far, bytes declared) after each piece;
+   callback, when given, hears (bytes so far, bytes declared) after each chunk; a body
+   shorter than declared is a connection that was cut, and is refused;
 6. names the result by its SHA-256 (and checks it when the offer declares one).
 Every step goes to the audit list, with URLs redacted (no credentials, no query
 string). Any refusal raises `Refused` with a code and leaves nothing in quarantine.
+Large files go through the same steps, a piece at a time (`pieces.py`).
 """
 
 import hashlib
@@ -34,7 +36,16 @@ from typing import Any
 from urllib.parse import urljoin
 
 from ...domain.sources import EgressPolicy
-from .addresses import Address, Refused, Target, check_addresses, parse_target, redacted, trusted
+from .addresses import (
+    Address,
+    NoPieces,
+    Refused,
+    Target,
+    check_addresses,
+    parse_target,
+    redacted,
+    trusted,
+)
 
 Resolver = Callable[[str, int], list[str]]
 REDIRECTS = (301, 302, 303, 307, 308)
@@ -86,7 +97,7 @@ class FetchResult:
 
 
 @dataclass
-class _Run:
+class Run:
     policy: EgressPolicy
     hosts: frozenset[str] | None
     resolver: Resolver
@@ -94,6 +105,7 @@ class _Run:
     clock: Callable[[], float]
     audit: list[dict[str, Any]] = field(default_factory=list)
     progress: Progress | None = None
+    span: tuple[int, int, int] | None = None  # first and last byte, and the size (pieces.py)
 
     def note(self, event: str, **data: Any) -> None:
         self.audit.append(
@@ -107,7 +119,7 @@ class _Run:
         return left
 
 
-def _pinned(target: Target, run: _Run) -> tuple[Address, bool]:
+def _pinned(target: Target, run: Run) -> tuple[Address, bool]:
     addresses = check_addresses(run.resolver(target.host, target.port), run.policy)
     inside = all(trusted(a, run.policy) for a in addresses)
     default = 443 if target.scheme == "https" else 80
@@ -117,12 +129,14 @@ def _pinned(target: Target, run: _Run) -> tuple[Address, bool]:
 
 
 def _open(
-    target: Target, address: Address, run: _Run
+    target: Target, address: Address, run: Run
 ) -> tuple[http.client.HTTPConnection, http.client.HTTPResponse]:
     timeout = min(run.policy.limits.connect_timeout_s, run.remaining())
     kind = PinnedHTTPSConnection if target.scheme == "https" else PinnedHTTPConnection
     connection = kind(target.host, target.port, str(address), timeout)
     headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
+    if run.span is not None:
+        headers["Range"] = f"bytes={run.span[0]}-{run.span[1]}"
     connection.request("GET", target.path, headers=headers)
     return connection, connection.getresponse()
 
@@ -156,18 +170,22 @@ def _socket(
 def _receive(
     connection: http.client.HTTPConnection,
     response: http.client.HTTPResponse,
-    run: _Run,
+    run: Run,
     part: Path,
 ) -> tuple[str, int]:
+    """Writes the body to `part`; in a run for a span, to its place in a file already there."""
     digest, size = hashlib.sha256(), 0
     declared = response.getheader("Content-Length")
     total = int(declared) if declared is not None and declared.strip().isdigit() else None
-    with part.open("wb") as sink:
+    with part.open("wb" if run.span is None else "r+b") as sink:
+        sink.seek(run.span[0] if run.span is not None else 0)
         while True:
             if (sock := _socket(connection, response)) is not None:
                 sock.settimeout(min(run.remaining(), IDLE_S))
             chunk = response.read(CHUNK)
             if not chunk:
+                if total is not None and size != total:  # http.client says nothing of it
+                    raise Refused("network_error", f"conexão cortada: {size} de {total} bytes")
                 return digest.hexdigest(), size
             size += len(chunk)
             if size > run.policy.limits.max_bytes:
@@ -178,7 +196,7 @@ def _receive(
                 run.progress(size, total)
 
 
-def _store(part: Path, quarantine: Path, sha: str, expected: str | None) -> Path:
+def stored(part: Path, quarantine: Path, sha: str, expected: str | None) -> Path:
     if expected is not None and sha != expected:
         raise Refused("checksum_mismatch", "o SHA-256 baixado não é o declarado pela oferta")
     final = quarantine / sha
@@ -186,9 +204,7 @@ def _store(part: Path, quarantine: Path, sha: str, expected: str | None) -> Path
     return final
 
 
-def _hop(
-    url: str, run: _Run
-) -> tuple[Target, http.client.HTTPConnection, http.client.HTTPResponse]:
+def _hop(url: str, run: Run) -> tuple[Target, http.client.HTTPConnection, http.client.HTTPResponse]:
     target = parse_target(url, run.policy, run.hosts)
     address, inside = _pinned(target, run)
     run.note("connect", url=redacted(url), host=target.host, address=str(address), trusted=inside)
@@ -197,16 +213,32 @@ def _hop(
     return target, connection, response
 
 
+def _status_problem(response: http.client.HTTPResponse, run: Run) -> Refused | None:
+    """200, or, for a span, 206 with exactly the bytes asked of a file of the same size."""
+    if run.span is None:
+        return (
+            None if response.status == 200 else Refused("http_error", f"status {response.status}")
+        )
+    asked = "bytes {}-{}/{}".format(*run.span)
+    if response.status == 206 and response.getheader("Content-Range") == asked:
+        length = response.getheader("Content-Length")
+        if length == str(run.span[1] - run.span[0] + 1):
+            return None
+    if response.status in (200, 206, 416):
+        return NoPieces("http_error", "o servidor não entrega o arquivo em pedaços")
+    return Refused("http_error", f"status {response.status}")
+
+
 def _follow(
-    url: str, run: _Run
+    url: str, run: Run
 ) -> tuple[str, int, http.client.HTTPConnection, http.client.HTTPResponse]:
     """The final 200 response, after at most `max_redirects` checked redirects."""
     for hop in range(run.policy.limits.max_redirects + 1):
         target, connection, response = _hop(url, run)
         if response.status not in REDIRECTS:
-            if response.status != 200:
+            if problem := _status_problem(response, run):
                 connection.close()
-                raise Refused("http_error", f"status {response.status}")
+                raise problem
             return url, hop, connection, response
         location = response.getheader("Location")
         connection.close()
@@ -220,7 +252,7 @@ def _follow(
     raise Refused("too_many_redirects", f"mais de {run.policy.limits.max_redirects} redirects")
 
 
-def _download(url: str, run: _Run, part: Path) -> tuple[str, int, str, str, int]:
+def download(url: str, run: Run, part: Path) -> tuple[str, int, str, str, int]:
     """Network errors become refusals with a code; nothing else escapes."""
     try:
         final_url, redirects, connection, response = _follow(url, run)
@@ -254,14 +286,14 @@ def fetch(
     """`hosts`: the provider's hosts for this capability (required in restricted mode)."""
     if policy.mode == "offline":
         raise Refused("offline_blocked", "a política de saída é offline")
-    run = _Run(policy, hosts, resolver, clock() + policy.limits.total_timeout_s, clock)
+    run = Run(policy, hosts, resolver, clock() + policy.limits.total_timeout_s, clock)
     run.progress = progress
     quarantine.mkdir(parents=True, exist_ok=True)
     part = quarantine / f".parte-{os.getpid()}-{time.monotonic_ns()}"
     try:
-        final_url, redirects, content_type, sha, size = _download(url, run, part)
+        final_url, redirects, content_type, sha, size = download(url, run, part)
         reused = (quarantine / sha).exists()
-        path = _store(part, quarantine, sha, expected_sha256)
+        path = stored(part, quarantine, sha, expected_sha256)
     except Refused as refused:
         run.note("refused", code=refused.code)
         refused.audit = run.audit

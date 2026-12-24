@@ -46,6 +46,10 @@ class Refused(SourceError):
         self.audit: list[dict[str, object]] = []
 
 
+class NoPieces(Refused):
+    """The server does not serve parts of this file: it has to be fetched whole."""
+
+
 @dataclass(frozen=True)
 class Target:
     scheme: str

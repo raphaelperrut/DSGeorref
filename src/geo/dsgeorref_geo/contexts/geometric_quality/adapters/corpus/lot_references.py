@@ -21,6 +21,7 @@ import math
 import shutil
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
@@ -103,6 +104,9 @@ def _fetched(row: Mapping[str, Any], out: Path, options: Mapping[str, Any]) -> s
         return None
     if row["acquisition"]["action"] != "automatic":
         return f"a política não baixa sozinha: {row['acquisition']['reason']}"
+    for left in (out / "cenas" / row["scene_id"] / ".quarentena").glob(".parte-*"):
+        with suppress(OSError):  # of a run that was closed; one still open is not removed
+            left.unlink()
     problem = None
     for _ in range(int(options.get("tries") or 3)):
         try:

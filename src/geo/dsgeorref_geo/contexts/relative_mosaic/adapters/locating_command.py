@@ -194,7 +194,7 @@ def _alone(
     """A component of a single group: its own sheet must stand out, fall right beside what is
     already anchored (a photo is some 15 km wide), or be the operator's."""
     there = placed(anchored).values()
-    reach = 2000 * float(lot.profile["margin_km"])
+    reach = 2 * 1000 * float(lot.profile["margin_km"])
     why: str | None = "a triagem não achou nenhuma folha"
     for search in searches:
         if group not in lot.chosen:

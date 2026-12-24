@@ -7,7 +7,7 @@ and its offers; it has no way to buy, order or pay (D3). For each download the g
 2. refuses when the run's budget (downloads and bytes) is spent;
 3. fetches with the safe fetcher (Lote 2), limited to the provider's download hosts, to
    the smaller of the policy's byte limit and what the budget has left, and to the SHA-256
-   the offer declares;
+   the offer declares; a large file of known size comes in pieces (pieces.py);
 4. for a GeoTIFF whose provider declares a CRS or says which it accepts (EPIC-058 Lote 3,
    REQ-CRS-007), reads the CRS of the file it got: missing, ambiguous, not the declared
    one, implausible or not accepted is `crs_blocked`, and the file is removed;
@@ -34,9 +34,10 @@ from ...domain.sources import (
     decide,
 )
 from ..crs import assess, raster_crs
-from .addresses import Refused
+from .addresses import NoPieces, Refused
 from .audit import AuditLog, require_audit
 from .fetching import Progress, Resolver, fetch, system_resolver
+from .pieces import LARGE, fetch_in_pieces
 
 
 class Provider(Protocol):
@@ -134,15 +135,18 @@ class SourceGateway:
         limit = min(self.policy.limits.max_bytes, self.budget.bytes)
         policy = replace(self.policy, limits=replace(self.policy.limits, max_bytes=limit))
         hosts = self.providers[offer.provider_id].capabilities().hosts["download"]
-        result = fetch(
-            offer.url,
-            policy,
-            hosts,
-            self.quarantine,
-            resolver=self.resolver,
-            expected_sha256=offer.sha256,
-            progress=None if self.progress is None else self.progress(offer),
-        )
+        options: dict[str, Any] = {
+            "resolver": self.resolver,
+            "expected_sha256": offer.sha256,
+            "progress": None if self.progress is None else self.progress(offer),
+        }
+        size = offer.size_bytes or 0
+        try:
+            if not LARGE <= size <= limit:
+                raise NoPieces("http_error", "pequeno, ou de tamanho desconhecido")
+            result = fetch_in_pieces(offer.url, policy, hosts, self.quarantine, size, **options)
+        except NoPieces:
+            result = fetch(offer.url, policy, hosts, self.quarantine, **options)
         self._check_crs(offer, result)
         self.budget.spend(result.size)
         asset_class = self.providers[offer.provider_id].capabilities().classes[offer.class_id]

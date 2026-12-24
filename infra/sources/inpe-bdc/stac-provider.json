@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "1.1.0",
   "capabilities": {
     "schema_version": "1.1.0",
     "provider_id": "inpe-bdc",
@@ -18,7 +18,8 @@
       },
       "download": {
         "hosts": [
-          "data.inpe.br"
+          "data.inpe.br",
+          "www.dgi.inpe.br"
         ]
       }
     },
@@ -66,5 +67,10 @@
     "EPSG:32622"
   ],
   "page_limit": 100,
-  "max_pages": 10
+  "max_pages": 10,
+  "download_twin": {
+    "from": "https://data.inpe.br/bdc/data/CB4A-WPM-L4-DN/",
+    "to": "https://www.dgi.inpe.br/api/download/TIFF/CBERS4A/",
+    "email_env": "DSGEOREF_INPE_EMAIL"
+  }
 }
