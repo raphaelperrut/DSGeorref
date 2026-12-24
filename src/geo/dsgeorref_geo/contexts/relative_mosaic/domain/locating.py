@@ -12,7 +12,8 @@ Brazil. A group that disagrees stays out of the area, with its reason.
 
 The parts of a lot that do not touch are searched one after the other: once one is settled,
 the others are only searched around it. A part of a single group has nobody to agree with: it
-needs a sheet that stands out, or the operator.
+needs a sheet that stands out, or that puts it right beside the rest of the lot
+(straightening.py), or the operator.
 
 The search says where to look, never where a photo is: the SGV judges each photo.
 """
@@ -85,6 +86,9 @@ def agreed(
     best = max(sets, key=lambda s: (len(s), sum(h.inliers for h in s)), default=[])
     parts = [h for h in best if h.group != whole]
     enough = 2 * len(parts) > len(groups) or (len(parts) >= 1 and len(best) > len(parts))
+    # two groups on the sheet the whole mosaic found: it bent, and they are right (ADR-075 D13)
+    led = {h.mi for h in every if h.group == whole}
+    enough = enough or (len(parts) >= 2 and any(h.mi in led for h in parts))
     return sorted(best, key=lambda h: h.group) if enough else []
 
 

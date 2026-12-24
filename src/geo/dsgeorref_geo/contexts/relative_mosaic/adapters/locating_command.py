@@ -38,6 +38,8 @@ from ..domain.locating import (
 from ..domain.placing import clear
 from ..domain.placing import placed as centres
 from ..domain.profile import MosaicError
+from ..domain.straightening import beside as falls_beside
+from ..domain.straightening import held_by_parts
 from ..domain.verifying import check_step
 from .building import sha256_of, write_json
 from .reading import read_document
@@ -52,6 +54,8 @@ NUMBERS = {
     "ring_sheets": (1, 20),
     "min_lead": (1.0, 100.0),
 }
+BESIDE_INLIERS = 10  # of the best sheet of a part that falls beside the rest of the lot
+BENT = 3  # times tolerance_m: how far a whole mosaic that bent may be from its groups
 OK, SOME, UNUSABLE = 0, 3, 1
 BRAZIL, AROUND = "-brasil", "-perto-de-"
 
@@ -181,15 +185,24 @@ def _todo(
 
 
 def _alone(
-    lot: Lot, group: str, searches: Sequence[Search], done: Mapping[Any, Any]
+    lot: Lot,
+    group: str,
+    searches: Sequence[Search],
+    done: Mapping[Any, Any],
+    anchored: Sequence[Hypothesis] = (),
 ) -> tuple[list[Hypothesis], str | None]:
-    """A component of a single group: its own sheet must stand out, or be the operator's."""
+    """A component of a single group: its own sheet must stand out, fall right beside what is
+    already anchored (a photo is some 15 km wide), or be the operator's."""
+    there = placed(anchored).values()
+    reach = 2000 * float(lot.profile["margin_km"])
     why: str | None = "a triagem não achou nenhuma folha"
     for search in searches:
         if group not in lot.chosen:
             candidates = done[(group, search.near)]["candidates"]
             why = clear(candidates, float(lot.profile["min_lead"]))
-            if why is not None:
+            first = search.found[0] if search.found else None
+            near = first is not None and first.inliers >= BESIDE_INLIERS
+            if why is not None and not (near and first and falls_beside(first, there, reach)):
                 continue
         if search.found:
             return list(search.found[:1]), None
@@ -202,16 +215,18 @@ def _component(
     searches: Sequence[Search],
     done: Mapping[Any, Any],
     beside: str | None,
+    anchored: Sequence[Hypothesis],
 ) -> tuple[list[Hypothesis], tuple[str, str | None] | None, str | None]:
     """The groups that settle a component, the search it still needs, or why it stays open."""
     mine = [s for s in searches if s.group in groups and s.near in (None, beside, *groups)]
     if len(groups) == 1:
-        found, why = _alone(lot, groups[0], mine, done)
+        found, why = _alone(lot, groups[0], mine, done, anchored)
     else:
         whole = next((g for g in groups if lot.mosaics[g]["component"] == g), None)
         parts = [g for g in groups if g != whole]
         every = [h for s in mine for h in s.found]
-        found = agreed(every, parts, whole, float(lot.profile["tolerance_m"]))
+        near = float(lot.profile["tolerance_m"])
+        found = held_by_parts(every, whole, agreed(every, parts, whole, near), BENT * near)
         if not found and whole is not None:
             found, _ = _alone(lot, whole, [s for s in mine if s.group == whole], done)
         why = None if found else "os grupos não concordam entre si"
@@ -316,13 +331,15 @@ def locate_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any],
         why: dict[str, str] = {}
         beside: str | None = None
         for groups in parts.values():
-            found, step, reason = _component(lot, groups, searches, done, beside)
+            found, step, reason = _component(lot, groups, searches, done, beside, chosen)
             if step is not None:
                 todo = _todo(lot, step, searches, done)
                 return {"ok": False, "next": todo, "searches_done": len(searches)}, SOME
             chosen += found
             if found and beside is None:
-                beside = max(found, key=lambda h: h.inliers).group
+                # the one already searched in Brazil: the other parts were searched around it
+                led = {s.group for s in searches if s.near is None}
+                beside = max(found, key=lambda h: (h.group in led, h.inliers)).group
             why |= {g: reason for g in groups if reason}
         out = Path(options["out"])
         document = _written(lot, out, chosen, _silent(lot, searches) | why)

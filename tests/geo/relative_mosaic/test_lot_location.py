@@ -213,14 +213,16 @@ def test_a_part_that_does_not_touch_the_others_is_searched_around_them_first(
         lab.search(f"{name}-perto-de-grupo-1", [("2337", 90, 0.0)])
     report, _ = lab.locate()
     assert _next(report) == ("grupo-4", "grupo-1-brasil")  # not the whole of Brazil again
-    lab.search("grupo-4-perto-de-grupo-1", [("2337", 20, 0.0), ("0001", 15, 90.0)])
-    report, code = lab.locate()  # unclear: hours in Brazil again are not worth it
+    lab.search("grupo-4-perto-de-grupo-1", [("0001", 20, 90.0), ("2337", 15, 0.0)])
+    report, code = lab.locate()  # unclear and far: hours in Brazil again are not worth it
     assert (
         code == 3 and report["next"] is None and "vezes os pontos" in report["groups"][3]["reason"]
     )
-    lab.search("grupo-4-perto-de-grupo-1", [("2337", 200, 0.0), ("0001", 15, 90.0)])
-    report, code = lab.locate()
-    assert code == 0 and report["photos"] == 14 and report["sheets"] == ["2336", "2337"]
+    for points, expected in ((9, 3), (12, 0), (200, 0)):  # right beside the others: enough
+        lab.search("grupo-4-perto-de-grupo-1", [("2337", points, 0.0), ("0001", 8, 90.0)])
+        report, code = lab.locate()
+        assert code == expected
+    assert report["photos"] == 14 and report["sheets"] == ["2336", "2337"]
 
 
 def _with_whole(folder: Path) -> Lab:
