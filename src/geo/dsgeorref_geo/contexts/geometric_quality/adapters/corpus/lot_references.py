@@ -98,15 +98,21 @@ def _rows(document: Mapping[str, Any], out: Path) -> list[dict[str, Any]]:
     return rows
 
 
+def _clean(out: Path, problems: Mapping[str, str]) -> None:
+    """The remains of downloads that were closed, or that went on at another address. Those of
+    a scene that did not come stay: the next run goes on from its pieces."""
+    for left in (out / "cenas").glob("*/.quarentena/.p*"):
+        if left.name.startswith((".parte-", ".pedacos-")) and left.parts[-3] not in problems:
+            with suppress(OSError):  # one still open is not removed
+                left.unlink()
+
+
 def _fetched(row: Mapping[str, Any], out: Path, options: Mapping[str, Any]) -> str | None:
     """Downloads the scene of a row; why not, when it could not."""
     if row["action"] == "have":
         return None
     if row["acquisition"]["action"] != "automatic":
         return f"a política não baixa sozinha: {row['acquisition']['reason']}"
-    for left in (out / "cenas" / row["scene_id"] / ".quarentena").glob(".parte-*"):
-        with suppress(OSError):  # of a run that was closed; one still open is not removed
-            left.unlink()
     problem = None
     for _ in range(int(options.get("tries") or 3)):
         try:
@@ -152,6 +158,7 @@ def references_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, A
         with ThreadPoolExecutor(int(options.get("parallel") or 3)) as pool:
             answers = list(pool.map(lambda r: _fetched(r, out, options), rows))
         problems = {r["scene_id"]: a for r, a in zip(rows, answers, strict=True) if a}
+        _clean(out, problems)
         _ledger(out, request, document, policy_sha, rows, problems)
     except (OSError, ValueError, KeyError, TypeError, AcquisitionError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE

@@ -24,6 +24,7 @@ from ...domain.sources.stac import Twin
 from ..sources.addresses import Refused
 from ..sources.audit import AuditLog
 from ..sources.gateway import Download, SourceGateway
+from ..sources.pieces import GENTLE
 from ..sources.progress import Progress
 from ..sources.stac import StacProvider
 
@@ -74,7 +75,7 @@ class SceneDownloads:
         url = twin.url(offer.url, os.environ.get(twin.email_env)) if twin else None
         if url is not None:
             try:
-                return self.gateway.download(replace(offer, url=url))
+                return self.gateway.download(replace(offer, url=url), GENTLE)
             except Refused as refused:
                 print(f"{offer.asset_id}: o endereço mais rápido não serviu ({refused}); "
                       "seguindo pelo outro", file=sys.stderr, flush=True)  # fmt: skip

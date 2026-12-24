@@ -37,7 +37,7 @@ from ..crs import assess, raster_crs
 from .addresses import NoPieces, Refused
 from .audit import AuditLog, require_audit
 from .fetching import Progress, Resolver, fetch, system_resolver
-from .pieces import LARGE, fetch_in_pieces
+from .pieces import LARGE, Pace, fetch_in_pieces
 
 
 class Provider(Protocol):
@@ -105,9 +105,9 @@ class SourceGateway:
     def offers(self) -> list[tuple[Offer, Availability]]:
         return [(o, self.availability(o)) for p in self.providers.values() for o in p.offers()]
 
-    def download(self, offer: Offer) -> Download:
+    def download(self, offer: Offer, pace: Pace | None = None) -> Download:
         try:
-            download = self._download(offer)
+            download = self._download(offer, pace)
         except Refused as refused:
             self._log(offer, refused.code)
             raise
@@ -126,7 +126,7 @@ class SourceGateway:
                 **extra,
             )
 
-    def _download(self, offer: Offer) -> Download:
+    def _download(self, offer: Offer, pace: Pace | None) -> Download:
         verdict = self.availability(offer)
         if not verdict.downloadable:
             raise Refused(verdict.state, verdict.reason)
@@ -144,7 +144,9 @@ class SourceGateway:
         try:
             if not LARGE <= size <= limit:
                 raise NoPieces("http_error", "pequeno, ou de tamanho desconhecido")
-            result = fetch_in_pieces(offer.url, policy, hosts, self.quarantine, size, **options)
+            result = fetch_in_pieces(
+                offer.url, policy, hosts, self.quarantine, size, pace=pace, **options
+            )
         except NoPieces:
             result = fetch(offer.url, policy, hosts, self.quarantine, **options)
         self._check_crs(offer, result)

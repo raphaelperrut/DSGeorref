@@ -2,10 +2,15 @@
 
 A CBERS-4A scene has 2.8 GB, and the INPE sends some 0.26 MB/s per connection: three hours.
 In the first real lot every connection ended after about 70 minutes, and each new try started
-from zero, so the scene never arrived. `fetch_in_pieces` asks for `PIECE` bytes at a time
-(HTTP Range), over `AT_ONCE` connections, into one file in the quarantine folder, and writes
+from zero, so the scene never arrived. `fetch_in_pieces` asks for a piece at a time
+(HTTP Range), over one or more connections, into one file in the quarantine folder, and writes
 down each piece that arrived. A piece that fails is asked for again, `TRIES` times in all; when
 one does not come, the others stay, and the next call goes on from there.
+
+`Pace` says how large the pieces are and how many come at once. With six at once the INPE got
+no faster: its STAC server shares some 0.5 MB/s among the connections of one address, and
+starves some; its image catalogue answered at 19 MB/s for half a minute and then not at all.
+So two at once in general, and for the catalogue one, in larger pieces (`GENTLE`).
 
 Each piece goes through every check of `fetch` (addresses, redirects, content type, deadline).
 The server must answer with exactly the bytes asked, of a file of the size the offer declares;
@@ -37,10 +42,18 @@ from .fetching import (
 
 PIECE = 32 * 1024 * 1024
 LARGE = 8 * PIECE  # below it, the file comes whole
-AT_ONCE = 6
 TRIES = 6
 AGAIN = ("network_error", "timeout", "http_error")
 PAUSE_S = 5.0  # before the second try of a piece; it doubles at each one
+
+
+@dataclass(frozen=True)
+class Pace:
+    piece: int = PIECE
+    at_once: int = 2
+
+
+GENTLE = Pace(4 * PIECE, 1)
 
 
 @dataclass
@@ -49,6 +62,7 @@ class _Pieces:
 
     part: Path
     size: int
+    piece: int = PIECE
     got: dict[int, int] = field(default_factory=dict)  # bytes of each piece, arrived or coming
     done: set[int] = field(default_factory=set)
     lock: threading.Lock = field(default_factory=threading.Lock)
@@ -58,7 +72,7 @@ class _Pieces:
         return self.part.with_name(self.part.name + ".json")
 
     def span(self, k: int) -> tuple[int, int, int]:
-        return k * PIECE, min(self.size, (k + 1) * PIECE) - 1, self.size
+        return k * self.piece, min(self.size, (k + 1) * self.piece) - 1, self.size
 
     def length(self, k: int) -> int:
         first, last, _ = self.span(k)
@@ -66,10 +80,10 @@ class _Pieces:
 
     def resume(self) -> list[int]:
         """The pieces still missing. A file or a list that does not fit starts over."""
-        every = range((self.size + PIECE - 1) // PIECE)
+        every = range((self.size + self.piece - 1) // self.piece)
         try:
             listed = json.loads(self.listed.read_text(encoding="utf-8"))
-            fits = listed["piece"] == PIECE and self.part.stat().st_size == self.size
+            fits = listed["piece"] == self.piece and self.part.stat().st_size == self.size
             self.done = set(every) & set(listed["done"]) if fits else set()
         except (OSError, ValueError, KeyError, TypeError):
             self.done = set()
@@ -82,7 +96,7 @@ class _Pieces:
     def arrived(self, k: int) -> None:
         with self.lock:
             self.done.add(k)
-            text = json.dumps({"piece": PIECE, "done": sorted(self.done)})
+            text = json.dumps({"piece": self.piece, "done": sorted(self.done)})
             fresh = self.listed.with_name(self.listed.name + ".novo")
             fresh.write_text(text, encoding="utf-8")
             os.replace(fresh, self.listed)
@@ -140,9 +154,9 @@ def _digest(path: Path) -> str:
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def _all(job: _Job, missing: list[int]) -> tuple[str, int, str]:
+def _all(job: _Job, missing: list[int], at_once: int) -> tuple[str, int, str]:
     """Every missing piece; the first refusal that is not just the others stopping."""
-    pool = ThreadPoolExecutor(AT_ONCE)
+    pool = ThreadPoolExecutor(at_once)
     try:
         first = job.fetch(missing[0])  # alone: it tells whether the server serves pieces
         for answer in [pool.submit(job.fetch, k) for k in missing[1:]]:
@@ -166,6 +180,7 @@ def fetch_in_pieces(
     expected_sha256: str | None = None,
     clock: Callable[[], float] = time.monotonic,
     progress: Progress | None = None,
+    pace: Pace | None = None,
 ) -> FetchResult:
     """As `fetching.fetch`, for a file of `size` bytes."""
     if policy.mode == "offline":
@@ -176,13 +191,14 @@ def fetch_in_pieces(
     run.progress = progress
     quarantine.mkdir(parents=True, exist_ok=True)
     key = hashlib.sha256(f"{url}|{size}".encode()).hexdigest()[:16]
-    pieces = _Pieces(quarantine / f".pedacos-{key}", size)
+    pace = pace or Pace()
+    pieces = _Pieces(quarantine / f".pedacos-{key}", size, pace.piece)
     missing = pieces.resume()
     run.note("pieces", url=redacted(url), missing=len(missing), here=len(pieces.done))
     final_url, redirects, media = url, 0, "image/tiff"
     try:
         if missing:
-            final_url, redirects, media = _all(_Job(url, run, pieces), missing)
+            final_url, redirects, media = _all(_Job(url, run, pieces), missing, pace.at_once)
         sha = _digest(pieces.part)
         reused = (quarantine / sha).exists()
         path = stored(pieces.part, quarantine, sha, expected_sha256)

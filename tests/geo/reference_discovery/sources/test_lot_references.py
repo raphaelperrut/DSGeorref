@@ -87,3 +87,15 @@ def test_only_the_dry_season_and_only_what_the_policy_gets_by_itself(lot: Any) -
     report, code = lot([UNDER], acquisition_policy=asks)
     assert code == 3 and Server.asked == [] and "não baixa sozinha" in report["problems"][0]
     assert lot([])[1] == 1  # a lot without a single position
+
+
+def test_only_a_scene_that_did_not_come_keeps_its_pieces(tmp_path: Path) -> None:
+    for scene in ("veio", "outra", "faltou"):
+        folder = tmp_path / "cenas" / scene / ".quarentena"
+        folder.mkdir(parents=True)
+        for name in (".parte-1", ".pedacos-a", ".pedacos-a.json"):
+            (folder / name).write_bytes(b"x")
+        (folder.parent / "cena.tif").write_bytes(b"x")
+    lr._clean(tmp_path, {"faltou": "caiu"})
+    left = {p.relative_to(tmp_path / "cenas").parts[0] for p in tmp_path.rglob(".p*")}
+    assert left == {"faltou"} and len(list(tmp_path.rglob("cena.tif"))) == 3

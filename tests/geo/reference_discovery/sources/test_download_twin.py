@@ -47,7 +47,8 @@ def test_the_twin_comes_first_when_there_is_an_email(
     here = downloading.SceneDownloads(catalogues, profile, policy, tmp_path, {})
     urls: list[str] = []
 
-    def download(offer: src.Offer) -> Any:
+    def download(offer: src.Offer, pace: Any = None) -> Any:
+        assert (pace is not None and pace.at_once == 1) == ("dgi" in offer.url)
         assert here.gateway.availability(offer).downloadable
         urls.append(offer.url)
         if refused and "dgi" in offer.url:

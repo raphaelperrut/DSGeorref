@@ -11,6 +11,7 @@ from conftest import BODY, Handler
 from dsgeorref_geo.contexts.reference_discovery.adapters.sources import fetching, gateway, pieces
 from dsgeorref_geo.contexts.reference_discovery.domain import sources as src
 
+SMALL = pieces.Pace(10_000, 6)
 SHA = hashlib.sha256(BODY).hexdigest()
 POLICY = src.parse_policy(
     json.loads(
@@ -25,7 +26,7 @@ POLICY = src.parse_policy(
 @pytest.fixture
 def small(monkeypatch: pytest.MonkeyPatch) -> Any:
     """Pieces of 10 000 bytes: eleven for the body. No pause between tries."""
-    monkeypatch.setattr(pieces, "PIECE", 10_000)
+    monkeypatch.setattr(pieces, "Pace", lambda: SMALL)
     monkeypatch.setattr(pieces, "PAUSE_S", 0.0)
     Handler.asked.clear()
     return POLICY
@@ -57,7 +58,7 @@ def test_the_next_call_goes_on_from_there(
             raise fetching.Refused("network_error", "caiu")
         return whole(url, run, part)
 
-    monkeypatch.setattr(pieces, "AT_ONCE", 1)
+    monkeypatch.setattr(pieces, "Pace", lambda: pieces.GENTLE.__class__(10_000, 1))
     monkeypatch.setattr(pieces, "download", dies)
     url = f"{mirror}/pedacos.tif"
     with pytest.raises(fetching.Refused, match="caiu"):
