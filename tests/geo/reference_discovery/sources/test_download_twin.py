@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search import downloading
-from dsgeorref_geo.contexts.reference_discovery.adapters.sources.addresses import Refused
+from dsgeorref_geo.contexts.reference_discovery.adapters.sources.addresses import Paused, Refused
 from dsgeorref_geo.contexts.reference_discovery.domain import sources as src
 from jsonschema import Draft202012Validator
 
@@ -48,7 +48,7 @@ def test_the_twin_comes_first_when_there_is_an_email(
     urls: list[str] = []
 
     def download(offer: src.Offer, pace: Any = None) -> Any:
-        assert (pace is not None and pace.runs and pace.same_as == FIRST) == ("dgi" in offer.url)
+        assert (pace is not None and pace.single and pace.same_as == FIRST) == ("dgi" in offer.url)
         assert here.gateway.availability(offer).downloadable
         urls.append(offer.url)
         if refused and "dgi" in offer.url:
@@ -78,3 +78,26 @@ def test_the_configuration_follows_its_contract() -> None:
         src.parse_stac_config(old)
     del old["download_twin"]
     assert validator.is_valid(old) and src.parse_stac_config(old).twin is None
+
+
+def test_the_faster_address_is_asked_again_when_the_turn_ends(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DSGEOREF_INPE_EMAIL", "pessoa@exemplo.org")
+    asked: list[str] = []
+
+    class Gateway:
+        def download(self, offer: src.Offer, pace: Any) -> str:
+            asked.append(offer.url)
+            if "dgi" not in offer.url:
+                assert pace.for_s == downloading.TURN_S
+                raise Paused("timeout", "acabou a vez")
+            if len(asked) < 3:
+                raise Refused("http_error", "status 403")
+            return "veio"
+
+    here = object.__new__(downloading.SceneDownloads)
+    here.gateway = Gateway()  # type: ignore[assignment]
+    offer = src.Offer("inpe-bdc", "c", "a", FIRST, "image/tiff", 5)
+    assert here._download(offer, src.parse_stac_config(_config()).twin) == "veio"
+    assert asked == [TWIN, FIRST, TWIN]

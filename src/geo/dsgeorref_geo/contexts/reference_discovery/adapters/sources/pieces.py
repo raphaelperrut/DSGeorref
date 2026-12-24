@@ -9,9 +9,9 @@ one does not come, the others stay, and the next call goes on from there.
 
 `Pace` says how much is asked at once, from what two servers of the INPE taught. The STAC
 gives 0.26 MB/s to each connection and answers 429 above some four per address: two per scene.
-The image catalogue gives some 3 MB/s per connection, but answers 403 for several minutes
-after a dozen requests in a row: one connection, and one request for all that is missing in a
-row (`runs`), as a browser does. `same_as` is the address whose pieces this one goes on from.
+The image catalogue is much faster, but gives each e-mail ten downloads of the WPM band 0 per
+hour, and counts each request as one: a single request for all that is missing (`single`), as a
+browser does. `same_as` is the address whose pieces this one goes on from.
 A 403 is not asked again; a 429 waits longer.
 
 Each piece goes through every check of `fetch` (addresses, redirects, content type, deadline).
@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ...domain.sources import EgressPolicy
-from .addresses import NoPieces, Refused, redacted
+from .addresses import NoPieces, Paused, Refused, redacted
 from .fetching import (
     FetchResult,
     Progress,
@@ -54,8 +54,9 @@ BUSY = 6.0  # times the pause, when the server says 429
 class Pace:
     piece: int = PIECE
     at_once: int = 2
-    runs: bool = False  # one request for each run of missing pieces, and not for each piece
+    single: bool = False  # one request for all that is missing, and not one for each piece
     same_as: str | None = None  # another address of the very same file
+    for_s: float | None = None  # after it, no other piece is asked for (`Paused`)
 
 
 @dataclass
@@ -111,6 +112,7 @@ class _Job:
     run: Run  # what every piece shares: policy, hosts, deadline and audit
     pieces: _Pieces
     stop: threading.Event = field(default_factory=threading.Event)
+    until: float | None = None  # see Pace.for_s
     why: Refused | None = None  # the refusal that stopped the others
 
     def heard(self, k: int) -> Progress:
@@ -146,6 +148,8 @@ class _Job:
     def fetch(self, first: int, last: int) -> tuple[str, int, str]:
         """The pieces from `first` to `last` in one request, and what a failure left in
         another; (final URL, redirects, type)."""
+        if self.until is not None and self.run.clock() >= self.until:
+            raise Paused("timeout", "acabou a vez deste endereço")
         turn = 1
         while not self.stop.is_set():
             shared = self.run
@@ -171,15 +175,10 @@ def _digest(path: Path) -> str:
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
-def _requests(missing: list[int], runs: bool) -> list[tuple[int, int]]:
-    """What to ask for, first and last piece: each piece, or each run of them in a row."""
-    asked: list[tuple[int, int]] = []
-    for k in missing:
-        if runs and asked and asked[-1][1] == k - 1:
-            asked[-1] = (asked[-1][0], k)
-        else:
-            asked.append((k, k))
-    return asked
+def _requests(missing: list[int], single: bool) -> list[tuple[int, int]]:
+    """What to ask for, first and last piece: each piece, or all of them in one request, with
+    the ones already here in between."""
+    return [(missing[0], missing[-1])] if single else [(k, k) for k in missing]
 
 
 def _all(job: _Job, asked: list[tuple[int, int]], at_once: int) -> tuple[str, int, str]:
@@ -187,8 +186,14 @@ def _all(job: _Job, asked: list[tuple[int, int]], at_once: int) -> tuple[str, in
     pool = ThreadPoolExecutor(at_once)
     try:
         first = job.fetch(*asked[0])  # alone: it tells whether the server serves pieces
+        paused = None
         for answer in [pool.submit(job.fetch, *pair) for pair in asked[1:]]:
-            answer.result()
+            try:
+                answer.result()
+            except Paused as refused:  # the pieces still coming are waited for
+                paused = refused
+        if paused is not None:
+            raise paused
     except Refused as refused:
         raise job.why or refused from refused
     finally:
@@ -227,8 +232,9 @@ def fetch_in_pieces(
     try:
         if missing:
             job = _Job(url, run, pieces)
+            job.until = None if pace.for_s is None else clock() + pace.for_s
             job.tell()  # what was here does not count for the speed
-            asked = _requests(missing, pace.runs)
+            asked = _requests(missing, pace.single)
             final_url, redirects, media = _all(job, asked, pace.at_once)
         sha = _digest(pieces.part)
         reused = (quarantine / sha).exists()

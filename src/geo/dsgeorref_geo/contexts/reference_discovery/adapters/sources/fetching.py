@@ -44,6 +44,7 @@ from .addresses import (
     check_addresses,
     parse_target,
     redacted,
+    said,
     trusted,
 )
 
@@ -219,7 +220,9 @@ def _status_problem(response: http.client.HTTPResponse, run: Run) -> Refused | N
     """200, or, for a span, 206 with exactly the bytes asked of a file of the same size."""
     if run.span is None:
         return (
-            None if response.status == 200 else Refused("http_error", f"status {response.status}")
+            None
+            if response.status == 200
+            else Refused("http_error", f"status {response.status}{said(response)}")
         )
     asked = "bytes {}-{}/{}".format(*run.span)
     if response.status == 206 and response.getheader("Content-Range") == asked:
@@ -228,7 +231,7 @@ def _status_problem(response: http.client.HTTPResponse, run: Run) -> Refused | N
             return None
     if response.status in (200, 206, 416):
         return NoPieces("http_error", "o servidor não entrega o arquivo em pedaços")
-    return Refused("http_error", f"status {response.status}")
+    return Refused("http_error", f"status {response.status}{said(response)}")
 
 
 def _follow(

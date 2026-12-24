@@ -108,9 +108,7 @@ def test_the_gateway_takes_pieces_when_it_can(
     assert got.sha256 == SHA and len(Handler.asked) == ranges
 
 
-def test_one_request_for_all_that_is_missing_in_a_row(
-    tmp_path: Path, mirror: str, small: Any
-) -> None:
+def test_one_request_for_all_that_is_missing(tmp_path: Path, mirror: str, small: Any) -> None:
     """As the image catalogue of the INPE wants it, going on from the pieces of the other
     address; a cut connection keeps the pieces that passed."""
     first, twin = f"{mirror}/pedacos.tif", f"{mirror}/instavel.tif"
@@ -121,15 +119,14 @@ def test_one_request_for_all_that_is_missing_in_a_row(
         sink.seek(20_000)
         sink.write(BODY[20_000:22_000])
     here.arrived(10)
-    runs = replace(ONE, piece=2_000, runs=True, same_as=first)
+    runs = replace(ONE, piece=2_000, single=True, same_as=first)
     heard: list[int] = []
     got = pieces.fetch_in_pieces(twin, small, None, tmp_path, len(BODY), pace=runs,
                                  progress=lambda n, t: heard.append(n))  # fmt: skip
     assert got.path.read_bytes() == BODY and heard[0] == 2_000 and heard[-1] == len(BODY)
-    last = len(BODY) - 1  # each run cut once after 5 000 bytes: two pieces of it had passed
-    assert Handler.asked[:4] == ["bytes=0-19999", "bytes=4000-19999", "bytes=8000-19999",
-                                 "bytes=12000-19999"]  # fmt: skip
-    assert Handler.asked[-1].endswith(f"-{last}")
+    last = len(BODY) - 1  # each one cut after 5 000 bytes: two pieces of it had passed
+    assert Handler.asked[:3] == [f"bytes={k}-{last}" for k in (0, 4_000, 8_000)]
+    assert all(a.endswith(f"-{last}") for a in Handler.asked)
 
 
 @pytest.mark.parametrize(("status", "asked"), [(403, 1), (429, pieces.TRIES)])
@@ -146,3 +143,23 @@ def test_a_403_is_not_asked_again(
     with pytest.raises(fetching.Refused, match=str(status)):
         pieces.fetch_in_pieces("https://exemplo.org/x.tif", small, None, tmp_path, len(BODY))
     assert len(calls) == asked
+
+
+def test_a_pace_with_a_time_stops_asking_and_keeps_what_came(
+    tmp_path: Path, mirror: str, small: Any
+) -> None:
+    now = iter([0.0, 0.0, *[1.0] * 9])
+    seen: list[float] = []
+
+    def clock() -> float:
+        seen.append(next(now, 700.0))
+        return seen[-1]
+
+    url = f"{mirror}/pedacos.tif"
+    with pytest.raises(pieces.Paused):
+        pieces.fetch_in_pieces(url, small, None, tmp_path, len(BODY), clock=clock,
+                               pace=replace(ONE, for_s=600.0))  # fmt: skip
+    came = len(Handler.asked)
+    assert 0 < came < 11
+    got = pieces.fetch_in_pieces(url, small, None, tmp_path, len(BODY))
+    assert got.path.read_bytes() == BODY and len(Handler.asked) == 11  # none twice
