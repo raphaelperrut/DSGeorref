@@ -107,7 +107,7 @@ $null = Ops "lot-results" "$Saida\lot-results.json" ($Leitura + @("--results", "
 # O LoFTR (EPIC-112, ADR-074), só nos pares que o LightGlue não deixou aceitos.
 if ($PackLoftr) {
     $CandL = "$Saida\loftr"
-    $null = Ops "georef-escalate" "$Saida\escalonamento.json" @($Manifesto, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads")
+    $null = Ops "georef-escalate" "$Saida\escalonamento.json" @($Manifesto, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads", "--max-pairs", "1000")
     $Esc = Get-Content -Raw -Encoding utf8 "$Saida\escalonamento.json" | ConvertFrom-Json
     if (-not $Esc.available) { throw "o LoFTR não roda aqui: $($Esc.unavailable_reason)" }
     if ($Esc.escalated -gt 0) {

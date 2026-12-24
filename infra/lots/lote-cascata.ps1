@@ -217,7 +217,7 @@ for ($k = 1; $k -le $MaxRodadas; $k++) {
         $Julgados = @("--manifest", $Derivado, "--verdicts", $Vered)
         if ($PackLoftr) {
             $CandL = "$R\loftr"
-            $null = Ops "georef-escalate" "$R\escalonamento.json" @($Derivado, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--root", $Raiz, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads")
+            $null = Ops "georef-escalate" "$R\escalonamento.json" @($Derivado, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--root", $Raiz, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads", "--max-pairs", "1000")
             $Esc = Get-Content -Raw -Encoding utf8 "$R\escalonamento.json" | ConvertFrom-Json
             if (-not $Esc.available) { throw "o LoFTR não roda aqui: $($Esc.unavailable_reason)" }
             if ($Esc.escalated -gt 0) {
