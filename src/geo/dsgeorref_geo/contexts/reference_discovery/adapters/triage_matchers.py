@@ -7,7 +7,9 @@ in place from the national mosaic, with the step's margin, at the step's pixel; 
 longer than `max_side_px` there goes in overlapping pieces, whose matches are judged together
 as one mosaic. With `--features DIR`, the first matcher keeps what it says of each sheet, and
 the next search only analyses its own mosaic (triage_features.py). A sheet with
-almost no image (the sea, a gap) is not matched. Each result is written to the cache as soon
+almost no image (the sea, a gap) is not matched. With `--near TRIAGEM`, only the sheets around
+the best ones of another search are seen: how the groups of a lot confirm the one that led
+(EPIC-101, ADR-075). Each result is written to the cache as soon
 as it exists, so a run stopped by the budget or by hand goes on where it was; the cache is
 bound to the mosaic, the national raster, the pack and the step. Writes `triagem.json`
 (reference-triage 2.0.0) and `triagem.gpkg`. Exit 0 candidates and every step complete; 3 no
@@ -44,6 +46,7 @@ from .triage_queries import Given, Query, Seen, pairs
 
 MIN_VALID_RATIO = 0.05  # of the sheet's window: below it there is nothing to match
 PROGRESS = 25
+SHEET_DEG = 0.5  # the side of a 1:100,000 sheet
 
 
 def _once(
@@ -163,7 +166,7 @@ def _run_step(
     rows, late = [], False
     with rasterio.open(raster) as src, path.open("a", encoding="utf-8") as log:
         for k, sheet in enumerate(wanted, 1):
-            first = (before or {}).get(sheet["fid"], 0.0)
+            first = (before or {}).get(sheet["fid"], context["turn"])
             turns = [round(first + turn, 2) for turn in step.rotations_deg]
             row = done.get(sheet["fid"])
             if row is None or row["turns"] != turns:
@@ -255,6 +258,25 @@ def _step_report(result: Mapping[str, Any], given: Given, truth: Sequence[str]) 
     }
 
 
+def around(sheets: Sequence[Sheet], options: Mapping[str, Any]) -> list[Sheet]:
+    """The sheets up to `near_ring` away from the `near_top` best of the search `near`."""
+    if options.get("near") is None:
+        return list(sheets)
+    top, ring = int(options.get("near_top", 3)), int(options.get("near_ring", 3))
+    if not 1 <= top <= 50 or not 1 <= ring <= 20:
+        raise TriageError("--near-top entre 1 e 50, e --near-ring entre 1 e 20")
+    file = Path(options["near"])
+    file = file / "triagem.json" if file.is_dir() else file
+    best = [c["mi"] for c in json.loads(file.read_text(encoding="utf-8"))["candidates"][:top]]
+    seeds = [centre_of(s) for s in sheets if s["mi"] in best]
+    if not seeds:
+        raise TriageError("a busca de --near não achou nenhuma folha da grade")
+    reach = (ring + 0.5) * SHEET_DEG
+    points, wanted = np.array([centre_of(s) for s in sheets]), np.array(seeds)
+    apart = np.abs(points[:, None, :] - wanted[None, :, :]).max(axis=2).min(axis=1)
+    return [sheets[int(k)] for k in np.flatnonzero(apart < reach)]
+
+
 def _context(
     path: Path, options: Mapping[str, Any], matchers: Mapping[str, Given]
 ) -> tuple[dict[str, Any], list[Sheet]]:
@@ -277,8 +299,10 @@ def _context(
     context = {"profile": profile, "matchers": matchers, "raster": raster, "sha256": sha,
                "gsd": float(options["gsd_m"]), "national": national, "cache": cache,
                "features": options.get("features"),
+               "turn": float(options.get("turn") or 0.0),
+               "near": None if options.get("near") is None else str(options["near"]),
                "deadline": time.monotonic() + profile.budget_hours * 3600}  # fmt: skip
-    return context, read_sheets(Path(options.get("sheets") or SHEETS))
+    return context, around(read_sheets(Path(options.get("sheets") or SHEETS)), options)
 
 
 def _document(
@@ -295,6 +319,8 @@ def _document(
                    "gsd_m": context["gsd"]},
         "national": {k: None if v is None else str(v) for k, v in context["national"].items()},
         "sheets": len(sheets),
+        "near": context["near"],
+        "turn_deg": context["turn"],
         "complete": len(found) == len(profile.steps) and all(r["complete"] for r in found),
         "matchers": [_step_report(r, matchers[r["step"].matcher_id], truth) for r in found],
         "candidates": candidates,
@@ -307,7 +333,8 @@ def _document(
 def matcher_triage_file(
     path: Path, options: Mapping[str, Any], matchers: Mapping[str, Given]
 ) -> tuple[dict[str, Any], int]:
-    """`options`: gsd_m, coarse, fine, profile, out, component, sheets, cache, truth."""
+    """`options`: gsd_m, coarse, fine, profile, out, component, sheets, cache, truth, near,
+    near_top, near_ring, turn (how the mosaic is known to lie: the turns are around it)."""
     out = Path(options["out"])
     try:
         context, sheets = _context(path, options, matchers)

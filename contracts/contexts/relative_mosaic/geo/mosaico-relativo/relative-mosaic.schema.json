@@ -1,13 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/relative-mosaic/1.1.0",
+  "$id": "https://dsgeorref.local/contracts/relative-mosaic/1.2.0",
   "title": "RelativeMosaic",
-  "description": "EPIC-098 (ADR-073, ADR-049, ADR-050; REQ-MOS-001, 003 e 006). O mosaico relativo de um conjunto de fotos, sem georreferência: as fotos (SHA-256 e tamanho), as sobreposições com evidência (inliers), as pontes fracas cortadas, e um mosaico por componente com duas ou mais fotos: a foto raiz, a qualidade do alinhamento global (resíduo de cada sobreposição em pixels de trabalho, fotos dobradas), built ou refused com o motivo, o raster (SHA-256, tamanho), a homografia de cada foto (pixels da resolução plena) para o mosaico, os pixels que cada foto deu e a proveniência por tile (a pilha de fotos que cobre o tile e os pixels escolhidos de cada uma). Fotos sem sobreposição ficam em left_out com o motivo. O raster analítico nunca mistura fotos (costuras); só a prévia é suavizada. Desde 1.1.0 (EPIC-098 Lote 2): o mosaico é canônico e virtual (este documento: o caminho absoluto, o SHA-256 e a homografia de cada foto); o raster é uma materialização feita tile a tile, fora da memória, retomável e sob demanda (ops relative-mosaic-render); a proveniência é hierárquica: por tile e por região de 4 x 4 tiles (regions); o mapa por pixel só sob demanda.",
+  "description": "EPIC-098 (ADR-073, ADR-049, ADR-050; REQ-MOS-001, 003 e 006). O mosaico relativo de um conjunto de fotos, sem georreferência: as fotos (SHA-256 e tamanho), as sobreposições com evidência (inliers), as pontes fracas cortadas, e um mosaico por componente com duas ou mais fotos: a foto raiz, a qualidade do alinhamento global (resíduo de cada sobreposição em pixels de trabalho, fotos dobradas), built ou refused com o motivo, o raster (SHA-256, tamanho), a homografia de cada foto (pixels da resolução plena) para o mosaico, os pixels que cada foto deu e a proveniência por tile (a pilha de fotos que cobre o tile e os pixels escolhidos de cada uma). Fotos sem sobreposição ficam em left_out com o motivo. O raster analítico nunca mistura fotos (costuras); só a prévia é suavizada. Desde 1.1.0 (EPIC-098 Lote 2): o mosaico é canônico e virtual (este documento: o caminho absoluto, o SHA-256 e a homografia de cada foto); o raster é uma materialização feita tile a tile, fora da memória, retomável e sob demanda (ops relative-mosaic-render); a proveniência é hierárquica: por tile e por região de 4 x 4 tiles (regions); o mapa por pixel só sob demanda. Desde 1.2.0 (EPIC-101, ADR-075): a homografia de cada sobreposição (pixels da resolução plena, da foto a para a b) e o work_scale, que bastam para verificar o mosaico ou alinhar partes dele sem casar as fotos de novo; dropped_overlaps, as sobreposições retiradas por contradizerem as outras, com o resíduo que tinham; e os mosaicos de ops relative-mosaic-groups (grupo-N), com o componente de origem e as fotos que o grupo pegou emprestadas dos vizinhos.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "schema_version",
     "profile",
+    "work_scale",
     "photos",
     "pairs",
     "weak_bridges_dropped",
@@ -17,7 +18,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.1.0"
+      "const": "1.2.0"
     },
     "profile": {
       "type": "object",
@@ -81,18 +82,34 @@
         "required": [
           "a",
           "b",
-          "inliers"
+          "inliers",
+          "homography"
         ],
         "properties": {
           "a": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "b": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "inliers": {
             "type": "integer",
             "minimum": 0
+          },
+          "homography": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 3,
+            "maxItems": 3
           }
         }
       }
@@ -131,13 +148,14 @@
           "root",
           "quality",
           "state",
-          "reason"
+          "reason",
+          "dropped_overlaps"
         ],
         "additionalProperties": false,
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^componente-[0-9]+$"
+            "pattern": "^(componente|grupo)-[0-9]+$"
           },
           "photos": {
             "type": "array",
@@ -336,6 +354,48 @@
                 }
               }
             }
+          },
+          "dropped_overlaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "a",
+                "b",
+                "inliers",
+                "residual_px"
+              ],
+              "properties": {
+                "a": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "b": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "inliers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "residual_px": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "component": {
+            "type": "string",
+            "pattern": "^(componente|grupo)-[0-9]+$"
+          },
+          "shared_photos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         }
       }
@@ -381,6 +441,11 @@
           "maximum": 0.2
         }
       }
+    },
+    "work_scale": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
     }
   }
 }

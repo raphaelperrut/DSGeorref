@@ -16,6 +16,7 @@ from ..domain.triage.matchers import MatcherStep
 from .triage import CLAHE, M_LAT, M_LON, Sheet
 from .triage_command import centre_of
 
+SPARE = 0.25  # of the longest side: what an image may lose at its ends
 PIECE_STEP = 0.6  # of the longest side: neighbouring pieces share the rest
 Image = tuple[NDArray[np.uint8], NDArray[np.uint8]]  # grey, mask
 
@@ -44,11 +45,14 @@ def query_image(raster: Path, gsd_m: float, step: MatcherStep) -> tuple[Image, f
 
 def pieces(image: Image, longest: int) -> list[tuple[Image, tuple[int, int]]]:
     """The image in overlapping pieces of up to `longest` px, each with where it starts
-    (column, row); a piece with no image is left out."""
+    (column, row); a piece with no image is left out. An image only a little too long loses
+    its ends instead: a second piece would show almost the same and double the search."""
     step = max(1, round(longest * PIECE_STEP))
 
     def starts(size: int) -> list[int]:
         last = max(0, size - longest)
+        if 0 < last <= longest * SPARE:
+            return [last // 2]
         return [*range(0, last, step), last]
 
     found = []

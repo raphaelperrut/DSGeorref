@@ -58,6 +58,24 @@ def folded(matrix: Matrix, size: tuple[float, float]) -> bool:
     return bool(np.any(turns <= 0))
 
 
+def plausible(matrix: Matrix, size: tuple[float, float], max_ratio: float) -> bool:
+    """Whether an overlap can be of two photos of one lot: at the grid of the first photo the
+    second one has about the same scale (within `max_ratio`, either way), and is not folded.
+    Marks repeated in every scan (a number, a frame corner) can gather enough inliers for a
+    homography that throws a whole photo onto one point: no lot has such a pair."""
+    if folded(matrix, size):
+        return False
+    points = grid(size)
+    moved = _apply(matrix, points)
+    steps = []
+    for axis in (0, 1):
+        near = points.copy()
+        near[axis] += 1.0
+        steps.append(np.hypot(*(_apply(matrix, near) - moved)))
+    scale = np.concatenate(steps)
+    return bool(np.all((scale > 1 / max_ratio) & (scale < max_ratio)))
+
+
 def judge(
     edges: Sequence[Edge],
     to_frame: Mapping[str, Matrix],

@@ -30,7 +30,7 @@ class Edge:
     homography: Matrix  # work pixels of a -> work pixels of b
 
 
-def _adjacency(nodes: Iterable[str], edges: Sequence[Edge]) -> dict[str, dict[str, Edge]]:
+def adjacency(nodes: Iterable[str], edges: Sequence[Edge]) -> dict[str, dict[str, Edge]]:
     adj: dict[str, dict[str, Edge]] = {n: {} for n in nodes}
     for edge in edges:
         adj[edge.a][edge.b] = edge
@@ -40,7 +40,7 @@ def _adjacency(nodes: Iterable[str], edges: Sequence[Edge]) -> dict[str, dict[st
 
 def bridges(nodes: Iterable[str], edges: Sequence[Edge]) -> list[Edge]:
     """Edges whose removal disconnects their component (Tarjan, iterative)."""
-    adj = _adjacency(nodes, edges)
+    adj = adjacency(nodes, edges)
     order: dict[str, int] = {}
     low: dict[str, int] = {}
     found: list[Edge] = []
@@ -70,7 +70,7 @@ def bridges(nodes: Iterable[str], edges: Sequence[Edge]) -> list[Edge]:
 
 def components(nodes: Iterable[str], edges: Sequence[Edge]) -> list[list[str]]:
     """Connected components, each sorted, the largest first (ties: by first name)."""
-    adj = _adjacency(nodes, edges)
+    adj = adjacency(nodes, edges)
     seen: set[str] = set()
     parts = []
     for start in sorted(adj):
@@ -101,30 +101,42 @@ def strong(edges: Sequence[Edge], nodes: Iterable[str], min_bridge: int) -> list
         kept = [e for e in kept if e is not drop]
 
 
-def spanning_tree(part: Sequence[str], edges: Sequence[Edge]) -> tuple[str, dict[str, Matrix]]:
-    """The root (most inliers in total) and, per photo, its work pixels -> the root's work
-    pixels through the maximum spanning tree."""
-    adj = _adjacency(part, [e for e in edges if e.a in part and e.b in part])
+def tree_parents(part: Sequence[str], edges: Sequence[Edge]) -> dict[str, str | None]:
+    """The maximum spanning tree from the root (most inliers in total): each photo and the
+    one it hangs from, None for the root, in the order the tree grew."""
+    adj = adjacency(part, [e for e in edges if e.a in part and e.b in part])
     root = max(sorted(part), key=lambda n: sum(e.inliers for e in adj[n].values()))
-    to_root: dict[str, Matrix] = {root: np.eye(3)}
+    parents: dict[str, str | None] = {root: None}
     heap: list[tuple[int, str, str, str]] = []
 
     def push(node: str) -> None:
         for other, edge in adj[node].items():
-            if other not in to_root:
+            if other not in parents:
                 heapq.heappush(heap, (-edge.inliers, other, node, f"{edge.a}|{edge.b}"))
 
     push(root)
     while heap:
         _, node, via, _key = heapq.heappop(heap)
-        if node in to_root:
+        if node not in parents:
+            parents[node] = via
+            push(node)
+    return parents
+
+
+def spanning_tree(part: Sequence[str], edges: Sequence[Edge]) -> tuple[str, dict[str, Matrix]]:
+    """The root and, per photo, its work pixels -> the root's work pixels through the maximum
+    spanning tree."""
+    adj = adjacency(part, [e for e in edges if e.a in part and e.b in part])
+    to_root: dict[str, Matrix] = {}
+    for node, via in tree_parents(part, edges).items():
+        if via is None:
+            to_root[node] = np.eye(3)
             continue
         edge = adj[node][via]
         step = edge.homography if edge.a == node else np.linalg.inv(edge.homography)
         matrix = to_root[via] @ step
         to_root[node] = matrix / matrix[2, 2]
-        push(node)
-    return root, to_root
+    return next(iter(to_root)), to_root
 
 
 def degree(edges: Sequence[Edge]) -> Mapping[str, int]:

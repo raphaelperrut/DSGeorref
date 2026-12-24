@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/relative-mosaic-profile/1.0.0",
+  "$id": "https://dsgeorref.local/contracts/relative-mosaic-profile/1.1.0",
   "title": "RelativeMosaicProfile",
-  "description": "EPIC-098 (ADR-073, ADR-050). Como as fotos são casadas (SIFT a 1/work_scale, razão de Lowe, MAGSAC em pixels de trabalho), quantos inliers uma sobreposição precisa para ser evidência, quantos uma ponte única precisa para não ser cortada, o resíduo máximo de cada sobreposição depois do ajuste global (pixels de trabalho), a margem do quadro cortada e o lado dos tiles de proveniência (pixels da resolução plena).",
+  "description": "EPIC-098 (ADR-073, ADR-050). Como as fotos são casadas (SIFT a 1/work_scale, razão de Lowe, MAGSAC em pixels de trabalho), quantos inliers uma sobreposição precisa para ser evidência, quantos uma ponte única precisa para não ser cortada, o resíduo máximo de cada sobreposição depois do ajuste global (pixels de trabalho), a margem do quadro cortada e o lado dos tiles de proveniência (pixels da resolução plena). Desde 1.1.0 (EPIC-101, ADR-075): a parte das sobreposições que pode ser retirada por contradizer as outras; quanto a escala de uma foto pode diferir da outra num par, senão a sobreposição não vale; e como um mosaico grande é dividido em grupos para a busca nacional (tamanho buscado, tamanho até o qual não se divide, fotos emprestadas de cada grupo vizinho).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,11 +16,14 @@
     "min_bridge_inliers",
     "max_edge_residual_px",
     "frame_margin_ratio",
-    "tile_px"
+    "tile_px",
+    "max_dropped_ratio",
+    "max_pair_scale_ratio",
+    "groups"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "profile_id": {
       "type": "string",
@@ -76,6 +79,42 @@
       "type": "integer",
       "minimum": 256,
       "maximum": 16384
+    },
+    "max_dropped_ratio": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 0.5
+    },
+    "groups": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_photos",
+        "max_photos",
+        "shared_photos"
+      ],
+      "properties": {
+        "target_photos": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 100
+        },
+        "max_photos": {
+          "type": "integer",
+          "minimum": 4,
+          "maximum": 200
+        },
+        "shared_photos": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      }
+    },
+    "max_pair_scale_ratio": {
+      "type": "number",
+      "minimum": 1.01,
+      "maximum": 4
     }
   }
 }

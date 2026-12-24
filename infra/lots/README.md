@@ -5,9 +5,16 @@ montado pelo `ops lot-manifest`. O roteiro `lote-operacional.ps1` roda a cadeia 
 sistema (IA, SGV oficial, câmera e MDT do projeto, render, pontos, proveniência, resultados
 do lote).
 
-- **`lote-nacional.ps1`** (EPIC-112): para quando ninguém sabe onde o lote cai. Monta o mosaico
-  relativo, procura no Brasil inteiro e grava `posicoes.json`, que a cascata lê em `-Posicoes`.
-  A análise do Brasil fica em `-Analise` (uns 16 GB, uma vez) e serve para qualquer lote.
+- **`lote-nacional.ps1`** (EPIC-112, EPIC-101): para quando ninguém sabe onde o lote cai. Monta o
+  maior mosaico relativo possível, procura esse no Brasil inteiro e confirma com grupos menores. Grava
+  `posicoes.json` (área com margem e posição de cada foto), que a cascata lê em `-Posicoes`, e
+  `posicoes.geojson`, para ver no QGIS. A análise do Brasil fica em `-Analise` (uns 16 GB, uma
+  vez) e serve para qualquer lote.
+- **`LEIA-ME.txt`** (EPIC-101): sai em `entrega\final` no fim da cascata. O que só a pessoa sabe
+  vai em `-Informacoes`, um JSON como
+  `{"titulo": "Piracanjuba-GO", "custodia": "...", "credito": "...", "licenca": "...", "datas": {"FOTO": "29/07/1964"}, "observacoes": ["..."]}`.
+- **Limpeza:** no fim, os roteiros apagam os rasters que não servem mais (`-ManterGrupos` e
+  `-ManterTentativas` desligam).
 - **Rodada 1:** só as fotos que o operador posiciona (`-Dica "FOTO=LON,LAT"`).
 - **`-GsdTrabalho`:** pixel de trabalho do casamento para referências mais grossas (TM: 30).
 - **`lote-cascata.ps1`:** a cascata inteira (CBERS, depois TM, SPOT com ponte e MSS pelas pastas do operador), com câmera e ortofoto em cada rodada.

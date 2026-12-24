@@ -67,8 +67,25 @@ def _lot(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
 
 RETRY = "dsgeorref.contexts.result_reporting.adapters.lot.retry"
 MANIFEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_manifest"
-LOT_MODULES = {"lot-results": LOT_VIEW, "lot-retry": RETRY, "lot-manifest": MANIFEST}
+README = "dsgeorref.contexts.result_reporting.adapters.lot.readme"
+LOT_MODULES = {
+    "lot-results": LOT_VIEW,
+    "lot-retry": RETRY,
+    "lot-manifest": MANIFEST,
+    "lot-readme": README,
+}
 LOT_CALLS: dict[str, Any] = {
+    "lot-readme": lambda mod, a: mod.readme_file(  # EPIC-101
+        Path(a.final),
+        {
+            "cascade": a.cascade,
+            "manifests": a.manifest,
+            "out": a.out,
+            "modelpacks": a.modelpack,
+            "info": a.info,
+            "lot_id": a.lot_id,
+        },
+    ),
     "lot-results": _lot,
     "lot-retry": lambda mod, a: mod.retry_file(  # EPIC-057 Lote 3
         Path(a.lot),
@@ -109,9 +126,20 @@ def _manifest_arguments(leaf: Any, m: Any) -> None:
 
 
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
-    """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3) and lot-manifest (operational lot)."""
+    """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3), lot-manifest (operational lot) and
+    lot-readme (EPIC-101)."""
     if action == "lot-manifest":
         _manifest_arguments(leaf, m)
+        return
+    if action == "lot-readme":
+        leaf.add_argument("final", help=m("arg.readme_final"))
+        leaf.add_argument("--cascade", required=True, help=m("arg.readme_cascade"))
+        leaf.add_argument("--manifest", action="append", required=True,
+                          help=m("arg.readme_manifest"))  # fmt: skip
+        leaf.add_argument("--out", required=True, help=m("arg.readme_out"))
+        leaf.add_argument("--modelpack", action="append", help=m("arg.triage_modelpack"))
+        leaf.add_argument("--info", help=m("arg.readme_info"))
+        leaf.add_argument("--lot-id", help=m("arg.lot_id"))
         return
     if action == "lot-retry":
         leaf.add_argument("lot", help=m("arg.lot_lot"))

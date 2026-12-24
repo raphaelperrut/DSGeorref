@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.1.0",
+  "profile_id": "mosaico-relativo@0.2.0",
+  "work_scale": 4,
+  "features": 6000,
+  "ratio": 0.75,
+  "ransac_px": 4.0,
+  "min_pair_inliers": 60,
+  "min_bridge_inliers": 100,
+  "max_edge_residual_px": 30.0,
+  "frame_margin_ratio": 0.04,
+  "tile_px": 2048,
+  "max_dropped_ratio": 0.1,
+  "max_pair_scale_ratio": 1.3,
+  "groups": {
+    "target_photos": 15,
+    "max_photos": 20,
+    "shared_photos": 2
+  },
+  "provisional": true,
+  "note": "EPIC-101 (ADR-075). Os valores de casamento e alinhamento são os da 0.1.0 (EPIC-098, 14 fotos do AST-10). Novos: até 10% das sobreposições podem ser retiradas por contradizerem as outras; um par que muda a escala mais de 1,3 vez não é sobreposição; grupos de umas 15 fotos, com 2 fotos emprestadas de cada grupo vizinho. Provisório."
+}

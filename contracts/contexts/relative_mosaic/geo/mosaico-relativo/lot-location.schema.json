@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/lot-location/1.0.0",
+  "title": "LotLocation",
+  "description": "EPIC-101 (ADR-075). Onde o lote cai, cruzando a busca nacional de cada grupo do mosaico relativo: o estado de cada grupo (anchored quando concorda com os outros), as folhas MI, a área com a margem de segurança e a posição aproximada de cada foto. É só a janela inicial da cascata: não é georreferência, e cada foto continua passando pelo SGV. chosen_by: agreement (os grupos concordam, ou o único se destaca) ou operator (alguma folha foi escolhida pela pessoa). Graus em SIRGAS 2000 (EPSG:4674).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mosaic",
+    "chosen_by",
+    "groups",
+    "sheets",
+    "area",
+    "photos",
+    "without_position"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "mosaic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "chosen_by": {
+      "enum": [
+        "agreement",
+        "operator"
+      ]
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "group",
+          "component",
+          "state",
+          "mi",
+          "inliers",
+          "worst_disagreement_m",
+          "reason"
+        ],
+        "properties": {
+          "group": {
+            "type": "string",
+            "minLength": 1
+          },
+          "component": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "candidate",
+              "verified",
+              "anchorable",
+              "anchored"
+            ]
+          },
+          "mi": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "inliers": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "worst_disagreement_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "sheets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "area": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "bounds",
+        "margin_km"
+      ],
+      "properties": {
+        "bounds": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "margin_km": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "longitude",
+          "latitude"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          }
+        }
+      }
+    },
+    "without_position": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

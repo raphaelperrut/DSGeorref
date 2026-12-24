@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/lot-location-profile/1.0.0",
+  "title": "LotLocationProfile",
+  "description": "EPIC-101 (ADR-075). Como as buscas dos grupos são cruzadas: a distância máxima entre onde dois grupos põem a mesma foto (tolerance_m), a margem da área (margin_km), quantos grupos podem procurar no Brasil inteiro (max_leads), quantas folhas de cada busca valem como hipótese e servem de centro para os outros grupos (candidates), quantas folhas em volta delas (ring_sheets) e a folga exigida de um grupo sozinho (min_lead).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "tolerance_m",
+    "margin_km",
+    "max_leads",
+    "candidates",
+    "ring_sheets",
+    "min_lead"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tolerance_m": {
+      "type": "number",
+      "minimum": 100,
+      "maximum": 20000
+    },
+    "margin_km": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 200
+    },
+    "max_leads": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "candidates": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "ring_sheets": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "min_lead": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

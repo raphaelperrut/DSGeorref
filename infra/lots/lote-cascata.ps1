@@ -22,7 +22,12 @@
 # No fim, neighbour-check (EPIC-112 Lote 3) compara as fotos entregues com as vizinhas, sem
 # gabarito. Uma foto que não encaixa troca de tentativa quando outra encaixa melhor; a que
 # continua fora volta às fontes que ainda não tentou, mesmo aceita pelo SGV, até -MaxRodadas.
-# vizinhas-N.json tem a conferência de cada vez, e entrega\final reúne só o que vale na última.
+# vizinhas-N.json tem a conferência de cada vez, e entrega\final reúne só o que vale na última,
+# com um LEIA-ME.txt (EPIC-101): arquivos, entradas, método, qualidade e licenças, tirados dos
+# relatórios. -Informacoes é um JSON com o que só o operador sabe: titulo, custodia, credito,
+# licenca, datas (por foto) e observacoes; o que faltar sai como "não informado".
+# Depois disso, os GeoTIFFs das tentativas que não valeram são apagados (os relatórios ficam);
+# -ManterTentativas não apaga nada.
 #
 #   .\infra\lots\lote-cascata.ps1 -Raiz C:\...\piracanjuba -Fotos fotos `
 #     -Cenas cbers\A.tiff, cbers\B.tiff -Decada 1960 -Pack C:\...\disk-lightglue-onnx-1.0.0 `
@@ -45,6 +50,8 @@ param(
     [int]$MaxRodadas = 4,
     [string]$PackLoftr = "",
     [int]$Threads = 4,
+    [string]$Informacoes = "",
+    [switch]$ManterTentativas,
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json"
 )
 
@@ -137,6 +144,7 @@ if (Test-Path "$Rodada0\entrega") {
     $Tentativas += @("--attempt", "rodada-0", $Manifesto, "$Rodada0\vereditos", "$Entrega\rodada-0")
 }
 
+$Manifestos = @("--manifest", $Manifesto)  # o de cada rodada, para o LEIA-ME.txt
 $Pedido = "$Saida\pedido.json"
 $DoLote = @("$Rodada0\lote\lot-results.json", "--manifest", $Manifesto, "--exclude-tried", "cbers4a-wpm-pan")
 $codigo = Ops "reference-request" "$Saida\reference-request.json" ($DoLote + @("--out", $Pedido))
@@ -193,6 +201,7 @@ for ($k = 1; $k -le $MaxRodadas; $k++) {
         [System.IO.File]::WriteAllText($PerfilAlt, ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
         Write-Host "   rodada $k`: $($Pares.Count) pares novos; resolução de trabalho $Gsd m"
         $Derivado = "$Alternativas\manifest.json"
+        $Manifestos += @("--manifest", $Derivado)
         $Selecao = @()
         foreach ($p in $Pares) { $Selecao += @("--pair", $p) }
         $null = Ops "georef-estimation-sweep" "$R\varredura-ia.json" (@($Derivado, "--profile", $PerfilAlt, "--out", "$R\ia", "--root", $Raiz, "--masks", $Mascaras, "--grid", "USAC_MAGSAC:5", "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads") + $Selecao)
@@ -263,6 +272,18 @@ foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Jso
 if ($Fora.Count -gt 0) { Write-Host "   confira: não encaixam nas vizinhas: $($Fora -join ', ')" }
 if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -join ', ')" }
 
+if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
+    $Leia = @($Final, "--cascade", $Saida, "--out", "$Final\LEIA-ME.txt", "--lot-id", $Lote, "--modelpack", $ModelPack) + $Manifestos
+    if ($PackLoftr) { $Leia += @("--modelpack", $ModelPackLoftr) }
+    if ($Informacoes) { $Leia += @("--info", $Informacoes) }
+    $null = Ops "lot-readme" "$Saida\leia-me-resumo.json" $Leia
+}
+if (-not $ManterTentativas) {
+    # a rodada 0 foi copiada para entrega; das outras tentativas ficam só os relatórios
+    Get-ChildItem $Rodada0 -Directory -Filter "entrega*" | Remove-Item -Recurse
+    Get-ChildItem $Entrega -Directory -Filter "rodada-*" | Get-ChildItem -File -Filter "*.tif" | Remove-Item
+}
+
 Write-Host ""
-Write-Host "Pronto. $Final tem o resultado que vale por foto; $Entrega tem também as outras tentativas."
+Write-Host "Pronto. $Final tem o resultado que vale por foto e o LEIA-ME.txt; $Entrega tem os relatórios das outras tentativas."
 Write-Host "vizinhas-N.json (a última) diz a tentativa que vale por foto e o encaixe com as vizinhas."

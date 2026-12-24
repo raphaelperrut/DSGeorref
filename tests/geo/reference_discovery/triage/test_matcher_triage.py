@@ -143,6 +143,43 @@ def test_the_matchers_run_in_order_and_the_true_sheet_comes_first(world: dict[st
     assert code == 0 and first.calls == 9 and again["candidates"] == report["candidates"]
 
 
+def test_a_known_turn_is_where_the_turns_start(world: dict[str, Any]) -> None:
+    """EPIC-101: the mosaic lies 30 degrees off; this matcher only sees it near its place."""
+    first = NorthOnly()
+    report, code, out = _run(world, "sem-giro", first, Nothing())
+    assert code == 3 and report["candidates"] == []
+    for turn in (30.0, -30.0):
+        report, code, out = _run(world, f"giro{turn}", NorthOnly(), Nothing(), turn=turn)
+        if code == 0:
+            break
+    assert code == 0 and report["candidates"][0]["mi"] == "T5"
+    assert abs(_load(out / "triagem.json")["turn_deg"]) == 30.0
+
+
+def test_a_search_around_another_one_only_sees_the_sheets_near_its_best(
+    world: dict[str, Any],
+) -> None:
+    """EPIC-101: the groups of a lot are searched around the one that led."""
+    root = world["root"]
+    lead = root / "lider"
+    lead.mkdir()
+    (lead / "triagem.json").write_text(
+        json.dumps({"candidates": [{"mi": "T1"}, {"mi": "T9"}]}), encoding="utf-8"
+    )
+    first = Sift()
+    around = {"near": lead, "near_top": 1, "near_ring": 1}
+    report, code, out = _run(world, "perto", first, Sift(), **around)
+    document = _load(out / "triagem.json")
+    jsonschema.validate(document, _load(CONTRACT / "matcher-triage.schema.json"))
+    assert code == 0 and first.calls == document["sheets"] == 4  # a corner of the 3 x 3 grid
+    assert document["near"] == str(lead) and report["candidates"][0]["mi"] == "T5"
+    for bad in ({"near_ring": 0}, {"near_top": 99}):
+        assert _run(world, "ruim", Sift(), Sift(), **{**around, **bad})[1] == 1
+    (lead / "triagem.json").write_text(json.dumps({"candidates": []}), encoding="utf-8")
+    report, code, _ = _run(world, "vazia", Sift(), Sift(), **around)
+    assert code == 1 and "não achou nenhuma folha" in report["problems"][0]
+
+
 @pytest.mark.parametrize("first", [Nothing, Fails])
 def test_a_matcher_that_finds_nothing_discards_nothing(world: dict[str, Any], first: Any) -> None:
     second = Sift()
@@ -278,3 +315,6 @@ def test_the_pieces_cover_the_image_and_overlap() -> None:
     found = pieces((grey, mask), 100)
     assert [start for _, start in found] == [(0, 60), (0, 120), (0, 150)]
     assert all(image.shape == (100, 90) for (image, _), _ in found)
+    # a little too long: one piece, the middle, and not two that show almost the same
+    (((image, _), start),) = pieces((grey, mask), 210)
+    assert image.shape == (210, 90) and start == (0, 20)

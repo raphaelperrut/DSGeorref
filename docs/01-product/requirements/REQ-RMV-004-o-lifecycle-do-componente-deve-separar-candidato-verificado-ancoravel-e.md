@@ -4,7 +4,7 @@
 - **Categoria:** `RMV`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-050`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Data`
 
 ## Requisito

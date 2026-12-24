@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "localizacao-por-grupos@0.1.0",
+  "tolerance_m": 2000,
+  "margin_km": 10,
+  "max_leads": 2,
+  "candidates": 3,
+  "ring_sheets": 3,
+  "min_lead": 3.0,
+  "provisional": true,
+  "note": "EPIC-101 (ADR-075). Tolerância de 2 km: na busca das 14 fotos, a posição tirada da folha errou até 337 m, e dois mosaicos somam os próprios erros. Margem de 10 km, uns dois terços de uma foto. Até 2 buscas no Brasil inteiro. Provisório até a primeira busca por grupos."
+}

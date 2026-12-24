@@ -96,11 +96,16 @@ def test_the_triage_of_another_mosaic_is_refused(tmp_path: Path) -> None:
 def test_the_lot_scripts_go_from_the_triage_to_the_cascade() -> None:
     national = (ROOT / "infra/lots/lote-nacional.ps1").read_text(encoding="utf-8")
     order = [national.index(f'Ops "{c}"') for c in
-             ("relative-mosaic", "reference-triage", "relative-mosaic-place")]  # fmt: skip
+             ("relative-mosaic", "relative-mosaic-groups", "relative-mosaic-verify",
+              "relative-mosaic-locate", "reference-triage")]  # fmt: skip
     assert order == sorted(order) and '"--features", $Analise' in national
+    # the script only does what the system says comes next
+    assert ".next" in national and '"--near", $proxima.near' in national
     for line in national.splitlines():
         for word in line.split('"'):
             if word.startswith("infra\\") and word.endswith(".json"):
                 assert (ROOT / word.replace("\\", "/")).is_file(), word
     cascade = (ROOT / "infra/lots/lote-cascata.ps1").read_text(encoding="utf-8")
     assert '[string]$Posicoes = ""' in cascade and "$f.longitude" in cascade
+    # the readme is written before anything is cleaned
+    assert cascade.index('Ops "lot-readme"') < cascade.index("if (-not $ManterTentativas)")

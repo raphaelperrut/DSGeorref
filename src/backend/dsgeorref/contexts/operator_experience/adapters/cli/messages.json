@@ -1899,6 +1899,98 @@
     "arg.lotm_mosaic": {
       "en": "the mosaico-relativo.json that holds the anchor",
       "pt-BR": "o mosaico-relativo.json que contém a âncora"
+    },
+    "cmd.ops.relative-mosaic-verify": {
+      "en": "the verdict on each relative mosaic: independent gates, cycles that do not close, and what it may be used for (EPIC-101)",
+      "pt-BR": "o veredito de cada mosaico relativo: critérios independentes, ciclos que não fecham e para que ele serve (EPIC-101)"
+    },
+    "cmd.ops.relative-mosaic-groups": {
+      "en": "cut a large relative mosaic into groups of neighbouring photos for the national search (EPIC-101)",
+      "pt-BR": "divide um mosaico relativo grande em grupos de fotos vizinhas para a busca nacional (EPIC-101)"
+    },
+    "cmd.ops.relative-mosaic-locate": {
+      "en": "where the lot falls, crossing the national searches of its groups (EPIC-101)",
+      "pt-BR": "onde o lote cai, cruzando as buscas nacionais dos grupos (EPIC-101)"
+    },
+    "cmd.ops.lot-readme": {
+      "en": "write the LEIA-ME.txt of a delivered lot from its own reports (EPIC-101)",
+      "pt-BR": "grava o LEIA-ME.txt de um lote entregue a partir dos relatórios dele (EPIC-101)"
+    },
+    "arg.verify_profile": {
+      "en": "the relative-mosaic quality profile (official: infra/mosaic-profiles)",
+      "pt-BR": "o perfil do verificador do mosaico (oficial: infra/mosaic-profiles)"
+    },
+    "arg.verify_out": {
+      "en": "where to write the relative-mosaic-verdict document",
+      "pt-BR": "onde gravar o documento relative-mosaic-verdict"
+    },
+    "arg.verify_gsd": {
+      "en": "ground pixel of the photos in metres, to know the area covered",
+      "pt-BR": "pixel das fotos no terreno em metros, para saber a área coberta"
+    },
+    "arg.groups_out": {
+      "en": "new or empty folder for the groups",
+      "pt-BR": "pasta nova ou vazia para os grupos"
+    },
+    "arg.locate_groups": {
+      "en": "the document of relative-mosaic-groups (or its folder)",
+      "pt-BR": "o documento do relative-mosaic-groups (ou a pasta dele)"
+    },
+    "arg.locate_verdict": {
+      "en": "the verdict of relative-mosaic-verify on the groups",
+      "pt-BR": "o veredito do relative-mosaic-verify sobre os grupos"
+    },
+    "arg.locate_searches": {
+      "en": "folder with one triage folder per search",
+      "pt-BR": "pasta com uma pasta de triagem por busca"
+    },
+    "arg.locate_profile": {
+      "en": "the lot-location profile (official: infra/mosaic-profiles)",
+      "pt-BR": "o perfil da localização do lote (oficial: infra/mosaic-profiles)"
+    },
+    "arg.locate_out": {
+      "en": "where to write the lot-location document",
+      "pt-BR": "onde gravar o documento lot-location"
+    },
+    "arg.locate_candidate": {
+      "en": "GROUP=MI: the sheet the operator chose for a group (repeatable)",
+      "pt-BR": "GRUPO=MI: a folha que o operador escolheu para um grupo (repetível)"
+    },
+    "arg.triage_near": {
+      "en": "another triage: only the sheets around its best ones are searched",
+      "pt-BR": "outra triagem: só as folhas em volta das melhores dela são vistas"
+    },
+    "arg.triage_near_top": {
+      "en": "how many of the best sheets of --near to search around (default 3)",
+      "pt-BR": "em volta de quantas das melhores folhas de --near procurar (padrão 3)"
+    },
+    "arg.triage_near_ring": {
+      "en": "how many sheets away from them (default 3)",
+      "pt-BR": "até quantas folhas de distância delas (padrão 3)"
+    },
+    "arg.readme_final": {
+      "en": "the delivery folder (entrega/final)",
+      "pt-BR": "a pasta da entrega (entrega/final)"
+    },
+    "arg.readme_cascade": {
+      "en": "the folder of the cascade the delivery came from",
+      "pt-BR": "a pasta da cascata de onde a entrega saiu"
+    },
+    "arg.readme_manifest": {
+      "en": "the corpus manifest of a round (repeatable, the lot one first)",
+      "pt-BR": "o manifesto de corpus de uma rodada (repetível, o do lote primeiro)"
+    },
+    "arg.readme_out": {
+      "en": "where to write the LEIA-ME.txt",
+      "pt-BR": "onde gravar o LEIA-ME.txt"
+    },
+    "arg.readme_info": {
+      "en": "JSON with what only the operator knows: titulo, custodia, credito, licenca, datas, observacoes",
+      "pt-BR": "JSON com o que só o operador sabe: titulo, custodia, credito, licenca, datas, observacoes"
+    },
+    "arg.triage_turn": {
+      "en": "how the mosaic is known to lie (degrees): the turns of the profile are tried around it",
+      "pt-BR": "como se sabe que o mosaico está girado (graus): os giros do perfil são tentados em volta disso"
     }
   },
   "argparse": {
