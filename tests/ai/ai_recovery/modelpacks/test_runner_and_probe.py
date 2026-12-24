@@ -14,9 +14,12 @@ from importlib import import_module
 from pathlib import Path
 from typing import Any
 
+import cv2
 import jsonschema
+import numpy as np
 import pytest
 from dsgeorref.contexts.operator_experience.adapters.cli import main
+from dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks import probing
 from dsgeorref_ai.contexts.ai_recovery.adapters.modelpacks.probing import modelpack_probe_file
 from dsgeorref_ai.contexts.ai_recovery.adapters.onnx import disk_lightglue, runtime
 from dsgeorref_ai.contexts.ai_recovery.domain import (
@@ -228,3 +231,25 @@ def test_the_models_run_on_the_card_only_when_asked(monkeypatch: pytest.MonkeyPa
         start(_Runtime(installed=True, answers=False), "cuda")
     with pytest.raises(runtime.RuntimeUnavailable, match="cpu ou cuda"):
         start(card, "vulkan")
+
+
+def test_on_the_card_a_match_at_the_limit_may_come_and_go() -> None:
+    first, _ = probing.scene()
+    rows, cols = np.nonzero(np.ones(first.shape, bool)[::16, ::16])
+    a = np.stack([cols, rows], 1) * 16.0
+    b = cv2.perspectiveTransform(a.reshape(-1, 1, 2), probing.WARP).reshape(-1, 2)
+
+    class Runner:
+        settings = RunnerSettings()
+
+        def __init__(self, version: str, lost: int) -> None:
+            self.version, self.lost, self.runs = version, lost, 0
+
+        def match(self, *_: Any) -> tuple[Any, Any, int, int]:
+            self.runs += 1
+            keep = len(a) - (self.lost if self.runs == 2 else 0)
+            return a[:keep], b[:keep], len(a), len(a)
+
+    assert probing.probe(Runner("1.26.0+cuda", 3))["passed"]
+    assert not probing.probe(Runner("1.26.0+cuda", len(a) // 10))["passed"]
+    assert not probing.probe(Runner("1.26.0", 3))["passed"]  # the processor repeats itself
