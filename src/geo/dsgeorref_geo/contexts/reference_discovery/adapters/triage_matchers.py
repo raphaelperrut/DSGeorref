@@ -46,6 +46,7 @@ from .triage_queries import Given, Query, Seen, pairs
 
 MIN_VALID_RATIO = 0.05  # of the sheet's window: below it there is nothing to match
 PROGRESS = 25
+FAILURES = 25  # in a row: the matcher itself is failing
 SHEET_DEG = 0.5  # the side of a 1:100,000 sheet
 
 
@@ -80,7 +81,9 @@ def _match(
     if sheet is None:
         return {"inliers": 0, "matches": 0}
     tried = [_once(given, query, sheet, turn, scale) for turn in turns]
-    return max(tried, key=lambda r: (r["inliers"], r["matches"]))
+    best = max(tried, key=lambda r: (r["inliers"], r["matches"]))
+    problems = [r["problem"] for r in tried if "problem" in r]
+    return {**best, "problem": problems[0]} if problems else best
 
 
 def _store(cache: Path, parts: Mapping[str, Any]) -> tuple[Path, dict[int, dict[str, Any]]]:
@@ -92,7 +95,8 @@ def _store(cache: Path, parts: Mapping[str, Any]) -> tuple[Path, dict[int, dict[
         lines = path.read_text(encoding="utf-8").split("\n")
         for line in lines[:-1]:
             row = json.loads(line)
-            done[int(row["fid"])] = row
+            if not row.get("problem"):  # one the matcher failed on is matched again
+                done[int(row["fid"])] = row
         path.write_text("".join(f"{x}\n" for x in lines[:-1]), encoding="utf-8")
     return path, done
 
@@ -102,12 +106,14 @@ def _seen(
     sheet: Sheet,
     step: MatcherStep,
     store: FeatureStore | None,
-    describer: Describer | None,
+    query: Query,
 ) -> Seen | None:
     """The sheet as the matcher takes it; None when it has almost no image."""
+    describer = query.describer
+    longest = None if describer is None else query.longest  # it takes the sheet in one piece
 
     def image() -> Image | None:
-        found = sheet_image(src, sheet, step.gsd_m, step.margin_km)
+        found = sheet_image(src, sheet, step.gsd_m, step.margin_km, longest)
         return found if (found[1] > 0).mean() >= MIN_VALID_RATIO else None
 
     if store is None or describer is None:
@@ -152,6 +158,14 @@ def _opened(
     return Query(image, profile.max_side_px, describer), store, results, pixel
 
 
+def _failed(step: MatcherStep, sheet: Sheet, problem: str, times: int) -> None:
+    """Says that the matcher failed on a sheet; many in a row are not of the sheets (the video
+    card lost, no memory left), and the search stops instead of finding nothing."""
+    print(f"triagem {step.matcher_id}: folha {sheet['mi']}: {problem}", file=sys.stderr, flush=True)
+    if times >= FAILURES:
+        raise ValueError(f"o casador falhou em {times} folhas seguidas: {problem}")
+
+
 def _run_step(
     step: MatcherStep,
     wanted: Sequence[Sheet],
@@ -163,7 +177,7 @@ def _run_step(
     raster = Path(context["national"][step.mosaic])
     query, store, (path, done), pixel = _opened(step, before is None, context)
     size_m = (query.image[0].shape[1] * pixel, query.image[0].shape[0] * pixel)
-    rows, late = [], False
+    rows, late, failed = [], False, 0
     with rasterio.open(raster) as src, path.open("a", encoding="utf-8") as log:
         for k, sheet in enumerate(wanted, 1):
             first = (before or {}).get(sheet["fid"], context["turn"])
@@ -174,13 +188,17 @@ def _run_step(
                     late = True
                     continue
                 started = time.monotonic()
-                found = _match(given, query, _seen(src, sheet, step, store, query.describer), turns,
+                found = _match(given, query, _seen(src, sheet, step, store, query), turns,
                                (pixel, step, profile.scale_tolerance_ratio))  # fmt: skip
                 row = {"fid": sheet["fid"], "inom": sheet["inom"], "mi": sheet["mi"],
                        **owned(found, sheet, size_m), "matches": found["matches"], "turns": turns,
                        "seconds": round(time.monotonic() - started, 2)}  # fmt: skip
-                log.write(json.dumps(row, ensure_ascii=False) + "\n")
-                log.flush()
+                failed = failed + 1 if "problem" in found else 0
+                if failed:  # never kept: the sheet is matched again the next time
+                    _failed(step, sheet, found["problem"], failed)
+                else:
+                    log.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    log.flush()
             rows.append(row)
             if k % PROGRESS == 0 or k == len(wanted):
                 print(f"triagem {step.matcher_id}: {k}/{len(wanted)} folhas", file=sys.stderr,

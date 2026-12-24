@@ -7,14 +7,17 @@ margin, the budget, the cache and the outputs. The real packs run in the benchma
 import json
 import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import cv2
 import jsonschema
 import numpy as np
 import pytest
-from dsgeorref_geo.contexts.reference_discovery.adapters.triage_images import pieces
+from dsgeorref_geo.contexts.reference_discovery.adapters.triage_images import pieces, sheet_image
 from dsgeorref_geo.contexts.reference_discovery.adapters.triage_matchers import (
+    FAILURES,
+    _failed,
     matcher_triage_file,
 )
 from dsgeorref_geo.contexts.reference_discovery.adapters.triage_queries import Given
@@ -23,6 +26,8 @@ from dsgeorref_geo.contexts.reference_discovery.domain.triage.matchers import (
     parse_matcher_profile,
     together,
 )
+from rasterio.io import MemoryFile
+from rasterio.transform import from_origin
 from test_reference_triage import WEST, _options, world
 
 __all__ = ["world"]
@@ -318,3 +323,29 @@ def test_the_pieces_cover_the_image_and_overlap() -> None:
     # a little too long: one piece, the middle, and not two that show almost the same
     (((image, _), start),) = pieces((grey, mask), 210)
     assert image.shape == (210, 90) and start == (0, 20)
+
+
+def test_a_sheet_never_passes_the_side_the_matcher_takes() -> None:
+    """At the Equator half a degree and the margins are 833 px of 75 m, and LoFTR takes 832."""
+    official = parse_matcher_profile(
+        _load(ROOT / "infra/triage-profiles/triagem-nacional-0.3.0.json")
+    )
+    step = next(s for s in official.steps if s.matcher_id == "loftr")
+    memory = MemoryFile()
+    profile = {"driver": "GTiff", "width": 200, "height": 200, "count": 1, "dtype": "uint8",
+               "crs": "EPSG:4674", "transform": from_origin(-61.0, 0.5, 0.01, 0.01)}  # fmt: skip
+    with memory.open(**profile) as raster:
+        raster.write(np.random.default_rng(1).integers(1, 255, (1, 200, 200), np.uint8))
+    sheet = {"fid": 1, "mi": "0269", "inom": "x", "bounds": (-60.0, -0.5, -59.5, 0.0)}
+    with memory.open() as raster:
+        whole = sheet_image(raster, sheet, step.gsd_m, step.margin_km)[0]
+        held = sheet_image(raster, sheet, step.gsd_m, step.margin_km, official.max_side_px)[0]
+    assert whole.shape == (828, 833) and held.shape == (828, 832)
+
+
+def test_a_matcher_that_only_fails_stops_the_search() -> None:
+    printed = {"mi": "1"}
+    for times in range(1, FAILURES):
+        _failed(SimpleNamespace(matcher_id="loftr"), printed, "sem memória", times)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="folhas seguidas: sem memória"):
+        _failed(SimpleNamespace(matcher_id="loftr"), printed, "sem memória", FAILURES)  # type: ignore[arg-type]

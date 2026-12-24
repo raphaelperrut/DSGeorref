@@ -80,14 +80,19 @@ def turned_image(query: Image, degrees: float) -> tuple[Image, NDArray[np.float6
     return (grey.astype(np.uint8), mask.astype(np.uint8)), back
 
 
-def sheet_image(src: Any, sheet: Sheet, pixel: float, margin_km: float) -> Image:
-    """The sheet and its margin, on a grid of metres around the sheet's centre."""
+def sheet_image(
+    src: Any, sheet: Sheet, pixel: float, margin_km: float, longest: int | None = None
+) -> Image:
+    """The sheet and its margin, on a grid of metres around the sheet's centre. With `longest`
+    (px), the margin gives way: at the Equator, where the sheets are widest, by a pixel."""
     lon, lat = centre_of(sheet)
     west, south, east, north = sheet["bounds"]
     metres = M_LON * math.cos(math.radians(lat))
     dx, dy = margin_km * 1000 / metres, margin_km * 1000 / M_LAT
     width = max(8, round((east - west + 2 * dx) * metres / pixel))
     height = max(8, round((north - south + 2 * dy) * M_LAT / pixel))
+    if longest is not None:
+        width, height = min(width, longest), min(height, longest)
     half = (width * pixel / metres / 2, height * pixel / M_LAT / 2)
     window = from_bounds(lon - half[0], lat - half[1], lon + half[0], lat + half[1], src.transform)
     image = src.read(1, window=window, out_shape=(height, width), boundless=True, fill_value=0,
