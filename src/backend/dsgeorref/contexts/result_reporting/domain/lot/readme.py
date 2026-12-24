@@ -27,6 +27,15 @@ PROGRAMS = {
 }
 VERDICTS = {"accepted": "aceita", "reviewable": "revisável", "rejected": "rejeitada"}
 UNKNOWN = "não informado"
+FILES = (
+    ("<foto>_georref_epsg_XXXXX.tif", "a imagem georreferenciada"),
+    ("<foto>_georref_epsg_XXXXX.validity.tif", "máscara: 255 = foto, 0 = fora da foto"),
+    ("<foto>_georref.render.json", "o que foi gerado, com o SHA-256"),
+    ("<foto>_georref.sgv-verdict.json", "relatório de qualidade e veredito do SGV"),
+    ("<foto>_georref.provenance.json", "entradas, versões e perfis"),
+    ("<foto>_georref.output-grid.json", "grade, tamanho do pixel e extensão"),
+    ("<foto>_georref.publication-request.json", "pedido de publicação interno do sistema"),
+)
 
 
 @dataclass(frozen=True)
@@ -36,8 +45,7 @@ class Delivered:
     name: str
     verdict: str
     orthophoto: bool
-    latitude: float
-    longitude: float
+    extent: tuple[float, float, float, float]  # west, south, east, north, in degrees
     pixel_m: float
     inliers: int
     p50_m: float
@@ -48,6 +56,15 @@ class Delivered:
     neighbours_m: float | None
     reference: str
     matcher: str | None
+    inlier_ratio: float | None = None
+
+    @property
+    def longitude(self) -> float:
+        return (self.extent[0] + self.extent[2]) / 2
+
+    @property
+    def latitude(self) -> float:
+        return (self.extent[1] + self.extent[3]) / 2
 
 
 @dataclass(frozen=True)
@@ -63,6 +80,7 @@ class Lot:
     programs: Mapping[str, str]
     neighbours: Mapping[str, Any] | None  # median_m, worst_pair_m
     told: Mapping[str, Any] = field(default_factory=dict)  # by the operator
+    located: Mapping[str, Any] | None = None  # sheets, points: when the system found the area
 
 
 def _number(value: float | None, places: int = 0) -> str:
@@ -120,13 +138,7 @@ def _files(lot: Lot) -> list[str]:
         "",
         "Para cada foto (<foto> = nome da foto original):",
         "",
-        "<foto>_georref_epsg_XXXXX.tif ............. a imagem georreferenciada",
-        "<foto>_georref_epsg_XXXXX.validity.tif .... máscara: 255 = foto, 0 = fora da foto",
-        "<foto>_georref.render.json ................ o que foi gerado, com o SHA-256",
-        "<foto>_georref.sgv-verdict.json ........... relatório de qualidade e veredito do SGV",
-        "<foto>_georref.provenance.json ............ entradas, versões e perfis",
-        "<foto>_georref.output-grid.json ........... grade, tamanho do pixel e extensão",
-        "<foto>_georref.publication-request.json ... pedido de publicação interno do sistema",
+        *(f"{name} {'':.<{41 - len(name)}} {what}" for name, what in FILES),
         "",
         'Pasta "pontos": os pontos de controle de cada foto, usados e descartados. O .gpkg e o',
         ".points abrem no QGIS (o .points, no Georreferenciador, sobre a foto original).",
@@ -166,11 +178,21 @@ def _inputs(lot: Lot) -> list[str]:
     return lines
 
 
-def _method(lot: Lot) -> list[str]:
+def matchers(lot: Lot) -> str:
     used = sorted({p.matcher for p in lot.photos if p.matcher})
-    names = " e ".join(MATCHERS.get(m, m) for m in used) or "o casador clássico (SIFT)"
-    steps = [
-        f"Casamento: pontos correspondentes entre a foto e a referência, com {names}.",
+    return " e ".join(MATCHERS.get(m, m) for m in used) or "o casador clássico (SIFT)"
+
+
+def _method(lot: Lot) -> list[str]:
+    steps = []
+    if lot.located is not None:
+        steps.append(
+            "Busca da área: o lote foi comparado com as folhas MI 1:100.000 do Brasil. Ele cai "
+            f"em: MI {', '.join(lot.located['sheets'])}. O melhor mosaico teve "
+            f"{lot.located['points']} pontos coerentes."
+        )
+    steps += [
+        f"Casamento: pontos correspondentes entre a foto e a referência, com {matchers(lot)}.",
         "Separação dos pontos: um estimador robusto (USAC-MAGSAC, OpenCV) separou os pontos "
         "bons dos ruins e estimou uma homografia.",
         "Verificação: o SGV conferiu quantidade, distribuição e erro dos pontos e a "
@@ -186,7 +208,7 @@ def _method(lot: Lot) -> list[str]:
     lines = ["4. COMO FORAM FEITAS", ""]
     for k, step in enumerate(steps, 1):
         lines += _wrapped(step, f"{k}. ")
-    if used:
+    if any(p.matcher for p in lot.photos):
         lines += ["", *_wrapped(
             "A IA compara imagens e indica pontos correspondentes. Não gera, retoca nem altera "
             "o conteúdo das fotos: os pixels vêm da digitalização, reposicionados e reamostrados."

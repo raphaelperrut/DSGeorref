@@ -24,7 +24,8 @@
 # continua fora volta às fontes que ainda não tentou, mesmo aceita pelo SGV, até -MaxRodadas.
 # vizinhas-N.json tem a conferência de cada vez, e entrega\final reúne só o que vale na última,
 # com um LEIA-ME.txt (EPIC-101): arquivos, entradas, método, qualidade e licenças, tirados dos
-# relatórios. -Informacoes é um JSON com o que só o operador sabe: titulo, custodia, credito,
+# relatórios. resultados.html é o mesmo em página, com mapa, gráficos e tabela, e abre sem
+# internet. -Informacoes é um JSON com o que só o operador sabe: titulo, custodia, credito,
 # licenca, datas (por foto) e observacoes; o que faltar sai como "não informado".
 # Depois disso, os GeoTIFFs das tentativas que não valeram são apagados (os relatórios ficam);
 # -ManterTentativas não apaga nada.
@@ -275,6 +276,8 @@ if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -joi
 if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
     $Leia = @($Final, "--cascade", $Saida, "--out", "$Final\LEIA-ME.txt", "--lot-id", $Lote, "--modelpack", $ModelPack) + $Manifestos
     if ($PackLoftr) { $Leia += @("--modelpack", $ModelPackLoftr) }
+    $Leia += @("--page", "$Final\resultados.html")
+    if ($Posicoes) { $Leia += @("--positions", $Posicoes) }
     if ($Informacoes) { $Leia += @("--info", $Informacoes) }
     $null = Ops "lot-readme" "$Saida\leia-me-resumo.json" $Leia
 }
@@ -285,5 +288,5 @@ if (-not $ManterTentativas) {
 }
 
 Write-Host ""
-Write-Host "Pronto. $Final tem o resultado que vale por foto e o LEIA-ME.txt; $Entrega tem os relatórios das outras tentativas."
+Write-Host "Pronto. $Final tem o resultado que vale por foto e o LEIA-ME.txt e a página resultados.html; $Entrega tem os relatórios das outras tentativas."
 Write-Host "vizinhas-N.json (a última) diz a tentativa que vale por foto e o encaixe com as vizinhas."

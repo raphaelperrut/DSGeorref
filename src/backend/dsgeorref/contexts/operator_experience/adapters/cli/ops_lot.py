@@ -81,6 +81,8 @@ LOT_CALLS: dict[str, Any] = {
             "cascade": a.cascade,
             "manifests": a.manifest,
             "out": a.out,
+            "page": a.page,
+            "positions": a.positions,
             "modelpacks": a.modelpack,
             "info": a.info,
             "lot_id": a.lot_id,
@@ -138,6 +140,8 @@ def lot_arguments(leaf: Any, action: str, m: Any) -> None:
                           help=m("arg.readme_manifest"))  # fmt: skip
         leaf.add_argument("--out", required=True, help=m("arg.readme_out"))
         leaf.add_argument("--modelpack", action="append", help=m("arg.triage_modelpack"))
+        leaf.add_argument("--page", help=m("arg.readme_page"))
+        leaf.add_argument("--positions", help=m("arg.readme_positions"))
         leaf.add_argument("--info", help=m("arg.readme_info"))
         leaf.add_argument("--lot-id", help=m("arg.lot_id"))
         return

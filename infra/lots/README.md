@@ -13,6 +13,8 @@ do lote).
 - **`LEIA-ME.txt`** (EPIC-101): sai em `entrega\final` no fim da cascata. O que só a pessoa sabe
   vai em `-Informacoes`, um JSON como
   `{"titulo": "Piracanjuba-GO", "custodia": "...", "credito": "...", "licenca": "...", "datas": {"FOTO": "29/07/1964"}, "observacoes": ["..."]}`.
+- **`resultados.html`** (EPIC-101): o mesmo do LEIA-ME em página, com mapa, gráficos e tabela. Sai
+  na mesma pasta, é um arquivo só e abre sem internet.
 - **Limpeza:** no fim, os roteiros apagam os rasters que não servem mais (`-ManterGrupos` e
   `-ManterTentativas` desligam).
 - **Rodada 1:** só as fotos que o operador posiciona (`-Dica "FOTO=LON,LAT"`).

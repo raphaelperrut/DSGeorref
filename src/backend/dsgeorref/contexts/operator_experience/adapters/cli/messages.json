@@ -1913,8 +1913,8 @@
       "pt-BR": "onde o lote cai, cruzando as buscas nacionais dos grupos (EPIC-101)"
     },
     "cmd.ops.lot-readme": {
-      "en": "write the LEIA-ME.txt of a delivered lot from its own reports (EPIC-101)",
-      "pt-BR": "grava o LEIA-ME.txt de um lote entregue a partir dos relatórios dele (EPIC-101)"
+      "en": "write the LEIA-ME.txt of a delivered lot, and its page, from its own reports (EPIC-101)",
+      "pt-BR": "grava o LEIA-ME.txt de um lote entregue, e a página dele, a partir dos relatórios (EPIC-101)"
     },
     "arg.verify_profile": {
       "en": "the relative-mosaic quality profile (official: infra/mosaic-profiles)",
@@ -1983,6 +1983,14 @@
     "arg.readme_out": {
       "en": "where to write the LEIA-ME.txt",
       "pt-BR": "onde gravar o LEIA-ME.txt"
+    },
+    "arg.readme_page": {
+      "en": "where to write the same as an HTML page that works offline",
+      "pt-BR": "onde gravar o mesmo como uma página HTML que abre sem internet"
+    },
+    "arg.readme_positions": {
+      "en": "the lot-location document the photos were placed with",
+      "pt-BR": "o documento lot-location com que as fotos foram posicionadas"
     },
     "arg.readme_info": {
       "en": "JSON with what only the operator knows: titulo, custodia, credito, licenca, datas, observacoes",

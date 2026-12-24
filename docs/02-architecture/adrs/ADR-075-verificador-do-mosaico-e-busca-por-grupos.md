@@ -28,7 +28,7 @@ O Owner propôs, em 23/12/2026: montar o maior mosaico possível; se as fotos fo
 - **D6b, partes que não se tocam:** depois que uma parte foi achada, as outras procuram só em volta dela. A que ficar em dúvida vai para a pessoa.
 - **D7, tamanho mínimo:** só entra na busca o mosaico com 600 km² ou mais. Um lote de fotos todas soltas não é buscado: o sistema diz isso, e a pessoa informa a área.
 - **D8, mosaico invertido:** a triagem vê o mosaico a 0° e a 180°, porque as faixas são voadas em sentidos opostos (perfil `triagem-nacional-0.3.0`). Um mosaico até um quarto maior que o limite do casador perde as pontas, em vez de dobrar a busca.
-- **D9, LEIA-ME do lote:** `ops lot-readme` grava o `LEIA-ME.txt` de todo lote entregue pela cascata, a partir dos relatórios. O que o sistema não sabe (custódia, datas, crédito) vem do operador; sem isso, sai como "não informado".
+- **D9, LEIA-ME do lote:** `ops lot-readme` grava o `LEIA-ME.txt` de todo lote entregue pela cascata, a partir dos relatórios. O que o sistema não sabe (custódia, datas, crédito) vem do operador; sem isso, sai como "não informado". Os mesmos dados saem também em `resultados.html`, uma página única que abre sem internet, com mapa, gráficos, tabela e o LEIA-ME na íntegra.
 
 A regra da concordância por fotos em comum é mais estreita do que a de folhas vizinhas: ela implica a outra, e a chance de dois grupos errados coincidirem por acaso é muito menor.
 
@@ -46,7 +46,7 @@ A regra da concordância por fotos em comum é mais estreita do que a de folhas 
 - **Lote real de 103 fotos, no ambiente de desenvolvimento** (só mosaico, grupos e verificador; a busca é do Owner): 3 sobreposições falsas, com até 111 pontos, jogavam uma foto inteira num ponto de outra, e uma delas derrubava um conjunto de 23. Recusadas, as 103 formam 4 conjuntos (62, 18, 14 e 9), todos construídos, e 7 grupos, de 691 a 1.105 km². Nenhum foi reprovado.
 - **Quanto terreno a busca precisa:** subconjuntos das 14 fotos de Piracanjuba contra 43 folhas em volta da certa. O LoFTR, que é quem varre as folhas, deu 39 pontos na certa contra 9 com as 14 fotos (~1.130 km²); 26 contra 11 com 6 fotos numa faixa (594 km²); e nada com outras 6 em duas faixas (611 km²). Com 415 km² ou menos, a folha certa empata com as erradas. Por isso o maior mosaico é que procura no Brasil, e 600 km² é o piso, sem folga.
 - **Confirmação no giro certo:** nos subconjuntos em que achou algo, o DISK + LightGlue passou de 80 pontos na folha certa e não apontou nenhuma errada, mas só em alguns giros (de 0 a 136 pontos com 2° de diferença). Daí os cinco giros em volta do previsto.
-- **Fluxo inteiro com as 14 de Piracanjuba, cortadas em 3 grupos de teste, contra as mesmas 43 folhas:** E2E
+- **Fluxo inteiro com as 14 de Piracanjuba, cortadas em 3 grupos de teste, contra as mesmas 43 folhas:** o mosaico inteiro achou a MI 2336 com 25 pontos, contra 12 da segunda. Dois grupos confirmaram, com 248 e 126 pontos, e o terceiro não achou nenhuma folha. Nenhum apontou uma errada. As 14 fotos ganharam posição, com erro de 120 m na mediana e 902 m na pior, medido contra as ortofotos já aceitas. O mosaico inteiro passou por pouco: é o que o piso de 600 km² sem folga quer dizer na prática.
 
 ## Limites
 

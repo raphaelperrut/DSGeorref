@@ -2,6 +2,7 @@
 
 import io
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +35,7 @@ def _photo(final: Path, name: str, pair: str, verdict: str, ortho: bool) -> None
             "verdict": verdict,
             "hard_gates": [{"name": "min_inliers", "value": 715}],
             "metrics": {
+                "inlier_ratio": {"value": 0.5},
                 "transfer_error_p50_m": {"value": 27.14},
                 "transfer_error_p95_m": {"value": 54.89},
             },
@@ -157,3 +159,48 @@ def test_an_empty_delivery_is_unusable(lot: dict[str, Path], tmp_path: Path) -> 
     empty.mkdir()
     report, code, _ = _run({**lot, "final": empty})
     assert code == 1 and "nenhuma foto" in report["problems"][0]
+
+
+def _page(lot: dict[str, Path], *more: str) -> tuple[str, dict[str, Any]]:
+    path = lot["final"] / "resultados.html"
+    report, code, _ = _run(lot, "--page", str(path), *more)
+    assert code == 0 and report["page"] == str(path)
+    html = path.read_text(encoding="utf-8")
+    raw = html.split('<script type="application/json" id="facts">')[1].split("</script>")[0]
+    return html, json.loads(raw)
+
+
+def test_the_page_carries_the_same_facts_and_needs_no_internet(lot: dict[str, Path]) -> None:
+    html, facts = _page(lot)
+    first, second = facts["photos"]
+    assert (first["label"], first["proposed"], first["neighbours_m"]) == ("foto-a", 1430, 28.8)
+    assert first["extent"] == pytest.approx([-49.1, -17.52, -48.98, -17.4])
+    assert second["verdict"] == "reviewable" and second["camera_px"] is None
+    assert facts["missing"] == ["foto-c"] and facts["located"] is None
+    assert "GEORREFERENCIAMENTO - LOTE-TESTE" in html and "{{" not in html
+    # nothing is fetched, and every link inside the page has where to go
+    assert "src=" not in html and "@import" not in html and "url(" not in html
+    targets = set(re.findall(r'href="#([\w-]+)"', html))
+    assert targets and targets <= set(re.findall(r'id="([\w-]+)"', html))
+    # every control the script looks for exists
+    asked = set(re.findall(r"\$\('([\w-]+)'\)", html))
+    assert asked <= set(re.findall(r'id="([\w-]+)"', html))
+
+
+def test_a_name_cannot_break_the_page(lot: dict[str, Path]) -> None:
+    title = "</script><b>x & y"
+    info = _write(lot["cascade"] / "info.json", {"titulo": title})
+    html, facts = _page(lot, "--info", str(info))
+    assert facts["title"] == title and "</script><b>" not in html
+    assert "&lt;/SCRIPT&gt;&lt;B&gt;X &amp; Y" in html
+
+
+def test_the_sheets_found_in_brazil_reach_both_files(lot: dict[str, Path]) -> None:
+    groups = [{"group": "componente-1", "inliers": 444}, {"group": "grupo-1", "inliers": None}]
+    where = _write(lot["cascade"] / "pos.json", {"sheets": ["2336"], "groups": groups})
+    _, facts = _page(lot, "--positions", str(where))
+    assert facts["located"] == {"sheets": ["2336"], "points": 444}
+    text = (lot["final"] / "LEIA-ME.txt").read_text(encoding="utf-8-sig")
+    assert "MI 2336. O melhor mosaico teve 444 pontos coerentes" in " ".join(text.split())
+    _write(where, {"photos": []})  # positions that came from elsewhere say nothing of the search
+    assert _page(lot, "--positions", str(where))[1]["located"] is None
