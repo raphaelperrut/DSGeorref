@@ -2027,6 +2027,22 @@
     "arg.triage_turn": {
       "en": "how the mosaic is known to lie (degrees): the turns of the profile are tried around it",
       "pt-BR": "como se sabe que o mosaico está girado (graus): os giros do perfil são tentados em volta disso"
+    },
+    "arg.render_flat": {
+      "en": "also render, by the homography, a reviewable photo on ground too flat for the orthophoto, when its camera is plausible (for ops neighbour-confirm)",
+      "pt-BR": "também gera, por homografia, a foto revisável de terreno plano demais para a ortofoto, se a câmera for plausível (para o ops neighbour-confirm)"
+    },
+    "arg.neighbour_check": {
+      "en": "the last neighbour check of the delivery (vizinhas-N.json)",
+      "pt-BR": "a última conferência entre vizinhas da entrega (vizinhas-N.json)"
+    },
+    "arg.neighbour_final": {
+      "en": "folder with the files that count now",
+      "pt-BR": "pasta com os arquivos que valem agora"
+    },
+    "cmd.ops.neighbour-confirm": {
+      "en": "add to a finished delivery the reviewable photos that agree with their neighbours",
+      "pt-BR": "acrescenta a uma entrega pronta as fotos revisáveis que encaixam nas vizinhas"
     }
   },
   "argparse": {

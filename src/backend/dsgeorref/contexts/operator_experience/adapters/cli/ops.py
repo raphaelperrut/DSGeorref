@@ -135,7 +135,7 @@ COMMANDS: tuple[str, ...] = (
         *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
         *("plan-variant", "relative-mosaic", "relative-mosaic-render", "reference-triage"),
         *("neighbour-check", "relative-mosaic-place", "relative-mosaic-groups"),
-        *("relative-mosaic-verify", "relative-mosaic-locate"),
+        *("relative-mosaic-verify", "relative-mosaic-locate", "neighbour-confirm"),
     ),
 )
 
@@ -259,7 +259,7 @@ _CORPUS_CALLS: dict[str, Any] = {
         Path(a.output_profile),
         Path(a.out),
         {"root": _path(a.root), "env": env, "capture": _path(a.capture), "pairs": a.pair or ()}
-        | {"project": _path(a.project), "graph": _path(a.graph)},
+        | {"project": _path(a.project), "graph": _path(a.graph), "flat": a.flat_reviewable},
     ),
     "georef-render-demo": lambda mod, a, man, env: mod.georef_render_demo_file(
         man,

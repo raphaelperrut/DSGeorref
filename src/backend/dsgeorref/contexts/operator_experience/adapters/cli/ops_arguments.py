@@ -165,6 +165,7 @@ def render_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) ->
         leaf.add_argument("--verdicts", required=True, help=m("arg.sgv_verdicts"))
         leaf.add_argument("--project", help=m("arg.render_project"))  # EPIC-111 Lote 4
         leaf.add_argument("--graph", help=m("arg.render_graph"))  # EPIC-053 Lote 3
+        leaf.add_argument("--flat-reviewable", action="store_true", help=m("arg.render_flat"))
     leaf.add_argument("--output-profile", required=True, help=m("arg.out_profile"))
     leaf.add_argument("--out", required=True, help=m("arg.render_out"))
     leaf.add_argument("--root", help=m("arg.corpus_root"))

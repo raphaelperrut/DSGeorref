@@ -27,6 +27,8 @@
 # relatórios. resultados.html é o mesmo em página, com mapa, gráficos e tabela, e abre sem
 # internet. -Informacoes é um JSON com o que só o operador sabe: titulo, custodia, credito,
 # licenca, datas (por foto) e observacoes; o que faltar sai como "não informado".
+# Antes do LEIA-ME.txt, lote-planas.ps1 aproveita as revisáveis de terreno plano que encaixam nas
+# vizinhas (EPIC-101, ADR-075 D16).
 # Com -Baixar, as cenas que faltam são baixadas sem perguntar (política automática: só fonte
 # gratuita, autorizada e dentro dos limites). Sem ele, as cenas vêm das -Pastas.
 # -Alternativas é onde ficam as referências preparadas, dentro de -Raiz (padrão: alternativas).
@@ -146,7 +148,6 @@ if (Test-Path "$Rodada0\entrega") {
     $Tentativas += @("--attempt", "rodada-0", $Manifesto, "$Rodada0\vereditos", "$Entrega\rodada-0")
 }
 
-$Manifestos = @("--manifest", $Manifesto)  # o de cada rodada, para o LEIA-ME.txt
 $Pedido = "$Saida\pedido.json"
 $DoLote = @("$Rodada0\lote\lot-results.json", "--manifest", $Manifesto, "--exclude-tried", "cbers4a-wpm-pan")
 $codigo = Ops "reference-request" "$Saida\reference-request.json" ($DoLote + @("--out", $Pedido))
@@ -203,7 +204,6 @@ for ($k = 1; $k -le $MaxRodadas; $k++) {
         [System.IO.File]::WriteAllText($PerfilAlt, ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
         Write-Host "   rodada $k`: $($Pares.Count) pares novos; resolução de trabalho $Gsd m"
         $Derivado = "$DestaRodada\manifest.json"
-        $Manifestos += @("--manifest", $Derivado)
         $Selecao = @()
         foreach ($p in $Pares) { $Selecao += @("--pair", $p) }
         $null = Ops "georef-estimation-sweep" "$R\varredura-ia.json" (@($Derivado, "--profile", $PerfilAlt, "--out", "$R\ia", "--root", $Raiz, "--masks", $Mascaras, "--grid", "USAC_MAGSAC:5", "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads") + $Selecao)
@@ -285,14 +285,9 @@ foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Jso
 if ($Fora.Count -gt 0) { Write-Host "   confira: não encaixam nas vizinhas: $($Fora -join ', ')" }
 if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -join ', ')" }
 
-if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
-    $Leia = @($Final, "--cascade", $Saida, "--out", "$Final\LEIA-ME.txt", "--lot-id", $Lote, "--modelpack", $ModelPack) + $Manifestos
-    if ($PackLoftr) { $Leia += @("--modelpack", $ModelPackLoftr) }
-    $Leia += @("--page", "$Final\resultados.html")
-    if ($Posicoes) { $Leia += @("--positions", $Posicoes) }
-    if ($Informacoes) { $Leia += @("--info", $Informacoes) }
-    $null = Ops "lot-readme" "$Saida\leia-me-resumo.json" $Leia
-}
+# As revisáveis de terreno plano que encaixam nas vizinhas, e depois o LEIA-ME.txt e a página.
+& "$PSScriptRoot\lote-planas.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
+    -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes
 if (-not $ManterTentativas) {
     # das outras tentativas ficam só os relatórios
     Get-ChildItem $Entrega -Directory -Filter "rodada-*" | Get-ChildItem -File -Filter "*.tif" | Remove-Item

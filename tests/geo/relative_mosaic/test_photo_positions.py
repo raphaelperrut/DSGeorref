@@ -108,7 +108,10 @@ def test_the_lot_scripts_go_from_the_triage_to_the_cascade() -> None:
     first = (ROOT / "infra/lots/lote-operacional.ps1").read_text(encoding="utf-8")
     assert '@("--positions", $Posicoes)' in first
     # the readme is written before anything is cleaned
-    assert cascade.index('Ops "lot-readme"') < cascade.index("if (-not $ManterTentativas)")
+    assert cascade.index('lote-planas.ps1" -Cascata') < cascade.index("if (-not $ManterTentativas)")
+    flat = (ROOT / "infra/lots/lote-planas.ps1").read_text(encoding="utf-8")
+    order = [flat.index(f'Ops "{c}"') for c in ("georef-render", "neighbour-confirm", "lot-readme")]
+    assert order == sorted(order) and '"--flat-reviewable"' in flat
 
 
 def test_one_script_takes_the_lot_from_the_photos_to_the_delivery() -> None:

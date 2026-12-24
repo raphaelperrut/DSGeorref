@@ -30,7 +30,7 @@ from .neighbouring import Comparer
 OK, SOME, UNUSABLE = 0, 3, 1
 
 
-def _file(folder: Path, stem: str) -> Path | None:
+def delivered_file(folder: Path, stem: str) -> Path | None:
     """The photo's GeoTIFF in a projected CRS (the technical one), if it was delivered."""
     for path in sorted(folder.glob(f"{stem}_georref*.tif")):
         if path.name.endswith(".validity.tif"):
@@ -58,7 +58,7 @@ class Attempts:
         self.names.append(name)
         assets = {a["asset_id"]: a for a in load(Path(manifest), "manifesto")["assets"]}
         for photo, found in cascade.attempts_of(Path(manifest), Path(verdicts), number).items():
-            path = _file(Path(delivery), Path(assets[photo]["path"]).stem)
+            path = delivered_file(Path(delivery), Path(assets[photo]["path"]).stem)
             for attempt in found:
                 self.tried.setdefault(photo, set()).add(attempt.source_id)
                 rank = cascade.rank_of(attempt)
