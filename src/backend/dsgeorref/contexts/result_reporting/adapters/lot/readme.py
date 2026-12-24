@@ -14,6 +14,7 @@ in Notepad. Exit 0 written; 1 unusable input.
 """
 
 from collections.abc import Mapping, Sequence
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -131,8 +132,8 @@ def _made(final: Path, found: Sequence[Any]) -> tuple[str, dict[str, str]]:
     versions = [m["runtime_version"] for _, _, m in found if m.get("runtime_version")]
     if versions:
         programs["onnxruntime"] = versions[0]
-    day = max(str(r["ended_at"]) for r in runs)[:10].split("-")
-    return "/".join(reversed(day)), programs
+    last = datetime.fromisoformat(max(str(r["ended_at"]) for r in runs)).astimezone()
+    return last.strftime("%d/%m/%Y"), programs  # the operator's own day, not the UTC one
 
 
 def _missing(manifest: Path, photos: Sequence[Delivered]) -> list[str]:

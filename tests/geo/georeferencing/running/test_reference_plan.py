@@ -265,3 +265,16 @@ def test_a_policy_is_required(tmp_path: Path) -> None:
     options = _options(tmp_path, pedido, acquisition_policy=None)
     report, code = rp.plan_file(search, options, _never)
     assert code == rp.UNUSABLE and "acquisition-policy" in report["problems"][0]
+
+
+def test_with_the_automatic_policy_nobody_is_asked(tmp_path: Path) -> None:
+    """EPIC-101: `lote-cascata.ps1 -Baixar`, with nobody there to answer."""
+    policy = ROOT / "infra/discovery-profiles/aquisicao-automatica-0.1.0.json"
+    recipes = ROOT / "infra/discovery-profiles/receitas-de-referencia-0.3.0.json"
+    search, request = _search(tmp_path, {"landsat-tm": [_tm()]})
+    options = _options(tmp_path, request, acquisition_policy=str(policy), recipes=str(recipes))
+    report, _ = rp.plan_file(search, options, _never)
+    assert report["decision"] == "download"
+    assert [r["acquisition"]["action"] for r in report["scenes_needed"]] == ["automatic"]
+    permits = rp.acq.Permits(tmp_path / "plano", policy)
+    assert permits.refusal(TM) is None
