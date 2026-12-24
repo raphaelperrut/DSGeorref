@@ -192,6 +192,8 @@ def _receive(
                 raise Refused("too_large", "mais bytes que o limite da política")
             digest.update(chunk)
             sink.write(chunk)
+            if run.span is not None:
+                sink.flush()  # a piece is written down as soon as it is all here
             if run.progress is not None:
                 run.progress(size, total)
 

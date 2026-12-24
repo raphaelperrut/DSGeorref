@@ -24,7 +24,7 @@ from ...domain.sources.stac import Twin
 from ..sources.addresses import Refused
 from ..sources.audit import AuditLog
 from ..sources.gateway import Download, SourceGateway
-from ..sources.pieces import GENTLE
+from ..sources.pieces import Pace
 from ..sources.progress import Progress
 from ..sources.stac import StacProvider
 
@@ -74,8 +74,9 @@ class SceneDownloads:
         INPE's image catalogue is much faster); whatever goes wrong there, from the first."""
         url = twin.url(offer.url, os.environ.get(twin.email_env)) if twin else None
         if url is not None:
+            pace = Pace(at_once=1, runs=True, same_as=offer.url)
             try:
-                return self.gateway.download(replace(offer, url=url), GENTLE)
+                return self.gateway.download(replace(offer, url=url), pace)
             except Refused as refused:
                 print(f"{offer.asset_id}: o endereço mais rápido não serviu ({refused}); "
                       "seguindo pelo outro", file=sys.stderr, flush=True)  # fmt: skip

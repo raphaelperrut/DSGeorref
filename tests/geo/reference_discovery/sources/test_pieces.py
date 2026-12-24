@@ -12,6 +12,7 @@ from dsgeorref_geo.contexts.reference_discovery.adapters.sources import fetching
 from dsgeorref_geo.contexts.reference_discovery.domain import sources as src
 
 SMALL = pieces.Pace(10_000, 6)
+ONE = pieces.Pace(10_000, 1)
 SHA = hashlib.sha256(BODY).hexdigest()
 POLICY = src.parse_policy(
     json.loads(
@@ -58,7 +59,7 @@ def test_the_next_call_goes_on_from_there(
             raise fetching.Refused("network_error", "caiu")
         return whole(url, run, part)
 
-    monkeypatch.setattr(pieces, "Pace", lambda: pieces.GENTLE.__class__(10_000, 1))
+    monkeypatch.setattr(pieces, "Pace", lambda: ONE)
     monkeypatch.setattr(pieces, "download", dies)
     url = f"{mirror}/pedacos.tif"
     with pytest.raises(fetching.Refused, match="caiu"):
@@ -105,3 +106,43 @@ def test_the_gateway_takes_pieces_when_it_can(
     policy = replace(small, mode="restricted")
     got = gateway.SourceGateway(policy, [Provider()], tmp_path, budget).download(offer)
     assert got.sha256 == SHA and len(Handler.asked) == ranges
+
+
+def test_one_request_for_all_that_is_missing_in_a_row(
+    tmp_path: Path, mirror: str, small: Any
+) -> None:
+    """As the image catalogue of the INPE wants it, going on from the pieces of the other
+    address; a cut connection keeps the pieces that passed."""
+    first, twin = f"{mirror}/pedacos.tif", f"{mirror}/instavel.tif"
+    key = hashlib.sha256(f"{first}|{len(BODY)}".encode()).hexdigest()[:16]
+    here = pieces._Pieces(tmp_path / f".pedacos-{key}", len(BODY), 2_000)
+    here.resume()
+    with here.part.open("r+b") as sink:
+        sink.seek(20_000)
+        sink.write(BODY[20_000:22_000])
+    here.arrived(10)
+    runs = replace(ONE, piece=2_000, runs=True, same_as=first)
+    heard: list[int] = []
+    got = pieces.fetch_in_pieces(twin, small, None, tmp_path, len(BODY), pace=runs,
+                                 progress=lambda n, t: heard.append(n))  # fmt: skip
+    assert got.path.read_bytes() == BODY and heard[0] == 2_000 and heard[-1] == len(BODY)
+    last = len(BODY) - 1  # each run cut once after 5 000 bytes: two pieces of it had passed
+    assert Handler.asked[:4] == ["bytes=0-19999", "bytes=4000-19999", "bytes=8000-19999",
+                                 "bytes=12000-19999"]  # fmt: skip
+    assert Handler.asked[-1].endswith(f"-{last}")
+
+
+@pytest.mark.parametrize(("status", "asked"), [(403, 1), (429, pieces.TRIES)])
+def test_a_403_is_not_asked_again(
+    tmp_path: Path, small: Any, monkeypatch: pytest.MonkeyPatch, status: int, asked: int
+) -> None:
+    calls: list[int] = []
+
+    def refuses(url: str, run: Any, part: Path) -> Any:
+        calls.append(status)
+        raise fetching.Refused("http_error", f"status {status}")
+
+    monkeypatch.setattr(pieces, "download", refuses)
+    with pytest.raises(fetching.Refused, match=str(status)):
+        pieces.fetch_in_pieces("https://exemplo.org/x.tif", small, None, tmp_path, len(BODY))
+    assert len(calls) == asked

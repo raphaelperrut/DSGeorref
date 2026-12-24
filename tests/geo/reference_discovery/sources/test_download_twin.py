@@ -48,7 +48,7 @@ def test_the_twin_comes_first_when_there_is_an_email(
     urls: list[str] = []
 
     def download(offer: src.Offer, pace: Any = None) -> Any:
-        assert (pace is not None and pace.at_once == 1) == ("dgi" in offer.url)
+        assert (pace is not None and pace.runs and pace.same_as == FIRST) == ("dgi" in offer.url)
         assert here.gateway.availability(offer).downloadable
         urls.append(offer.url)
         if refused and "dgi" in offer.url:
