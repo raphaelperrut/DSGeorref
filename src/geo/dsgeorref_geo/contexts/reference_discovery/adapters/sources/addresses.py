@@ -150,7 +150,7 @@ def redacted(url: str) -> str:
 def said(response: http.client.HTTPResponse) -> str:
     """The first words of a refusal, for the person: no tags, no controls, no e-mail."""
     try:
-        text = response.read(2_000).decode("utf-8", "replace")
+        text = response.read(4_096).decode("utf-8", "replace")
     except (OSError, http.client.HTTPException):
         return ""
     text = re.sub(r"(?s)<(style|script).*?</\1>|<[^>]*>", " ", text)
