@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/geometric-quality/corpus-manifest/1.2.0",
+  "$id": "https://dsgeorref.local/geometric-quality/corpus-manifest/1.3.0",
   "title": "DSGeorref — manifesto de corpus científico versionado e estratificado",
   "description": "EPIC-021 / REQ-EPIC-021, REQ-FS1-010, REQ-SCP-001, ADR-053. O manifesto vive no repositório; imagens e pontos ficam fora dele, sob a raiz apontada por storage.root_env, e são conferidos por SHA-256. As invariantes que o schema não expressa (referências cruzadas, partição sem vazamento, gabarito dos positivos) são aplicadas por dsgeorref_geo.contexts.geometric_quality.domain.corpus.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "corpus_id", "corpus_version", "description", "storage", "strata", "sources", "assets", "gcp_sets", "pairs", "splits"],
   "properties": {
-    "schema_version": {"enum": ["1.1.0", "1.2.0"]},
+    "schema_version": {"enum": ["1.1.0", "1.2.0", "1.3.0"]},
     "purpose": {"enum": ["benchmark", "operational"], "description": "1.2.0. benchmark (padrão, ausente) é o corpus científico. operational é um lote de fotos para entregar, sem gabarito: os positivos dispensam gcp_set_id, não há negativo obrigatório nem positivo em cada partição, e nada é avaliado contra gabarito."},
     "corpus_id": {"$ref": "#/$defs/slug"},
     "corpus_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
@@ -141,7 +141,8 @@
             "method": {"enum": ["photo_index", "extrapolated_flight_line", "operator_hint", "relative_mosaic"]},
             "lon": {"type": "number", "minimum": -180, "maximum": 180},
             "lat": {"type": "number", "minimum": -90, "maximum": 90},
-            "crs": {"type": "string", "pattern": "^EPSG:[0-9]{4,6}$"}
+            "crs": {"type": "string", "pattern": "^EPSG:[0-9]{4,6}$"},
+            "turn_deg": {"type": "number", "minimum": -180, "maximum": 180, "description": "1.3.0: giro, em graus no sentido horário, que põe a foto com o norte para cima, quando se sabe. O casador externo recebe a foto já girada."}
           }
         },
         "strata": {

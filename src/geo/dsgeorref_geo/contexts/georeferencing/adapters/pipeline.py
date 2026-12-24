@@ -80,6 +80,7 @@ class PairInput:
     window: tuple[float, float, float, float]  # xmin, ymin, xmax, ymax in `frame`
     window_origin: WindowOrigin = field(default_factory=WindowOrigin)
     mask: Path | None = None  # folder of the target's analysis mask (EPIC-045 Lote 2)
+    turn_deg: float = 0.0  # clockwise, to lie north up: what an external matcher sees (EPIC-101)
 
 
 def libraries() -> dict[str, str]:
@@ -233,8 +234,8 @@ def _georeference(
         else:
             runner, use = external
             found = reuse(
-                (*key, use),
-                lambda: external_correspondences(target, reference, profile, runner),
+                (*key, use, pair.turn_deg),
+                lambda: external_correspondences(target, reference, profile, runner, pair.turn_deg),
             )
         outcome = outcome_of(found, target, reference, profile, seed)
     except NoValidPixels as error:

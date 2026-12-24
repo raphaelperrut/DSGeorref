@@ -3,8 +3,9 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-SCHEMA_VERSION = "1.2.0"  # corpus manifest (1.1.0: pair.reference_window; 1.2.0: purpose)
-READ_VERSIONS = ("1.1.0", "1.2.0")
+# corpus manifest (1.1.0: pair.reference_window; 1.2.0: purpose; 1.3.0: the photo's turn)
+SCHEMA_VERSION = "1.3.0"
+READ_VERSIONS = ("1.1.0", "1.2.0", "1.3.0")
 PURPOSES = ("benchmark", "operational")
 GCP_SCHEMA_VERSION = "1.0.0"  # ground-truth file
 SPLITS = ("development", "validation_protected", "holdout_blind")
@@ -56,6 +57,7 @@ class Pair:
     gcp_set_id: str | None
     strata: Mapping[str, str | int]
     window: tuple[str, float, float, float, float] | None = None  # crs, xmin, ymin, xmax, ymax
+    turn_deg: float = 0.0  # clockwise, to lie north up (approximate_location, 1.3.0)
 
 
 @dataclass(frozen=True)

@@ -180,3 +180,47 @@ def test_the_probe_contract_and_example() -> None:
     example = _json(CONTRACT / "examples/modelpack-probe.example.json")
     jsonschema.validate(example, schema)
     assert example["matcher"]["pack_sha256"] == parse_manifest(_json(PACK)).sha256
+
+
+class _Runtime:
+    """onnxruntime-gpu in a machine whose card answers, or not."""
+
+    __version__ = "1.26.0"
+
+    def __init__(self, installed: bool, answers: bool) -> None:
+        self.installed, self.answers, self.asked = installed, answers, []  # type: ignore[var-annotated]
+
+    class SessionOptions:
+        pass
+
+    def get_available_providers(self) -> list[str]:
+        return (
+            [runtime.CUDA, "CPUExecutionProvider"] if self.installed else ["CPUExecutionProvider"]
+        )
+
+    def InferenceSession(self, data: bytes, options: Any, providers: list[Any]) -> Any:
+        self.asked.append(providers)
+        used = [p if isinstance(p, str) else p[0] for p in providers]
+        kept = used if self.answers else used[-1:]
+        return type("Session", (), {"get_providers": lambda _: kept})()
+
+
+def test_the_models_run_on_the_card_only_when_asked(monkeypatch: pytest.MonkeyPatch) -> None:
+    def start(module: _Runtime, where: str | None) -> tuple[str, list[Any]]:
+        monkeypatch.setattr(runtime, "import_module", lambda name: module)
+        if where is None:
+            monkeypatch.delenv(runtime.DEVICE_VARIABLE, raising=False)
+        else:
+            monkeypatch.setenv(runtime.DEVICE_VARIABLE, where)
+        return runtime.sessions({"m": b""}, ("m",), 1, "1.16.0")
+
+    card = _Runtime(installed=True, answers=True)
+    assert start(card, None)[0] == "1.26.0" and card.asked == [["CPUExecutionProvider"]]
+    assert start(card, "cuda")[0] == "1.26.0+cuda" and card.asked[-1][0][0] == runtime.CUDA
+    # never a silent return to the processor
+    with pytest.raises(runtime.RuntimeUnavailable, match="onnxruntime-gpu"):
+        start(_Runtime(installed=False, answers=True), "cuda")
+    with pytest.raises(runtime.RuntimeUnavailable, match="driver"):
+        start(_Runtime(installed=True, answers=False), "cuda")
+    with pytest.raises(runtime.RuntimeUnavailable, match="cpu ou cuda"):
+        start(card, "vulkan")

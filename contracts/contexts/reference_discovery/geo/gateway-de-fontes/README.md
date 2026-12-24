@@ -279,5 +279,5 @@ a linha aparece mesmo com o relatório redirecionado para um arquivo.
 
 Um servidor que fica 120 s sem mandar nada vira `timeout`, sem esperar o prazo total
 da política. Antes disso, uma conexão mantida aberta e parada podia segurar o download
-até o fim do prazo (2 h no INPE).
+até o fim do prazo (2 h no INPE). Desde o EPIC-101 uma política pode dar até 6 h por arquivo: uma cena inteira da CBERS-4A (2,4 GB) levava 2 h 30 no INPE.
 

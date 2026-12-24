@@ -30,8 +30,8 @@ from dsgeorref_geo.contexts.georeferencing.domain.homography import ExternalMatc
 from numpy.typing import NDArray
 
 from ...domain import RunnerSettings
-from .coarse import Coarse, inside, mutual_best
-from .runtime import sessions
+from .coarse import GRAPH, Coarse, inside, mutual_best, mutual_best_on_card
+from .runtime import device, sessions
 
 FEATURES, COARSE, FINE = "loftr_features.onnx", "loftr_coarse.onnx", "loftr_fine.onnx"
 MAX_SIDE_PX = 832
@@ -77,8 +77,13 @@ class Loftr:
 
     def __init__(self, models: dict[str, bytes], settings: RunnerSettings, minimum: str):
         self.settings = settings
-        self.version, built = sessions(models, (FEATURES, COARSE, FINE), settings.threads, minimum)
+        names = (FEATURES, COARSE, FINE)
+        self.version, built = sessions(models, names, settings.threads, minimum)
         self._features, self._coarse, self._fine = built
+        self._card = None
+        if device() == "cuda":
+            graph = {GRAPH.name: GRAPH.read_bytes()}
+            self._card = sessions(graph, (GRAPH.name,), settings.threads, minimum)[1][0]
 
     def match(
         self, target: Gray, target_mask: Gray, reference: Gray, reference_mask: Gray
@@ -92,6 +97,11 @@ class Loftr:
             return self._match(target, target_mask, reference, reference_mask)
         except Exception as error:  # out of memory or the runtime's own failure, one pair
             raise ExternalMatcherFailed(f"o casador de IA falhou neste par: {error}") from error
+
+    def _chosen(self, tokens: Any, allowed: tuple[NDArray[np.bool_], NDArray[np.bool_]]) -> Coarse:
+        if self._card is None:
+            return mutual_best(tokens[0][0], tokens[1][0], allowed)
+        return mutual_best_on_card(self._card, tokens[0][0], tokens[1][0], allowed)
 
     def _maps(self, gray: Gray, mask: Gray) -> tuple[Any, Any, NDArray[np.bool_]]:
         image, cells = _padded(gray, mask)
@@ -118,7 +128,7 @@ class Loftr:
         except Exception as error:
             raise ExternalMatcherFailed(f"o casador de IA falhou neste par: {error}") from error
         allowed = tuple(inside((c.shape[0], c.shape[1])) & c.ravel() for c in cells)
-        chosen = mutual_best(tokens[0][0], tokens[1][0], (allowed[0], allowed[1]))
+        chosen = self._chosen(tokens, (allowed[0], allowed[1]))
         best = np.sort(np.argsort(-chosen.score, kind="stable")[: self.settings.max_keypoints])
         a, b = (
             np.stack([n[best] % c.shape[1], n[best] // c.shape[1]], 1) * float(CELL) - 0.5
@@ -158,7 +168,7 @@ class Loftr:
     def _pair(self, one: Any, two: Any) -> tuple[Points, Points, NDArray[np.float32]]:
         tokens = self._coarse.run(None, {"coarse0": one[0], "coarse1": two[0]})
         allowed = tuple(inside(m[2].shape) & m[2].ravel() for m in (one, two))
-        chosen = mutual_best(tokens[0][0], tokens[1][0], (allowed[0], allowed[1]))
+        chosen = self._chosen(tokens, (allowed[0], allowed[1]))
         cols = one[2].shape[1], two[2].shape[1]
         offset = self._offsets(one[1], two[1], tokens, chosen, cols)
         a = np.stack([chosen.first % cols[0], chosen.first // cols[0]], 1) * float(CELL)

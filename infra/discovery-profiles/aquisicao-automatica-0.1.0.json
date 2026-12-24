@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "aquisicao-automatica-0.1.0",
+  "provisional": true,
+  "mode": "automatic",
+  "sources": [
+    "cbers4a-wpm-pan",
+    "landsat-tm",
+    "spot-pan",
+    "spot-xs",
+    "landsat-mss"
+  ],
+  "limits": {
+    "max_scenes": null,
+    "max_bytes": 40000000000
+  }
+}

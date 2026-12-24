@@ -68,11 +68,13 @@ def _lot(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
 RETRY = "dsgeorref.contexts.result_reporting.adapters.lot.retry"
 MANIFEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_manifest"
 README = "dsgeorref.contexts.result_reporting.adapters.lot.readme"
+REFERENCES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_references"
 LOT_MODULES = {
     "lot-results": LOT_VIEW,
     "lot-retry": RETRY,
     "lot-manifest": MANIFEST,
     "lot-readme": README,
+    "lot-references": REFERENCES,
 }
 LOT_CALLS: dict[str, Any] = {
     "lot-readme": lambda mod, a: mod.readme_file(  # EPIC-101
@@ -107,6 +109,23 @@ LOT_CALLS: dict[str, Any] = {
             "anchor": a.anchor,
             "anchor_candidate": a.anchor_candidate,
             "mosaic": a.mosaic,
+            "positions": a.positions,
+        },
+    ),
+    "lot-references": lambda mod, a: mod.references_file(  # EPIC-101
+        Path(a.positions),
+        {
+            "decade": a.decade,
+            "profile": a.profile,
+            "catalogues": a.catalogues,
+            "policy": a.policy,
+            "acquisition_policy": a.acquisition_policy,
+            "out": a.out,
+            "lot_id": a.lot_id,
+            "photo_km": a.photo_km,
+            "months": a.months,
+            "parallel": a.parallel,
+            "tries": a.tries,
         },
     ),
 }
@@ -122,9 +141,25 @@ def _manifest_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--gsd-m", type=float, default=2.54, help=m("arg.lotm_gsd"))
     leaf.add_argument("--window-km", type=float, default=22.0, help=m("arg.lotm_window"))
     leaf.add_argument("--hint", action="append", help=m("arg.lotm_hint"))
+    leaf.add_argument("--positions", help=m("arg.lotm_positions"))
     leaf.add_argument("--anchor", help=m("arg.lotm_anchor"))
     leaf.add_argument("--anchor-candidate", help=m("arg.lotm_anchor_candidate"))
     leaf.add_argument("--mosaic", help=m("arg.lotm_mosaic"))
+
+
+def _references_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("positions", help=m("arg.lotm_positions"))
+    leaf.add_argument("--decade", type=int, required=True, help=m("arg.lotm_decade"))
+    leaf.add_argument("--profile", required=True, help=m("arg.scene_profile"))
+    leaf.add_argument("--catalogues", required=True, help=m("arg.scene_catalogues"))
+    leaf.add_argument("--policy", required=True, help=m("arg.scene_policy"))
+    leaf.add_argument("--acquisition-policy", required=True, help=m("arg.acquisition_policy"))
+    leaf.add_argument("--out", required=True, help=m("arg.lotr_out"))
+    leaf.add_argument("--lot-id", help=m("arg.lot_id"))
+    leaf.add_argument("--photo-km", type=float, default=16.0, help=m("arg.lotr_photo_km"))
+    leaf.add_argument("--months", nargs=2, type=int, help=m("arg.lotr_months"))
+    leaf.add_argument("--parallel", type=int, default=3, help=m("arg.lotr_parallel"))
+    leaf.add_argument("--tries", type=int, default=3, help=m("arg.lotr_tries"))
 
 
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
@@ -132,6 +167,9 @@ def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     lot-readme (EPIC-101)."""
     if action == "lot-manifest":
         _manifest_arguments(leaf, m)
+        return
+    if action == "lot-references":
+        _references_arguments(leaf, m)
         return
     if action == "lot-readme":
         leaf.add_argument("final", help=m("arg.readme_final"))

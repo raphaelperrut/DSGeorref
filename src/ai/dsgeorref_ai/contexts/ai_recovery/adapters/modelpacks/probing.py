@@ -6,7 +6,7 @@ unusable (ONNX Runtime missing or too old, unreadable files).
 The probe needs no corpus: it draws a synthetic textured scene (fixed seed), warps it by
 a known homography, matches the two images twice with the pack's runner and checks that
 1. both runs give exactly the same matches (repeatability on this machine, threads as
-   given);
+   given); on a video card, as many matches (`repeatable` still says whether they were equal);
 2. there are at least MIN_MATCHES matches;
 3. the homography estimated from them (MAGSAC, 3 px) puts the scene's corners within
    MAX_CORNER_ERROR_PX of the known warp.
@@ -66,7 +66,9 @@ def probe(runner: Runner) -> dict[str, Any]:
     seconds = round(time.monotonic() - started, 3)
     repeatable = bool(np.array_equal(a, again[0]) and np.array_equal(b, again[1]))
     error = _corner_error(a, b)
-    passed = repeatable and len(a) >= MIN_MATCHES
+    # a video card adds in parallel, in no fixed order: there the runs may differ in the last digit
+    same = repeatable or (runner.version.endswith("+cuda") and len(a) == len(again[0]))
+    passed = same and len(a) >= MIN_MATCHES
     passed = passed and error is not None and error <= MAX_CORNER_ERROR_PX
     return {
         "passed": passed,

@@ -166,6 +166,7 @@ def test_the_groups_that_agree_place_the_lot(tmp_path: Path) -> None:
     assert document["sheets"] == ["2336", "2337"]
     assert document["without_position"] == ["p11", "p12", "p13"]  # only the last group had them
     where = {p["name"]: p for p in document["photos"]}
+    assert {p["turn_deg"] for p in document["photos"]} == {-8.0}  # the photos lie as the mosaic
     true = lab.corners("grupo-1")[0][0] + 50 * GSD / (M_LON * np.cos(np.radians(17.0)))
     assert where["p0"]["longitude"] == pytest.approx(true, abs=1e-4)
     # the area holds every photo, with the margin around
@@ -312,3 +313,15 @@ def test_the_searches_are_bound_to_their_group(tmp_path: Path) -> None:
 def test_the_official_profile_follows_its_contract() -> None:
     schema = _json(CONTRACT / "lot-location-profile.schema.json")
     jsonschema.validate(_json(PROFILE), schema)
+
+
+def test_a_strip_flown_the_other_way_turns_its_photos_around(tmp_path: Path) -> None:
+    lab = Lab(tmp_path)
+    lab.document["mosaics"][0]["to_mosaic"]["p1"] = [[-1, 0, 200], [0, -1, 100], [0, 0, 1]]
+    lab.mosaic.write_text(json.dumps(lab.document), encoding="utf-8")
+    lab.search("grupo-1-brasil", [("2336", 400, 0.0)])
+    for name in ("grupo-2", "grupo-3", "grupo-4"):
+        lab.search(f"{name}-perto-de-grupo-1", [("2336", 90, 0.1)])
+    assert lab.locate()[1] == 0
+    turns = {p["name"]: p["turn_deg"] for p in _json(tmp_path / "posicoes.json")["photos"]}
+    assert turns["p0"] == -8.0 and turns["p1"] == 172.0

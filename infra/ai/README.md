@@ -34,6 +34,22 @@ A IA é uma instalação à parte: sem ela, tudo funciona com o casador clássic
    EPIC-048: o CI testa a IA com um runner de mentira, e o teste real roda onde o ONNX
    Runtime e os pesos estiverem.
 
+   **Na placa de vídeo NVIDIA (EPIC-101).** Troque o pacote pelo `onnxruntime-gpu`, que traz as
+   bibliotecas do CUDA junto (uns 2 GB; o CUDA Toolkit não é preciso). Os dois pacotes não
+   convivem: desinstale um antes de instalar o outro.
+
+   ```bash
+   uv pip uninstall --python .venv onnxruntime
+   uv pip install --python .venv "onnxruntime-gpu[cuda,cudnn]==1.26.0"
+   ```
+
+   A 1.26.0 é a última com CUDA 12, para drivers da NVIDIA a partir do 528. Da 1.27.0 em
+   diante o CUDA é o 13, que pede driver 580 ou mais novo. `DSGEOREF_AI_DEVICE=cuda` liga a
+   placa (nos roteiros, `-Cuda`); sem isso, tudo segue no processador, mesmo com esse pacote.
+   Uma placa pedida que não responde é erro, nunca uma volta calada ao processador, e a versão
+   gravada nos relatórios diz onde rodou (`1.26.0+cuda`). As bibliotecas do CUDA e do cuDNN
+   têm licença própria da NVIDIA: servem para uso na máquina e não são redistribuídas aqui.
+
 2. Os pesos, à mão, uma vez, numa pasta fora do repositório (por exemplo
    `C:\Users\<você>\Documents\modelpacks\disk-lightglue-onnx-1.0.0`). São os dois arquivos
    do LightGlue-ONNX v1.0.0 (Apache-2.0):

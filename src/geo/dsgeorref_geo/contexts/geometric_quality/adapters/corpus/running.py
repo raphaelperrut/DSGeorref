@@ -137,6 +137,7 @@ def _pair_input(
             origin["source"], origin.get("rank"), origin.get("origin"), origin.get("score")
         ),
         mask=mask,
+        turn_deg=pair.turn_deg,
     )
 
 

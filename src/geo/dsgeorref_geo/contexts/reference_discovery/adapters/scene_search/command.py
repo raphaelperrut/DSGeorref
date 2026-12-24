@@ -89,6 +89,17 @@ def _summary(document: dict[str, Any], fetch: CatalogueFetch) -> dict[str, Any]:
     }
 
 
+def _in_season(fetch: CatalogueFetch, options: dict[str, Any]) -> Any:
+    """Only the scenes of `months` (first, last, both in): the dry season, for a catalogue that
+    does not say how cloudy its scenes are (EPIC-101). None: every month."""
+    if not options.get("months"):
+        return fetch
+    first, last = (int(m) for m in options["months"])
+    if not 1 <= first <= last <= 12:
+        raise SceneError("--months: do primeiro ao último mês, de 1 a 12")
+    return lambda *asked: [s for s in fetch(*asked) if first <= int(s.datetime[5:7]) <= last]
+
+
 def _search(request_path: Path, options: dict[str, Any]) -> tuple[dict[str, Any], Any]:
     request, profile = _read(request_path), _read(Path(options["profile"]))
     out = Path(options["out"])
@@ -98,7 +109,7 @@ def _search(request_path: Path, options: dict[str, Any]) -> tuple[dict[str, Any]
     }
     with tempfile.TemporaryDirectory() as quarantine:
         fetch = _fetch(profile, options, Path(quarantine))
-        document = result_document(head, request, profile, fetch)
+        document = result_document(head, request, profile, _in_season(fetch, options))
     parse_reference_search(document, request, profile)  # the same from what it recorded
     return {"document": document, "request": request}, fetch
 
@@ -106,8 +117,8 @@ def _search(request_path: Path, options: dict[str, Any]) -> tuple[dict[str, Any]
 def reference_search_file(
     request_path: Path, options: dict[str, Any]
 ) -> tuple[dict[str, Any], int]:
-    """`options`: profile, catalogues, policy, out, folders, search_id, audit (and resolver,
-    in tests)."""
+    """`options`: profile, catalogues, policy, out, folders, search_id, audit, months (and
+    resolver, in tests)."""
     out = Path(options["out"])
     if out.exists() and any(out.iterdir()):
         return {"ok": False, "problems": [f"pasta de saída não vazia: {out}"]}, UNUSABLE

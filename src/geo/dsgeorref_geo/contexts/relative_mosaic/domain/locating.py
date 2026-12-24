@@ -19,7 +19,7 @@ The search says where to look, never where a photo is: the SGV judges each photo
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 Position = tuple[float, float]
@@ -36,6 +36,7 @@ class Hypothesis:
     positions: Mapping[str, Position]  # every photo of the group, borrowed ones too
     footprint: tuple[Position, ...] = ()  # the corners of the group's mosaic
     turn_deg: float = 0.0  # of the mosaic, to lie on the ground
+    turns: Mapping[str, float] = field(default_factory=dict)  # of each photo, to lie north up
 
 
 @dataclass(frozen=True)
@@ -118,6 +119,11 @@ def _unseen(groups: Sequence[str], searches: Sequence[Search], lead: str) -> lis
     return [g for g in groups if g != lead and g not in seen]
 
 
+def half_turn(degrees: float) -> float:
+    """The same turn from -180 to 180, to the tenth of a degree."""
+    return round((degrees + 180.0) % 360.0 - 180.0, 1)
+
+
 def turn_between(
     photo: tuple[float, float], here: Sequence[Sequence[float]], there: Sequence[Sequence[float]]
 ) -> float:
@@ -146,6 +152,15 @@ def placed(chosen: Sequence[Hypothesis]) -> dict[str, Position]:
         p: (sum(x for x, _ in at) / len(at), sum(y for _, y in at) / len(at))
         for p, at in sorted(seen.items())
     }
+
+
+def turned(chosen: Sequence[Hypothesis]) -> dict[str, float]:
+    """How much (degrees, clockwise) each photo must turn to lie north up, by the group with
+    the most points among those that hold it. A strip flown the other way gives about 180."""
+    found: dict[str, float] = {}
+    for hypothesis in sorted(chosen, key=lambda h: h.inliers):
+        found |= hypothesis.turns
+    return found
 
 
 def area(footprints: Sequence[Sequence[Position]], margin_km: float) -> dict[str, Any]:

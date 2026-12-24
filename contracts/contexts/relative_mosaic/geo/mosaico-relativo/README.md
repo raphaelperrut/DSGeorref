@@ -37,7 +37,7 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
 
 1. `ops relative-mosaic-groups MOSAICO --profile --out` divide cada componente com mais de `max_photos` em grupos de fotos vizinhas, que pegam fotos emprestadas dos grupos ao lado. O documento que sai é um `relative-mosaic` como os outros: os grupos (`grupo-N`) e, antes deles, o componente inteiro que foi dividido.
 2. `ops relative-mosaic-locate GRUPOS --verdict --searches --profile --out` é chamado depois de cada busca e diz em `next` qual é a próxima: o maior mosaico no Brasil inteiro; os grupos dele só confirmam, em volta da folha achada e no giro previsto (`ops reference-triage --near --turn`); as partes que não se tocam, em volta do que já foi achado. Dois grupos concordam quando põem as fotos em comum a até `tolerance_m`.
-3. No fim, grava `lot-location`: o que houve com cada grupo, as folhas MI, a área com margem e a posição de cada foto. O `.geojson` ao lado abre no QGIS. `--candidate GRUPO=MI` é a escolha da pessoa.
+3. No fim, grava `lot-location`: o que houve com cada grupo, as folhas MI, a área com margem e, de cada foto, a posição e o giro que a põe com o norte para cima (`turn_deg`). O `.geojson` ao lado abre no QGIS. `--candidate GRUPO=MI` é a escolha da pessoa.
 
 | Arquivo | O que é |
 |---|---|

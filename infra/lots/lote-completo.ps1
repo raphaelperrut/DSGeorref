@@ -7,7 +7,11 @@
 #    (CBERS, Landsat TM) e entrega\final, com GeoTIFFs, relatórios, pontos, LEIA-ME.txt e
 #    resultados.html.
 #
-# Se parar, o mesmo comando continua: a busca, os downloads e as rodadas prontas não se repetem.
+# Com -Cuda, a IA roda na placa de vídeo NVIDIA (instalar antes o onnxruntime-gpu, em
+# infra\ai\README.md). A placa é testada logo no começo; se ela não responder, o roteiro para.
+#
+# Se parar, o mesmo comando continua: a busca e os downloads prontos não se repetem; a cascata
+# recomeça numa pasta nova.
 # As fotos e -Saida precisam estar no mesmo disco. O computador não dorme enquanto isto roda.
 #
 #   .\infra\lots\lote-completo.ps1 -Fotos E:\lote\fotos -GsdFoto 2.54 -Decada 1960 `
@@ -28,6 +32,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Lote,
     [string]$Informacoes = "",
     [string[]]$Folha = @(),
+    [switch]$Cuda,
     [switch]$SemAtualizar,
     [int]$Threads = 4
 )
@@ -46,6 +51,20 @@ try {
     Add-Type -Namespace DSGeorref -Name Energia -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);'
     $null = [DSGeorref.Energia]::SetThreadExecutionState([uint32]2147483649)  # não dormir
 } catch { Write-Host "   confira se o computador não vai dormir sozinho" }
+
+$env:DSGEOREF_AI_DEVICE = "cpu"
+if ($Cuda) {
+    $env:DSGEOREF_AI_DEVICE = "cuda"
+    $env:PYTHONPATH = "src\backend;src\geo;src\ai"
+    $env:PYTHONUTF8 = "1"
+    foreach ($p in @(@("disk-lightglue-onnx-1.0.0", $Pack), @("loftr-outdoor-onnx-1.0.0", $PackLoftr))) {
+        Write-Host "=== teste da placa de vídeo: $($p[0])"
+        $prova = & .venv\Scripts\python -m dsgeorref ops modelpack-probe "infra\ai\model-packs\$($p[0]).json" --dir $p[1] --registry infra\ai\matcher-registry.json | Out-String
+        if ($LASTEXITCODE -ne 0) { throw "a placa de vídeo não passou no teste: $prova" }
+        $prova = $prova | ConvertFrom-Json
+        Write-Host "   passou: ONNX Runtime $($prova.matcher.runtime_version), $($prova.matches) pontos, $($prova.seconds_two_runs) s"
+    }
+}
 
 $Inicio = Get-Date
 $Onde = "$Saida\onde"

@@ -7,7 +7,8 @@ block by block. Same rule as the authors' code: a match is the best of its row a
 column, above THRESHOLD, and never within BORDER cells of an edge.
 """
 
-from typing import NamedTuple
+from pathlib import Path
+from typing import Any, NamedTuple
 
 import numpy as np
 from numpy.typing import NDArray
@@ -16,6 +17,7 @@ THRESHOLD = 0.2
 TEMPERATURE = 0.1
 BORDER = 2  # cells
 BLOCK = 1024  # rows at a time
+GRAPH = Path(__file__).with_name("dual_softmax.onnx")  # tools/modelpacks/build_dual_softmax.py
 
 
 class Coarse(NamedTuple):
@@ -53,6 +55,28 @@ def mutual_best(
         best[start : start + BLOCK] = rows.argmax(axis=1)
         value[start : start + BLOCK] = rows.max(axis=1)
         column = np.maximum(column, rows.max(axis=0))
+    return _kept(best, value, column, allowed)
+
+
+def mutual_best_on_card(
+    card: Any,
+    a: NDArray[np.float32],
+    b: NDArray[np.float32],
+    allowed: tuple[NDArray[np.bool_], NDArray[np.bool_]],
+) -> Coarse:
+    """The same, by the session of GRAPH on the video card (EPIC-101): on the processor it would
+    take longer than all the rest of the match, which the card does."""
+    scale = np.asarray(1.0 / (a.shape[1] * TEMPERATURE), np.float32)
+    best, value, column = card.run(None, {"a": a, "b": b, "scale": scale})
+    return _kept(best, value, column, allowed)
+
+
+def _kept(
+    best: NDArray[np.int64],
+    value: NDArray[np.float32],
+    column: NDArray[np.float32],
+    allowed: tuple[NDArray[np.bool_], NDArray[np.bool_]],
+) -> Coarse:
     keep = (value > THRESHOLD) & (value == column[best]) & allowed[0] & allowed[1][best]
     first = np.flatnonzero(keep)
     return Coarse(first, best[first], value[first])

@@ -1968,6 +1968,34 @@
       "en": "how many sheets away from them (default 3)",
       "pt-BR": "até quantas folhas de distância delas (padrão 3)"
     },
+    "cmd.ops.lot-references": {
+      "en": "find and download the first reference scenes of a lot, from where its photos fall (EPIC-101)",
+      "pt-BR": "acha e baixa as primeiras cenas de referência do lote, por onde as fotos caem (EPIC-101)"
+    },
+    "arg.lotm_positions": {
+      "en": "where each photo falls: lot-location or photo-positions document",
+      "pt-BR": "onde cada foto cai: documento lot-location ou photo-positions"
+    },
+    "arg.lotr_out": {
+      "en": "folder for the search, the ledger and the scenes; called again, it goes on",
+      "pt-BR": "pasta da busca, do registro e das cenas; chamada de novo, continua"
+    },
+    "arg.lotr_photo_km": {
+      "en": "side of the ground a photo covers, in km (default 16)",
+      "pt-BR": "lado do terreno que uma foto cobre, em km (padrão 16)"
+    },
+    "arg.lotr_months": {
+      "en": "first and last month of the scenes (the dry season: 5 9)",
+      "pt-BR": "primeiro e último mês das cenas (a seca: 5 9)"
+    },
+    "arg.lotr_parallel": {
+      "en": "scenes downloaded at the same time (default 3)",
+      "pt-BR": "cenas baixadas ao mesmo tempo (padrão 3)"
+    },
+    "arg.lotr_tries": {
+      "en": "tries per scene (default 3)",
+      "pt-BR": "tentativas por cena (padrão 3)"
+    },
     "arg.readme_final": {
       "en": "the delivery folder (entrega/final)",
       "pt-BR": "a pasta da entrega (entrega/final)"

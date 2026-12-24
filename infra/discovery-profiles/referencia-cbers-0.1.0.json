@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "referencia-cbers",
+  "profile_version": "0.1.0",
+  "provisional": true,
+  "sources": [
+    {
+      "source_id": "cbers4a-wpm-pan",
+      "label": "CBERS-4A WPM pancromático (INPE)",
+      "sensor": "WPM PAN",
+      "gsd_m": 2.0,
+      "years": [
+        2020,
+        null
+      ],
+      "access": "public",
+      "provider_id": "inpe-bdc",
+      "class_id": "cbers4a-wpm-l4-pan"
+    }
+  ],
+  "weights": {
+    "coverage": 0.4,
+    "cloud": 0.15,
+    "epoch": 0.2,
+    "resolution": 0.15,
+    "source": 0.1
+  },
+  "epoch_scale_years": 10.0,
+  "default_epoch_year": 1960,
+  "unknown_cloud": 50.0,
+  "grid": 5,
+  "min_coverage": 0.95,
+  "steps": [
+    {
+      "max_cloud": 10.0,
+      "epoch_margin_years": null,
+      "sources": [
+        "cbers4a-wpm-pan"
+      ],
+      "aoi_growth": 0.0
+    },
+    {
+      "max_cloud": 30.0,
+      "epoch_margin_years": null,
+      "sources": [
+        "cbers4a-wpm-pan"
+      ],
+      "aoi_growth": 0.0
+    }
+  ],
+  "budget": {
+    "queries": 4,
+    "scenes": 8,
+    "bytes": 16000000000
+  }
+}

@@ -30,8 +30,10 @@ from ..domain.locating import (
     area,
     disagreement,
     following,
+    half_turn,
     placed,
     turn_between,
+    turned,
 )
 from ..domain.placing import clear
 from ..domain.placing import placed as centres
@@ -110,13 +112,16 @@ def _found(lot: Lot, group: str, triage: Mapping[str, Any]) -> tuple[Hypothesis,
         raise MosaicError(f"a busca de {group} é de outro mosaico: apague a pasta dela")
     sizes = {p["name"]: (int(p["width"]), int(p["height"])) for p in lot.document["photos"]}
     canvas = int(mosaic["width"]), int(mosaic["height"])
+    level = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+    lies = {n: turn_between(sizes[n], level, m) for n, m in mosaic["to_mosaic"].items()}
     wanted = lot.chosen.get(group)
     kept = [c for c in triage["candidates"] if wanted in (None, c["mi"])]
     return tuple(
         Hypothesis(group, c["mi"], int(c["inliers"]),
                    centres(c["footprint"], canvas, mosaic["to_mosaic"], sizes),
                    tuple((float(x), float(y)) for x, y in c["footprint"]),
-                   float(c["rotation_deg"]))
+                   float(c["rotation_deg"]),
+                   {n: half_turn(float(c["rotation_deg"]) + t) for n, t in lies.items()})
         for c in kept[: int(lot.profile["candidates"])]
     )  # fmt: skip
 
@@ -156,7 +161,7 @@ def _turn(lot: Lot, group: str, lead: str, searches: Sequence[Search]) -> float 
         return None
     photo = next(p for p in lot.document["photos"] if p["name"] == both[0])
     between = turn_between((photo["width"], photo["height"]), here[both[0]], there[both[0]])
-    return round((best.turn_deg + between + 180.0) % 360.0 - 180.0, 1)
+    return half_turn(best.turn_deg + between)
 
 
 def _todo(
@@ -250,7 +255,7 @@ def _rows(lot: Lot, chosen: Sequence[Hypothesis], why: Mapping[str, str]) -> lis
 def _written(
     lot: Lot, out: Path, chosen: Sequence[Hypothesis], why: Mapping[str, str]
 ) -> dict[str, Any]:
-    where = placed(chosen)
+    where, turns = placed(chosen), turned(chosen)
     names = [p["name"] for p in lot.document["photos"]]
     feet = [h.footprint for h in chosen]
     ground = area(feet, float(lot.profile["margin_km"])) if feet else None
@@ -262,7 +267,7 @@ def _written(
         "sheets": sorted({h.mi for h in chosen}),
         "area": ground,
         "photos": [
-            {"name": n, "longitude": round(x, 5), "latitude": round(y, 5)}
+            {"name": n, "longitude": round(x, 5), "latitude": round(y, 5), "turn_deg": turns[n]}
             for n, (x, y) in where.items()
         ],
         "without_position": sorted(set(names) - set(where)),

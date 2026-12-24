@@ -40,10 +40,12 @@ param(
     [Parameter(Mandatory = $true)][string]$Saida,
     [string[]]$Folha = @(),
     [switch]$ManterGrupos,
+    [switch]$Cuda,
     [int]$Threads = 4
 )
 
 $ErrorActionPreference = "Stop"
+if ($Cuda) { $env:DSGEOREF_AI_DEVICE = "cuda" }
 Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
 $env:PYTHONPATH = "src\backend;src\geo;src\ai"
 $env:PYTHONUTF8 = "1"

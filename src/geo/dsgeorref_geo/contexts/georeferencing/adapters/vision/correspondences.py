@@ -14,6 +14,7 @@ matcher did.
 from dataclasses import dataclass
 from typing import Protocol
 
+import cv2
 import numpy as np
 from numpy.typing import NDArray
 
@@ -99,17 +100,40 @@ def correspondences(
     )
 
 
+def _upright(shape: tuple[int, int], turn_deg: float) -> tuple[Points, tuple[int, int]]:
+    """The affine (2 x 3, pixel centres) that turns an image clockwise by `turn_deg`, and the
+    size (width, height) of the canvas that holds all of it."""
+    height, width = shape
+    a = np.radians(turn_deg)
+    turn = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]])
+    corners = np.array([[0, 0], [width - 1, 0], [width - 1, height - 1], [0, height - 1]], float)
+    there = corners @ turn.T
+    low = there.min(axis=0)
+    size = np.ceil(np.round(there.max(axis=0) - low, 6)).astype(int) + 1
+    return np.hstack([turn, -low[:, None]]), (int(size[0]), int(size[1]))
+
+
 def external_correspondences(
     target: TargetImage,
     reference: ReferenceWindow,
     profile: MatchingProfile,
     matcher: ExternalMatcher,
+    turn_deg: float = 0.0,
 ) -> MatchSet:
-    """The MatchSet of an external matcher, kept only inside both masks."""
+    """The MatchSet of an external matcher, kept only inside both masks. A photo known not to
+    lie north up is shown to it turned by `turn_deg` (EPIC-101: the matchers only know photos
+    near the reference's own orientation); its points come back to the photo as it is."""
     terrain = target_terrain(target, profile)
     valid = reference_mask(reference.valid, profile.preparation.reference_nodata_erode_px)
-    ta, rb, a, b = matcher.match(target.gray, terrain, reference.gray, valid)
+    seen, ground = target.gray, terrain
+    if turn_deg:
+        matrix, size = _upright(target.gray.shape, turn_deg)
+        seen = np.asarray(cv2.warpAffine(seen, matrix, size, flags=cv2.INTER_LINEAR), np.uint8)
+        ground = np.asarray(cv2.warpAffine(ground, matrix, size, flags=cv2.INTER_NEAREST), np.uint8)
+    ta, rb, a, b = matcher.match(seen, ground, reference.gray, valid)
     ta, rb = np.asarray(ta, np.float64).reshape(-1, 2), np.asarray(rb, np.float64).reshape(-1, 2)
+    if turn_deg:
+        ta = (ta - matrix[:, 2]) @ matrix[:, :2]  # the inverse of a rotation is its transpose
     if len(ta) != len(rb):
         raise ValueError("o casador externo devolveu listas de pontos de tamanhos diferentes")
     keep = _inside(ta, terrain) & _inside(rb, valid)

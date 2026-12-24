@@ -140,7 +140,8 @@
         "required": [
           "name",
           "longitude",
-          "latitude"
+          "latitude",
+          "turn_deg"
         ],
         "properties": {
           "name": {
@@ -156,6 +157,12 @@
             "type": "number",
             "minimum": -90,
             "maximum": 90
+          },
+          "turn_deg": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Giro, em graus no sentido horário, que põe a foto com o norte para cima. Uma faixa voada no sentido contrário dá perto de 180."
           }
         }
       }
