@@ -29,10 +29,11 @@ do lote).
 - **`lote-completar.ps1`** (EPIC-101, ADR-075 D16 e D17): a cascata chama no fim, e ele também roda
   sozinho sobre uma cascata pronta. Entrega as revisáveis de terreno plano que encaixam nas vizinhas
   e casa as fotos que sobraram com as vizinhas já entregues, em passadas, até ninguém mais entrar.
-- **`-Ajuste`** (EPIC-099, ADR-076; desligado): antes das vizinhas, usa as fotos entregues como âncoras do
+- **Ajuste do mosaico** (EPIC-099, ADR-076; ligado, `-SemAjuste` desliga): antes das vizinhas, usa as fotos entregues como âncoras do
   mosaico relativo e procura de novo as que faltam onde o ajuste diz que elas caem (`ops lot-look-again`),
   com as imagens que o lote já tem. A foto só entra pelos próprios pontos, pelo SGV e pelas vizinhas.
-- **`-PackTexto`** (com `-Ajuste`): pasta do leitor de texto (`infra/ai/README.md`). As fotos que nem o
+  Sem mosaico, ou se este passo falhar, o roteiro avisa e o lote segue.
+- **`-PackTexto`** (opcional): pasta do leitor de texto (`infra/ai/README.md`). As fotos que nem o
   ajuste posiciona são lidas: os números escritos nelas e nas vizinhas dizem onde caem; os nomes de
   lugar, perguntados ao IBGE, são o último recurso. Sem ela, essas fotos ficam sem sugestão.
 - **`entrega\final`** (na cascata): por foto, só os arquivos da tentativa que vale na última conferência. O `tentativas.txt` liga o número de cada tentativa da `cascata.json` à pasta dela.

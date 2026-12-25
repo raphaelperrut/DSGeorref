@@ -29,8 +29,9 @@
 # licenca, datas (por foto) e observacoes; o que faltar sai como "não informado".
 # Antes do LEIA-ME.txt, lote-completar.ps1 aproveita as revisáveis de terreno plano e casa as que faltam
 # com as fotos vizinhas já entregues (EPIC-101, ADR-075 D16, D17).
-# -Ajuste (EPIC-099, desligado) usa antes o mosaico relativo de -Mosaico, ajustado às entregues,
-# para procurar de novo as que faltam. Só é ligado por padrão quando o ganho estiver provado.
+# Antes das vizinhas (EPIC-099), o mosaico relativo de -Mosaico, ajustado às entregues, serve
+# para procurar de novo as que faltam; -SemAjuste desliga, e sem -Mosaico o passo é pulado.
+# -PackTexto (opcional) lê os números e nomes escritos nas que nem assim têm lugar.
 # Com -Baixar, as cenas que faltam são baixadas sem perguntar (política automática: só fonte
 # gratuita, autorizada e dentro dos limites). Sem ele, as cenas vêm das -Pastas.
 # -Alternativas é onde ficam as referências preparadas, dentro de -Raiz (padrão: alternativas).
@@ -62,7 +63,7 @@ param(
     [string]$Alternativas = "",
     [switch]$Baixar,
     [switch]$ManterTentativas,
-    [switch]$Ajuste,
+    [switch]$SemAjuste,
     [string]$PackTexto = "",
     [string]$Mosaico = "",
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json"
@@ -70,9 +71,9 @@ param(
 
 $ErrorActionPreference = "Stop"
 if (Test-Path $Saida) { throw "$Saida já existe: escolha outra -Saida" }
+if ($PackTexto -and -not (Test-Path $PackTexto)) { throw "não encontrado: $PackTexto" }
 $Rodada0 = "$Saida\rodada-0"
 if (-not $Alternativas) { $Alternativas = "$Raiz\alternativas" }
-if ($Ajuste -and -not (Test-Path "$Mosaico\mosaico-relativo.json")) { throw "-Ajuste precisa de -Mosaico, a pasta do mosaico relativo" }
 if ($Dica.Count -eq 0 -and -not $Posicoes) { throw "diga onde o lote cai: -Dica por foto, ou -Posicoes (lote-nacional.ps1)" }
 & "$PSScriptRoot\lote-operacional.ps1" -Raiz $Raiz -Fotos $Fotos -Cenas $Cenas -Decada $Decada `
     -Pack $Pack -Projeto $Projeto -Saida $Rodada0 -Lote "$Lote-0" -JanelaKm $JanelaKm `
@@ -295,7 +296,7 @@ if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -joi
 # e a página.
 & "$PSScriptRoot\lote-completar.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
     -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes `
-    -Ajuste:$Ajuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -PackTexto $PackTexto -Threads $Threads
+    -SemAjuste:$SemAjuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -PackTexto $PackTexto -Threads $Threads
 if (-not $ManterTentativas) {
     # das outras tentativas ficam só os relatórios
     Get-ChildItem $Entrega -Directory -Filter "rodada-*" | Get-ChildItem -File -Filter "*.tif" | Remove-Item

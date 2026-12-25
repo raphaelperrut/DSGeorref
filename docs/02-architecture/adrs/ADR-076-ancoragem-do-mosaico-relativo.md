@@ -17,7 +17,7 @@ O Owner aceitou com uma condição: nada disso pode piorar o que já funciona.
 
 1. Uma foto aceita nunca é refeita. O ajuste só fala das fotos sem arquivo ou que discordam das vizinhas.
 2. O ajuste não gera GeoTIFF. Ele diz onde procurar de novo; o casamento, o SGV e a conferência entre vizinhas continuam decidindo.
-3. Nasce desligado: nos roteiros de lote, só roda com `-Ajuste`; sem ele a cascata segue igual.
+3. Nasce desligado. **Ligado por ordem do Owner em 25/12/2026**, depois da prova do lote 4: roda em todo lote, e `-SemAjuste` desliga. Sem mosaico relativo, ou se este passo falhar, o lote segue sem ele.
 4. Só é ligado com ganho provado nas 103 fotos do AST10-CG, nas 14 de Piracanjuba e no AST-10. Se uma foto piorar, fica desligado.
 5. Nada já entregue é trocado sem ordem do Owner.
 
@@ -33,7 +33,7 @@ O Owner aceitou com uma condição: nada disso pode piorar o que já funciona.
   - **Leitura:** `ops relative-mosaic-read`, com o PP-OCRv3 em ONNX num ModelPack à parte (`provisional`, opcional). Lê inteiras as fotos sem posição e as que têm o número citado nelas; das outras, só os cantos. Um número só vale lido em pelo menos duas passadas.
   - **Números:** a anotação fica na reta entre os dois centros, perto da metade; a proporção é medida nas fotos já posicionadas. Um número sozinho não posiciona ninguém, porque um algarismo mal lido é outra foto. Dois que concordam posicionam, desde que a foto fique com o giro de alguma já posicionada; com três ou mais, o que discorda sai. A foto sem anotação cai entre as de número anterior e seguinte da mesma faixa.
   - **Nomes:** perguntados um a um ao Banco de Nomes Geográficos do IBGE (`ops relative-mosaic-names`); só o nome sai do computador. Valem com dois ou mais que caiam perto um do outro, como estão escritos, e num lugar só do país.
-  - Nos roteiros, só com `-Ajuste` e `-PackTexto`.
+  - Nos roteiros, opcional: só com `-PackTexto`.
 
 ## Medições (25/12/2026)
 
@@ -57,7 +57,7 @@ Nenhuma foto foi aceita no lugar errado. As duas recusadas do AST10-CG tinham en
 
 Só a posição pelos números, sem casamento: 9 de 9 no AST10-CG (390 m na mediana, 976 m na pior), 5 de 14 em Piracanjuba e 9 de 23 no AST-10 (2.594 m na pior). Lá as fotos citam a segunda vizinha, não a primeira. Por isso a incerteza de um número é sempre de 1.000 m ou mais, por mais anotações que concordem.
 
-O `-Ajuste` continua desligado até o Owner decidir.
+Com essa prova, o Owner ligou o ajuste por padrão e manteve a leitura (`-PackTexto`) opcional.
 
 ## Limites
 

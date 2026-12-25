@@ -263,8 +263,6 @@ def test_the_proof_in_the_three_sets_has_no_photo_accepted_in_the_wrong_place() 
         assert row["accepted"] + row["reviewable"] + row["rejected"] == row["photos"]
         assert row["wrong_accepted"] == 0 and row["accepted"] > row["photos"] / 2
         assert row["centre_error_max_m"] < 100
-    script = (ROOT / "infra/lots/lote-completar.ps1").read_text(encoding="utf-8")
-    assert "[switch]$Ajuste" in script  # and still off: that is for the Owner to say
 
 
 def test_the_photos_are_only_read_when_asked_and_when_the_adjustment_is_not_enough() -> None:

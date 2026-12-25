@@ -11,13 +11,14 @@
 #    câmera e render como em qualquer rodada (passada-N). Primeiro entram as aceitas; quando não há
 #    mais nenhuma, as revisáveis. Cada foto que entra serve de vizinha na passada seguinte, até
 #    ninguém mais entrar.
-# 1a. Com -Ajuste, e só então (EPIC-099, ADR-076): as fotos entregues viram âncoras do mosaico
+# 1a. O ajuste (EPIC-099, ADR-076; -SemAjuste desliga): as fotos entregues viram âncoras do mosaico
 #    relativo (-Mosaico), e o ajuste diz onde cai cada foto sem arquivo. lot-look-again a casa de
 #    novo com as imagens de referência que o lote já tem, numa janela em volta desse lugar. Nada é
 #    baixado. Vale a pena antes das vizinhas, porque a evidência vem do satélite e não herda o erro
 #    da foto ao lado. A foto sem posição na busca também entra. O ajuste é só a janela: a foto
-#    passa pelos próprios pontos, pelo SGV e pela câmera. Sem o -Ajuste nada disto roda.
-#    Com -PackTexto também, a foto que nem o ajuste posiciona, por não se ligar a nenhuma entregue, é
+#    passa pelos próprios pontos, pelo SGV e pela câmera. Sem -Mosaico ou -Pack,
+#    ou se algo falhar aqui, o roteiro avisa e segue para as vizinhas.
+#    Com -PackTexto (opcional), a foto que nem o ajuste posiciona, por não se ligar a nenhuma entregue, é
 #    lida: o número dela e os das vizinhas, escritos à mão na época, dizem onde ela cai entre as já
 #    posicionadas. Se nem assim, os nomes de lugar escritos nela são perguntados ao banco de nomes do
 #    IBGE (só o nome sai do computador; sem internet, o lote segue). Também é só a janela.
@@ -40,7 +41,7 @@ param(
     [string]$Posicoes = "",
     [string]$Informacoes = "",
     [int]$MaxPassadas = 8,
-    [switch]$Ajuste,
+    [switch]$SemAjuste,
     [string]$Mosaico = "",
     [string]$Pack = "",
     [string]$PackLoftr = "",
@@ -52,9 +53,14 @@ param(
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path "$Cascata\tentativas.txt")) { throw "$Cascata não é uma cascata terminada" }
 if (-not (Test-Path $Projeto)) { throw "projeto não encontrado: $Projeto" }
+$Ajuste = -not $SemAjuste
 if ($Ajuste) {
-    if (-not $Mosaico -or -not (Test-Path "$Mosaico\mosaico-relativo.json")) { throw "-Ajuste precisa de -Mosaico, a pasta do mosaico relativo (onde\mosaico)" }
-    if (-not $Pack -or -not (Test-Path $Pack)) { throw "-Ajuste precisa de -Pack" }
+    $Falta = if (-not $Mosaico -or -not (Test-Path "$Mosaico\mosaico-relativo.json")) { "-Mosaico, a pasta do mosaico relativo (onde\mosaico)" }
+        elseif (-not $Pack -or -not (Test-Path $Pack)) { "-Pack" }
+    if ($Falta) {
+        Write-Host "   sem o ajuste do mosaico: falta $Falta"
+        $Ajuste = $false
+    }
     if ($PackTexto -and -not (Test-Path $PackTexto)) { throw "-PackTexto não encontrado: $PackTexto (tools\modelpacks\fetch_text_reader.py)" }
 }
 
@@ -255,55 +261,64 @@ if ((Ultima) -and -not $SoVizinhas) {
 }
 
 if ((Ultima) -and $Ajuste) {
-    Write-Host "=== o mosaico ajustado às entregues diz onde procurar de novo"
-    $K = @(Get-ChildItem $Cascata -Directory -Filter "ajuste-*").Count + 1
-    $achado = Procurar $K
-    if ($achado) {
-        $Base = $achado.manifest
-        # uma foto que a busca não achou entra no lote agora
-        foreach ($a in (Ler $Base).assets) {
-            if ($a.role -eq "target") { $Alvos[$a.asset_id] = [System.IO.Path]::GetFileNameWithoutExtension($a.path) }
-        }
-        $Sem = SemArquivo
-        $daMascara = @()
-        foreach ($par in (Ler $Base).pairs) { if ($Sem -contains $par.target_asset_id) { $daMascara += @("--pair", $par.pair_id) } }
-        $Mascaras = "$Cascata\ajuste\mascaras-$K"
-        $null = Ops "georef-masks" "$Cascata\ajuste\mascaras-$K.json" (@($Base, "--mask-profile", $PerfilMascara, "--out", $Mascaras, "--root", $Raiz) + $daMascara)
-        # da referência mais fina para a mais grossa; quem já entrou não se repete
-        foreach ($grupo in (@($achado.pairs) | Group-Object { [Math]::Max(8.0, [double]$_.gsd_m) } | Sort-Object { [double]$_.Group[0].gsd_m })) {
-            $Sem = SemArquivo
-            $doLote = @((Ler $Base).pairs | Where-Object { $Sem -contains $_.target_asset_id } | ForEach-Object { $_.pair_id })
-            $Selecao = @()
-            foreach ($p in $grupo.Group) { if ($doLote -contains $p.pair_id) { $Selecao += @("--pair", $p.pair_id) } }
-            if ($Selecao.Count -eq 0) { continue }
-            $R = "$Cascata\ajuste-$K"
-            New-Item -ItemType Directory -Force $R | Out-Null
-            $Gsd = [Math]::Max(8.0, ($grupo.Group | ForEach-Object { [double]$_.gsd_m } | Measure-Object -Maximum).Maximum)
-            Write-Host "-- ajuste-$K`: $($Selecao.Count / 2) pares; resolução de trabalho $Gsd m"
-            $perfil = Ler $PerfilIA
-            $perfil.profile_id = "$($perfil.profile_id)-alternativa"
-            $perfil.provisional = $true
-            $perfil.preparation.working_gsd_m = $Gsd
-            $PerfilAlt = Join-Path (Resolve-Path $R) "perfil-alternativa.json"
-            [System.IO.File]::WriteAllText($PerfilAlt, ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
-            $null = Ops "georef-estimation-sweep" "$R\varredura-ia.json" (@($Base, "--profile", $PerfilAlt, "--out", "$R\ia", "--root", $Raiz, "--masks", $Mascaras, "--grid", "USAC_MAGSAC:5", "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads") + $Selecao)
-            $Cand = "$R\ia\usac_magsac-5px"
-            $Vered = "$R\vereditos"
-            $null = Ops "georef-verify" "$R\verify.json" @($Base, "--candidates", $Cand, "--sgv-profile", $SGV, "--out", $Vered, "--masks", $Mascaras, "--root", $Raiz)
-            $null = Entrar "ajuste-$K" $Base $Cand $Vered $R "" $Sem
-            if ($PackLoftr) {
-                $CandL = "$R\loftr"
-                $null = Ops "georef-escalate" "$R\escalonamento.json" @($Base, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--root", $Raiz, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads", "--max-pairs", "1000")
-                $Esc = Ler "$R\escalonamento.json"
-                if (-not $Esc.available) { throw "o LoFTR não roda aqui: $($Esc.unavailable_reason)" }
-                if ($Esc.escalated -gt 0) {
-                    $VeredL = "$R\vereditos-loftr"
-                    $null = Ops "georef-verify" "$R\verify-loftr.json" @($Base, "--candidates", $CandL, "--sgv-profile", $SGV, "--out", $VeredL, "--masks", $Mascaras, "--root", $Raiz)
-                    $null = Entrar "ajuste-$K-loftr" $Base $CandL $VeredL $R "-loftr" (SemArquivo)
-                }
+    $Antes = @{ base = $Base; mascaras = $Mascaras; alvos = $Alvos.Clone() }
+    $Pronto = $false
+    try {
+        Write-Host "=== o mosaico ajustado às entregues diz onde procurar de novo"
+        $K = @(Get-ChildItem $Cascata -Directory -Filter "ajuste-*").Count + 1
+        $achado = Procurar $K
+        if ($achado) {
+            $Base = $achado.manifest
+            # uma foto que a busca não achou entra no lote agora
+            foreach ($a in (Ler $Base).assets) {
+                if ($a.role -eq "target") { $Alvos[$a.asset_id] = [System.IO.Path]::GetFileNameWithoutExtension($a.path) }
             }
-            $K++
+            $Sem = SemArquivo
+            $daMascara = @()
+            foreach ($par in (Ler $Base).pairs) { if ($Sem -contains $par.target_asset_id) { $daMascara += @("--pair", $par.pair_id) } }
+            $Mascaras = "$Cascata\ajuste\mascaras-$K"
+            $null = Ops "georef-masks" "$Cascata\ajuste\mascaras-$K.json" (@($Base, "--mask-profile", $PerfilMascara, "--out", $Mascaras, "--root", $Raiz) + $daMascara)
+            $Pronto = $true
+            # da referência mais fina para a mais grossa; quem já entrou não se repete
+            foreach ($grupo in (@($achado.pairs) | Group-Object { [Math]::Max(8.0, [double]$_.gsd_m) } | Sort-Object { [double]$_.Group[0].gsd_m })) {
+                $Sem = SemArquivo
+                $doLote = @((Ler $Base).pairs | Where-Object { $Sem -contains $_.target_asset_id } | ForEach-Object { $_.pair_id })
+                $Selecao = @()
+                foreach ($p in $grupo.Group) { if ($doLote -contains $p.pair_id) { $Selecao += @("--pair", $p.pair_id) } }
+                if ($Selecao.Count -eq 0) { continue }
+                $R = "$Cascata\ajuste-$K"
+                New-Item -ItemType Directory -Force $R | Out-Null
+                $Gsd = [Math]::Max(8.0, ($grupo.Group | ForEach-Object { [double]$_.gsd_m } | Measure-Object -Maximum).Maximum)
+                Write-Host "-- ajuste-$K`: $($Selecao.Count / 2) pares; resolução de trabalho $Gsd m"
+                $perfil = Ler $PerfilIA
+                $perfil.profile_id = "$($perfil.profile_id)-alternativa"
+                $perfil.provisional = $true
+                $perfil.preparation.working_gsd_m = $Gsd
+                $PerfilAlt = Join-Path (Resolve-Path $R) "perfil-alternativa.json"
+                [System.IO.File]::WriteAllText($PerfilAlt, ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
+                $null = Ops "georef-estimation-sweep" "$R\varredura-ia.json" (@($Base, "--profile", $PerfilAlt, "--out", "$R\ia", "--root", $Raiz, "--masks", $Mascaras, "--grid", "USAC_MAGSAC:5", "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads") + $Selecao)
+                $Cand = "$R\ia\usac_magsac-5px"
+                $Vered = "$R\vereditos"
+                $null = Ops "georef-verify" "$R\verify.json" @($Base, "--candidates", $Cand, "--sgv-profile", $SGV, "--out", $Vered, "--masks", $Mascaras, "--root", $Raiz)
+                $null = Entrar "ajuste-$K" $Base $Cand $Vered $R "" $Sem
+                if ($PackLoftr) {
+                    $CandL = "$R\loftr"
+                    $null = Ops "georef-escalate" "$R\escalonamento.json" @($Base, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--root", $Raiz, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads", "--max-pairs", "1000")
+                    $Esc = Ler "$R\escalonamento.json"
+                    if (-not $Esc.available) { throw "o LoFTR não roda aqui: $($Esc.unavailable_reason)" }
+                    if ($Esc.escalated -gt 0) {
+                        $VeredL = "$R\vereditos-loftr"
+                        $null = Ops "georef-verify" "$R\verify-loftr.json" @($Base, "--candidates", $CandL, "--sgv-profile", $SGV, "--out", $VeredL, "--masks", $Mascaras, "--root", $Raiz)
+                        $null = Entrar "ajuste-$K-loftr" $Base $CandL $VeredL $R "-loftr" (SemArquivo)
+                    }
+                }
+                $K++
+            }
         }
+    } catch {
+        # é só uma ajuda: uma falha aqui não para o lote
+        Write-Host "   o ajuste parou e o lote segue sem ele: $($_.Exception.Message)"
+        if (-not $Pronto) { $Base = $Antes.base; $Mascaras = $Antes.mascaras; $Alvos = $Antes.alvos }
     }
 }
 
