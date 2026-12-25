@@ -419,9 +419,9 @@ function fill() {
   const ortho = lot.photos.filter(p => p.orthophoto).length;
   document.title = 'DSGeorref | ' + lot.title;
   $('title').textContent = lot.title;
-  $('tags').innerHTML = `<span class="${good === count ? 'success' : ''}">${good} de ${count} aceitas pelo SGV</span><span>Processado em ${esc(lot.processed)}</span>`;
+  $('tags').innerHTML = `<span class="${good === count ? 'success' : ''}">${plural(count, 'foto entregue', 'fotos entregues')}</span><span>Processado em ${esc(lot.processed)}</span>`;
   const kpi = (name, val, note) => `<div class="card kpi"><div class="eyebrow">${name}</div><div class="val">${esc(val)}</div><small>${esc(note)}</small></div>`;
-  $('kpis').innerHTML = kpi('Fotos aceitas', good + '/' + count, plural(ortho, 'ortofoto', 'ortofotos') + (count > ortho ? `, ${count - ortho} só por homografia` : ''))
+  $('kpis').innerHTML = kpi('Fotos entregues', count, plural(good, 'aceita', 'aceitas') + ' pelo SGV' + (count > good ? `, ${count - good} para conferir` : '') + '. ' + plural(ortho, 'ortofoto', 'ortofotos') + (count > ortho ? `, ${count - ortho} só por homografia` : ''))
     + kpi('Resolução', range('pixel_m', 'm'), 'Tamanho do pixel, não acurácia')
     + (lot.neighbours ? kpi('Encaixe entre vizinhas', num(lot.neighbours.median_m, 0) + ' m', 'Mediana do desencontro') : kpi('Encaixe entre vizinhas', '–', 'Não medido'))
     + (lot.located ? kpi('Localização automática', 'MI ' + lot.located.sheets.slice(0, 2).join(', ') + (lot.located.sheets.length > 2 ? '…' : ''), plural(lot.located.points, 'ponto coerente', 'pontos coerentes') + ' no melhor mosaico') : kpi('Pontos bons', num(lot.photos.reduce((a, p) => a + p.inliers, 0), 0), 'Soma de todas as fotos'));

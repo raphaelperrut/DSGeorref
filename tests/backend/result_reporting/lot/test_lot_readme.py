@@ -195,6 +195,8 @@ def test_the_page_carries_the_same_facts_and_needs_no_internet(lot: dict[str, Pa
     assert first["extent"] == pytest.approx([-49.1, -17.52, -48.98, -17.4])
     assert second["verdict"] == "reviewable" and second["camera_px"] is None
     assert facts["missing"] == ["foto-c"] and facts["located"] is None
+    # a reviewable photo was delivered too: "1/2" read as if one were missing
+    assert "kpi('Fotos entregues', count," in html and "para conferir" in html
     assert "GEORREFERENCIAMENTO - LOTE-TESTE" in html and "{{" not in html
     # nothing is fetched, and every link inside the page has where to go
     assert "src=" not in html and "@import" not in html and "url(" not in html
