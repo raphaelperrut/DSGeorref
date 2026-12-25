@@ -272,8 +272,8 @@ def test_the_photos_are_only_read_when_asked_and_when_the_adjustment_is_not_enou
         assert '[string]$PackTexto = ""' in texts[name] and "-PackTexto $PackTexto" in texts[name]
     script = texts["lote-completar.ps1"]
     # one place asks for it, after the adjustment and before the photos are looked for again
-    asked = "if ($PackTexto -and @((Ler $ajustado).without_suggestion).Count -gt 0)"
-    assert script.count("Anotado $K $ajustado") == script.count(asked) == 1
+    asked = "if ($PackTexto -and @((Ler $sugestoes).without_suggestion).Count -gt 0)"
+    assert script.count("Anotado $K $sugestoes") == script.count(asked) == 1
     steps = [
         script.index(s) for s in ('Ops "relative-mosaic-adjust"', asked, 'Ops "lot-look-again"')
     ]

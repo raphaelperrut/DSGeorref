@@ -5,7 +5,7 @@
 - **Owner normativo:** `ADR-076`, sob a ADR-049 (grafo, otimização e ancoragem)
 - **Bounded Context:** `BC-008` — Mosaico Relativo
 - **Relacionadas:** ADR-045 (homografia), ADR-048 (SGV), ADR-070 (pontos de controle), ADR-075 (localização por grupos)
-- **Requisitos:** `REQ-ANC-001`, `REQ-ANC-002`, `REQ-ANC-003`, `REQ-ANC-004`, `REQ-ANC-006`, `REQ-ANC-007`
+- **Requisitos:** `REQ-ANC-001`, `REQ-ANC-002`, `REQ-ANC-003`, `REQ-ANC-004`, `REQ-ANC-006`, `REQ-ANC-007`, `REQ-ANC-008`
 
 ## Contexto
 
@@ -42,6 +42,15 @@ O Owner aceitou com uma condição: nada disso pode piorar o que já funciona.
   - **Ganho e parada:** o efeito de uma âncora na incerteza não depende do que ela vai dizer, só de onde está. Por isso dá para escolher antes a foto que mais ajuda, e a seguinte como se a primeira já estivesse marcada. Para quando os quatro passam, quando mais uma tira menos de 5% da dúvida, ou em cinco por vez.
   - **Conflitos por tipo:** `outlier`, `tie` e `split`, com o peso que restou a cada foto. Nada é resolvido por média; num empate, nenhuma é usada e a pessoa confere.
   - É só conselho (`anchor-plan` 1.0.0, `role: advice`). No fim do lote, o roteiro diz em quais fotos marcar pontos ajudaria.
+- **D7, pontos marcados por uma pessoa (EPIC-100, Owner, 25/12/2026):** sempre em dois passos, `ops relative-mosaic-anchor-edit --preview` e `--accept`.
+  - **A prévia não muda nada.** Diz quantas fotos ganham lugar, com que incerteza, quanto cada uma anda e o que contradiz as âncoras que existem (`anchor-impact` 1.0.0).
+  - **Só vale a prévia vista.** Se os pontos, o conjunto ou o mosaico mudaram depois, é recusada. Se ela diz que há contradição, também: corrige-se e faz-se outra.
+  - **Histórico:** cada edição é um conjunto novo, que aponta o anterior. Nada é regravado.
+  - **Só a parte afetada** é resolvida de novo; os outros componentes ficam iguais, até o último algarismo.
+  - **Ponto trocado:** com quatro pontos ou mais, o que fica longe de onde os outros da mesma foto o põem é apontado pelo ID do QGIS.
+  - **Foto sem sobreposição** com nenhuma outra é posicionada pelos próprios pontos.
+  - **Precisão da mão:** o perfil `ancoragem-0.2.0` supõe 150 m por foto marcada, não 30.
+  - No lote: `lote-marcar.ps1` mostra a prévia e, com `-Valer`, procura de novo as que faltam. Os pontos só dizem onde procurar; a foto entra pelo casamento, pelo SGV e pelas vizinhas (trava 2).
 
 ## Medições (25/12/2026)
 
@@ -80,6 +89,14 @@ Com essa prova, o Owner ligou o ajuste por padrão e manteve a leitura (`-PackTe
 
 Com o plano, nenhuma foto ficou fora da janela de busca. Os pontos da entrega fizeram o papel dos marcados à mão, que podem ser menos precisos. Medido num lote só, e os limites do perfil também.
 
+### Marcação à mão (EPIC-100, lote 2)
+
+`infra/benchmarks/mosaics/benchmark-epic-100-marcacao.json`, com os pontos reais de 36 fotos do AST10-CG e um erro sorteado no lugar da mão da pessoa.
+
+- **Um ponto trocado entre quatro:** apontado em 139 de 144 a 700 m, em 143 a 1 km e em 80 a 500 m. Alarme falso com 100 m de imprecisão: 3 em 180.
+- **Foto inteira no lugar errado:** apontada em 39 de 40 a 2 km ou mais, e em 32 de 40 a 1 km.
+- **Marcação boa recusada, com 100 m de imprecisão:** 20 de 40 com o perfil antigo, nenhuma com o novo. Com 150 m, 5 de 40.
+
 ## Limites
 
 - O erro é medido contra a própria entrega no AST10-CG e em Piracanjuba. Só o AST-10 tem gabarito, e lá as âncoras das vizinhas vieram dele.
@@ -88,4 +105,5 @@ Com o plano, nenhuma foto ficou fora da janela de busca. Os pontos da entrega fi
 - Os números dependem de quem anotou: sem número próprio legível, a foto fica sem sugestão.
 - Uma âncora errada por menos de uns 500 m pode passar. A previsão ao lado dela erra por centenas de metros, dentro da janela de busca, e o SGV julga a foto.
 - Com só duas fotos ancoradas, um erro de até uns 5% da distância entre elas não aparece: não há uma terceira para desmentir.
-- Uma foto que não se sobrepõe a nenhuma outra não ganha nada com isto.
+- Uma foto que não se sobrepõe a nenhuma outra não ganha nada com isto, a não ser que alguém marque pontos nela.
+- Pontos marcados não georreferenciam a foto sozinhos. Se nem no lugar certo ela casa com o satélite ou com as vizinhas, continua sem arquivo.

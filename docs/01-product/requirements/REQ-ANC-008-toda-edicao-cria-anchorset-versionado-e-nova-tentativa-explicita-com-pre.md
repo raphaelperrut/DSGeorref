@@ -4,7 +4,7 @@
 - **Categoria:** `ANC`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-048`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Data/Jobs`
 
 ## Requisito

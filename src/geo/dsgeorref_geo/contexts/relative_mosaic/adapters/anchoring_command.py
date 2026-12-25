@@ -11,7 +11,7 @@ Exit 0 every unsettled photo has a suggestion (or there is none); 3 some do not;
 """
 
 import json
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +33,7 @@ from .grounding import Given, Grounded, ground
 from .reading import Stored, read_stored
 
 OK, SOME, UNUSABLE = 0, 3, 1
+ALONE = "sozinha-"  # the id of a photo that no other overlaps
 LEVEL = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
 
 
@@ -76,9 +77,14 @@ def _part(
 
 
 def components_of(
-    stored: Stored, document: Mapping[str, Any], profile: AnchoringProfile
+    stored: Stored,
+    document: Mapping[str, Any],
+    profile: AnchoringProfile,
+    only: Collection[str] | None = None,
 ) -> Iterator[tuple[str, Given, list[Grounded]]]:
-    """Each component of the mosaic with what pulls it, and its parts on the ground."""
+    """Each component of the mosaic with what pulls it, and its parts on the ground; only the
+    ones with a photo of `only`, when given. A photo no other overlaps is a component of its own
+    when a person placed points on it."""
     anchors: dict[str, list[Anchor]] = {}
     for anchor in parse_set(document, {n: f.size for n, f in stored.frames.items()}):
         anchors.setdefault(anchor.photo, []).append(anchor)
@@ -89,16 +95,24 @@ def components_of(
         if seen & set(photos):
             raise MosaicError("mosaico em grupos: use o do relative-mosaic, sem fotos repetidas")
         seen |= set(photos)
-        given: Given = (stored.of(mosaic), anchors, sizes, stored.scale, profile)
-        yield mosaic["id"], given, ground(photos, given)
+        if only is None or set(only) & set(photos):
+            given: Given = (stored.of(mosaic), anchors, sizes, stored.scale, profile)
+            yield mosaic["id"], given, ground(photos, given)
+    for name in sorted(set(anchors) - seen):
+        if anchors[name][0].kind == "operator" and (only is None or name in only):
+            alone: Given = ([], anchors, sizes, stored.scale, profile)
+            yield f"{ALONE}{name}", alone, ground([name], alone)
 
 
-def _adjusted(
-    stored: Stored, document: Mapping[str, Any], profile: AnchoringProfile
+def adjusted(
+    stored: Stored,
+    document: Mapping[str, Any],
+    profile: AnchoringProfile,
+    only: Collection[str] | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     rows: list[dict[str, Any]] = []
     placed: dict[str, dict[str, Any]] = {}
-    for name, given, solved in components_of(stored, document, profile):
+    for name, given, solved in components_of(stored, document, profile, only):
         parts = []
         for k, part in enumerate(solved, 1):
             row = _part(f"{name}/{k}", part, given[1], profile)
@@ -108,6 +122,27 @@ def _adjusted(
         whole = "split" if len(parts) > 1 else parts[0]["state"]
         rows.append({"id": name, "state": whole, "parts": parts})
     return rows, placed
+
+
+def adjusted_document(
+    head: Mapping[str, Any],
+    rows: list[dict[str, Any]],
+    placed: Mapping[str, Mapping[str, Any]],
+    unsettled: Sequence[str],
+    limit_m: float,
+) -> dict[str, Any]:
+    """`head`: mosaic, anchors, profile, crs."""
+    keys = ("name", "longitude", "latitude", "turn_deg", "uncertainty_m")
+    found, left = suggestions(unsettled, placed, limit_m)
+    return {
+        "schema_version": ANCHORED_VERSION,
+        "role": "bootstrap",
+        **head,
+        "components": rows,
+        "photos": [{"name": n, **placed[n]} for n in sorted(placed)],
+        "suggestions": [{k: s[k] for k in keys} for s in found],
+        "without_suggestion": left,
+    }
 
 
 def adjust_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
@@ -123,32 +158,28 @@ def adjust_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any],
         sha = sha256_of(stored.file)
         if document["mosaic"]["sha256"] != sha:
             raise MosaicError("as âncoras são de outro mosaico: refaça o relative-mosaic-anchors")
-        rows, placed = _adjusted(stored, document, profile)
-        found, left = suggestions(document["unsettled"], placed, profile.max_uncertainty_m)
+        rows, placed = adjusted(stored, document, profile)
+        head = {
+            "mosaic": {"sha256": sha},
+            "anchors": {"sha256": sha256_of(given)},
+            "profile": {"profile_id": profile.profile_id, "sha256": sha256_of(raw)},
+            "crs": document["crs"],
+        }
+        made = adjusted_document(
+            head, rows, placed, document["unsettled"], profile.max_uncertainty_m
+        )
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error}"]}, UNUSABLE
-    keys = ("name", "longitude", "latitude", "turn_deg", "uncertainty_m")
-    made = {
-        "schema_version": ANCHORED_VERSION,
-        "role": "bootstrap",
-        "mosaic": {"sha256": sha},
-        "anchors": {"sha256": sha256_of(given)},
-        "profile": {"profile_id": profile.profile_id, "sha256": sha256_of(raw)},
-        "crs": document["crs"],
-        "components": rows,
-        "photos": [{"name": n, **placed[n]} for n in sorted(placed)],
-        "suggestions": [{k: s[k] for k in keys} for s in found],
-        "without_suggestion": left,
-    }
     out.parent.mkdir(parents=True, exist_ok=True)
     write_json(out, made)
+    left = made["without_suggestion"]
     report = {
         "ok": not left,
         "written": str(out),
         "components": {row["id"]: row["state"] for row in rows},
         "quarantined": sorted(q["photo"] for r in rows for p in r["parts"]
                               for q in p["quarantined"]),
-        "suggestions": len(found),
+        "suggestions": len(made["suggestions"]),
         "without_suggestion": left,
     }  # fmt: skip
     return report, SOME if left else OK

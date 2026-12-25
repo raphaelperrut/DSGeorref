@@ -47,31 +47,39 @@ class Found:
     disagree: dict[str, bool] = field(default_factory=dict)
 
 
-def _plain(name: str) -> str:
+def plain(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.lower())
 
 
 def photo_of(name: str, photos: Mapping[str, str]) -> str | None:
     """The photo a file or a pair is of: the longest name it starts with. `photos`: plain name
     -> name. The manifest writes img_1 as img-1-operacional-landsat-tm."""
-    plain = _plain(name)
-    mine = [p for p in photos if plain == p or plain.startswith(f"{p}-")]
+    called = plain(name)
+    mine = [p for p in photos if called == p or called.startswith(f"{p}-")]
     return photos[max(mine, key=len)] if mine else None
 
 
-def read_points(path: Path) -> tuple[CRS, list[tuple[Point, Point]]]:
-    """The CRS and the enabled points (pixel, ground) of a QGIS Georeferencer file."""
-    lines = [line.strip() for line in path.read_text(encoding="utf-8").splitlines()]
+Mark = tuple[int, Point, Point]  # its ID in QGIS, the pixel, the ground
+
+
+def read_marks(path: Path) -> tuple[CRS, list[Mark]]:
+    """The CRS and the enabled points of a QGIS Georeferencer file, which numbers them from 0."""
+    lines = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines()]
     declared = next((line[5:].strip() for line in lines if line.startswith("#CRS:")), "")
     body = [line for line in lines if line and not line.startswith("#")]
     if not declared or not body or not body[0].replace(" ", "").startswith(HEADER):
         raise MosaicError(f"{path.name}: sem a linha #CRS ou sem o cabeçalho {HEADER}")
-    points = []
-    for line in body[1:]:
+    marks = []
+    for number, line in enumerate(body[1:]):
         x, y, column, row, enable = (float(c) for c in line.split(",")[:5])
         if enable == 1:
-            points.append(((column, -row), (x, y)))
-    return CRS.from_user_input(declared), points
+            marks.append((number, (column, -row), (x, y)))
+    return CRS.from_user_input(declared), marks
+
+
+def read_points(path: Path) -> tuple[CRS, list[tuple[Point, Point]]]:
+    crs, marks = read_marks(path)
+    return crs, [(pixel, ground) for _, pixel, ground in marks]
 
 
 def _delivery(folder: Path, photos: Mapping[str, str], found: Found) -> None:
@@ -109,7 +117,7 @@ def _gathered(options: Mapping[str, Any], photos: Mapping[str, str]) -> Found:
     return found
 
 
-def _common(first: tuple[CRS, Point] | None, wanted: Any) -> CRS:
+def common_crs(first: tuple[CRS, Point] | None, wanted: Any) -> CRS:
     """The CRS of the set: the one asked for, or the SIRGAS 2000 / UTM zone of a point."""
     if wanted is None and first is None:
         return CRS.from_epsg(4674)  # no anchor, no zone
@@ -131,7 +139,7 @@ def _anchors(
     read = {n: read_points(path) for n, (_, path) in sorted(found.points.items())}
     read = {n: (crs, points) for n, (crs, points) in read.items() if points}
     first = next(((crs, points[0][1]) for crs, points in read.values()), None)
-    common = _common(first, wanted)
+    common = common_crs(first, wanted)
     anchors, sources = [], []
     for name, (crs, points) in read.items():
         kind, path = found.points[name]
@@ -156,7 +164,7 @@ def anchors_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any]
         sizes = {p["name"]: (int(p["width"]), int(p["height"])) for p in document["photos"]}
         raw = Path(options["profile"])
         profile = parse_anchoring_profile(json.loads(raw.read_text(encoding="utf-8")))
-        found = _gathered(options, {_plain(n): n for n in sizes})
+        found = _gathered(options, {plain(n): n for n in sizes})
         anchors, crs, sources = _anchors(found, sizes, profile, options.get("crs"))
         settled = {n for n, v in found.verdicts.items() if v in KNOWN and not found.disagree.get(n)}
         head = {

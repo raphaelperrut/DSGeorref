@@ -29,6 +29,9 @@
 # lote-cascata.ps1 chama este roteiro no fim; ele também roda sozinho sobre uma cascata pronta.
 # -SoVizinhas pula a parte 1, quando ela já rodou.
 #
+# No fim, se ainda faltam fotos, diz em quais marcar pontos no QGIS ajudaria. lote-marcar.ps1 mostra
+# o que os pontos mudariam e, com -Valer, chama este roteiro com o ajuste novo (-Ajustado).
+#
 #   .\infra\lots\lote-completar.ps1 -Cascata E:\...\cascata -Raiz E:\ -Alternativas E:\...\alternativas `
 #     -Lote ast10-cg-1 -Projeto projetos\ast10-050.json -Posicoes E:\...\onde\posicoes.json
 
@@ -46,6 +49,7 @@ param(
     [string]$Pack = "",
     [string]$PackLoftr = "",
     [string]$PackTexto = "",
+    [string]$Ajustado = "",
     [int]$Threads = 4,
     [switch]$SoVizinhas
 )
@@ -64,6 +68,11 @@ if ($Ajuste) {
     if ($PackTexto -and -not (Test-Path $PackTexto)) { throw "-PackTexto não encontrado: $PackTexto (tools\modelpacks\fetch_text_reader.py)" }
 }
 
+if ($Ajustado -and -not (Test-Path $Ajustado)) { throw "ajuste não encontrado: $Ajustado" }
+# o que lote-marcar.ps1 precisa para rodar depois só com -Cascata e -Pontos
+$Guardado = [ordered]@{ Raiz = $Raiz; Alternativas = $Alternativas; Lote = $Lote; Projeto = $Projeto; Posicoes = $Posicoes; Informacoes = $Informacoes; Mosaico = $Mosaico; Pack = $Pack; PackLoftr = $PackLoftr; PackTexto = $PackTexto }
+[System.IO.File]::WriteAllText((Join-Path (Resolve-Path $Cascata) "completar.json"), ($Guardado | ConvertTo-Json), (New-Object System.Text.UTF8Encoding $false))
+
 Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
 $env:PYTHONPATH = "src\backend;src\geo;src\ai"
 $env:PYTHONUTF8 = "1"
@@ -78,7 +87,7 @@ $PerfilVizinhas = "infra\mosaic-profiles\vizinhas-0.1.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
 $ModelPackLoftr = "infra\ai\model-packs\loftr-outdoor-onnx-1.0.0.json"
 $PerfilMascara = "contracts\contexts\georeferencing\geo\mascara-analitica\examples\mask-profile.example.json"
-$PerfilAncoras = "infra\mosaic-profiles\ancoragem-0.1.0.json"
+$PerfilAncoras = "infra\mosaic-profiles\ancoragem-0.2.0.json"
 $PerfilIA = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-0.3.0.example.json"
 $PerfilLoftr = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-loftr-0.1.0.example.json"
 $Registro = "infra\ai\matcher-registry.json"
@@ -223,6 +232,13 @@ function Anotado([int]$K, [string]$Ajustado) {
     return $achado
 }
 
+# Os pontos marcados por uma pessoa que já valem (lote-marcar.ps1), como argumentos --operator.
+function Marcados() {
+    $lista = @()
+    foreach ($p in @(Get-ChildItem "$Cascata\ajuste\marcados" -File -Filter "*.points" -ErrorAction SilentlyContinue)) { $lista += @("--operator", "$($p.BaseName)=$($p.FullName)") }
+    return $lista
+}
+
 # As que ainda faltam no fim: em quais fotos marcar pontos no QGIS ajuda mais (EPIC-100, ADR-076 D6).
 function Aconselhar() {
     $pasta = "$Cascata\ajuste"
@@ -231,7 +247,7 @@ function Aconselhar() {
     $plano = "$pasta\onde-marcar.json"
     foreach ($velho in @($ancoras, $plano)) { if (Test-Path $velho) { Remove-Item $velho } }
     $gsd = @((Ler $Base).assets | Where-Object { $_.role -eq "target" })[0].gsd_m
-    $null = Ops "relative-mosaic-anchors" "$pasta\ancoras-resumo-fim.json" @($Mosaico, "--delivery", $Final, "--check", (Ultima).FullName, "--profile", $PerfilAncoras, "--out", $ancoras)
+    $null = Ops "relative-mosaic-anchors" "$pasta\ancoras-resumo-fim.json" (@($Mosaico, "--delivery", $Final, "--check", (Ultima).FullName, "--profile", $PerfilAncoras, "--out", $ancoras) + (Marcados))
     $codigo = Ops "relative-mosaic-anchor-plan" "$pasta\onde-marcar-resumo.json" @($Mosaico, "--anchors", $ancoras, "--profile", $PerfilAncoras, "--sufficiency", $PerfilSuficiencia, "--gsd-m", ([double]$gsd).ToString([System.Globalization.CultureInfo]::InvariantCulture), "--out", $plano)
     if ($codigo -eq 0) { return }
     $p = Ler $plano
@@ -244,23 +260,43 @@ function Aconselhar() {
         if ($parte.verdict -eq "conflict") { Write-Host "   pontos que se contradizem, confira: $(@($parte.conflicts | ForEach-Object { $_.photos }) -join ', ')" }
     }
     foreach ($f in @($p.alone)) { Write-Host "   não se liga a nenhuma outra, só com pontos nela mesma: $f" }
+    Write-Host "   no Georreferenciador do QGIS, uns 4 pontos perto dos cantos de cada uma; salve os .points numa pasta e rode:"
+    Write-Host "   .\infra\lots\lote-marcar.ps1 -Cascata $Cascata -Pontos PASTA"
 }
 
 # Onde procurar de novo: os pares das fotos sem arquivo, em volta do lugar que o ajuste dá.
 $Base = $Manifestos[0]
+# Uma rodada anterior pode ter posto no lote uma foto que a busca não achou: parte-se dela. Cada vez
+# tem o seu número, e nada de uma vez anterior é regravado.
+$Vez = 1
+foreach ($x in @(Get-ChildItem $Cascata -Directory -Filter "ajuste-*") + @(Get-ChildItem "$Cascata\ajuste" -File -Filter "ancoras-*.json" -ErrorAction SilentlyContinue) + @(Get-ChildItem $Alternativas -Directory -Filter "$Lote-ajuste-*")) {
+    if ($x.Name -match "-(\d+)(\.json)?$" -and [int]$Matches[1] -ge $Vez) { $Vez = [int]$Matches[1] + 1 }
+}
+$Anteriores = @(Get-ChildItem $Alternativas -Directory -Filter "$Lote-ajuste-*" | Where-Object { $_.Name -match "-(\d+)$" -and (Test-Path "$($_.FullName)\manifest.json") } | Sort-Object { [int]($_.Name -split "-")[-1] })
+if ($Anteriores.Count -gt 0) {
+    $Base = "$($Anteriores[-1].FullName)\manifest.json"
+    $n = ($Anteriores[-1].Name -split "-")[-1]
+    if (Test-Path "$Cascata\ajuste\mascaras-$n") { $Mascaras = "$Cascata\ajuste\mascaras-$n" }
+    foreach ($a in (Ler $Base).assets) {
+        if ($a.role -eq "target") { $Alvos[$a.asset_id] = [System.IO.Path]::GetFileNameWithoutExtension($a.path) }
+    }
+}
 function Procurar([int]$K) {
     $pasta = "$Cascata\ajuste"
     New-Item -ItemType Directory -Force $pasta | Out-Null
     $ancoras = "$pasta\ancoras-$K.json"
-    $ajustado = "$pasta\ajuste-$K.json"
-    foreach ($velho in @($ancoras, $ajustado)) { if (Test-Path $velho) { Remove-Item $velho } }
-    $codigo = Ops "relative-mosaic-anchors" "$pasta\ancoras-resumo-$K.json" @($Mosaico, "--delivery", $Final, "--check", (Ultima).FullName, "--profile", $PerfilAncoras, "--out", $ancoras)
-    if ($codigo -eq 3) { Write-Host "   nenhuma foto entregue serve de âncora"; return $null }
-    $null = Ops "relative-mosaic-adjust" "$pasta\ajuste-resumo-$K.json" @($Mosaico, "--anchors", $ancoras, "--profile", $PerfilAncoras, "--out", $ajustado)
-    if ($PackTexto -and @((Ler $ajustado).without_suggestion).Count -gt 0) { $ajustado = Anotado $K $ajustado }
+    if ($Ajustado) {
+        $sugestoes = $Ajustado
+    } else {
+        $sugestoes = "$pasta\ajuste-$K.json"
+        $codigo = Ops "relative-mosaic-anchors" "$pasta\ancoras-resumo-$K.json" (@($Mosaico, "--delivery", $Final, "--check", (Ultima).FullName, "--profile", $PerfilAncoras, "--out", $ancoras) + (Marcados))
+        if ($codigo -eq 3) { Write-Host "   nenhuma foto entregue serve de âncora"; return $null }
+        $null = Ops "relative-mosaic-adjust" "$pasta\ajuste-resumo-$K.json" @($Mosaico, "--anchors", $ancoras, "--profile", $PerfilAncoras, "--out", $sugestoes)
+    }
+    if ($PackTexto -and @((Ler $sugestoes).without_suggestion).Count -gt 0) { $sugestoes = Anotado $K $sugestoes }
     $novo = "$Alternativas\$Lote-ajuste-$K"
     if (Test-Path $novo) { Remove-Item -Recurse -Force $novo }
-    $codigo = Ops "lot-look-again" "$pasta\procurar-$K.json" ($Manifestos + @("--adjusted", $ajustado, "--check", (Ultima).FullName, "--out", $novo, "--root", $Raiz))
+    $codigo = Ops "lot-look-again" "$pasta\procurar-$K.json" (@(@($Base) + $Manifestos | Select-Object -Unique) + @("--adjusted", $sugestoes, "--check", (Ultima).FullName, "--out", $novo, "--root", $Raiz))
     $achado = Ler "$pasta\procurar-$K.json"
     foreach ($f in @($achado.without_suggestion)) { Write-Host "   sem sugestão: $($f.name) ($($f.reason))" }
     foreach ($f in @($achado.photos | Where-Object { $_.reason })) { Write-Host "   sem par: $($f.name) ($($f.reason))" }
@@ -289,7 +325,7 @@ if ((Ultima) -and $Ajuste) {
     $Pronto = $false
     try {
         Write-Host "=== o mosaico ajustado às entregues diz onde procurar de novo"
-        $K = @(Get-ChildItem $Cascata -Directory -Filter "ajuste-*").Count + 1
+        $K = $Vez
         $achado = Procurar $K
         if ($achado) {
             $Base = $achado.manifest

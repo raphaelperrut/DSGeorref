@@ -2175,6 +2175,30 @@
     "arg.plan_gsd": {
       "en": "metres per pixel of the photos; only needed when nothing holds the mosaic yet",
       "pt-BR": "metros por pixel das fotos; só é preciso quando nada segura o mosaico ainda"
+    },
+    "cmd.ops.relative-mosaic-anchor-edit": {
+      "en": "points placed in QGIS: what they would change, and then the new anchor set (EPIC-100)",
+      "pt-BR": "pontos marcados no QGIS: o que mudariam e, depois, o novo conjunto de âncoras (EPIC-100)"
+    },
+    "arg.edit_adjusted": {
+      "en": "the adjustment of that set (relative-mosaic-adjust)",
+      "pt-BR": "o ajuste desse conjunto (relative-mosaic-adjust)"
+    },
+    "arg.edit_points": {
+      "en": "a folder with one QGIS .points per photo, named after it",
+      "pt-BR": "uma pasta com um .points do QGIS por foto, com o nome dela"
+    },
+    "arg.edit_remove": {
+      "en": "a photo whose anchors are taken away (repeatable)",
+      "pt-BR": "uma foto que deixa de ser âncora (repetível)"
+    },
+    "arg.edit_preview": {
+      "en": "only say what would change, in this new file",
+      "pt-BR": "só dizer o que mudaria, neste arquivo novo"
+    },
+    "arg.edit_accept": {
+      "en": "make the edit this preview describes",
+      "pt-BR": "fazer a edição que esta prévia descreve"
     }
   },
   "argparse": {

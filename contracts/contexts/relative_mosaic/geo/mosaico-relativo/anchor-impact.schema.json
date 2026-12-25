@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/anchor-impact/1.0.0",
+  "title": "AnchorImpact",
+  "description": "EPIC-100 Lote 2 (ADR-076 D7, REQ-ANC-008). O que uma edição das âncoras mudaria, antes de valer (role preview). edits: por foto, os pontos lidos, os usados (um por célula da grade) e slip, o ponto que não combina com os outros da mesma foto (point é o ID dele no QGIS). affected e untouched: os componentes resolvidos de novo e os que ficam como estavam. missing: as fotos sem arquivo dos componentes afetados, antes e depois. verdict contradicts nunca é aceito. result_digest amarra a prévia ao conjunto que ela descreve.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role",
+    "mosaic",
+    "previous",
+    "edits",
+    "verdict",
+    "affected",
+    "untouched",
+    "missing",
+    "new_conflicts",
+    "photos",
+    "result_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "role": {
+      "const": "preview"
+    },
+    "mosaic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "previous": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo",
+          "action",
+          "source_sha256",
+          "points",
+          "used",
+          "slip"
+        ],
+        "properties": {
+          "photo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "action": {
+            "enum": [
+              "placed",
+              "replaced",
+              "removed"
+            ]
+          },
+          "source_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "used": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "slip": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "point",
+                  "off_m"
+                ],
+                "properties": {
+                  "point": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "off_m": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "verdict": {
+      "enum": [
+        "helps",
+        "no_change",
+        "contradicts"
+      ]
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "untouched": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "missing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "after"
+      ],
+      "properties": {
+        "before": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "placed",
+            "worst_m",
+            "left"
+          ],
+          "properties": {
+            "placed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "worst_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "left": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "after": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "placed",
+            "worst_m",
+            "left"
+          ],
+          "properties": {
+            "placed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "worst_m": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "left": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "photos",
+          "sigmas"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "outlier",
+              "tie",
+              "split"
+            ]
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "sigmas": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "before_m",
+          "after_m",
+          "moved_m"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "before_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "after_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "moved_m": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "result_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

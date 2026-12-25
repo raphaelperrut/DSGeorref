@@ -1,6 +1,6 @@
 # Mosaico relativo
 
-EPIC-098 e EPIC-101 (BC-008, ADR-073, ADR-075, ADR-049, ADR-050; REQ-MOS-001, 003 e 006; REQ-RMV-001, 002 e 004) e EPIC-099 (ADR-076; REQ-ANC-001 a 004) e EPIC-100 (REQ-ANC-006 e 007).
+EPIC-098 e EPIC-101 (BC-008, ADR-073, ADR-075, ADR-049, ADR-050; REQ-MOS-001, 003 e 006; REQ-RMV-001, 002 e 004) e EPIC-099 (ADR-076; REQ-ANC-001 a 004) e EPIC-100 (REQ-ANC-006 a 008).
 
 O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferência**. É uma etapa opcional, depois do lote: só lê as fotos e grava numa pasta nova, então nada do que já foi publicado muda.
 
@@ -54,6 +54,15 @@ Quando não bastam, `next` traz as fotos em que marcar pontos no QGIS, em ordem,
 
 É só um conselho: não cria âncora, não abre imagem e não mexe na entrega.
 
+## Pontos marcados à mão (EPIC-100, ADR-076 D7)
+
+`ops relative-mosaic-anchor-edit MOSAICO --previous --adjusted --profile --points PASTA`, em dois passos:
+
+1. `--preview ARQUIVO`: o que os pontos mudariam. Nada muda.
+2. `--accept PREVIA --out --adjusted-out`: grava outro conjunto de âncoras, que aponta o anterior, e outro ajuste. Só vale para a prévia das mesmas entradas, e nunca com contradição.
+
+A pasta tem um `.points` do QGIS por foto, com o nome dela. `--remove FOTO` tira uma foto das âncoras. Só os componentes com foto editada são resolvidos de novo. Nos roteiros, `lote-marcar.ps1`.
+
 ## O que está escrito nas fotos (EPIC-099 Lote 4, ADR-076 D5)
 
 Uma foto que não se liga a nenhuma entregue fica sem sugestão do ajuste. `ops relative-mosaic-notes MOSAICO --adjusted --notes PASTA --profile --out [--names]` posiciona essas pelo que `ops relative-mosaic-read` leu:
@@ -70,11 +79,12 @@ A saída (`noted-positions` 1.0.0) entra no `ops lot-look-again` no lugar do aju
 | `relative-mosaic-verdict.schema.json` | o veredito dos mosaicos (1.0.0) |
 | `lot-location-profile.schema.json` | o perfil da localização (1.0.0); oficial em `infra/mosaic-profiles/localizacao-0.1.0.json` |
 | `lot-location.schema.json` | onde o lote cai, pelos grupos (1.0.0) |
-| `anchoring-profile.schema.json` | o perfil da ancoragem (1.0.0); oficial em `infra/mosaic-profiles/ancoragem-0.1.0.json` |
+| `anchoring-profile.schema.json` | o perfil da ancoragem (1.0.0); oficial em `infra/mosaic-profiles/ancoragem-0.2.0.json` |
 | `anchor-set.schema.json` | as âncoras de um mosaico (1.0.0) |
 | `anchored-mosaic.schema.json` | as fotos ajustadas ao terreno e as sugestões (1.0.0) |
 | `sufficiency-profile.schema.json` | quando as âncoras bastam (1.0.0); oficial em `infra/mosaic-profiles/suficiencia-0.1.0.json` |
 | `anchor-plan.schema.json` | se bastam e onde marcar pontos (1.0.0) |
+| `anchor-impact.schema.json` | o que uma edição mudaria (1.0.0) |
 | `noting-profile.schema.json` | o perfil das anotações (1.0.0); oficial em `infra/mosaic-profiles/anotacoes-0.1.0.json` |
 | `noted-positions.schema.json` | as sugestões do ajuste e as tiradas do que está escrito (1.0.0) |
 | `photo-positions.schema.json` | a posição aproximada de cada foto, pela folha que a triagem nacional achou (`ops relative-mosaic-place`, 1.0.0) |
