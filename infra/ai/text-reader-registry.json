@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "1.0.0",
+  "allowed_licenses": [
+    "Apache-2.0"
+  ],
+  "matchers": [
+    {
+      "matcher_id": "classico",
+      "matcher_version": "1.0.0",
+      "kind": "classic",
+      "capability": "classico@1.0.0",
+      "summary": "Sem leitor de texto: o lote segue sem os números e os nomes escritos nas fotos.",
+      "runtime": null,
+      "opt_in": false,
+      "packs": []
+    },
+    {
+      "matcher_id": "leitor-de-texto",
+      "matcher_version": "1.0.0",
+      "kind": "ai",
+      "capability": "leitura-de-texto@1.0.0",
+      "summary": "PP-OCRv3 em ONNX Runtime: lê o que está escrito nas fotos, só para sugerir onde procurar as que faltam (ADR-076 D5).",
+      "runtime": "onnxruntime",
+      "opt_in": true,
+      "packs": [
+        {
+          "pack_id": "pp-ocrv3-onnx",
+          "pack_version": "1.0.0",
+          "sha256": "6441812e35d450a5b7ec15b67d30cc7828776afe832e155b263940614267c64c",
+          "status": "provisional",
+          "note": "Detector e reconhecedor PP-OCRv3 (PaddleOCR, Apache-2.0), como distribuídos em ONNX no pacote rapidocr-onnxruntime 1.2.3 do PyPI."
+        }
+      ]
+    }
+  ]
+}

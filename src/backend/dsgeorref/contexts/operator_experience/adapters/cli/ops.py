@@ -136,7 +136,8 @@ COMMANDS: tuple[str, ...] = (
         *("plan-variant", "relative-mosaic", "relative-mosaic-render", "reference-triage"),
         *("neighbour-check", "relative-mosaic-place", "relative-mosaic-groups"),
         *("relative-mosaic-verify", "relative-mosaic-locate", "neighbour-confirm"),
-        *("relative-mosaic-anchors", "relative-mosaic-adjust"),
+        *("relative-mosaic-anchors", "relative-mosaic-adjust", "relative-mosaic-read"),
+        *("relative-mosaic-notes", "relative-mosaic-names"),
     ),
 )
 

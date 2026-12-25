@@ -1,0 +1,103 @@
+{
+  "benchmark": "epic-099-anotacoes",
+  "date": "2026-12-25",
+  "method": "Fotos escondidas uma por vez (no AST10-CG, as nove que a busca nacional não achou, todas juntas) e procuradas de novo onde a sugestão diz, com uma Landsat TM a 30 m: lot-look-again, DISK+LightGlue, LoFTR nos que sobram, SGV. O erro do centro é contra a entrega no AST10-CG e em Piracanjuba, e contra o gabarito no AST-10. Nada foi gerado na máquina do operador, e nenhum GeoTIFF.",
+  "profiles": [
+    "infra/mosaic-profiles/ancoragem-0.1.0.json",
+    "infra/mosaic-profiles/anotacoes-0.1.0.json"
+  ],
+  "position_only": [
+    {
+      "set": "ast10-cg",
+      "by": "adjustment",
+      "photos": 103,
+      "error_median_m": 14.2,
+      "error_max_m": 60.3
+    },
+    {
+      "set": "piracanjuba",
+      "by": "adjustment",
+      "photos": 14,
+      "error_median_m": 15.1,
+      "error_max_m": 32.3
+    },
+    {
+      "set": "ast10-desenvolvimento-e-validacao",
+      "by": "adjustment",
+      "photos": 22,
+      "without_overlap": 1,
+      "error_median_m": 58.7,
+      "error_max_m": 249.8,
+      "note": "mediana, por foto, do erro nos pontos do gabarito; âncoras das vizinhas tiradas do gabarito"
+    },
+    {
+      "set": "ast10-cg",
+      "by": "numbers",
+      "hidden": 9,
+      "photos": 9,
+      "error_median_m": 390.0,
+      "error_max_m": 976.0
+    },
+    {
+      "set": "piracanjuba",
+      "by": "numbers",
+      "hidden": 14,
+      "photos": 5,
+      "error_median_m": 110.0,
+      "error_max_m": 269.0
+    },
+    {
+      "set": "ast10-desenvolvimento-e-validacao",
+      "by": "numbers",
+      "hidden": 23,
+      "photos": 9,
+      "error_median_m": 566.0,
+      "error_max_m": 2594.0
+    }
+  ],
+  "looked_again": [
+    {
+      "set": "ast10-cg",
+      "by": "numbers",
+      "photos": 9,
+      "accepted": 5,
+      "reviewable": 2,
+      "rejected": 2,
+      "centre_error_median_m": 19.0,
+      "centre_error_max_m": 69.0,
+      "wrong_accepted": 0
+    },
+    {
+      "set": "piracanjuba",
+      "by": "adjustment",
+      "photos": 14,
+      "accepted": 14,
+      "reviewable": 0,
+      "rejected": 0,
+      "centre_error_median_m": 6.0,
+      "centre_error_max_m": 22.0,
+      "wrong_accepted": 0
+    },
+    {
+      "set": "ast10-desenvolvimento-e-validacao",
+      "by": "adjustment",
+      "photos": 9,
+      "accepted": 6,
+      "reviewable": 3,
+      "rejected": 0,
+      "centre_error_median_m": 12.0,
+      "centre_error_max_m": 28.0,
+      "wrong_accepted": 0,
+      "note": "as nove com Landsat TM cobrindo o lugar; as outras treze não tinham referência à mão"
+    }
+  ],
+  "names": {
+    "photos_with_sure_names": 1,
+    "placed": 0,
+    "note": "Nenhuma foto destes conjuntos foi posicionada por nomes: o caminho está testado só com dados sintéticos."
+  },
+  "reading": {
+    "seconds_per_photo_whole": 20,
+    "cpu_threads": 2
+  }
+}

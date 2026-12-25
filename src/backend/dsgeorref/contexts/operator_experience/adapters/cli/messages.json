@@ -2111,6 +2111,54 @@
     "arg.lota_out": {
       "en": "new folder for the manifest",
       "pt-BR": "pasta nova para o manifesto"
+    },
+    "cmd.ops.relative-mosaic-read": {
+      "en": "what is written on the photos the adjusted mosaic could not place, and on the ones around them (EPIC-099)",
+      "pt-BR": "o que está escrito nas fotos que o mosaico ajustado não posicionou, e nas que estão em volta (EPIC-099)"
+    },
+    "cmd.ops.relative-mosaic-notes": {
+      "en": "where those photos fall, by the numbers and names written on them (EPIC-099)",
+      "pt-BR": "onde essas fotos caem, pelos números e nomes escritos nelas (EPIC-099)"
+    },
+    "cmd.ops.relative-mosaic-names": {
+      "en": "where in Brazil the names written on them are, asked of the IBGE gazetteer (EPIC-099)",
+      "pt-BR": "onde no Brasil ficam os nomes escritos nelas, perguntando ao banco de nomes do IBGE (EPIC-099)"
+    },
+    "arg.names_positions": {
+      "en": "the document that says which photos have no place (noted-positions or anchored-mosaic)",
+      "pt-BR": "o documento que diz quais fotos estão sem lugar (noted-positions ou anchored-mosaic)"
+    },
+    "arg.notes_folder": {
+      "en": "the folder of the readings, one file per photo",
+      "pt-BR": "a pasta das leituras, um arquivo por foto"
+    },
+    "arg.names_policy": {
+      "en": "the egress policy (official: infra/sources/ibge-bngb)",
+      "pt-BR": "a política de saída (oficial: infra/sources/ibge-bngb)"
+    },
+    "arg.names_out": {
+      "en": "where to write the place-names document (a new file)",
+      "pt-BR": "onde gravar o documento place-names (arquivo novo)"
+    },
+    "arg.read_pack": {
+      "en": "the manifest of the text reader's ModelPack",
+      "pt-BR": "o manifesto do ModelPack do leitor de texto"
+    },
+    "arg.read_registry": {
+      "en": "the text reader registry (official: infra/ai/text-reader-registry.json)",
+      "pt-BR": "o registro do leitor de texto (oficial: infra/ai/text-reader-registry.json)"
+    },
+    "arg.notes_profile": {
+      "en": "the notes profile (official: infra/mosaic-profiles)",
+      "pt-BR": "o perfil das anotações (oficial: infra/mosaic-profiles)"
+    },
+    "arg.names_file": {
+      "en": "the place-names document of relative-mosaic-names",
+      "pt-BR": "o documento place-names do relative-mosaic-names"
+    },
+    "arg.notes_out": {
+      "en": "where to write the noted-positions document (a new file)",
+      "pt-BR": "onde gravar o documento noted-positions (arquivo novo)"
     }
   },
   "argparse": {

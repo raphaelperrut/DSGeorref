@@ -17,6 +17,10 @@
 #    baixado. Vale a pena antes das vizinhas, porque a evidência vem do satélite e não herda o erro
 #    da foto ao lado. A foto sem posição na busca também entra. O ajuste é só a janela: a foto
 #    passa pelos próprios pontos, pelo SGV e pela câmera. Sem o -Ajuste nada disto roda.
+#    Com -PackTexto também, a foto que nem o ajuste posiciona, por não se ligar a nenhuma entregue, é
+#    lida: o número dela e os das vizinhas, escritos à mão na época, dizem onde ela cai entre as já
+#    posicionadas. Se nem assim, os nomes de lugar escritos nela são perguntados ao banco de nomes do
+#    IBGE (só o nome sai do computador; sem internet, o lote segue). Também é só a janela.
 # Em todos os casos, neighbour-confirm compara com as já entregues e só entra a que encaixa, no mesmo
 # limite da conferência entre vizinhas. As já entregues não mudam. No fim, o LEIA-ME.txt e o
 # resultados.html são refeitos.
@@ -40,6 +44,7 @@ param(
     [string]$Mosaico = "",
     [string]$Pack = "",
     [string]$PackLoftr = "",
+    [string]$PackTexto = "",
     [int]$Threads = 4,
     [switch]$SoVizinhas
 )
@@ -50,6 +55,7 @@ if (-not (Test-Path $Projeto)) { throw "projeto não encontrado: $Projeto" }
 if ($Ajuste) {
     if (-not $Mosaico -or -not (Test-Path "$Mosaico\mosaico-relativo.json")) { throw "-Ajuste precisa de -Mosaico, a pasta do mosaico relativo (onde\mosaico)" }
     if (-not $Pack -or -not (Test-Path $Pack)) { throw "-Ajuste precisa de -Pack" }
+    if ($PackTexto -and -not (Test-Path $PackTexto)) { throw "-PackTexto não encontrado: $PackTexto (tools\modelpacks\fetch_text_reader.py)" }
 }
 
 Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
@@ -70,6 +76,10 @@ $PerfilAncoras = "infra\mosaic-profiles\ancoragem-0.1.0.json"
 $PerfilIA = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-0.3.0.example.json"
 $PerfilLoftr = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-loftr-0.1.0.example.json"
 $Registro = "infra\ai\matcher-registry.json"
+$ModelPackTexto = "infra\ai\model-packs\pp-ocrv3-onnx-1.0.0.json"
+$RegistroTexto = "infra\ai\text-reader-registry.json"
+$PerfilAnotacoes = "infra\mosaic-profiles\anotacoes-0.1.0.json"
+$PoliticaNomes = "infra\sources\ibge-bngb\egress-policy.json"
 $Entrega = "$Cascata\entrega"
 $Final = "$Entrega\final"
 
@@ -183,6 +193,29 @@ function Entrar([string]$Nome, [string]$Manifesto, [string]$Cand, [string]$Vered
     return 0
 }
 
+# O que está escrito nas fotos que o ajuste não posicionou: primeiro os números, depois os nomes.
+# As leituras ficam em ajuste\anotacoes e não se repetem.
+function Anotado([int]$K, [string]$Ajustado) {
+    $pasta = "$Cascata\ajuste"
+    $lidas = "$pasta\anotacoes"
+    $saidas = @("$pasta\numeros-$K.json", "$pasta\nomes-$K.json", "$pasta\anotado-$K.json")
+    foreach ($velho in $saidas) { if (Test-Path $velho) { Remove-Item $velho } }
+    $null = Ops "relative-mosaic-read" "$pasta\leitura-resumo-$K.json" @($Mosaico, "--adjusted", $Ajustado, "--modelpack", $ModelPackTexto, "--pack-dir", $PackTexto, "--registry", $RegistroTexto, "--out", $lidas, "--threads", "$Threads")
+    $comuns = @($Mosaico, "--adjusted", $Ajustado, "--notes", $lidas, "--profile", $PerfilAnotacoes)
+    $codigo = Ops "relative-mosaic-notes" "$pasta\numeros-resumo-$K.json" ($comuns + @("--out", $saidas[0]))
+    $achado = $saidas[0]
+    if ($codigo -eq 3) {
+        $null = Ops "relative-mosaic-names" "$pasta\nomes-resumo-$K.json" @($saidas[0], "--notes", $lidas, "--policy", $PoliticaNomes, "--out", $saidas[1])
+        $null = Ops "relative-mosaic-notes" "$pasta\anotado-resumo-$K.json" ($comuns + @("--names", $saidas[1], "--out", $saidas[2]))
+        $achado = $saidas[2]
+    }
+    foreach ($s in @((Ler $achado).suggestions | Where-Object { $_.by -ne "mosaic" })) {
+        $como = @{ numbers = "pelos números escritos"; between = "entre as vizinhas de número"; names = "pelos nomes escritos" }[$s.by]
+        Write-Host "   posicionada $como`: $($s.name) (incerteza $([int]$s.uncertainty_m) m)"
+    }
+    return $achado
+}
+
 # Onde procurar de novo: os pares das fotos sem arquivo, em volta do lugar que o ajuste dá.
 $Base = $Manifestos[0]
 function Procurar([int]$K) {
@@ -194,6 +227,7 @@ function Procurar([int]$K) {
     $codigo = Ops "relative-mosaic-anchors" "$pasta\ancoras-resumo-$K.json" @($Mosaico, "--delivery", $Final, "--check", (Ultima).FullName, "--profile", $PerfilAncoras, "--out", $ancoras)
     if ($codigo -eq 3) { Write-Host "   nenhuma foto entregue serve de âncora"; return $null }
     $null = Ops "relative-mosaic-adjust" "$pasta\ajuste-resumo-$K.json" @($Mosaico, "--anchors", $ancoras, "--profile", $PerfilAncoras, "--out", $ajustado)
+    if ($PackTexto -and @((Ler $ajustado).without_suggestion).Count -gt 0) { $ajustado = Anotado $K $ajustado }
     $novo = "$Alternativas\$Lote-ajuste-$K"
     if (Test-Path $novo) { Remove-Item -Recurse -Force $novo }
     $codigo = Ops "lot-look-again" "$pasta\procurar-$K.json" ($Manifestos + @("--adjusted", $ajustado, "--check", (Ultima).FullName, "--out", $novo, "--root", $Raiz))

@@ -1,0 +1,34 @@
+{
+  "schema_version": "2.0.0",
+  "id": "pp-ocrv3-onnx",
+  "version": "1.0.0",
+  "matcher_id": "leitor-de-texto",
+  "capabilities": [
+    "leitura-de-texto"
+  ],
+  "runtime": {
+    "engine": "onnxruntime",
+    "min_version": "1.16.0"
+  },
+  "license": {
+    "spdx": "Apache-2.0",
+    "source": "https://github.com/PaddlePaddle/PaddleOCR/blob/main/LICENSE"
+  },
+  "files": [
+    {
+      "name": "ch_PP-OCRv3_det_infer.onnx",
+      "sha256": "3439588c030faea393a54515f51e983d8e155b19a2e8aba7891934c1cf0de526",
+      "bytes": 2432880,
+      "url": "https://files.pythonhosted.org/packages/b7/ef/0df9a58310895ab357f85df67935af6a8fb98f0965c7476cee6fcb966a7e/rapidocr_onnxruntime-1.2.3-py3-none-any.whl"
+    },
+    {
+      "name": "ch_PP-OCRv3_rec_infer.onnx",
+      "sha256": "897a3ededb38fee0dae2c1ccee38241f37df202c9509e3abca02e9217c5ee615",
+      "bytes": 10690752,
+      "url": "https://files.pythonhosted.org/packages/b7/ef/0df9a58310895ab357f85df67935af6a8fb98f0965c7476cee6fcb966a7e/rapidocr_onnxruntime-1.2.3-py3-none-any.whl"
+    }
+  ],
+  "sha256": "6441812e35d450a5b7ec15b67d30cc7828776afe832e155b263940614267c64c",
+  "determinism_level": "BOUNDED_NONDETERMINISTIC",
+  "signature": null
+}
