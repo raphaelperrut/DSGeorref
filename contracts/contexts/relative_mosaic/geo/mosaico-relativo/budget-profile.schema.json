@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/budget-profile/1.0.0",
+  "title": "BudgetProfile",
+  "description": "EPIC-103 (ADR-077 D1). Quanto cada parte de um lote grava, por pixel, por amostra (pixel x banda), por foto, por cena ou por lote, como [provável, máximo]; se fica no fim (stays); o arquivo que diz que já está pronta (done); a memória de cada passo e o que precisa continuar livre em cada disco (reserve_gb).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "reserve_gb",
+    "scene_km",
+    "items",
+    "memory"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reserve_gb": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "scene_km": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "place",
+          "folder",
+          "per",
+          "bytes",
+          "stays"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "place": {
+            "enum": [
+              "analysis",
+              "search",
+              "scenes",
+              "cascade"
+            ]
+          },
+          "folder": {
+            "type": "string",
+            "minLength": 1
+          },
+          "done": {
+            "type": "string",
+            "minLength": 1
+          },
+          "per": {
+            "enum": [
+              "pixel",
+              "sample",
+              "photo",
+              "scene",
+              "lot"
+            ]
+          },
+          "bytes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "stays": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "memory": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "place",
+          "bytes"
+        ],
+        "properties": {
+          "step": {
+            "type": "string",
+            "minLength": 1
+          },
+          "place": {
+            "enum": [
+              "analysis",
+              "search",
+              "scenes",
+              "cascade"
+            ]
+          },
+          "bytes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

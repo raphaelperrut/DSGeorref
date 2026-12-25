@@ -1,0 +1,353 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/lot-inventory/1.0.0",
+  "title": "LotInventory",
+  "description": "EPIC-103 (ADR-077 D2). Os arquivos de um lote por classe e por tipo, com o que ainda precisa deles, o que ocupam (um arquivo com dois nomes conta uma vez), o que apagá-los devolveria (freed_bytes) e o que custaria refazê-los. Um arquivo unknown não é de nenhum tipo do catálogo, e ninguém pode apagá-lo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "folder",
+    "state",
+    "missing_photos",
+    "bytes",
+    "classes",
+    "kinds",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "folder": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "searching",
+          "fetching",
+          "cascading",
+          "missing"
+        ]
+      }
+    },
+    "missing_photos": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "classes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authoritative",
+        "needed",
+        "recomputable",
+        "disposable",
+        "unknown"
+      ],
+      "properties": {
+        "authoritative": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "files",
+            "bytes",
+            "freed_bytes"
+          ],
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "freed_bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "needed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "files",
+            "bytes",
+            "freed_bytes"
+          ],
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "freed_bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "recomputable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "files",
+            "bytes",
+            "freed_bytes"
+          ],
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "freed_bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "disposable": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "files",
+            "bytes",
+            "freed_bytes"
+          ],
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "freed_bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "unknown": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "files",
+            "bytes",
+            "freed_bytes"
+          ],
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "freed_bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "class",
+          "retention",
+          "needed_because",
+          "made_from",
+          "feeds",
+          "files",
+          "bytes",
+          "freed_bytes",
+          "redo"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class": {
+            "enum": [
+              "authoritative",
+              "needed",
+              "recomputable",
+              "disposable"
+            ]
+          },
+          "retention": {
+            "enum": [
+              "always",
+              "while_needed",
+              "until_ordered",
+              "end_of_lot"
+            ]
+          },
+          "needed_because": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "searching",
+                "fetching",
+                "cascading",
+                "missing"
+              ]
+            }
+          },
+          "made_from": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "feeds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "freed_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "redo": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "by",
+                  "minutes",
+                  "download_bytes",
+                  "first"
+                ],
+                "properties": {
+                  "by": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minutes": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "download_bytes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "first": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "bytes",
+          "kind",
+          "class"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class": {
+            "enum": [
+              "authoritative",
+              "needed",
+              "recomputable",
+              "disposable",
+              "unknown"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -390,6 +390,10 @@ contracts/contexts/relative_mosaic/geo/mosaico-relativo/noting-profile.schema.js
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/sufficiency-profile.schema.json,BC-008,contexts,VERSIONED,NO
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/anchor-plan.schema.json,BC-008,contexts,VERSIONED,NO
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/anchor-impact.schema.json,BC-008,contexts,VERSIONED,NO
+contracts/contexts/relative_mosaic/geo/mosaico-relativo/budget-profile.schema.json,BC-008,contexts,VERSIONED,NO
+contracts/contexts/relative_mosaic/geo/mosaico-relativo/lot-preflight.schema.json,BC-008,contexts,VERSIONED,NO
+contracts/contexts/relative_mosaic/geo/mosaico-relativo/persistence-catalogue.schema.json,BC-008,contexts,VERSIONED,NO
+contracts/contexts/relative_mosaic/geo/mosaico-relativo/lot-inventory.schema.json,BC-008,contexts,VERSIONED,NO
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/noted-positions.schema.json,BC-008,contexts,VERSIONED,NO
 contracts/contexts/relative_mosaic/geo/mosaico-relativo/examples/relative-mosaic-profile.example.json,BC-008,contexts,VERSIONED,NO
 contracts/contexts/reference_discovery/geo/nomes-geograficos/README.md,BC-005,contexts,VERSIONED,NO
