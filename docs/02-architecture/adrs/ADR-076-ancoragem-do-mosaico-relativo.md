@@ -1,0 +1,48 @@
+# ADR-076 — Ancoragem do mosaico relativo como ponto de partida
+
+- **Status:** `Accepted`
+- **Aprovador:** `Project Owner` (decisões D1 a D7 e as cinco travas, 25/12/2026)
+- **Owner normativo:** `ADR-076`, sob a ADR-049 (grafo, otimização e ancoragem)
+- **Bounded Context:** `BC-008` — Mosaico Relativo
+- **Relacionadas:** ADR-045 (homografia), ADR-048 (SGV), ADR-070 (pontos de controle), ADR-075 (localização por grupos)
+- **Requisitos:** `REQ-ANC-001`, `REQ-ANC-002`, `REQ-ANC-003`, `REQ-ANC-004`
+
+## Contexto
+
+No fim de um lote, parte das fotos tem lugar certo no terreno e algumas ficam sem arquivo. O mosaico relativo sabe como umas se encaixam nas outras. Juntando os dois, dá para prever onde as que faltam caem com muito mais precisão do que a busca pela folha.
+
+O Owner aceitou com uma condição: nada disso pode piorar o que já funciona.
+
+## Travas
+
+1. Uma foto aceita nunca é refeita. O ajuste só fala das fotos sem arquivo ou que discordam das vizinhas.
+2. O ajuste não gera GeoTIFF. Ele diz onde procurar de novo; o casamento, o SGV e a conferência entre vizinhas continuam decidindo.
+3. Nasce desligado: nenhum roteiro de lote o chama, e a cascata segue igual.
+4. Só é ligado com ganho provado nas 103 fotos do AST10-CG, nas 14 de Piracanjuba e no AST-10. Se uma foto piorar, fica desligado.
+5. Nada já entregue é trocado sem ordem do Owner.
+
+## Decisão
+
+- **D1, âncoras:** `anchor-set` 1.0.0. Até um ponto por célula de uma grade 4 x 4 de cada foto entregue, com o arquivo de origem e a incerteza. Uma foto revisável pesa menos que uma aceita; a que discorda das vizinhas não ancora. Pontos marcados por uma pessoa no QGIS valem no lugar dos automáticos. O conjunto é imutável e aponta o anterior.
+- **D2, ajuste em conjunto:** cada foto tem a própria homografia até o terreno; o mosaico não é uma folha rígida. Puxam ao mesmo tempo as âncoras, as sobreposições (só onde as fotos se tocam de fato) e a forma de uma foto vertical, sem a qual uma foto longe de qualquer âncora poderia entortar livremente.
+- **D2a, âncora que contradiz:** só as âncoras perdem peso quando discordam. A que sai é aquela sem a qual o resto concorda melhor, e não a de maior erro, que pode ser uma vizinha inocente. Uma âncora que só cabe entortando as fotos além do que uma foto real entorta também sai. Se saírem tantas quantas ficam, ninguém sabe quem está certo, e o conjunto fica sem âncora.
+- **D2b, conjunto que não fecha:** duas ou mais que contradizem as outras, mas concordam entre si, querem dizer que o errado é o mosaico. O componente é dividido entre os dois lados, e cada um é ajustado sozinho.
+- **D3, só sugestão:** a saída (`anchored-mosaic` 1.0.0, `role: bootstrap`) traz posição, giro e incerteza, e sugere apenas as fotos pendentes, com um teto de incerteza. Quem usa a sugestão é o lote 3.
+- **D4, estados:** `anchored`, `partial`, `unanchored` por parte, e `split` para o componente dividido. Sempre em arquivo novo.
+- **D5, o que está escrito na foto (Owner, 25/12/2026: nome e número):** os dois entram como pista, só para foto que a busca não resolver. A âncora `reading` é sempre fraca e nunca ancora um conjunto sozinha. O número próprio e o das vizinhas dão a posição ao longo da faixa. O nome só vale com pelo menos dois lidos que caiam perto um do outro. A leitura entra no lote 4.
+
+## Medições (25/12/2026)
+
+`infra/benchmarks/mosaics/benchmark-epic-099-ancoragem.json`, nas 103 fotos do AST10-CG, a partir dos pontos e do mosaico já gravados, sem gerar imagem. O erro é a distância entre o centro previsto e o da foto entregue.
+
+- **Uma foto escondida por vez:** 14 m na mediana, 60 m na pior. A posição da busca de hoje dava 269 m e 2.139 m.
+- **Só 12 fotos ancoradas, 91 escondidas:** 43 m na mediana, 303 m na pior.
+- **Âncora falsa em cada componente:** as 20 de 3 km saíram; das de 500 m a 1 km, 36 de 40; das de 300 m, metade. Nenhuma boa saiu junto.
+
+## Limites
+
+- Medido em um lote só, e os limites do perfil foram postos olhando para ele.
+- O erro é medido contra a própria entrega, não contra gabarito.
+- Uma âncora errada por menos de uns 500 m pode passar. A previsão ao lado dela erra por centenas de metros, dentro da janela de busca, e o SGV julga a foto.
+- Com só duas fotos ancoradas, um erro de até uns 5% da distância entre elas não aparece: não há uma terceira para desmentir.
+- Uma foto que não se sobrepõe a nenhuma outra não ganha nada com isto.

@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "ancoragem-do-mosaico@0.1.0",
+  "cells": 4,
+  "sigma_accepted_m": 30,
+  "sigma_reviewable_m": 60,
+  "sigma_operator_m": 30,
+  "sigma_overlap_px": 5.0,
+  "shape_ratio": 0.03,
+  "tilt_ratio": 0.05,
+  "max_sigmas": 1.5,
+  "max_bend_sigmas": 2.5,
+  "min_anchored_photos": 2,
+  "max_uncertainty_m": 2000,
+  "provisional": true,
+  "note": "EPIC-099 (ADR-076). Medido nas 103 fotos do AST10-CG: com uma foto escondida por vez, a posição dela fica a 14 m na mediana e 60 m na pior. sigma_accepted_m e sigma_reviewable_m saíram da conferência entre vizinhas desse lote (mediana de 16 m). Nas fotos reais, a ancorada mais fora ficou em 0,62 e a mais torta em 2,07; os limites (1,5 e 2,5) partem daí. Provisório até a prova nos três conjuntos (lote 4)."
+}

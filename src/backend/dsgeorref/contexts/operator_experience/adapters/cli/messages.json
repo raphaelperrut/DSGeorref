@@ -2051,6 +2051,50 @@
     "arg.lotn_out": {
       "en": "new folder inside the corpus root, for the references and the manifest",
       "pt-BR": "pasta nova dentro da raiz do corpus, para as referências e o manifesto"
+    },
+    "cmd.ops.relative-mosaic-anchors": {
+      "en": "the anchors of a relative mosaic: points of the photos already delivered, with their source and uncertainty (EPIC-099)",
+      "pt-BR": "as âncoras de um mosaico relativo: pontos das fotos já entregues, com origem e incerteza (EPIC-099)"
+    },
+    "cmd.ops.relative-mosaic-adjust": {
+      "en": "the photos of a relative mosaic adjusted to the ground together, to say where to look again for the ones that failed (EPIC-099)",
+      "pt-BR": "as fotos de um mosaico relativo ajustadas juntas ao terreno, para dizer onde procurar de novo as que falharam (EPIC-099)"
+    },
+    "arg.anchor_profile": {
+      "en": "the anchoring profile (official: infra/mosaic-profiles)",
+      "pt-BR": "o perfil da ancoragem (oficial: infra/mosaic-profiles)"
+    },
+    "arg.anchor_set": {
+      "en": "the anchor set of relative-mosaic-anchors",
+      "pt-BR": "o conjunto de âncoras do relative-mosaic-anchors"
+    },
+    "arg.adjust_out": {
+      "en": "where to write the anchored-mosaic document (a new file)",
+      "pt-BR": "onde gravar o documento anchored-mosaic (arquivo novo)"
+    },
+    "arg.anchor_out": {
+      "en": "where to write the anchor-set document (a new file)",
+      "pt-BR": "onde gravar o documento anchor-set (arquivo novo)"
+    },
+    "arg.anchor_delivery": {
+      "en": "a delivery folder (verdicts, and the .points in pontos/); repeatable, the last that has the photo counts",
+      "pt-BR": "uma pasta de entrega (vereditos, e os .points em pontos/); pode repetir, vale a última que tem a foto"
+    },
+    "arg.anchor_check": {
+      "en": "a neighbour-check document: a photo that disagrees gives no anchor; repeatable",
+      "pt-BR": "um documento do neighbour-check: a foto que discorda não vira âncora; pode repetir"
+    },
+    "arg.anchor_operator": {
+      "en": "PHOTO=FILE: points placed by hand in QGIS (.points); repeatable",
+      "pt-BR": "FOTO=ARQUIVO: pontos marcados à mão no QGIS (.points); pode repetir"
+    },
+    "arg.anchor_previous": {
+      "en": "the anchor set this one takes the place of",
+      "pt-BR": "o conjunto de âncoras que este substitui"
+    },
+    "arg.anchor_crs": {
+      "en": "the projected CRS of the anchors (default: the SIRGAS 2000 / UTM zone)",
+      "pt-BR": "o CRS projetado das âncoras (padrão: o fuso UTM SIRGAS 2000 da área)"
     }
   },
   "argparse": {

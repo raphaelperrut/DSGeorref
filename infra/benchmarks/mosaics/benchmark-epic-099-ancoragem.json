@@ -1,0 +1,95 @@
+{
+  "benchmark": "epic-099-ancoragem",
+  "date": "2026-12-25",
+  "lot": "AST10-CG, 103 fotos, 4 componentes (62, 18, 14 e 9)",
+  "method": "Posição prevista do centro de cada foto escondida contra o centro dado pelos pontos de controle da própria entrega (74 aceitas, 29 revisáveis). Só leitura do mosaico relativo e dos .points gravados; nenhuma imagem aberta ou gerada. few_anchored: sorteio por componente. false_anchor: cinco sorteios, metade das fotos ancoradas (no mínimo 4) e uma âncora deslocada por componente.",
+  "profile": "infra/mosaic-profiles/ancoragem-0.1.0.json",
+  "search_today": {
+    "photos": 103,
+    "error_median_m": 269.0,
+    "error_p90_m": 1007.8,
+    "error_max_m": 2139.0
+  },
+  "one_hidden": {
+    "photos": 103,
+    "error_median_m": 14.2,
+    "error_p90_m": 30.2,
+    "error_max_m": 60.3,
+    "within_3_sigma": 1.0
+  },
+  "few_anchored": [
+    {
+      "anchored": 51,
+      "hidden": 52,
+      "photos": 52,
+      "error_median_m": 13.9,
+      "error_p90_m": 49.3,
+      "error_max_m": 78.3,
+      "within_3_sigma": 1.0
+    },
+    {
+      "anchored": 19,
+      "hidden": 84,
+      "photos": 84,
+      "error_median_m": 36.2,
+      "error_p90_m": 153.5,
+      "error_max_m": 620.2,
+      "within_3_sigma": 1.0
+    },
+    {
+      "anchored": 12,
+      "hidden": 91,
+      "photos": 91,
+      "error_median_m": 42.5,
+      "error_p90_m": 154.3,
+      "error_max_m": 302.9,
+      "within_3_sigma": 1.0
+    }
+  ],
+  "false_anchor": [
+    {
+      "shift_m": 300,
+      "false": 20,
+      "set_aside": 10,
+      "good_set_aside": 0,
+      "hidden_photos": 260,
+      "hidden_error_median_m": 20.0,
+      "hidden_error_p90_m": 148.2,
+      "hidden_error_max_m": 649.4,
+      "hidden_within_3_sigma": 0.931
+    },
+    {
+      "shift_m": 500,
+      "false": 20,
+      "set_aside": 17,
+      "good_set_aside": 0,
+      "hidden_photos": 260,
+      "hidden_error_median_m": 17.2,
+      "hidden_error_p90_m": 53.0,
+      "hidden_error_max_m": 557.0,
+      "hidden_within_3_sigma": 0.977
+    },
+    {
+      "shift_m": 1000,
+      "false": 20,
+      "set_aside": 19,
+      "good_set_aside": 0,
+      "hidden_photos": 260,
+      "hidden_error_median_m": 17.9,
+      "hidden_error_p90_m": 47.0,
+      "hidden_error_max_m": 525.8,
+      "hidden_within_3_sigma": 0.996
+    },
+    {
+      "shift_m": 3000,
+      "false": 20,
+      "set_aside": 20,
+      "good_set_aside": 0,
+      "hidden_photos": 260,
+      "hidden_error_median_m": 18.7,
+      "hidden_error_p90_m": 80.5,
+      "hidden_error_max_m": 595.1,
+      "hidden_within_3_sigma": 1.0
+    }
+  ]
+}

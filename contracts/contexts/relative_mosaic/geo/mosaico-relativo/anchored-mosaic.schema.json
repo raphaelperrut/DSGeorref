@@ -1,0 +1,296 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/anchored-mosaic/1.0.0",
+  "title": "AnchoredMosaic",
+  "description": "EPIC-099 (ADR-076 D2 a D4, REQ-ANC-002 e REQ-ANC-004). As fotos de um mosaico relativo ajustadas juntas ao terreno, cada uma com a própria homografia (to_ground: pixel da foto inteira para o CRS). role bootstrap: só diz onde procurar; não gera imagem, não aceita nem troca foto. Um componente é split quando não fechou e foi ajustado em partes. quarantined: fotos ancoradas que contradizem as outras. suggestions: só para as fotos unsettled do conjunto de âncoras. Graus em SIRGAS 2000 (EPSG:4674).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role",
+    "mosaic",
+    "anchors",
+    "profile",
+    "crs",
+    "components",
+    "photos",
+    "suggestions",
+    "without_suggestion"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "role": {
+      "const": "bootstrap"
+    },
+    "mosaic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "crs": {
+      "type": "string",
+      "pattern": "^EPSG:[0-9]+$"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "state",
+          "parts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "state": {
+            "enum": [
+              "split",
+              "anchored",
+              "partial",
+              "unanchored"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "state",
+                "photos",
+                "anchored_photos",
+                "quarantined",
+                "worst_overlap_sigmas",
+                "worst_bend_sigmas"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "state": {
+                  "enum": [
+                    "anchored",
+                    "partial",
+                    "unanchored"
+                  ]
+                },
+                "photos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1
+                },
+                "anchored_photos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "quarantined": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "photo",
+                      "sigmas"
+                    ],
+                    "properties": {
+                      "photo": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sigmas": {
+                        "type": "number",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                },
+                "worst_overlap_sigmas": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "worst_bend_sigmas": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "part",
+          "longitude",
+          "latitude",
+          "turn_deg",
+          "uncertainty_m",
+          "to_ground"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "part": {
+            "type": "string",
+            "minLength": 1
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "turn_deg": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "uncertainty_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "to_ground": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 3,
+              "maxItems": 3
+            },
+            "minItems": 3,
+            "maxItems": 3
+          }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "longitude",
+          "latitude",
+          "turn_deg",
+          "uncertainty_m"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "turn_deg": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "uncertainty_m": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "without_suggestion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "reason"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "enum": [
+              "no_anchor",
+              "too_uncertain"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

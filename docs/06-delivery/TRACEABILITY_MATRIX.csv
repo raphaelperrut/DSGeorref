@@ -25,10 +25,10 @@ REQ-AIE-007,FUNCIONAL,P1,ADR-046,EPIC-005/EPIC-014/EPIC-022/EPIC-024/EPIC-028/EP
 REQ-AIE-008,FUNCIONAL,P1,ADR-052,EPIC-005/EPIC-014/EPIC-022/EPIC-024/EPIC-028/EPIC-039/EPIC-041/EPIC-050,STORY-0750,test_ai_escalation_decision_08,PENDING
 REQ-AIE-009,FUNCIONAL,P1,ADR-030,EPIC-005/EPIC-014/EPIC-022/EPIC-024/EPIC-028/EPIC-039/EPIC-041/EPIC-050,STORY-0751,test_ai_escalation_decision_09,ACCEPTED
 REQ-AIE-010,FUNCIONAL,P1,ADR-053,EPIC-005/EPIC-014/EPIC-022/EPIC-024/EPIC-028/EPIC-039/EPIC-041/EPIC-050,STORY-0751,test_ai_escalation_decision_10,PENDING
-REQ-ANC-001,FUNCIONAL,P0,ADR-049,EPIC-058/EPIC-099,STORY-0360/STORY-0614,test_distributed_external_anchor_sources_provenance_uncertainty_and_coverage,PENDING
-REQ-ANC-002,FUNCIONAL,P0,ADR-045,EPIC-024/EPIC-099,STORY-0138/STORY-0614,test_joint_anchored_per_image_homography_optimization_and_component_split,PENDING
+REQ-ANC-001,FUNCIONAL,P0,ADR-049,EPIC-058/EPIC-099,STORY-0360/STORY-0614,test_distributed_external_anchor_sources_provenance_uncertainty_and_coverage,ACCEPTED
+REQ-ANC-002,FUNCIONAL,P0,ADR-045,EPIC-024/EPIC-099,STORY-0138/STORY-0614,test_joint_anchored_per_image_homography_optimization_and_component_split,ACCEPTED
 REQ-ANC-003,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-099,STORY-0141/STORY-0617,test_component_bootstrap_independent_gcps_homography_and_sgv,PENDING
-REQ-ANC-004,FUNCIONAL,P1,ADR-049,EPIC-046/EPIC-099,STORY-0276/STORY-0613,test_partial_anchor_states_subcomponents_and_immutable_artifacts,PENDING
+REQ-ANC-004,FUNCIONAL,P1,ADR-049,EPIC-046/EPIC-099,STORY-0276/STORY-0613,test_partial_anchor_states_subcomponents_and_immutable_artifacts,ACCEPTED
 REQ-ANC-005,FUNCIONAL,P1,ADR-049,EPIC-032/EPIC-100,STORY-0191/STORY-0621,test_multiview_anchor_workspace_source_pixel_provenance_and_refinement,PENDING
 REQ-ANC-006,FUNCIONAL,P0,ADR-049,EPIC-024/EPIC-100,STORY-0729/STORY-0620,test_anchor_coverage_conditioning_diversity_marginal_gain_and_stop_rule,PENDING
 REQ-ANC-007,FUNCIONAL,P0,ADR-055,EPIC-024/EPIC-100,STORY-0729/STORY-0620,test_anchor_uncertainty_robust_weighting_conflict_quarantine_and_split,PENDING

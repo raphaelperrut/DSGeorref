@@ -4,7 +4,7 @@
 - **Categoria:** `ANC`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-049`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Geo/Quality`
 
 ## Requisito
