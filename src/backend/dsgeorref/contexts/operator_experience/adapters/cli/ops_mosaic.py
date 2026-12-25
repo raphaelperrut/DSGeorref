@@ -39,9 +39,11 @@ ADJUST = "dsgeorref_geo.contexts.relative_mosaic.adapters.anchoring_command"
 READ = "dsgeorref_ai.contexts.ai_recovery.adapters.reading.command"
 NOTES = "dsgeorref_geo.contexts.relative_mosaic.adapters.noting_command"
 NAMES = "dsgeorref_geo.contexts.reference_discovery.adapters.place_names"
+EDIT = "dsgeorref_geo.contexts.relative_mosaic.adapters.editing_command"
 PLAN = "dsgeorref_geo.contexts.relative_mosaic.adapters.sufficing_command"
 MOSAIC_MODULES = {
     "relative-mosaic-anchor-plan": PLAN,
+    "relative-mosaic-anchor-edit": EDIT,
     "relative-mosaic-read": READ,
     "relative-mosaic-notes": NOTES,
     "relative-mosaic-names": NAMES,
@@ -77,11 +79,18 @@ def _triage(module: Any, a: Any) -> Any:
     return import_module(TRIAGE_AI).ai_triage_file(Path(a.mosaic), options, packs, Path(a.registry))
 
 
+EDIT_OPTIONS = (
+    *("previous", "adjusted", "profile", "points", "remove"),
+    *("preview", "accept", "out", "adjusted_out"),
+)
 PLAN_OPTIONS = ("anchors", "profile", "sufficiency", "out", "gsd_m")
 READ_OPTIONS = ("adjusted", "modelpack", "pack_dir", "registry", "out", "threads")
 NOTES_OPTIONS = ("adjusted", "notes", "profile", "out", "names")
 ANCHOR_OPTIONS = ("profile", "out", "delivery", "check", "operator", "previous", "crs")
 MOSAIC_CALLS: dict[str, Any] = {
+    "relative-mosaic-anchor-edit": lambda mod, a: mod.anchor_edit_file(
+        Path(a.mosaic), {name: getattr(a, name) for name in EDIT_OPTIONS}
+    ),
     "relative-mosaic-anchor-plan": lambda mod, a: mod.anchor_plan_file(  # EPIC-100
         Path(a.mosaic), {name: getattr(a, name) for name in PLAN_OPTIONS}
     ),
@@ -243,6 +252,20 @@ def _note_arguments(leaf: Any, action: str, m: Any) -> None:
     leaf.add_argument("--out", required=True, help=m("arg.notes_out"))
 
 
+def _edit_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("mosaic", help=m("arg.mosaic_document"))
+    leaf.add_argument("--previous", required=True, help=m("arg.anchor_set"))
+    leaf.add_argument("--adjusted", required=True, help=m("arg.edit_adjusted"))
+    leaf.add_argument("--profile", required=True, help=m("arg.anchor_profile"))
+    leaf.add_argument("--points", help=m("arg.edit_points"))
+    leaf.add_argument("--remove", action="append", help=m("arg.edit_remove"))
+    step = leaf.add_mutually_exclusive_group(required=True)
+    step.add_argument("--preview", help=m("arg.edit_preview"))
+    step.add_argument("--accept", help=m("arg.edit_accept"))
+    leaf.add_argument("--out", help=m("arg.anchor_out"))
+    leaf.add_argument("--adjusted-out", help=m("arg.adjust_out"))
+
+
 def _plan_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("mosaic", help=m("arg.mosaic_document"))
     leaf.add_argument("--anchors", required=True, help=m("arg.anchor_set"))
@@ -258,6 +281,9 @@ NOTE_ACTIONS = ("relative-mosaic-read", "relative-mosaic-notes", "relative-mosai
 def mosaic_arguments(leaf: Any, action: str, m: Any) -> None:
     if action == "relative-mosaic-anchor-plan":
         _plan_arguments(leaf, m)
+        return
+    if action == "relative-mosaic-anchor-edit":
+        _edit_arguments(leaf, m)
         return
     if action in NOTE_ACTIONS:
         _note_arguments(leaf, action, m)

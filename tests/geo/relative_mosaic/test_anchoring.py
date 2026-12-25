@@ -303,6 +303,9 @@ def test_the_adjustment_runs_in_every_lot_unless_turned_off_and_never_stops_one(
             for c in ("relative-mosaic-anchors", "relative-mosaic-adjust", "lot-look-again")
             if f'Ops "{c}"' in text
         ]
+        if name == "lote-marcar.ps1":  # only to say what the points would change
+            assert "lot-look-again" not in calls
+            continue
         assert not calls or name == "lote-completar.ps1", name
         assert "[switch]$Ajuste" not in text, name
     for name in ("lote-completo.ps1", "lote-entrega.ps1", "lote-cascata.ps1"):

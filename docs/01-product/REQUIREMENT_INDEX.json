@@ -1149,7 +1149,7 @@
         "EPIC-100"
       ],
       "evidence_or_test": "test_immutable_anchorset_impact_preview_scoped_reoptimization_and_history",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data/Jobs",
       "file": "REQ-ANC-008-toda-edicao-cria-anchorset-versionado-e-nova-tentativa-explicita-com-pre.md",
       "owning_context": "BC-010",

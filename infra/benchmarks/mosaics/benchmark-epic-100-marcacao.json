@@ -1,0 +1,114 @@
+{
+  "benchmark": "epic-100-marcacao",
+  "date": "2026-12-25",
+  "lot": "AST10-CG: pontos de 36 fotos já entregues; os componentes de 18 e de 9 fotos inteiros",
+  "method": "Quatro pontos perto dos cantos, tirados da própria entrega, com um erro sorteado em cada eixo no lugar da mão da pessoa. slip: um dos quatro posto longe. wrong_photo: quatro fotos ancoradas e uma delas marcada em outro lugar. hand: o plano escolhe as fotos, a pessoa marca com imprecisão, e conta-se em quantas partidas uma marcação boa foi recusada. Só leitura; nenhuma imagem aberta.",
+  "profiles": [
+    "infra/mosaic-profiles/ancoragem-0.1.0.json",
+    "infra/mosaic-profiles/ancoragem-0.2.0.json"
+  ],
+  "slip": {
+    "false_alarms": [
+      {
+        "noise_m": 0,
+        "alarms": 0,
+        "photos": 180
+      },
+      {
+        "noise_m": 30,
+        "alarms": 0,
+        "photos": 180
+      },
+      {
+        "noise_m": 100,
+        "alarms": 3,
+        "photos": 180
+      },
+      {
+        "noise_m": 200,
+        "alarms": 80,
+        "photos": 180
+      }
+    ],
+    "found": [
+      {
+        "off_m": 500,
+        "named": 80,
+        "trials": 144
+      },
+      {
+        "off_m": 700,
+        "named": 139,
+        "trials": 144
+      },
+      {
+        "off_m": 1000,
+        "named": 143,
+        "trials": 144
+      },
+      {
+        "off_m": 2000,
+        "named": 144,
+        "trials": 144
+      }
+    ]
+  },
+  "wrong_photo": [
+    {
+      "sigma_operator_m": 150,
+      "off_m": 1000,
+      "named": 32,
+      "trials": 40
+    },
+    {
+      "sigma_operator_m": 150,
+      "off_m": 2000,
+      "named": 39,
+      "trials": 40
+    },
+    {
+      "sigma_operator_m": 150,
+      "off_m": 3000,
+      "named": 39,
+      "trials": 40
+    }
+  ],
+  "hand": [
+    {
+      "sigma_operator_m": 30,
+      "noise_m": 50,
+      "good_refused": 6,
+      "trials": 40
+    },
+    {
+      "sigma_operator_m": 30,
+      "noise_m": 100,
+      "good_refused": 20,
+      "trials": 40
+    },
+    {
+      "sigma_operator_m": 30,
+      "noise_m": 150,
+      "good_refused": 30,
+      "trials": 40
+    },
+    {
+      "sigma_operator_m": 150,
+      "noise_m": 50,
+      "good_refused": 0,
+      "trials": 40
+    },
+    {
+      "sigma_operator_m": 150,
+      "noise_m": 100,
+      "good_refused": 0,
+      "trials": 40
+    },
+    {
+      "sigma_operator_m": 150,
+      "noise_m": 150,
+      "good_refused": 5,
+      "trials": 40
+    }
+  ]
+}

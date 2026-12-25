@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "ancoragem-do-mosaico@0.2.0",
+  "cells": 4,
+  "sigma_accepted_m": 30,
+  "sigma_reviewable_m": 60,
+  "sigma_operator_m": 150,
+  "sigma_overlap_px": 5.0,
+  "shape_ratio": 0.03,
+  "tilt_ratio": 0.05,
+  "max_sigmas": 1.5,
+  "max_bend_sigmas": 2.5,
+  "min_anchored_photos": 2,
+  "max_uncertainty_m": 2000,
+  "provisional": true,
+  "note": "EPIC-100 Lote 2 (ADR-076 D7). Igual ao 0.1.0, menos sigma_operator_m, de 30 para 150: marcar à mão, em foto antiga contra imagem de hoje, erra umas dezenas de metros por ponto, e com 30 o ajuste recusava marcações boas (com 100 m de imprecisão, 20 de 40; com 150, nenhuma). Um ponto trocado ou uma foto no lugar errado continuam apontados como antes. Medido em 27 fotos do AST10-CG."
+}
