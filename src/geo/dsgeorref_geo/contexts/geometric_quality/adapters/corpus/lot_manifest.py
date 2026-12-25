@@ -239,7 +239,7 @@ def _document(
     }
 
 
-def _photo(path: Path, root: Path, decade: int, gsd: float) -> dict[str, Any]:
+def photo_asset(path: Path, root: Path, decade: int, gsd: float) -> dict[str, Any]:
     strip = STRIP.search(path.stem)
     return {
         "asset_id": slug(path.stem),
@@ -287,7 +287,7 @@ def lot_manifest_file(
         refs = [_reference(Path(r), root) for r in options["references"]]
         half = float(options.get("window_km") or 22.0) * 500.0
         gsd, cover = float(options.get("gsd_m") or 2.54), not options.get("positions")
-        photos = [_photo(path, root, decade, gsd) for path in files]
+        photos = [photo_asset(path, root, decade, gsd) for path in files]
         pairs = [
             _pair(asset, where[path.stem], refs, half, cover)
             for asset, path in zip(photos, files, strict=True)

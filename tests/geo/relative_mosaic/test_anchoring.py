@@ -295,10 +295,24 @@ def test_the_profile_the_points_and_the_names_are_checked() -> None:
     assert photo_of("img_1_georref", photos) == "img_1" and photo_of("img-2", photos) is None
 
 
-def test_the_adjustment_is_off_in_every_lot_script() -> None:
-    for script in (ROOT / "infra/lots").glob("*.ps1"):
-        text = script.read_text(encoding="utf-8")
-        assert "relative-mosaic-a" not in text, script.name
+def test_the_adjustment_is_off_unless_asked_in_every_lot_script() -> None:
+    texts = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "infra/lots").glob("*.ps1")}
+    for name, text in texts.items():
+        calls = [
+            c
+            for c in ("relative-mosaic-anchors", "relative-mosaic-adjust", "lot-look-again")
+            if f'Ops "{c}"' in text
+        ]
+        assert not calls or name == "lote-completar.ps1", name
+        if "$Ajuste" in text:  # a switch, so off, and passed on as it came
+            assert "[switch]$Ajuste" in text and "-Ajuste:$true" not in text, name
+    script = texts["lote-completar.ps1"]
+    # only one place starts it, under the switch, and before the photos beside are the reference
+    assert script.count("Procurar $K") == 1
+    opened = script.index("if ((Ultima) -and $Ajuste) {")
+    assert opened < script.index("Procurar $K") < script.index('Ops "lot-neighbours"')
+    # what it finds goes through the same door as any other photo
+    assert script.count("= Entrar ") == 3 and script.count('Ops "neighbour-confirm"') == 1
 
 
 def test_the_benchmark_shows_the_gain_over_the_search() -> None:

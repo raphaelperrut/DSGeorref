@@ -17,7 +17,7 @@ O Owner aceitou com uma condição: nada disso pode piorar o que já funciona.
 
 1. Uma foto aceita nunca é refeita. O ajuste só fala das fotos sem arquivo ou que discordam das vizinhas.
 2. O ajuste não gera GeoTIFF. Ele diz onde procurar de novo; o casamento, o SGV e a conferência entre vizinhas continuam decidindo.
-3. Nasce desligado: nenhum roteiro de lote o chama, e a cascata segue igual.
+3. Nasce desligado: nos roteiros de lote, só roda com `-Ajuste`; sem ele a cascata segue igual.
 4. Só é ligado com ganho provado nas 103 fotos do AST10-CG, nas 14 de Piracanjuba e no AST-10. Se uma foto piorar, fica desligado.
 5. Nada já entregue é trocado sem ordem do Owner.
 
@@ -27,7 +27,7 @@ O Owner aceitou com uma condição: nada disso pode piorar o que já funciona.
 - **D2, ajuste em conjunto:** cada foto tem a própria homografia até o terreno; o mosaico não é uma folha rígida. Puxam ao mesmo tempo as âncoras, as sobreposições (só onde as fotos se tocam de fato) e a forma de uma foto vertical, sem a qual uma foto longe de qualquer âncora poderia entortar livremente.
 - **D2a, âncora que contradiz:** só as âncoras perdem peso quando discordam. A que sai é aquela sem a qual o resto concorda melhor, e não a de maior erro, que pode ser uma vizinha inocente. Uma âncora que só cabe entortando as fotos além do que uma foto real entorta também sai. Se saírem tantas quantas ficam, ninguém sabe quem está certo, e o conjunto fica sem âncora.
 - **D2b, conjunto que não fecha:** duas ou mais que contradizem as outras, mas concordam entre si, querem dizer que o errado é o mosaico. O componente é dividido entre os dois lados, e cada um é ajustado sozinho.
-- **D3, só sugestão:** a saída (`anchored-mosaic` 1.0.0, `role: bootstrap`) traz posição, giro e incerteza, e sugere apenas as fotos pendentes, com um teto de incerteza. Quem usa a sugestão é o lote 3.
+- **D3, só sugestão:** a saída (`anchored-mosaic` 1.0.0, `role: bootstrap`) traz posição, giro e incerteza, e sugere apenas as fotos pendentes, com um teto de incerteza. Quem a usa é `ops lot-look-again` (lote 3): só para foto sem arquivo, monta pares com as imagens de referência que o lote já tem, numa janela em volta do lugar sugerido e com o giro dele. Nada é baixado. A foto que a busca nunca posicionou entra no lote aí. Depois disso ela passa pelos próprios pontos, pelo SGV, pela câmera e pela conferência entre vizinhas, como qualquer outra. A foto que já tem arquivo, mesmo discordando das vizinhas, só é avisada: trocar é ordem do Owner (trava 5).
 - **D4, estados:** `anchored`, `partial`, `unanchored` por parte, e `split` para o componente dividido. Sempre em arquivo novo.
 - **D5, o que está escrito na foto (Owner, 25/12/2026: nome e número):** os dois entram como pista, só para foto que a busca não resolver. A âncora `reading` é sempre fraca e nunca ancora um conjunto sozinha. O número próprio e o das vizinhas dão a posição ao longo da faixa. O nome só vale com pelo menos dois lidos que caiam perto um do outro. A leitura entra no lote 4.
 

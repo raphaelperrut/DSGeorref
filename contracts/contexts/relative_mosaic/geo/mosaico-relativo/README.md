@@ -44,7 +44,7 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
 1. `ops relative-mosaic-anchors MOSAICO --delivery PASTA --check VIZINHAS --profile --out` junta as âncoras: até um ponto por célula de cada foto entregue, com origem e incerteza. Lê os vereditos e os `.points`; não abre imagem. `--operator FOTO=ARQUIVO` usa pontos marcados no QGIS.
 2. `ops relative-mosaic-adjust MOSAICO --anchors --profile --out` ajusta as fotos juntas, cada uma com a própria homografia. A foto ancorada que contradiz as outras sai; o componente que não fecha é dividido. O resultado diz onde cada foto cai e com que incerteza.
 
-É só um ponto de partida: não gera GeoTIFF, não mexe na entrega e só sugere onde procurar de novo as fotos sem arquivo ou que discordam das vizinhas. Nenhum roteiro de lote chama estes comandos por enquanto.
+É só um ponto de partida: não gera GeoTIFF, não mexe na entrega e só sugere onde procurar de novo as fotos sem arquivo ou que discordam das vizinhas. `ops lot-look-again` transforma as sugestões em pares do lote. Nos roteiros, só com `-Ajuste`.
 
 | Arquivo | O que é |
 |---|---|

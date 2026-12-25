@@ -13,6 +13,9 @@
 #
 # -Entregue E:\...\cascata: só as fotos que ainda não estão na entrega dessa cascata. Serve quando
 # uma parte do lote ganhou posição depois de o resto já ter sido entregue (ADR-075 D18).
+#
+# -Ajuste (EPIC-099, desligado): antes das vizinhas, procura de novo as fotos sem arquivo onde o
+# mosaico de $Onde\mosaico, ajustado às entregues, diz que elas caem. Nada é baixado para isso.
 
 param(
     [Parameter(Mandatory = $true)][string]$Fotos,
@@ -27,6 +30,7 @@ param(
     [string[]]$Pastas = @(),
     [string]$Entregue = "",
     [switch]$Cuda,
+    [switch]$Ajuste,
     [int]$Threads = 4
 )
 
@@ -92,5 +96,5 @@ $Relativas = @($Cenas | ForEach-Object { $_.Substring($Raiz.Length) })
 & "$PSScriptRoot\lote-cascata.ps1" -Raiz $Raiz -Fotos $FotosDir.Substring($Raiz.Length) -Cenas $Relativas `
     -Decada $Decada -Pack $Pack -PackLoftr $PackLoftr -Projeto $Projeto -Saida $Cascata `
     -Lote "$Lote-$n" -Posicoes $Posicoes -Pastas $Pastas -Alternativas "$SaidaDir\alternativas" `
-    -Baixar -Informacoes $Informacoes -Threads $Threads
+    -Baixar -Informacoes $Informacoes -Threads $Threads -Ajuste:$Ajuste -Mosaico "$Onde\mosaico"
 Write-Host "Entrega: $Cascata\entrega\final"
