@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.0.0",
+  "profile_id": "triagem-nacional-0.3.0",
+  "provisional": true,
+  "note": "EPIC-101 (ADR-075). Igual à 0.2.0, mas o LoFTR vê o mosaico de pé e de cabeça para baixo: as faixas são voadas em sentidos opostos, e o mosaico sai com a orientação da foto raiz (no lote de 103 fotos de 23/12/2026, 38 das 277 sobreposições são entre fotos invertidas uma em relação à outra). O DISK + LightGlue tenta cinco giros em volta do que o LoFTR achou, porque só acerta em alguns. Os dois giros do LoFTR custam uma varredura a mais do casamento; a análise das folhas é uma só. Voos leste-oeste pedem também 90 e 270. Provisório.",
+  "report_top": 20,
+  "scale_tolerance_ratio": 0.25,
+  "max_side_px": 832,
+  "budget_hours": 14.0,
+  "matchers": [
+    {
+      "matcher_id": "loftr",
+      "mosaic": "coarse",
+      "gsd_m": 75.0,
+      "margin_km": 3.4,
+      "ransac_px": 3.0,
+      "min_inliers": 8,
+      "keep": 40,
+      "rotations_deg": [
+        0,
+        180
+      ]
+    },
+    {
+      "matcher_id": "disk-lightglue",
+      "mosaic": "coarse",
+      "gsd_m": 75.0,
+      "margin_km": 3.4,
+      "ransac_px": 3.0,
+      "min_inliers": 10,
+      "keep": 40,
+      "rotations_deg": [
+        -5,
+        -2.5,
+        0,
+        2.5,
+        5
+      ]
+    }
+  ]
+}

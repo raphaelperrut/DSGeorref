@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "verificador-mosaico@0.1.0",
+  "hard": {
+    "max_residual_px": 30.0,
+    "min_overlap_inliers": 60
+  },
+  "review": {
+    "residual_median_px": {
+      "accept": 8.0,
+      "reject": 20.0
+    },
+    "local_cycles_p95_px": {
+      "accept": 35.0,
+      "reject": 60.0
+    },
+    "long_cycles_p95_px": {
+      "accept": 60.0,
+      "reject": 200.0
+    },
+    "dropped_overlaps_ratio": {
+      "accept": 0.05,
+      "reject": 0.2
+    },
+    "single_overlap_photos_ratio": {
+      "accept": 0.1,
+      "reject": 0.5
+    },
+    "articulation_photos_ratio": {
+      "accept": 0.3,
+      "reject": 1.0
+    }
+  },
+  "budget": {
+    "local_cycles": 2000,
+    "long_cycles": 200
+  },
+  "search": {
+    "min_photos": 4,
+    "min_area_km2": 600.0
+  },
+  "provisional": true,
+  "note": "EPIC-101 (ADR-075). Limites postos olhando dois lotes: as 14 fotos de Piracanjuba-GO e um de 103 fotos, em 23/12/2026. O resíduo é o mesmo do alinhamento (30 px de trabalho, uns 300 m, pelo relevo). A área mínima da busca vem da medição com subconjuntos das 14 fotos. Uma faixa sozinha depende de cada foto do meio, por isso as articulações só pedem revisão, nunca reprovam. Provisório."
+}

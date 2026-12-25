@@ -13,18 +13,24 @@ import json
 import os
 import sys
 from collections.abc import Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 from ...domain.scenes.catalogues import parse_catalogues
 from ...domain.scenes.profile import parse_source_profile
 from ...domain.sources import Budget, Offer, parse_policy, parse_stac_config
+from ...domain.sources.stac import Twin
+from ..sources.addresses import Paused, Refused
 from ..sources.audit import AuditLog
-from ..sources.gateway import SourceGateway
+from ..sources.gateway import Download, SourceGateway
+from ..sources.pieces import Pace
 from ..sources.progress import Progress
 from ..sources.stac import StacProvider
 
 MAX_FILES = 1000
+TURN_S = 600.0  # from the first address, before the faster one is asked again
+TURNS = 24
 
 
 def _read(path: Path) -> Any:
@@ -65,6 +71,29 @@ class SceneDownloads:
         )
         self.done: list[dict[str, Any]] = []
 
+    def _download(self, offer: Offer, twin: Twin | None) -> Download:
+        """From the twin address, when there is one and the e-mail it asks for (the INPE's
+        image catalogue, much faster). When it refuses, `TURN_S` from the first address, and
+        the twin is asked once more: it gives each e-mail ten downloads per hour."""
+        url = twin.url(offer.url, os.environ.get(twin.email_env)) if twin else None
+        if url is None:
+            return self.gateway.download(offer)
+        fast = Pace(at_once=1, single=True, same_as=offer.url)
+        for _ in range(TURNS):
+            try:
+                return self.gateway.download(replace(offer, url=url), fast)
+            except Refused as refused:
+                self._say(offer, f"o endereço mais rápido não serviu ({refused}); pelo outro, "
+                                 f"e nova tentativa em {TURN_S / 60:.0f} min")  # fmt: skip
+            try:
+                return self.gateway.download(offer, Pace(for_s=TURN_S))
+            except Paused:
+                self._say(offer, "tentando de novo o endereço mais rápido")
+        return self.gateway.download(offer)
+
+    def _say(self, offer: Offer, text: str) -> None:
+        print(f"{offer.asset_id}: {text}", file=sys.stderr, flush=True)
+
     def fetch(self, scene: Mapping[str, Any], names: list[str]) -> None:
         """The missing files of `names` (siblings of the scene's own), into the folder."""
         config = self.configs.get(scene["source_id"])
@@ -85,7 +114,7 @@ class SceneDownloads:
                 "image/tiff",
                 scene["size_bytes"] if name == own else None,
             )
-            got = self.gateway.download(offer)
+            got = self._download(offer, config.twin)
             os.replace(got.path, target)
             self.done.append({"scene_id": scene["scene_id"], "file": name,
                               "bytes": got.size, "sha256": got.sha256})  # fmt: skip

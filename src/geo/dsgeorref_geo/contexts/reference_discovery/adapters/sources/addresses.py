@@ -8,7 +8,9 @@ exception, for a local mirror (D5): there, and only there, plain http and an exp
 port are accepted. A URL never carries credentials.
 """
 
+import http.client
 import ipaddress
+import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 from urllib.parse import urlsplit
@@ -44,6 +46,14 @@ class Refused(SourceError):
         super().__init__(f"{code}: {message}")
         self.code = code
         self.audit: list[dict[str, object]] = []
+
+
+class Paused(Refused):
+    """The time of a pace is over (pieces.py); what arrived stays for the next call."""
+
+
+class NoPieces(Refused):
+    """The server does not serve parts of this file: it has to be fetched whole."""
 
 
 @dataclass(frozen=True)
@@ -135,3 +145,15 @@ def redacted(url: str) -> str:
         return "<URL malformada>"
     query = "?…" if parts.query else ""
     return f"{parts.scheme}://{host}{port}{parts.path}{query}"
+
+
+def said(response: http.client.HTTPResponse) -> str:
+    """The first words of a refusal, for the person: no tags, no controls, no e-mail."""
+    try:
+        text = response.read(4_096).decode("utf-8", "replace")
+    except (OSError, http.client.HTTPException):
+        return ""
+    text = re.sub(r"(?s)<(style|script).*?</\1>|<[^>]*>", " ", text)
+    text = " ".join(re.sub(r"\S+(@|%40)\S+", "(e-mail)", text).split())
+    text = "".join(c for c in text if c.isprintable())[:160]
+    return f" ({text})" if text else ""

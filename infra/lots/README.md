@@ -5,15 +5,30 @@ montado pelo `ops lot-manifest`. O roteiro `lote-operacional.ps1` roda a cadeia 
 sistema (IA, SGV oficial, câmera e MDT do projeto, render, pontos, proveniência, resultados
 do lote).
 
-- **`lote-nacional.ps1`** (EPIC-112): para quando ninguém sabe onde o lote cai. Monta o mosaico
-  relativo, procura no Brasil inteiro e grava `posicoes.json`, que a cascata lê em `-Posicoes`.
-  A análise do Brasil fica em `-Analise` (uns 16 GB, uma vez) e serve para qualquer lote.
+- **`lote-nacional.ps1`** (EPIC-112, EPIC-101): para quando ninguém sabe onde o lote cai. Monta o
+  maior mosaico relativo possível, procura esse no Brasil inteiro e confirma com grupos menores. Grava
+  `posicoes.json` (área com margem e posição de cada foto), que a cascata lê em `-Posicoes`, e
+  `posicoes.geojson`, para ver no QGIS. A análise do Brasil fica em `-Analise` (uns 16 GB, uma
+  vez) e serve para qualquer lote.
+- **Uma parte do lote que não toca as outras** é buscada em volta do que já foi achado, em mais giros e
+  também entre as folhas (ADR-075 D18). Se um grupo ficou sem lugar numa rodada antiga, o mesmo comando
+  o busca de novo. `lote-entrega.ps1 -Entregue CASCATA` leva só as fotos que ainda não foram entregues.
+- **`LEIA-ME.txt`** (EPIC-101): sai em `entrega\final` no fim da cascata. O que só a pessoa sabe
+  vai em `-Informacoes`, um JSON como
+  `{"titulo": "Piracanjuba-GO", "custodia": "...", "credito": "...", "licenca": "...", "datas": {"FOTO": "29/07/1964"}, "observacoes": ["..."]}`.
+- **`resultados.html`** (EPIC-101): o mesmo do LEIA-ME em página, com mapa, gráficos e tabela. Sai
+  na mesma pasta, é um arquivo só e abre sem internet.
+- **Limpeza:** no fim, os roteiros apagam os rasters que não servem mais (`-ManterGrupos` e
+  `-ManterTentativas` desligam).
 - **Rodada 1:** só as fotos que o operador posiciona (`-Dica "FOTO=LON,LAT"`).
 - **`-GsdTrabalho`:** pixel de trabalho do casamento para referências mais grossas (TM: 30).
 - **`lote-cascata.ps1`:** a cascata inteira (CBERS, depois TM, SPOT com ponte e MSS pelas pastas do operador), com câmera e ortofoto em cada rodada.
 - **`-PackLoftr`:** pasta do ModelPack do LoFTR (EPIC-112). Em cada rodada, ele tenta de novo só
   os pares que o LightGlue não resolveu, e o resultado sai em `rodada-N-loftr`.
 - **Conferência entre vizinhas** (na cascata, `ops neighbour-check`): compara as fotos entregues onde se sobrepõem, sem gabarito. A que não encaixa troca de tentativa ou volta às fontes que ainda não tentou, mesmo aceita. `vizinhas-N.json` guarda cada conferência, e o roteiro avisa no fim quais fotos continuam fora.
+- **`lote-completar.ps1`** (EPIC-101, ADR-075 D16 e D17): a cascata chama no fim, e ele também roda
+  sozinho sobre uma cascata pronta. Entrega as revisáveis de terreno plano que encaixam nas vizinhas
+  e casa as fotos que sobraram com as vizinhas já entregues, em passadas, até ninguém mais entrar.
 - **`entrega\final`** (na cascata): por foto, só os arquivos da tentativa que vale na última conferência. O `tentativas.txt` liga o número de cada tentativa da `cascata.json` à pasta dela.
 - **Rodada 2:** todas, posicionadas pelo mosaico relativo (EPIC-098) a partir de uma foto
   estimada na rodada 1 (`-Ancora`, `-AncoraRodada`, `-Mosaico`).

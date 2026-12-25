@@ -41,10 +41,11 @@ class Progress:
         self.label, self.stream, self.every_s, self.clock = label, stream, every_s, clock
         self.started = clock()
         self.shown = self.started
+        self.before: int | None = None  # what was there at the first call
 
     def line(self, done: int, total: int | None) -> str:
         elapsed = max(self.clock() - self.started, 1e-6)
-        speed = done / elapsed
+        speed = max(done - (self.before or 0), 0) / elapsed
         text = f"{self.label}: {_amount(done)}"
         if total:
             text += f" de {_amount(total)} ({100 * done / total:.0f}%)"
@@ -55,6 +56,8 @@ class Progress:
 
     def __call__(self, done: int, total: int | None) -> None:
         now = self.clock()
+        if self.before is None:
+            self.before = done
         if now - self.shown < self.every_s and not (total and done >= total):
             return
         self.shown = now

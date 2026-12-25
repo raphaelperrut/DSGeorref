@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/relative-mosaic-verdict/1.0.0",
+  "title": "RelativeMosaicVerdict",
+  "description": "EPIC-101 (ADR-075, ADR-050; REQ-RMV-001, 002 e 004). O veredito de cada mosaico relativo (componente ou grupo): os critérios, o pior deles como veredito (nunca uma soma), os ciclos que não fecham com os piores localizados, as sobreposições suspeitas, as fotos de que o mosaico depende e o estado (candidate, verified, anchorable; anchored só sai de lot-location). judges_photos é sempre false: o mosaico não aceita foto nenhuma, isso é do SGV de cada uma.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "mosaic_sha256",
+    "gsd_m",
+    "judges_photos",
+    "mosaics"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "sha256"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "mosaic_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "gsd_m": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "judges_photos": {
+      "const": false
+    },
+    "mosaics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "raster_sha256",
+          "photos",
+          "area_km2",
+          "state",
+          "verdict",
+          "hard_gates",
+          "review_gates",
+          "cycles",
+          "single_overlap_photos",
+          "articulation_photos"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "raster_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "photos": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "area_km2": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "state": {
+            "enum": [
+              "candidate",
+              "verified",
+              "anchorable"
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "accepted",
+              "reviewable",
+              "rejected"
+            ]
+          },
+          "hard_gates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "gate",
+                "value",
+                "limit",
+                "passed"
+              ],
+              "properties": {
+                "gate": {
+                  "enum": [
+                    "no_foldover",
+                    "connected",
+                    "residual",
+                    "overlap_inliers"
+                  ]
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "limit": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "passed": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "review_gates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "gate",
+                "value",
+                "accept",
+                "reject",
+                "outcome"
+              ],
+              "properties": {
+                "gate": {
+                  "enum": [
+                    "residual_median_px",
+                    "local_cycles_p95_px",
+                    "long_cycles_p95_px",
+                    "dropped_overlaps_ratio",
+                    "single_overlap_photos_ratio",
+                    "articulation_photos_ratio"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "accept": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "reject": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "outcome": {
+                  "enum": [
+                    "accept",
+                    "review",
+                    "reject"
+                  ]
+                }
+              }
+            },
+            "minItems": 6,
+            "maxItems": 6
+          },
+          "cycles": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "local",
+              "long",
+              "suspects"
+            ],
+            "properties": {
+              "local": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "cycles",
+                  "measured",
+                  "p50_px",
+                  "p95_px",
+                  "max_px",
+                  "worst"
+                ],
+                "properties": {
+                  "cycles": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "measured": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "p50_px": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "p95_px": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "max_px": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "worst": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "photos",
+                        "gap_px"
+                      ],
+                      "properties": {
+                        "photos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "minItems": 3
+                        },
+                        "gap_px": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "long": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "cycles",
+                  "measured",
+                  "p50_px",
+                  "p95_px",
+                  "max_px",
+                  "worst"
+                ],
+                "properties": {
+                  "cycles": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "measured": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "p50_px": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "p95_px": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "max_px": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "worst": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "photos",
+                        "gap_px"
+                      ],
+                      "properties": {
+                        "photos": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "minItems": 3
+                        },
+                        "gap_px": {
+                          "type": "number",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "suspects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "a",
+                    "b",
+                    "best_gap_px"
+                  ],
+                  "properties": {
+                    "a": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "b": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "best_gap_px": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "single_overlap_photos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "articulation_photos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

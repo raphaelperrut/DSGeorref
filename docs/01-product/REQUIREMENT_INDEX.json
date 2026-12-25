@@ -8544,7 +8544,7 @@
         "EPIC-101"
       ],
       "evidence_or_test": "test_relative_mosaic_quality_profile_independent_hard_and_reviewable_gates",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-RMV-001-o-componente-relativo-deve-possuir-gates-independentes-e-versionados-har.md",
       "owning_context": "BC-007",
@@ -8574,7 +8574,7 @@
         "EPIC-101"
       ],
       "evidence_or_test": "test_cycle_basis_budgeted_long_cycle_sampling_drift_percentiles_and_localization",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-RMV-002-o-sistema-deve-medir-fechamento-de-ciclos-e-drift-local-global-com-orcam.md",
       "owning_context": "BC-007",
@@ -8624,7 +8624,7 @@
         "EPIC-101"
       ],
       "evidence_or_test": "test_relative_component_promotion_lifecycle_and_no_image_acceptance_transfer",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-RMV-004-o-lifecycle-do-componente-deve-separar-candidato-verificado-ancoravel-e.md",
       "owning_context": "BC-008",

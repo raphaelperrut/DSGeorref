@@ -306,6 +306,17 @@ def test_a_reviewable_photo_is_rendered_only_as_an_orthophoto(
     )
     product, reason = _product("reviewable", False, chooser, pose)
     assert product is None and reason == "veredito reviewable sem ortofoto (relief_below_threshold)"
+    # EPIC-101, ADR-075 D16: asked for, a proposal by the homography, with a plausible camera
+    product, reason = _product("reviewable", False, chooser, pose, flat=True)
+    assert reason is None and (product.product, product.reason) == (
+        "homography", "relief_below_threshold")  # fmt: skip
+    assert _product("rejected", False, chooser, pose, flat=True)[0] is None
+    bad = [g | {"passed": g["gate"] != "tilt"} for g in good["gates"]]
+    (run / "sintetico-positivo.camera.json").write_text(
+        json.dumps(good | {"relief_m": 50.0, "gates": bad}), encoding="utf-8"
+    )
+    tilted = _product("reviewable", False, chooser, pose, flat=True)
+    assert tilted[0] is None and "relief_below_threshold" in str(tilted[1])
 
 
 NORTH_M = 10_000_000.0  # the false northing of the southern zones

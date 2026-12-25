@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DSGeorref</title>
+<style>
+:root{--navy:#122e38;--ink:#18343e;--muted:#527078;--line:#d4e1e0;--paper:#f3f7f6;--white:#fff;--teal:#00786e;--mint:#e0f4ef;--amber:#a65f12;--amberbg:#fff5df;--blue:#315f9c;--shadow:0 4px 20px #1739410a;--r:16px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:85px}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--teal)}
+button,select,input{font:inherit}
+button,select{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e5a141;outline-offset:3px}
+button{border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff;padding:8px 12px;font-weight:650}
+button:hover{background:#e9f4f1}
+button.active{background:var(--teal);color:white;border-color:var(--teal)}
+header{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;inset:0;opacity:.1;pointer-events:none;background:repeating-linear-gradient(24deg,transparent 0 46px,#c5f1e4 47px 48px,transparent 49px 74px),repeating-linear-gradient(114deg,transparent 0 70px,#c5f1e4 71px 72px,transparent 73px 100px);mask-image:linear-gradient(90deg,transparent 45%,#000)}
+.wrap{max-width:1320px;margin:auto;padding:0 32px}
+.hero{padding:42px 0 44px;position:relative;z-index:1}
+.brand{font-weight:780;letter-spacing:.06em;color:#8ce1ca;display:flex;align-items:center;gap:11px}
+.brandmark{width:26px;height:26px;border:2px solid #8ce1ca;transform:rotate(45deg);display:inline-grid;place-items:center}
+.brandmark:after{content:"";width:9px;height:9px;border:2px solid #8ce1ca}
+.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:.11em;font-weight:750;color:var(--muted)}
+header .eyebrow{color:#a9c9ca;margin-top:29px}
+h1{font-size:clamp(36px,5vw,66px);line-height:1.03;letter-spacing:-.05em;margin:8px 0 16px}
+header p{max-width:850px;color:#d8e8e7;font-size:17px;margin:0 0 22px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:9px}
+.hero-tags span{border:1px solid #4c7778;padding:6px 11px;border-radius:5px;font-size:13px;color:#d6efeb}
+.hero-tags .success{background:#b8f2de;color:#134a3f;border-color:#b8f2de;font-weight:750}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 8px #18343e08}
+.nav-inner{display:flex;align-items:center;gap:24px;overflow:auto;white-space:nowrap;min-height:58px}
+.nav-inner a{color:var(--muted);text-decoration:none;font-weight:650;font-size:14px}
+.nav-inner a:hover{color:var(--teal)}
+.nav-inner button{margin-left:auto;white-space:nowrap}
+main{padding-top:30px!important;padding-bottom:50px!important}
+section{margin-bottom:35px}
+h2{font-size:27px;line-height:1.2;letter-spacing:-.028em;margin:0 0 8px}
+h3{font-size:19px;margin:0 0 10px;letter-spacing:-.02em}
+p{margin:0 0 12px}
+.sub{color:var(--muted);margin-bottom:18px}
+.grid{display:grid;gap:15px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px}
+.card{background:white;border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);min-width:0}
+.kpi .val{font-weight:800;font-size:clamp(29px,3vw,43px);letter-spacing:-.05em;line-height:1.1;margin:10px 0}
+.kpi small{color:var(--muted);display:block}
+.kpi.success{border-top:4px solid var(--teal)}
+.notice{background:var(--amberbg);border:1px solid #ead4ab;border-left:5px solid #bf822b;padding:14px 18px;border-radius:10px;margin-top:14px}
+.notice b{color:#784709}
+.split{grid-template-columns:1.1fr .9fr}
+.tri{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metric{font-size:27px;font-weight:780;letter-spacing:-.035em}
+.tag{display:inline-flex;align-items:center;border-radius:99px;font-size:12px;padding:4px 9px;background:var(--mint);color:#0a6558;font-weight:750}
+.tag.warning{background:#fff0d1;color:#80500c}
+.tag.blue{background:#e5edf9;color:#315f9c}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--teal)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:15px 0}
+select,input{background:#fff;border:1px solid var(--line);padding:8px 10px;border-radius:9px;color:var(--ink);min-width:0}
+input{flex:1;min-width:160px}
+.detail{background:#f2f8f6;border-radius:12px;border:1px solid #cee4df;padding:17px;margin-top:12px}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.detail-grid div{background:#fff;border-radius:8px;padding:8px 11px}
+.detail-grid small{display:block;color:var(--muted)}
+.detail-grid strong{font-size:19px}
+.chart{display:grid;gap:8px;margin-top:14px}
+.barrow{display:grid;grid-template-columns:89px 1fr 54px;gap:8px;align-items:center;cursor:pointer;border-radius:6px;padding:3px;font-size:12px}
+.barrow:hover,.barrow.selected{background:#e6f3ef;outline:1px solid #afd7cc}
+.track{height:17px;border-radius:3px;background:#edf1f1;overflow:hidden;position:relative}
+.bar{height:100%;border-radius:3px;min-width:1px;background:var(--teal)}
+.barrow strong{text-align:right;font-variant-numeric:tabular-nums}
+.chart-scale{display:flex;justify-content:space-between;margin:6px 61px 0 100px;color:var(--muted);font-size:11px}
+.tablewrap{overflow:auto;max-height:550px;border:1px solid var(--line);border-radius:11px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{padding:11px 12px;text-align:right;border-bottom:1px solid #e3ebea}
+th{background:#e8f1ef;position:sticky;top:0;cursor:pointer;z-index:1}
+th:first-child,td:first-child{text-align:left}
+th button{border:0;background:transparent;padding:0;font-size:12px;text-align:inherit;white-space:nowrap}
+tbody tr:hover,tbody tr.selected{background:#def2ea;cursor:pointer}
+tbody td:first-child{font-weight:720}
+tbody tr:last-child td{border-bottom:0}
+.signal{margin:15px 0;background:#e9f1ef;border-radius:6px;height:12px;overflow:hidden}
+.signal>div{height:100%;background:var(--teal)}
+.data-list{display:grid;grid-template-columns:auto 1fr;gap:7px 15px;margin:0;font-size:14px}
+.data-list dt{color:var(--muted)}
+.data-list dd{margin:0;font-weight:600}
+.filelist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fileitem{border-bottom:1px solid var(--line);padding:10px 0}
+.fileitem code{font-size:12px;color:var(--teal);overflow-wrap:anywhere}
+.fileitem p{font-size:13px;color:var(--muted);margin:3px 0}
+.quality-card{border-top:4px solid var(--teal)}
+.quality-card.rel{border-top-color:var(--blue)}
+.quality-card.abs{border-top-color:#bd822f}
+.source{white-space:pre-wrap;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:500px;overflow:auto;background:#f7f9f8;padding:15px;border-radius:8px}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700}
+details p,details ul{margin:10px 0}
+footer{background:var(--navy);color:#c9e1df;padding:24px 0;font-size:13px}
+@media(max-width:1000px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .split{grid-template-columns:1fr 1fr}
+  .tri{grid-template-columns:1fr 1fr}
+}
+@media(max-width:740px){
+  .wrap{padding:0 16px}
+  .hero{padding:26px 0}
+  .nav-inner{gap:17px}
+  .split,.tri,.filelist{grid-template-columns:1fr}
+  .kpis{gap:9px}
+  .card{padding:14px}
+  .barrow{grid-template-columns:88px 1fr 48px}
+}
+@media print{
+  nav,.controls,button.print-hide{display:none!important}
+  body{background:white}
+  header,footer{background:#fff;color:#17343e}
+  header p,header .eyebrow,.brand,.hero-tags span{color:#17343e}
+  .card{box-shadow:none;break-inside:avoid}
+  section{break-inside:auto}
+  table{font-size:10px}
+  th,td{padding:5px}
+  .tablewrap{max-height:none;overflow:visible}
+  .source{display:none}
+}
+.photo-fiches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photo-fiche{padding:12px;border:1px solid var(--line);border-radius:10px;scroll-margin-top:85px}
+.photo-fiche:target{background:#e0f4ef;outline:2px solid var(--teal)}
+.photo-fiche .detail-grid{gap:5px}
+.photo-fiche .detail-grid strong{font-size:16px}
+.photo-fiche .detail-grid div{border:1px solid var(--line)}
+.native-pipeline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.native-pipeline details{border:1px solid var(--line);border-radius:12px;padding:12px;background:#f7faf9}
+.native-pipeline details[open]{border-color:#82b7ab;background:#f0f8f4}
+.native-pipeline summary{display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+.native-pipeline summary::-webkit-details-marker{display:none}
+.step-copy{display:grid;gap:2px;flex:1}
+.step-copy small{font-size:11px;text-transform:uppercase;color:var(--muted)}
+.step-copy strong{font-size:17px}
+.step-copy span{color:var(--muted);font-size:12px;font-weight:500}
+.native-pipeline summary:after{content:"+";color:var(--teal);font-size:19px}
+.native-pipeline details[open] summary:after{content:"−"}
+.diagram{width:115px;height:86px;flex:none;background:#e4eeea;border-radius:7px;position:relative;overflow:hidden;text-align:center;color:#21494b}
+.diagram span{position:absolute;bottom:4px;left:0;width:100%;font-size:8px;font-weight:700}
+.overlap i{position:absolute;width:39px;height:42px;border:1px solid #00786e;background:#00786e24;top:11px;left:12px;transform:rotate(-8deg)}
+.overlap i:nth-child(2){left:37px;top:14px;transform:rotate(4deg)}
+.overlap i:nth-child(3){left:61px;top:10px;transform:rotate(-5deg)}
+.final-overlap i{width:57px;height:46px;left:9px;top:10px;transform:none}
+.final-overlap i:nth-child(2){left:48px;top:10px;transform:none;border-color:#315f9c;background:#315f9c24}
+.cells{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;padding:10px 21px}
+.cells b{height:10px;background:#bad2c8;border:1px solid #91b0a6}
+.cells b.hit{background:#e6b64a;border-color:#926319}
+.sample{position:absolute;left:8px;top:12px;width:39px;height:44px;background:repeating-linear-gradient(125deg,#b2d0be 0 9px,#d5e5c7 10px 17px);border:1px solid #688e82}
+.sample.second{left:auto;right:8px;transform:rotate(5deg);background:repeating-linear-gradient(115deg,#a1bbae 0 9px,#cbdac0 10px 17px)}
+.sample b{position:absolute;background:#bb781c;border:1px solid white;width:6px;height:6px;border-radius:50%;left:8px;top:8px}
+.sample b:nth-child(2){top:20px;left:22px}
+.sample b:nth-child(3){top:33px;left:11px}
+.match-lines{position:absolute;left:43px;top:20px;width:29px;display:grid;gap:10px}
+.match-lines i{height:1px;background:#b37a17;transform:rotate(-10deg)}
+.pointsdots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:10px 23px}
+.pointsdots b{width:7px;height:7px;background:#00786e;border-radius:50%;font-size:10px;line-height:7px;color:#a65f12}
+.pointsdots b.bad{background:transparent}
+.accepted strong{display:block;font-size:24px;color:#00786e;margin-top:19px}
+.terrain .camera-symbol{position:absolute;top:5px;left:50%;transform:translateX(-50%);font-size:17px;color:#18343e}
+.rays{position:absolute;top:20px;left:27px;width:60px;height:34px;clip-path:polygon(50% 0,100% 100%,0 100%);background:#e5b84b60}
+.hill{position:absolute;left:6px;right:6px;top:35px;height:28px;background:#6d9d7f;clip-path:polygon(0 100%,0 75%,15% 59%,34% 8%,51% 48%,70% 18%,85% 78%,100% 48%,100% 100%)}
+.ortho-plane{height:3px;position:absolute;left:7px;right:7px;top:62px;background:#00786e}
+.gloss-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gloss-item{background:#f1f7f5;border:1px solid var(--line);padding:12px;border-radius:9px}
+.gloss-item p{font-size:13px;margin:5px 0 0;color:var(--muted)}
+@media(max-width:740px){
+  .native-pipeline,.gloss-grid,.photo-fiches{grid-template-columns:1fr}
+  .diagram{width:108px}
+  .step-copy strong{font-size:15px}
+}
+.map{display:block;width:100%;height:auto;max-height:620px;margin:14px 0;background:#eef5f2;border:1px solid #c8dbd5;border-radius:12px}
+.map text{font:10px system-ui,sans-serif;fill:#25464a}
+.map .grid-line{stroke:#c1d7cf;stroke-width:1}
+.map .point{cursor:pointer}
+.map .point circle{stroke:#fff;stroke-width:2}
+.map .point.selected circle{stroke:#b78222;stroke-width:3}
+.map .point text{font-weight:750;paint-order:stroke;stroke:#f9fcf9;stroke-width:3px}
+.map .point:focus-visible{outline:3px solid #e5a141}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.chart{max-height:460px;overflow:auto}
+.barrow{border:0;background:transparent;width:100%;text-align:left;font-weight:400}
+.barrow>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.track,.bar{display:block}
+.photo-fiche{min-width:0}
+.photo-fiche summary,.detail h3,.data-list dd{overflow-wrap:anywhere}
+.photo-fiches,.detail-grid{align-items:start}
+.tag.bad{background:#f9dedb;color:#8c2a1f}
+.source{color:var(--ink)}
+[hidden]{display:none!important}
+@media print{.chart,.source{max-height:none;overflow:visible}}
+.hero{padding-left:32px;padding-right:32px}
+.data-list dt{overflow-wrap:anywhere;min-width:0}
+@media(max-width:740px){.hero{padding-left:16px;padding-right:16px}.data-list.long{grid-template-columns:1fr;gap:2px}.data-list.long dd{margin-bottom:9px}}
+</style>
+</head>
+<body>
+<noscript><style>.needs-js{display:none!important}</style></noscript>
+<header><div class="wrap hero">
+<div class="brand"><span class="brandmark"></span> DSGeorref</div>
+<div class="eyebrow">Fotografias aéreas históricas georreferenciadas</div>
+<h1 id="title">Entrega do lote</h1>
+<div class="hero-tags" id="tags"></div>
+</div></header>
+<nav class="needs-js"><div class="wrap nav-inner">
+<a href="#resumo">Resumo</a><a href="#explorar">Explorar fotos</a><a href="#metodo">Metodologia</a><a href="#qualidade">Qualidade</a><a href="#entradas">Entradas</a><a href="#arquivos">Arquivos e licenças</a>
+<button type="button" id="print">Imprimir / PDF</button>
+</div></nav>
+<main class="wrap">
+<div class="needs-js">
+<section id="resumo"><h2>Resultados do lote</h2>
+<div class="grid kpis" id="kpis"></div>
+<div class="notice" id="missing" hidden></div>
+<div class="notice"><b>Importante:</b> as medidas são relativas às imagens usadas. Não houve ponto de campo (GNSS): nenhuma acurácia absoluta é declarada e não há enquadramento no PEC-PCD.</div>
+</section>
+
+<section id="explorar"><h2>Explore as fotografias</h2>
+<p class="sub">Toque numa foto no mapa, no gráfico ou na tabela para ver os dados dela.</p>
+<div class="controls" id="filters" aria-label="Filtrar fotografias"></div>
+<div class="grid split">
+<article class="card"><h3>Distribuição espacial</h3>
+<div class="legend" id="legend"></div>
+<div class="controls"><label><input type="checkbox" id="extents" checked style="min-width:0"> Mostrar a extensão dos arquivos</label></div>
+<svg class="map" id="map" role="group" aria-label="Mapa com o centro de cada foto"></svg>
+<p class="sub" style="font-size:12px">Cada retângulo é a extensão do GeoTIFF, que inclui a borda vazia em volta da foto. Sem mapa-base.</p>
+</article>
+<article class="card"><h3>Indicadores por fotografia</h3>
+<label for="metric">Indicador exibido</label>
+<div class="controls"><select id="metric" style="width:100%"></select></div>
+<div class="chart" id="chart"></div>
+<div class="chart-scale"><span>0</span><span id="scale"></span></div>
+<p id="about" class="sub" style="font-size:12px;margin:10px 0"></p>
+<div class="detail" id="detail" aria-live="polite"></div>
+</article></div>
+<article class="card" style="margin-top:15px"><h3>Resultados individuais</h3>
+<div class="controls"><input id="search" type="search" placeholder="Buscar foto, data ou situação" aria-label="Buscar"><button type="button" id="csv">Exportar CSV</button></div>
+<div class="tablewrap"><table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="shown" class="sub" style="margin:10px 0 0;font-size:12px" aria-live="polite"></p>
+</article>
+<div class="card" style="margin-top:15px"><h3>Ficha de cada fotografia</h3><div class="photo-fiches" id="sheets"></div></div>
+</section>
+
+<section id="metodo"><h2>Como foi realizado</h2>
+<p class="sub">Toque em cada etapa para ler o que ela faz. As ilustrações são conceituais.</p>
+<div class="card"><div class="native-pipeline" id="steps">
+<details data-step="located" open><summary><div class="step-copy"><small></small><strong>Busca da área</strong><span>Onde o lote cai</span></div><div class="diagram gridmap"><div class="cells"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="hit"></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div></summary><p id="located"></p></details>
+<details data-step="always"><summary><div class="step-copy"><small></small><strong>Casamento</strong><span>Pontos correspondentes</span></div><div class="diagram matching"><div class="sample"><b></b><b></b><b></b></div><div class="match-lines"><i></i><i></i><i></i></div><div class="sample second"><b></b><b></b><b></b></div></div></summary><p id="matching"></p></details>
+<details data-step="always"><summary><div class="step-copy"><small></small><strong>Filtragem</strong><span>Pontos bons e ruins</span></div><div class="diagram points"><div class="pointsdots"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b class="bad">×</b><b class="bad">×</b><b class="bad">×</b><b class="bad">×</b></div></div></summary><p>Um estimador robusto (USAC-MAGSAC, OpenCV) separou os pontos bons dos ruins e estimou uma homografia.</p></details>
+<details data-step="always"><summary><div class="step-copy"><small></small><strong>Verificação</strong><span>Só o SGV aceita uma foto</span></div><div class="diagram accepted"><strong>SGV</strong></div></summary><p>O SGV conferiu quantidade, distribuição e erro dos pontos e a deformação da imagem.</p></details>
+<details data-step="orthophoto"><summary><div class="step-copy"><small></small><strong>Ortorretificação</strong><span>Correção do efeito do relevo</span></div><div class="diagram terrain"><div class="camera-symbol">▼</div><div class="rays"></div><div class="hill"></div><div class="ortho-plane"></div></div></summary><p>A posição e a inclinação da câmera foram calculadas com os pontos bons e o modelo de terreno, e a foto foi projetada sobre o terreno.</p></details>
+<details data-step="neighbours"><summary><div class="step-copy"><small></small><strong>Conferência</strong><span>Encaixe entre as fotos</span></div><div class="diagram overlap final-overlap"><i></i><i></i></div></summary><p>As fotos vizinhas foram comparadas nas áreas em comum.</p></details>
+</div></div></section>
+
+<section id="qualidade"><h2>Como interpretar a qualidade</h2>
+<div class="grid tri">
+<article class="card quality-card"><div class="eyebrow">Resolução da imagem</div><div class="metric" id="pixel"></div><p>É o tamanho do pixel, não a exatidão da posição.</p></article>
+<article class="card quality-card rel"><div class="eyebrow">Mediana contra a referência</div><div class="metric" id="median"></div><p>Erro da homografia nos pontos bons, antes da correção do relevo. É otimista: os pontos mais distantes já tinham sido descartados.</p></article>
+<article class="card quality-card abs"><div class="eyebrow">Acurácia absoluta</div><div class="metric">Não avaliada</div><p>Não houve ponto de campo (GNSS).</p></article>
+</div>
+<div class="card" style="margin-top:15px" id="fit" hidden><h3>Encaixe entre vizinhas</h3><p id="fit-text"></p></div>
+<div class="card" style="margin-top:15px"><h3>Glossário dos indicadores</h3><div class="gloss-grid" id="glossary"></div></div>
+</section>
+
+<section id="entradas"><h2>Dados de entrada</h2><div class="grid tri" id="inputs"></div></section>
+
+<section id="arquivos"><h2>Arquivos e licenças</h2>
+<div class="grid split">
+<article class="card"><h3>Arquivos de cada foto</h3><dl class="data-list long" id="files"></dl></article>
+<article class="card"><h3>Licenças e créditos</h3><div id="licences"></div><p style="margin-top:12px">As licenças dos programas não se aplicam às imagens. Para elas valem as condições das fotografias de origem, a do modelo de terreno e os créditos.</p></article>
+</div></section>
+</div>
+<section><div class="card"><details id="readme" open><summary>LEIA-ME.txt na íntegra</summary><pre class="source">{{README}}</pre></details></div></section>
+</main>
+<footer><div class="wrap" id="foot">DSGeorref</div></footer>
+<script type="application/json" id="facts">{{FACTS}}</script>
+<script>
+'use strict';
+const lot = JSON.parse(document.getElementById('facts').textContent);
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const num = (v, places) => v === null || v === undefined ? '–'
+  : Number(v).toLocaleString('pt-BR', {minimumFractionDigits: places, maximumFractionDigits: places});
+const COLORS = ['#00786e', '#315f9c', '#a65f12', '#7a4a9e', '#b03a5b', '#5d7a1f', '#2b8db3', '#6b5b4b'];
+const STATES = {accepted: ['aceita', ''], reviewable: ['revisável', 'warning'], rejected: ['rejeitada', 'bad']};
+const ref = 'a referência';
+const METRICS = {
+  p50_m: ['Mediana contra ' + ref, 'm', 0, 'Distância mediana entre a posição calculada pela homografia e a da referência, nos pontos bons, antes da correção do relevo.'],
+  p95_m: ['P95 contra ' + ref, 'm', 0, 'Em 95% dos pontos bons, a distância é menor que este valor.'],
+  neighbours_m: ['Desencontro com vizinhas', 'm', 0, 'Mediana, entre as fotos vizinhas, da distância que cobre 95% dos pontos comparados.'],
+  camera_px: ['Erro mediano da câmera', 'px', 1, 'Erro mediano dos pontos na ortorretificação, em pixels da foto.'],
+  pixel_m: ['Resolução do pixel', 'm', 2, 'Tamanho do pixel no terreno. Não é a exatidão da posição.'],
+  proposed: ['Pares propostos', '', 0, 'Correspondências entre a foto e a referência que o casador propôs.'],
+  inliers: ['Pontos bons', '', 0, 'Pontos coerentes com a homografia. Os demais foram descartados.'],
+  points: ['Pontos de controle usados', '', 0, 'Pontos selecionados e exportados na pasta "pontos". Não são pontos de campo.'],
+  relief_m: ['Desnível do terreno', 'm', 0, 'Variação de altitude dentro da foto.'],
+};
+const known = k => lot.photos.some(p => p[k] !== null);
+for (const k of Object.keys(METRICS)) if (!known(k)) delete METRICS[k];
+const value = (p, k) => num(p[k], METRICS[k][2]) + (p[k] !== null && METRICS[k][1] ? ' ' + METRICS[k][1] : '');
+const range = (k, unit) => {
+  const all = lot.photos.map(p => p[k]), low = num(Math.min(...all), METRICS[k][2]), high = num(Math.max(...all), METRICS[k][2]);
+  return (low === high ? low : low + '–' + high) + ' ' + unit;
+};
+const tag = p => { const [text, kind] = STATES[p.verdict] || [p.verdict, 'warning']; return '<span class="tag ' + kind + '">' + esc(text) + '</span>'; };
+const groups = [...new Set(lot.photos.map(p => p.group))];
+const color = p => COLORS[groups.indexOf(p.group) % COLORS.length];
+const iso = d => d ? d.split('/').reverse().join('') : '';
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+
+let group = null, chosen = lot.photos[0].name, sortKey = 'name', sortDir = 1;
+const visible = () => lot.photos.filter(p => group === null || p.group === group);
+const COLUMNS = [['name', 'Foto'], ['date', 'Data'], ['latitude', 'Latitude (°)'], ['longitude', 'Longitude (°)'],
+  ...Object.keys(METRICS).map(k => [k, METRICS[k][0] + (METRICS[k][1] ? ' (' + METRICS[k][1] + ')' : '')]), ['verdict', 'SGV']];
+const places = k => k === 'latitude' || k === 'longitude' ? 4 : METRICS[k][2];
+const cell = (p, k) => k === 'verdict' ? (STATES[p.verdict] || [p.verdict])[0]
+  : k === 'date' ? p.date || 'não informada' : typeof p[k] === 'string' ? p[k] : num(p[k], places(k));
+
+function choose(name, open) {
+  chosen = name;
+  render();
+  if (!open) return;
+  const sheet = $('foto-' + lot.photos.findIndex(p => p.name === name));
+  sheet.open = true;
+  sheet.scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+
+function drawMap() {
+  const all = visible(), W = 520, pad = 46;
+  const west = Math.min(...all.map(p => p.extent[0])), south = Math.min(...all.map(p => p.extent[1]));
+  const east = Math.max(...all.map(p => p.extent[2])), north = Math.max(...all.map(p => p.extent[3]));
+  const cos = Math.cos((south + north) / 2 * Math.PI / 180);
+  const k = Math.min((W - 2 * pad) / ((east - west) * cos), 620 / (north - south));
+  const H = (north - south) * k + 2 * pad, left = (W - (east - west) * cos * k) / 2;
+  const X = lon => left + (lon - west) * cos * k, Y = lat => pad + (north - lat) * k;
+  const span = Math.max(east - west, north - south);
+  const step = [0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10].find(s => span / s <= 6) || 20;
+  const digits = step < 0.1 ? 2 : 1;
+  let out = '';
+  for (let i = Math.ceil(west / step); i * step <= east; i++)
+    out += `<line class="grid-line" x1="${X(i * step)}" x2="${X(i * step)}" y1="${pad}" y2="${H - pad}"/><text x="${X(i * step)}" y="${H - pad + 14}" text-anchor="middle">${num(i * step, digits)}°</text>`;
+  for (let i = Math.ceil(south / step); i * step <= north; i++)
+    out += `<line class="grid-line" y1="${Y(i * step)}" y2="${Y(i * step)}" x1="${left}" x2="${W - left}"/><text x="${left - 4}" y="${Y(i * step) + 3}" text-anchor="end">${num(i * step, digits)}°</text>`;
+  if ($('extents').checked) for (const p of all) {
+    const [w, s, e, n] = p.extent;
+    out += `<rect x="${X(w)}" y="${Y(n)}" width="${X(e) - X(w)}" height="${Y(s) - Y(n)}" fill="${color(p)}" fill-opacity=".06" stroke="${color(p)}" stroke-opacity="${p.name === chosen ? 1 : .4}"/>`;
+  }
+  const order = [...all].sort((a, b) => (a.name === chosen) - (b.name === chosen));
+  for (const p of order) {
+    const label = all.length <= 30 || p.name === chosen ? `<text x="${X(p.longitude) + 9}" y="${Y(p.latitude) + 4}">${esc(p.label)}</text>` : '';
+    out += `<g class="point ${p.name === chosen ? 'selected' : ''}" role="button" tabindex="0" data-name="${esc(p.name)}" aria-label="${esc(p.name)}"><title>${esc(p.name)}</title><circle cx="${X(p.longitude)}" cy="${Y(p.latitude)}" r="${all.length > 60 ? 5 : 7}" fill="${color(p)}"/>${label}</g>`;
+  }
+  const km = [1, 2, 5, 10, 20, 50, 100, 200].reduce((a, b) => b / 111.32 * k <= W / 3 ? b : a);
+  const bar = km / 111.32 * k;
+  out += `<text x="${W - 12}" y="18" text-anchor="end">N ↑</text><line x1="${W - 12 - bar}" x2="${W - 12}" y1="${H - 8}" y2="${H - 8}" stroke="#18343e" stroke-width="2"/><text x="${W - 12}" y="${H - 13}" text-anchor="end">${km} km</text>`;
+  $('map').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('map').innerHTML = out;
+}
+
+function drawChart() {
+  const k = $('metric').value, all = lot.photos.map(p => p[k]).filter(v => v !== null);
+  const raw = Math.max(...all) || 1, size = 10 ** Math.floor(Math.log10(raw));
+  const top = [1, 2, 3, 4, 5, 6, 8, 10].map(m => m * size).find(v => v >= raw - 1e-9);
+  $('chart').innerHTML = visible().map(p => `<button type="button" class="barrow ${p.name === chosen ? 'selected' : ''}" data-name="${esc(p.name)}" title="${esc(p.name)}: ${value(p, k)}"><span>${esc(p.label)}</span><span class="track"><span class="bar" style="width:${100 * (p[k] || 0) / top}%;background:${color(p)}"></span></span><strong>${num(p[k], METRICS[k][2])}</strong></button>`).join('');
+  $('scale').textContent = num(top, top < 1 ? 1 : 0) + ' ' + METRICS[k][1];
+  $('about').textContent = METRICS[k][3];
+}
+
+const figures = (p, keys) => '<div class="detail-grid">' + keys.map(k => `<div><small>${METRICS[k][0]}</small><strong>${value(p, k)}</strong></div>`).join('') + '</div>';
+const about = p => `${p.date ? esc(p.date) + ' · ' : ''}centro ${num(p.latitude, 4)}°, ${num(p.longitude, 4)}° · ${p.orthophoto ? 'ortofoto' : 'só homografia, sem correção do relevo'}`;
+
+function found() {
+  const q = $('search').value.toLowerCase().trim();
+  const key = p => sortKey === 'date' ? iso(p.date) : p[sortKey];
+  return visible().filter(p => [p.name, cell(p, 'date'), cell(p, 'verdict')].join(' ').toLowerCase().includes(q))
+    .sort((a, b) => {
+      const x = key(a), y = key(b);
+      if (x === null || y === null) return (x === null) - (y === null);
+      return sortDir * (typeof x === 'number' ? x - y : String(x).localeCompare(String(y)));
+    });
+}
+
+function drawTable() {
+  const all = found();
+  $('head').innerHTML = COLUMNS.map(([k, l]) => `<th scope="col" aria-sort="${k === sortKey ? sortDir === 1 ? 'ascending' : 'descending' : 'none'}"><button type="button" data-sort="${k}">${esc(l)}${k === sortKey ? sortDir === 1 ? ' ↑' : ' ↓' : ' ↕'}</button></th>`).join('');
+  $('rows').innerHTML = all.map(p => `<tr data-name="${esc(p.name)}" class="${p.name === chosen ? 'selected' : ''}">` + COLUMNS.map(([k]) => '<td>' + (k === 'verdict' ? tag(p) : k === 'name' ? `<button type="button" data-open="${esc(p.name)}">${esc(p.name)}</button>` : esc(cell(p, k))) + '</td>').join('') + '</tr>').join('') || `<tr><td colspan="${COLUMNS.length}">Nenhuma foto encontrada.</td></tr>`;
+  $('shown').textContent = `${all.length} de ${plural(lot.photos.length, 'foto', 'fotos')}. Toque no nome para abrir a ficha.`;
+}
+
+function render() {
+  const all = visible();
+  if (!all.some(p => p.name === chosen)) chosen = all[0].name;
+  document.querySelectorAll('#filters button').forEach(b => {
+    const on = (b.dataset.all ? null : b.dataset.group) === group;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  const p = all.find(x => x.name === chosen);
+  $('detail').innerHTML = `<div class="eyebrow">Fotografia selecionada</div><h3 style="margin:4px 0">${esc(p.name)} ${tag(p)}</h3><small>${about(p)}</small>` + figures(p, Object.keys(METRICS).slice(0, 6));
+  lot.photos.forEach((x, i) => { $('foto-' + i).hidden = !all.includes(x); });
+  drawMap(); drawChart(); drawTable();
+}
+
+function csv() {
+  const lines = [COLUMNS.map(c => c[1]), ...found().map(p => COLUMNS.map(([k]) => typeof p[k] === 'number' ? p[k].toFixed(places(k)).replace('.', ',') : p[k] === null && k !== 'date' ? '' : cell(p, k)))];
+  const text = lines.map(l => l.map(v => /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v).join(';')).join('\r\n');
+  const url = URL.createObjectURL(new Blob(['\uFEFF' + text], {type: 'text/csv;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'resultados.csv';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function fill() {
+  const count = lot.photos.length, good = lot.photos.filter(p => p.verdict === 'accepted').length;
+  const ortho = lot.photos.filter(p => p.orthophoto).length;
+  document.title = 'DSGeorref | ' + lot.title;
+  $('title').textContent = lot.title;
+  $('tags').innerHTML = `<span class="${good === count ? 'success' : ''}">${good} de ${count} aceitas pelo SGV</span><span>Processado em ${esc(lot.processed)}</span>`;
+  const kpi = (name, val, note) => `<div class="card kpi"><div class="eyebrow">${name}</div><div class="val">${esc(val)}</div><small>${esc(note)}</small></div>`;
+  $('kpis').innerHTML = kpi('Fotos aceitas', good + '/' + count, plural(ortho, 'ortofoto', 'ortofotos') + (count > ortho ? `, ${count - ortho} só por homografia` : ''))
+    + kpi('Resolução', range('pixel_m', 'm'), 'Tamanho do pixel, não acurácia')
+    + (lot.neighbours ? kpi('Encaixe entre vizinhas', num(lot.neighbours.median_m, 0) + ' m', 'Mediana do desencontro') : kpi('Encaixe entre vizinhas', '–', 'Não medido'))
+    + (lot.located ? kpi('Localização automática', 'MI ' + lot.located.sheets.slice(0, 2).join(', ') + (lot.located.sheets.length > 2 ? '…' : ''), plural(lot.located.points, 'ponto coerente', 'pontos coerentes') + ' no melhor mosaico') : kpi('Pontos bons', num(lot.photos.reduce((a, p) => a + p.inliers, 0), 0), 'Soma de todas as fotos'));
+  if (lot.missing.length) { $('missing').hidden = false; $('missing').innerHTML = '<b>Sem arquivo aqui:</b> ' + esc(lot.missing.join(', ')); }
+  $('filters').innerHTML = groups.length > 1 ? `<button type="button" data-all="1">Todas · ${count}</button>` + groups.map(g => `<button type="button" data-group="${esc(g)}">${esc(g)} · ${lot.photos.filter(p => p.group === g).length}</button>`).join('') : '';
+  $('legend').innerHTML = groups.map((g, i) => g ? `<span><i class="dot" style="background:${COLORS[i % COLORS.length]}"></i>${esc(g)}</span>` : '').join('');
+  $('metric').innerHTML = Object.entries(METRICS).map(([k, m]) => `<option value="${k}">${m[0]}${m[1] ? ' (' + m[1] + ')' : ''}</option>`).join('');
+  $('sheets').innerHTML = lot.photos.map((p, i) => `<details id="foto-${i}" class="photo-fiche"><summary>${esc(p.name)} ${tag(p)}</summary><p>${about(p)}<br>Referência: ${esc(p.reference)}</p>${figures(p, Object.keys(METRICS))}<p style="margin-top:10px"><a href="#explorar">Voltar ao mapa</a></p></details>`).join('');
+  const keep = {located: lot.located, orthophoto: ortho, neighbours: lot.neighbours, always: true};
+  let n = 0;
+  document.querySelectorAll('[data-step]').forEach(d => {
+    if (keep[d.dataset.step]) d.querySelector('small').textContent = 'Etapa ' + ++n; else d.remove();
+  });
+  document.querySelector('[data-step]').open = true;
+  if (lot.located) $('located').textContent = `O lote foi comparado com as folhas MI 1:100.000 do Brasil. Ele cai em: MI ${lot.located.sheets.join(', ')}. O melhor mosaico teve ${plural(lot.located.points, 'ponto coerente', 'pontos coerentes')}.`;
+  $('matching').textContent = 'Pontos correspondentes entre a foto e a referência, com ' + lot.matchers + '. O casador indica pontos: não gera, retoca nem altera o conteúdo das fotos.';
+  $('pixel').textContent = range('pixel_m', 'm');
+  $('median').textContent = range('p50_m', 'm');
+  if (lot.neighbours) { $('fit').hidden = false; $('fit-text').textContent = `Mediana de ${num(lot.neighbours.median_m, 0)} m. O pior par tem ${num(lot.neighbours.worst_pair_m, 0)} m. Isso mostra que as fotos concordam entre si, mas não revela um deslocamento comum a todas.`; }
+  $('glossary').innerHTML = Object.values(METRICS).map(m => `<div class="gloss-item"><strong>${m[0]}${m[1] ? ' (' + m[1] + ')' : ''}</strong><p>${esc(m[3])}</p></div>`).join('');
+  const list = (rows, kind) => `<dl class="data-list ${kind || ''}">` + rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('') + '</dl>';
+  $('inputs').innerHTML = `<article class="card"><h3>Fotografias</h3>${list([['Quantidade', count], ['Custódia', lot.custody], ['Crédito', lot.credit], ['Licença', lot.licence]])}</article>`
+    + lot.references.map(r => `<article class="card"><h3>Referência</h3>${list([['Cena', r.name], ['Origem', r.provider], ['Data', r.acquired || 'não registrada'], ['Resolução', num(r.gsd_m, r.gsd_m % 1 ? 1 : 0) + ' m'], ['Fotos', lot.photos.filter(p => p.reference === r.name).length]])}</article>`).join('')
+    + lot.terrain.map(t => `<article class="card"><h3>Modelo de terreno</h3>${list([['Modelo', t.name], ['Licença', t.license]])}</article>`).join('');
+  $('files').innerHTML = lot.files.map(([a, b]) => `<dt><code>${esc(a)}</code></dt><dd>${esc(b)}</dd>`).join('') + `<dt>Sistemas</dt><dd>${esc(lot.crs.join(', '))}</dd>`;
+  $('licences').innerHTML = lot.terrain.map(t => `<div class="notice" style="margin:0 0 15px"><b>${esc(t.license)}:</b> o DSGeorref aplica às ortofotos a licença do ${esc(t.name)}. Leia as condições antes de distribuir.</div>`).join('')
+    + list([...new Map(lot.references.map(r => [r.provider, `${r.license}. Crédito: ${r.credit}`])), ...lot.terrain.map(t => [t.name, `${t.license}. Crédito: ${t.attribution}`]), ...lot.packs.map(p => [p.name, p.license]), ...lot.programs], 'long');
+  $('foot').textContent = `DSGeorref · ${lot.title} · ${lot.processed}. Gerado dos relatórios do lote, junto com o LEIA-ME.txt.`;
+  $('readme').open = false;
+}
+
+fill();
+render();
+$('print').onclick = () => window.print();
+$('csv').onclick = csv;
+$('metric').onchange = drawChart;
+$('extents').onchange = drawMap;
+$('search').oninput = drawTable;
+$('filters').onclick = e => { const b = e.target.closest('button'); if (b) { group = b.dataset.all ? null : b.dataset.group; render(); } };
+$('head').onclick = e => { const b = e.target.closest('[data-sort]'); if (b) { sortDir = b.dataset.sort === sortKey ? -sortDir : 1; sortKey = b.dataset.sort; drawTable(); } };
+$('rows').onclick = e => { const b = e.target.closest('[data-open]'), r = e.target.closest('[data-name]'); if (b) choose(b.dataset.open, true); else if (r) choose(r.dataset.name); };
+for (const id of ['map', 'chart']) $(id).onclick = e => { const t = e.target.closest('[data-name]'); if (t) choose(t.dataset.name); };
+$('map').onkeydown = e => { const t = e.target.closest('[data-name]'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); choose(t.dataset.name); } };
+const closed = [];
+window.addEventListener('beforeprint', () => document.querySelectorAll('details:not([open]):not(#readme)').forEach(d => { closed.push(d); d.open = true; }));
+window.addEventListener('afterprint', () => { while (closed.length) closed.pop().open = false; });
+</script>
+</body>
+</html>

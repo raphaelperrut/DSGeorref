@@ -21,7 +21,7 @@ from dsgeorref_geo.contexts.relative_mosaic.domain.quality import folded, judge
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTRACT = ROOT / "contracts/contexts/relative_mosaic/geo/mosaico-relativo"
-OFFICIAL = ROOT / "infra/mosaic-profiles/mosaico-relativo-0.1.0.json"
+OFFICIAL = ROOT / "infra/mosaic-profiles/mosaico-relativo-0.2.0.json"
 SIDE = 700
 STEP = 420  # 40% overlap along and across the strips
 

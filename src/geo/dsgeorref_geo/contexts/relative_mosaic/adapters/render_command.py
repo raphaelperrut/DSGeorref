@@ -13,7 +13,6 @@ to estimate its own homography and pass its own SGV like against any reference. 
 Exit 0 complete, 3 partial (some tiles still to make), 1 unusable input.
 """
 
-import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -22,19 +21,11 @@ from typing import Any
 import numpy as np
 
 from ..domain.profile import MosaicError
+from .building import GB, sha256_of
 from .materializing import Source, materialize
+from .reading import read_document
 
-READ = ("1.1.0",)
-GB = 1024**3
 PARTIAL, UNUSABLE = 3, 1
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
 
 
 def _component(document: Mapping[str, Any], wanted: str | None) -> Mapping[str, Any]:
@@ -52,7 +43,7 @@ def sources(document: Mapping[str, Any], mosaic: Mapping[str, Any]) -> list[Sour
     for name in mosaic["photos"]:
         photo = photos[name]
         path = Path(photo["path"])
-        if not path.is_file() or _sha256(path) != photo["sha256"]:
+        if not path.is_file() or sha256_of(path) != photo["sha256"]:
             raise MosaicError(f"a foto {name} mudou ou sumiu desde o mosaico: {path}")
         matrix = np.asarray(mosaic["to_mosaic"][name], np.float64)
         found.append(Source(name, path, (photo["width"], photo["height"]), matrix))
@@ -74,19 +65,11 @@ def _tiles(values: Sequence[str] | None) -> list[tuple[int, int]] | None:
         raise MosaicError("--tiles espera TX,TY") from error
 
 
-def _load(path: Path) -> tuple[dict[str, Any], Path]:
-    file = path / "mosaico-relativo.json" if path.is_dir() else path
-    document = json.loads(file.read_text(encoding="utf-8"))
-    if document.get("schema_version") not in READ:
-        raise MosaicError(f"mosaico relativo: schema_version deve ser {' ou '.join(READ)}")
-    return document, file
-
-
 def render_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
     """`options`: out, component, tiles, without, resume, dense, quota_gb."""
     out = Path(options["out"])
     try:
-        document, file = _load(path)
+        document, file = read_document(path)
         mosaic = _component(document, options.get("component"))
         without = options.get("without")
         if without is not None and without not in mosaic["photos"]:
@@ -116,7 +99,7 @@ def render_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any],
         return {"ok": False, "problems": [str(error)]}, UNUSABLE
     reference = {
         "mosaic": str(file.resolve()),
-        "mosaic_sha256": _sha256(file),
+        "mosaic_sha256": sha256_of(file),
         "component": mosaic["id"],
         "without": without,
         "photos_used": [s.name for s in found if s.name != without],

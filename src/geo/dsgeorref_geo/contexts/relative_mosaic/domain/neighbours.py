@@ -138,6 +138,31 @@ def resolve(
     return chosen
 
 
+def confirm(
+    settled: Mapping[str, Delivered],
+    new: Mapping[str, Sequence[Delivered]],
+    compare: Compare,
+    limit_m: float,
+) -> tuple[dict[str, Delivered], dict[str, float | None]]:
+    """The settled photos and each new one that agrees with the photos it overlaps, the best
+    first, since each one that enters is a neighbour for the others; and the mismatch of every
+    new photo (None: it overlaps nothing settled)."""
+    chosen, scores = dict(settled), dict[str, float | None](dict.fromkeys(new))
+    while True:
+        found = [
+            (score, photo, k)
+            for photo in sorted(set(new) - set(chosen))
+            for k, item in enumerate(new[photo])
+            if (score := _score(item, chosen, compare)) is not None
+        ]
+        for photo in {p for _, p, _ in found}:
+            scores[photo] = round(min(s for s, p, _ in found if p == photo), 1)
+        if not found or min(found)[0] > limit_m:
+            return chosen, scores
+        _, photo, k = min(found)
+        chosen[photo] = new[photo][k]
+
+
 def _photo(
     item: Delivered, first: Delivered, score: float | None, neighbours: int, limit: float
 ) -> dict[str, Any]:

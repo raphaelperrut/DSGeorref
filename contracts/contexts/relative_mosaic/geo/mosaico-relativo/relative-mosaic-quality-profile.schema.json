@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/relative-mosaic-quality-profile/1.0.0",
+  "title": "RelativeMosaicQualityProfile",
+  "description": "EPIC-101 (ADR-075, ADR-050; REQ-RMV-001). Os critérios do verificador do mosaico relativo, independentes do SGV. hard: reprova sozinho, sem compensação. review: até accept aceita, acima de reject reprova, entre os dois é revisável. budget: quantos ciclos medir, no máximo. search: o tamanho mínimo para a busca nacional.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "hard",
+    "review",
+    "budget",
+    "search"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_residual_px",
+        "min_overlap_inliers"
+      ],
+      "properties": {
+        "max_residual_px": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min_overlap_inliers": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "residual_median_px",
+        "local_cycles_p95_px",
+        "long_cycles_p95_px",
+        "dropped_overlaps_ratio",
+        "single_overlap_photos_ratio",
+        "articulation_photos_ratio"
+      ],
+      "properties": {
+        "residual_median_px": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reject": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "local_cycles_p95_px": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reject": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "long_cycles_p95_px": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reject": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "dropped_overlaps_ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reject": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "single_overlap_photos_ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reject": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "articulation_photos_ratio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accept",
+            "reject"
+          ],
+          "properties": {
+            "accept": {
+              "type": "number",
+              "minimum": 0
+            },
+            "reject": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "local_cycles",
+        "long_cycles"
+      ],
+      "properties": {
+        "local_cycles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "long_cycles": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "search": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_photos",
+        "min_area_km2"
+      ],
+      "properties": {
+        "min_photos": {
+          "type": "number",
+          "minimum": 0
+        },
+        "min_area_km2": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

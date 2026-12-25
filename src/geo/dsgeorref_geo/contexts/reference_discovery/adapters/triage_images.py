@@ -16,6 +16,7 @@ from ..domain.triage.matchers import MatcherStep
 from .triage import CLAHE, M_LAT, M_LON, Sheet
 from .triage_command import centre_of
 
+SPARE = 0.25  # of the longest side: what an image may lose at its ends
 PIECE_STEP = 0.6  # of the longest side: neighbouring pieces share the rest
 Image = tuple[NDArray[np.uint8], NDArray[np.uint8]]  # grey, mask
 
@@ -44,11 +45,14 @@ def query_image(raster: Path, gsd_m: float, step: MatcherStep) -> tuple[Image, f
 
 def pieces(image: Image, longest: int) -> list[tuple[Image, tuple[int, int]]]:
     """The image in overlapping pieces of up to `longest` px, each with where it starts
-    (column, row); a piece with no image is left out."""
+    (column, row); a piece with no image is left out. An image only a little too long loses
+    its ends instead: a second piece would show almost the same and double the search."""
     step = max(1, round(longest * PIECE_STEP))
 
     def starts(size: int) -> list[int]:
         last = max(0, size - longest)
+        if 0 < last <= longest * SPARE:
+            return [last // 2]
         return [*range(0, last, step), last]
 
     found = []
@@ -76,14 +80,19 @@ def turned_image(query: Image, degrees: float) -> tuple[Image, NDArray[np.float6
     return (grey.astype(np.uint8), mask.astype(np.uint8)), back
 
 
-def sheet_image(src: Any, sheet: Sheet, pixel: float, margin_km: float) -> Image:
-    """The sheet and its margin, on a grid of metres around the sheet's centre."""
+def sheet_image(
+    src: Any, sheet: Sheet, pixel: float, margin_km: float, longest: int | None = None
+) -> Image:
+    """The sheet and its margin, on a grid of metres around the sheet's centre. With `longest`
+    (px), the margin gives way: at the Equator, where the sheets are widest, by a pixel."""
     lon, lat = centre_of(sheet)
     west, south, east, north = sheet["bounds"]
     metres = M_LON * math.cos(math.radians(lat))
     dx, dy = margin_km * 1000 / metres, margin_km * 1000 / M_LAT
     width = max(8, round((east - west + 2 * dx) * metres / pixel))
     height = max(8, round((north - south + 2 * dy) * M_LAT / pixel))
+    if longest is not None:
+        width, height = min(width, longest), min(height, longest)
     half = (width * pixel / metres / 2, height * pixel / M_LAT / 2)
     window = from_bounds(lon - half[0], lat - half[1], lon + half[0], lat + half[1], src.transform)
     image = src.read(1, window=window, out_shape=(height, width), boundless=True, fill_value=0,

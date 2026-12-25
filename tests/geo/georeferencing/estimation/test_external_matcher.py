@@ -14,6 +14,7 @@ import jsonschema
 import numpy as np
 import pytest
 from dsgeorref_geo.contexts.georeferencing.adapters.pipeline import PairInput, georeference_pair
+from dsgeorref_geo.contexts.georeferencing.adapters.vision.correspondences import _upright
 from dsgeorref_geo.contexts.georeferencing.adapters.vision.features import detect
 from dsgeorref_geo.contexts.georeferencing.adapters.vision.matching import match
 from dsgeorref_geo.contexts.georeferencing.domain.homography import (
@@ -116,3 +117,32 @@ def test_the_candidate_contract_keeps_matcher_and_version_together(pair, profile
             parse_candidate(broken)
     pyramid = dataclasses.replace(USE, determinism_level="SEEDED")
     assert parse_candidate({**document, "matcher": dataclasses.asdict(pyramid)}).matcher == pyramid
+
+
+def test_a_photo_that_lies_the_other_way_is_shown_upright(pair, profile) -> None:
+    """EPIC-101: a matcher that only knows photos near the reference's orientation."""
+
+    class Upright(StandIn):
+        seen: tuple[int, int]
+
+        def match(self, target, target_mask, reference, reference_mask):
+            self.seen = target.shape
+            assert target.shape == target_mask.shape
+            return super().match(target, target_mask, reference, reference_mask)
+
+    straight, turned = Upright(profile), Upright(profile)
+    flat = georeference_pair(_input(pair), profile, (straight, USE))
+    for degrees in (180.0, 30.0):
+        told = dataclasses.replace(_input(pair), turn_deg=degrees)
+        candidate = georeference_pair(told, profile, (turned, USE))
+        # what it saw was turned; the homography is still of the photo as it is
+        assert (turned.seen == straight.seen) == (degrees == 180.0)
+        assert candidate.status == "estimated" and _error_m(candidate, pair) < 6.0
+    assert flat.status == "estimated"
+
+
+def test_the_turn_brings_the_points_back() -> None:
+    matrix, (width, height) = _upright((40, 60), 90.0)  # 60 wide, 40 high, clockwise
+    assert (width, height) == (40, 60)
+    top_left = matrix[:, :2] @ [0.0, 0.0] + matrix[:, 2]
+    assert np.allclose(top_left, [39.0, 0.0])  # it goes to the top right

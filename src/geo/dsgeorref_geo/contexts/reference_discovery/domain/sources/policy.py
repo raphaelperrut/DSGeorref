@@ -81,7 +81,7 @@ def _limits(record: Any) -> Limits:
     limits = keys(record, LIMIT_KEYS, w)
     return Limits(
         _number(limits, "connect_timeout_s", w, 60),
-        _number(limits, "total_timeout_s", w, 7200),
+        _number(limits, "total_timeout_s", w, 21600),
         _integer(limits, "max_bytes", w, 1, None),
         _integer(limits, "max_redirects", w, 0, 10),
     )

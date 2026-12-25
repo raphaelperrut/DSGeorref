@@ -109,6 +109,14 @@ def _window(record: Document | None, where: str) -> tuple[str, float, float, flo
     return (_field(record, "crs", str, where), xmin, ymin, xmax, ymax)
 
 
+def _turn(record: Document, where: str) -> float:
+    place = _optional(record, "approximate_location", Mapping, where) or {}
+    turn = _optional(place, "turn_deg", (int, float), where) or 0.0
+    if not -180 <= turn <= 180:
+        raise CorpusError(f"{where}: turn_deg entre -180 e 180")
+    return float(turn)
+
+
 def _pair(record: Document) -> Pair:
     where = f"pair {record.get('pair_id')}"
     strata = _field(record, "strata", Mapping, where)
@@ -121,6 +129,7 @@ def _pair(record: Document) -> Pair:
         gcp_set_id=_optional(record, "gcp_set_id", str, where),
         strata=dict(strata),
         window=_window(_optional(record, "reference_window", Mapping, where), where),
+        turn_deg=_turn(record, where),
     )
 
 

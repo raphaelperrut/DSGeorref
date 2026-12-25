@@ -43,5 +43,6 @@ os casadores de IA que o perfil 2.0.0 declara, na ordem dele. Sem `--modelpack`,
 
 ## A análise do Brasil guardada e o mosaico comprido (EPIC-112 Lote 3)
 
+- `--near TRIAGEM --near-top N --near-ring N` (EPIC-101): só as folhas até N folhas das N melhores de outra busca. É como os grupos de um lote confirmam o mosaico que procurou no Brasil inteiro. Com `--turn GRAUS`, os giros do perfil são tentados em volta de um giro já conhecido.
 - `--features PASTA`: o que o primeiro casador diz de cada folha fica nessa pasta (LoFTR: 5,4 MB por folha, uns 16 GB). A busca seguinte só analisa o próprio mosaico. A pasta depende do mosaico nacional, do pack, do pixel e da margem: mudou um deles, uma pasta nova é feita. O `triagem.json` 2.1.0 diz em `described` se a folha foi comparada assim, sem o refino fino.
 - Um mosaico relativo maior que `max_side_px` no pixel do perfil vai em pedaços sobrepostos, com as correspondências julgadas juntas. O pixel não muda.

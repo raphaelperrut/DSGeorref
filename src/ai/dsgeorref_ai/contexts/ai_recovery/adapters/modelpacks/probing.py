@@ -6,7 +6,8 @@ unusable (ONNX Runtime missing or too old, unreadable files).
 The probe needs no corpus: it draws a synthetic textured scene (fixed seed), warps it by
 a known homography, matches the two images twice with the pack's runner and checks that
 1. both runs give exactly the same matches (repeatability on this machine, threads as
-   given);
+   given); on a video card, up to 2% more or fewer matches (`repeatable` still says if they
+   were equal);
 2. there are at least MIN_MATCHES matches;
 3. the homography estimated from them (MAGSAC, 3 px) puts the scene's corners within
    MAX_CORNER_ERROR_PX of the known warp.
@@ -32,6 +33,7 @@ SCENE_SEED = 50
 WARP = np.array([[0.95, 0.08, 20.0], [-0.06, 1.02, 15.0], [1e-5, -2e-5, 1.0]])
 MIN_MATCHES = 50
 MAX_CORNER_ERROR_PX = 2.0
+CARD_APART = 0.02  # of the matches, between two runs on a video card
 
 
 def scene() -> tuple[NDArray[np.uint8], NDArray[np.uint8]]:
@@ -66,7 +68,10 @@ def probe(runner: Runner) -> dict[str, Any]:
     seconds = round(time.monotonic() - started, 3)
     repeatable = bool(np.array_equal(a, again[0]) and np.array_equal(b, again[1]))
     error = _corner_error(a, b)
-    passed = repeatable and len(a) >= MIN_MATCHES
+    # a video card adds in parallel, in no fixed order: there a match at the limit may come and go
+    apart = abs(len(a) - len(again[0]))
+    same = repeatable or (runner.version.endswith("+cuda") and apart <= CARD_APART * len(a))
+    passed = same and len(a) >= MIN_MATCHES
     passed = passed and error is not None and error <= MAX_CORNER_ERROR_PX
     return {
         "passed": passed,

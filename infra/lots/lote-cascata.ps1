@@ -22,7 +22,18 @@
 # No fim, neighbour-check (EPIC-112 Lote 3) compara as fotos entregues com as vizinhas, sem
 # gabarito. Uma foto que não encaixa troca de tentativa quando outra encaixa melhor; a que
 # continua fora volta às fontes que ainda não tentou, mesmo aceita pelo SGV, até -MaxRodadas.
-# vizinhas-N.json tem a conferência de cada vez, e entrega\final reúne só o que vale na última.
+# vizinhas-N.json tem a conferência de cada vez, e entrega\final reúne só o que vale na última,
+# com um LEIA-ME.txt (EPIC-101): arquivos, entradas, método, qualidade e licenças, tirados dos
+# relatórios. resultados.html é o mesmo em página, com mapa, gráficos e tabela, e abre sem
+# internet. -Informacoes é um JSON com o que só o operador sabe: titulo, custodia, credito,
+# licenca, datas (por foto) e observacoes; o que faltar sai como "não informado".
+# Antes do LEIA-ME.txt, lote-completar.ps1 aproveita as revisáveis de terreno plano e casa as que faltam
+# com as fotos vizinhas já entregues (EPIC-101, ADR-075 D16, D17).
+# Com -Baixar, as cenas que faltam são baixadas sem perguntar (política automática: só fonte
+# gratuita, autorizada e dentro dos limites). Sem ele, as cenas vêm das -Pastas.
+# -Alternativas é onde ficam as referências preparadas, dentro de -Raiz (padrão: alternativas).
+# Depois disso, os GeoTIFFs das tentativas que não valeram são apagados (os relatórios ficam);
+# -ManterTentativas não apaga nada.
 #
 #   .\infra\lots\lote-cascata.ps1 -Raiz C:\...\piracanjuba -Fotos fotos `
 #     -Cenas cbers\A.tiff, cbers\B.tiff -Decada 1960 -Pack C:\...\disk-lightglue-onnx-1.0.0 `
@@ -45,22 +56,21 @@ param(
     [int]$MaxRodadas = 4,
     [string]$PackLoftr = "",
     [int]$Threads = 4,
+    [string]$Informacoes = "",
+    [string]$Alternativas = "",
+    [switch]$Baixar,
+    [switch]$ManterTentativas,
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json"
 )
 
 $ErrorActionPreference = "Stop"
 if (Test-Path $Saida) { throw "$Saida já existe: escolha outra -Saida" }
 $Rodada0 = "$Saida\rodada-0"
-if ($Posicoes) {
-    $Cultura = [System.Globalization.CultureInfo]::InvariantCulture
-    foreach ($f in (Get-Content -Raw -Encoding utf8 $Posicoes | ConvertFrom-Json).photos) {
-        $Dica += "$($f.name)=$(([double]$f.longitude).ToString($Cultura)),$(([double]$f.latitude).ToString($Cultura))"
-    }
-}
-if ($Dica.Count -eq 0) { throw "diga onde o lote cai: -Dica por foto, ou -Posicoes (lote-nacional.ps1)" }
+if (-not $Alternativas) { $Alternativas = "$Raiz\alternativas" }
+if ($Dica.Count -eq 0 -and -not $Posicoes) { throw "diga onde o lote cai: -Dica por foto, ou -Posicoes (lote-nacional.ps1)" }
 & "$PSScriptRoot\lote-operacional.ps1" -Raiz $Raiz -Fotos $Fotos -Cenas $Cenas -Decada $Decada `
     -Pack $Pack -Projeto $Projeto -Saida $Rodada0 -Lote "$Lote-0" -JanelaKm $JanelaKm `
-    -Threads $Threads -Dica $Dica -PackLoftr $PackLoftr
+    -Threads $Threads -Dica $Dica -Posicoes $Posicoes -PackLoftr $PackLoftr
 
 Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
 $env:PYTHONPATH = "src\backend;src\geo;src\ai"
@@ -76,6 +86,7 @@ $Catalogos = "infra\sources\busca-de-cenas\catalogos-de-cenas.json"
 $Politica = "infra\sources\busca-de-cenas\egress-policy.json"
 $Receitas = "infra\discovery-profiles\receitas-de-referencia-0.3.0.json"
 $Aquisicao = @("--acquisition-policy", "infra\discovery-profiles\aquisicao-0.1.0.json")
+if ($Baixar) { $Aquisicao = @("--acquisition-policy", "infra\discovery-profiles\aquisicao-automatica-0.1.0.json") }
 $PerfilIA = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-0.3.0.example.json"
 $PerfilSaida = "contracts\contexts\georeferencing\geo\saida-cog\examples\output-profile-0.2.0.example.json"
 $SGV = "infra\quality-profiles\official\profiles\sgv-aerofoto-historica@0.3.0.json"
@@ -133,7 +144,7 @@ function Conferir() {
 $Entrega = "$Saida\entrega"
 New-Item -ItemType Directory -Force $Entrega | Out-Null
 if (Test-Path "$Rodada0\entrega") {
-    Copy-Item "$Rodada0\entrega" "$Entrega\rodada-0" -Recurse
+    Move-Item "$Rodada0\entrega" "$Entrega\rodada-0"
     $Tentativas += @("--attempt", "rodada-0", $Manifesto, "$Rodada0\vereditos", "$Entrega\rodada-0")
 }
 
@@ -145,7 +156,7 @@ $Entregues = @()  # a pasta de entrega de cada tentativa, na ordem dos --round
 if ($codigo -eq 3) { Write-Host "   nenhuma foto sem resultado; nada a buscar" }
 $Atual = $Pedido
 if (Test-Path "$Rodada0\vereditos-loftr") {
-    Copy-Item "$Rodada0\entrega-loftr" "$Entrega\rodada-0-loftr" -Recurse
+    Move-Item "$Rodada0\entrega-loftr" "$Entrega\rodada-0-loftr"
     $Rodadas += @("--round", $Manifesto, "$Rodada0\vereditos-loftr")
     $Entregues += "rodada-0-loftr"
     $Tentativas += @("--attempt", "rodada-0-loftr", $Manifesto, "$Rodada0\vereditos-loftr", "$Entrega\rodada-0-loftr")
@@ -165,17 +176,17 @@ for ($k = 1; $k -le $MaxRodadas; $k++) {
     New-Item -ItemType Directory -Force $R | Out-Null
     Write-Host "-- rodada $k"
     $null = Ops "reference-search" "$R\reference-search.json" (@($Atual, "--profile", $PerfilBusca, "--catalogues", $Catalogos, "--policy", $Politica, "--out", "$R\busca") + $Pasta)
-    $Alternativas = "$Raiz\alternativas\$Lote-$k"
-    if (Test-Path $Alternativas) { throw "$Alternativas já existe: escolha outro -Lote" }
+    $DestaRodada = "$Alternativas\$Lote-$k"
+    if (Test-Path $DestaRodada) { throw "$DestaRodada já existe: escolha outro -Lote" }
     $null = Ops "reference-plan" "$R\reference-plan.json" (@("$R\busca", "--request", $Atual, "--recipes", $Receitas, "--catalogues", $Catalogos, "--profile", $PerfilBusca, "--out", "$R\plano", "--scenes", "$R\cenas", "--no-ask") + $Aquisicao)
     $plano = Get-Content -Raw -Encoding utf8 "$R\reference-plan.json" | ConvertFrom-Json
     $DaRodada = @("--plan", "$R\plano") + $Aquisicao
     if ($plano.decision -eq "folder" -and $plano.scenes) { $DaRodada += @("--scenes", $plano.scenes) }
     else { $DaRodada += @("--scenes", "$R\cenas", "--download", "--catalogues", $Catalogos, "--policy", $Politica) }
-    $null = Ops "reference-prepare" "$R\reference-prepare.json" (@("$R\busca", "--request", $Atual, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $Alternativas, "--root", $Raiz) + $DaRodada + $Ponte)
+    $null = Ops "reference-prepare" "$R\reference-prepare.json" (@("$R\busca", "--request", $Atual, "--profile", $PerfilBusca, "--manifest", $Manifesto, "--recipes", $Receitas, "--out", $DestaRodada, "--root", $Raiz) + $DaRodada + $Ponte)
     $Pares = @()
-    if (Test-Path "$Alternativas\prepared.json") {
-        $Preparo = Get-Content -Raw -Encoding utf8 "$Alternativas\prepared.json" | ConvertFrom-Json
+    if (Test-Path "$DestaRodada\prepared.json") {
+        $Preparo = Get-Content -Raw -Encoding utf8 "$DestaRodada\prepared.json" | ConvertFrom-Json
         $Pares = @($Preparo.pairs)
     }
     $Julgados = @()
@@ -192,7 +203,7 @@ for ($k = 1; $k -le $MaxRodadas; $k++) {
         $PerfilAlt = Join-Path (Resolve-Path $R) "perfil-alternativa.json"
         [System.IO.File]::WriteAllText($PerfilAlt, ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
         Write-Host "   rodada $k`: $($Pares.Count) pares novos; resolução de trabalho $Gsd m"
-        $Derivado = "$Alternativas\manifest.json"
+        $Derivado = "$DestaRodada\manifest.json"
         $Selecao = @()
         foreach ($p in $Pares) { $Selecao += @("--pair", $p) }
         $null = Ops "georef-estimation-sweep" "$R\varredura-ia.json" (@($Derivado, "--profile", $PerfilAlt, "--out", "$R\ia", "--root", $Raiz, "--masks", $Mascaras, "--grid", "USAC_MAGSAC:5", "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads") + $Selecao)
@@ -206,7 +217,7 @@ for ($k = 1; $k -le $MaxRodadas; $k++) {
         $Julgados = @("--manifest", $Derivado, "--verdicts", $Vered)
         if ($PackLoftr) {
             $CandL = "$R\loftr"
-            $null = Ops "georef-escalate" "$R\escalonamento.json" @($Derivado, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--root", $Raiz, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads")
+            $null = Ops "georef-escalate" "$R\escalonamento.json" @($Derivado, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--root", $Raiz, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads", "--max-pairs", "1000")
             $Esc = Get-Content -Raw -Encoding utf8 "$R\escalonamento.json" | ConvertFrom-Json
             if (-not $Esc.available) { throw "o LoFTR não roda aqui: $($Esc.unavailable_reason)" }
             if ($Esc.escalated -gt 0) {
@@ -235,6 +246,17 @@ $Final = "$Entrega\final"
 New-Item -ItemType Directory -Force $Final | Out-Null
 $n = 0
 $Entregues | ForEach-Object { $n++; "$n = $_" } | Out-File -Encoding utf8 "$Saida\tentativas.txt"
+# Um GeoTIFF vai como mais um nome do mesmo arquivo (hard link), para não ocupar o disco duas
+# vezes; onde o disco não aceita isso, é copiado.
+function Levar($Arquivo) {
+    if ($Arquivo.Extension -eq ".tif") {
+        try {
+            $null = New-Item -ItemType HardLink -Path "$Final\$($Arquivo.Name)" -Target $Arquivo.FullName -ErrorAction Stop
+            return
+        } catch { }
+    }
+    Copy-Item $Arquivo.FullName -Destination $Final
+}
 $Vale = @{}
 $Fora = @()
 if ($Conferida.arquivo) {
@@ -252,7 +274,7 @@ foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Jso
     $par = $achada.pair_id
     $arquivos = @(Get-ChildItem "$Entrega\$de" -File -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith("${nome}_georref") })
     if ($arquivos.Count -eq 0) { $Sem += $nome; continue }
-    $arquivos | Copy-Item -Destination $Final
+    foreach ($arquivo in $arquivos) { Levar $arquivo }
     $pontos = @(Get-ChildItem "$Entrega\$de\pontos" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith("$par-v") })
     if ($pontos.Count -gt 0) {
         New-Item -ItemType Directory -Force "$Final\pontos" | Out-Null
@@ -263,6 +285,15 @@ foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Jso
 if ($Fora.Count -gt 0) { Write-Host "   confira: não encaixam nas vizinhas: $($Fora -join ', ')" }
 if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -join ', ')" }
 
+# As que faltam: revisáveis de terreno plano e as vizinhas como referência; depois o LEIA-ME.txt
+# e a página.
+& "$PSScriptRoot\lote-completar.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
+    -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes
+if (-not $ManterTentativas) {
+    # das outras tentativas ficam só os relatórios
+    Get-ChildItem $Entrega -Directory -Filter "rodada-*" | Get-ChildItem -File -Filter "*.tif" | Remove-Item
+}
+
 Write-Host ""
-Write-Host "Pronto. $Final tem o resultado que vale por foto; $Entrega tem também as outras tentativas."
+Write-Host "Pronto. $Final tem o resultado que vale por foto e o LEIA-ME.txt e a página resultados.html; $Entrega tem os relatórios das outras tentativas."
 Write-Host "vizinhas-N.json (a última) diz a tentativa que vale por foto e o encaixe com as vizinhas."

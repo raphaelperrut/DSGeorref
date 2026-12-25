@@ -1,0 +1,28 @@
+{
+  "schema_version": "2.0.0",
+  "profile_id": "triagem-confirmacao-0.1.0",
+  "provisional": true,
+  "note": "EPIC-101 (ADR-075). Para confirmar um grupo onde o mosaico maior diz que ele está: poucas folhas, e o DISK + LightGlue em cinco giros em volta do previsto. Nos subconjuntos das 14 fotos de Piracanjuba ele passou de 90 pontos na folha certa ou não achou nada, e nunca achou uma errada; mas só em alguns giros, por isso os cinco. Provisório.",
+  "report_top": 20,
+  "scale_tolerance_ratio": 0.25,
+  "max_side_px": 832,
+  "budget_hours": 14.0,
+  "matchers": [
+    {
+      "matcher_id": "disk-lightglue",
+      "mosaic": "coarse",
+      "gsd_m": 75.0,
+      "margin_km": 3.4,
+      "ransac_px": 3.0,
+      "min_inliers": 10,
+      "keep": 40,
+      "rotations_deg": [
+        -5,
+        -2.5,
+        0,
+        2.5,
+        5
+      ]
+    }
+  ]
+}

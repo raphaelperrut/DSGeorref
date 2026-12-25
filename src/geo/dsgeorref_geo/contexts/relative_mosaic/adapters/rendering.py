@@ -9,11 +9,10 @@ averaged overviews. The provenance is per tile and per region; with `dense`, the
 source map too. A blended picture is only the preview (JPEG, small).
 """
 
-import json
 import warnings
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import cv2
 import numpy as np
@@ -23,11 +22,19 @@ from rasterio.errors import NotGeoreferencedWarning
 
 from ..domain.graph import Matrix
 from ..domain.profile import MosaicProfile
-from .aligning import Photo
 from .materializing import Source, materialize
 
 warnings.filterwarnings("ignore", category=NotGeoreferencedWarning)  # relative: no CRS
 PREVIEW_SIDE = 1600
+
+
+class Framed(Protocol):
+    @property
+    def name(self) -> str: ...
+    @property
+    def path(self) -> Path: ...
+    @property
+    def size(self) -> tuple[int, int]: ...
 
 
 def full_matrices(to_frame: Mapping[str, Matrix], scale: int) -> dict[str, Matrix]:
@@ -36,7 +43,7 @@ def full_matrices(to_frame: Mapping[str, Matrix], scale: int) -> dict[str, Matri
 
 
 def canvas(
-    photos: Sequence[Photo], matrices: Mapping[str, Matrix], margin: float
+    photos: Sequence[Framed], matrices: Mapping[str, Matrix], margin: float
 ) -> tuple[Matrix, int, int]:
     corners = []
     for photo in photos:
@@ -54,7 +61,7 @@ def canvas(
 
 
 def render(
-    photos: Sequence[Photo],
+    photos: Sequence[Framed],
     matrices: Mapping[str, Matrix],
     profile: MosaicProfile,
     out: Path,
@@ -85,7 +92,3 @@ def preview(mosaic: Path, out: Path) -> None:
         shape = (max(1, int(src.height / factor)), max(1, int(src.width / factor)))
         small = src.read(1, out_shape=shape, resampling=Resampling.average)
     cv2.imwrite(str(out), small, [cv2.IMWRITE_JPEG_QUALITY, 88])
-
-
-def write_json(path: Path, document: Any) -> None:
-    path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

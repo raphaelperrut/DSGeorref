@@ -20,7 +20,7 @@ from typing import Any
 from . import TriageError, ranked
 
 MATCHER_PROFILE_VERSION = "2.0.0"
-MATCHER_TRIAGE_VERSION = "2.1.0"
+MATCHER_TRIAGE_VERSION = "2.2.0"
 MOSAICS = ("coarse", "fine")
 MAX_TURNS = 36
 STEP_NUMBERS = {

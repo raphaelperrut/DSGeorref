@@ -16,7 +16,10 @@ OUT/<name>_georref.publication-request.json --root ROOT` makes it an ArtifactSet
 reading that verdict. Only accepted photos become COGs: a rejected or
 reviewable one is listed in `not_rendered` with its verdict, never rendered; since EPIC-059
 Lote 7 (ADR-062 D22) a reviewable one becomes an orthophoto when the project's ortho profile
-lets it through (`accept_reviewable`) and the rule chooses the orthophoto for it.
+lets it through (`accept_reviewable`) and the rule chooses the orthophoto for it. With
+`--flat-reviewable` (EPIC-101, ADR-075 D16) a reviewable one on ground too flat for the
+orthophoto is rendered by the homography when its camera is plausible: it is a proposal, that
+`ops neighbour-confirm` compares with the neighbours before it counts.
 
 With `--project FILE` (EPIC-111 Lote 4, ADR-062), the rule of the project chooses the
 product of each accepted photo from the `<pair>.camera.json` of `ops camera-fit`: the
@@ -157,7 +160,9 @@ def _render_all(
                 continue
             candidate, verdict = _accepted(found, pair_id)
             pose = found.pose or (folders[0], pair_id)
-            product, reason = _product(verdict["verdict"], found.approved, chooser, pose)
+            product, reason = _product(
+                verdict["verdict"], found.approved, chooser, pose, bool(run.get("flat"))
+            )
             if reason is not None:
                 skipped[pair_id] = reason
                 continue
@@ -177,7 +182,7 @@ def _render_all(
 
 
 def _product(
-    verdict: str, approved: bool, chooser: ProductChooser | None, pose: Any
+    verdict: str, approved: bool, chooser: ProductChooser | None, pose: Any, flat: bool = False
 ) -> tuple[Any, str | None]:
     """(the product, or why the photo is not rendered). An accepted (or approved) photo gets
     the rule's product; a reviewable one is rendered only as an orthophoto, when the
@@ -188,6 +193,8 @@ def _product(
     if verdict != "reviewable" or chooser is None or not chooser.project.ortho.accept_reviewable:
         return None, reason
     product = chooser.choose(pose[0], pose[1], None, False, True)
+    if flat and product.reason == "relief_below_threshold" and chooser.plausible(*pose):
+        return product, None
     if product.product != "orthophoto":
         return None, f"veredito reviewable sem ortofoto ({product.reason})"
     return product, None
@@ -213,7 +220,7 @@ def render_file(
 ) -> tuple[dict[str, Any], int]:
     """`options`: root, env, capture (path or None), pairs (ids, empty for all), project
     (path or None: the georef project of `ops project-setup`, EPIC-111 Lote 4), graph
-    (path or None: the folder of `ops reference-graph`, EPIC-053 Lote 3)."""
+    (path or None: the folder of `ops reference-graph`, EPIC-053 Lote 3), flat (see above)."""
     try:
         manifest, run, profile, capture = _inputs(
             manifest_path, folders, profile_path, options.get("capture")
@@ -229,7 +236,7 @@ def render_file(
         graph = sources_of(options, folders)
         target.mkdir(parents=True, exist_ok=True)
         settings = (profile, capture, target, LocalCorpusFiles(base), chooser)
-        chosen = {**run, "chosen": rows}
+        chosen = {**run, "chosen": rows, "flat": bool(options.get("flat"))}
         rendered, skipped, apart = _render_all(manifest, chosen, folders, settings, graph)
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE

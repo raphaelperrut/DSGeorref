@@ -215,6 +215,9 @@ def test_the_lot_scripts_put_the_semi_dense_matcher_after_the_sparse_one() -> No
     operator gives the pack; the cascade passes both verdict folders on; every command is in
     the CLI contract and every file they name exists."""
     contract = _load(next((ROOT / "contracts/contexts/operator_experience/cli").glob("*/cli.json")))
+    flat = (ROOT / "infra/lots/lote-completar.ps1").read_text(encoding="utf-8")
+    called = set(re.findall(r'Ops "([a-z-]+)"', flat))
+    assert called and all(f"ops {c}" in contract["local_commands"] for c in called)
     for name in ("lote-operacional", "lote-cascata"):
         script = (ROOT / f"infra/lots/{name}.ps1").read_text(encoding="utf-8-sig")
         called = set(re.findall(r'Ops "([a-z-]+)"', script))

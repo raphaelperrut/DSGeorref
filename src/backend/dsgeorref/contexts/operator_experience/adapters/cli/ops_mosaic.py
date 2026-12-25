@@ -11,8 +11,12 @@ profile (EPIC-112 Lote 2). Exit 0 candidates, 3 none or incomplete, 1 unusable.
 `ops neighbour-check` (EPIC-112 Lote 3, ADR-074): do the delivered photos agree where they
 overlap, and which attempt counts when one does not (geo relative_mosaic
 adapters/neighbour_command.py). Exit 0 all agree, 3 some do not, 1 unusable.
+`ops neighbour-confirm` (EPIC-101, ADR-075 D16): more photos for a delivery that is done, the
+ones that agree with it (adapters/confirming_command.py). Exit 0 some, 3 none, 1 unusable.
 `ops relative-mosaic-place` (EPIC-112 Lote 3): the position of each photo from the sheet the
-triage found (adapters/placing_command.py). Exit 0 written, 3 no clear sheet, 1 unusable."""
+triage found (adapters/placing_command.py). Exit 0 written, 3 no clear sheet, 1 unusable.
+`ops relative-mosaic-verify`, `relative-mosaic-groups` and `relative-mosaic-locate` (EPIC-101,
+ADR-075): the verdict on the mosaics, a large one in groups, and where the lot falls."""
 
 from importlib import import_module
 from pathlib import Path
@@ -23,10 +27,18 @@ RENDER = "dsgeorref_geo.contexts.relative_mosaic.adapters.render_command"
 TRIAGE = "dsgeorref_geo.contexts.reference_discovery.adapters.triage_command"
 TRIAGE_AI = "dsgeorref_ai.contexts.ai_recovery.adapters.escalation.triaging"
 NEIGHBOURS = "dsgeorref_geo.contexts.relative_mosaic.adapters.neighbour_command"
+CONFIRM = "dsgeorref_geo.contexts.relative_mosaic.adapters.confirming_command"
 PLACE = "dsgeorref_geo.contexts.relative_mosaic.adapters.placing_command"
+VERIFY = "dsgeorref_geo.contexts.relative_mosaic.adapters.verifying_command"
+GROUPS = "dsgeorref_geo.contexts.relative_mosaic.adapters.grouping_command"
+LOCATE = "dsgeorref_geo.contexts.relative_mosaic.adapters.locating_command"
 MOSAIC_MODULES = {
+    "relative-mosaic-verify": VERIFY,
+    "relative-mosaic-groups": GROUPS,
+    "relative-mosaic-locate": LOCATE,
     "relative-mosaic-place": PLACE,
     "neighbour-check": NEIGHBOURS,
+    "neighbour-confirm": CONFIRM,
     "relative-mosaic": MOSAIC,
     "relative-mosaic-render": RENDER,
     "reference-triage": TRIAGE,
@@ -38,16 +50,36 @@ def _triage(module: Any, a: Any) -> Any:
     names = ("gsd_m", "coarse", "fine", "profile", "out", "component", "sheets", "cache", "truth")
     options = {name: getattr(a, name) for name in names} | {"features": a.features}
     if not a.modelpack:
+        if a.near:
+            return {"ok": False, "problems": ["--near só com os casadores de IA (--modelpack)"]}, 1
         return module.triage_file(Path(a.mosaic), options)
     if a.registry is None or len(a.pack_dir or ()) != len(a.modelpack):
         problem = "cada --modelpack exige um --pack-dir, na mesma ordem, e --registry"
         return {"ok": False, "problems": [problem]}, 1
+    options |= {"near": a.near, "near_top": a.near_top, "near_ring": a.near_ring,
+                "turn": a.turn}  # fmt: skip
     options |= {"keypoints": a.keypoints, "threads": a.threads}
     packs = [(Path(m), Path(d)) for m, d in zip(a.modelpack, a.pack_dir, strict=True)]
     return import_module(TRIAGE_AI).ai_triage_file(Path(a.mosaic), options, packs, Path(a.registry))
 
 
 MOSAIC_CALLS: dict[str, Any] = {
+    "relative-mosaic-verify": lambda mod, a: mod.verify_file(  # EPIC-101
+        Path(a.mosaic), {"profile": a.profile, "out": a.out, "gsd_m": a.gsd_m}
+    ),
+    "relative-mosaic-groups": lambda mod, a: mod.groups_file(
+        Path(a.mosaic), {"profile": a.profile, "out": a.out, "quota_gb": a.quota_gb}
+    ),
+    "relative-mosaic-locate": lambda mod, a: mod.locate_file(
+        Path(a.groups),
+        {
+            "verdict": a.verdict,
+            "searches": a.searches,
+            "profile": a.profile,
+            "out": a.out,
+            "candidate": a.candidate,
+        },
+    ),
     "relative-mosaic-place": lambda mod, a: mod.place_file(  # EPIC-112 Lote 3
         Path(a.triage),
         {"mosaic": a.mosaic, "out": a.out, "candidate": a.candidate, "min_lead": a.min_lead},
@@ -55,6 +87,9 @@ MOSAIC_CALLS: dict[str, Any] = {
     "neighbour-check": lambda mod, a: mod.neighbour_file(  # EPIC-112 Lote 3
         a.attempt,
         {"profile": a.profile, "out": a.out, "request": a.request, "next": a.next},
+    ),
+    "neighbour-confirm": lambda mod, a: mod.confirm_file(  # EPIC-101
+        a.attempt, {"check": a.check, "final": a.final, "profile": a.profile, "out": a.out}
     ),
     "relative-mosaic": lambda mod, a: mod.relative_mosaic_file(
         [Path(p) for p in a.photos],
@@ -93,9 +128,34 @@ def _triage_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--registry", help=m("arg.matcher_registry"))
     leaf.add_argument("--keypoints", type=int, default=4096, help=m("arg.max_keypoints"))
     leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
+    leaf.add_argument("--near", help=m("arg.triage_near"))
+    leaf.add_argument("--near-top", type=int, default=3, help=m("arg.triage_near_top"))
+    leaf.add_argument("--near-ring", type=int, default=3, help=m("arg.triage_near_ring"))
+    leaf.add_argument("--turn", type=float, help=m("arg.triage_turn"))
 
 
-def _neighbour_arguments(leaf: Any, m: Any) -> None:
+def _group_arguments(leaf: Any, action: str, m: Any) -> None:
+    """The three commands of EPIC-101."""
+    if action == "relative-mosaic-locate":
+        leaf.add_argument("groups", help=m("arg.locate_groups"))
+        leaf.add_argument("--verdict", required=True, help=m("arg.locate_verdict"))
+        leaf.add_argument("--searches", required=True, help=m("arg.locate_searches"))
+        leaf.add_argument("--profile", required=True, help=m("arg.locate_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.locate_out"))
+        leaf.add_argument("--candidate", action="append", help=m("arg.locate_candidate"))
+        return
+    leaf.add_argument("mosaic", help=m("arg.mosaic_document"))
+    if action == "relative-mosaic-verify":
+        leaf.add_argument("--profile", required=True, help=m("arg.verify_profile"))
+        leaf.add_argument("--out", required=True, help=m("arg.verify_out"))
+        leaf.add_argument("--gsd-m", type=float, help=m("arg.verify_gsd"))
+        return
+    leaf.add_argument("--profile", required=True, help=m("arg.mosaic_profile"))
+    leaf.add_argument("--out", required=True, help=m("arg.groups_out"))
+    leaf.add_argument("--quota-gb", type=float, default=50.0, help=m("arg.mosaic_quota"))
+
+
+def _neighbour_arguments(leaf: Any, action: str, m: Any) -> None:
     names = ("NOME", "MANIFESTO", "VEREDITOS", "ENTREGA")
     help_ = m("arg.neighbour_attempt")
     leaf.add_argument(
@@ -103,6 +163,10 @@ def _neighbour_arguments(leaf: Any, m: Any) -> None:
     )
     leaf.add_argument("--profile", required=True, help=m("arg.neighbour_profile"))
     leaf.add_argument("--out", required=True, help=m("arg.neighbour_out"))
+    if action == "neighbour-confirm":
+        leaf.add_argument("--check", required=True, help=m("arg.neighbour_check"))
+        leaf.add_argument("--final", required=True, help=m("arg.neighbour_final"))
+        return
     leaf.add_argument("--request", help=m("arg.neighbour_request"))
     leaf.add_argument("--next", help=m("arg.neighbour_next"))
 
@@ -115,8 +179,11 @@ def mosaic_arguments(leaf: Any, action: str, m: Any) -> None:
         leaf.add_argument("--candidate", help=m("arg.place_candidate"))
         leaf.add_argument("--min-lead", type=float, default=3.0, help=m("arg.place_min_lead"))
         return
-    if action == "neighbour-check":
-        _neighbour_arguments(leaf, m)
+    if action in ("relative-mosaic-verify", "relative-mosaic-groups", "relative-mosaic-locate"):
+        _group_arguments(leaf, action, m)
+        return
+    if action.startswith("neighbour-"):
+        _neighbour_arguments(leaf, action, m)
         return
     if action == "reference-triage":
         _triage_arguments(leaf, m)

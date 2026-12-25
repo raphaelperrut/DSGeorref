@@ -19,6 +19,7 @@ from dsgeorref_geo.contexts.reference_discovery.domain.scenes.cascade import (
     Attempt,
     parse_cascade,
 )
+from dsgeorref_geo.contexts.relative_mosaic.adapters.confirming_command import confirm_file
 from dsgeorref_geo.contexts.relative_mosaic.adapters.neighbour_command import neighbour_file
 from dsgeorref_geo.contexts.relative_mosaic.adapters.neighbouring import Comparer
 from dsgeorref_geo.contexts.relative_mosaic.domain import neighbours as nb
@@ -153,6 +154,55 @@ def test_ops_neighbour_check(judged: Path, deliveries: dict[str, Path], tmp_path
     out = io.StringIO()
     assert cli.main(args, env={}, out=out) == 0
     assert json.loads(out.getvalue())["summary"]["changed"] == 1
+
+
+def test_a_reviewable_photo_enters_a_delivery_only_beside_its_neighbours(
+    judged: Path, deliveries: dict[str, Path], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`a` and `b` are delivered; `c` has a proposal 300 m off and one in place, and `d`, that
+    only touches `c`, is confirmed by it."""
+    final = tmp_path / "final"
+    ground = _ground()
+    for k, name in enumerate(("a", "b")):
+        _write(final, name, ground[:, k * STEP : k * STEP + SIDE], WEST + k * STEP * GSD)
+    assets = [{"asset_id": n, "path": f"fotos/foto-{n}.tif"} for n in (*NAMES, "z")]
+    judged.write_text(json.dumps({"assets": assets}), encoding="utf-8")
+    proposals = tmp_path / "plana"
+    _write(proposals, "d", ground[:, 3 * STEP : 3 * STEP + SIDE], WEST + 3 * STEP * GSD)
+    _write(proposals, "z", ground[:, :SIDE], WEST + 500_000)
+
+    def attempts(_: Path, verdicts: Path, number: int) -> dict[str, list[Attempt]]:
+        names = {"v0": ("a", "b", "c"), "v1": ("c",), "va": ("d", "z")}[verdicts.name]
+        return {n: [Attempt(number, "tm", f"{n}-{number}", "reviewable", 30.0)] for n in names}
+
+    monkeypatch.setattr(cascade, "attempts_of", attempts)
+    row = {"source_id": "tm", "verdict": "accepted", "changed_from": None}
+    photos = [{"photo_id": n, "attempt": "r", "pair_id": n, **row} for n in ("a", "b")]
+    photos[1]["changed_from"] = "antes"
+    check, out = tmp_path / "vizinhas-1.json", tmp_path / "vizinhas-2.json"
+    check.write_text(json.dumps({"photos": photos}), encoding="utf-8")
+    given = [*_given(judged, deliveries, "rodada-0", "rodada-1"),
+             ["plana", str(judged), "va", str(proposals)]]  # fmt: skip
+    args = ["ops", "neighbour-confirm", "--check", str(check), "--final", str(final)]
+    args += ["--profile", str(OFFICIAL), "--out", str(out)]
+    for one in given:
+        args += ["--attempt", *one]
+    told = io.StringIO()
+    assert cli.main(args, env={}, out=told) == 0
+    report = json.loads(told.getvalue())
+    assert {p: r["attempt"] for p, r in report["confirmed"].items()} == {
+        "c": "rodada-1", "d": "plana"}  # fmt: skip
+    assert report["left_out"] == {"z": None}  # far from all: no proof
+    document = _load(out)
+    jsonschema.validate(document, _load(CONTRACT / "neighbour-check.schema.json"))
+    rows = {p["photo_id"]: p for p in document["photos"]}
+    assert set(rows) == {"a", "b", "c", "d"} and rows["b"]["changed_from"] == "antes"
+    assert rows["c"]["verdict"] == "reviewable" and rows["c"]["status"] == "agrees"
+    options = {"check": check, "final": final, "profile": OFFICIAL, "out": tmp_path / "x"}
+    report, code = confirm_file(given[:1], options)  # only the one 300 m off
+    assert code == 3 and report["left_out"]["c"] == pytest.approx(300, abs=5)
+    assert not (tmp_path / "x").exists()
+    assert confirm_file(given[:1], options | {"final": tmp_path})[1] == 1
 
 
 def test_a_file_far_away_is_not_a_neighbour(deliveries: dict[str, Path], tmp_path: Path) -> None:

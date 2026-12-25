@@ -7,11 +7,13 @@ in place from the national mosaic, with the step's margin, at the step's pixel; 
 longer than `max_side_px` there goes in overlapping pieces, whose matches are judged together
 as one mosaic. With `--features DIR`, the first matcher keeps what it says of each sheet, and
 the next search only analyses its own mosaic (triage_features.py). A sheet with
-almost no image (the sea, a gap) is not matched. Each result is written to the cache as soon
-as it exists, so a run stopped by the budget or by hand goes on where it was; the cache is
-bound to the mosaic, the national raster, the pack and the step. Writes `triagem.json`
-(reference-triage 2.0.0) and `triagem.gpkg`. Exit 0 candidates and every step complete; 3 no
-candidate, or stopped by the budget; 1 unusable input.
+almost no image (the sea, a gap) is not matched. With `--near TRIAGEM`, only the sheets around
+the best ones of another search are seen: how the groups of a lot confirm the one that led
+(EPIC-101, ADR-075); without a known turn, also between the sheets (triage_windows.py). Each
+result is written to the cache as soon as it exists, so a run stopped by the budget or by hand
+goes on where it was; the cache is bound to the mosaic, the national raster, the pack and the
+step. Writes `triagem.json` (reference-triage 2.0.0) and `triagem.gpkg`. Exit 0 candidates and
+every step complete; 3 no candidate, or stopped by the budget; 1 unusable input.
 """
 
 import hashlib
@@ -41,9 +43,12 @@ from .triage_features import Arrays, Describer, FeatureStore
 from .triage_images import Image, query_image, sheet_image
 from .triage_outputs import write_layers
 from .triage_queries import Given, Query, Seen, pairs
+from .triage_windows import Found, best_window
 
 MIN_VALID_RATIO = 0.05  # of the sheet's window: below it there is nothing to match
 PROGRESS = 25
+FAILURES = 25  # in a row: the matcher itself is failing
+SHEET_DEG = 0.5  # the side of a 1:100,000 sheet
 
 
 def _once(
@@ -77,7 +82,9 @@ def _match(
     if sheet is None:
         return {"inliers": 0, "matches": 0}
     tried = [_once(given, query, sheet, turn, scale) for turn in turns]
-    return max(tried, key=lambda r: (r["inliers"], r["matches"]))
+    best = max(tried, key=lambda r: (r["inliers"], r["matches"]))
+    problems = [r["problem"] for r in tried if "problem" in r]
+    return {**best, "problem": problems[0]} if problems else best
 
 
 def _store(cache: Path, parts: Mapping[str, Any]) -> tuple[Path, dict[int, dict[str, Any]]]:
@@ -89,7 +96,8 @@ def _store(cache: Path, parts: Mapping[str, Any]) -> tuple[Path, dict[int, dict[
         lines = path.read_text(encoding="utf-8").split("\n")
         for line in lines[:-1]:
             row = json.loads(line)
-            done[int(row["fid"])] = row
+            if not row.get("problem"):  # one the matcher failed on is matched again
+                done[int(row["fid"])] = row
         path.write_text("".join(f"{x}\n" for x in lines[:-1]), encoding="utf-8")
     return path, done
 
@@ -99,15 +107,17 @@ def _seen(
     sheet: Sheet,
     step: MatcherStep,
     store: FeatureStore | None,
-    describer: Describer | None,
+    query: Query,
 ) -> Seen | None:
     """The sheet as the matcher takes it; None when it has almost no image."""
+    describer = query.describer
+    longest = None if describer is None else query.longest  # it takes the sheet in one piece
 
     def image() -> Image | None:
-        found = sheet_image(src, sheet, step.gsd_m, step.margin_km)
+        found = sheet_image(src, sheet, step.gsd_m, step.margin_km, longest)
         return found if (found[1] > 0).mean() >= MIN_VALID_RATIO else None
 
-    if store is None or describer is None:
+    if describer is None:
         found = image()
         return None if found is None else Seen(found[0].shape, image=found)
 
@@ -117,7 +127,7 @@ def _seen(
             return {"shape": np.zeros(2, np.int64)}
         return {"shape": np.array(found[0].shape), **describer.describe(*found)}
 
-    arrays = store.of(sheet, make)
+    arrays = make() if store is None else store.of(sheet, make)  # None: between the sheets
     rows, cols = (int(n) for n in arrays["shape"])
     return Seen((rows, cols), arrays=arrays) if rows else None
 
@@ -140,13 +150,23 @@ def _opened(
     if describer is not None:
         depends = {**parts, "gsd_m": step.gsd_m, "margin_km": step.margin_km}
         store = FeatureStore(Path(context["features"]), step.matcher_id, depends)
+    between = {"between": True} if context["between"] else {}
     results = _store(context["cache"], {
+        **between,
         "mosaic": context["sha256"], "gsd": context["gsd"], **parts,
         "described": describer is not None,
         "step": {k: v for k, v in asdict(step).items() if k != "keep"},
         "tolerance": profile.scale_tolerance_ratio, "longest": profile.max_side_px,
     })  # fmt: skip
     return Query(image, profile.max_side_px, describer), store, results, pixel
+
+
+def _failed(step: MatcherStep, sheet: Sheet, problem: str, times: int) -> None:
+    """Says that the matcher failed on a sheet; many in a row are not of the sheets (the video
+    card lost, no memory left), and the search stops instead of finding nothing."""
+    print(f"triagem {step.matcher_id}: folha {sheet['mi']}: {problem}", file=sys.stderr, flush=True)
+    if times >= FAILURES:
+        raise ValueError(f"o casador falhou em {times} folhas seguidas: {problem}")
 
 
 def _run_step(
@@ -160,10 +180,12 @@ def _run_step(
     raster = Path(context["national"][step.mosaic])
     query, store, (path, done), pixel = _opened(step, before is None, context)
     size_m = (query.image[0].shape[1] * pixel, query.image[0].shape[0] * pixel)
-    rows, late = [], False
+    rows, late, failed = [], False, 0
+    scale = (pixel, step, profile.scale_tolerance_ratio)
+    shared: dict[float, dict[tuple[float, float], Found]] = {}  # windows between, by turn
     with rasterio.open(raster) as src, path.open("a", encoding="utf-8") as log:
         for k, sheet in enumerate(wanted, 1):
-            first = (before or {}).get(sheet["fid"], 0.0)
+            first = (before or {}).get(sheet["fid"], context["turn"])
             turns = [round(first + turn, 2) for turn in step.rotations_deg]
             row = done.get(sheet["fid"])
             if row is None or row["turns"] != turns:
@@ -171,13 +193,26 @@ def _run_step(
                     late = True
                     continue
                 started = time.monotonic()
-                found = _match(given, query, _seen(src, sheet, step, store, query.describer), turns,
-                               (pixel, step, profile.scale_tolerance_ratio))  # fmt: skip
+                found = _match(given, query, _seen(src, sheet, step, store, query), turns, scale)
+                mine = {**owned(found, sheet, size_m), "matches": found["matches"]}
+                if context["between"]:
+
+                    def look(window: Sheet, turns: Sequence[float] = turns) -> Found:
+                        seen = _seen(src, window, step, None, query)
+                        return _match(given, query, seen, turns, scale)
+
+                    found = mine = best_window(
+                        sheet, found, look, shared.setdefault(first, {}), size_m
+                    )
                 row = {"fid": sheet["fid"], "inom": sheet["inom"], "mi": sheet["mi"],
-                       **owned(found, sheet, size_m), "matches": found["matches"], "turns": turns,
+                       **mine, "turns": turns,
                        "seconds": round(time.monotonic() - started, 2)}  # fmt: skip
-                log.write(json.dumps(row, ensure_ascii=False) + "\n")
-                log.flush()
+                failed = failed + 1 if "problem" in found else 0
+                if failed:  # never kept: the sheet is matched again the next time
+                    _failed(step, sheet, found["problem"], failed)
+                else:
+                    log.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    log.flush()
             rows.append(row)
             if k % PROGRESS == 0 or k == len(wanted):
                 print(f"triagem {step.matcher_id}: {k}/{len(wanted)} folhas", file=sys.stderr,
@@ -255,6 +290,25 @@ def _step_report(result: Mapping[str, Any], given: Given, truth: Sequence[str]) 
     }
 
 
+def around(sheets: Sequence[Sheet], options: Mapping[str, Any]) -> list[Sheet]:
+    """The sheets up to `near_ring` away from the `near_top` best of the search `near`."""
+    if options.get("near") is None:
+        return list(sheets)
+    top, ring = int(options.get("near_top", 3)), int(options.get("near_ring", 3))
+    if not 1 <= top <= 50 or not 1 <= ring <= 20:
+        raise TriageError("--near-top entre 1 e 50, e --near-ring entre 1 e 20")
+    file = Path(options["near"])
+    file = file / "triagem.json" if file.is_dir() else file
+    best = [c["mi"] for c in json.loads(file.read_text(encoding="utf-8"))["candidates"][:top]]
+    seeds = [centre_of(s) for s in sheets if s["mi"] in best]
+    if not seeds:
+        raise TriageError("a busca de --near não achou nenhuma folha da grade")
+    reach = (ring + 0.5) * SHEET_DEG
+    points, wanted = np.array([centre_of(s) for s in sheets]), np.array(seeds)
+    apart = np.abs(points[:, None, :] - wanted[None, :, :]).max(axis=2).min(axis=1)
+    return [sheets[int(k)] for k in np.flatnonzero(apart < reach)]
+
+
 def _context(
     path: Path, options: Mapping[str, Any], matchers: Mapping[str, Given]
 ) -> tuple[dict[str, Any], list[Sheet]]:
@@ -277,8 +331,11 @@ def _context(
     context = {"profile": profile, "matchers": matchers, "raster": raster, "sha256": sha,
                "gsd": float(options["gsd_m"]), "national": national, "cache": cache,
                "features": options.get("features"),
+               "turn": float(options.get("turn") or 0.0),
+               "between": options.get("near") is not None and options.get("turn") is None,
+               "near": None if options.get("near") is None else str(options["near"]),
                "deadline": time.monotonic() + profile.budget_hours * 3600}  # fmt: skip
-    return context, read_sheets(Path(options.get("sheets") or SHEETS))
+    return context, around(read_sheets(Path(options.get("sheets") or SHEETS)), options)
 
 
 def _document(
@@ -295,6 +352,8 @@ def _document(
                    "gsd_m": context["gsd"]},
         "national": {k: None if v is None else str(v) for k, v in context["national"].items()},
         "sheets": len(sheets),
+        "near": context["near"],
+        "turn_deg": context["turn"],
         "complete": len(found) == len(profile.steps) and all(r["complete"] for r in found),
         "matchers": [_step_report(r, matchers[r["step"].matcher_id], truth) for r in found],
         "candidates": candidates,
@@ -307,7 +366,8 @@ def _document(
 def matcher_triage_file(
     path: Path, options: Mapping[str, Any], matchers: Mapping[str, Given]
 ) -> tuple[dict[str, Any], int]:
-    """`options`: gsd_m, coarse, fine, profile, out, component, sheets, cache, truth."""
+    """`options`: gsd_m, coarse, fine, profile, out, component, sheets, cache, truth, near,
+    near_top, near_ring, turn (how the mosaic is known to lie: the turns are around it)."""
     out = Path(options["out"])
     try:
         context, sheets = _context(path, options, matchers)

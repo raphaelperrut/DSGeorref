@@ -95,6 +95,14 @@
   ],
   "asset_records": [
     {
+      "path": "src/ai/dsgeorref_ai/contexts/ai_recovery/adapters/onnx/dual_softmax_share.onnx",
+      "license": "AGPL-3.0-or-later"
+    },
+    {
+      "path": "src/ai/dsgeorref_ai/contexts/ai_recovery/adapters/onnx/dual_softmax_total.onnx",
+      "license": "AGPL-3.0-or-later"
+    },
+    {
       "path": "src/geo/dsgeorref_geo/contexts/reference_discovery/data/mi_100k_brasil.gpkg",
       "license": "AGPL-3.0-or-later"
     }

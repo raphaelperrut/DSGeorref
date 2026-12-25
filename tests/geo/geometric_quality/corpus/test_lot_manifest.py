@@ -1,9 +1,10 @@
-"""The operational lot (corpus manifest 1.2.0, purpose operational): photos without ground
+"""The operational lot (corpus manifest 1.3.0, purpose operational): photos without ground
 truth, placed by the operator's hint or through the relative mosaic from an anchor."""
 
 import json
 from pathlib import Path
 
+import jsonschema
 import numpy as np
 import pytest
 import rasterio
@@ -16,6 +17,11 @@ from dsgeorref_geo.contexts.geometric_quality.domain.corpus.manifest import pars
 from pyproj import Transformer
 from rasterio.transform import from_origin
 
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+SCHEMA = (
+    ROOT / "contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado"
+    "/corpus-manifest.schema.json"
+)
 UTM = "EPSG:32722"
 HINT = (-49.033, -17.301)
 
@@ -127,3 +133,30 @@ def test_an_alternative_reference_pairs_an_operational_photo_without_ground_trut
     assert "gcp_set_id" not in pair and pair["reference_asset_id"] == tm.asset_id
     assert pair["reference_window"]["bounds"] == [1.0, 2.0, 3.0, 4.0]
     assert derived.document["gcp_sets"] == []
+
+
+def test_the_search_places_the_photos_and_says_how_they_lie(lot: Path) -> None:
+    far = {"longitude": HINT[0] + 5, "latitude": HINT[1]}  # no reference reaches it
+    photos = [
+        {"name": "AST10_60k_R-39_5534", "longitude": HINT[0], "latitude": HINT[1],
+         "turn_deg": 172.5},
+        {"name": "AST10_60k_R-39_5535", **far},
+    ]  # fmt: skip
+    (lot / "posicoes.json").write_text(json.dumps({"photos": photos}), encoding="utf-8")
+    options = _options(lot, positions=lot / "posicoes.json")
+    report, code = lot_manifest_file([lot / "fotos"], options)
+    assert code == 0 and [p["method"] for p in report["pairs"]] == ["relative_mosaic"] * 2
+    document = json.loads((lot / "rodada/manifesto.json").read_text(encoding="utf-8"))
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    place = schema["$defs"]["pair"]["properties"]["approximate_location"]
+    schema = {**place, "$defs": schema["$defs"]}
+    jsonschema.validate(document["pairs"][0]["approximate_location"], schema)
+    turned, unknown = validate(parse(document)).pairs
+    assert turned.turn_deg == 172.5 and unknown.turn_deg == 0.0
+    # a photo the operator places by hand must be under a reference
+    hint = [f"AST10_60k_R-39_5535={far['longitude']},{far['latitude']}"]
+    report, code = lot_manifest_file([lot / "fotos"], _options(lot, hints=hint))
+    assert code == 1 and "nenhuma referência cobre" in report["problems"][0]
+    document["pairs"][0]["approximate_location"]["turn_deg"] = 200
+    with pytest.raises(CorpusError, match="turn_deg"):
+        parse(document)

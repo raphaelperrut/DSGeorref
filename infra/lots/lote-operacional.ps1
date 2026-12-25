@@ -30,6 +30,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Projeto,
     [Parameter(Mandatory = $true)][string]$Saida,
     [string[]]$Dica = @(),
+    [string]$Posicoes = "",  # o que lote-nacional.ps1 achou: lugar e giro de cada foto
     [string]$Ancora = "",
     [string]$AncoraRodada = "",
     [string]$Mosaico = "",
@@ -81,6 +82,7 @@ $Manifesto = "$Saida\manifesto.json"
 $Montar = @((Join-Path $Raiz $Fotos), "--root", $Raiz, "--decade", "$Decada", "--out", $Manifesto, "--lot-id", $Lote, "--window-km", "$JanelaKm")
 foreach ($c in $Cenas) { $Montar += @("--reference", (Join-Path $Raiz $c)) }
 foreach ($d in $Dica) { $Montar += @("--hint", $d) }
+if ($Posicoes) { $Montar += @("--positions", $Posicoes) }
 if ($Ancora) {
     $doc = Get-Content "$AncoraRodada\manifesto.json" -Raw | ConvertFrom-Json
     $par = ($doc.pairs | Where-Object { $_.target_asset_id -eq ($doc.assets | Where-Object { $_.path -like "*$Ancora*" -and $_.role -eq "target" }).asset_id }).pair_id
@@ -105,7 +107,7 @@ $null = Ops "lot-results" "$Saida\lot-results.json" ($Leitura + @("--results", "
 # O LoFTR (EPIC-112, ADR-074), só nos pares que o LightGlue não deixou aceitos.
 if ($PackLoftr) {
     $CandL = "$Saida\loftr"
-    $null = Ops "georef-escalate" "$Saida\escalonamento.json" @($Manifesto, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads")
+    $null = Ops "georef-escalate" "$Saida\escalonamento.json" @($Manifesto, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads", "--max-pairs", "1000")
     $Esc = Get-Content -Raw -Encoding utf8 "$Saida\escalonamento.json" | ConvertFrom-Json
     if (-not $Esc.available) { throw "o LoFTR não roda aqui: $($Esc.unavailable_reason)" }
     if ($Esc.escalated -gt 0) {

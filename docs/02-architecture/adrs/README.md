@@ -3,7 +3,7 @@
 Uma linha por ADR, com o estado atual. Antes de seguir uma regra de uma ADR, confira aqui se ela continua valendo.
 A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../GOVERNANCE.md), que registra as disposições substituídas pela decisão da #1047.
 
-- **Vigentes:** 56
+- **Vigentes:** 57
 - **Vigentes em parte:** 3 (ADR-007, ADR-059 e ADR-060)
 - **Superadas:** 2 (ADR-006 e ADR-058)
 
@@ -83,5 +83,6 @@ A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../G
 | [ADR-072](ADR-072-selecao-explicada-do-crs-de-trabalho.md) | Seleção explicada do CRS métrico de trabalho | Vigente | EPIC-093 (#510): SIRGAS 2000 / UTM pela menor distorção na área, crs-selection 1.0.0, nunca EPSG:3857; eixos e precisão nas fronteiras |
 | [ADR-073](ADR-073-mosaico-relativo-costuras-e-triagem.md) | Mosaico relativo: alinhamento global, costuras e triagem nacional | Vigente | EPIC-098 (#515): ops relative-mosaic (alinhamento global, costuras, proveniência por tile), tiles fora da memória, triagem nacional MSS → TM por folha MI |
 | [ADR-074](ADR-074-casador-semi-denso-loftr.md) | Casador semi-denso LoFTR entre o esparso e o denso | Vigente | EPIC-112 (#1312): LoFTR outdoor em ONNX Runtime como ModelPack provisório, depois do DISK + LightGlue no georreferenciamento; os dois na triagem nacional, em ordem a medir |
+| [ADR-075](ADR-075-verificador-do-mosaico-e-busca-por-grupos.md) | Verificador do mosaico relativo e busca nacional por grupos | Vigente | EPIC-101 (#560): critérios independentes, ciclos que não fecham, estados sem aceitar foto; o maior mosaico procura no Brasil e grupos menores confirmam; LEIA-ME.txt do lote |
 
 Ao aceitar, superar ou restringir uma ADR, atualize a linha dela aqui no mesmo PR. O teste `tests/fnd/ci/test_adr_index.py` confere que toda ADR do diretório está no índice, com o estado coerente com o arquivo.

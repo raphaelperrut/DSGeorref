@@ -130,11 +130,12 @@ COMMANDS: tuple[str, ...] = (
         *("source-fetch", "source-index", "source-elevation", "source-stac", "reference-request"),
         *("camera-fit", "project-setup", "reference-graph", "reference-graph-check"),
         *("reference-graph-sensitivity", "provisional-components", "lot-results", "lot-retry"),
-        "lot-manifest",
+        *("lot-manifest", "lot-readme", "lot-references", "lot-neighbours"),
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
         *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
         *("plan-variant", "relative-mosaic", "relative-mosaic-render", "reference-triage"),
-        *("neighbour-check", "relative-mosaic-place"),
+        *("neighbour-check", "relative-mosaic-place", "relative-mosaic-groups"),
+        *("relative-mosaic-verify", "relative-mosaic-locate", "neighbour-confirm"),
     ),
 )
 
@@ -258,7 +259,7 @@ _CORPUS_CALLS: dict[str, Any] = {
         Path(a.output_profile),
         Path(a.out),
         {"root": _path(a.root), "env": env, "capture": _path(a.capture), "pairs": a.pair or ()}
-        | {"project": _path(a.project), "graph": _path(a.graph)},
+        | {"project": _path(a.project), "graph": _path(a.graph), "flat": a.flat_reviewable},
     ),
     "georef-render-demo": lambda mod, a, man, env: mod.georef_render_demo_file(
         man,

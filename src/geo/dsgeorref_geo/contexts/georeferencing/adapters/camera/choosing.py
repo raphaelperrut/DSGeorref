@@ -67,6 +67,11 @@ class ProductChooser:
         self._checked(dict(document), candidates / f"{pair_id}.json")
         return dict(document), pose, _sha(path)
 
+    def plausible(self, candidates: Path, pair_id: str) -> bool:
+        """Whether the pair has a camera, and it passes every gate."""
+        found = self.pose(candidates, pair_id)
+        return found is not None and all(g["passed"] for g in found[0]["gates"])
+
     def choose(
         self,
         candidates: Path,

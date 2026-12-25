@@ -7,14 +7,17 @@ margin, the budget, the cache and the outputs. The real packs run in the benchma
 import json
 import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import cv2
 import jsonschema
 import numpy as np
 import pytest
-from dsgeorref_geo.contexts.reference_discovery.adapters.triage_images import pieces
+from dsgeorref_geo.contexts.reference_discovery.adapters.triage_images import pieces, sheet_image
 from dsgeorref_geo.contexts.reference_discovery.adapters.triage_matchers import (
+    FAILURES,
+    _failed,
     matcher_triage_file,
 )
 from dsgeorref_geo.contexts.reference_discovery.adapters.triage_queries import Given
@@ -23,6 +26,8 @@ from dsgeorref_geo.contexts.reference_discovery.domain.triage.matchers import (
     parse_matcher_profile,
     together,
 )
+from rasterio.io import MemoryFile
+from rasterio.transform import from_origin
 from test_reference_triage import WEST, _options, world
 
 __all__ = ["world"]
@@ -141,6 +146,74 @@ def test_the_matchers_run_in_order_and_the_true_sheet_comes_first(world: dict[st
     # again: everything from the cache, the same answer
     again, code, _ = _run(world, "ia", first, second)
     assert code == 0 and first.calls == 9 and again["candidates"] == report["candidates"]
+
+
+def test_a_known_turn_is_where_the_turns_start(world: dict[str, Any]) -> None:
+    """EPIC-101: the mosaic lies 30 degrees off; this matcher only sees it near its place."""
+    first = NorthOnly()
+    report, code, out = _run(world, "sem-giro", first, Nothing())
+    assert code == 3 and report["candidates"] == []
+    for turn in (30.0, -30.0):
+        report, code, out = _run(world, f"giro{turn}", NorthOnly(), Nothing(), turn=turn)
+        if code == 0:
+            break
+    assert code == 0 and report["candidates"][0]["mi"] == "T5"
+    assert abs(_load(out / "triagem.json")["turn_deg"]) == 30.0
+
+
+def test_a_search_around_another_one_only_sees_the_sheets_near_its_best(
+    world: dict[str, Any],
+) -> None:
+    """EPIC-101: the groups of a lot are searched around the one that led."""
+    root = world["root"]
+    lead = root / "lider"
+    lead.mkdir()
+    (lead / "triagem.json").write_text(
+        json.dumps({"candidates": [{"mi": "T1"}, {"mi": "T9"}]}), encoding="utf-8"
+    )
+    first = Sift()
+    around = {"near": lead, "near_top": 1, "near_ring": 1, "turn": 0.0}
+    report, code, out = _run(world, "perto", first, Sift(), **around)
+    document = _load(out / "triagem.json")
+    jsonschema.validate(document, _load(CONTRACT / "matcher-triage.schema.json"))
+    assert code == 0 and first.calls == document["sheets"] == 4  # a corner of the 3 x 3 grid
+    assert document["near"] == str(lead) and report["candidates"][0]["mi"] == "T5"
+    for bad in ({"near_ring": 0}, {"near_top": 99}):
+        assert _run(world, "ruim", Sift(), Sift(), **{**around, **bad})[1] == 1
+    (lead / "triagem.json").write_text(json.dumps({"candidates": []}), encoding="utf-8")
+    report, code, _ = _run(world, "vazia", Sift(), Sift(), **around)
+    assert code == 1 and "não achou nenhuma folha" in report["problems"][0]
+
+
+class OffTheMiddle(Sift):
+    """Sees nothing in the window whose middle is near the mosaic: only one between sheets."""
+
+    def match(self, target: Any, target_mask: Any, reference: Any, reference_mask: Any) -> Any:
+        a, b, n, m = super().match(target, target_mask, reference, reference_mask)
+        middle = np.array(reference.shape[::-1]) / 2
+        if len(b) >= 8 and np.hypot(*(np.median(b, axis=0) - middle)) > 150:  # 15 km
+            return a, b, n, m
+        return np.zeros((0, 2)), np.zeros((0, 2)), n, m
+
+
+def test_a_search_around_a_place_also_looks_between_the_sheets(world: dict[str, Any]) -> None:
+    """EPIC-101, ADR-075 D18: a strip on the line between two sheets shows cut in both."""
+    lead = world["root"] / "lider-entre"
+    lead.mkdir()
+    (lead / "triagem.json").write_text(json.dumps({"candidates": [{"mi": "T5"}]}))
+    around: dict[str, Any] = {"near": lead, "near_top": 1, "near_ring": 1}
+    where = []
+    kept = {"features": world["root"] / "analise-entre"}
+    between = OffTheMiddle()
+    for name, matcher, more in (("normal", Sift(), {"turn": 0.0}), ("entre", between, {}),
+                                ("descrita", Describes(), kept)):  # fmt: skip
+        report, code, out = _run(world, name, matcher, Sift(), **around, **more)
+        assert code == 0 and report["candidates"][0]["mi"] == "T5"
+        where.append(np.array(_load(out / "triagem.json")["candidates"][0]["footprint"]))
+    assert between.calls == 9 + 40  # the sheets and the windows between them, each once
+    assert max(np.abs(w - where[0]).max() for w in where) < 0.002
+    _, _, out = _run(world, "so-folhas", OffTheMiddle(), Sift(), **around, turn=0.0)
+    assert _load(out / "triagem.json")["matchers"][0]["matched"] == 0
 
 
 @pytest.mark.parametrize("first", [Nothing, Fails])
@@ -278,3 +351,32 @@ def test_the_pieces_cover_the_image_and_overlap() -> None:
     found = pieces((grey, mask), 100)
     assert [start for _, start in found] == [(0, 60), (0, 120), (0, 150)]
     assert all(image.shape == (100, 90) for (image, _), _ in found)
+    # a little too long: one piece, the middle, and not two that show almost the same
+    (((image, _), start),) = pieces((grey, mask), 210)
+    assert image.shape == (210, 90) and start == (0, 20)
+
+
+def test_a_sheet_never_passes_the_side_the_matcher_takes() -> None:
+    """At the Equator half a degree and the margins are 833 px of 75 m, and LoFTR takes 832."""
+    official = parse_matcher_profile(
+        _load(ROOT / "infra/triage-profiles/triagem-nacional-0.3.0.json")
+    )
+    step = next(s for s in official.steps if s.matcher_id == "loftr")
+    memory = MemoryFile()
+    profile = {"driver": "GTiff", "width": 200, "height": 200, "count": 1, "dtype": "uint8",
+               "crs": "EPSG:4674", "transform": from_origin(-61.0, 0.5, 0.01, 0.01)}  # fmt: skip
+    with memory.open(**profile) as raster:
+        raster.write(np.random.default_rng(1).integers(1, 255, (1, 200, 200), np.uint8))
+    sheet = {"fid": 1, "mi": "0269", "inom": "x", "bounds": (-60.0, -0.5, -59.5, 0.0)}
+    with memory.open() as raster:
+        whole = sheet_image(raster, sheet, step.gsd_m, step.margin_km)[0]
+        held = sheet_image(raster, sheet, step.gsd_m, step.margin_km, official.max_side_px)[0]
+    assert whole.shape == (828, 833) and held.shape == (828, 832)
+
+
+def test_a_matcher_that_only_fails_stops_the_search() -> None:
+    printed = {"mi": "1"}
+    for times in range(1, FAILURES):
+        _failed(SimpleNamespace(matcher_id="loftr"), printed, "sem memória", times)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="folhas seguidas: sem memória"):
+        _failed(SimpleNamespace(matcher_id="loftr"), printed, "sem memória", FAILURES)  # type: ignore[arg-type]

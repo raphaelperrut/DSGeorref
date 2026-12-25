@@ -273,10 +273,10 @@ REQ-RMR-001,FUNCIONAL,P1,ADR-050,EPIC-037/EPIC-070/EPIC-102,STORY-0743/STORY-043
 REQ-RMR-002,FUNCIONAL,P1,ADR-042,EPIC-032/EPIC-102,STORY-0191/STORY-0635,test_multiscale_graph_raster_source_heatmap_lod_and_incremental_loading,PENDING
 REQ-RMR-003,FUNCIONAL,P1,ADR-050,EPIC-037/EPIC-102,STORY-0223/STORY-0634,test_layered_summary_technical_visual_reproducibility_export_profiles,PENDING
 REQ-RMR-004,FUNCIONAL,P1,ADR-050,EPIC-098/EPIC-102,STORY-0606/STORY-0634,test_hierarchical_tile_region_provenance_and_dense_on_demand_limits,ACCEPTED
-REQ-RMV-001,FUNCIONAL,P0,ADR-050,EPIC-024/EPIC-101,STORY-0136/STORY-0626,test_relative_mosaic_quality_profile_independent_hard_and_reviewable_gates,PENDING
-REQ-RMV-002,FUNCIONAL,P0,ADR-050,EPIC-024/EPIC-101,STORY-0731/STORY-0627,test_cycle_basis_budgeted_long_cycle_sampling_drift_percentiles_and_localization,PENDING
+REQ-RMV-001,FUNCIONAL,P0,ADR-050,EPIC-024/EPIC-101,STORY-0136/STORY-0626,test_relative_mosaic_quality_profile_independent_hard_and_reviewable_gates,ACCEPTED
+REQ-RMV-002,FUNCIONAL,P0,ADR-050,EPIC-024/EPIC-101,STORY-0731/STORY-0627,test_cycle_basis_budgeted_long_cycle_sampling_drift_percentiles_and_localization,ACCEPTED
 REQ-RMV-003,FUNCIONAL,P0,ADR-050,EPIC-056/EPIC-101,STORY-0345/STORY-0627,test_bridge_articulation_leverage_removal_sensitivity_and_component_split,ACCEPTED
-REQ-RMV-004,FUNCIONAL,P0,ADR-050,EPIC-099/EPIC-101,STORY-0613/STORY-0627,test_relative_component_promotion_lifecycle_and_no_image_acceptance_transfer,PENDING
+REQ-RMV-004,FUNCIONAL,P0,ADR-050,EPIC-099/EPIC-101,STORY-0613/STORY-0627,test_relative_component_promotion_lifecycle_and_no_image_acceptance_transfer,ACCEPTED
 REQ-RUN-001,CONTRATO,P1,ADR-015,EPIC-002/EPIC-004/EPIC-012/EPIC-031,STORY-0738/STORY-0056,test_req_run_001,ACCEPTED
 REQ-RUN-002,CONTRATO,P1,ADR-040,EPIC-002/EPIC-004/EPIC-012/EPIC-031,STORY-0739,test_req_run_002,ACCEPTED
 REQ-RUN-003,CONTRATO,P1,ADR-005,EPIC-002/EPIC-004/EPIC-012/EPIC-031,STORY-0739,test_req_run_003,ACCEPTED
