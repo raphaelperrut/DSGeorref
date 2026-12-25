@@ -34,17 +34,21 @@ def from_selection(selection: Mapping[str, Any], head: Mapping[str, Any],
                    spaces: Mapping[str, Space], transforms: list[dict[str, Any]],
                    project: Project) -> dict[str, Any]:  # fmt: skip
     """`head`: created_at, created_by, provenance (origin automatic_selection). The document of
-    version 1."""
+    version 1. SIFT gives one place two features when it has two orientations: matched twice,
+    it is still one point, and the used one stays."""
     set_id = str(selection["pair_id"])
     rows = [(r, "used", None) for r in _columns(selection, "used")]
     rows += [(r, "discarded", r[3]) for r in _columns(selection, "discarded")]
-    derived = derive(project, [r[0][1] for r in rows])
+    once: dict[str, Any] = {}
+    for row in rows:
+        once.setdefault(automatic_id(set_id, row[0][0], row[0][1]), row)
+    derived = derive(project, [r[0][1] for r in once.values()])
     points = []
-    for (measured, state, reason), extra in zip(rows, derived, strict=True):
+    for (pid, (measured, state, reason)), extra in zip(once.items(), derived, strict=True):
         pixel, reference, residual, _ = measured
         change = "selected" if state == "used" else "discarded"
         res = None if residual is None else float(residual)
-        points.append(Point(automatic_id(set_id, pixel, reference), "automatic", state, reason,
+        points.append(Point(pid, "automatic", state, reason,
                             pixel, reference, extra, res, ((1, change),)))  # fmt: skip
     target = selection["target"]
     cps = ControlPoints(set_id, 1, None, dict(head), dict(spaces),

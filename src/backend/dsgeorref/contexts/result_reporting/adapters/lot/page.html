@@ -448,7 +448,7 @@ function fill() {
     + lot.terrain.map(t => `<article class="card"><h3>Modelo de terreno</h3>${list([['Modelo', t.name], ['Licença', t.license]])}</article>`).join('');
   $('files').innerHTML = lot.files.map(([a, b]) => `<dt><code>${esc(a)}</code></dt><dd>${esc(b)}</dd>`).join('') + `<dt>Sistemas</dt><dd>${esc(lot.crs.join(', '))}</dd>`;
   $('licences').innerHTML = lot.terrain.map(t => `<div class="notice" style="margin:0 0 15px"><b>${esc(t.license)}:</b> o DSGeorref aplica às ortofotos a licença do ${esc(t.name)}. Leia as condições antes de distribuir.</div>`).join('')
-    + list([...lot.references.map(r => [r.provider, `${r.license}. Crédito: ${r.credit}`]), ...lot.terrain.map(t => [t.name, `${t.license}. Crédito: ${t.attribution}`]), ...lot.packs.map(p => [p.name, p.license]), ...lot.programs], 'long');
+    + list([...new Map(lot.references.map(r => [r.provider, `${r.license}. Crédito: ${r.credit}`])), ...lot.terrain.map(t => [t.name, `${t.license}. Crédito: ${t.attribution}`]), ...lot.packs.map(p => [p.name, p.license]), ...lot.programs], 'long');
   $('foot').textContent = `DSGeorref · ${lot.title} · ${lot.processed}. Gerado dos relatórios do lote, junto com o LEIA-ME.txt.`;
   $('readme').open = false;
 }

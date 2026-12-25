@@ -2043,6 +2043,14 @@
     "cmd.ops.neighbour-confirm": {
       "en": "add to a finished delivery the reviewable photos that agree with their neighbours",
       "pt-BR": "acrescenta a uma entrega pronta as fotos revisáveis que encaixam nas vizinhas"
+    },
+    "cmd.ops.lot-neighbours": {
+      "en": "the photos already delivered as the reference of the ones without a file",
+      "pt-BR": "as fotos já entregues como referência das que ficaram sem arquivo"
+    },
+    "arg.lotn_out": {
+      "en": "new folder inside the corpus root, for the references and the manifest",
+      "pt-BR": "pasta nova dentro da raiz do corpus, para as referências e o manifesto"
     }
   },
   "argparse": {

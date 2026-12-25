@@ -27,8 +27,8 @@
 # relatórios. resultados.html é o mesmo em página, com mapa, gráficos e tabela, e abre sem
 # internet. -Informacoes é um JSON com o que só o operador sabe: titulo, custodia, credito,
 # licenca, datas (por foto) e observacoes; o que faltar sai como "não informado".
-# Antes do LEIA-ME.txt, lote-planas.ps1 aproveita as revisáveis de terreno plano que encaixam nas
-# vizinhas (EPIC-101, ADR-075 D16).
+# Antes do LEIA-ME.txt, lote-completar.ps1 aproveita as revisáveis de terreno plano e casa as que faltam
+# com as fotos vizinhas já entregues (EPIC-101, ADR-075 D16, D17).
 # Com -Baixar, as cenas que faltam são baixadas sem perguntar (política automática: só fonte
 # gratuita, autorizada e dentro dos limites). Sem ele, as cenas vêm das -Pastas.
 # -Alternativas é onde ficam as referências preparadas, dentro de -Raiz (padrão: alternativas).
@@ -285,8 +285,9 @@ foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Jso
 if ($Fora.Count -gt 0) { Write-Host "   confira: não encaixam nas vizinhas: $($Fora -join ', ')" }
 if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -join ', ')" }
 
-# As revisáveis de terreno plano que encaixam nas vizinhas, e depois o LEIA-ME.txt e a página.
-& "$PSScriptRoot\lote-planas.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
+# As que faltam: revisáveis de terreno plano e as vizinhas como referência; depois o LEIA-ME.txt
+# e a página.
+& "$PSScriptRoot\lote-completar.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
     -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes
 if (-not $ManterTentativas) {
     # das outras tentativas ficam só os relatórios

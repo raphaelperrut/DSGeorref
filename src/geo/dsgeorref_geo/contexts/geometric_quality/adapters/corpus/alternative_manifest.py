@@ -41,7 +41,7 @@ class Reference:
     bytes: int
     crs: str
     gsd_m: float
-    acquired: str  # YYYY-MM-DD
+    acquired: str | None  # YYYY-MM-DD
     bounds: tuple[float, float, float, float]  # of the file, its CRS
 
 
@@ -60,9 +60,10 @@ def file_digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _asset(ref: Reference) -> dict[str, Any]:
-    year = int(ref.acquired[:4])
-    return {
+def _asset(ref: Reference, decade: int | None) -> dict[str, Any]:
+    """`decade`: of a reference with no date (photos of the lot itself)."""
+    year = int(ref.acquired[:4]) if ref.acquired else int(decade or 0)
+    asset = {
         "asset_id": ref.asset_id,
         "role": "reference",
         "source_id": ref.source_id,
@@ -74,6 +75,7 @@ def _asset(ref: Reference) -> dict[str, Any]:
         "gsd_m": ref.gsd_m,
         "crs": ref.crs,
     }
+    return asset if ref.acquired else {k: v for k, v in asset.items() if k != "acquired"}
 
 
 def _gcp_document(original: Mapping[str, Any], gcp_id: str, ref: Reference) -> dict[str, Any]:
@@ -123,11 +125,11 @@ class Derived:
         if not known:
             self.document["sources"].append(wanted)
 
-    def add_reference(self, ref: Reference) -> None:
+    def add_reference(self, ref: Reference, decade: int | None = None) -> None:
         if ref.asset_id in self.ids:
             raise corpus.CorpusError(f"asset já existe no manifesto: {ref.asset_id}")
         self.ids.add(ref.asset_id)
-        asset = _asset(ref)
+        asset = _asset(ref, decade)
         decades = self.document["strata"].setdefault("decade", [])
         if asset["decade"] not in decades:  # a scene of a decade the lot has not: declared
             decades.append(asset["decade"])

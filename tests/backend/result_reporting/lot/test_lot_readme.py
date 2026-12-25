@@ -123,6 +123,24 @@ def test_the_readme_says_what_the_reports_say(lot: dict[str, Path]) -> None:
     assert max(len(x) for x in text.split("\n") if "https://" not in x) <= 100
 
 
+def test_a_photo_placed_by_its_neighbours_says_so(lot: dict[str, Path]) -> None:
+    """EPIC-101, ADR-075 D17: one reference for all of them, and one credit for each source."""
+    document = json.loads(lot["manifest"].read_text(encoding="utf-8"))
+    source = document["sources"][0]
+    document["sources"].append(source | {"source_id": "vizinhas-entregues", "provider": "Vizinhas"})
+    scene = next(a for a in document["assets"] if a["role"] == "reference")
+    document["assets"] += [
+        scene | {"asset_id": "outra", "path": "refs/LT05_1990.tif"},
+        scene | {"asset_id": "b-viz", "source_id": "vizinhas-entregues", "path": "r/b-viz.tif"},
+    ]
+    document["pairs"][0]["reference_asset_id"] = "outra"
+    document["pairs"][1]["reference_asset_id"] = "b-viz"
+    _write(lot["manifest"], document)
+    text = " ".join(_run(lot)[2].split())
+    assert "Vizinhas: 1 foto(s) sem apoio" in text and "fotos vizinhas do lote: Vizinhas" in text
+    assert text.count("Crédito: Landsat, USGS") == 2
+
+
 def test_the_licence_of_the_terrain_reaches_the_orthophotos(lot: dict[str, Path]) -> None:
     _, _, text = _run(lot)
     flat = " ".join(text.split())

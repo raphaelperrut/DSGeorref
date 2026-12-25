@@ -23,6 +23,9 @@ do lote).
 - **`-PackLoftr`:** pasta do ModelPack do LoFTR (EPIC-112). Em cada rodada, ele tenta de novo só
   os pares que o LightGlue não resolveu, e o resultado sai em `rodada-N-loftr`.
 - **Conferência entre vizinhas** (na cascata, `ops neighbour-check`): compara as fotos entregues onde se sobrepõem, sem gabarito. A que não encaixa troca de tentativa ou volta às fontes que ainda não tentou, mesmo aceita. `vizinhas-N.json` guarda cada conferência, e o roteiro avisa no fim quais fotos continuam fora.
+- **`lote-completar.ps1`** (EPIC-101, ADR-075 D16 e D17): a cascata chama no fim, e ele também roda
+  sozinho sobre uma cascata pronta. Entrega as revisáveis de terreno plano que encaixam nas vizinhas
+  e casa as fotos que sobraram com as vizinhas já entregues, em passadas, até ninguém mais entrar.
 - **`entrega\final`** (na cascata): por foto, só os arquivos da tentativa que vale na última conferência. O `tentativas.txt` liga o número de cada tentativa da `cascata.json` à pasta dela.
 - **Rodada 2:** todas, posicionadas pelo mosaico relativo (EPIC-098) a partir de uma foto
   estimada na rodada 1 (`-Ancora`, `-AncoraRodada`, `-Mosaico`).

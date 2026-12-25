@@ -130,7 +130,7 @@ COMMANDS: tuple[str, ...] = (
         *("source-fetch", "source-index", "source-elevation", "source-stac", "reference-request"),
         *("camera-fit", "project-setup", "reference-graph", "reference-graph-check"),
         *("reference-graph-sensitivity", "provisional-components", "lot-results", "lot-retry"),
-        *("lot-manifest", "lot-readme", "lot-references"),
+        *("lot-manifest", "lot-readme", "lot-references", "lot-neighbours"),
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
         *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
         *("plan-variant", "relative-mosaic", "relative-mosaic-render", "reference-triage"),

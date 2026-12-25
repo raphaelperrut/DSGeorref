@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from dsgeorref.contexts.result_reporting.domain.lot.readme import MATCHERS, Delivered
+from dsgeorref.contexts.result_reporting.domain.lot.readme import MATCHERS, NEIGHBOURS, Delivered
 
 
 def read(path: Path) -> Any:
@@ -25,9 +25,10 @@ def references(manifests: Sequence[Path]) -> dict[str, dict[str, Any]]:
             asset = assets[pair["reference_asset_id"]]
             source = sources[asset["source_id"]]
             rights = source["rights"]
+            beside = asset["source_id"] == "vizinhas-entregues"  # lot-neighbours: one file each
             free = rights["license"] == "NOASSERTION"
             found[pair["pair_id"]] = {
-                "name": Path(asset["path"]).stem,
+                "name": NEIGHBOURS if beside else Path(asset["path"]).stem,
                 "provider": source["provider"],
                 "acquired": asset.get("acquired"),
                 "gsd_m": asset.get("gsd_m"),

@@ -12,6 +12,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+NEIGHBOURS = "fotos vizinhas do lote"  # the reference of a photo placed by the ones beside it
 MATCHERS = {
     "loftr": "LoFTR (Sun e outros, CVPR 2021)",
     "disk-lightglue": "DISK + LightGlue",
@@ -198,6 +199,13 @@ def _method(lot: Lot) -> list[str]:
         "Verificação: o SGV conferiu quantidade, distribuição e erro dos pontos e a "
         "deformação da imagem. Só ele aceita uma foto.",
     ]
+    beside = sum(p.reference == NEIGHBOURS for p in lot.photos)
+    if beside:
+        steps.append(
+            f"Vizinhas: {beside} foto(s) sem apoio nas imagens de satélite foram casadas com as "
+            "fotos ao lado, já georreferenciadas, pelo casador clássico (SIFT). O erro da "
+            "vizinha passa para elas."
+        )
     if any(p.orthophoto for p in lot.photos):
         steps.append(
             "Ortorretificação: a posição e a inclinação da câmera foram calculadas com os "
@@ -273,8 +281,9 @@ def _licences(lot: Lot) -> list[str]:
     lines += ["Dados", *_wrapped(f"Fotografias: custódia: {custody}. Crédito: "
               f"{lot.told.get('credito') or UNKNOWN}. Licença: "
               f"{lot.told.get('licenca') or UNKNOWN}.", "- ")]  # fmt: skip
-    for ref in lot.references:
-        lines += _wrapped(f"{ref['provider']}: {ref['license']}. Crédito: {ref['credit']}.", "- ")
+    credits = [f"{r['provider']}: {r['license']}. Crédito: {r['credit']}." for r in lot.references]
+    for credit in dict.fromkeys(credits):  # two scenes of a source: one credit
+        lines += _wrapped(credit, "- ")
     for terrain in lot.terrain:
         text = f"{terrain['name']}: {terrain['license']}. Crédito: {terrain['attribution']}."
         lines += _wrapped(text, "- ")

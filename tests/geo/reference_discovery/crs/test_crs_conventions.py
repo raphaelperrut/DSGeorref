@@ -27,6 +27,7 @@ BUILDERS = {"from_crs", "from_proj", "from_pipeline", "from_user_input", "Transf
 # remap grids; at 10 000 px a float32 is exact to 0.001 px), or descriptors and pixel values
 PIXEL_FLOAT32 = {
     "geometric_quality/adapters/corpus/alternative_bridge.py",  # remap grid, pixels
+    "geometric_quality/adapters/corpus/lot_neighbours.py",  # raster sample type; pixel distances
     "reference_discovery/adapters/thumbnails.py",  # keypoints of thumbnails, pixels
     "georeferencing/domain/homography/runner.py",  # docstring: the image as float32
     "georeferencing/adapters/output/cog.py",  # raster sample type

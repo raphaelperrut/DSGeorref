@@ -55,6 +55,8 @@ REQ-HOM-001, REQ-SDR-001).
   (grade 4, 8 por célula, 2% da diagonal, 3× a mediana, condição 100), ainda provisório.
   `examples/matching-profile-ia-loftr-0.1.0.example.json` (EPIC-112) é o do LoFTR: o mesmo, a
   20 m/px e com limiar de 3 px, provisório até o benchmark do Lote 3.
+  `examples/matching-profile-vizinhas-0.1.0.example.json` (EPIC-101, ADR-075 D17) é o casador
+  clássico a 10 m/px, para uma foto contra as vizinhas já entregues, do mesmo voo.
 - `gcp-selection.schema.json` 1.0.0 (EPIC-052 Lote 1, decisões D1 e D2 do Owner): os GCPs
   finais de um par, em `<par>.gcps.json` ao lado do candidato, que ele nomeia pelo SHA-256.
   - Entre as correspondências que o estimador viu, a seleção (`domain/gcps/selection.py`)

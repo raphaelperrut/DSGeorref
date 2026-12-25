@@ -91,6 +91,18 @@ def test_the_contract_and_its_example() -> None:
     assert summary["points"] == selection["summary"]["correspondences"]
 
 
+def test_a_point_matched_twice_is_one_point() -> None:
+    """SIFT gives a place with two orientations two features (EPIC-101, ADR-075 D17)."""
+    selection, candidate = _inputs()
+    twice = copy.deepcopy(selection)
+    for column in ("target_px", "reference_xy", "residual_m"):
+        twice["discarded"][column].append(selection["used"][column][0])
+    twice["discarded"]["reason"].append(selection["discarded"]["reason"][0])
+    shas = {"candidate": digest(candidate), "selection": digest(twice)}
+    made = cpa.build(twice, candidate, shas, cpa.DEFAULT_TARGET, "raphaelperrut")
+    assert made["points"] == first()["points"]
+
+
 def test_pixel_reference_target_discovery_coordinate_roundtrip() -> None:
     """REQ-CRS-001: pixel (origin), the working metric CRS of the reference, the product's
     target CRS, WGS 84 for discovery and EPSG:3857 for display are kept apart, each with its

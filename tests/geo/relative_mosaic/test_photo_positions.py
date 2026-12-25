@@ -108,10 +108,16 @@ def test_the_lot_scripts_go_from_the_triage_to_the_cascade() -> None:
     first = (ROOT / "infra/lots/lote-operacional.ps1").read_text(encoding="utf-8")
     assert '@("--positions", $Posicoes)' in first
     # the readme is written before anything is cleaned
-    assert cascade.index('lote-planas.ps1" -Cascata') < cascade.index("if (-not $ManterTentativas)")
-    flat = (ROOT / "infra/lots/lote-planas.ps1").read_text(encoding="utf-8")
-    order = [flat.index(f'Ops "{c}"') for c in ("georef-render", "neighbour-confirm", "lot-readme")]
-    assert order == sorted(order) and '"--flat-reviewable"' in flat
+    assert cascade.index('lote-completar.ps1" -Cascata') < cascade.index(
+        "if (-not $ManterTentativas)"
+    )
+    flat = (ROOT / "infra/lots/lote-completar.ps1").read_text(encoding="utf-8")
+    # the flat ones first, then the passes with the photos beside as the reference (D17)
+    steps = ("render-$($t.nome)-plana", 'Ops "lot-neighbours"', 'Ops "georef-run"')
+    steps += ('Ops "georef-verify"', "render-$veredito", 'Ops "lot-readme"')
+    order = [flat.index(step) for step in steps]
+    assert order == sorted(order) and flat.count('"--flat-reviewable"') == 2
+    assert flat.count("Confirmar $Propostas") == 1 and 'Ops "neighbour-confirm"' in flat
 
 
 def test_one_script_takes_the_lot_from_the_photos_to_the_delivery() -> None:

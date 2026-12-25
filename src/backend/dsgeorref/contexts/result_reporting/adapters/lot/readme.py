@@ -40,7 +40,7 @@ def _attempt(cascade: Path, name: str | None) -> tuple[Path | None, str]:
     """The folder of the round an attempt belongs to, and the suffix of its files."""
     if name is None:
         return None, ""
-    name = name.removesuffix("-plana")  # lote-planas.ps1: the same round, rendered later
+    name = name.removesuffix("-plana")  # lote-completar.ps1: the same round, rendered later
     suffix = "-loftr" if name.endswith("-loftr") else ""
     folder = cascade / name.removesuffix("-loftr")
     return (folder if folder.is_dir() else None), suffix

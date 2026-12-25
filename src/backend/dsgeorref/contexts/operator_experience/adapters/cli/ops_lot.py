@@ -68,6 +68,7 @@ def _lot(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
 RETRY = "dsgeorref.contexts.result_reporting.adapters.lot.retry"
 MANIFEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_manifest"
 README = "dsgeorref.contexts.result_reporting.adapters.lot.readme"
+NEIGHBOURS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_neighbours"
 REFERENCES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_references"
 LOT_MODULES = {
     "lot-results": LOT_VIEW,
@@ -75,6 +76,7 @@ LOT_MODULES = {
     "lot-manifest": MANIFEST,
     "lot-readme": README,
     "lot-references": REFERENCES,
+    "lot-neighbours": NEIGHBOURS,
 }
 LOT_CALLS: dict[str, Any] = {
     "lot-readme": lambda mod, a: mod.readme_file(  # EPIC-101
@@ -111,6 +113,10 @@ LOT_CALLS: dict[str, Any] = {
             "mosaic": a.mosaic,
             "positions": a.positions,
         },
+    ),
+    "lot-neighbours": lambda mod, a: mod.neighbours_file(  # EPIC-101
+        Path(a.manifest),
+        {"check": a.check, "final": a.final, "out": a.out, "root": a.root, "env": a.env},
     ),
     "lot-references": lambda mod, a: mod.references_file(  # EPIC-101
         Path(a.positions),
@@ -170,6 +176,13 @@ def lot_arguments(leaf: Any, action: str, m: Any) -> None:
         return
     if action == "lot-references":
         _references_arguments(leaf, m)
+        return
+    if action == "lot-neighbours":
+        leaf.add_argument("manifest", help=m("arg.corpus_manifest"))
+        leaf.add_argument("--check", required=True, help=m("arg.neighbour_check"))
+        leaf.add_argument("--final", required=True, help=m("arg.neighbour_final"))
+        leaf.add_argument("--out", required=True, help=m("arg.lotn_out"))
+        leaf.add_argument("--root", help=m("arg.corpus_root"))
         return
     if action == "lot-readme":
         leaf.add_argument("final", help=m("arg.readme_final"))
