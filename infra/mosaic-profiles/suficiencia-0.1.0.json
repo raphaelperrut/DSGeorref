@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "suficiencia-das-ancoras@0.1.0",
+  "goal_m": 330,
+  "max_hops": 6,
+  "min_span": 0.3,
+  "min_photos": 3,
+  "min_gain": 0.05,
+  "max_new": 5,
+  "provisional": true,
+  "note": "EPIC-100 Lote 1 (ADR-076 D6). goal_m é um terço da menor margem da janela de busca (1 km, 3 sigmas): abaixo disso, mais certeza não estreita a procura. Os outros limites foram medidos nas 103 fotos do AST10-CG."
+}

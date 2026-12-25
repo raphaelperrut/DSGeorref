@@ -90,7 +90,7 @@ class Solved:
     cost: float
 
 
-def _solved(part: Sequence[str], given: Given, held: Sequence[str], soft: bool = True) -> Solved:
+def solve_part(part: Sequence[str], given: Given, held: Sequence[str], soft: bool = True) -> Solved:
     frame, pulls, params, overlaps = _laid(part, given, held)
     joint = Joint(pulls, [given[2][n] for n in part], given[4])
     even = [1.0] * len(pulls)
@@ -129,7 +129,7 @@ def _agree(part: Sequence[str], given: Given, out: Sequence[str]) -> bool:
     """Whether the photos set aside agree with each other, with no help from the others."""
     if len(out) < 2 or not _enough(given[1], out):
         return False
-    return max(_solved(part, given, out).off.values()) <= given[4].max_sigmas
+    return max(solve_part(part, given, out).off.values()) <= given[4].max_sigmas
 
 
 def _culprit(part: Sequence[str], given: Given, off: Mapping[str, float]) -> str | None:
@@ -141,7 +141,7 @@ def _culprit(part: Sequence[str], given: Given, off: Mapping[str, float]) -> str
         return None
     doubtful = sorted(doubtful, key=lambda n: (-off[n], n))[:TRIED]
     return min(doubtful, key=lambda n: (
-        _solved(part, given, [m for m in off if m != n], soft=False).cost, n))  # fmt: skip
+        solve_part(part, given, [m for m in off if m != n], soft=False).cost, n))  # fmt: skip
 
 
 def _rows(out: Mapping[str, float]) -> list[dict[str, Any]]:
@@ -150,7 +150,7 @@ def _rows(out: Mapping[str, float]) -> list[dict[str, Any]]:
 
 def _finished(part: Sequence[str], given: Given, held: Sequence[str],
               out: Mapping[str, float]) -> Grounded:  # fmt: skip
-    solved = _solved(part, given, held)
+    solved = solve_part(part, given, held)
     frame, params, joint = solved.frame, solved.params, solved.joint
     normal, _ = joint.normal(params, [1.0] * len(joint.pulls))
     spread = np.linalg.inv(normal)
@@ -180,7 +180,7 @@ def _settled(
     kept = list(held)
     out: dict[str, float] = {}
     while True:
-        solved = _solved(part, given, kept)
+        solved = solve_part(part, given, kept)
         fits = max(*solved.off.values(), solved.worst) <= given[4].max_sigmas
         if fits and solved.bend <= given[4].max_bend_sigmas:
             return kept, out

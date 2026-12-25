@@ -86,6 +86,7 @@ $ModelPackTexto = "infra\ai\model-packs\pp-ocrv3-onnx-1.0.0.json"
 $RegistroTexto = "infra\ai\text-reader-registry.json"
 $PerfilAnotacoes = "infra\mosaic-profiles\anotacoes-0.1.0.json"
 $PoliticaNomes = "infra\sources\ibge-bngb\egress-policy.json"
+$PerfilSuficiencia = "infra\mosaic-profiles\suficiencia-0.1.0.json"
 $Entrega = "$Cascata\entrega"
 $Final = "$Entrega\final"
 
@@ -222,6 +223,29 @@ function Anotado([int]$K, [string]$Ajustado) {
     return $achado
 }
 
+# As que ainda faltam no fim: em quais fotos marcar pontos no QGIS ajuda mais (EPIC-100, ADR-076 D6).
+function Aconselhar() {
+    $pasta = "$Cascata\ajuste"
+    New-Item -ItemType Directory -Force $pasta | Out-Null
+    $ancoras = "$pasta\ancoras-fim.json"
+    $plano = "$pasta\onde-marcar.json"
+    foreach ($velho in @($ancoras, $plano)) { if (Test-Path $velho) { Remove-Item $velho } }
+    $gsd = @((Ler $Base).assets | Where-Object { $_.role -eq "target" })[0].gsd_m
+    $null = Ops "relative-mosaic-anchors" "$pasta\ancoras-resumo-fim.json" @($Mosaico, "--delivery", $Final, "--check", (Ultima).FullName, "--profile", $PerfilAncoras, "--out", $ancoras)
+    $codigo = Ops "relative-mosaic-anchor-plan" "$pasta\onde-marcar-resumo.json" @($Mosaico, "--anchors", $ancoras, "--profile", $PerfilAncoras, "--sufficiency", $PerfilSuficiencia, "--gsd-m", ([double]$gsd).ToString([System.Globalization.CultureInfo]::InvariantCulture), "--out", $plano)
+    if ($codigo -eq 0) { return }
+    $p = Ler $plano
+    foreach ($parte in $p.parts) {
+        $n = 0
+        foreach ($f in @($parte.next)) {
+            $n++
+            Write-Host "   marcar pontos ajudaria: $($f.photo) ($n de $(@($parte.next).Count) para $(@($parte.missing).Count) sem arquivo)"
+        }
+        if ($parte.verdict -eq "conflict") { Write-Host "   pontos que se contradizem, confira: $(@($parte.conflicts | ForEach-Object { $_.photos }) -join ', ')" }
+    }
+    foreach ($f in @($p.alone)) { Write-Host "   não se liga a nenhuma outra, só com pontos nela mesma: $f" }
+}
+
 # Onde procurar de novo: os pares das fotos sem arquivo, em volta do lugar que o ajuste dá.
 $Base = $Manifestos[0]
 function Procurar([int]$K) {
@@ -356,6 +380,9 @@ if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
     $null = Ops "lot-readme" "$Cascata\leia-me-resumo.json" $Leia
 }
 if (Ultima) {
+    if ($Ajuste) {
+        try { Aconselhar } catch { Write-Host "   sem o conselho de onde marcar pontos: $($_.Exception.Message)" }
+    }
     $Faltam = @(SemArquivo | ForEach-Object { $Alvos[$_] } | Sort-Object)
     Write-Host "   entraram $($Entraram.Count) fotos; sem arquivo: $($Faltam.Count) $($Faltam -join ', ')"
 }

@@ -1095,7 +1095,7 @@
         "EPIC-100"
       ],
       "evidence_or_test": "test_anchor_coverage_conditioning_diversity_marginal_gain_and_stop_rule",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-ANC-006-a-suficiencia-das-ancoras-deve-considerar-cobertura-condicionamento-dive.md",
       "owning_context": "BC-007",
@@ -1125,7 +1125,7 @@
         "EPIC-100"
       ],
       "evidence_or_test": "test_anchor_uncertainty_robust_weighting_conflict_quarantine_and_split",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-ANC-007-incerteza-e-conflitos-devem-ser-tipados-robustamente-ponderados-e-audita.md",
       "owning_context": "BC-007",

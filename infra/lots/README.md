@@ -33,6 +33,8 @@ do lote).
   mosaico relativo e procura de novo as que faltam onde o ajuste diz que elas caem (`ops lot-look-again`),
   com as imagens que o lote já tem. A foto só entra pelos próprios pontos, pelo SGV e pelas vizinhas.
   Sem mosaico, ou se este passo falhar, o roteiro avisa e o lote segue.
+- **Onde marcar pontos** (EPIC-100): se no fim ainda faltam fotos, o roteiro diz em quais marcar pontos no
+  QGIS ajudaria mais, em ordem (`ops relative-mosaic-anchor-plan`; detalhes em `ajuste\onde-marcar.json`).
 - **`-PackTexto`** (opcional): pasta do leitor de texto (`infra/ai/README.md`). As fotos que nem o
   ajuste posiciona são lidas: os números escritos nelas e nas vizinhas dizem onde caem; os nomes de
   lugar, perguntados ao IBGE, são o último recurso. Sem ela, essas fotos ficam sem sugestão.
