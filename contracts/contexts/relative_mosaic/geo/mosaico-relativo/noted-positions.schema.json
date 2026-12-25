@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/noted-positions/1.0.0",
+  "title": "NotedPositions",
+  "description": "EPIC-099 Lote 4 (ADR-076 D5). As sugestões do ajuste (by: mosaic) e as das fotos que ele não posicionou, tiradas do que está escrito nelas: pelos números (numbers), entre as duas vizinhas de número (between) ou pelos nomes de lugar (names). role bootstrap: só diz onde procurar; não gera imagem, não aceita nem troca foto. Graus em SIRGAS 2000 (EPSG:4674). read: quantos números próprios e de vizinhas foram lidos e quantas vezes a distância entre os centros é maior do que a do centro à anotação.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role",
+    "mosaic",
+    "adjusted",
+    "profile",
+    "read",
+    "suggestions",
+    "without_suggestion"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "role": {
+      "const": "bootstrap"
+    },
+    "mosaic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "adjusted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "read": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "own_numbers",
+        "numbers_around",
+        "stretch"
+      ],
+      "properties": {
+        "own_numbers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "numbers_around": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "stretch": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "longitude",
+          "latitude",
+          "turn_deg",
+          "uncertainty_m",
+          "by"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "turn_deg": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          },
+          "uncertainty_m": {
+            "type": "number",
+            "minimum": 0
+          },
+          "by": {
+            "enum": [
+              "mosaic",
+              "numbers",
+              "between",
+              "names"
+            ]
+          }
+        }
+      }
+    },
+    "without_suggestion": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "reason"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "enum": [
+              "no_anchor",
+              "too_uncertain"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

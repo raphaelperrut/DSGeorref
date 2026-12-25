@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "anotacoes-das-fotos@0.1.0",
+  "error_m": 1000,
+  "max_disagreement_m": 2500,
+  "names_error_m": 2500,
+  "max_uncertainty_m": 3000,
+  "provisional": true,
+  "note": "EPIC-099 Lote 4 (ADR-076 D5)."
+}

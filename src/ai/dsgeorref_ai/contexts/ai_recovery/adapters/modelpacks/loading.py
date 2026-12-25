@@ -20,6 +20,8 @@ from numpy.typing import NDArray
 
 from ...domain import (
     Found,
+    Matcher,
+    ModelPack,
     RunnerSettings,
     parse_manifest,
     parse_registry,
@@ -27,6 +29,7 @@ from ...domain import (
 )
 from ..onnx import loftr
 from ..onnx.disk_lightglue import EXTRACTOR, MATCHER, DiskLightGlue
+from ..onnx.text import DETECT, RECOGNISE, TextReader
 
 Gray = NDArray[np.uint8]
 Points = NDArray[np.float64]
@@ -50,6 +53,9 @@ RUNNERS: dict[str, tuple[tuple[str, ...], Build]] = {
 }
 
 
+READER = "leitor-de-texto"
+
+
 class PackRefused(RuntimeError):
     def __init__(self, report: dict[str, Any]):
         failed = [c["check"] for c in report.get("checks", []) if not c["ok"]]
@@ -70,11 +76,25 @@ def _read(path: Path) -> tuple[Any, str]:
     return json.loads(data.decode("utf-8")), hashlib.sha256(data).hexdigest()
 
 
-def load_matcher(
-    manifest: Path, folder: Path, registry: Path, settings: RunnerSettings
-) -> LoadedMatcher:
-    """The runner of a usable pack; raises PackRefused, RecoveryError (a document off its
-    contract), RuntimeUnavailable (no ONNX Runtime) or OSError (unreadable files)."""
+@dataclass(frozen=True)
+class Verified:
+    """The files of a pack, read and hashed once, and what the registry says of them."""
+
+    pack: ModelPack
+    matcher: Matcher | None
+    models: dict[str, bytes]
+    report: dict[str, Any]
+
+    def needs(self, names: tuple[str, ...]) -> Matcher:
+        """The registered entry of a usable pack that has these files, or PackRefused."""
+        if not self.report["ok"] or self.matcher is None:
+            raise PackRefused(self.report)
+        if any(name not in self.models for name in names):
+            raise PackRefused(self.report)
+        return self.matcher
+
+
+def verified(manifest: Path, folder: Path, registry: Path) -> Verified:
     manifest_doc, manifest_sha = _read(manifest)
     registry_doc, registry_sha = _read(registry)
     pack, known = parse_manifest(manifest_doc), parse_registry(registry_doc)
@@ -89,14 +109,21 @@ def load_matcher(
         if data is not None:
             models[item.name] = data
     report = verification_document(known, registry_sha, pack, manifest_sha, found)
-    known_runner = RUNNERS.get(pack.matcher_id)
-    matcher = known.matcher(pack.matcher_id)
-    if not report["ok"] or known_runner is None or matcher is None:
-        raise PackRefused(report)
+    return Verified(pack, known.matcher(pack.matcher_id), models, report)
+
+
+def load_matcher(
+    manifest: Path, folder: Path, registry: Path, settings: RunnerSettings
+) -> LoadedMatcher:
+    """The runner of a usable pack; raises PackRefused, RecoveryError (a document off its
+    contract), RuntimeUnavailable (no ONNX Runtime) or OSError (unreadable files)."""
+    checked = verified(manifest, folder, registry)
+    pack, known_runner = checked.pack, RUNNERS.get(checked.pack.matcher_id)
+    if known_runner is None:
+        raise PackRefused(checked.report)
     needed, build = known_runner
-    if any(name not in models for name in needed):
-        raise PackRefused(report)
-    runner = build(models, settings, pack.runtime_min_version)
+    matcher = checked.needs(needed)
+    runner = build(checked.models, settings, pack.runtime_min_version)
     use = MatcherUse(
         matcher_id=matcher.matcher_id,
         matcher_version=matcher.matcher_version,
@@ -108,4 +135,19 @@ def load_matcher(
         runtime_version=runner.version,
         determinism_level=pack.determinism_level,
     )
-    return LoadedMatcher(runner, use, report, pack.license_spdx)
+    return LoadedMatcher(runner, use, checked.report, pack.license_spdx)
+
+
+def load_reader(
+    manifest: Path, folder: Path, registry: Path, threads: int
+) -> tuple[TextReader, dict[str, str]]:
+    """The text reader of a usable pack, and what it is, for the document it writes."""
+    checked = verified(manifest, folder, registry)
+    checked.needs((DETECT, RECOGNISE))
+    if checked.pack.matcher_id != READER:
+        raise PackRefused(checked.report)
+    pack = checked.pack
+    reader = TextReader(checked.models, threads, pack.runtime_min_version)
+    told = {"pack_id": pack.pack_id, "pack_version": pack.version, "pack_sha256": pack.sha256,
+            "runtime": pack.runtime, "runtime_version": reader.version}  # fmt: skip
+    return reader, told

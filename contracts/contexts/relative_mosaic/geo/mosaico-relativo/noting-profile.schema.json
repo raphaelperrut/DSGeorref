@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/noting-profile/1.0.0",
+  "title": "NotingProfile",
+  "description": "EPIC-099 Lote 4 (ADR-076 D5). Quanto valem as anotações das fotos: o erro de uma posição tirada de um número escrito (error_m), até quanto duas podem discordar (max_disagreement_m), a incerteza de uma posição tirada de nomes (names_error_m) e a maior incerteza de uma sugestão (max_uncertainty_m).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "error_m",
+    "max_disagreement_m",
+    "names_error_m",
+    "max_uncertainty_m"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "error_m": {
+      "type": "number",
+      "minimum": 10,
+      "maximum": 5000
+    },
+    "max_disagreement_m": {
+      "type": "number",
+      "minimum": 100,
+      "maximum": 10000
+    },
+    "names_error_m": {
+      "type": "number",
+      "minimum": 100,
+      "maximum": 10000
+    },
+    "max_uncertainty_m": {
+      "type": "number",
+      "minimum": 100,
+      "maximum": 20000
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

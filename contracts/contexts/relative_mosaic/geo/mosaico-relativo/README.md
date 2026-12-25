@@ -1,6 +1,6 @@
 # Mosaico relativo
 
-EPIC-098 e EPIC-101 (BC-008, ADR-073, ADR-075, ADR-049, ADR-050; REQ-MOS-001, 003 e 006; REQ-RMV-001, 002 e 004) e EPIC-099 (ADR-076; REQ-ANC-001, 002 e 004).
+EPIC-098 e EPIC-101 (BC-008, ADR-073, ADR-075, ADR-049, ADR-050; REQ-MOS-001, 003 e 006; REQ-RMV-001, 002 e 004) e EPIC-099 (ADR-076; REQ-ANC-001 a 004).
 
 O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferência**. É uma etapa opcional, depois do lote: só lê as fotos e grava numa pasta nova, então nada do que já foi publicado muda.
 
@@ -46,6 +46,16 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
 
 É só um ponto de partida: não gera GeoTIFF, não mexe na entrega e só sugere onde procurar de novo as fotos sem arquivo ou que discordam das vizinhas. `ops lot-look-again` transforma as sugestões em pares do lote. Nos roteiros, só com `-Ajuste`.
 
+## O que está escrito nas fotos (EPIC-099 Lote 4, ADR-076 D5)
+
+Uma foto que não se liga a nenhuma entregue fica sem sugestão do ajuste. `ops relative-mosaic-notes MOSAICO --adjusted --notes PASTA --profile --out [--names]` posiciona essas pelo que `ops relative-mosaic-read` leu:
+
+1. **Números:** cada foto tem o próprio número num canto, e as equipes da época escreveram à mão, perto das bordas, os das vizinhas. A anotação fica na reta entre os dois centros, mais ou menos na metade; a proporção exata é medida nas fotos já posicionadas. Duas ou mais que concordam dão o lugar e o giro.
+2. **Entre as vizinhas de número:** as que não têm anotação caem no meio das duas de número seguinte e anterior já posicionadas.
+3. **Nomes** (`--names`, do `ops relative-mosaic-names`): só para as que sobraram, e só com dois ou mais nomes que caiam perto um do outro, na direção em que estão escritos, num lugar só do país.
+
+A saída (`noted-positions` 1.0.0) entra no `ops lot-look-again` no lugar do ajuste. Também é só onde procurar. Nos roteiros, só com `-Ajuste` e `-PackTexto`.
+
 | Arquivo | O que é |
 |---|---|
 | `relative-mosaic-quality-profile.schema.json` | o perfil do verificador (1.0.0); oficial em `infra/mosaic-profiles/verificador-0.1.0.json` |
@@ -55,6 +65,8 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
 | `anchoring-profile.schema.json` | o perfil da ancoragem (1.0.0); oficial em `infra/mosaic-profiles/ancoragem-0.1.0.json` |
 | `anchor-set.schema.json` | as âncoras de um mosaico (1.0.0) |
 | `anchored-mosaic.schema.json` | as fotos ajustadas ao terreno e as sugestões (1.0.0) |
+| `noting-profile.schema.json` | o perfil das anotações (1.0.0); oficial em `infra/mosaic-profiles/anotacoes-0.1.0.json` |
+| `noted-positions.schema.json` | as sugestões do ajuste e as tiradas do que está escrito (1.0.0) |
 | `photo-positions.schema.json` | a posição aproximada de cada foto, pela folha que a triagem nacional achou (`ops relative-mosaic-place`, 1.0.0) |
 | `neighbour-profile.schema.json` | o perfil da conferência (1.0.0); oficial em `infra/mosaic-profiles/vizinhas-0.1.0.json` |
 | `neighbour-check.schema.json` | o resultado da conferência (1.0.0) |

@@ -98,6 +98,20 @@ uma vez, num ambiente à parte, que o produto nunca usa.
 
 A foto precisa caber em 832 px na resolução de trabalho: 20 m/px é o que o experimento usou.
 
+## O leitor de texto (EPIC-099, ADR-076 D5)
+
+`model-packs/pp-ocrv3-onnx-1.0.0.json` lê os números e os nomes escritos nas fotos, e só serve para
+sugerir onde procurar as que faltam. Tem registro próprio, `text-reader-registry.json`, e fica
+`provisional`. São dois modelos do PP-OCRv3 (PaddleOCR, Apache-2.0; 13 MB), como distribuídos em ONNX
+no pacote `rapidocr-onnxruntime` 1.2.3 do PyPI. Só os modelos são usados, não o pacote.
+
+```bash
+python tools/modelpacks/fetch_text_reader.py --out PASTA-DO-PACK
+```
+
+A ferramenta confere o tamanho e o SHA-256 de cada arquivo antes de gravar. O teste real roda com
+`DSGEOREF_TEXT_READER_DIR=PASTA-DO-PACK`. Nos roteiros de lote: `-PackTexto PASTA-DO-PACK`.
+
 ## Usar a IA num corpus
 
 `ops georef-escalate` roda a IA só nos pares em que o clássico falhou ou o SGV rejeitou.

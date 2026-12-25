@@ -36,7 +36,13 @@ GROUPS = "dsgeorref_geo.contexts.relative_mosaic.adapters.grouping_command"
 LOCATE = "dsgeorref_geo.contexts.relative_mosaic.adapters.locating_command"
 ANCHORS = "dsgeorref_geo.contexts.relative_mosaic.adapters.anchors_command"
 ADJUST = "dsgeorref_geo.contexts.relative_mosaic.adapters.anchoring_command"
+READ = "dsgeorref_ai.contexts.ai_recovery.adapters.reading.command"
+NOTES = "dsgeorref_geo.contexts.relative_mosaic.adapters.noting_command"
+NAMES = "dsgeorref_geo.contexts.reference_discovery.adapters.place_names"
 MOSAIC_MODULES = {
+    "relative-mosaic-read": READ,
+    "relative-mosaic-notes": NOTES,
+    "relative-mosaic-names": NAMES,
     "relative-mosaic-anchors": ANCHORS,
     "relative-mosaic-adjust": ADJUST,
     "relative-mosaic-verify": VERIFY,
@@ -69,8 +75,19 @@ def _triage(module: Any, a: Any) -> Any:
     return import_module(TRIAGE_AI).ai_triage_file(Path(a.mosaic), options, packs, Path(a.registry))
 
 
+READ_OPTIONS = ("adjusted", "modelpack", "pack_dir", "registry", "out", "threads")
+NOTES_OPTIONS = ("adjusted", "notes", "profile", "out", "names")
 ANCHOR_OPTIONS = ("profile", "out", "delivery", "check", "operator", "previous", "crs")
 MOSAIC_CALLS: dict[str, Any] = {
+    "relative-mosaic-read": lambda mod, a: mod.read_file(  # EPIC-099 Lote 4
+        Path(a.mosaic), {name: getattr(a, name) for name in READ_OPTIONS}
+    ),
+    "relative-mosaic-notes": lambda mod, a: mod.notes_file(
+        Path(a.mosaic), {name: getattr(a, name) for name in NOTES_OPTIONS}
+    ),
+    "relative-mosaic-names": lambda mod, a: mod.names_file(
+        Path(a.positions), {"notes": a.notes, "policy": a.policy, "out": a.out}
+    ),
     "relative-mosaic-anchors": lambda mod, a: mod.anchors_file(  # EPIC-099
         Path(a.mosaic), {name: getattr(a, name) for name in ANCHOR_OPTIONS}
     ),
@@ -198,7 +215,35 @@ def _anchor_arguments(leaf: Any, action: str, m: Any) -> None:
     leaf.add_argument("--crs", help=m("arg.anchor_crs"))
 
 
+def _note_arguments(leaf: Any, action: str, m: Any) -> None:
+    if action == "relative-mosaic-names":
+        leaf.add_argument("positions", help=m("arg.names_positions"))
+        leaf.add_argument("--notes", required=True, help=m("arg.notes_folder"))
+        leaf.add_argument("--policy", required=True, help=m("arg.names_policy"))
+        leaf.add_argument("--out", required=True, help=m("arg.names_out"))
+        return
+    leaf.add_argument("mosaic", help=m("arg.mosaic_document"))
+    leaf.add_argument("--adjusted", required=True, help=m("arg.lota_adjusted"))
+    if action == "relative-mosaic-read":
+        leaf.add_argument("--modelpack", required=True, help=m("arg.read_pack"))
+        leaf.add_argument("--pack-dir", required=True, help=m("arg.modelpack_dir"))
+        leaf.add_argument("--registry", required=True, help=m("arg.read_registry"))
+        leaf.add_argument("--out", required=True, help=m("arg.notes_folder"))
+        leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
+        return
+    leaf.add_argument("--notes", required=True, help=m("arg.notes_folder"))
+    leaf.add_argument("--profile", required=True, help=m("arg.notes_profile"))
+    leaf.add_argument("--names", help=m("arg.names_file"))
+    leaf.add_argument("--out", required=True, help=m("arg.notes_out"))
+
+
+NOTE_ACTIONS = ("relative-mosaic-read", "relative-mosaic-notes", "relative-mosaic-names")
+
+
 def mosaic_arguments(leaf: Any, action: str, m: Any) -> None:
+    if action in NOTE_ACTIONS:
+        _note_arguments(leaf, action, m)
+        return
     if action in ("relative-mosaic-anchors", "relative-mosaic-adjust"):
         _anchor_arguments(leaf, action, m)
         return

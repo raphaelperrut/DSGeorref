@@ -63,6 +63,7 @@ param(
     [switch]$Baixar,
     [switch]$ManterTentativas,
     [switch]$Ajuste,
+    [string]$PackTexto = "",
     [string]$Mosaico = "",
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json"
 )
@@ -294,7 +295,7 @@ if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -joi
 # e a página.
 & "$PSScriptRoot\lote-completar.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
     -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes `
-    -Ajuste:$Ajuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -Threads $Threads
+    -Ajuste:$Ajuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -PackTexto $PackTexto -Threads $Threads
 if (-not $ManterTentativas) {
     # das outras tentativas ficam só os relatórios
     Get-ChildItem $Entrega -Directory -Filter "rodada-*" | Get-ChildItem -File -Filter "*.tif" | Remove-Item

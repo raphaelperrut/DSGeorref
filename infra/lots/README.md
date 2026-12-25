@@ -32,6 +32,9 @@ do lote).
 - **`-Ajuste`** (EPIC-099, ADR-076; desligado): antes das vizinhas, usa as fotos entregues como âncoras do
   mosaico relativo e procura de novo as que faltam onde o ajuste diz que elas caem (`ops lot-look-again`),
   com as imagens que o lote já tem. A foto só entra pelos próprios pontos, pelo SGV e pelas vizinhas.
+- **`-PackTexto`** (com `-Ajuste`): pasta do leitor de texto (`infra/ai/README.md`). As fotos que nem o
+  ajuste posiciona são lidas: os números escritos nelas e nas vizinhas dizem onde caem; os nomes de
+  lugar, perguntados ao IBGE, são o último recurso. Sem ela, essas fotos ficam sem sugestão.
 - **`entrega\final`** (na cascata): por foto, só os arquivos da tentativa que vale na última conferência. O `tentativas.txt` liga o número de cada tentativa da `cascata.json` à pasta dela.
 - **Rodada 2:** todas, posicionadas pelo mosaico relativo (EPIC-098) a partir de uma foto
   estimada na rodada 1 (`-Ancora`, `-AncoraRodada`, `-Mosaico`).

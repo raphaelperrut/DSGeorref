@@ -36,6 +36,7 @@ param(
     [string[]]$Folha = @(),
     [switch]$Cuda,
     [switch]$Ajuste,
+    [string]$PackTexto = "",
     [switch]$SemAtualizar,
     [int]$Threads = 4
 )
@@ -91,5 +92,5 @@ Write-Host "=== 2 de 2: referências, casamento e entrega"
 if (-not (Test-Path "$PSScriptRoot\lote-entrega.ps1")) { throw "falta lote-entrega.ps1: faça git pull e rode o mesmo comando de novo" }
 & "$PSScriptRoot\lote-entrega.ps1" -Fotos $Fotos -Onde $Onde -Decada $Decada -Pack $Pack `
     -PackLoftr $PackLoftr -Projeto $Projeto -Saida $Saida -Lote $Lote -Informacoes $Informacoes `
-    -Threads $Threads -Ajuste:$Ajuste
+    -Threads $Threads -Ajuste:$Ajuste -PackTexto $PackTexto
 Write-Host "Tempo total: $([math]::Round(((Get-Date) - $Inicio).TotalHours, 1)) h"
