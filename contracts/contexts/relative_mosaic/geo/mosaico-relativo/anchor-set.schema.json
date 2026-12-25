@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/anchor-set/1.0.0",
+  "title": "AnchorSet",
+  "description": "EPIC-099 (ADR-076 D1, REQ-ANC-001). Pontos das fotos de um mosaico relativo cujo lugar no terreno é conhecido, cada um com a origem (SHA-256 do arquivo) e a incerteza. kind: accepted e reviewable (foto entregue, pelo veredito do SGV), operator (marcado por uma pessoa) e reading (o que está escrito na foto; sempre fraco, nunca ancora sozinho). unsettled: as fotos sem arquivo ou que discordam das vizinhas, as únicas que podem receber sugestão. Imutável: outra escolha é outro conjunto, que aponta o anterior em previous.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "mosaic",
+    "crs",
+    "profile",
+    "previous",
+    "sources",
+    "unsettled",
+    "anchors",
+    "photos"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "mosaic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "crs": {
+      "type": "string",
+      "pattern": "^EPSG:[0-9]+$"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "previous": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sha256"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      ]
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo",
+          "file",
+          "sha256"
+        ],
+        "properties": {
+          "photo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "unsettled": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "anchor_id",
+          "photo",
+          "kind",
+          "pixel",
+          "ground",
+          "sigma_m",
+          "source_sha256"
+        ],
+        "properties": {
+          "anchor_id": {
+            "type": "string",
+            "pattern": "^anc-[a-f0-9]{16}$"
+          },
+          "photo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "accepted",
+              "reviewable",
+              "operator",
+              "reading"
+            ]
+          },
+          "pixel": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "ground": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "sigma_m": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "photo",
+          "kinds",
+          "anchors",
+          "coverage"
+        ],
+        "properties": {
+          "photo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kinds": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "accepted",
+                "reviewable",
+                "operator",
+                "reading"
+              ]
+            },
+            "minItems": 1
+          },
+          "anchors": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "coverage": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

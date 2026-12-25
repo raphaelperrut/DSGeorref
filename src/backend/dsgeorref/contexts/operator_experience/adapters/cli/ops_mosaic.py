@@ -16,7 +16,9 @@ ones that agree with it (adapters/confirming_command.py). Exit 0 some, 3 none, 1
 `ops relative-mosaic-place` (EPIC-112 Lote 3): the position of each photo from the sheet the
 triage found (adapters/placing_command.py). Exit 0 written, 3 no clear sheet, 1 unusable.
 `ops relative-mosaic-verify`, `relative-mosaic-groups` and `relative-mosaic-locate` (EPIC-101,
-ADR-075): the verdict on the mosaics, a large one in groups, and where the lot falls."""
+ADR-075): the verdict on the mosaics, a large one in groups, and where the lot falls.
+`ops relative-mosaic-anchors` and `relative-mosaic-adjust` (EPIC-099, ADR-076): the anchors of
+what is delivered, and the mosaic adjusted to them, to say where to look again."""
 
 from importlib import import_module
 from pathlib import Path
@@ -32,7 +34,11 @@ PLACE = "dsgeorref_geo.contexts.relative_mosaic.adapters.placing_command"
 VERIFY = "dsgeorref_geo.contexts.relative_mosaic.adapters.verifying_command"
 GROUPS = "dsgeorref_geo.contexts.relative_mosaic.adapters.grouping_command"
 LOCATE = "dsgeorref_geo.contexts.relative_mosaic.adapters.locating_command"
+ANCHORS = "dsgeorref_geo.contexts.relative_mosaic.adapters.anchors_command"
+ADJUST = "dsgeorref_geo.contexts.relative_mosaic.adapters.anchoring_command"
 MOSAIC_MODULES = {
+    "relative-mosaic-anchors": ANCHORS,
+    "relative-mosaic-adjust": ADJUST,
     "relative-mosaic-verify": VERIFY,
     "relative-mosaic-groups": GROUPS,
     "relative-mosaic-locate": LOCATE,
@@ -63,7 +69,14 @@ def _triage(module: Any, a: Any) -> Any:
     return import_module(TRIAGE_AI).ai_triage_file(Path(a.mosaic), options, packs, Path(a.registry))
 
 
+ANCHOR_OPTIONS = ("profile", "out", "delivery", "check", "operator", "previous", "crs")
 MOSAIC_CALLS: dict[str, Any] = {
+    "relative-mosaic-anchors": lambda mod, a: mod.anchors_file(  # EPIC-099
+        Path(a.mosaic), {name: getattr(a, name) for name in ANCHOR_OPTIONS}
+    ),
+    "relative-mosaic-adjust": lambda mod, a: mod.adjust_file(
+        Path(a.mosaic), {"anchors": a.anchors, "profile": a.profile, "out": a.out}
+    ),
     "relative-mosaic-verify": lambda mod, a: mod.verify_file(  # EPIC-101
         Path(a.mosaic), {"profile": a.profile, "out": a.out, "gsd_m": a.gsd_m}
     ),
@@ -171,7 +184,24 @@ def _neighbour_arguments(leaf: Any, action: str, m: Any) -> None:
     leaf.add_argument("--next", help=m("arg.neighbour_next"))
 
 
+def _anchor_arguments(leaf: Any, action: str, m: Any) -> None:
+    leaf.add_argument("mosaic", help=m("arg.mosaic_document"))
+    leaf.add_argument("--profile", required=True, help=m("arg.anchor_profile"))
+    if action == "relative-mosaic-adjust":
+        leaf.add_argument("--anchors", required=True, help=m("arg.anchor_set"))
+        leaf.add_argument("--out", required=True, help=m("arg.adjust_out"))
+        return
+    leaf.add_argument("--out", required=True, help=m("arg.anchor_out"))
+    for name in ("delivery", "check", "operator"):
+        leaf.add_argument(f"--{name}", action="append", help=m(f"arg.anchor_{name}"))
+    leaf.add_argument("--previous", help=m("arg.anchor_previous"))
+    leaf.add_argument("--crs", help=m("arg.anchor_crs"))
+
+
 def mosaic_arguments(leaf: Any, action: str, m: Any) -> None:
+    if action in ("relative-mosaic-anchors", "relative-mosaic-adjust"):
+        _anchor_arguments(leaf, action, m)
+        return
     if action == "relative-mosaic-place":
         leaf.add_argument("triage", help=m("arg.place_triage"))
         leaf.add_argument("--mosaic", required=True, help=m("arg.mosaic_document"))

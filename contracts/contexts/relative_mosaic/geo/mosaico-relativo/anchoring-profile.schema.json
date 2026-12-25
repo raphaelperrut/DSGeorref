@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/anchoring-profile/1.0.0",
+  "title": "AnchoringProfile",
+  "description": "EPIC-099 (ADR-076). Como as âncoras são escolhidas e pesadas: a grade por foto (cells), a incerteza de cada origem (sigma_*_m) e das sobreposições (sigma_overlap_px, pixels de trabalho), quanto uma foto pode fugir de uma vista vertical (shape_ratio, tilt_ratio), quando uma foto ancorada contradiz as outras (max_sigmas) ou só cabe entortando as fotos (max_bend_sigmas), quantas ancoradas fazem uma parte anchored e a incerteza máxima de uma sugestão.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "cells",
+    "sigma_accepted_m",
+    "sigma_reviewable_m",
+    "sigma_operator_m",
+    "sigma_overlap_px",
+    "shape_ratio",
+    "tilt_ratio",
+    "max_sigmas",
+    "min_anchored_photos",
+    "max_uncertainty_m",
+    "max_bend_sigmas"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cells": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 10
+    },
+    "sigma_accepted_m": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000.0
+    },
+    "sigma_reviewable_m": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000.0
+    },
+    "sigma_operator_m": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000.0
+    },
+    "sigma_overlap_px": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 100.0
+    },
+    "shape_ratio": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 1.0
+    },
+    "tilt_ratio": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 1.0
+    },
+    "max_sigmas": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 20.0
+    },
+    "min_anchored_photos": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "max_uncertainty_m": {
+      "type": "number",
+      "minimum": 1.0,
+      "maximum": 20000.0
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "max_bend_sigmas": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 20.0
+    }
+  }
+}

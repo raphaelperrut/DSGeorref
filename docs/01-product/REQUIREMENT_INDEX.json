@@ -950,7 +950,7 @@
         "EPIC-099"
       ],
       "evidence_or_test": "test_distributed_external_anchor_sources_provenance_uncertainty_and_coverage",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-ANC-001-a-ancoragem-do-componente-combina-fontes-externas-e-gcps-espacialmente-d.md",
       "owning_context": "BC-005",
@@ -980,7 +980,7 @@
         "EPIC-099"
       ],
       "evidence_or_test": "test_joint_anchored_per_image_homography_optimization_and_component_split",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-ANC-002-o-ajuste-ao-mundo-preserva-restricoes-relativas-e-otimiza-homografias-po.md",
       "owning_context": "BC-007",
@@ -1038,7 +1038,7 @@
         "EPIC-099"
       ],
       "evidence_or_test": "test_partial_anchor_states_subcomponents_and_immutable_artifacts",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Data",
       "file": "REQ-ANC-004-ancoragem-parcial-divisao-de-subcomponentes-e-produtos-intermediarios-sa.md",
       "owning_context": "BC-013",

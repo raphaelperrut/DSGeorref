@@ -1,6 +1,6 @@
 # Mosaico relativo
 
-EPIC-098 e EPIC-101 (BC-008, ADR-073, ADR-075, ADR-049, ADR-050; REQ-MOS-001, 003 e 006; REQ-RMV-001, 002 e 004).
+EPIC-098 e EPIC-101 (BC-008, ADR-073, ADR-075, ADR-049, ADR-050; REQ-MOS-001, 003 e 006; REQ-RMV-001, 002 e 004) e EPIC-099 (ADR-076; REQ-ANC-001, 002 e 004).
 
 O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferência**. É uma etapa opcional, depois do lote: só lê as fotos e grava numa pasta nova, então nada do que já foi publicado muda.
 
@@ -39,12 +39,22 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
 2. `ops relative-mosaic-locate GRUPOS --verdict --searches --profile --out` é chamado depois de cada busca e diz em `next` qual é a próxima: o maior mosaico no Brasil inteiro; os grupos dele só confirmam, em volta da folha achada e no giro previsto (`ops reference-triage --near --turn`); as partes que não se tocam, em volta do que já foi achado. Dois grupos concordam quando põem as fotos em comum a até `tolerance_m`.
 3. No fim, grava `lot-location`: o que houve com cada grupo, as folhas MI, a área com margem e, de cada foto, a posição e o giro que a põe com o norte para cima (`turn_deg`). O `.geojson` ao lado abre no QGIS. `--candidate GRUPO=MI` é a escolha da pessoa.
 
+## Âncoras e ajuste ao terreno (EPIC-099, ADR-076)
+
+1. `ops relative-mosaic-anchors MOSAICO --delivery PASTA --check VIZINHAS --profile --out` junta as âncoras: até um ponto por célula de cada foto entregue, com origem e incerteza. Lê os vereditos e os `.points`; não abre imagem. `--operator FOTO=ARQUIVO` usa pontos marcados no QGIS.
+2. `ops relative-mosaic-adjust MOSAICO --anchors --profile --out` ajusta as fotos juntas, cada uma com a própria homografia. A foto ancorada que contradiz as outras sai; o componente que não fecha é dividido. O resultado diz onde cada foto cai e com que incerteza.
+
+É só um ponto de partida: não gera GeoTIFF, não mexe na entrega e só sugere onde procurar de novo as fotos sem arquivo ou que discordam das vizinhas. Nenhum roteiro de lote chama estes comandos por enquanto.
+
 | Arquivo | O que é |
 |---|---|
 | `relative-mosaic-quality-profile.schema.json` | o perfil do verificador (1.0.0); oficial em `infra/mosaic-profiles/verificador-0.1.0.json` |
 | `relative-mosaic-verdict.schema.json` | o veredito dos mosaicos (1.0.0) |
 | `lot-location-profile.schema.json` | o perfil da localização (1.0.0); oficial em `infra/mosaic-profiles/localizacao-0.1.0.json` |
 | `lot-location.schema.json` | onde o lote cai, pelos grupos (1.0.0) |
+| `anchoring-profile.schema.json` | o perfil da ancoragem (1.0.0); oficial em `infra/mosaic-profiles/ancoragem-0.1.0.json` |
+| `anchor-set.schema.json` | as âncoras de um mosaico (1.0.0) |
+| `anchored-mosaic.schema.json` | as fotos ajustadas ao terreno e as sugestões (1.0.0) |
 | `photo-positions.schema.json` | a posição aproximada de cada foto, pela folha que a triagem nacional achou (`ops relative-mosaic-place`, 1.0.0) |
 | `neighbour-profile.schema.json` | o perfil da conferência (1.0.0); oficial em `infra/mosaic-profiles/vizinhas-0.1.0.json` |
 | `neighbour-check.schema.json` | o resultado da conferência (1.0.0) |

@@ -78,7 +78,7 @@ def align(
     return root, _refine(root, sorted(part), inside, sizes, to_frame)
 
 
-def _projected(params: Matrix, points: Matrix) -> tuple[Matrix, Matrix]:
+def projected(params: Matrix, points: Matrix) -> tuple[Matrix, Matrix]:
     """Where the homography of eight parameters puts the points, and the derivative of that
     by each parameter (points x 2, points x 2 x 8)."""
     x, y, w = points
@@ -93,7 +93,7 @@ def _projected(params: Matrix, points: Matrix) -> tuple[Matrix, Matrix]:
 def _cost(params: Matrix, terms: Sequence[tuple[int, int, float, Matrix, Matrix]]) -> float:
     total = 0.0
     for a, b, weight, here, there in terms:
-        diff = _projected(params[a], here)[0] - _projected(params[b], there)[0]
+        diff = projected(params[a], here)[0] - projected(params[b], there)[0]
         total += float(np.sum((diff * weight) ** 2))
     return total
 
@@ -105,8 +105,8 @@ def _normal(
     count = 8 * len(params)
     normal, gradient = np.zeros((count, count)), np.zeros(count)
     for a, b, weight, here, there in terms:
-        pa, ja = _projected(params[a], here)
-        pb, jb = _projected(params[b], there)
+        pa, ja = projected(params[a], here)
+        pb, jb = projected(params[b], there)
         diff = ((pa - pb) * weight).reshape(-1)
         both = np.hstack([ja.reshape(-1, 8), -jb.reshape(-1, 8)]) * weight
         where = np.r_[8 * a : 8 * a + 8, 8 * b : 8 * b + 8]
