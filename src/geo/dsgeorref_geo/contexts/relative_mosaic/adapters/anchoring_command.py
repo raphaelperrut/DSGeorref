@@ -11,7 +11,7 @@ Exit 0 every unsettled photo has a suggestion (or there is none); 3 some do not;
 """
 
 import json
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +29,7 @@ from ..domain.anchors import HOLDING, Anchor, parse_set
 from ..domain.locating import half_turn, turn_between
 from ..domain.profile import MosaicError
 from .building import sha256_of, work_sizes, write_json
-from .grounding import Grounded, ground
+from .grounding import Given, Grounded, ground
 from .reading import Stored, read_stored
 
 OK, SOME, UNUSABLE = 0, 3, 1
@@ -60,7 +60,7 @@ def _photos(stored: Stored, part: Grounded, crs: str) -> dict[str, dict[str, Any
 
 
 def _part(
-    name: str, part: Grounded, anchors: Mapping[str, list[Anchor]], profile: AnchoringProfile
+    name: str, part: Grounded, anchors: Mapping[str, Sequence[Anchor]], profile: AnchoringProfile
 ) -> dict[str, Any]:
     holding = [n for n in part.anchored if any(a.kind in HOLDING for a in anchors[n])]
     return {
@@ -75,23 +75,33 @@ def _part(
     }  # fmt: skip
 
 
-def _adjusted(
+def components_of(
     stored: Stored, document: Mapping[str, Any], profile: AnchoringProfile
-) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+) -> Iterator[tuple[str, Given, list[Grounded]]]:
+    """Each component of the mosaic with what pulls it, and its parts on the ground."""
     anchors: dict[str, list[Anchor]] = {}
     for anchor in parse_set(document, {n: f.size for n, f in stored.frames.items()}):
         anchors.setdefault(anchor.photo, []).append(anchor)
     sizes = work_sizes(stored.frames, stored.scale)
+    seen: set[str] = set()
+    for mosaic in stored.document["mosaics"]:
+        photos = sorted(mosaic["photos"])
+        if seen & set(photos):
+            raise MosaicError("mosaico em grupos: use o do relative-mosaic, sem fotos repetidas")
+        seen |= set(photos)
+        given: Given = (stored.of(mosaic), anchors, sizes, stored.scale, profile)
+        yield mosaic["id"], given, ground(photos, given)
+
+
+def _adjusted(
+    stored: Stored, document: Mapping[str, Any], profile: AnchoringProfile
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
     rows: list[dict[str, Any]] = []
     placed: dict[str, dict[str, Any]] = {}
-    for mosaic in stored.document["mosaics"]:
-        name, photos = mosaic["id"], sorted(mosaic["photos"])
-        if set(photos) & {p for row in rows for part in row["parts"] for p in part["photos"]}:
-            raise MosaicError("mosaico em grupos: use o do relative-mosaic, sem fotos repetidas")
-        solved = ground(photos, (stored.of(mosaic), anchors, sizes, stored.scale, profile))
+    for name, given, solved in components_of(stored, document, profile):
         parts = []
         for k, part in enumerate(solved, 1):
-            row = _part(f"{name}/{k}", part, anchors, profile)
+            row = _part(f"{name}/{k}", part, given[1], profile)
             parts.append(row)
             found = _photos(stored, part, str(document["crs"]))
             placed |= {n: {"part": row["id"], **at} for n, at in found.items()}

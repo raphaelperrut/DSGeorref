@@ -1,0 +1,112 @@
+{
+  "benchmark": "epic-100-suficiencia",
+  "date": "2026-12-25",
+  "lot": "AST10-CG, 103 fotos, 4 componentes (62, 18, 14 e 9)",
+  "method": "Cada componente parte de uma ou duas fotos ancoradas ao acaso (15 sorteios). O plano diz em quais marcar pontos; os pontos da própria entrega fazem o papel dos marcados. Compara com marcar o mesmo número de fotos ao acaso (5 sorteios por partida). O erro é a distância entre o centro previsto e o da foto entregue, nas que ficaram sem pontos: worst é a pior foto de cada partida. outside_window: fotos com erro além da janela de busca. Só leitura do mosaico e dos .points; nenhuma imagem aberta.",
+  "profiles": [
+    "infra/mosaic-profiles/ancoragem-0.1.0.json",
+    "infra/mosaic-profiles/suficiencia-0.1.0.json"
+  ],
+  "components": [
+    {
+      "photos": 62,
+      "starts": 15,
+      "marked_median": 3,
+      "marked_max": 4,
+      "stopped_reached": 15,
+      "before": {
+        "worst_median_m": 2038.9,
+        "worst_max_m": 12257.7
+      },
+      "planned": {
+        "worst_median_m": 287.4,
+        "worst_max_m": 617.3,
+        "median_m": 26.6,
+        "outside_window": 0,
+        "trials": 15
+      },
+      "random_same_number": {
+        "worst_median_m": 927.7,
+        "worst_max_m": 2327.8,
+        "median_m": 41.7,
+        "outside_window": 6,
+        "trials": 75
+      }
+    },
+    {
+      "photos": 18,
+      "starts": 15,
+      "marked_median": 2,
+      "marked_max": 2,
+      "stopped_reached": 15,
+      "before": {
+        "worst_median_m": 2298.3,
+        "worst_max_m": 3663.9
+      },
+      "planned": {
+        "worst_median_m": 59.9,
+        "worst_max_m": 172.2,
+        "median_m": 22.0,
+        "outside_window": 0,
+        "trials": 15
+      },
+      "random_same_number": {
+        "worst_median_m": 573.2,
+        "worst_max_m": 3167.5,
+        "median_m": 33.0,
+        "outside_window": 0,
+        "trials": 75
+      }
+    },
+    {
+      "photos": 14,
+      "starts": 15,
+      "marked_median": 1,
+      "marked_max": 2,
+      "stopped_reached": 15,
+      "before": {
+        "worst_median_m": 265.4,
+        "worst_max_m": 778.2
+      },
+      "planned": {
+        "worst_median_m": 40.1,
+        "worst_max_m": 108.3,
+        "median_m": 20.8,
+        "outside_window": 0,
+        "trials": 15
+      },
+      "random_same_number": {
+        "worst_median_m": 73.1,
+        "worst_max_m": 693.7,
+        "median_m": 20.8,
+        "outside_window": 0,
+        "trials": 75
+      }
+    },
+    {
+      "photos": 9,
+      "starts": 15,
+      "marked_median": 2,
+      "marked_max": 2,
+      "stopped_reached": 15,
+      "before": {
+        "worst_median_m": 816.7,
+        "worst_max_m": 2197.7
+      },
+      "planned": {
+        "worst_median_m": 94.9,
+        "worst_max_m": 199.8,
+        "median_m": 33.4,
+        "outside_window": 0,
+        "trials": 15
+      },
+      "random_same_number": {
+        "worst_median_m": 187.9,
+        "worst_max_m": 1544.3,
+        "median_m": 40.7,
+        "outside_window": 0,
+        "trials": 75
+      }
+    }
+  ]
+}

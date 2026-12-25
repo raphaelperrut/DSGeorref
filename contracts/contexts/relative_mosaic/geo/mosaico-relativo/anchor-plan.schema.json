@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/anchor-plan/1.0.0",
+  "title": "AnchorPlan",
+  "description": "EPIC-100 (ADR-076 D6, REQ-ANC-006 e REQ-ANC-007). Por parte do mosaico, se as âncoras bastam para posicionar as fotos sem arquivo (missing), pelos quatro critérios; o que cada foto ancorada discorda e ainda pesa (weight, de 0 a 1); os conflitos por tipo (outlier: uma contra as outras; tie: tantas contra quantas a favor, nenhuma usada; split: o mosaico foi cortado); e next, as fotos em que marcar pontos, em ordem, com o que muda. worst_before_m nulo: nada segura a parte ainda. alone: fotos sem arquivo que não se ligam a nenhuma outra. role advice: não cria nem muda âncora.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role",
+    "mosaic",
+    "anchors",
+    "profile",
+    "sufficiency",
+    "parts",
+    "alone"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "role": {
+      "const": "advice"
+    },
+    "mosaic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "anchors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "sufficiency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "photos",
+          "missing",
+          "verdict",
+          "criteria",
+          "anchored",
+          "conflicts",
+          "next",
+          "stop"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "photos": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "verdict": {
+            "enum": [
+              "nothing_to_place",
+              "enough",
+              "mark",
+              "no_gain",
+              "conflict"
+            ]
+          },
+          "criteria": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "value",
+                "limit",
+                "ok"
+              ],
+              "properties": {
+                "name": {
+                  "enum": [
+                    "uncertainty",
+                    "coverage",
+                    "conditioning",
+                    "diversity"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "limit": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "ok": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "anchored": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "photo",
+                "sigmas",
+                "weight"
+              ],
+              "properties": {
+                "photo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sigmas": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "weight": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "conflicts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "photos",
+                "sigmas"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "outlier",
+                    "tie",
+                    "split"
+                  ]
+                },
+                "photos": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "sigmas": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "next": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "photo",
+                "gain",
+                "worst_before_m",
+                "worst_after_m"
+              ],
+              "properties": {
+                "photo": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "gain": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "worst_before_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "worst_after_m": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "stop": {
+            "enum": [
+              "reached",
+              "no_gain",
+              "limit"
+            ]
+          }
+        }
+      }
+    },
+    "alone": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

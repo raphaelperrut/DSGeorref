@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/sufficiency-profile/1.0.0",
+  "title": "SufficiencyProfile",
+  "description": "EPIC-100 (ADR-076 D6). Quando as âncoras de uma parte bastam: a incerteza da pior foto a posicionar (goal_m), quantas sobreposições ela pode estar da âncora mais próxima (max_hops), que parte do comprimento as âncoras cobrem (min_span), quantas fotos seguram (min_photos), o ganho mínimo para pedir mais uma (min_gain) e quantas pedir por vez (max_new).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "goal_m",
+    "max_hops",
+    "min_span",
+    "min_photos",
+    "min_gain",
+    "max_new"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "goal_m": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5000
+    },
+    "max_hops": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "min_span": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "min_photos": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "min_gain": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "max_new": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    }
+  }
+}

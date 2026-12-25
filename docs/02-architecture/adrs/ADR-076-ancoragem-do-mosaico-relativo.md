@@ -5,7 +5,7 @@
 - **Owner normativo:** `ADR-076`, sob a ADR-049 (grafo, otimização e ancoragem)
 - **Bounded Context:** `BC-008` — Mosaico Relativo
 - **Relacionadas:** ADR-045 (homografia), ADR-048 (SGV), ADR-070 (pontos de controle), ADR-075 (localização por grupos)
-- **Requisitos:** `REQ-ANC-001`, `REQ-ANC-002`, `REQ-ANC-003`, `REQ-ANC-004`
+- **Requisitos:** `REQ-ANC-001`, `REQ-ANC-002`, `REQ-ANC-003`, `REQ-ANC-004`, `REQ-ANC-006`, `REQ-ANC-007`
 
 ## Contexto
 
@@ -34,6 +34,14 @@ O Owner aceitou com uma condição: nada disso pode piorar o que já funciona.
   - **Números:** a anotação fica na reta entre os dois centros, perto da metade; a proporção é medida nas fotos já posicionadas. Um número sozinho não posiciona ninguém, porque um algarismo mal lido é outra foto. Dois que concordam posicionam, desde que a foto fique com o giro de alguma já posicionada; com três ou mais, o que discorda sai. A foto sem anotação cai entre as de número anterior e seguinte da mesma faixa.
   - **Nomes:** perguntados um a um ao Banco de Nomes Geográficos do IBGE (`ops relative-mosaic-names`); só o nome sai do computador. Valem com dois ou mais que caiam perto um do outro, como estão escritos, e num lugar só do país.
   - Nos roteiros, opcional: só com `-PackTexto`.
+- **D6, as âncoras bastam? (EPIC-100, Owner, 25/12/2026):** `ops relative-mosaic-anchor-plan` não conta âncoras. Olha quatro coisas em cada parte com foto sem arquivo:
+  - **incerteza** da pior foto (até 330 m, um terço da menor margem da janela de busca);
+  - **cobertura**: a quantas sobreposições ela está de uma âncora, porque um erro pequeno cresce ao longo da faixa e a incerteza não o vê;
+  - **condicionamento**: quanto do comprimento as âncoras cobrem;
+  - **diversidade**: quantas fotos seguram a parte, porque com duas ninguém sabe qual está errada.
+  - **Ganho e parada:** o efeito de uma âncora na incerteza não depende do que ela vai dizer, só de onde está. Por isso dá para escolher antes a foto que mais ajuda, e a seguinte como se a primeira já estivesse marcada. Para quando os quatro passam, quando mais uma tira menos de 5% da dúvida, ou em cinco por vez.
+  - **Conflitos por tipo:** `outlier`, `tie` e `split`, com o peso que restou a cada foto. Nada é resolvido por média; num empate, nenhuma é usada e a pessoa confere.
+  - É só conselho (`anchor-plan` 1.0.0, `role: advice`). No fim do lote, o roteiro diz em quais fotos marcar pontos ajudaria.
 
 ## Medições (25/12/2026)
 
@@ -58,6 +66,19 @@ Nenhuma foto foi aceita no lugar errado. As duas recusadas do AST10-CG tinham en
 Só a posição pelos números, sem casamento: 9 de 9 no AST10-CG (390 m na mediana, 976 m na pior), 5 de 14 em Piracanjuba e 9 de 23 no AST-10 (2.594 m na pior). Lá as fotos citam a segunda vizinha, não a primeira. Por isso a incerteza de um número é sempre de 1.000 m ou mais, por mais anotações que concordem.
 
 Com essa prova, o Owner ligou o ajuste por padrão e manteve a leitura (`-PackTexto`) opcional.
+
+### Onde marcar pontos (EPIC-100, lote 1)
+
+`infra/benchmarks/mosaics/benchmark-epic-100-suficiencia.json`, nas 103 fotos do AST10-CG. Cada componente parte de uma ou duas fotos ancoradas ao acaso, 15 vezes. O erro é o da pior foto sem pontos, na mediana das partidas.
+
+| Fotos no componente | Antes | Marcadas pelo plano | Com o plano | Mesmo número, ao acaso |
+|---|---|---|---|---|
+| 62 | 2.039 m | 3 (no máximo 4) | 287 m | 928 m |
+| 18 | 2.298 m | 2 | 60 m | 573 m |
+| 14 | 265 m | 1 (no máximo 2) | 40 m | 73 m |
+| 9 | 817 m | 2 | 95 m | 188 m |
+
+Com o plano, nenhuma foto ficou fora da janela de busca. Os pontos da entrega fizeram o papel dos marcados à mão, que podem ser menos precisos. Medido num lote só, e os limites do perfil também.
 
 ## Limites
 

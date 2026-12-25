@@ -2159,6 +2159,22 @@
     "arg.notes_out": {
       "en": "where to write the noted-positions document (a new file)",
       "pt-BR": "onde gravar o documento noted-positions (arquivo novo)"
+    },
+    "cmd.ops.relative-mosaic-anchor-plan": {
+      "en": "whether the anchors are enough and, if not, on which photos to place points (EPIC-100)",
+      "pt-BR": "se as âncoras bastam e, se não, em quais fotos marcar pontos (EPIC-100)"
+    },
+    "arg.plan_sufficiency": {
+      "en": "the sufficiency profile (official: infra/mosaic-profiles)",
+      "pt-BR": "o perfil da suficiência (oficial: infra/mosaic-profiles)"
+    },
+    "arg.anchor_plan_out": {
+      "en": "where to write the anchor-plan document (a new file)",
+      "pt-BR": "onde gravar o documento anchor-plan (arquivo novo)"
+    },
+    "arg.plan_gsd": {
+      "en": "metres per pixel of the photos; only needed when nothing holds the mosaic yet",
+      "pt-BR": "metros por pixel das fotos; só é preciso quando nada segura o mosaico ainda"
     }
   },
   "argparse": {
