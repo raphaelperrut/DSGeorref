@@ -10,7 +10,8 @@
 # Com -Cuda, a IA roda na placa de vídeo NVIDIA (instalar antes o onnxruntime-gpu, em
 # infra\ai\README.md). A placa é testada logo no começo; se ela não responder, o roteiro para.
 #
-# -Ajuste (EPIC-099) fica desligado até o ganho estar provado: veja lote-entrega.ps1.
+# As fotos que faltam são procuradas de novo pelo mosaico ajustado (EPIC-099); -SemAjuste desliga.
+# -PackTexto é opcional: veja lote-entrega.ps1.
 #
 # Se parar, o mesmo comando continua: a busca e os downloads prontos não se repetem; a cascata
 # recomeça numa pasta nova.
@@ -35,7 +36,7 @@ param(
     [string]$Informacoes = "",
     [string[]]$Folha = @(),
     [switch]$Cuda,
-    [switch]$Ajuste,
+    [switch]$SemAjuste,
     [string]$PackTexto = "",
     [switch]$SemAtualizar,
     [int]$Threads = 4
@@ -47,6 +48,7 @@ foreach ($p in @($Fotos, $Brasil, $Pack, $PackLoftr, $Projeto)) {
     if (-not (Test-Path $p)) { throw "não encontrado: $p" }
 }
 if ($Informacoes -and -not (Test-Path $Informacoes)) { throw "não encontrado: $Informacoes" }
+if ($PackTexto -and -not (Test-Path $PackTexto)) { throw "não encontrado: $PackTexto" }
 New-Item -ItemType Directory -Force $Saida | Out-Null
 if ((Split-Path (Resolve-Path $Fotos) -Qualifier) -ne (Split-Path (Resolve-Path $Saida) -Qualifier)) {
     throw "as fotos e -Saida precisam estar no mesmo disco"
@@ -92,5 +94,5 @@ Write-Host "=== 2 de 2: referências, casamento e entrega"
 if (-not (Test-Path "$PSScriptRoot\lote-entrega.ps1")) { throw "falta lote-entrega.ps1: faça git pull e rode o mesmo comando de novo" }
 & "$PSScriptRoot\lote-entrega.ps1" -Fotos $Fotos -Onde $Onde -Decada $Decada -Pack $Pack `
     -PackLoftr $PackLoftr -Projeto $Projeto -Saida $Saida -Lote $Lote -Informacoes $Informacoes `
-    -Threads $Threads -Ajuste:$Ajuste -PackTexto $PackTexto
+    -Threads $Threads -SemAjuste:$SemAjuste -PackTexto $PackTexto
 Write-Host "Tempo total: $([math]::Round(((Get-Date) - $Inicio).TotalHours, 1)) h"

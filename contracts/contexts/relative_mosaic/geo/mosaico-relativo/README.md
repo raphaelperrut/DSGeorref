@@ -44,7 +44,7 @@ O `ops relative-mosaic` junta um conjunto de fotos num mosaico **sem georreferê
 1. `ops relative-mosaic-anchors MOSAICO --delivery PASTA --check VIZINHAS --profile --out` junta as âncoras: até um ponto por célula de cada foto entregue, com origem e incerteza. Lê os vereditos e os `.points`; não abre imagem. `--operator FOTO=ARQUIVO` usa pontos marcados no QGIS.
 2. `ops relative-mosaic-adjust MOSAICO --anchors --profile --out` ajusta as fotos juntas, cada uma com a própria homografia. A foto ancorada que contradiz as outras sai; o componente que não fecha é dividido. O resultado diz onde cada foto cai e com que incerteza.
 
-É só um ponto de partida: não gera GeoTIFF, não mexe na entrega e só sugere onde procurar de novo as fotos sem arquivo ou que discordam das vizinhas. `ops lot-look-again` transforma as sugestões em pares do lote. Nos roteiros, só com `-Ajuste`.
+É só um ponto de partida: não gera GeoTIFF, não mexe na entrega e só sugere onde procurar de novo as fotos sem arquivo ou que discordam das vizinhas. `ops lot-look-again` transforma as sugestões em pares do lote. Nos roteiros, ligado por padrão (`-SemAjuste` desliga).
 
 ## O que está escrito nas fotos (EPIC-099 Lote 4, ADR-076 D5)
 
@@ -54,7 +54,7 @@ Uma foto que não se liga a nenhuma entregue fica sem sugestão do ajuste. `ops 
 2. **Entre as vizinhas de número:** as que não têm anotação caem no meio das duas de número seguinte e anterior já posicionadas.
 3. **Nomes** (`--names`, do `ops relative-mosaic-names`): só para as que sobraram, e só com dois ou mais nomes que caiam perto um do outro, na direção em que estão escritos, num lugar só do país.
 
-A saída (`noted-positions` 1.0.0) entra no `ops lot-look-again` no lugar do ajuste. Também é só onde procurar. Nos roteiros, só com `-Ajuste` e `-PackTexto`.
+A saída (`noted-positions` 1.0.0) entra no `ops lot-look-again` no lugar do ajuste. Também é só onde procurar. Nos roteiros, só com `-PackTexto`.
 
 | Arquivo | O que é |
 |---|---|

@@ -295,7 +295,7 @@ def test_the_profile_the_points_and_the_names_are_checked() -> None:
     assert photo_of("img_1_georref", photos) == "img_1" and photo_of("img-2", photos) is None
 
 
-def test_the_adjustment_is_off_unless_asked_in_every_lot_script() -> None:
+def test_the_adjustment_runs_in_every_lot_unless_turned_off_and_never_stops_one() -> None:
     texts = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "infra/lots").glob("*.ps1")}
     for name, text in texts.items():
         calls = [
@@ -304,13 +304,19 @@ def test_the_adjustment_is_off_unless_asked_in_every_lot_script() -> None:
             if f'Ops "{c}"' in text
         ]
         assert not calls or name == "lote-completar.ps1", name
-        if "$Ajuste" in text:  # a switch, so off, and passed on as it came
-            assert "[switch]$Ajuste" in text and "-Ajuste:$true" not in text, name
+        assert "[switch]$Ajuste" not in text, name
+    for name in ("lote-completo.ps1", "lote-entrega.ps1", "lote-cascata.ps1"):
+        assert "[switch]$SemAjuste" in texts[name], name
+        assert "-SemAjuste:$SemAjuste" in texts[name], name  # passed on as it came
     script = texts["lote-completar.ps1"]
     # only one place starts it, under the switch, and before the photos beside are the reference
     assert script.count("Procurar $K") == 1
     opened = script.index("if ((Ultima) -and $Ajuste) {")
     assert opened < script.index("Procurar $K") < script.index('Ops "lot-neighbours"')
+    # without a mosaic it is skipped, and a failure in it is told and goes on to the neighbours
+    assert "$Ajuste = -not $SemAjuste" in script and "$Ajuste = $false" in script
+    caught = script.index("} catch {", opened)
+    assert script.index("Procurar $K") < caught < script.index('Ops "lot-neighbours"')
     # what it finds goes through the same door as any other photo
     assert script.count("= Entrar ") == 3 and script.count('Ops "neighbour-confirm"') == 1
 
