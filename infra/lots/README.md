@@ -10,6 +10,9 @@ do lote).
   `posicoes.json` (área com margem e posição de cada foto), que a cascata lê em `-Posicoes`, e
   `posicoes.geojson`, para ver no QGIS. A análise do Brasil fica em `-Analise` (uns 16 GB, uma
   vez) e serve para qualquer lote.
+- **Uma parte do lote que não toca as outras** é buscada em volta do que já foi achado, em mais giros e
+  também entre as folhas (ADR-075 D18). Se um grupo ficou sem lugar numa rodada antiga, o mesmo comando
+  o busca de novo. `lote-entrega.ps1 -Entregue CASCATA` leva só as fotos que ainda não foram entregues.
 - **`LEIA-ME.txt`** (EPIC-101): sai em `entrega\final` no fim da cascata. O que só a pessoa sabe
   vai em `-Informacoes`, um JSON como
   `{"titulo": "Piracanjuba-GO", "custodia": "...", "credito": "...", "licenca": "...", "datas": {"FOTO": "29/07/1964"}, "observacoes": ["..."]}`.

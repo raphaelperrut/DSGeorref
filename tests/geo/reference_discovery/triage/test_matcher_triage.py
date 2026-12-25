@@ -172,7 +172,7 @@ def test_a_search_around_another_one_only_sees_the_sheets_near_its_best(
         json.dumps({"candidates": [{"mi": "T1"}, {"mi": "T9"}]}), encoding="utf-8"
     )
     first = Sift()
-    around = {"near": lead, "near_top": 1, "near_ring": 1}
+    around = {"near": lead, "near_top": 1, "near_ring": 1, "turn": 0.0}
     report, code, out = _run(world, "perto", first, Sift(), **around)
     document = _load(out / "triagem.json")
     jsonschema.validate(document, _load(CONTRACT / "matcher-triage.schema.json"))
@@ -183,6 +183,37 @@ def test_a_search_around_another_one_only_sees_the_sheets_near_its_best(
     (lead / "triagem.json").write_text(json.dumps({"candidates": []}), encoding="utf-8")
     report, code, _ = _run(world, "vazia", Sift(), Sift(), **around)
     assert code == 1 and "não achou nenhuma folha" in report["problems"][0]
+
+
+class OffTheMiddle(Sift):
+    """Sees nothing in the window whose middle is near the mosaic: only one between sheets."""
+
+    def match(self, target: Any, target_mask: Any, reference: Any, reference_mask: Any) -> Any:
+        a, b, n, m = super().match(target, target_mask, reference, reference_mask)
+        middle = np.array(reference.shape[::-1]) / 2
+        if len(b) >= 8 and np.hypot(*(np.median(b, axis=0) - middle)) > 150:  # 15 km
+            return a, b, n, m
+        return np.zeros((0, 2)), np.zeros((0, 2)), n, m
+
+
+def test_a_search_around_a_place_also_looks_between_the_sheets(world: dict[str, Any]) -> None:
+    """EPIC-101, ADR-075 D18: a strip on the line between two sheets shows cut in both."""
+    lead = world["root"] / "lider-entre"
+    lead.mkdir()
+    (lead / "triagem.json").write_text(json.dumps({"candidates": [{"mi": "T5"}]}))
+    around: dict[str, Any] = {"near": lead, "near_top": 1, "near_ring": 1}
+    where = []
+    kept = {"features": world["root"] / "analise-entre"}
+    between = OffTheMiddle()
+    for name, matcher, more in (("normal", Sift(), {"turn": 0.0}), ("entre", between, {}),
+                                ("descrita", Describes(), kept)):  # fmt: skip
+        report, code, out = _run(world, name, matcher, Sift(), **around, **more)
+        assert code == 0 and report["candidates"][0]["mi"] == "T5"
+        where.append(np.array(_load(out / "triagem.json")["candidates"][0]["footprint"]))
+    assert between.calls == 9 + 40  # the sheets and the windows between them, each once
+    assert max(np.abs(w - where[0]).max() for w in where) < 0.002
+    _, _, out = _run(world, "so-folhas", OffTheMiddle(), Sift(), **around, turn=0.0)
+    assert _load(out / "triagem.json")["matchers"][0]["matched"] == 0
 
 
 @pytest.mark.parametrize("first", [Nothing, Fails])

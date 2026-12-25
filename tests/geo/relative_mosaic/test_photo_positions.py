@@ -102,6 +102,8 @@ def test_the_lot_scripts_go_from_the_triage_to_the_cascade() -> None:
     assert order == sorted(order) and '"--features", $Analise' in national
     # the script only does what the system says comes next
     assert ".next" in national and '"--near", $proxima.near' in national
+    # around a place already found, more turns and also between the sheets (ADR-075 D18)
+    assert national.index("$PerfilEmVolta)") < national.index("$PerfilTriagem)")
     cascade = (ROOT / "infra/lots/lote-cascata.ps1").read_text(encoding="utf-8")
     # where each photo falls and how it lies go to the manifest, and scenes come unasked
     assert "-Posicoes $Posicoes" in cascade and "aquisicao-automatica-0.1.0.json" in cascade

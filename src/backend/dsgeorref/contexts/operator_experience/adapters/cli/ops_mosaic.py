@@ -131,7 +131,7 @@ def _triage_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--near", help=m("arg.triage_near"))
     leaf.add_argument("--near-top", type=int, default=3, help=m("arg.triage_near_top"))
     leaf.add_argument("--near-ring", type=int, default=3, help=m("arg.triage_near_ring"))
-    leaf.add_argument("--turn", type=float, default=0.0, help=m("arg.triage_turn"))
+    leaf.add_argument("--turn", type=float, help=m("arg.triage_turn"))
 
 
 def _group_arguments(leaf: Any, action: str, m: Any) -> None:

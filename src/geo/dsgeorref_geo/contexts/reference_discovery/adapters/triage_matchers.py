@@ -9,11 +9,11 @@ as one mosaic. With `--features DIR`, the first matcher keeps what it says of ea
 the next search only analyses its own mosaic (triage_features.py). A sheet with
 almost no image (the sea, a gap) is not matched. With `--near TRIAGEM`, only the sheets around
 the best ones of another search are seen: how the groups of a lot confirm the one that led
-(EPIC-101, ADR-075). Each result is written to the cache as soon
-as it exists, so a run stopped by the budget or by hand goes on where it was; the cache is
-bound to the mosaic, the national raster, the pack and the step. Writes `triagem.json`
-(reference-triage 2.0.0) and `triagem.gpkg`. Exit 0 candidates and every step complete; 3 no
-candidate, or stopped by the budget; 1 unusable input.
+(EPIC-101, ADR-075); without a known turn, also between the sheets (triage_windows.py). Each
+result is written to the cache as soon as it exists, so a run stopped by the budget or by hand
+goes on where it was; the cache is bound to the mosaic, the national raster, the pack and the
+step. Writes `triagem.json` (reference-triage 2.0.0) and `triagem.gpkg`. Exit 0 candidates and
+every step complete; 3 no candidate, or stopped by the budget; 1 unusable input.
 """
 
 import hashlib
@@ -43,6 +43,7 @@ from .triage_features import Arrays, Describer, FeatureStore
 from .triage_images import Image, query_image, sheet_image
 from .triage_outputs import write_layers
 from .triage_queries import Given, Query, Seen, pairs
+from .triage_windows import Found, best_window
 
 MIN_VALID_RATIO = 0.05  # of the sheet's window: below it there is nothing to match
 PROGRESS = 25
@@ -116,7 +117,7 @@ def _seen(
         found = sheet_image(src, sheet, step.gsd_m, step.margin_km, longest)
         return found if (found[1] > 0).mean() >= MIN_VALID_RATIO else None
 
-    if store is None or describer is None:
+    if describer is None:
         found = image()
         return None if found is None else Seen(found[0].shape, image=found)
 
@@ -126,7 +127,7 @@ def _seen(
             return {"shape": np.zeros(2, np.int64)}
         return {"shape": np.array(found[0].shape), **describer.describe(*found)}
 
-    arrays = store.of(sheet, make)
+    arrays = make() if store is None else store.of(sheet, make)  # None: between the sheets
     rows, cols = (int(n) for n in arrays["shape"])
     return Seen((rows, cols), arrays=arrays) if rows else None
 
@@ -149,7 +150,9 @@ def _opened(
     if describer is not None:
         depends = {**parts, "gsd_m": step.gsd_m, "margin_km": step.margin_km}
         store = FeatureStore(Path(context["features"]), step.matcher_id, depends)
+    between = {"between": True} if context["between"] else {}
     results = _store(context["cache"], {
+        **between,
         "mosaic": context["sha256"], "gsd": context["gsd"], **parts,
         "described": describer is not None,
         "step": {k: v for k, v in asdict(step).items() if k != "keep"},
@@ -178,6 +181,8 @@ def _run_step(
     query, store, (path, done), pixel = _opened(step, before is None, context)
     size_m = (query.image[0].shape[1] * pixel, query.image[0].shape[0] * pixel)
     rows, late, failed = [], False, 0
+    scale = (pixel, step, profile.scale_tolerance_ratio)
+    shared: dict[float, dict[tuple[float, float], Found]] = {}  # windows between, by turn
     with rasterio.open(raster) as src, path.open("a", encoding="utf-8") as log:
         for k, sheet in enumerate(wanted, 1):
             first = (before or {}).get(sheet["fid"], context["turn"])
@@ -188,10 +193,19 @@ def _run_step(
                     late = True
                     continue
                 started = time.monotonic()
-                found = _match(given, query, _seen(src, sheet, step, store, query), turns,
-                               (pixel, step, profile.scale_tolerance_ratio))  # fmt: skip
+                found = _match(given, query, _seen(src, sheet, step, store, query), turns, scale)
+                mine = {**owned(found, sheet, size_m), "matches": found["matches"]}
+                if context["between"]:
+
+                    def look(window: Sheet, turns: Sequence[float] = turns) -> Found:
+                        seen = _seen(src, window, step, None, query)
+                        return _match(given, query, seen, turns, scale)
+
+                    found = mine = best_window(
+                        sheet, found, look, shared.setdefault(first, {}), size_m
+                    )
                 row = {"fid": sheet["fid"], "inom": sheet["inom"], "mi": sheet["mi"],
-                       **owned(found, sheet, size_m), "matches": found["matches"], "turns": turns,
+                       **mine, "turns": turns,
                        "seconds": round(time.monotonic() - started, 2)}  # fmt: skip
                 failed = failed + 1 if "problem" in found else 0
                 if failed:  # never kept: the sheet is matched again the next time
@@ -318,6 +332,7 @@ def _context(
                "gsd": float(options["gsd_m"]), "national": national, "cache": cache,
                "features": options.get("features"),
                "turn": float(options.get("turn") or 0.0),
+               "between": options.get("near") is not None and options.get("turn") is None,
                "near": None if options.get("near") is None else str(options["near"]),
                "deadline": time.monotonic() + profile.budget_hours * 3600}  # fmt: skip
     return context, around(read_sheets(Path(options.get("sheets") or SHEETS)), options)

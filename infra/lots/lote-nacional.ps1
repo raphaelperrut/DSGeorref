@@ -55,6 +55,7 @@ $PerfilMosaico = "infra\mosaic-profiles\mosaico-relativo-0.2.0.json"
 $PerfilVerificador = "infra\mosaic-profiles\verificador-0.1.0.json"
 $PerfilLocalizacao = "infra\mosaic-profiles\localizacao-0.1.0.json"
 $PerfilTriagem = "infra\triage-profiles\triagem-nacional-0.3.0.json"
+$PerfilEmVolta = "infra\triage-profiles\triagem-em-volta-0.1.0.json"
 $PerfilConfirma = "infra\triage-profiles\triagem-confirmacao-0.1.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
 $ModelPackLoftr = "infra\ai\model-packs\loftr-outdoor-onnx-1.0.0.json"
@@ -95,16 +96,38 @@ $null = Ops "relative-mosaic-verify" "$Saida\veredito-resumo.json" @($Grupos, "-
 
 $Buscas = "$Saida\buscas"
 $Posicoes = "$Saida\posicoes.json"
-if (Test-Path $Posicoes) { Remove-Item $Posicoes }
+if (Test-Path $Posicoes) {
+    # Um grupo que ficou sem lugar com o perfil de antes (ADR-075 D18) é buscado de novo em volta.
+    foreach ($g in (Get-Content -Raw -Encoding utf8 $Posicoes | ConvertFrom-Json).groups) {
+        if ($g.mi) { continue }
+        foreach ($pasta in @(Get-ChildItem $Buscas -Directory -Filter "$($g.group)-perto-de-*")) {
+            $antes = Get-Content -Raw -Encoding utf8 "$($pasta.FullName)\triagem.json" | ConvertFrom-Json
+            if ($antes.profile -like "triagem-nacional-*") { Remove-Item $pasta.FullName -Recurse }
+        }
+    }
+    Remove-Item $Posicoes
+}
 $Onde = @($Grupos, "--verdict", $Veredito, "--searches", $Buscas, "--profile", $PerfilLocalizacao, "--out", $Posicoes)
 foreach ($f in $Folha) { $Onde += @("--candidate", $f) }
 $Comum = @("--gsd-m", $Gsd, "--coarse", $Brasil, "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads")
-$Nacional = @("--profile", $PerfilTriagem, "--features", $Analise, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr)
+$Loftr = @("--features", $Analise, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr)
+# O raster de um grupo, apagado no fim de outra rodada: um grupo que é o mosaico inteiro ainda
+# tem o dele em mosaico\.
+function Repor([string]$Grupo) {
+    $lista = (Get-Content -Raw -Encoding utf8 "$Grupos\mosaico-relativo.json" | ConvertFrom-Json).mosaics
+    $este = $lista | Where-Object { $_.id -eq $Grupo }
+    if (Test-Path "$Grupos\$($este.raster)") { return }
+    $inteiros = (Get-Content -Raw -Encoding utf8 "$Mosaico\mosaico-relativo.json" | ConvertFrom-Json).mosaics
+    $igual = $inteiros | Where-Object { $_.raster_sha256 -eq $este.raster_sha256 } | Select-Object -First 1
+    if (-not $igual) { throw "falta o raster de $Grupo`: apague $Grupos e rode o mesmo comando de novo" }
+    Copy-Item "$Mosaico\$($igual.raster)" "$Grupos\$($este.raster)"
+}
 while ($true) {
     $codigo = Ops "relative-mosaic-locate" "$Saida\posicoes-resumo.json" $Onde
     $proxima = (Get-Content -Raw -Encoding utf8 "$Saida\posicoes-resumo.json" | ConvertFrom-Json).next
     if (-not $proxima) { break }
     New-Item -ItemType Directory -Force $proxima.out | Out-Null
+    Repor $proxima.group
     $Busca = @($Grupos, "--component", $proxima.group, "--out", $proxima.out) + $Comum
     if ($proxima.near) { $Busca += @("--near", $proxima.near, "--near-top", "$($proxima.near_top)", "--near-ring", "$($proxima.near_ring)") }
     if ($null -ne $proxima.turn) {
@@ -112,9 +135,13 @@ while ($true) {
         $giro = ([double]$proxima.turn).ToString([System.Globalization.CultureInfo]::InvariantCulture)
         $Busca += @("--profile", $PerfilConfirma, "--turn=$giro")
     } else {
-        if ($proxima.near) { Write-Host "-- $($proxima.group): em volta do que já foi achado" }
-        else { Write-Host "-- $($proxima.group): no Brasil inteiro (horas)" }
-        $Busca += $Nacional
+        if ($proxima.near) {
+            Write-Host "-- $($proxima.group): em volta do que já foi achado, também entre as folhas"
+            $Busca += @("--profile", $PerfilEmVolta) + $Loftr
+        } else {
+            Write-Host "-- $($proxima.group): no Brasil inteiro (horas)"
+            $Busca += @("--profile", $PerfilTriagem) + $Loftr
+        }
     }
     $null = Ops "reference-triage" "$($proxima.out)\resumo.json" $Busca
     $feita = Get-Content -Raw -Encoding utf8 "$($proxima.out)\resumo.json" | ConvertFrom-Json

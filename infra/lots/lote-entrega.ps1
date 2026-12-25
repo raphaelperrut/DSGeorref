@@ -10,6 +10,9 @@
 #
 # Se a cascata parar no meio, o mesmo comando a refaz numa pasta nova (cascata-2, cascata-3...).
 # As fotos e -Saida precisam estar no mesmo disco.
+#
+# -Entregue E:\...\cascata: só as fotos que ainda não estão na entrega dessa cascata. Serve quando
+# uma parte do lote ganhou posição depois de o resto já ter sido entregue (ADR-075 D18).
 
 param(
     [Parameter(Mandatory = $true)][string]$Fotos,
@@ -22,6 +25,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Lote,
     [string]$Informacoes = "",
     [string[]]$Pastas = @(),
+    [string]$Entregue = "",
     [switch]$Cuda,
     [int]$Threads = 4
 )
@@ -48,6 +52,18 @@ if (Test-Path "$Onde\grupos\mosaico-relativo.json") {
     if ($LASTEXITCODE -eq 1) { throw "relative-mosaic-locate: veja $Onde\posicoes-resumo.json" }
 }
 if (-not (Test-Path $Posicoes)) { throw "falta $Posicoes`: rode antes o lote-nacional.ps1" }
+
+if ($Entregue) {
+    if (-not (Test-Path "$Entregue\entrega\final")) { throw "$Entregue não é uma cascata terminada" }
+    $feitas = @(Get-ChildItem "$Entregue\entrega\final" -File -Filter "*_georref.render.json" | ForEach-Object { $_.Name -replace "_georref\.render\.json$", "" })
+    $lugares = Get-Content -Raw -Encoding utf8 $Posicoes | ConvertFrom-Json
+    $lugares.photos = @($lugares.photos | Where-Object { $feitas -notcontains $_.name })
+    if ($lugares.photos.Count -eq 0) { Write-Host "todas as fotos com posição já foram entregues em $Entregue"; return }
+    Write-Host "=== só as $($lugares.photos.Count) fotos que faltam; $($feitas.Count) já entregues"
+    $Posicoes = "$SaidaDir\posicoes-que-faltam.json"
+    # UTF-8 sem BOM: o Python lê com json.loads
+    [System.IO.File]::WriteAllText($Posicoes, ($lugares | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
+}
 
 # As CBERS da área
 $Referencias = "$SaidaDir\cbers"

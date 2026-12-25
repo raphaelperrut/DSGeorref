@@ -1,0 +1,53 @@
+{
+  "schema_version": "2.0.0",
+  "profile_id": "triagem-em-volta-0.1.0",
+  "provisional": true,
+  "note": "EPIC-101 (ADR-075 D18). Para uma parte do lote que não toca as outras, em volta do que já foi achado: poucas folhas, então o LoFTR vê o mosaico em sete giros de 5 graus, de pé e de cabeça para baixo, e a busca olha também entre as folhas. O mosaico sai com a orientação da foto raiz, que pode estar uns 10 graus fora do rumo das outras. Na faixa de 9 fotos a oeste de Campo Grande: 33 pontos no lugar certo com -15, 13 com -10, 9 com 0; o acaso não passou de 7. Provisório.",
+  "report_top": 20,
+  "scale_tolerance_ratio": 0.25,
+  "max_side_px": 832,
+  "budget_hours": 14.0,
+  "matchers": [
+    {
+      "matcher_id": "loftr",
+      "mosaic": "coarse",
+      "gsd_m": 75.0,
+      "margin_km": 3.4,
+      "ransac_px": 3.0,
+      "min_inliers": 8,
+      "keep": 40,
+      "rotations_deg": [
+        -15,
+        -10,
+        -5,
+        0,
+        5,
+        10,
+        15,
+        165,
+        170,
+        175,
+        180,
+        -175,
+        -170,
+        -165
+      ]
+    },
+    {
+      "matcher_id": "disk-lightglue",
+      "mosaic": "coarse",
+      "gsd_m": 75.0,
+      "margin_km": 3.4,
+      "ransac_px": 3.0,
+      "min_inliers": 10,
+      "keep": 40,
+      "rotations_deg": [
+        -5,
+        -2.5,
+        0,
+        2.5,
+        5
+      ]
+    }
+  ]
+}

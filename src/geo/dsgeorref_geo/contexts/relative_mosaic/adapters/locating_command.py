@@ -42,6 +42,7 @@ from ..domain.straightening import beside as falls_beside
 from ..domain.straightening import held_by_parts
 from ..domain.verifying import check_step
 from .building import sha256_of, write_json
+from .location_map import location_map
 from .reading import read_document
 
 LOCATE_PROFILE_VERSION = "1.0.0"
@@ -288,35 +289,40 @@ def _written(
         "without_position": sorted(set(names) - set(where)),
     }
     write_json(out, document)
-    write_json(out.with_suffix(".geojson"), _map(document, chosen))
+    write_json(out.with_suffix(".geojson"), location_map(document, chosen))
     return document
 
 
-def _map(document: Mapping[str, Any], chosen: Sequence[Hypothesis]) -> dict[str, Any]:
-    def feature(kind: str, geometry: str, at: Any, **more: Any) -> dict[str, Any]:
-        return {"type": "Feature", "properties": {"tipo": kind, **more},
-                "geometry": {"type": geometry, "coordinates": at}}  # fmt: skip
-
-    features = [
-        feature(
-            "grupo",
-            "Polygon",
-            [[*h.footprint, h.footprint[0]]],
-            nome=h.group,
-            mi=h.mi,
-            pontos=h.inliers,
-        )
-        for h in chosen
-    ]
-    features += [
-        feature("foto", "Point", [p["longitude"], p["latitude"]], nome=p["name"])
-        for p in document["photos"]
-    ]
-    if document["area"]:
-        west, south, east, north = document["area"]["bounds"]
-        ring = [[west, south], [east, south], [east, north], [west, north], [west, south]]
-        features.insert(0, feature("area", "Polygon", [ring], nome="área do lote com margem"))
-    return {"type": "FeatureCollection", "features": features}
+def _settled(
+    lot: Lot, searches: Sequence[Search], done: Mapping[Any, Any]
+) -> tuple[list[Hypothesis], dict[str, str], tuple[str, str | None] | None]:
+    """The groups that count, why the others do not, and the search still missing. A part of a
+    single group is judged by what lies beside it, and that may be settled after it: those
+    that stayed out are judged again with the whole lot in place, until no other enters."""
+    parts: dict[str, list[str]] = {}
+    for name, mosaic in lot.mosaics.items():
+        parts.setdefault(str(mosaic.get("component", name)), []).append(name)
+    chosen: list[Hypothesis] = []
+    why: dict[str, str] = {}
+    beside: str | None = None
+    for groups in parts.values():
+        found, step, reason = _component(lot, groups, searches, done, beside, chosen)
+        if step is not None:
+            return chosen, why, step
+        chosen += found
+        if found and beside is None:
+            # the one already searched in Brazil: the other parts were searched around it
+            led = {s.group for s in searches if s.near is None}
+            beside = max(found, key=lambda h: (h.group in led, h.inliers)).group
+        why |= {g: reason for g in groups if reason}
+    alone = [g[0] for g in parts.values() if len(g) == 1]
+    for _ in alone:
+        for group in [g for g in alone if g in why]:
+            late, _, _ = _component(lot, [group], searches, done, beside, chosen)
+            if late:
+                chosen += late
+                del why[group]
+    return chosen, why, None
 
 
 def locate_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
@@ -324,23 +330,10 @@ def locate_file(path: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any],
     try:
         lot = _lot(path, options)
         searches, done = _searches(lot)
-        parts: dict[str, list[str]] = {}
-        for name, mosaic in lot.mosaics.items():
-            parts.setdefault(str(mosaic.get("component", name)), []).append(name)
-        chosen: list[Hypothesis] = []
-        why: dict[str, str] = {}
-        beside: str | None = None
-        for groups in parts.values():
-            found, step, reason = _component(lot, groups, searches, done, beside, chosen)
-            if step is not None:
-                todo = _todo(lot, step, searches, done)
-                return {"ok": False, "next": todo, "searches_done": len(searches)}, SOME
-            chosen += found
-            if found and beside is None:
-                # the one already searched in Brazil: the other parts were searched around it
-                led = {s.group for s in searches if s.near is None}
-                beside = max(found, key=lambda h: (h.group in led, h.inliers)).group
-            why |= {g: reason for g in groups if reason}
+        chosen, why, step = _settled(lot, searches, done)
+        if step is not None:
+            todo = _todo(lot, step, searches, done)
+            return {"ok": False, "next": todo, "searches_done": len(searches)}, SOME
         out = Path(options["out"])
         document = _written(lot, out, chosen, _silent(lot, searches) | why)
     except (OSError, ValueError, KeyError, TypeError) as error:

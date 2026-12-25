@@ -327,3 +327,21 @@ def test_a_strip_flown_the_other_way_turns_its_photos_around(tmp_path: Path) -> 
     assert lab.locate()[1] == 0
     turns = {p["name"]: p["turn_deg"] for p in _json(tmp_path / "posicoes.json")["photos"]}
     assert turns["p0"] == -8.0 and turns["p1"] == 172.0
+
+
+def test_a_part_beside_one_settled_after_it_enters_too(tmp_path: Path) -> None:
+    """ADR-075 D18: a strip 11 km from another part of the lot, itself judged only later."""
+    lab = Lab(tmp_path)
+    for k in (2, 3):
+        lab.document["mosaics"][k]["component"] = f"componente-{k}"
+    lab.mosaic.write_text(json.dumps(lab.document), encoding="utf-8")
+    lab.search("grupo-1-brasil", [("2336", 400, 0.0)])
+    lab.search("grupo-2-perto-de-grupo-1", [("2336", 90, 0.0)])
+    unclear = ("0001", 8, 90.0)
+    lab.search("grupo-3-perto-de-grupo-1", [("2338", 12, 32.0), unclear])  # far from grupo-1
+    lab.search("grupo-4-perto-de-grupo-1", [("2338", 5, 16.0), unclear])
+    report, code = lab.locate()
+    assert code == 3 and [g["mi"] for g in report["groups"][2:]] == [None, None]
+    lab.search("grupo-4-perto-de-grupo-1", [("2337", 12, 16.0), unclear])  # between the two
+    report, code = lab.locate()
+    assert code == 0 and [g["mi"] for g in report["groups"][2:]] == ["2338", "2337"]
