@@ -10,6 +10,8 @@
 # Com -Cuda, a IA roda na placa de vídeo NVIDIA (instalar antes o onnxruntime-gpu, em
 # infra\ai\README.md). A placa é testada logo no começo; se ela não responder, o roteiro para.
 #
+# -Ajuste (EPIC-099) fica desligado até o ganho estar provado: veja lote-entrega.ps1.
+#
 # Se parar, o mesmo comando continua: a busca e os downloads prontos não se repetem; a cascata
 # recomeça numa pasta nova.
 # As fotos e -Saida precisam estar no mesmo disco. O computador não dorme enquanto isto roda.
@@ -33,6 +35,7 @@ param(
     [string]$Informacoes = "",
     [string[]]$Folha = @(),
     [switch]$Cuda,
+    [switch]$Ajuste,
     [switch]$SemAtualizar,
     [int]$Threads = 4
 )
@@ -88,5 +91,5 @@ Write-Host "=== 2 de 2: referências, casamento e entrega"
 if (-not (Test-Path "$PSScriptRoot\lote-entrega.ps1")) { throw "falta lote-entrega.ps1: faça git pull e rode o mesmo comando de novo" }
 & "$PSScriptRoot\lote-entrega.ps1" -Fotos $Fotos -Onde $Onde -Decada $Decada -Pack $Pack `
     -PackLoftr $PackLoftr -Projeto $Projeto -Saida $Saida -Lote $Lote -Informacoes $Informacoes `
-    -Threads $Threads
+    -Threads $Threads -Ajuste:$Ajuste
 Write-Host "Tempo total: $([math]::Round(((Get-Date) - $Inicio).TotalHours, 1)) h"

@@ -11,7 +11,13 @@
 #    câmera e render como em qualquer rodada (passada-N). Primeiro entram as aceitas; quando não há
 #    mais nenhuma, as revisáveis. Cada foto que entra serve de vizinha na passada seguinte, até
 #    ninguém mais entrar.
-# Nos dois casos, neighbour-confirm compara com as já entregues e só entra a que encaixa, no mesmo
+# 1a. Com -Ajuste, e só então (EPIC-099, ADR-076): as fotos entregues viram âncoras do mosaico
+#    relativo (-Mosaico), e o ajuste diz onde cai cada foto sem arquivo. lot-look-again a casa de
+#    novo com as imagens de referência que o lote já tem, numa janela em volta desse lugar. Nada é
+#    baixado. Vale a pena antes das vizinhas, porque a evidência vem do satélite e não herda o erro
+#    da foto ao lado. A foto sem posição na busca também entra. O ajuste é só a janela: a foto
+#    passa pelos próprios pontos, pelo SGV e pela câmera. Sem o -Ajuste nada disto roda.
+# Em todos os casos, neighbour-confirm compara com as já entregues e só entra a que encaixa, no mesmo
 # limite da conferência entre vizinhas. As já entregues não mudam. No fim, o LEIA-ME.txt e o
 # resultados.html são refeitos.
 #
@@ -30,12 +36,21 @@ param(
     [string]$Posicoes = "",
     [string]$Informacoes = "",
     [int]$MaxPassadas = 8,
+    [switch]$Ajuste,
+    [string]$Mosaico = "",
+    [string]$Pack = "",
+    [string]$PackLoftr = "",
+    [int]$Threads = 4,
     [switch]$SoVizinhas
 )
 
 $ErrorActionPreference = "Stop"
 if (-not (Test-Path "$Cascata\tentativas.txt")) { throw "$Cascata não é uma cascata terminada" }
 if (-not (Test-Path $Projeto)) { throw "projeto não encontrado: $Projeto" }
+if ($Ajuste) {
+    if (-not $Mosaico -or -not (Test-Path "$Mosaico\mosaico-relativo.json")) { throw "-Ajuste precisa de -Mosaico, a pasta do mosaico relativo (onde\mosaico)" }
+    if (-not $Pack -or -not (Test-Path $Pack)) { throw "-Ajuste precisa de -Pack" }
+}
 
 Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
 $env:PYTHONPATH = "src\backend;src\geo;src\ai"
@@ -50,6 +65,11 @@ $Mascaras = "$Cascata\rodada-0\mascaras"
 $PerfilVizinhas = "infra\mosaic-profiles\vizinhas-0.1.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
 $ModelPackLoftr = "infra\ai\model-packs\loftr-outdoor-onnx-1.0.0.json"
+$PerfilMascara = "contracts\contexts\georeferencing\geo\mascara-analitica\examples\mask-profile.example.json"
+$PerfilAncoras = "infra\mosaic-profiles\ancoragem-0.1.0.json"
+$PerfilIA = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-0.3.0.example.json"
+$PerfilLoftr = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile-ia-loftr-0.1.0.example.json"
+$Registro = "infra\ai\matcher-registry.json"
 $Entrega = "$Cascata\entrega"
 $Final = "$Entrega\final"
 
@@ -147,6 +167,44 @@ function Confirmar([string[]]$Propostas) {
     return $quantas
 }
 
+# Uma tentativa já julgada: câmera, pontos, render e a comparação com as vizinhas. Primeiro as
+# aceitas; se nenhuma entra, as revisáveis. Quantas entraram.
+function Entrar([string]$Nome, [string]$Manifesto, [string]$Cand, [string]$Vered, [string]$R, [string]$Sufixo, $Sem) {
+    $null = Ops "camera-fit" "$R\camera$Sufixo.json" @($Cand, "--project", $Projeto)
+    $null = Ops "gcps-export" "$R\pontos$Sufixo.json" @($Cand, "--out", "$Entrega\$Nome\pontos")
+    foreach ($veredito in @("accepted", "reviewable")) {
+        $daVez = Pares $Manifesto $Vered $veredito $Sem
+        if ($daVez.Count -eq 0) { continue }
+        $pasta = if ($veredito -eq "accepted") { $Nome } else { "$Nome-plana" }
+        $null = Ops "georef-render" "$R\render$Sufixo-$veredito.json" (@($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--project", $Projeto, "--output-profile", $PerfilSaida, "--out", "$Entrega\$pasta", "--root", $Raiz, "--flat-reviewable") + $daVez)
+        $quantas = Confirmar @("--attempt", $pasta, $Manifesto, $Vered, "$Entrega\$pasta")
+        if ($quantas -gt 0) { return $quantas }
+    }
+    return 0
+}
+
+# Onde procurar de novo: os pares das fotos sem arquivo, em volta do lugar que o ajuste dá.
+$Base = $Manifestos[0]
+function Procurar([int]$K) {
+    $pasta = "$Cascata\ajuste"
+    New-Item -ItemType Directory -Force $pasta | Out-Null
+    $ancoras = "$pasta\ancoras-$K.json"
+    $ajustado = "$pasta\ajuste-$K.json"
+    foreach ($velho in @($ancoras, $ajustado)) { if (Test-Path $velho) { Remove-Item $velho } }
+    $codigo = Ops "relative-mosaic-anchors" "$pasta\ancoras-resumo-$K.json" @($Mosaico, "--delivery", $Final, "--check", (Ultima).FullName, "--profile", $PerfilAncoras, "--out", $ancoras)
+    if ($codigo -eq 3) { Write-Host "   nenhuma foto entregue serve de âncora"; return $null }
+    $null = Ops "relative-mosaic-adjust" "$pasta\ajuste-resumo-$K.json" @($Mosaico, "--anchors", $ancoras, "--profile", $PerfilAncoras, "--out", $ajustado)
+    $novo = "$Alternativas\$Lote-ajuste-$K"
+    if (Test-Path $novo) { Remove-Item -Recurse -Force $novo }
+    $codigo = Ops "lot-look-again" "$pasta\procurar-$K.json" ($Manifestos + @("--adjusted", $ajustado, "--check", (Ultima).FullName, "--out", $novo, "--root", $Raiz))
+    $achado = Ler "$pasta\procurar-$K.json"
+    foreach ($f in @($achado.without_suggestion)) { Write-Host "   sem sugestão: $($f.name) ($($f.reason))" }
+    foreach ($f in @($achado.photos | Where-Object { $_.reason })) { Write-Host "   sem par: $($f.name) ($($f.reason))" }
+    foreach ($f in @($achado.kept)) { Write-Host "   discorda das vizinhas, mas já tem arquivo e fica como está: $f" }
+    if ($codigo -eq 3) { return $null }
+    return $achado
+}
+
 if ((Ultima) -and -not $SoVizinhas) {
     $Sem = SemArquivo
     Write-Host "=== revisáveis de terreno plano ($($Sem.Count) fotos sem arquivo)"
@@ -162,6 +220,59 @@ if ((Ultima) -and -not $SoVizinhas) {
     if ($Propostas.Count -gt 0) { $null = Confirmar $Propostas }
 }
 
+if ((Ultima) -and $Ajuste) {
+    Write-Host "=== o mosaico ajustado às entregues diz onde procurar de novo"
+    $K = @(Get-ChildItem $Cascata -Directory -Filter "ajuste-*").Count + 1
+    $achado = Procurar $K
+    if ($achado) {
+        $Base = $achado.manifest
+        # uma foto que a busca não achou entra no lote agora
+        foreach ($a in (Ler $Base).assets) {
+            if ($a.role -eq "target") { $Alvos[$a.asset_id] = [System.IO.Path]::GetFileNameWithoutExtension($a.path) }
+        }
+        $Sem = SemArquivo
+        $daMascara = @()
+        foreach ($par in (Ler $Base).pairs) { if ($Sem -contains $par.target_asset_id) { $daMascara += @("--pair", $par.pair_id) } }
+        $Mascaras = "$Cascata\ajuste\mascaras-$K"
+        $null = Ops "georef-masks" "$Cascata\ajuste\mascaras-$K.json" (@($Base, "--mask-profile", $PerfilMascara, "--out", $Mascaras, "--root", $Raiz) + $daMascara)
+        # da referência mais fina para a mais grossa; quem já entrou não se repete
+        foreach ($grupo in (@($achado.pairs) | Group-Object { [Math]::Max(8.0, [double]$_.gsd_m) } | Sort-Object { [double]$_.Group[0].gsd_m })) {
+            $Sem = SemArquivo
+            $doLote = @((Ler $Base).pairs | Where-Object { $Sem -contains $_.target_asset_id } | ForEach-Object { $_.pair_id })
+            $Selecao = @()
+            foreach ($p in $grupo.Group) { if ($doLote -contains $p.pair_id) { $Selecao += @("--pair", $p.pair_id) } }
+            if ($Selecao.Count -eq 0) { continue }
+            $R = "$Cascata\ajuste-$K"
+            New-Item -ItemType Directory -Force $R | Out-Null
+            $Gsd = [Math]::Max(8.0, ($grupo.Group | ForEach-Object { [double]$_.gsd_m } | Measure-Object -Maximum).Maximum)
+            Write-Host "-- ajuste-$K`: $($Selecao.Count / 2) pares; resolução de trabalho $Gsd m"
+            $perfil = Ler $PerfilIA
+            $perfil.profile_id = "$($perfil.profile_id)-alternativa"
+            $perfil.provisional = $true
+            $perfil.preparation.working_gsd_m = $Gsd
+            $PerfilAlt = Join-Path (Resolve-Path $R) "perfil-alternativa.json"
+            [System.IO.File]::WriteAllText($PerfilAlt, ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
+            $null = Ops "georef-estimation-sweep" "$R\varredura-ia.json" (@($Base, "--profile", $PerfilAlt, "--out", "$R\ia", "--root", $Raiz, "--masks", $Mascaras, "--grid", "USAC_MAGSAC:5", "--modelpack", $ModelPack, "--pack-dir", $Pack, "--registry", $Registro, "--threads", "$Threads") + $Selecao)
+            $Cand = "$R\ia\usac_magsac-5px"
+            $Vered = "$R\vereditos"
+            $null = Ops "georef-verify" "$R\verify.json" @($Base, "--candidates", $Cand, "--sgv-profile", $SGV, "--out", $Vered, "--masks", $Mascaras, "--root", $Raiz)
+            $null = Entrar "ajuste-$K" $Base $Cand $Vered $R "" $Sem
+            if ($PackLoftr) {
+                $CandL = "$R\loftr"
+                $null = Ops "georef-escalate" "$R\escalonamento.json" @($Base, "--classic", $Cand, "--verdicts", $Vered, "--profile", $PerfilLoftr, "--out", $CandL, "--root", $Raiz, "--masks", $Mascaras, "--modelpack", $ModelPackLoftr, "--pack-dir", $PackLoftr, "--registry", $Registro, "--threads", "$Threads", "--max-pairs", "1000")
+                $Esc = Ler "$R\escalonamento.json"
+                if (-not $Esc.available) { throw "o LoFTR não roda aqui: $($Esc.unavailable_reason)" }
+                if ($Esc.escalated -gt 0) {
+                    $VeredL = "$R\vereditos-loftr"
+                    $null = Ops "georef-verify" "$R\verify-loftr.json" @($Base, "--candidates", $CandL, "--sgv-profile", $SGV, "--out", $VeredL, "--masks", $Mascaras, "--root", $Raiz)
+                    $null = Entrar "ajuste-$K-loftr" $Base $CandL $VeredL $R "-loftr" (SemArquivo)
+                }
+            }
+            $K++
+        }
+    }
+}
+
 $Feitas = @(Get-ChildItem $Cascata -Directory -Filter "passada-*").Count
 for ($k = $Feitas + 1; (Ultima) -and $k -le $Feitas + $MaxPassadas; $k++) {
     $Sem = SemArquivo
@@ -171,7 +282,7 @@ for ($k = $Feitas + 1; (Ultima) -and $k -le $Feitas + $MaxPassadas; $k++) {
     $DaPassada = "$Alternativas\$Lote-vizinhas-$k"
     if (Test-Path $DaPassada) { Remove-Item -Recurse -Force $DaPassada }
     New-Item -ItemType Directory -Force $R | Out-Null
-    $codigo = Ops "lot-neighbours" "$R\lot-neighbours.json" @($Manifestos[0], "--check", (Ultima).FullName, "--final", $Final, "--out", $DaPassada, "--root", $Raiz)
+    $codigo = Ops "lot-neighbours" "$R\lot-neighbours.json" @($Base, "--check", (Ultima).FullName, "--final", $Final, "--out", $DaPassada, "--root", $Raiz)
     if ($codigo -eq 3) { Write-Host "   nenhuma foto entregue em volta das que faltam"; break }
     $manifesto = "$DaPassada\manifest.json"
     $pares = @()
@@ -179,27 +290,17 @@ for ($k = $Feitas + 1; (Ultima) -and $k -le $Feitas + $MaxPassadas; $k++) {
     $null = Ops "georef-run" "$R\run.json" (@($manifesto, "--profile", $PerfilCasamento, "--out", "$R\ia", "--root", $Raiz, "--masks", $Mascaras) + $pares)
     $vered = "$R\vereditos"
     $null = Ops "georef-verify" "$R\verify.json" @($manifesto, "--candidates", "$R\ia", "--sgv-profile", $SGV, "--out", $vered, "--masks", $Mascaras, "--root", $Raiz)
-    $null = Ops "camera-fit" "$R\camera.json" @("$R\ia", "--project", $Projeto)
-    $null = Ops "gcps-export" "$R\pontos.json" @("$R\ia", "--out", "$Entrega\passada-$k\pontos")
-    $quantas = 0
-    foreach ($veredito in @("accepted", "reviewable")) {
-        $daVez = Pares $manifesto $vered $veredito $Sem
-        if ($daVez.Count -eq 0) { continue }
-        $nome = if ($veredito -eq "accepted") { "passada-$k" } else { "passada-$k-plana" }
-        $null = Ops "georef-render" "$R\render-$veredito.json" (@($manifesto, "--candidates", "$R\ia", "--verdicts", $vered, "--project", $Projeto, "--output-profile", $PerfilSaida, "--out", "$Entrega\$nome", "--root", $Raiz, "--flat-reviewable") + $daVez)
-        $quantas = Confirmar @("--attempt", $nome, $manifesto, $vered, "$Entrega\$nome")
-        if ($quantas -gt 0) { break }
-    }
+    $quantas = Entrar "passada-$k" $manifesto "$R\ia" $vered $R "" $Sem
     $Manifestos += $manifesto
     if ($quantas -eq 0) { Write-Host "   ninguém mais encaixa nas vizinhas"; break }
 }
-Get-ChildItem $Entrega -Directory | Where-Object { $_.Name -like "*-plana" -or $_.Name -like "passada-*" } |
+Get-ChildItem $Entrega -Directory | Where-Object { $_.Name -like "*-plana" -or $_.Name -like "passada-*" -or $_.Name -like "ajuste-*" } |
     Get-ChildItem -File -Filter "*.tif" | Remove-Item
 
 if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
     $Leia = @($Final, "--cascade", $Cascata, "--out", "$Final\LEIA-ME.txt", "--lot-id", $Lote, "--modelpack", $ModelPack)
-    foreach ($m in ($Manifestos + @(Get-ChildItem $Alternativas -Directory -Filter "$Lote-vizinhas-*" | ForEach-Object { "$($_.FullName)\manifest.json" }) | Where-Object { Test-Path $_ } | Select-Object -Unique)) { $Leia += @("--manifest", $m) }
-    if (@($Tentativas | Where-Object { $_.nome -like "*-loftr" }).Count -gt 0) { $Leia += @("--modelpack", $ModelPackLoftr) }
+    foreach ($m in (@($Base) + $Manifestos + @(Get-ChildItem $Alternativas -Directory -Filter "$Lote-vizinhas-*" | ForEach-Object { "$($_.FullName)\manifest.json" }) + @(Get-ChildItem $Alternativas -Directory -Filter "$Lote-ajuste-*" | ForEach-Object { "$($_.FullName)\manifest.json" }) | Where-Object { Test-Path $_ } | Select-Object -Unique)) { $Leia += @("--manifest", $m) }
+    if ($PackLoftr -or @($Tentativas | Where-Object { $_.nome -like "*-loftr" }).Count -gt 0) { $Leia += @("--modelpack", $ModelPackLoftr) }
     $Leia += @("--page", "$Final\resultados.html")
     if ($Posicoes) { $Leia += @("--positions", $Posicoes) }
     if ($Informacoes) { $Leia += @("--info", $Informacoes) }

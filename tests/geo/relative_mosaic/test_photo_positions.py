@@ -115,10 +115,12 @@ def test_the_lot_scripts_go_from_the_triage_to_the_cascade() -> None:
     )
     flat = (ROOT / "infra/lots/lote-completar.ps1").read_text(encoding="utf-8")
     # the flat ones first, then the passes with the photos beside as the reference (D17)
-    steps = ("render-$($t.nome)-plana", 'Ops "lot-neighbours"', 'Ops "georef-run"')
-    steps += ('Ops "georef-verify"', "render-$veredito", 'Ops "lot-readme"')
-    order = [flat.index(step) for step in steps]
-    assert order == sorted(order) and flat.count('"--flat-reviewable"') == 2
+    steps = ('"$($t.nome)-plana", $t.manifesto', 'Ops "lot-neighbours"', 'Ops "georef-run"')
+    steps += ('Ops "georef-verify"', 'Entrar "passada-$k"', 'Ops "lot-readme"')
+    at = 0
+    for step in steps:
+        at = flat.index(step, at)
+    assert flat.count('"--flat-reviewable"') == 2
     assert flat.count("Confirmar $Propostas") == 1 and 'Ops "neighbour-confirm"' in flat
 
 

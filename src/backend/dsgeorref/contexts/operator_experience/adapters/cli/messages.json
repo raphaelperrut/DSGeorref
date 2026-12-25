@@ -2095,6 +2095,22 @@
     "arg.anchor_crs": {
       "en": "the projected CRS of the anchors (default: the SIRGAS 2000 / UTM zone)",
       "pt-BR": "o CRS projetado das âncoras (padrão: o fuso UTM SIRGAS 2000 da área)"
+    },
+    "cmd.ops.lot-look-again": {
+      "en": "pairs for the photos without a file, around where the adjusted mosaic says they fall (EPIC-099)",
+      "pt-BR": "pares para as fotos sem arquivo, em volta de onde o mosaico ajustado diz que elas caem (EPIC-099)"
+    },
+    "arg.lota_manifests": {
+      "en": "the lot's manifest, then the ones the cascade derived from it",
+      "pt-BR": "o manifesto do lote e, depois, os que a cascata derivou dele"
+    },
+    "arg.lota_adjusted": {
+      "en": "the anchored-mosaic document of relative-mosaic-adjust",
+      "pt-BR": "o documento anchored-mosaic do relative-mosaic-adjust"
+    },
+    "arg.lota_out": {
+      "en": "new folder for the manifest",
+      "pt-BR": "pasta nova para o manifesto"
     }
   },
   "argparse": {

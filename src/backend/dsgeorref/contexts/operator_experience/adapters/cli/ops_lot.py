@@ -69,6 +69,7 @@ RETRY = "dsgeorref.contexts.result_reporting.adapters.lot.retry"
 MANIFEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_manifest"
 README = "dsgeorref.contexts.result_reporting.adapters.lot.readme"
 NEIGHBOURS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_neighbours"
+AGAIN = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_again"
 REFERENCES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_references"
 LOT_MODULES = {
     "lot-results": LOT_VIEW,
@@ -77,6 +78,7 @@ LOT_MODULES = {
     "lot-readme": README,
     "lot-references": REFERENCES,
     "lot-neighbours": NEIGHBOURS,
+    "lot-look-again": AGAIN,
 }
 LOT_CALLS: dict[str, Any] = {
     "lot-readme": lambda mod, a: mod.readme_file(  # EPIC-101
@@ -117,6 +119,10 @@ LOT_CALLS: dict[str, Any] = {
     "lot-neighbours": lambda mod, a: mod.neighbours_file(  # EPIC-101
         Path(a.manifest),
         {"check": a.check, "final": a.final, "out": a.out, "root": a.root, "env": a.env},
+    ),
+    "lot-look-again": lambda mod, a: mod.again_file(  # EPIC-099
+        [Path(m) for m in a.manifests],
+        {"adjusted": a.adjusted, "check": a.check, "out": a.out, "root": a.root, "env": a.env},
     ),
     "lot-references": lambda mod, a: mod.references_file(  # EPIC-101
         Path(a.positions),
@@ -168,11 +174,22 @@ def _references_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--tries", type=int, default=3, help=m("arg.lotr_tries"))
 
 
+def _again_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("manifests", nargs="+", help=m("arg.lota_manifests"))
+    leaf.add_argument("--adjusted", required=True, help=m("arg.lota_adjusted"))
+    leaf.add_argument("--check", required=True, help=m("arg.neighbour_check"))
+    leaf.add_argument("--out", required=True, help=m("arg.lota_out"))
+    leaf.add_argument("--root", help=m("arg.corpus_root"))
+
+
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3), lot-manifest (operational lot) and
     lot-readme (EPIC-101)."""
     if action == "lot-manifest":
         _manifest_arguments(leaf, m)
+        return
+    if action == "lot-look-again":
+        _again_arguments(leaf, m)
         return
     if action == "lot-references":
         _references_arguments(leaf, m)
