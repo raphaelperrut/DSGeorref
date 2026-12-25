@@ -265,8 +265,8 @@ REQ-RES-001,FUNCIONAL,P0,ADR-039,EPIC-019/EPIC-040,STORY-0105/STORY-0240,test_re
 REQ-RET-001,NAO_FUNCIONAL,P0,ADR-012,EPIC-049/EPIC-073,STORY-0296/STORY-0457,test_retention_policy_protected_lineage_hold_dry_run,PENDING
 REQ-REV-003,FUNCIONAL,P0,ADR-048,EPIC-024/EPIC-049/EPIC-062,STORY-0138/STORY-0299/STORY-0386,test_correctionset_new_attempt_full_sgv_immutable_history,PENDING
 REQ-REV-004,FUNCIONAL,P1,ADR-048,EPIC-062/EPIC-064,STORY-0388/STORY-0399,test_review_queue_explainable_priority_no_bulk_approval,PENDING
-REQ-RMQ-001,FUNCIONAL,P0,ADR-036,EPIC-040/EPIC-103,STORY-0239/STORY-0641,test_relative_mosaic_resource_preflight_budgets_admission_and_no_quality_relaxation,PENDING
-REQ-RMQ-002,NAO_FUNCIONAL,P0,ADR-009,EPIC-049/EPIC-103,STORY-0297/STORY-0641,test_persistence_classes_recomputability_lineage_retention_and_resume,PENDING
+REQ-RMQ-001,FUNCIONAL,P0,ADR-036,EPIC-040/EPIC-103,STORY-0239/STORY-0641,test_relative_mosaic_resource_preflight_budgets_admission_and_no_quality_relaxation,ACCEPTED
+REQ-RMQ-002,NAO_FUNCIONAL,P0,ADR-009,EPIC-049/EPIC-103,STORY-0297/STORY-0641,test_persistence_classes_recomputability_lineage_retention_and_resume,ACCEPTED
 REQ-RMQ-003,FUNCIONAL,P1,ADR-036,EPIC-098/EPIC-103,STORY-0607/STORY-0642,test_virtual_canonical_preview_and_on_demand_tiled_materialization,ACCEPTED
 REQ-RMQ-004,FUNCIONAL,P0,ADR-039,EPIC-075/EPIC-103,STORY-0470/STORY-0641,test_quota_pinning_dependency_aware_eviction_dry_run_and_recompute_plan,PENDING
 REQ-RMR-001,FUNCIONAL,P1,ADR-050,EPIC-037/EPIC-070/EPIC-102,STORY-0743/STORY-0439/STORY-0634,test_relative_mosaic_report_snapshots_current_view_and_history,PENDING

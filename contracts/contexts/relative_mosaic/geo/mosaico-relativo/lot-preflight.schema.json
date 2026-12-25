@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/lot-preflight/1.0.0",
+  "title": "LotPreflight",
+  "description": "EPIC-103 (ADR-077 D1). Se um lote cabe, por disco e na memória. peak é o máximo que o disco segura ao mesmo tempo; stays, o que fica no fim. Só admite ou recusa: não propõe mudança nenhuma no processamento.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "role",
+    "profile",
+    "photos",
+    "unreadable",
+    "units",
+    "disks",
+    "memory",
+    "verdict"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "role": {
+      "const": "admission"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "photos": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "unreadable": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pixel",
+        "sample",
+        "photo",
+        "scene",
+        "lot"
+      ],
+      "properties": {
+        "pixel": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sample": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "photo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scene": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lot": {
+          "const": 1
+        }
+      }
+    },
+    "disks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "disk",
+          "free_bytes",
+          "reserve_bytes",
+          "peak_likely",
+          "peak_high",
+          "stays_likely",
+          "stays_high",
+          "verdict",
+          "missing_bytes",
+          "items"
+        ],
+        "properties": {
+          "disk": {
+            "type": "string",
+            "minLength": 1
+          },
+          "free_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reserve_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "peak_likely": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "peak_high": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stays_likely": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stays_high": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verdict": {
+            "enum": [
+              "fits",
+              "tight",
+              "does_not_fit"
+            ]
+          },
+          "missing_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "likely_bytes",
+                "high_bytes",
+                "have_bytes",
+                "stays"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "likely_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "high_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "have_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "stays": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total_bytes",
+        "available_bytes",
+        "verdict",
+        "steps"
+      ],
+      "properties": {
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "available_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verdict": {
+          "enum": [
+            "fits",
+            "tight",
+            "does_not_fit"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step",
+              "likely_bytes",
+              "high_bytes",
+              "verdict"
+            ],
+            "properties": {
+              "step": {
+                "type": "string",
+                "minLength": 1
+              },
+              "likely_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "high_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "verdict": {
+                "enum": [
+                  "fits",
+                  "tight",
+                  "does_not_fit"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "fits",
+        "tight",
+        "does_not_fit"
+      ]
+    }
+  }
+}

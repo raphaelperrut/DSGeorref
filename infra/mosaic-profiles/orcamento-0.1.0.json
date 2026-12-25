@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "orcamento-0.1.0",
+  "provisional": true,
+  "note": "EPIC-103 Lote 1 (ADR-077 D1). Medido nos arquivos do lote de 103 fotos do AST10-CG; conferido na entrega das 14 de Piracanjuba, que não entrou na conta (benchmark-epic-103-orcamento.json). bytes é [provável, máximo].",
+  "reserve_gb": 10,
+  "scene_km": 80,
+  "items": [
+    {
+      "id": "mosaic",
+      "place": "search",
+      "folder": "mosaico",
+      "per": "pixel",
+      "bytes": [
+        0.3,
+        0.6
+      ],
+      "stays": true,
+      "done": "mosaico/mosaico-relativo.json",
+      "note": "mosaico relativo na resolução das fotos"
+    },
+    {
+      "id": "groups",
+      "place": "search",
+      "folder": "grupos",
+      "per": "pixel",
+      "bytes": [
+        0.5,
+        1.1
+      ],
+      "stays": false,
+      "done": "posicoes.json",
+      "note": "os mosaicos dos grupos, apagados quando a busca acaba"
+    },
+    {
+      "id": "analysis",
+      "place": "analysis",
+      "folder": ".",
+      "per": "lot",
+      "bytes": [
+        16500000000,
+        17500000000
+      ],
+      "stays": true,
+      "note": "3.055 folhas, 5,4 MB cada; uma vez só, para qualquer lote"
+    },
+    {
+      "id": "scenes",
+      "place": "scenes",
+      "folder": "cenas",
+      "per": "scene",
+      "bytes": [
+        2650000000,
+        5300000000
+      ],
+      "stays": true,
+      "note": "CBERS-4A pancromática inteira; o máximo é o dobro de cenas"
+    },
+    {
+      "id": "delivery",
+      "place": "cascade",
+      "folder": "entrega/final",
+      "per": "sample",
+      "bytes": [
+        1.55,
+        1.7
+      ],
+      "stays": true,
+      "note": "GeoTIFF nos dois sistemas de coordenadas, com as validades"
+    },
+    {
+      "id": "attempts",
+      "place": "cascade",
+      "folder": "entrega/tentativas",
+      "per": "sample",
+      "bytes": [
+        0.8,
+        1.7
+      ],
+      "stays": false,
+      "note": "GeoTIFFs das outras tentativas, apagados no fim: medido de 1,5 a 1,8 imagem por foto, com a que vale"
+    },
+    {
+      "id": "points",
+      "place": "cascade",
+      "folder": "entrega/pontos",
+      "per": "photo",
+      "bytes": [
+        5500000,
+        10000000
+      ],
+      "stays": true,
+      "note": "pontos, vereditos e relatórios"
+    },
+    {
+      "id": "other_references",
+      "place": "cascade",
+      "folder": "referencias",
+      "per": "lot",
+      "bytes": [
+        600000000,
+        2500000000
+      ],
+      "stays": true,
+      "note": "cenas Landsat e recortes de referência"
+    }
+  ],
+  "memory": [
+    {
+      "step": "relative-mosaic",
+      "place": "search",
+      "bytes": [
+        700000000,
+        1500000000
+      ]
+    },
+    {
+      "step": "loftr-search",
+      "place": "search",
+      "bytes": [
+        3500000000,
+        4500000000
+      ]
+    },
+    {
+      "step": "lightglue",
+      "place": "cascade",
+      "bytes": [
+        3200000000,
+        4000000000
+      ]
+    },
+    {
+      "step": "loftr",
+      "place": "cascade",
+      "bytes": [
+        3500000000,
+        4500000000
+      ]
+    },
+    {
+      "step": "georef-render",
+      "place": "cascade",
+      "bytes": [
+        500000000,
+        1000000000
+      ]
+    }
+  ]
+}

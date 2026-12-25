@@ -8,6 +8,9 @@
 # 3. lote-cascata.ps1 com -Baixar: CBERS, depois Landsat TM baixado do INPE para as fotos que
 #    faltam, a conferência entre vizinhas e entrega\final.
 #
+# Antes de começar, confere se cabe no disco e na memória (lote-cabe.ps1, EPIC-103) e para se não
+# couber; -SeguirMesmoAssim continua e -ReservaGB muda os 10 GB que ficam livres.
+#
 # Se a cascata parar no meio, o mesmo comando a refaz numa pasta nova (cascata-2, cascata-3...).
 # As fotos e -Saida precisam estar no mesmo disco.
 #
@@ -33,6 +36,8 @@ param(
     [switch]$Cuda,
     [switch]$SemAjuste,
     [string]$PackTexto = "",
+    [double]$ReservaGB = -1,
+    [switch]$SeguirMesmoAssim,
     [int]$Threads = 4
 )
 
@@ -71,6 +76,8 @@ if ($Entregue) {
     [System.IO.File]::WriteAllText($Posicoes, ($lugares | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
 }
 
+& "$PSScriptRoot\lote-cabe.ps1" -Fotos $FotosDir -Posicoes $Posicoes -Cenas "$SaidaDir\cbers" -Cascata "$SaidaDir\cascata-nova" -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
+
 # As CBERS da área
 $Referencias = "$SaidaDir\cbers"
 New-Item -ItemType Directory -Force $Referencias | Out-Null
@@ -98,5 +105,6 @@ $Relativas = @($Cenas | ForEach-Object { $_.Substring($Raiz.Length) })
 & "$PSScriptRoot\lote-cascata.ps1" -Raiz $Raiz -Fotos $FotosDir.Substring($Raiz.Length) -Cenas $Relativas `
     -Decada $Decada -Pack $Pack -PackLoftr $PackLoftr -Projeto $Projeto -Saida $Cascata `
     -Lote "$Lote-$n" -Posicoes $Posicoes -Pastas $Pastas -Alternativas "$SaidaDir\alternativas" `
-    -Baixar -Informacoes $Informacoes -Threads $Threads -SemAjuste:$SemAjuste -PackTexto $PackTexto -Mosaico "$Onde\mosaico"
+    -Baixar -Informacoes $Informacoes -Threads $Threads -SemAjuste:$SemAjuste -PackTexto $PackTexto -Mosaico "$Onde\mosaico" `
+    -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
 Write-Host "Entrega: $Cascata\entrega\final"

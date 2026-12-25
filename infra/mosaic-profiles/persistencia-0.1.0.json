@@ -1,0 +1,230 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "persistencia-0.1.0",
+  "provisional": true,
+  "note": "EPIC-103 Lote 1 (ADR-077 D2). O primeiro tipo cujo padrão casa vale. class é o que o arquivo é quando nenhum estado de needed_while vale. minutes_per_gb medido no lote das 103 fotos; null onde não foi medido.",
+  "kinds": [
+    {
+      "id": "delivery",
+      "match": [
+        "cascata*/entrega/final/**"
+      ],
+      "class": "authoritative",
+      "needed_while": [],
+      "made_from": [
+        "attempt_images"
+      ],
+      "redo": null,
+      "note": "a entrega: nunca é apagada"
+    },
+    {
+      "id": "attempt_images",
+      "match": [
+        "cascata*/entrega/rodada-*/*.tif",
+        "cascata*/entrega/passada-*/*.tif",
+        "cascata*/entrega/ajuste-*/*.tif"
+      ],
+      "class": "disposable",
+      "needed_while": [
+        "cascading"
+      ],
+      "made_from": [
+        "scenes",
+        "references"
+      ],
+      "redo": {
+        "by": "georef-render",
+        "minutes_per_gb": 13,
+        "download": false
+      },
+      "note": "GeoTIFFs das tentativas que não valeram"
+    },
+    {
+      "id": "broken_downloads",
+      "match": [
+        "**/.quarentena/**"
+      ],
+      "class": "disposable",
+      "needed_while": [
+        "fetching",
+        "cascading"
+      ],
+      "made_from": [],
+      "redo": {
+        "by": "lot-references",
+        "minutes_per_gb": null,
+        "download": true
+      },
+      "note": "pedaços de um download que não terminou"
+    },
+    {
+      "id": "scenes",
+      "match": [
+        "cbers/cenas/**/*.tif",
+        "cbers/cenas/**/*.tiff"
+      ],
+      "class": "recomputable",
+      "needed_while": [
+        "fetching",
+        "cascading",
+        "missing"
+      ],
+      "made_from": [],
+      "redo": {
+        "by": "lot-references",
+        "minutes_per_gb": null,
+        "download": true
+      },
+      "note": "CBERS da área"
+    },
+    {
+      "id": "other_scenes",
+      "match": [
+        "cascata*/rodada-*/cenas/**/*.tif",
+        "cascata*/rodada-*/cenas/**/*.tiff"
+      ],
+      "class": "recomputable",
+      "needed_while": [
+        "cascading",
+        "missing"
+      ],
+      "made_from": [],
+      "redo": {
+        "by": "reference-prepare",
+        "minutes_per_gb": null,
+        "download": true
+      },
+      "note": "Landsat e outras, baixadas por rodada"
+    },
+    {
+      "id": "references",
+      "match": [
+        "alternativas/**/*.tif"
+      ],
+      "class": "recomputable",
+      "needed_while": [
+        "cascading",
+        "missing"
+      ],
+      "made_from": [
+        "scenes",
+        "other_scenes"
+      ],
+      "redo": {
+        "by": "reference-prepare",
+        "minutes_per_gb": null,
+        "download": false
+      },
+      "note": "recortes, pontes e vizinhas usados como referência"
+    },
+    {
+      "id": "masks",
+      "match": [
+        "cascata*/rodada-*/mascaras/**/*.tif",
+        "cascata*/ajuste/mascaras-*/**/*.tif"
+      ],
+      "class": "recomputable",
+      "needed_while": [
+        "cascading",
+        "missing"
+      ],
+      "made_from": [],
+      "redo": {
+        "by": "georef-masks",
+        "minutes_per_gb": null,
+        "download": false
+      }
+    },
+    {
+      "id": "group_mosaics",
+      "match": [
+        "onde/grupos/**/*.tif"
+      ],
+      "class": "disposable",
+      "needed_while": [
+        "searching"
+      ],
+      "made_from": [
+        "mosaic"
+      ],
+      "redo": {
+        "by": "relative-mosaic-groups",
+        "minutes_per_gb": 5,
+        "download": false
+      }
+    },
+    {
+      "id": "mosaic",
+      "match": [
+        "onde/mosaico/**/*.tif"
+      ],
+      "class": "recomputable",
+      "needed_while": [
+        "searching"
+      ],
+      "made_from": [],
+      "redo": {
+        "by": "relative-mosaic",
+        "minutes_per_gb": 5,
+        "download": false
+      },
+      "note": "a imagem; o mosaico em si é o mosaico-relativo.json, que é definitivo"
+    },
+    {
+      "id": "search_cache",
+      "match": [
+        "onde/buscas/**/cache/**"
+      ],
+      "class": "recomputable",
+      "needed_while": [
+        "searching"
+      ],
+      "made_from": [],
+      "redo": {
+        "by": "reference-triage",
+        "minutes_per_gb": null,
+        "download": false
+      }
+    },
+    {
+      "id": "analysis",
+      "match": [
+        "analise/**/*.npz",
+        "analise/**/*.parte",
+        "analise/**/conteudo.json"
+      ],
+      "class": "recomputable",
+      "needed_while": [
+        "searching"
+      ],
+      "made_from": [],
+      "redo": {
+        "by": "reference-triage --features",
+        "minutes_per_gb": 20,
+        "download": false
+      },
+      "note": "serve para qualquer lote; o tempo é na CPU"
+    },
+    {
+      "id": "records",
+      "match": [
+        "**/*.json",
+        "**/*.jsonl",
+        "**/*.txt",
+        "**/*.csv",
+        "**/*.html",
+        "**/*.gpkg",
+        "**/*.geojson",
+        "**/*.points",
+        "**/*.md",
+        "**/*.log",
+        "onde/**/previa.jpg"
+      ],
+      "class": "authoritative",
+      "needed_while": [],
+      "made_from": [],
+      "redo": null,
+      "note": "pontos, vereditos, relatórios e documentos"
+    }
+  ]
+}

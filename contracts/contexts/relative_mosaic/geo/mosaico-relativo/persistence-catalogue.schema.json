@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/persistence-catalogue/1.0.0",
+  "title": "PersistenceCatalogue",
+  "description": "EPIC-103 (ADR-077 D2). O que cada arquivo de um lote é. O primeiro tipo cujo padrão casa vale. class é a classe em repouso; em qualquer estado de needed_while, o arquivo é needed. made_from é a linhagem; redo, como e a que custo se refaz.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "kinds"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kinds": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "match",
+          "class",
+          "needed_while",
+          "made_from",
+          "redo"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "match": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "class": {
+            "enum": [
+              "authoritative",
+              "recomputable",
+              "disposable"
+            ]
+          },
+          "needed_while": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "searching",
+                "fetching",
+                "cascading",
+                "missing"
+              ]
+            }
+          },
+          "made_from": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "redo": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "by",
+                  "minutes_per_gb",
+                  "download"
+                ],
+                "properties": {
+                  "by": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minutes_per_gb": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "download": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

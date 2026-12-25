@@ -2199,6 +2199,70 @@
     "arg.edit_accept": {
       "en": "make the edit this preview describes",
       "pt-BR": "fazer a edição que esta prévia descreve"
+    },
+    "cmd.ops.lot-preflight": {
+      "en": "whether a lot fits the disks and the memory, before anything is made (EPIC-103)",
+      "pt-BR": "se um lote cabe nos discos e na memória, antes de fazer qualquer coisa (EPIC-103)"
+    },
+    "cmd.ops.lot-inventory": {
+      "en": "what each file of a lot is, what needs it and what making it again costs (EPIC-103)",
+      "pt-BR": "o que é cada arquivo de um lote, quem precisa dele e quanto custa refazê-lo (EPIC-103)"
+    },
+    "arg.fit_photos": {
+      "en": "the folder with the photos",
+      "pt-BR": "a pasta com as fotos"
+    },
+    "arg.fit_profile": {
+      "en": "the budget profile (official: infra/mosaic-profiles)",
+      "pt-BR": "o perfil do orçamento (oficial: infra/mosaic-profiles)"
+    },
+    "arg.fit_search": {
+      "en": "where the search will write",
+      "pt-BR": "onde a busca vai gravar"
+    },
+    "arg.fit_analysis": {
+      "en": "where the analysis of Brazil is kept",
+      "pt-BR": "onde fica a análise guardada do Brasil"
+    },
+    "arg.fit_scenes": {
+      "en": "where the reference scenes will be downloaded",
+      "pt-BR": "onde as cenas de referência serão baixadas"
+    },
+    "arg.fit_cascade": {
+      "en": "where the cascade will write",
+      "pt-BR": "onde a cascata vai gravar"
+    },
+    "arg.fit_positions": {
+      "en": "the position of each photo (posicoes.json); only these count",
+      "pt-BR": "a posição de cada foto (posicoes.json); só essas contam"
+    },
+    "arg.fit_gsd": {
+      "en": "metres per pixel of the photos, when no position is known",
+      "pt-BR": "metros por pixel das fotos, quando não há posições"
+    },
+    "arg.fit_reserve": {
+      "en": "GB that must stay free on each disk (default: the profile's)",
+      "pt-BR": "GB que precisam continuar livres em cada disco (padrão: o do perfil)"
+    },
+    "arg.fit_out": {
+      "en": "where to write the lot-preflight document",
+      "pt-BR": "onde gravar o documento lot-preflight"
+    },
+    "arg.keep_folder": {
+      "en": "the folder of the lot, or of one cascade",
+      "pt-BR": "a pasta do lote, ou de uma cascata"
+    },
+    "arg.keep_profile": {
+      "en": "the persistence catalogue (official: infra/mosaic-profiles)",
+      "pt-BR": "o catálogo de persistência (oficial: infra/mosaic-profiles)"
+    },
+    "arg.keep_out": {
+      "en": "where to write the lot-inventory document (a new file)",
+      "pt-BR": "onde gravar o documento lot-inventory (arquivo novo)"
+    },
+    "arg.keep_analysis": {
+      "en": "the kept analysis of Brazil, counted too",
+      "pt-BR": "a análise guardada do Brasil, contada também"
     }
   },
   "argparse": {

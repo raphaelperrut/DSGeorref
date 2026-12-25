@@ -1,0 +1,77 @@
+{
+  "benchmark": "epic-103-orcamento",
+  "date": "2026-12-25",
+  "profile": "infra/mosaic-profiles/orcamento-0.1.0.json",
+  "method": "Tamanhos dos arquivos já gravados no computador do Owner, só lidos; nada foi processado de novo. A taxa da entrega saiu do primeiro lote e foi conferida no segundo, que não entrou na conta. A do mosaico varia mais (0,25 e 0,42 byte por pixel), e o perfil fica entre os dois, com o máximo acima. attempts conta as imagens que as rodadas geraram, pelos relatórios que ficaram: as GeoTIFFs das que não valeram já tinham sido apagadas. A memória foi medida na sessão, com o pico do processo.",
+  "lots": [
+    {
+      "lot": "AST10-CG",
+      "role": "calibration",
+      "photos": 103,
+      "pixels": 2974040934,
+      "bands": 3,
+      "bytes": {
+        "mosaic": 745319716,
+        "delivery": 13565195555,
+        "scenes": 7849635241,
+        "other_scenes_and_references": 547654666,
+        "points": 540000000
+      },
+      "scenes": 3,
+      "scenes_used": 2,
+      "group_canvas_ratio": 1.75,
+      "renders": {
+        "cascata": {
+          "photos": 94,
+          "renders": 145
+        },
+        "cascata-2": {
+          "photos": 9,
+          "renders": 16
+        }
+      }
+    },
+    {
+      "lot": "Piracanjuba",
+      "role": "check",
+      "photos": 14,
+      "pixels": 448326128,
+      "bands": 3,
+      "bytes": {
+        "mosaic": 187179285,
+        "delivery": 2055000000
+      }
+    }
+  ],
+  "memory": [
+    {
+      "step": "georef-estimation-sweep (DISK + LightGlue)",
+      "peak_mib": 2994,
+      "photo": "5360 x 5360, 3 bandas",
+      "threads": 4
+    },
+    {
+      "step": "relative-mosaic",
+      "peak_mib": 648,
+      "photo": "4 fotos de 5360 x 5360, 3 bandas"
+    },
+    {
+      "step": "georef-verify",
+      "peak_mib": 629
+    },
+    {
+      "step": "georef-render",
+      "peak_mib": 439
+    },
+    {
+      "step": "LoFTR (ADR-074)",
+      "peak_mib": 3380,
+      "note": "3,3 GB com quatro ladrilhos, medido no EPIC-112"
+    }
+  ],
+  "limits": [
+    "Dois lotes, os dois do AST-10 em 600 dpi e três bandas.",
+    "O número de cenas antes da busca é suposto: o catálogo só é consultado depois.",
+    "A memória no Windows não foi medida."
+  ]
+}

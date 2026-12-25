@@ -37,6 +37,8 @@
 # -Alternativas é onde ficam as referências preparadas, dentro de -Raiz (padrão: alternativas).
 # Depois disso, os GeoTIFFs das tentativas que não valeram são apagados (os relatórios ficam);
 # -ManterTentativas não apaga nada.
+# Antes de começar, confere se cabe no disco e na memória (lote-cabe.ps1, EPIC-103) e para se não
+# couber; -SeguirMesmoAssim continua e -ReservaGB muda os 10 GB que ficam livres.
 #
 #   .\infra\lots\lote-cascata.ps1 -Raiz C:\...\piracanjuba -Fotos fotos `
 #     -Cenas cbers\A.tiff, cbers\B.tiff -Decada 1960 -Pack C:\...\disk-lightglue-onnx-1.0.0 `
@@ -66,6 +68,8 @@ param(
     [switch]$SemAjuste,
     [string]$PackTexto = "",
     [string]$Mosaico = "",
+    [double]$ReservaGB = -1,
+    [switch]$SeguirMesmoAssim,
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json"
 )
 
@@ -75,6 +79,7 @@ if ($PackTexto -and -not (Test-Path $PackTexto)) { throw "não encontrado: $Pack
 $Rodada0 = "$Saida\rodada-0"
 if (-not $Alternativas) { $Alternativas = "$Raiz\alternativas" }
 if ($Dica.Count -eq 0 -and -not $Posicoes) { throw "diga onde o lote cai: -Dica por foto, ou -Posicoes (lote-nacional.ps1)" }
+& "$PSScriptRoot\lote-cabe.ps1" -Fotos (Join-Path $Raiz $Fotos) -Posicoes $Posicoes -Cascata $Saida -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
 & "$PSScriptRoot\lote-operacional.ps1" -Raiz $Raiz -Fotos $Fotos -Cenas $Cenas -Decada $Decada `
     -Pack $Pack -Projeto $Projeto -Saida $Rodada0 -Lote "$Lote-0" -JanelaKm $JanelaKm `
     -Threads $Threads -Dica $Dica -Posicoes $Posicoes -PackLoftr $PackLoftr

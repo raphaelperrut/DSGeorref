@@ -8319,7 +8319,7 @@
         "EPIC-103"
       ],
       "evidence_or_test": "test_relative_mosaic_resource_preflight_budgets_admission_and_no_quality_relaxation",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Operations",
       "file": "REQ-RMQ-001-a-operacao-deve-executar-preflight-de-recursos-e-ser-admitida-por-budget.md",
       "owning_context": "BC-014",
@@ -8350,7 +8350,7 @@
         "EPIC-103"
       ],
       "evidence_or_test": "test_persistence_classes_recomputability_lineage_retention_and_resume",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/Operations",
       "file": "REQ-RMQ-002-intermediarios-devem-possuir-classe-de-persistencia-recomputabilidade-de.md",
       "owning_context": "BC-013",

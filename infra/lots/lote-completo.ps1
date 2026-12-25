@@ -13,6 +13,9 @@
 # As fotos que faltam são procuradas de novo pelo mosaico ajustado (EPIC-099); -SemAjuste desliga.
 # -PackTexto é opcional: veja lote-entrega.ps1.
 #
+# Antes de começar, confere se cabe no disco e na memória (lote-cabe.ps1, EPIC-103) e para se não
+# couber; -SeguirMesmoAssim continua e -ReservaGB muda os 10 GB que ficam livres.
+#
 # Se parar, o mesmo comando continua: a busca e os downloads prontos não se repetem; a cascata
 # recomeça numa pasta nova.
 # As fotos e -Saida precisam estar no mesmo disco. O computador não dorme enquanto isto roda.
@@ -39,6 +42,8 @@ param(
     [switch]$SemAjuste,
     [string]$PackTexto = "",
     [switch]$SemAtualizar,
+    [double]$ReservaGB = -1,
+    [switch]$SeguirMesmoAssim,
     [int]$Threads = 4
 )
 
@@ -72,11 +77,14 @@ if ($Cuda) {
     }
 }
 
+& "$PSScriptRoot\lote-cabe.ps1" -Fotos $Fotos -GsdFoto $GsdFoto -Saida $Saida -Analise $Analise -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
+
 $Inicio = Get-Date
 $Onde = "$Saida\onde"
 Write-Host "=== 1 de 2: onde o lote cai"
 & "$PSScriptRoot\lote-nacional.ps1" -Fotos $Fotos -GsdFoto $GsdFoto -Brasil $Brasil -Analise $Analise `
-    -Pack $Pack -PackLoftr $PackLoftr -Saida $Onde -Folha $Folha -Threads $Threads
+    -Pack $Pack -PackLoftr $PackLoftr -Saida $Onde -Folha $Folha -Threads $Threads `
+    -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
 $Achadas = @((Get-Content -Raw -Encoding utf8 "$Onde\posicoes.json" | ConvertFrom-Json).photos)
 if ($Achadas.Count -eq 0) { throw "a busca não achou o lugar: não há o que georreferenciar" }
 
@@ -94,5 +102,6 @@ Write-Host "=== 2 de 2: referências, casamento e entrega"
 if (-not (Test-Path "$PSScriptRoot\lote-entrega.ps1")) { throw "falta lote-entrega.ps1: faça git pull e rode o mesmo comando de novo" }
 & "$PSScriptRoot\lote-entrega.ps1" -Fotos $Fotos -Onde $Onde -Decada $Decada -Pack $Pack `
     -PackLoftr $PackLoftr -Projeto $Projeto -Saida $Saida -Lote $Lote -Informacoes $Informacoes `
-    -Threads $Threads -SemAjuste:$SemAjuste -PackTexto $PackTexto
+    -Threads $Threads -SemAjuste:$SemAjuste -PackTexto $PackTexto `
+    -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
 Write-Host "Tempo total: $([math]::Round(((Get-Date) - $Inicio).TotalHours, 1)) h"

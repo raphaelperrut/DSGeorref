@@ -19,6 +19,9 @@
 # qualquer lote. Se parar no meio, o mesmo comando continua de onde estava. No fim, os mosaicos
 # dos grupos, que não servem para mais nada, são apagados (-ManterGrupos não apaga).
 #
+# Antes de começar, confere se cabe no disco e na memória (lote-cabe.ps1, EPIC-103) e para se não
+# couber; -SeguirMesmoAssim continua e -ReservaGB muda os 10 GB que ficam livres.
+#
 # Se os grupos não concordam, olhe buscas\*\triagem.gpkg e escolha: -Folha grupo-2=2336.
 # As faixas precisam correr perto de norte-sul: a busca vê o mosaico de pé e de cabeça para
 # baixo, a poucos graus. Para voo leste-oeste, ponha 90 e 270 em rotations_deg no perfil.
@@ -41,6 +44,8 @@ param(
     [string[]]$Folha = @(),
     [switch]$ManterGrupos,
     [switch]$Cuda,
+    [double]$ReservaGB = -1,
+    [switch]$SeguirMesmoAssim,
     [int]$Threads = 4
 )
 
@@ -60,6 +65,7 @@ $PerfilConfirma = "infra\triage-profiles\triagem-confirmacao-0.1.0.json"
 $ModelPack = "infra\ai\model-packs\disk-lightglue-onnx-1.0.0.json"
 $ModelPackLoftr = "infra\ai\model-packs\loftr-outdoor-onnx-1.0.0.json"
 $Registro = "infra\ai\matcher-registry.json"
+& "$PSScriptRoot\lote-cabe.ps1" -Fotos $Fotos -Busca $Saida -Analise $Analise -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
 New-Item -ItemType Directory -Force $Saida | Out-Null
 
 function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
