@@ -207,7 +207,7 @@ footer{background:var(--navy);color:#c9e1df;padding:24px 0;font-size:13px}
 <div class="hero-tags" id="tags"></div>
 </div></header>
 <nav class="needs-js"><div class="wrap nav-inner">
-<a href="#resumo">Resumo</a><a href="#explorar">Explorar fotos</a><a href="#metodo">Metodologia</a><a href="#qualidade">Qualidade</a><a href="#entradas">Entradas</a><a href="#arquivos">Arquivos e licenças</a>
+<a href="#resumo">Resumo</a><a href="#explorar">Explorar fotos</a><a href="#mosaico" id="to-mosaic">Mosaico</a><a href="#metodo">Metodologia</a><a href="#qualidade">Qualidade</a><a href="#entradas">Entradas</a><a href="#arquivos">Arquivos e licenças</a>
 <button type="button" id="print">Imprimir / PDF</button>
 </div></nav>
 <main class="wrap">
@@ -244,6 +244,17 @@ footer{background:var(--navy);color:#c9e1df;padding:24px 0;font-size:13px}
 <div class="card" style="margin-top:15px"><h3>Ficha de cada fotografia</h3><div class="photo-fiches" id="sheets"></div></div>
 </section>
 
+<section id="mosaico"><h2>Como as fotos se ligam</h2>
+<p class="sub">O mosaico foi montado só com as fotos, antes do georreferenciamento. Ele mostra quais se sobrepõem; não mede a posição no terreno.</p>
+<div class="grid split">
+<article class="card"><h3>Ligações entre as fotos</h3>
+<div class="legend"><span><i class="dot" style="background:#00786e"></i>sobreposição; mais grossa, mais pontos em comum</span><span><i class="dot" style="background:#a65f12"></i>única que prende a foto</span><span><i class="dot" style="background:#fff;border:2px solid #b03a5b"></i>sem ela, uma parte se solta</span></div>
+<svg class="map" id="links" role="group" aria-label="Ligações entre as fotos"></svg>
+<p class="sub" id="links-note" style="font-size:12px"></p></article>
+<article class="card"><h3>Partes do mosaico</h3><div class="tablewrap"><table><thead><tr><th>Parte</th><th>Fotos</th><th>Ligações</th><th>Resíduo (px)</th><th>Verificador</th></tr></thead><tbody id="parts"></tbody></table></div>
+<p class="sub" id="parts-note" style="font-size:12px;margin-top:10px"></p></article>
+</div></section>
+
 <section id="metodo"><h2>Como foi realizado</h2>
 <p class="sub">Toque em cada etapa para ler o que ela faz. As ilustrações são conceituais.</p>
 <div class="card"><div class="native-pipeline" id="steps">
@@ -273,6 +284,8 @@ footer{background:var(--navy);color:#c9e1df;padding:24px 0;font-size:13px}
 <article class="card"><h3>Licenças e créditos</h3><div id="licences"></div><p style="margin-top:12px">As licenças dos programas não se aplicam às imagens. Para elas valem as condições das fotografias de origem, a do modelo de terreno e os créditos.</p></article>
 </div></section>
 </div>
+<section id="historico" class="needs-js"><div class="card"><h3>Relatórios deste lote</h3><p class="sub">Esta página é o mais recente. Os anteriores ficam guardados como eram, na pasta "relatorios" do lote.</p>
+<div class="tablewrap"><table><thead><tr><th>Relatório</th><th>Fotos</th><th>Aceitas</th><th>Entraram</th><th>Saíram</th><th>Mudaram</th></tr></thead><tbody id="reports"></tbody></table></div></div></section>
 <section><div class="card"><details id="readme" open><summary>LEIA-ME.txt na íntegra</summary><pre class="source">{{README}}</pre></details></div></section>
 </main>
 <footer><div class="wrap" id="foot">DSGeorref</div></footer>
@@ -358,6 +371,40 @@ function drawMap() {
   out += `<text x="${W - 12}" y="18" text-anchor="end">N ↑</text><line x1="${W - 12 - bar}" x2="${W - 12}" y1="${H - 8}" y2="${H - 8}" stroke="#18343e" stroke-width="2"/><text x="${W - 12}" y="${H - 13}" text-anchor="end">${km} km</text>`;
   $('map').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('map').innerHTML = out;
+}
+
+function drawMosaic() {
+  const m = lot.mosaic;
+  if (!m || !m.parts.length) { $('mosaico').remove(); $('to-mosaic').remove(); return; }
+  const at = new Map(lot.photos.map(p => [p.name, p])), W = 520, pad = 26;
+  const lon = lot.photos.map(p => p.longitude), lat = lot.photos.map(p => p.latitude);
+  const west = Math.min(...lon), east = Math.max(...lon), south = Math.min(...lat), north = Math.max(...lat);
+  const cos = Math.cos((south + north) / 2 * Math.PI / 180);
+  const k = Math.min((W - 2 * pad) / ((east - west) * cos || 1e-9), 620 / (north - south || 1e-9), 1e5);
+  const H = (north - south) * k + 2 * pad, left = (W - (east - west) * cos * k) / 2;
+  const X = p => left + (p.longitude - west) * cos * k, Y = p => pad + (north - p.latitude) * k;
+  const single = new Set(m.parts.flatMap(p => p.single)), holding = new Set(m.parts.flatMap(p => p.holding));
+  const drawn = m.links.filter(([a, b]) => at.has(a) && at.has(b)), most = Math.max(1, ...drawn.map(l => l[2]));
+  const width = n => 1 + 4 * Math.sqrt(n / most);
+  const strokes = drawn.map(([a, b, n]) => {
+    const only = single.has(a) || single.has(b), p = at.get(a), q = at.get(b);
+    return `<line x1="${X(p)}" y1="${Y(p)}" x2="${X(q)}" y2="${Y(q)}" stroke="${only ? '#a65f12' : '#00786e'}" stroke-opacity="${only ? .95 : .45}" stroke-width="${width(n)}"><title>${esc(p.label)} e ${esc(q.label)}: ${n} pontos em comum</title></line>`;
+  });
+  const dots = lot.photos.map(p => `<g class="point" role="button" tabindex="0" data-name="${esc(p.name)}" aria-label="${esc(p.name)}"><title>${esc(p.name)}</title><circle cx="${X(p)}" cy="${Y(p)}" r="${lot.photos.length > 60 ? 4 : 6}" fill="${color(p)}"${holding.has(p.name) ? ' style="stroke:#b03a5b;stroke-width:3"' : ''}/>${lot.photos.length <= 30 ? `<text x="${X(p) + 8}" y="${Y(p) + 4}">${esc(p.label)}</text>` : ''}</g>`);
+  $('links').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('links').innerHTML = strokes.join('') + dots.join('');
+  const away = m.links.length - drawn.length;
+  $('links-note').textContent = 'Cada foto está no lugar em que foi entregue.' + (away ? ` ${plural(away, 'ligação não aparece', 'ligações não aparecem')}, porque uma das fotos está sem arquivo.` : '');
+  const words = {accepted: ['aceita', ''], reviewable: ['revisável', 'warning'], rejected: ['rejeitada', 'bad']};
+  $('parts').innerHTML = m.parts.map(p => { const [t, c] = words[p.verdict] || ['não verificada', 'warning']; return `<tr><td>${esc(p.id.replace('componente-', ''))}</td><td>${p.photos}</td><td>${p.links}</td><td>${num(p.residual_px, 1)}</td><td><span class="tag ${c}">${t}</span></td></tr>`; }).join('');
+  const label = n => at.has(n) ? at.get(n).label : n, list = s => { const all = [...s].map(label); return all.slice(0, 12).join(', ') + (all.length > 12 ? ` e mais ${all.length - 12}` : ''); };
+  $('parts-note').textContent = [single.size ? `Presas por uma sobreposição só: ${list(single)}.` : '', holding.size ? `Se saírem, uma parte se solta: ${list(holding)}.` : '', m.alone.length ? `Sem sobreposição com nenhuma: ${list(m.alone)}.` : ''].filter(Boolean).join(' ');
+}
+
+function drawHistory() {
+  if (!lot.history.length) { $('historico').remove(); return; }
+  const when = t => t.slice(8, 10) + '/' + t.slice(5, 7) + '/' + t.slice(0, 4) + ' ' + t.slice(11, 16);
+  $('reports').innerHTML = [...lot.history].reverse().map(r => `<tr><td>${r.number}, de ${esc(when(r.created_at))}</td><td>${r.photos}</td><td>${r.accepted}</td><td>${r.entered}</td><td>${r.left}</td><td>${r.changed}</td></tr>`).join('');
 }
 
 function drawChart() {
@@ -455,6 +502,9 @@ function fill() {
 
 fill();
 render();
+drawMosaic();
+drawHistory();
+if ($('links')) $('links').onclick = e => { const t = e.target.closest('[data-name]'); if (t) choose(t.dataset.name, true); };
 $('print').onclick = () => window.print();
 $('csv').onclick = csv;
 $('metric').onchange = drawChart;

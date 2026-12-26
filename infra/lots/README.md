@@ -18,6 +18,8 @@ do lote).
   `{"titulo": "Piracanjuba-GO", "custodia": "...", "credito": "...", "licenca": "...", "datas": {"FOTO": "29/07/1964"}, "observacoes": ["..."]}`.
 - **`resultados.html`** (EPIC-101): o mesmo do LEIA-ME em página, com mapa, gráficos e tabela. Sai
   na mesma pasta, é um arquivo só e abre sem internet.
+- **Histórico dos relatórios** (EPIC-102, ADR-078): cada LEIA-ME e página fica guardado como era em
+  `cascata\relatorios\relatorio-N`, com o que mudou desde o anterior. Na entrega está sempre o atual.
 - **Cabe no computador?** (`lote-cabe.ps1`, EPIC-103, ADR-077): os roteiros conferem disco e memória antes
   de começar. Se não couber, param e dizem quanto falta; `-SeguirMesmoAssim` continua, e `-ReservaGB`
   muda os 10 GB que ficam livres. Roda sozinho também: `-Fotos`, `-GsdFoto`, `-Saida` e `-Analise`.

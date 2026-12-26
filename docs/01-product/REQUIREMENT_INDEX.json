@@ -8432,7 +8432,7 @@
         "EPIC-102"
       ],
       "evidence_or_test": "test_relative_mosaic_report_snapshots_current_view_and_history",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Reporting/Data",
       "file": "REQ-RMR-001-relatorios-do-componente-devem-preservar-snapshots-imutaveis-e-oferecer.md",
       "owning_context": "BC-012",

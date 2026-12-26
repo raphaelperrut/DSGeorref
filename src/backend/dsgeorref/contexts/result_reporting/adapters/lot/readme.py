@@ -1,5 +1,6 @@
 """`dsgeorref ops lot-readme FINAL --cascade DIR --manifest FILE ... --out FILE
-[--page FILE] [--positions FILE] [--modelpack FILE ...] [--info FILE]` (EPIC-101): the
+[--page FILE] [--positions FILE] [--modelpack FILE ...] [--info FILE] [--history DIR]
+[--mosaic DIR [--mosaic-verdict FILE]]` (EPIC-101, EPIC-102): the
 LEIA-ME.txt of a delivered lot, from its own reports (domain/lot/readme.py), and with --page the
 same facts as an HTML page that works offline (domain/lot/page.py).
 
@@ -10,16 +11,22 @@ of each round, which names the reference of each pair and its rights. --position
 JSON of what only the operator knows: `titulo`, `custodia`, `credito`, `licenca`, `datas` (by
 photo name) and `observacoes`. A report that is missing leaves its column empty; a delivery
 without any photo is unusable. The LEIA-ME is UTF-8 with BOM and Windows line ends, to open well
-in Notepad. Exit 0 written; 1 unusable input.
+in Notepad. --history is the folder where every report of the lot is kept
+(adapters/lot/history.py, ADR-078): --out and --page show the current one, and the ones
+before are never written over. --mosaic is the relative mosaic of the lot, shown as parts and
+links. Exit 0 written; 1 unusable input.
 """
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from dsgeorref.contexts.result_reporting.adapters.lot import inputs
-from dsgeorref.contexts.result_reporting.domain.lot.page import page
+from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs
+from dsgeorref.contexts.result_reporting.adapters.lot.mosaic import NAME, mosaic
+from dsgeorref.contexts.result_reporting.domain.lot import history as told_before
+from dsgeorref.contexts.result_reporting.domain.lot.page import facts, page
 from dsgeorref.contexts.result_reporting.domain.lot.readme import Delivered, Lot, text
 
 UNUSABLE = 1
@@ -171,18 +178,83 @@ def _lot(final: Path, options: Mapping[str, Any]) -> Lot:
     )
 
 
-def readme_file(final: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
-    """`options`: cascade, manifests, out, page, positions, modelpacks, info, lot_id."""
+def _images(final: Path, lot: Lot) -> dict[str, list[str]]:
+    """The SHA-256 of the GeoTIFFs of each photo, as its render report wrote them."""
+    found = {}
+    for photo in lot.photos:
+        outputs = inputs.read(final / f"{photo.name}{END}")["outputs"]
+        found[photo.name] = sorted(o["file"]["sha256"] for o in outputs if "file" in o)
+    return found
+
+
+def _sources(options: Mapping[str, Any]) -> dict[str, Any]:
+    folder = options.get("mosaic")
+    checks = sorted(Path(options["cascade"]).glob("vizinhas-*.json"))
+    return {
+        "manifests": history.named(options["manifests"]),
+        "neighbours": history.named([p for p in checks if p.stem.split("-")[1].isdigit()][-1:]),
+        "mosaic": history.named(
+            [Path(folder) / NAME if folder else None, options.get("mosaic_verdict")]
+        ),
+        "positions": history.named([options.get("positions")]),
+        "info": history.named([options.get("info")]),
+    }
+
+
+def _files(lot: Lot, options: Mapping[str, Any]) -> dict[Path, bytes]:
+    """What is written: the LEIA-ME and, when asked for, the page."""
+    body = text(lot).replace("\n", "\r\n")
+    made = {Path(options["out"]): b"\xef\xbb\xbf" + body.encode("utf-8")}
+    if options.get("page"):
+        html = page(lot, PAGE.read_text(encoding="utf-8"))
+        made[Path(options["page"])] = html.encode("utf-8")
+    return made
+
+
+def _kept(final: Path, lot: Lot, options: Mapping[str, Any]) -> tuple[Lot, dict[str, Any]]:
+    """The lot with its history; what is not in it yet becomes one more report."""
+    folder = Path(options["history"])
+    reports, problems = history.earlier(folder)
+    current = told_before.content(lot, _images(final, lot), history.digest(facts(lot)))
+    rows = [told_before.row(r) for r, _ in reports]
+    if reports and reports[-1][0]["content"] == current:
+        number = reports[-1][0]["number"]
+        return replace(lot, history=rows), {"number": number, "new": False, "problems": problems}
+    head = {"lot_id": lot.lot_id, "created_at": history.now()}
+    report = told_before.build(head, current, _sources(options), reports[-1] if reports else None)
+    report["number"] = history.free_number(folder)
+    lot = replace(lot, history=[*rows, told_before.row(report)])
+    written = [Path(options[k]) for k in ("out", "page") if options.get(k)]
+    history.keep_what_was(folder, written)
+    history.save(folder, report, {p.name: raw for p, raw in _files(lot, options).items()})
+    return lot, {"number": report["number"], "new": True, "problems": problems}
+
+
+def _with_history(final: Path, lot: Lot, options: Mapping[str, Any]) -> tuple[Lot, dict[str, Any]]:
+    """A history that cannot be written does not keep the lot from its report."""
     try:
-        lot = _lot(final, options)
-        out = Path(options["out"])
-        out.write_text(text(lot), encoding="utf-8-sig", newline="\r\n")
-        if options.get("page"):
-            html = page(lot, PAGE.read_text(encoding="utf-8"))
-            Path(options["page"]).write_text(html, encoding="utf-8", newline="\n")
+        return _kept(final, lot, options)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        problem = f"relatório não guardado: {error!r}"
+        return lot, {"number": None, "new": False, "problems": [problem]}
+
+
+def readme_file(final: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
+    """`options`: cascade, manifests, out, page, positions, modelpacks, info, lot_id,
+    history, mosaic, mosaic_verdict."""
+    report: dict[str, Any] | None = None
+    problems: list[str] = []
+    try:
+        shown, problems = mosaic(options.get("mosaic"), options.get("mosaic_verdict"))
+        lot = replace(_lot(final, options), mosaic=shown)
+        if options.get("history"):
+            lot, report = _with_history(final, lot, options)
+        for path, raw in _files(lot, options).items():
+            path.write_bytes(raw)
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error!r}"]}, UNUSABLE
     unknown = sorted(TOLD - {"titulo", "observacoes"} - set(lot.told))
-    return {"ok": True, "written": str(out), "page": options.get("page"),
+    return {"ok": True, "written": str(options["out"]), "report": report, "problems": problems,
+            "page": options.get("page"),
             "photos": len(lot.photos), "missing": lot.missing,
             "not_informed": unknown}, 0  # fmt: skip

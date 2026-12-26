@@ -22,6 +22,7 @@ from dsgeorref.contexts.result_reporting.domain.lot.readme import (
     text,
 )
 
+TOLD = {"custody": "custodia", "credit": "credito", "licence": "licenca"}
 HOLES = ("{{FACTS}}", "{{README}}")
 
 
@@ -88,11 +89,11 @@ def facts(lot: Lot) -> dict[str, Any]:
         "programs": programs,
         "neighbours": lot.neighbours,
         "located": lot.located,
+        "mosaic": lot.mosaic,
+        "history": [dict(r) for r in lot.history],
         "matchers": matchers(lot),
         "files": [list(f) for f in FILES],
-        "custody": lot.told.get("custodia") or UNKNOWN,
-        "credit": lot.told.get("credito") or UNKNOWN,
-        "licence": lot.told.get("licenca") or UNKNOWN,
+        **{key: lot.told.get(name) or UNKNOWN for key, name in TOLD.items()},
     }
 
 
