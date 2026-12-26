@@ -82,3 +82,7 @@ inutilizável (nada é escrito).
 O teste canônico do REQ-BAT-001
 (`tests/geo/georeferencing/running/test_reference_graph_search.py::test_independent_components_partial_success_retry_subset`)
 percorre esse ciclo na faixa sintética.
+
+## Histórico dos relatórios (EPIC-102, ADR-078)
+
+`ops lot-readme --history PASTA` guarda cada relatório da entrega em `relatorio-N`: o `LEIA-ME.txt`, a página e o `relatorio.json` (`lot-report` 1.0.0), que aponta o anterior pelo SHA-256 e diz quais fotos entraram, saíram ou mudaram. Nenhum é regravado. Se nada mudou, não há relatório novo. Na entrega fica sempre o atual, com a lista de todos.

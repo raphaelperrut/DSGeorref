@@ -115,6 +115,9 @@ LOT_CALLS: dict[str, Any] = {
             "modelpacks": a.modelpack,
             "info": a.info,
             "lot_id": a.lot_id,
+            "history": a.history,
+            "mosaic": a.mosaic,
+            "mosaic_verdict": a.mosaic_verdict,
         },
     ),
     "lot-results": _lot,
@@ -238,6 +241,22 @@ def _clean_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--idle-min", type=float, help=m("arg.clean_idle"))
 
 
+def _readme_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("final", help=m("arg.readme_final"))
+    leaf.add_argument("--cascade", required=True, help=m("arg.readme_cascade"))
+    leaf.add_argument("--manifest", action="append", required=True,
+                      help=m("arg.readme_manifest"))  # fmt: skip
+    leaf.add_argument("--out", required=True, help=m("arg.readme_out"))
+    leaf.add_argument("--modelpack", action="append", help=m("arg.triage_modelpack"))
+    leaf.add_argument("--page", help=m("arg.readme_page"))
+    leaf.add_argument("--positions", help=m("arg.readme_positions"))
+    leaf.add_argument("--info", help=m("arg.readme_info"))
+    leaf.add_argument("--history", help=m("arg.readme_history"))
+    leaf.add_argument("--mosaic", help=m("arg.readme_mosaic"))
+    leaf.add_argument("--mosaic-verdict", help=m("arg.readme_mosaic_verdict"))
+    leaf.add_argument("--lot-id", help=m("arg.lot_id"))
+
+
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3), lot-manifest (operational lot) and
     lot-readme (EPIC-101)."""
@@ -267,16 +286,7 @@ def lot_arguments(leaf: Any, action: str, m: Any) -> None:
         leaf.add_argument("--root", help=m("arg.corpus_root"))
         return
     if action == "lot-readme":
-        leaf.add_argument("final", help=m("arg.readme_final"))
-        leaf.add_argument("--cascade", required=True, help=m("arg.readme_cascade"))
-        leaf.add_argument("--manifest", action="append", required=True,
-                          help=m("arg.readme_manifest"))  # fmt: skip
-        leaf.add_argument("--out", required=True, help=m("arg.readme_out"))
-        leaf.add_argument("--modelpack", action="append", help=m("arg.triage_modelpack"))
-        leaf.add_argument("--page", help=m("arg.readme_page"))
-        leaf.add_argument("--positions", help=m("arg.readme_positions"))
-        leaf.add_argument("--info", help=m("arg.readme_info"))
-        leaf.add_argument("--lot-id", help=m("arg.lot_id"))
+        _readme_arguments(leaf, m)
         return
     if action == "lot-retry":
         leaf.add_argument("lot", help=m("arg.lot_lot"))

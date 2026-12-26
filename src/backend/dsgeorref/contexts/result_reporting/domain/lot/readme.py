@@ -12,6 +12,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from dsgeorref.contexts.result_reporting.domain.lot.sections import (
+    VERDICTS,
+    mosaic_lines,
+    report_lines,
+    wrapped,
+)
+
 NEIGHBOURS = "fotos vizinhas do lote"  # the reference of a photo placed by the ones beside it
 MATCHERS = {
     "loftr": "LoFTR (Sun e outros, CVPR 2021)",
@@ -26,7 +33,6 @@ PROGRAMS = {
     "pyproj": ("pyproj", "MIT"),
     "onnxruntime": ("ONNX Runtime", "MIT"),
 }
-VERDICTS = {"accepted": "aceita", "reviewable": "revisável", "rejected": "rejeitada"}
 UNKNOWN = "não informado"
 FILES = (
     ("<foto>_georref_epsg_XXXXX.tif", "a imagem georreferenciada"),
@@ -82,6 +88,8 @@ class Lot:
     neighbours: Mapping[str, Any] | None  # median_m, worst_pair_m
     told: Mapping[str, Any] = field(default_factory=dict)  # by the operator
     located: Mapping[str, Any] | None = None  # sheets, points: when the system found the area
+    mosaic: Mapping[str, Any] | None = None  # parts, links, alone: how the photos tie together
+    history: Sequence[Mapping[str, Any]] = ()  # the reports of the lot, this one the last
 
 
 def _number(value: float | None, places: int = 0) -> str:
@@ -98,16 +106,6 @@ def _table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> list[str]:
     return lines
 
 
-def _wrapped(text: str, first: str = "", width: int = 88) -> list[str]:
-    lines, line = [], first
-    for word in text.split():
-        if len(line) + len(word) + 1 > width and line.strip():
-            lines.append(line.rstrip())
-            line = " " * len(first)
-        line += word + " "
-    return [*lines, line.rstrip()]
-
-
 def _what(lot: Lot) -> list[str]:
     count = len(lot.photos)
     ortho = sum(p.orthophoto for p in lot.photos)
@@ -115,21 +113,21 @@ def _what(lot: Lot) -> list[str]:
     lines = [
         "1. O QUE SÃO ESTES ARQUIVOS",
         "",
-        *_wrapped(
+        *wrapped(
             f"Fotografias aéreas históricas georreferenciadas pelo DSGeorref: {count}. "
             f"Ortofotos, com o relevo corrigido por um modelo de terreno: {ortho}. Ajustadas só "
             f"por homografia, sem essa correção: {count - ortho}."
         ),
         "",
-        *_wrapped(
+        *wrapped(
             "O SGV, o verificador que aceita ou rejeita cada foto, aceitou "
             f"{count - len(doubtful)} de {count}."
             + (f" Confira antes de usar: {', '.join(doubtful)}." if doubtful else "")
         ),
     ]
     if lot.missing:
-        lines += ["", *_wrapped(f"Fotos do lote sem arquivo aqui: {', '.join(lot.missing)}.")]
-    return lines
+        lines += ["", *wrapped(f"Fotos do lote sem arquivo aqui: {', '.join(lot.missing)}.")]
+    return lines + report_lines(lot.history)
 
 
 def _files(lot: Lot) -> list[str]:
@@ -172,7 +170,7 @@ def _inputs(lot: Lot) -> list[str]:
         used = sum(p.reference == ref["name"] for p in lot.photos)
         when = ref["acquired"] or "data não registrada"
         text = f"{ref['name']}: {ref['provider']}; {when}; {_number(ref['gsd_m'], 0)} m"
-        lines += _wrapped(f"{text}; fotos: {used}.", "- ")
+        lines += wrapped(f"{text}; fotos: {used}.", "- ")
     if lot.terrain:
         lines += ["", "Modelo digital de terreno, que corrigiu o relevo das ortofotos:", ""]
         lines += [f"- {t['name']}" for t in lot.terrain]
@@ -215,9 +213,9 @@ def _method(lot: Lot) -> list[str]:
         steps.append("Conferência: as fotos vizinhas foram comparadas nas áreas em comum.")
     lines = ["4. COMO FORAM FEITAS", ""]
     for k, step in enumerate(steps, 1):
-        lines += _wrapped(step, f"{k}. ")
+        lines += wrapped(step, f"{k}. ")
     if any(p.matcher for p in lot.photos):
-        lines += ["", *_wrapped(
+        lines += ["", *wrapped(
             "A IA compara imagens e indica pontos correspondentes. Não gera, retoca nem altera "
             "o conteúdo das fotos: os pixels vêm da digitalização, reposicionados e reamostrados."
         )]  # fmt: skip
@@ -247,19 +245,20 @@ def _quality(lot: Lot) -> list[str]:
         "",
     ]
     if lot.neighbours is not None:
-        lines += _wrapped(
+        lines += wrapped(
             f"Encaixe entre vizinhas: mediana de {_number(lot.neighbours['median_m'])} m; o "
             f"pior par tem {_number(lot.neighbours['worst_pair_m'])} m. Isso mostra que as "
             "fotos concordam entre si, mas não revela um deslocamento comum a todas.",
             "- ",
         )
+    lines += mosaic_lines(lot.mosaic)
     if len({p.reference for p in lot.photos}) == 1 and len(lot.photos) > 1:
-        lines += _wrapped(
+        lines += wrapped(
             "Todas as fotos dependem de uma única imagem de referência: um erro de posição "
             "dela passaria para todas.",
             "- ",
         )
-    return lines + _wrapped(
+    return lines + wrapped(
         "São medidas RELATIVAS às imagens usadas e otimistas, porque os pontos mais distantes já "
         "tinham sido descartados. Não houve ponto de campo (GNSS): nenhuma acurácia absoluta é "
         "declarada e não há enquadramento no PEC-PCD.",
@@ -270,32 +269,32 @@ def _quality(lot: Lot) -> list[str]:
 def _licences(lot: Lot) -> list[str]:
     lines = ["6. LICENÇAS E CRÉDITOS", ""]
     for terrain in lot.terrain:
-        lines += _wrapped(
+        lines += wrapped(
             f"ATENÇÃO: as ortofotos usam {terrain['name']}, com licença {terrain['license']}. O "
             "DSGeorref aplica essa licença às ortofotos: leia as condições antes de distribuir."
         )
         if "NC" in str(terrain["license"]).split("-"):
-            lines += _wrapped("Essa licença não permite uso comercial.")
+            lines += wrapped("Essa licença não permite uso comercial.")
         lines.append("")
     custody = lot.told.get("custodia") or UNKNOWN
-    lines += ["Dados", *_wrapped(f"Fotografias: custódia: {custody}. Crédito: "
+    lines += ["Dados", *wrapped(f"Fotografias: custódia: {custody}. Crédito: "
               f"{lot.told.get('credito') or UNKNOWN}. Licença: "
               f"{lot.told.get('licenca') or UNKNOWN}.", "- ")]  # fmt: skip
     credits = [f"{r['provider']}: {r['license']}. Crédito: {r['credit']}." for r in lot.references]
     for credit in dict.fromkeys(credits):  # two scenes of a source: one credit
-        lines += _wrapped(credit, "- ")
+        lines += wrapped(credit, "- ")
     for terrain in lot.terrain:
         text = f"{terrain['name']}: {terrain['license']}. Crédito: {terrain['attribution']}."
-        lines += _wrapped(text, "- ")
+        lines += wrapped(text, "- ")
     if lot.packs:
         lines += ["", "Inteligência artificial"]
         for pack in lot.packs:
-            lines += _wrapped(f"{pack['name']}: {pack['license']}. {pack['source']}", "- ")
+            lines += wrapped(f"{pack['name']}: {pack['license']}. {pack['source']}", "- ")
     lines += ["", "Programas", "- DSGeorref: AGPL-3.0-or-later."]
     for key, (name, license_) in PROGRAMS.items():
         if key in lot.programs:
             lines.append(f"- {name} {lot.programs[key]}: {license_}.")
-    return [*lines, "", *_wrapped(
+    return [*lines, "", *wrapped(
         "As licenças dos programas não se aplicam às imagens geradas. Para elas, valem as "
         "condições das fotografias de origem, a do modelo de terreno e os créditos acima."
     )]  # fmt: skip
@@ -315,8 +314,8 @@ def text(lot: Lot) -> str:
     notes = [str(n) for n in lot.told.get("observacoes") or ()]
     lines += ["", "", "7. OBSERVAÇÕES", ""]
     for note in notes:
-        lines += _wrapped(note, "- ")
-    lines += _wrapped(
+        lines += wrapped(note, "- ")
+    lines += wrapped(
         "As fotos não tiveram as cores igualadas entre si, e as anotações originais foram "
         "mantidas. Para conferir se um arquivo está íntegro, compare o SHA-256 dele com o do "
         ".render.json.",

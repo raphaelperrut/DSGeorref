@@ -24,7 +24,7 @@
 #    IBGE (só o nome sai do computador; sem internet, o lote segue). Também é só a janela.
 # Em todos os casos, neighbour-confirm compara com as já entregues e só entra a que encaixa, no mesmo
 # limite da conferência entre vizinhas. As já entregues não mudam. No fim, o LEIA-ME.txt e o
-# resultados.html são refeitos.
+# resultados.html são refeitos; os de antes ficam em relatorios\relatorio-N (EPIC-102).
 #
 # lote-cascata.ps1 chama este roteiro no fim; ele também roda sozinho sobre uma cascata pronta.
 # -SoVizinhas pula a parte 1, quando ela já rodou.
@@ -411,7 +411,18 @@ if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
     $Leia += @("--page", "$Final\resultados.html")
     if ($Posicoes) { $Leia += @("--positions", $Posicoes) }
     if ($Informacoes) { $Leia += @("--info", $Informacoes) }
+    # cada relatório fica guardado em relatorios\relatorio-N; na entrega está sempre o atual (EPIC-102)
+    $Leia += @("--history", "$Cascata\relatorios")
+    if ($Mosaico -and (Test-Path "$Mosaico\mosaico-relativo.json")) {
+        $Leia += @("--mosaic", $Mosaico)
+        $VeredMosaico = Join-Path (Split-Path $Mosaico -Parent) "veredito.json"
+        if (Test-Path $VeredMosaico) { $Leia += @("--mosaic-verdict", $VeredMosaico) }
+    }
     $null = Ops "lot-readme" "$Cascata\leia-me-resumo.json" $Leia
+    $Saiu = Ler "$Cascata\leia-me-resumo.json"
+    $Rel = $Saiu.report
+    if ($Rel.number) { Write-Host "   relatório $($Rel.number)$(if (-not $Rel.new) { ', sem mudança desde a última vez' }), guardado em $Cascata\relatorios" }
+    foreach ($p in @($Saiu.problems) + @($Rel.problems)) { if ($p) { Write-Host "   confira: $p" } }
 }
 # as GeoTIFFs das tentativas deste roteiro: as que valem têm outro nome na entrega
 if (-not $SemLimpeza) { & "$PSScriptRoot\lote-limpar.ps1" -Lote $Cascata -Tipo late_images -Automatica }

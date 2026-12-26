@@ -2299,6 +2299,18 @@
     "arg.clean_idle": {
       "en": "refuse if the lot changed in the last minutes (default 10)",
       "pt-BR": "recusar se o lote mudou nos últimos minutos (padrão 10)"
+    },
+    "arg.readme_history": {
+      "en": "the folder where every report of the lot is kept",
+      "pt-BR": "a pasta em que todos os relatórios do lote ficam guardados"
+    },
+    "arg.readme_mosaic": {
+      "en": "the relative mosaic of the lot, to show how the photos tie together",
+      "pt-BR": "o mosaico relativo do lote, para mostrar como as fotos se ligam"
+    },
+    "arg.readme_mosaic_verdict": {
+      "en": "the verdict of relative-mosaic-verify",
+      "pt-BR": "o veredito do relative-mosaic-verify"
     }
   },
   "argparse": {
