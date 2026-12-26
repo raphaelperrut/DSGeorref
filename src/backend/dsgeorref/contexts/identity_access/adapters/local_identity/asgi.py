@@ -1,14 +1,11 @@
 """Production ASGI factory for the currently supported BC-002 operations."""
 
-import json
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import timedelta
 from importlib import import_module
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit
 from uuid import UUID
 
 from dsgeorref.contexts.identity_access.application.local_identity.accounts import LocalAccounts
@@ -17,7 +14,6 @@ from dsgeorref.contexts.identity_access.application.local_identity.ports import 
 from dsgeorref.contexts.identity_access.application.local_identity.sessions import Sessions
 from dsgeorref.contexts.identity_access.application.local_identity.throttling import (
     LoginThrottle,
-    LoginThrottleProfile,
 )
 from dsgeorref.contexts.identity_access.domain.local_identity.federation import OidcProvider
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
@@ -25,10 +21,11 @@ from dsgeorref.contexts.identity_access.domain.local_identity.policy import Secu
 from dsgeorref.contexts.identity_access.domain.local_identity.web import WebPolicy
 from fastapi import FastAPI, Request
 from psycopg import ProgrammingError
-from psycopg.conninfo import conninfo_to_dict, make_conninfo
+from psycopg.conninfo import conninfo_to_dict
 
 from .development_http import DevelopmentRoutes
 from .http import create_app
+from .settings import development_settings, security_profile
 from .web import WebResponses
 
 _INSTANCE_RUNTIME = "dsgeorref.contexts.identity_access.adapters.instance_roles.runtime"
@@ -38,20 +35,6 @@ _HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware"
 _JOBS = "dsgeorref.contexts.job_orchestration.adapters.http"
 _PLANNING = "dsgeorref.contexts.processing_plan.adapters.api"
 _ADMIN = "dsgeorref.contexts.identity_access.adapters.administration"
-
-
-def _security_profile(path: Path, *, development: bool = False) -> SecurityProfile:
-    profile = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(profile["version"], str) or profile.pop("development", False) is not False:
-        raise ValueError("invalid profile version")
-    for key in ("session_absolute", "session_idle", "pat_lifetime", "oidc_lifetime"):
-        seconds = profile[key]
-        if type(seconds) not in (int, float):
-            raise ValueError("invalid lifetime")
-        profile[key] = timedelta(seconds=seconds)
-    if type(profile["io_timeout"]) not in (int, float):
-        raise ValueError("invalid timeout")
-    return SecurityProfile(**profile, development=development)
 
 
 def _eligibility_unavailable(_store: Store, _operation: str, _actor: UUID | None) -> bool:
@@ -64,7 +47,7 @@ def create_production_app() -> FastAPI:
         dsn = os.environ["DSGEOREF_IDENTITY_DSN"]
         if not conninfo_to_dict(dsn).get("dbname"):
             raise ValueError("database must be explicit")
-        profile = _security_profile(Path(os.environ["DSGEOREF_IDENTITY_SECURITY_PROFILE"]))
+        profile = security_profile(Path(os.environ["DSGEOREF_IDENTITY_SECURITY_PROFILE"]))
         web = WebPolicy(os.environ["DSGEOREF_IDENTITY_ORIGIN"])
         replay_key = bytes.fromhex(os.environ["DSGEOREF_IDENTITY_REPLAY_KEY_HEX"])
         policy_path = Path(os.environ["DSGEOREF_IDENTITY_POLICY"])
@@ -94,34 +77,6 @@ class Composition:
     project_exists: Callable[[Store, UUID], bool]
 
 
-def _development_settings() -> tuple[str, SecurityProfile, WebPolicy, LoginThrottle]:
-    origin = os.environ["DSGEOREF_IDENTITY_ORIGIN"]
-    if os.environ["DSGEOREF_IDENTITY_MODE"] != "development" or urlsplit(origin).hostname not in {
-        "127.0.0.1",
-        "::1",
-        "localhost",
-    }:
-        raise ValueError("development requires a loopback origin")
-    profile = _security_profile(
-        Path(os.environ["DSGEOREF_IDENTITY_SECURITY_PROFILE"]),
-        development=True,
-    )
-    config = Path(os.environ["DSGEOREF_IDENTITY_THROTTLE_PROFILE"])
-    throttle = LoginThrottle(
-        LoginThrottleProfile(**json.loads(config.read_text(encoding="utf-8"))),
-        bytes.fromhex(os.environ["DSGEOREF_IDENTITY_THROTTLE_KEY_HEX"]),
-    )
-    dsn = os.environ["DSGEOREF_IDENTITY_DSN"]
-    settings = conninfo_to_dict(dsn)
-    host = settings.get("host")
-    if not settings.get("dbname") or host not in {"127.0.0.1", "::1", "localhost"}:
-        raise ValueError("development requires local PostgreSQL")
-    address = settings.get("hostaddr", "127.0.0.1" if host == "localhost" else host)
-    if address not in {"127.0.0.1", "::1"}:
-        raise ValueError("development requires a loopback PostgreSQL address")
-    return make_conninfo(dsn, hostaddr=address), profile, WebPolicy(origin), throttle
-
-
 def compose_development(
     *,
     project_exists: Callable[[Store, UUID], bool] = _project_authority_unavailable,
@@ -132,7 +87,7 @@ def compose_development(
     """The development composition without a transport: the HTTP app and the CLI
     (EPIC-020, BC-016) both run on it, so they share one implementation of every service."""
     try:
-        dsn, profile, policy, throttle = _development_settings()
+        dsn, profile, policy, throttle = development_settings()
         return _compose(
             dsn,
             profile,
@@ -261,8 +216,12 @@ def _compose(
 
     uow = PostgresUnitOfWork(dsn)
 
+    # The installed server counts what is done without a session (login has its own count);
+    # who is signed in reads the screens as often as they refresh, by their role alone.
+    server = throttle.profile.version.startswith("server-")
+
     def eligibility(_store: Store, operation: str, actor: UUID | None) -> bool:
-        return throttle.admit(uow, operation, actor)
+        return (server and actor is not None) or throttle.admit(uow, operation, actor)
 
     runtime = import_module(_INSTANCE_RUNTIME)
     replay_key = bytes.fromhex(os.environ["DSGEOREF_IDENTITY_REPLAY_KEY_HEX"])

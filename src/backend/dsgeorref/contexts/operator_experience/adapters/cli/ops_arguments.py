@@ -6,6 +6,7 @@ import argparse
 from .language import Messages
 from .ops_ortho import ORTHO_FAMILIES
 from .ops_plans import plan_arguments
+from .ops_server import server_arguments
 from .ops_sources import source_arguments
 
 
@@ -141,6 +142,8 @@ def ops_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> No
         source_arguments(leaf, action, m)
     elif action.startswith("plan-"):  # EPIC-029 Lotes 2 and 3, EPIC-065 Lote 2
         plan_arguments(leaf, action, m)
+    elif action.startswith("server-"):  # EPIC-113
+        server_arguments(leaf, action, m)
     elif action == "provenance-check":  # EPIC-026 Lote 2
         leaf.add_argument("folder", help=m("arg.prov_folder"))
         leaf.add_argument("--assets", help=m("arg.prov_assets"))

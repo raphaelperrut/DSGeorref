@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/release-installation/server-config/1.0.0",
+  "title": "Installation of the DSGeorref server (servidor.json), without any secret",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "language", "address", "paths", "database"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "language": { "enum": ["pt-BR", "en"] },
+    "address": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "port"],
+      "properties": {
+        "host": { "type": "string", "pattern": "^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$" },
+        "port": { "$ref": "#/$defs/port" }
+      }
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["output", "analysis", "mosaic", "terrain", "sparse_model", "semidense_model"],
+      "properties": {
+        "output": { "$ref": "#/$defs/path", "description": "where the lots are delivered" },
+        "analysis": { "$ref": "#/$defs/path", "description": "kept analysis of Brazil" },
+        "mosaic": { "$ref": "#/$defs/path", "description": "Landsat mosaic of Brazil, a file" },
+        "terrain": { "$ref": "#/$defs/path", "description": "terrain model" },
+        "sparse_model": { "$ref": "#/$defs/path", "description": "DISK + LightGlue" },
+        "semidense_model": { "$ref": "#/$defs/path", "description": "LoFTR" }
+      }
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["host", "port", "name", "user"],
+      "properties": {
+        "host": { "enum": ["127.0.0.1", "localhost"] },
+        "port": { "$ref": "#/$defs/port" },
+        "name": { "$ref": "#/$defs/name" },
+        "user": { "$ref": "#/$defs/name" }
+      }
+    }
+  },
+  "$defs": {
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "path": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,62}$" }
+  }
+}

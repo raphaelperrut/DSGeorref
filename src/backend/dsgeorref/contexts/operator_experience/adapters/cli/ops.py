@@ -55,6 +55,7 @@ stage has an eligible capability, 3 some stage is blocked, 1 unusable;
 planned, 3 blocked, 1 unusable; `ops plan-show PLAN --catalog DIR` checks a plan and prints
 it with its execution snapshot, exit 0 sound, 1 unusable; `ops plan-variant` (EPIC-065) in
 `ops_plans`;
+`ops server-*` (EPIC-113) in `ops_server`;
 `ops source-*` (EPIC-027/058) in `ops_sources`; camera-, project-, reference- and provisional-
 (EPIC-111/053/054) in `ops_ortho`;
 `ops georef-results MANIFEST --candidates DIR --verdicts DIR --provenance DIR --out DIR
@@ -88,6 +89,7 @@ from .language import Messages
 from .ops_ortho import ORTHO_CALLS, ORTHO_FAMILIES, ORTHO_MODULES
 from .ops_outputs import FAMILIES, output, results
 from .ops_plans import planning
+from .ops_server import server
 from .ops_sources import SOURCE_CALLS, SOURCE_MODULES
 
 JOBS = "dsgeorref.contexts.job_orchestration.adapters.messaging.commands"
@@ -132,6 +134,7 @@ COMMANDS: tuple[str, ...] = (
         *("reference-graph-sensitivity", "provisional-components", "lot-results", "lot-retry"),
         *("lot-manifest", "lot-readme", "lot-references", "lot-neighbours", "lot-look-again"),
         *("lot-preflight", "lot-inventory", "lot-clean", "lot-package"),
+        *("server-setup", "server-check", "server-run"),
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
         *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
         *("plan-variant", "relative-mosaic", "relative-mosaic-render", "reference-triage"),
@@ -165,6 +168,8 @@ def run(
         return output(action, args, out, err, m, env)
     if action.startswith("plan-"):
         return planning(action, args, out)
+    if action.startswith("server-"):
+        return server(action, args, env, err, m, out)
     if action.startswith(PROFILE_FAMILIES) or action == "sgv-calibrate":
         return profiles(action, args, out, err, m, env)
     if action.startswith(("corpus-", "georef-")):

@@ -49,8 +49,8 @@ class LoginThrottleProfile:
         )
         if (
             not isinstance(self.version, str)
-            or not self.version.startswith("development-")
-            or not self.version.removeprefix("development-").strip()
+            or not self.version.startswith(("development-", "server-"))
+            or not self.version.partition("-")[2].strip()
             or any(type(value) is not int or not 0 < value <= 2_147_483_647 for value in values)
             or self.limit_after >= self.lock_after
             or not self.cooldown_seconds < min(self.lock_seconds, self.window_seconds)

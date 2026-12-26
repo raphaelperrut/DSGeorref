@@ -672,6 +672,12 @@
       "title": "casador semi-denso LoFTR para a busca nacional da triagem e para pares entre épocas",
       "sprint": "SPRINT-007",
       "domain": "GEO"
+    },
+    {
+      "id": "EPIC-113",
+      "title": "servidor instalável, fila de lotes e entrega para o frontend",
+      "sprint": "SPRINT-009",
+      "domain": "REL"
     }
   ],
   "edges": [
@@ -1823,6 +1829,26 @@
     {
       "from": "EPIC-098",
       "to": "EPIC-112",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-010",
+      "to": "EPIC-113",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-018",
+      "to": "EPIC-113",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-101",
+      "to": "EPIC-113",
+      "type": "blocks"
+    },
+    {
+      "from": "EPIC-102",
+      "to": "EPIC-113",
       "type": "blocks"
     }
   ]

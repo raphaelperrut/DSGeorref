@@ -1,0 +1,40 @@
+# Servidor do DSGeorref (EPIC-113, ADR-079)
+
+O servidor fica num computador da rede, e as pessoas abrem as telas pelo navegador.
+
+## Antes
+
+- PostgreSQL instalado neste computador, com a senha do administrador dele (`postgres`).
+- O `.venv` do projeto. O que faltar do servidor é instalado nele.
+
+## Instalar
+
+```powershell
+.\infra\server\instalar.ps1
+```
+
+Pergunta o idioma, o nome deste computador na rede, as pastas, a senha do administrador do DSGeorref e a do PostgreSQL. Se algo estiver errado, ele diz o motivo na hora. Rodar de novo continua de onde parou, com as respostas já dadas.
+
+A instalação fica em `C:\DSGeorref-servidor` (`-Pasta` muda), fora do repositório:
+
+| Arquivo | O que é |
+|---|---|
+| `servidor.json` | endereço, idioma, pastas e banco, sem nenhuma senha |
+| `segredos.json` | senha do banco e chaves; sem ele o servidor não abre |
+| `certificado.cer` | o certificado do endereço, para os outros computadores aceitarem |
+| `certificado.key` | a chave dele, que não sai daqui |
+| `recuperacao-do-administrador.txt` | guarde uma cópia fora do computador e apague |
+
+## Ligar
+
+```powershell
+.\infra\server\iniciar.ps1              # fica ligado enquanto a janela estiver aberta
+.\infra\server\iniciar.ps1 -Conferir    # só diz o que falta
+```
+
+Os outros computadores precisam que a porta seja liberada uma vez; o comando aparece no fim da instalação. Na primeira visita o navegador avisa que não conhece o certificado. Para não avisar mais, instale o `certificado.cer` naquele computador em "Autoridades de Certificação Raiz Confiáveis".
+
+## Mudar
+
+- **Endereço, idioma ou pastas:** rode `instalar.ps1` de novo. As contas ficam; se o endereço mudar, sai um certificado novo.
+- **Regras de senha e sessão:** `seguranca-0.1.0.json` e `tentativas-de-login-0.1.0.json`.

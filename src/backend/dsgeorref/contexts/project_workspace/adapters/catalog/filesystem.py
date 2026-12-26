@@ -20,8 +20,12 @@ from dsgeorref.contexts.project_workspace.domain.catalog.model import (
     encode_entry,
 )
 
-DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
-FILE = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | getattr(os, "O_NONBLOCK", 0)
+# Windows has none of these flags nor opening relative to a directory: there the module loads
+# and browsing is refused, until it has a resolution of its own (EPIC-113, EPIC-033).
+RELATIVE = os.open in os.supports_dir_fd
+_SAFE = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
+DIRECTORY = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | _SAFE
+FILE = os.O_RDONLY | _SAFE | getattr(os, "O_NONBLOCK", 0)
 
 
 @dataclass(frozen=True)
@@ -36,7 +40,7 @@ class Entry:
 @contextmanager
 def opened(root: str, relative: PurePosixPath) -> Iterator[tuple[int, os.stat_result]]:
     """Open the entry without following symlinks; yields (fd, stat)."""
-    if not os.path.isabs(root):
+    if not RELATIVE or not os.path.isabs(root):
         raise CatalogError("authority_unavailable")
     descriptors: list[int] = []
     try:

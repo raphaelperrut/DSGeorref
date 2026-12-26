@@ -2339,6 +2339,250 @@
     "arg.package_max": {
       "en": "refuse a package over this many MB (default: no limit)",
       "pt-BR": "recusar um pacote acima de tantos MB (padrão: sem limite)"
+    },
+    "arg.server_folder": {
+      "en": "where the installation is kept, outside the repository",
+      "pt-BR": "onde fica a instalação, fora do repositório"
+    },
+    "arg.server_language": {
+      "en": "language of the server",
+      "pt-BR": "idioma do servidor"
+    },
+    "arg.server_host": {
+      "en": "name or IP address of this computer, as the others type it",
+      "pt-BR": "nome ou endereço IP deste computador, como os outros vão digitar"
+    },
+    "arg.server_port": {
+      "en": "port of the address (default 8443)",
+      "pt-BR": "porta do endereço (padrão 8443)"
+    },
+    "arg.server_output": {
+      "en": "folder where the lots are delivered",
+      "pt-BR": "pasta onde os lotes são entregues"
+    },
+    "arg.server_analysis": {
+      "en": "folder of the kept analysis of Brazil",
+      "pt-BR": "pasta da análise do Brasil já guardada"
+    },
+    "arg.server_mosaic": {
+      "en": "Landsat mosaic of Brazil (GeoTIFF)",
+      "pt-BR": "mosaico Landsat do Brasil (GeoTIFF)"
+    },
+    "arg.server_terrain": {
+      "en": "folder of the terrain model (FathomDEM)",
+      "pt-BR": "pasta do modelo do terreno (FathomDEM)"
+    },
+    "arg.server_sparse_model": {
+      "en": "folder of the DISK + LightGlue model",
+      "pt-BR": "pasta do modelo DISK + LightGlue"
+    },
+    "arg.server_semidense_model": {
+      "en": "folder of the LoFTR model",
+      "pt-BR": "pasta do modelo LoFTR"
+    },
+    "arg.server_administrator": {
+      "en": "user name of the administrator",
+      "pt-BR": "usuário do administrador"
+    },
+    "arg.server_postgres_port": {
+      "en": "port of PostgreSQL (default 5432)",
+      "pt-BR": "porta do PostgreSQL (padrão 5432)"
+    },
+    "arg.server_postgres_user": {
+      "en": "administrator user of PostgreSQL (default postgres)",
+      "pt-BR": "usuário administrador do PostgreSQL (padrão postgres)"
+    },
+    "arg.server_database": {
+      "en": "name of the server's database and role (default dsgeorref)",
+      "pt-BR": "nome do banco e do usuário do servidor (padrão dsgeorref)"
+    },
+    "cmd.ops.server-setup": {
+      "en": "installs the server: language, address, folders, database, HTTPS and administrator (EPIC-113)",
+      "pt-BR": "instala o servidor: idioma, endereço, pastas, banco, HTTPS e administrador (EPIC-113)"
+    },
+    "cmd.ops.server-check": {
+      "en": "what is missing in an installation (EPIC-113)",
+      "pt-BR": "o que falta numa instalação (EPIC-113)"
+    },
+    "cmd.ops.server-run": {
+      "en": "turns the installed server on (EPIC-113)",
+      "pt-BR": "liga o servidor instalado (EPIC-113)"
+    },
+    "ask.server_host": {
+      "en": "Name or IP address of this computer on the network",
+      "pt-BR": "Nome ou endereço IP deste computador na rede"
+    },
+    "ask.server_port": {
+      "en": "Port",
+      "pt-BR": "Porta"
+    },
+    "ask.server_output": {
+      "en": "Folder where the lots are delivered",
+      "pt-BR": "Pasta onde os lotes serão entregues"
+    },
+    "ask.server_analysis": {
+      "en": "Folder of the analysis of Brazil (made if missing)",
+      "pt-BR": "Pasta da análise do Brasil (criada se não existir)"
+    },
+    "ask.server_mosaic": {
+      "en": "File of the Landsat mosaic of Brazil",
+      "pt-BR": "Arquivo do mosaico Landsat do Brasil"
+    },
+    "ask.server_terrain": {
+      "en": "Folder of the terrain model (FathomDEM)",
+      "pt-BR": "Pasta do modelo do terreno (FathomDEM)"
+    },
+    "ask.server_sparse_model": {
+      "en": "Folder of the DISK + LightGlue model",
+      "pt-BR": "Pasta do modelo DISK + LightGlue"
+    },
+    "ask.server_semidense_model": {
+      "en": "Folder of the LoFTR model",
+      "pt-BR": "Pasta do modelo LoFTR"
+    },
+    "ask.server_administrator": {
+      "en": "User name of the administrator",
+      "pt-BR": "Usuário do administrador"
+    },
+    "ask.server_password": {
+      "en": "Password of the administrator of DSGeorref (at least 12 characters; nothing shows while you type)",
+      "pt-BR": "Senha do administrador do DSGeorref (pelo menos 12 caracteres; nada aparece enquanto você digita)"
+    },
+    "ask.server_again": {
+      "en": "The same password again",
+      "pt-BR": "A mesma senha de novo"
+    },
+    "ask.server_postgres_port": {
+      "en": "Port of PostgreSQL",
+      "pt-BR": "Porta do PostgreSQL"
+    },
+    "ask.server_postgres_password": {
+      "en": "Password of PostgreSQL's own administrator (used once, not kept)",
+      "pt-BR": "Senha do administrador do PostgreSQL (usada uma vez, não fica guardada)"
+    },
+    "server.passwords_differ": {
+      "en": "The two passwords are different. Type them again.",
+      "pt-BR": "As duas senhas são diferentes. Digite de novo."
+    },
+    "server.step_paths": {
+      "en": "folders checked",
+      "pt-BR": "pastas conferidas"
+    },
+    "server.step_database": {
+      "en": "database ready",
+      "pt-BR": "banco de dados pronto"
+    },
+    "server.step_certificate": {
+      "en": "HTTPS certificate ready",
+      "pt-BR": "certificado HTTPS pronto"
+    },
+    "server.step_administrator": {
+      "en": "administrator created",
+      "pt-BR": "administrador criado"
+    },
+    "server.step_administrator_kept": {
+      "en": "the administrator already existed and stays as it was",
+      "pt-BR": "o administrador já existia e continua como estava"
+    },
+    "server.done": {
+      "en": "Installed. Address: {address}",
+      "pt-BR": "Instalado. Endereço: {address}"
+    },
+    "server.recovery": {
+      "en": "Recovery code of the administrator: {path}. Keep a copy outside this computer and delete the file.",
+      "pt-BR": "Código de recuperação do administrador: {path}. Guarde uma cópia fora deste computador e apague o arquivo."
+    },
+    "server.on": {
+      "en": "Server on at {address}. Close this window or press Ctrl+C to turn it off.",
+      "pt-BR": "Servidor ligado em {address}. Feche esta janela ou aperte Ctrl+C para desligar."
+    },
+    "server.error_config": {
+      "en": "servidor.json cannot be read, or is from another version.",
+      "pt-BR": "O servidor.json não pode ser lido ou é de outra versão."
+    },
+    "server.error_secrets": {
+      "en": "segredos.json cannot be read. Without it the database does not open.",
+      "pt-BR": "O segredos.json não pode ser lido. Sem ele o banco não abre."
+    },
+    "server.error_language": {
+      "en": "Language not available: {value}.",
+      "pt-BR": "Idioma não disponível: {value}."
+    },
+    "server.error_port": {
+      "en": "A port is a number from 1 to 65535.",
+      "pt-BR": "A porta é um número de 1 a 65535."
+    },
+    "server.error_host": {
+      "en": "Not a valid name or IP address: {value}. Type only the name, without https://.",
+      "pt-BR": "Nome ou endereço IP inválido: {value}. Digite só o nome, sem https://."
+    },
+    "server.error_database_host": {
+      "en": "PostgreSQL must be on this computer, not at {value}.",
+      "pt-BR": "O PostgreSQL precisa estar neste computador, não em {value}."
+    },
+    "server.error_database_name": {
+      "en": "Not a valid database name: {value}.",
+      "pt-BR": "Nome de banco inválido: {value}."
+    },
+    "server.error_path_absolute": {
+      "en": "Give the whole path, with the drive: {path}",
+      "pt-BR": "Informe o caminho completo, com a letra do disco: {path}"
+    },
+    "server.error_path_create": {
+      "en": "Could not make the folder: {path}",
+      "pt-BR": "Não foi possível criar a pasta: {path}"
+    },
+    "server.error_path_missing": {
+      "en": "Not found: {path}",
+      "pt-BR": "Não encontrado: {path}"
+    },
+    "server.error_admin_user": {
+      "en": "The user name needs at least {minimum} characters, without spaces at the ends.",
+      "pt-BR": "O usuário precisa de pelo menos {minimum} caracteres, sem espaço no começo ou no fim."
+    },
+    "server.error_admin_password": {
+      "en": "The administrator's password needs at least {minimum} characters.",
+      "pt-BR": "A senha do administrador precisa de pelo menos {minimum} caracteres."
+    },
+    "server.error_postgres": {
+      "en": "PostgreSQL did not let in at {host}:{port}. Check that it is on, the port and the password.",
+      "pt-BR": "O PostgreSQL não abriu em {host}:{port}. Confira se ele está ligado, a porta e a senha."
+    },
+    "server.error_database_taken": {
+      "en": "There is already a database or role named {name} that this installation did not make. Nothing was changed; use --database with another name.",
+      "pt-BR": "Já existe um banco ou usuário chamado {name} que esta instalação não criou. Nada foi alterado; use --database com outro nome."
+    },
+    "server.error_database_create": {
+      "en": "Could not make the database {name}. PostgreSQL's administrator needs permission to make databases and roles.",
+      "pt-BR": "Não foi possível criar o banco {name}. O administrador do PostgreSQL precisa poder criar bancos e usuários."
+    },
+    "server.error_database_off": {
+      "en": "The server's database did not answer. Check that PostgreSQL is on.",
+      "pt-BR": "O banco do servidor não respondeu. Confira se o PostgreSQL está ligado."
+    },
+    "server.error_administrator": {
+      "en": "Could not create the administrator ({reason}).",
+      "pt-BR": "Não foi possível criar o administrador ({reason})."
+    },
+    "server.error_not_installed": {
+      "en": "Nothing is installed in {path}. Run the installation first.",
+      "pt-BR": "Não há nada instalado em {path}. Rode a instalação primeiro."
+    },
+    "server.error_port_taken": {
+      "en": "Port {port} is already in use. The server may already be on.",
+      "pt-BR": "A porta {port} já está em uso. O servidor já pode estar ligado."
+    },
+    "server.error_certificate": {
+      "en": "The certificate is missing or is not for this address. Run the installation again: accounts stay as they are.",
+      "pt-BR": "O certificado falta ou não é deste endereço. Rode a instalação de novo: as contas continuam como estão."
+    },
+    "server.error_private": {
+      "en": "Could not close {path} to the other users of Windows.",
+      "pt-BR": "Não foi possível fechar {path} para os outros usuários do Windows."
+    },
+    "server.error_unattended": {
+      "en": "An answer is missing and there is no one to ask. Give it as an option.",
+      "pt-BR": "Falta uma resposta e não há a quem perguntar. Informe-a como opção."
     }
   },
   "argparse": {

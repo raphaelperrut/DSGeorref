@@ -115,3 +115,7 @@ Stage B de STORY-0738 / TASK-0738 permanece neste incremento e continua dependen
 de STORY-0185. Stage A técnica é entregue parcialmente no SPRINT-002 sob
 DG-TASK-0738-A, sem concluir a Story. Reutilizar seus artifacts; STORY-0186 continua
 consolidando a conclusão integral dos slices. Nenhum requisito funcional é antecipado.
+
+### EPIC-113 — servidor instalável, fila de lotes e entrega para o frontend
+
+Incluído em 26/12/2026 pelo Owner. As telas precisam de um servidor que rode o lote, e nenhum épico cobria isso. Os lotes são os da ordem aprovada no plano da sprint. Depende do EPIC-010, do EPIC-018, do EPIC-101 e do EPIC-102.
