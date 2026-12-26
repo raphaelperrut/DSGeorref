@@ -26,8 +26,8 @@ from dsgeorref_geo.contexts.relative_mosaic.domain.profile import MosaicError
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTRACT = ROOT / "contracts/contexts/relative_mosaic/geo/mosaico-relativo"
-BUDGET = ROOT / "infra/mosaic-profiles/orcamento-0.1.0.json"
-CATALOGUE = ROOT / "infra/mosaic-profiles/persistencia-0.1.0.json"
+BUDGET = ROOT / "infra/mosaic-profiles/orcamento-0.2.0.json"
+CATALOGUE = ROOT / "infra/mosaic-profiles/persistencia-0.2.0.json"
 BENCHMARK = ROOT / "infra/benchmarks/mosaics/benchmark-epic-103-orcamento.json"
 NAMES = ("foto_a", "foto_b", "foto_c")
 

@@ -13,14 +13,14 @@ Um lote roda por horas e grava dezenas de gigabytes. Até aqui só a materializa
 
 ## Decisão
 
-- **D1, cabe ou não cabe (Owner):** `ops lot-preflight` estima, antes de começar, o que cada etapa grava em cada disco e a memória de cada passo. A conta sai do cabeçalho das fotos e do perfil `orcamento-0.1.0`, com um valor provável e um máximo. O que já está pronto não conta de novo.
+- **D1, cabe ou não cabe (Owner):** `ops lot-preflight` estima, antes de começar, o que cada etapa grava em cada disco e a memória de cada passo. A conta sai do cabeçalho das fotos e do perfil `orcamento-0.2.0`, com um valor provável e um máximo. O que já está pronto não conta de novo.
   - **Pico, não soma:** o que é apagado no fim de uma etapa não pesa na seguinte.
   - **Não cabe pelo provável:** os roteiros param e dizem quanto falta. `-SeguirMesmoAssim` continua.
   - **Só não cabe pelo máximo:** avisa e segue.
   - **Memória:** recusa se o computador inteiro não tem o provável; se são outros programas que a ocupam, avisa.
   - **Qualidade:** o preflight só admite ou recusa. Nunca propõe resolução menor, menos fotos nem limite mais frouxo.
   - Se a própria conta falhar, o roteiro avisa e o lote segue.
-- **D2, classes (Owner):** `ops lot-inventory` diz o que é cada arquivo do lote, pelo catálogo `persistencia-0.1.0`:
+- **D2, classes (Owner):** `ops lot-inventory` diz o que é cada arquivo do lote, pelo catálogo `persistencia-0.2.0`:
   - `authoritative`: a entrega, os pontos e os relatórios; ficam sempre;
   - `needed`: o que alguma etapa ainda pode pedir, no estado em que o lote está;
   - `recomputable`: ninguém pede agora, e o sistema refaz ou baixa de novo, com o custo e o que falta para refazer; só sai por ordem;

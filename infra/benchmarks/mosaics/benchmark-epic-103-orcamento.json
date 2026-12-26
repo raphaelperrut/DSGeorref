@@ -1,7 +1,7 @@
 {
   "benchmark": "epic-103-orcamento",
   "date": "2026-12-25",
-  "profile": "infra/mosaic-profiles/orcamento-0.1.0.json",
+  "profile": "infra/mosaic-profiles/orcamento-0.2.0.json",
   "method": "Tamanhos dos arquivos já gravados no computador do Owner, só lidos; nada foi processado de novo. A taxa da entrega saiu do primeiro lote e foi conferida no segundo, que não entrou na conta. A do mosaico varia mais (0,25 e 0,42 byte por pixel), e o perfil fica entre os dois, com o máximo acima. attempts conta as imagens que as rodadas geraram, pelos relatórios que ficaram: as GeoTIFFs das que não valeram já tinham sido apagadas. A memória foi medida na sessão, com o pico do processo.",
   "lots": [
     {

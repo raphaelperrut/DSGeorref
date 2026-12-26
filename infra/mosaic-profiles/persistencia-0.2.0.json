@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "profile_id": "persistencia-0.1.0",
+  "profile_id": "persistencia-0.2.0",
   "provisional": true,
   "note": "EPIC-103 Lote 1 (ADR-077 D2). O primeiro tipo cujo padrão casa vale. class é o que o arquivo é quando nenhum estado de needed_while vale. minutes_per_gb medido no lote das 103 fotos; null onde não foi medido.",
   "kinds": [
@@ -17,6 +17,21 @@
       ],
       "redo": null,
       "note": "a entrega: nunca é apagada"
+    },
+    {
+      "id": "packages",
+      "match": [
+        "cascata*/pacotes/**"
+      ],
+      "class": "recomputable",
+      "needed_while": [],
+      "made_from": [],
+      "redo": {
+        "by": "lot-package",
+        "minutes_per_gb": null,
+        "download": false
+      },
+      "note": "os pacotes prontos para enviar (EPIC-102), feitos da entrega; as GeoTIFFs da pasta são as mesmas da entrega, e apagá-las aqui não apaga lá"
     },
     {
       "id": "late_images",

@@ -1,5 +1,5 @@
 {
-  "version": "1.102.0",
+  "version": "1.103.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -441,7 +441,8 @@
     "ops lot-readme": "the LEIA-ME.txt of a delivered lot (EPIC-101): FINAL --cascade DIR --manifest FILE ... --out FILE [--page FILE] [--positions FILE] [--modelpack FILE ...] [--info FILE] [--lot-id ID] [--history DIR] [--mosaic DIR [--mosaic-verdict FILE]]; what the files are, inputs, method, quality per photo, licences and credits, from the lot's own reports; --page writes the same facts as an HTML page that works offline; --positions is the lot-location that placed the photos; --info is what only the operator knows (titulo, custodia, credito, licenca, datas, observacoes); --history keeps each report as it was (relatorio-N with lot-report 1.0.0), chained by SHA-256 and never written over, and a report that says the same is not another one (EPIC-102, ADR-078, REQ-RMR-001); --mosaic is the relative mosaic, shown as parts and links; exit 0 written, 1 unusable input",
     "ops lot-preflight": "whether a lot fits the disks and the memory, before anything is made (EPIC-103, ADR-077 D1, REQ-RMQ-001): PHOTOS --profile FILE (budget-profile 1.0.0) and one folder per stage that will run (--search, --analysis, --scenes, --cascade), with --positions FILE or --gsd-m M to count the scenes, --reserve-gb GB and --out FILE (lot-preflight 1.0.0). Reads headers only; proposes no change of quality. Exit 0 fits or tight, 3 does not fit, 1 unusable",
     "ops lot-inventory": "what each file of a lot is, what needs it, what it takes and what making it again costs (EPIC-103, ADR-077 D2, REQ-RMQ-002): FOLDER --profile FILE (persistence-catalogue 1.0.0) --out FILE (lot-inventory 1.0.0, never overwritten) [--analysis DIR]. Removes nothing. Exit 0 written, 1 unusable",
-    "ops lot-clean": "disk space back from a lot, in two steps (EPIC-103, ADR-077 D4, REQ-RMQ-004): FOLDER --profile FILE (persistence-catalogue 1.0.0) --preview FILE [--analysis DIR] [--recomputable] [--kind ID ...] [--keep GLOB ...] [--free-gb GB], and then --accept FILE --out FILE [--idle-min MIN]. Writes lot-cleanup 1.0.0. Never the delivery, what is needed or what is unknown; refused when anything changed since the preview or the lot may be running. Exit 0 done, 3 nothing to remove, quota not reached or a file did not go, 1 refused"
+    "ops lot-clean": "disk space back from a lot, in two steps (EPIC-103, ADR-077 D4, REQ-RMQ-004): FOLDER --profile FILE (persistence-catalogue 1.0.0) --preview FILE [--analysis DIR] [--recomputable] [--kind ID ...] [--keep GLOB ...] [--free-gb GB], and then --accept FILE --out FILE [--idle-min MIN]. Writes lot-cleanup 1.0.0. Never the delivery, what is needed or what is unknown; refused when anything changed since the preview or the lot may be running. Exit 0 done, 3 nothing to remove, quota not reached or a file did not go, 1 refused",
+    "ops lot-package": "the packages of a delivered lot (EPIC-102, ADR-078 D4, REQ-RMR-003): FINAL --cascade DIR --manifest FILE ... --profile FILE (export-profile 1.0.0) --out DIR [--package ID ...] [--mosaic DIR] [--used FILE ...] [--revision SHA] [--positions FILE] [--modelpack FILE ...] [--info FILE] [--lot-id ID] [--reserve-gb GB] [--max-mb MB]; the delivery always with the GeoTIFFs, and summary, technical, visual and reproduction zips, each with LICENCAS.txt and pacote.json (lot-package 1.0.0); no limit of size but the room on the disk; the photographs as they came and the scenes are named, never included; exit 0 every package is there, 3 one is not, 1 unusable input"
   },
   "not_yet": {
     "results": "the results API of jobs is BC-012 in EPIC-037; until then per-image verdicts and resultRef come from `jobs items`, and the per-image results of a corpus run come from `ops georef-results` (EPIC-030 Lote 3)",
@@ -550,7 +551,8 @@
     "1.99.0": "ops relative-mosaic-anchor-edit: points placed in QGIS become another anchor set, after a preview of what they change (EPIC-100 Lote 2, ADR-076)",
     "1.100.0": "ops lot-preflight and lot-inventory: whether a lot fits before it runs, and what each of its files is worth keeping for (EPIC-103 Lote 1, ADR-077)",
     "1.101.0": "ops lot-clean: disk space back from a lot, by a preview and then exactly that (EPIC-103 Lote 2, ADR-077)",
-    "1.102.0": "ops lot-readme --history keeps every report of a lot, and --mosaic with --mosaic-verdict show how its photos tie together (EPIC-102 Lote 1, ADR-078)"
+    "1.102.0": "ops lot-readme --history keeps every report of a lot, and --mosaic with --mosaic-verdict show how its photos tie together (EPIC-102 Lote 1, ADR-078)",
+    "1.103.0": "ops lot-package: the packages of a delivered lot, the whole delivery with its GeoTIFFs and the parts of it (EPIC-102 Lote 2, ADR-078)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

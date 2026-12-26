@@ -8490,7 +8490,7 @@
         "EPIC-102"
       ],
       "evidence_or_test": "test_layered_summary_technical_visual_reproducibility_export_profiles",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Reporting/Data",
       "file": "REQ-RMR-003-exports-devem-separar-resumo-dados-tecnicos-visualizacao-e-bundle-de-rep.md",
       "owning_context": "BC-012",

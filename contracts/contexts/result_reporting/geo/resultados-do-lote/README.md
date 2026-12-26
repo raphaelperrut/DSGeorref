@@ -86,3 +86,17 @@ percorre esse ciclo na faixa sintética.
 ## Histórico dos relatórios (EPIC-102, ADR-078)
 
 `ops lot-readme --history PASTA` guarda cada relatório da entrega em `relatorio-N`: o `LEIA-ME.txt`, a página e o `relatorio.json` (`lot-report` 1.0.0), que aponta o anterior pelo SHA-256 e diz quais fotos entraram, saíram ou mudaram. Nenhum é regravado. Se nada mudou, não há relatório novo. Na entrega fica sempre o atual, com a lista de todos.
+
+## Pacotes do lote (EPIC-102, ADR-078)
+
+`ops lot-package FINAL ... --profile infra/export-profiles/pacotes-0.1.0.json --out PASTA` faz os pacotes prontos para enviar:
+
+| Pacote | Forma | O que leva |
+|---|---|---|
+| `entrega` | pasta | tudo: GeoTIFFs, relatórios, pontos, tabelas, LEIA-ME e página |
+| `resumo` | zip | LEIA-ME e página |
+| `tecnico` | zip | relatórios, pontos e tabelas (`fotos.csv`, `fotos.geojson`) |
+| `visualizacao` | zip | prévias reduzidas das fotos, que abrem no lugar certo num SIG, e do mosaico |
+| `reproducao` | zip | perfis, manifestos, proveniência e histórico |
+
+Todos têm `LICENCAS.txt` e `pacote.json` (`lot-package` 1.0.0), com o SHA-256 de cada arquivo e o que ficou de fora. No mesmo disco, a GeoTIFF da pasta `entrega` é o mesmo arquivo da entrega, com outro nome: não ocupa de novo, e alterar uma altera a outra.

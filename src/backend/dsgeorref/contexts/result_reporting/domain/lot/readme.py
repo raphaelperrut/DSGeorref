@@ -322,3 +322,10 @@ def text(lot: Lot) -> str:
         "- ",
     )
     return "\n".join(lines) + "\n"
+
+
+def licences(lot: Lot) -> bytes:
+    """Only the licences and credits, as a file that goes with every package."""
+    title = str(lot.told.get("titulo") or lot.lot_id).upper()
+    lines = [f"LICENÇAS E CRÉDITOS - {title}", "=" * 62, "", *_licences(lot)[2:]]
+    return b"\xef\xbb\xbf" + ("\r\n".join(lines) + "\r\n").encode("utf-8")

@@ -15,6 +15,7 @@ or failed (written), 1 unusable input (nothing written)."""
 from datetime import UTC, datetime
 from importlib import import_module
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from dsgeorref.contexts.result_reporting.adapters.lot import command as lc
@@ -82,7 +83,37 @@ FIT_OPTIONS = (
     *("profile", "search", "analysis", "scenes", "cascade"),
     *("positions", "gsd_m", "reserve_gb", "out"),
 )
+PACKAGE = "dsgeorref.contexts.result_reporting.adapters.lot.package"
+PREVIEWS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_previews"
+PACKAGE_OPTIONS = (
+    *("cascade", "modelpacks", "info", "positions", "lot_id", "mosaic", "manifests"),
+    *("profile", "out", "package", "used", "revision", "reserve_gb", "max_mb"),
+)
+
+
+def _package(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
+    """The geo side draws the small pictures; the packages are made on the BC-012 side."""
+    options = {name: getattr(a, name) for name in PACKAGE_OPTIONS}
+    failed: list[str] = []
+    try:
+        profile = mod.profile_of(options)
+        rows = [r for r in profile["packages"] if not a.package or r["id"] in a.package]
+        if any("previews" in r["parts"] for r in rows):
+            with TemporaryDirectory(prefix="dsgeorref-previas-") as folder:
+                drawn = Path(folder) / "fotos"
+                failed = import_module(PREVIEWS).previews(
+                    Path(a.final), drawn, **profile["preview"]
+                )
+                report, code = mod.package_file(Path(a.final), options | {"previews": drawn})
+        else:
+            report, code = mod.package_file(Path(a.final), options)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return {"ok": False, "problems": [f"entrada inutilizável: {error!r}"]}, UNUSABLE
+    return report | {"without_preview": failed}, code
+
+
 LOT_MODULES = {
+    "lot-package": PACKAGE,
     "lot-preflight": PREFLIGHT,
     "lot-inventory": INVENTORY,
     "lot-clean": CLEAN,
@@ -95,6 +126,7 @@ LOT_MODULES = {
     "lot-look-again": AGAIN,
 }
 LOT_CALLS: dict[str, Any] = {
+    "lot-package": _package,  # EPIC-102
     "lot-preflight": lambda mod, a: mod.preflight_file(  # EPIC-103
         Path(a.photos), {name: getattr(a, name) for name in FIT_OPTIONS}
     ),
@@ -257,11 +289,34 @@ def _readme_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--lot-id", help=m("arg.lot_id"))
 
 
+def _package_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("final", help=m("arg.readme_final"))
+    leaf.add_argument("--cascade", required=True, help=m("arg.readme_cascade"))
+    leaf.add_argument("--manifest", dest="manifests", action="append", required=True,
+                      help=m("arg.readme_manifest"))  # fmt: skip
+    leaf.add_argument("--profile", required=True, help=m("arg.package_profile"))
+    leaf.add_argument("--out", required=True, help=m("arg.package_out"))
+    leaf.add_argument("--package", action="append", help=m("arg.package_id"))
+    leaf.add_argument("--used", action="append", help=m("arg.package_used"))
+    leaf.add_argument("--revision", help=m("arg.package_revision"))
+    leaf.add_argument("--reserve-gb", type=float, help=m("arg.fit_reserve"))
+    leaf.add_argument("--max-mb", type=float, help=m("arg.package_max"))
+    leaf.add_argument("--modelpack", dest="modelpacks", action="append",
+                      help=m("arg.triage_modelpack"))  # fmt: skip
+    leaf.add_argument("--positions", help=m("arg.readme_positions"))
+    leaf.add_argument("--info", help=m("arg.readme_info"))
+    leaf.add_argument("--lot-id", help=m("arg.lot_id"))
+    leaf.add_argument("--mosaic", help=m("arg.readme_mosaic"))
+
+
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3), lot-manifest (operational lot) and
     lot-readme (EPIC-101)."""
     if action == "lot-preflight":
         _fit_arguments(leaf, m)
+        return
+    if action == "lot-package":
+        _package_arguments(leaf, m)
         return
     if action == "lot-clean":
         _clean_arguments(leaf, m)

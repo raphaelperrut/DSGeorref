@@ -2311,6 +2311,34 @@
     "arg.readme_mosaic_verdict": {
       "en": "the verdict of relative-mosaic-verify",
       "pt-BR": "o veredito do relative-mosaic-verify"
+    },
+    "cmd.ops.lot-package": {
+      "en": "the packages of a delivered lot, ready to be sent (EPIC-102)",
+      "pt-BR": "os pacotes de um lote entregue, prontos para enviar (EPIC-102)"
+    },
+    "arg.package_profile": {
+      "en": "the packages there are (official: infra/export-profiles)",
+      "pt-BR": "os pacotes que existem (oficial: infra/export-profiles)"
+    },
+    "arg.package_out": {
+      "en": "the folder where the packages go",
+      "pt-BR": "a pasta onde os pacotes ficam"
+    },
+    "arg.package_id": {
+      "en": "only this package (repeatable)",
+      "pt-BR": "só este pacote (repetível)"
+    },
+    "arg.package_used": {
+      "en": "a profile the lot ran with, for the reproduction package (repeatable)",
+      "pt-BR": "um perfil com que o lote rodou, para o pacote de reprodução (repetível)"
+    },
+    "arg.package_revision": {
+      "en": "the revision of the system, as git tells it",
+      "pt-BR": "a revisão do sistema, como o git diz"
+    },
+    "arg.package_max": {
+      "en": "refuse a package over this many MB (default: no limit)",
+      "pt-BR": "recusar um pacote acima de tantos MB (padrão: sem limite)"
     }
   },
   "argparse": {
