@@ -4,7 +4,7 @@
 - **Categoria:** `RMQ`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-039`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Operations/Data`
 
 ## Requisito

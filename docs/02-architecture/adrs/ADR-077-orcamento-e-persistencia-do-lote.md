@@ -5,7 +5,7 @@
 - **Owner normativo:** `ADR-077`, sob a ADR-050 (materialização), a ADR-027 (retenção) e a ADR-039 (recursos)
 - **Bounded Context:** `BC-008` — Mosaico Relativo
 - **Relacionadas:** ADR-073 (materialização por tiles), ADR-075 (entrega do lote), ADR-076 (procurar de novo)
-- **Requisitos:** `REQ-RMQ-001`, `REQ-RMQ-002`; `REQ-RMQ-004` no lote 2
+- **Requisitos:** `REQ-RMQ-001`, `REQ-RMQ-002`, `REQ-RMQ-004`
 
 ## Contexto
 
@@ -29,7 +29,15 @@ Um lote roda por horas e grava dezenas de gigabytes. Até aqui só a materializa
   - **Estado lido, não perguntado:** enquanto houver foto sem arquivo, as referências são `needed`, porque a busca de novo da ADR-076 as usa. Quando todas estão entregues, viram `recomputable`.
   - **Um arquivo com dois nomes** (as GeoTIFFs da entrega) conta uma vez, e o inventário diz o que apagar um deles devolve de fato.
 - **D3, reserva (Owner):** sem limite fixo de disco. Vale o espaço livre menos 10 GB, e `-ReservaGB` muda.
-- **Lote 2:** a limpeza com prévia, sobre estas classes. Neste lote nada é apagado que já não fosse.
+- **D4, limpeza (Owner, lote 2):** `ops lot-clean`, sempre em dois passos, `--preview` e `--accept`; no lote, `lote-limpar.ps1` e `-Valer`.
+  - **O que pode sair:** sem pedido, só o `disposable`; o `recomputable`, só por ordem. `authoritative`, `needed` e `unknown` nunca, nem pelo nome.
+  - **Só sai a prévia vista:** se o estado do lote, o catálogo ou um dos arquivos mudou, ou se o lote pode estar rodando, nada é apagado.
+  - **Quota** (`--free-gb`): do mais barato de refazer ao mais caro; o que precisa ser baixado vai por último. Um arquivo com outro nome não devolve nada e fica.
+  - **Fixar** (`--keep`): o que casar com o padrão fica; um padrão que não casa com nada é recusado, para não apagar o que se queria guardar.
+  - **Plano para refazer:** em ordem, com a origem antes do que vem dela, também a que já não estava ali.
+  - **Última cópia:** se a GeoTIFF de uma foto entregue sumiu da entrega, a da tentativa fica.
+  - **Registro:** gravado antes do primeiro arquivo sair e completado no fim.
+  - No fim do lote, a cascata e o `lote-completar.ps1` limpam só o descartável, agora por aqui e com registro.
 
 ## Medições (25/12/2026)
 
@@ -50,3 +58,6 @@ Memória, no pico do processo: 2,9 GB no DISK + LightGlue e 3,3 GB no LoFTR; os 
 - Antes da busca, o número de cenas CBERS é suposto pela área das fotos; o máximo é o dobro.
 - A memória foi medida no Linux. A da placa de vídeo não entra na conta.
 - Um lote parado no meio conta como em andamento, e o que ele usaria continua `needed`.
+- A limpeza vê se o lote está rodando pelos comandos do sistema abertos no Windows e pelos arquivos que mudaram nos últimos 10 minutos. Outro computador na mesma pasta escapa da primeira conferência.
+- A análise guardada do Brasil é de todos os lotes; apagá-la pelo pedido de um custa a busca seguinte de qualquer outro.
+- O `lote-nacional.ps1` ainda apaga direto os mosaicos dos grupos no fim, sem registro.

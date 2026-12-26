@@ -84,10 +84,14 @@ def _pattern(glob: str) -> re.Pattern[str]:
     return re.compile(text.replace(r"\*", "[^/]*"), re.IGNORECASE)
 
 
+def matches(path: str, globs: Iterable[str]) -> bool:
+    return any(_pattern(glob).fullmatch(path) for glob in globs)
+
+
 def kind_of(path: str, catalogue: Sequence[Mapping[str, Any]]) -> Mapping[str, Any] | None:
     """The first kind that names this path (from the folder of the lot, with `/`)."""
     for row in catalogue:
-        if any(_pattern(glob).fullmatch(path) for glob in row["match"]):
+        if matches(path, row["match"]):
             return row
     return None
 
@@ -104,6 +108,7 @@ class File:
     bytes: int
     body: tuple[int, int]  # device and number: two names of one file share it
     names: int  # how many names that body has, here or anywhere
+    changed: int = 0  # when, in nanoseconds
 
 
 def on_disk(files: Iterable[File]) -> int:

@@ -89,6 +89,7 @@ A saída (`noted-positions` 1.0.0) entra no `ops lot-look-again` no lugar do aju
 | `lot-preflight.schema.json` | se um lote cabe nos discos e na memória (1.0.0) |
 | `persistence-catalogue.schema.json` | o que é cada arquivo de um lote (1.0.0); oficial em `infra/mosaic-profiles/persistencia-0.1.0.json` |
 | `lot-inventory.schema.json` | os arquivos de um lote por classe, com o custo de refazer (1.0.0) |
+| `lot-cleanup.schema.json` | a limpeza de um lote: a prévia e o registro do que saiu (1.0.0) |
 | `noting-profile.schema.json` | o perfil das anotações (1.0.0); oficial em `infra/mosaic-profiles/anotacoes-0.1.0.json` |
 | `noted-positions.schema.json` | as sugestões do ajuste e as tiradas do que está escrito (1.0.0) |
 | `photo-positions.schema.json` | a posição aproximada de cada foto, pela folha que a triagem nacional achou (`ops relative-mosaic-place`, 1.0.0) |

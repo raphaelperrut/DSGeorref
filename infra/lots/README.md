@@ -23,6 +23,9 @@ do lote).
   muda os 10 GB que ficam livres. Roda sozinho também: `-Fotos`, `-GsdFoto`, `-Saida` e `-Analise`.
 - **O que é cada arquivo** de um lote, o que ainda precisa dele e quanto custa refazer:
   `ops lot-inventory PASTA --profile infra\mosaic-profiles\persistencia-0.1.0.json --out ARQUIVO`. Não apaga nada.
+- **Liberar espaço** (`lote-limpar.ps1`, EPIC-103): mostra o que sairia, quanto volta e o que custaria
+  refazer; só apaga com `-Valer`. `-Refaziveis` inclui o que dá para refazer ou baixar de novo, e
+  `-LiberarGB N` para quando liberar N GB. A entrega nunca sai.
 - **Limpeza:** no fim, os roteiros apagam os rasters que não servem mais (`-ManterGrupos` e
   `-ManterTentativas` desligam).
 - **Rodada 1:** só as fotos que o operador posiciona (`-Dica "FOTO=LON,LAT"`).

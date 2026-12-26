@@ -2263,6 +2263,42 @@
     "arg.keep_analysis": {
       "en": "the kept analysis of Brazil, counted too",
       "pt-BR": "a análise guardada do Brasil, contada também"
+    },
+    "cmd.ops.lot-clean": {
+      "en": "give disk space back from a lot: a preview, and then exactly that (EPIC-103)",
+      "pt-BR": "libera espaço de um lote: uma prévia e, depois, exatamente ela (EPIC-103)"
+    },
+    "arg.clean_preview": {
+      "en": "only say what would leave, in this new file",
+      "pt-BR": "só dizer o que sairia, neste arquivo novo"
+    },
+    "arg.clean_accept": {
+      "en": "remove what this preview lists",
+      "pt-BR": "apagar o que esta prévia lista"
+    },
+    "arg.clean_recomputable": {
+      "en": "also what the system can make or download again",
+      "pt-BR": "também o que o sistema refaz ou baixa de novo"
+    },
+    "arg.clean_kind": {
+      "en": "only this kind of the catalogue (repeatable)",
+      "pt-BR": "só este tipo do catálogo (repetível)"
+    },
+    "arg.clean_keep": {
+      "en": "keep what matches this pattern (repeatable)",
+      "pt-BR": "manter o que casar com este padrão (repetível)"
+    },
+    "arg.clean_free": {
+      "en": "stop when this many GB are given back, the cheapest to redo first",
+      "pt-BR": "parar quando liberar tantos GB, começando pelo mais barato de refazer"
+    },
+    "arg.clean_out": {
+      "en": "where to write the record of what left (a new file)",
+      "pt-BR": "onde gravar o registro do que saiu (arquivo novo)"
+    },
+    "arg.clean_idle": {
+      "en": "refuse if the lot changed in the last minutes (default 10)",
+      "pt-BR": "recusar se o lote mudou nos últimos minutos (padrão 10)"
     }
   },
   "argparse": {

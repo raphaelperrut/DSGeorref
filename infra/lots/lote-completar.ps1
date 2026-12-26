@@ -51,7 +51,8 @@ param(
     [string]$PackTexto = "",
     [string]$Ajustado = "",
     [int]$Threads = 4,
-    [switch]$SoVizinhas
+    [switch]$SoVizinhas,
+    [switch]$SemLimpeza  # a cascata limpa depois
 )
 
 $ErrorActionPreference = "Stop"
@@ -403,9 +404,6 @@ for ($k = $Feitas + 1; (Ultima) -and $k -le $Feitas + $MaxPassadas; $k++) {
     $Manifestos += $manifesto
     if ($quantas -eq 0) { Write-Host "   ninguém mais encaixa nas vizinhas"; break }
 }
-Get-ChildItem $Entrega -Directory | Where-Object { $_.Name -like "*-plana" -or $_.Name -like "passada-*" -or $_.Name -like "ajuste-*" } |
-    Get-ChildItem -File -Filter "*.tif" | Remove-Item
-
 if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
     $Leia = @($Final, "--cascade", $Cascata, "--out", "$Final\LEIA-ME.txt", "--lot-id", $Lote, "--modelpack", $ModelPack)
     foreach ($m in (@($Base) + $Manifestos + @(Get-ChildItem $Alternativas -Directory -Filter "$Lote-vizinhas-*" | ForEach-Object { "$($_.FullName)\manifest.json" }) + @(Get-ChildItem $Alternativas -Directory -Filter "$Lote-ajuste-*" | ForEach-Object { "$($_.FullName)\manifest.json" }) | Where-Object { Test-Path $_ } | Select-Object -Unique)) { $Leia += @("--manifest", $m) }
@@ -415,6 +413,8 @@ if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
     if ($Informacoes) { $Leia += @("--info", $Informacoes) }
     $null = Ops "lot-readme" "$Cascata\leia-me-resumo.json" $Leia
 }
+# as GeoTIFFs das tentativas deste roteiro: as que valem têm outro nome na entrega
+if (-not $SemLimpeza) { & "$PSScriptRoot\lote-limpar.ps1" -Lote $Cascata -Tipo late_images -Automatica }
 if (Ultima) {
     if ($Ajuste) {
         try { Aconselhar } catch { Write-Host "   sem o conselho de onde marcar pontos: $($_.Exception.Message)" }
