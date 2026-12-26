@@ -73,6 +73,11 @@ AGAIN = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_again"
 REFERENCES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_references"
 PREFLIGHT = "dsgeorref_geo.contexts.relative_mosaic.adapters.preflight_command"
 INVENTORY = "dsgeorref_geo.contexts.relative_mosaic.adapters.inventory_command"
+CLEAN = "dsgeorref_geo.contexts.relative_mosaic.adapters.cleaning_command"
+CLEAN_OPTIONS = (
+    *("profile", "analysis", "recomputable", "kind", "keep"),
+    *("free_gb", "preview", "accept", "out", "idle_min"),
+)
 FIT_OPTIONS = (
     *("profile", "search", "analysis", "scenes", "cascade"),
     *("positions", "gsd_m", "reserve_gb", "out"),
@@ -80,6 +85,7 @@ FIT_OPTIONS = (
 LOT_MODULES = {
     "lot-preflight": PREFLIGHT,
     "lot-inventory": INVENTORY,
+    "lot-clean": CLEAN,
     "lot-results": LOT_VIEW,
     "lot-retry": RETRY,
     "lot-manifest": MANIFEST,
@@ -91,6 +97,9 @@ LOT_MODULES = {
 LOT_CALLS: dict[str, Any] = {
     "lot-preflight": lambda mod, a: mod.preflight_file(  # EPIC-103
         Path(a.photos), {name: getattr(a, name) for name in FIT_OPTIONS}
+    ),
+    "lot-clean": lambda mod, a: mod.clean_file(
+        Path(a.folder), {name: getattr(a, name) for name in CLEAN_OPTIONS}
     ),
     "lot-inventory": lambda mod, a: mod.inventory_file(
         Path(a.folder), {"profile": a.profile, "out": a.out, "analysis": a.analysis}
@@ -214,11 +223,29 @@ def _inventory_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--analysis", help=m("arg.keep_analysis"))
 
 
+def _clean_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("folder", help=m("arg.keep_folder"))
+    leaf.add_argument("--profile", required=True, help=m("arg.keep_profile"))
+    step = leaf.add_mutually_exclusive_group(required=True)
+    step.add_argument("--preview", help=m("arg.clean_preview"))
+    step.add_argument("--accept", help=m("arg.clean_accept"))
+    leaf.add_argument("--analysis", help=m("arg.keep_analysis"))
+    leaf.add_argument("--recomputable", action="store_true", help=m("arg.clean_recomputable"))
+    leaf.add_argument("--kind", action="append", help=m("arg.clean_kind"))
+    leaf.add_argument("--keep", action="append", help=m("arg.clean_keep"))
+    leaf.add_argument("--free-gb", type=float, help=m("arg.clean_free"))
+    leaf.add_argument("--out", help=m("arg.clean_out"))
+    leaf.add_argument("--idle-min", type=float, help=m("arg.clean_idle"))
+
+
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3), lot-manifest (operational lot) and
     lot-readme (EPIC-101)."""
     if action == "lot-preflight":
         _fit_arguments(leaf, m)
+        return
+    if action == "lot-clean":
+        _clean_arguments(leaf, m)
         return
     if action == "lot-inventory":
         _inventory_arguments(leaf, m)

@@ -301,10 +301,10 @@ if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -joi
 # e a página.
 & "$PSScriptRoot\lote-completar.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
     -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes `
-    -SemAjuste:$SemAjuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -PackTexto $PackTexto -Threads $Threads
+    -SemAjuste:$SemAjuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -PackTexto $PackTexto -Threads $Threads -SemLimpeza
 if (-not $ManterTentativas) {
-    # das outras tentativas ficam só os relatórios
-    Get-ChildItem $Entrega -Directory -Filter "rodada-*" | Get-ChildItem -File -Filter "*.tif" | Remove-Item
+    # das outras tentativas ficam só os relatórios; o que saiu fica em limpezas\limpeza-N.json
+    & "$PSScriptRoot\lote-limpar.ps1" -Lote $Saida -Automatica
 }
 
 Write-Host ""

@@ -1,0 +1,275 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/lot-cleanup/1.0.0",
+  "title": "LotCleanup",
+  "description": "EPIC-103 (ADR-077 D4). A limpeza de um lote: a prévia (preview, nada apagado) e, depois, o registro do que saiu (started antes do primeiro arquivo, done no fim). freed_bytes é o que o disco recebe de volta; short_bytes, o que faltou para a quota; redo, como ter tudo de novo, com a origem antes do que vem dela; only_copies_kept, as tentativas mantidas por serem a última cópia de uma foto entregue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "created_at",
+    "folder",
+    "analysis",
+    "profile",
+    "state",
+    "wish",
+    "kinds",
+    "freed_bytes",
+    "short_bytes",
+    "only_copies_kept",
+    "redo",
+    "files",
+    "finished_at",
+    "removed",
+    "failed"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "status": {
+      "enum": [
+        "preview",
+        "started",
+        "done"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "folder": {
+      "type": "string",
+      "minLength": 1
+    },
+    "analysis": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "state": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "searching",
+          "fetching",
+          "cascading",
+          "missing"
+        ]
+      }
+    },
+    "wish": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "recomputable",
+        "kinds",
+        "keep",
+        "free_bytes"
+      ],
+      "properties": {
+        "recomputable": {
+          "type": "boolean"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "keep": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "free_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "class",
+          "files",
+          "bytes",
+          "freed_bytes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class": {
+            "enum": [
+              "disposable",
+              "recomputable"
+            ]
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "freed_bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "freed_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "short_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "only_copies_kept": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "redo": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "by",
+          "minutes",
+          "download_bytes",
+          "already_gone"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minutes": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "download_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "already_gone": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "kind",
+          "bytes",
+          "changed_ns"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changed_ns": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "removed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "why"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

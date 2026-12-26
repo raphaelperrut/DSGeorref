@@ -12,15 +12,16 @@
       "class": "authoritative",
       "needed_while": [],
       "made_from": [
-        "attempt_images"
+        "attempt_images",
+        "late_images"
       ],
       "redo": null,
       "note": "a entrega: nunca é apagada"
     },
     {
-      "id": "attempt_images",
+      "id": "late_images",
       "match": [
-        "cascata*/entrega/rodada-*/*.tif",
+        "cascata*/entrega/*-plana/*.tif",
         "cascata*/entrega/passada-*/*.tif",
         "cascata*/entrega/ajuste-*/*.tif"
       ],
@@ -37,7 +38,27 @@
         "minutes_per_gb": 13,
         "download": false
       },
-      "note": "GeoTIFFs das tentativas que não valeram"
+      "note": "GeoTIFFs do lote-completar que não entraram, ou que entraram com outro nome na entrega"
+    },
+    {
+      "id": "attempt_images",
+      "match": [
+        "cascata*/entrega/rodada-*/*.tif"
+      ],
+      "class": "disposable",
+      "needed_while": [
+        "cascading"
+      ],
+      "made_from": [
+        "scenes",
+        "references"
+      ],
+      "redo": {
+        "by": "georef-render",
+        "minutes_per_gb": 13,
+        "download": false
+      },
+      "note": "GeoTIFFs das tentativas da cascata; o da que vale tem outro nome na entrega"
     },
     {
       "id": "broken_downloads",

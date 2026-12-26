@@ -12,6 +12,7 @@ that no kind describes is `unknown`, and nobody may remove it. Exit 0 written; 1
 import json
 import os
 from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -100,7 +101,8 @@ def _walk(folder: Path, prefix: str) -> Iterable[File]:
             path = Path(here) / name
             told = os.stat(path)  # not DirEntry.stat, which has no names on Windows
             relative = prefix + path.relative_to(folder).as_posix()
-            yield File(relative, told.st_size, (told.st_dev, told.st_ino), max(1, told.st_nlink))
+            body = (told.st_dev, told.st_ino)
+            yield File(relative, told.st_size, body, max(1, told.st_nlink), told.st_mtime_ns)
 
 
 def _files(root: Path, analysis: Path | None) -> list[File]:
@@ -128,7 +130,23 @@ def _row(
     }  # fmt: skip
 
 
-def _made(root: Path, options: Mapping[str, Any]) -> dict[str, Any]:
+@dataclass(frozen=True)
+class Lot:
+    """What is in the folder of a lot, read and never changed."""
+
+    profile: dict[str, str]
+    catalogue: list[dict[str, Any]]
+    state: list[str]
+    missing: list[str]
+    files: list[File]
+    by_kind: dict[str, list[File]]  # `unknown` too
+
+    def classes(self) -> dict[str, str]:
+        """The class each kind that is there has now."""
+        return {k["id"]: class_of(k, self.state) for k in self.catalogue if k["id"] in self.by_kind}
+
+
+def read_lot(root: Path, options: Mapping[str, Any]) -> Lot:
     if not root.is_dir():
         raise MosaicError(f"pasta não encontrada: {root}")
     raw = Path(options["profile"])
@@ -137,27 +155,31 @@ def _made(root: Path, options: Mapping[str, Any]) -> dict[str, Any]:
     state, missing = state_of(root)
     files = _files(root, Path(options["analysis"]) if options.get("analysis") else None)
     by_kind: dict[str, list[File]] = {}
-    listed = []
     for file in files:
         kind = kind_of(file.path, catalogue)
-        name = "unknown" if kind is None else str(kind["id"])
-        by_kind.setdefault(name, []).append(file)
-        listed.append({"path": file.path, "bytes": file.bytes, "kind": name,
-                       "class": class_of(kind, state)})  # fmt: skip
-    kinds = [_row(k, by_kind[k["id"]], state, by_kind, catalogue)
-             for k in catalogue if k["id"] in by_kind]  # fmt: skip
-    of_class = {row["path"]: row["class"] for row in listed}
+        by_kind.setdefault("unknown" if kind is None else str(kind["id"]), []).append(file)
+    profile = {"profile_id": document["profile_id"], "sha256": sha256_of(raw)}
+    return Lot(profile, catalogue, state, missing, files, by_kind)
+
+
+def _made(root: Path, options: Mapping[str, Any]) -> dict[str, Any]:
+    lot = read_lot(root, options)
+    of_kind = {"unknown": "unknown", **lot.classes()}
+    kind_at = {f.path: name for name, these in lot.by_kind.items() for f in these}
+    kinds = [_row(k, lot.by_kind[k["id"]], lot.state, lot.by_kind, lot.catalogue)
+             for k in lot.catalogue if k["id"] in lot.by_kind]  # fmt: skip
     classes = {}
     for name in CLASSES:
-        these = [f for f in files if of_class[f.path] == name]
+        these = [f for f in lot.files if of_kind[kind_at[f.path]] == name]
         classes[name] = {
             "files": len(these), "bytes": on_disk(these), "freed_bytes": freed(these)
         }  # fmt: skip
+    listed = [{"path": f.path, "bytes": f.bytes, "kind": kind_at[f.path],
+               "class": of_kind[kind_at[f.path]]} for f in lot.files]  # fmt: skip
     return {
-        "schema_version": INVENTORY_VERSION,
-        "profile": {"profile_id": document["profile_id"], "sha256": sha256_of(raw)},
-        "folder": str(root), "state": state, "missing_photos": missing,
-        "bytes": on_disk(files), "classes": classes, "kinds": kinds, "files": listed,
+        "schema_version": INVENTORY_VERSION, "profile": lot.profile,
+        "folder": str(root), "state": lot.state, "missing_photos": lot.missing,
+        "bytes": on_disk(lot.files), "classes": classes, "kinds": kinds, "files": listed,
     }  # fmt: skip
 
 

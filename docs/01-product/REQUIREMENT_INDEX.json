@@ -8401,7 +8401,7 @@
         "EPIC-103"
       ],
       "evidence_or_test": "test_quota_pinning_dependency_aware_eviction_dry_run_and_recompute_plan",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Operations/Data",
       "file": "REQ-RMQ-004-quotas-e-eviction-devem-preservar-artifacts-autoritativos-e-oferecer-dry.md",
       "owning_context": "BC-014",
