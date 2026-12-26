@@ -85,9 +85,9 @@ A saída (`noted-positions` 1.0.0) entra no `ops lot-look-again` no lugar do aju
 | `sufficiency-profile.schema.json` | quando as âncoras bastam (1.0.0); oficial em `infra/mosaic-profiles/suficiencia-0.1.0.json` |
 | `anchor-plan.schema.json` | se bastam e onde marcar pontos (1.0.0) |
 | `anchor-impact.schema.json` | o que uma edição mudaria (1.0.0) |
-| `budget-profile.schema.json` | quanto cada parte de um lote grava e usa de memória (1.0.0); oficial em `infra/mosaic-profiles/orcamento-0.1.0.json` |
+| `budget-profile.schema.json` | quanto cada parte de um lote grava e usa de memória (1.0.0); oficial em `infra/mosaic-profiles/orcamento-0.2.0.json` |
 | `lot-preflight.schema.json` | se um lote cabe nos discos e na memória (1.0.0) |
-| `persistence-catalogue.schema.json` | o que é cada arquivo de um lote (1.0.0); oficial em `infra/mosaic-profiles/persistencia-0.1.0.json` |
+| `persistence-catalogue.schema.json` | o que é cada arquivo de um lote (1.0.0); oficial em `infra/mosaic-profiles/persistencia-0.2.0.json` |
 | `lot-inventory.schema.json` | os arquivos de um lote por classe, com o custo de refazer (1.0.0) |
 | `lot-cleanup.schema.json` | a limpeza de um lote: a prévia e o registro do que saiu (1.0.0) |
 | `noting-profile.schema.json` | o perfil das anotações (1.0.0); oficial em `infra/mosaic-profiles/anotacoes-0.1.0.json` |

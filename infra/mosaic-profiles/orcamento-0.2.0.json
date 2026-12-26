@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "profile_id": "orcamento-0.1.0",
+  "profile_id": "orcamento-0.2.0",
   "provisional": true,
   "note": "EPIC-103 Lote 1 (ADR-077 D1). Medido nos arquivos do lote de 103 fotos do AST10-CG; conferido na entrega das 14 de Piracanjuba, que não entrou na conta (benchmark-epic-103-orcamento.json). bytes é [provável, máximo].",
   "reserve_gb": 10,
@@ -91,6 +91,18 @@
       ],
       "stays": true,
       "note": "pontos, vereditos e relatórios"
+    },
+    {
+      "id": "packages",
+      "place": "cascade",
+      "folder": "pacotes",
+      "per": "photo",
+      "bytes": [
+        6000000,
+        15000000
+      ],
+      "stays": true,
+      "note": "os pacotes (EPIC-102): cópia dos pontos e relatórios, zips e prévias; as GeoTIFFs entram por hard link, sem ocupar de novo"
     },
     {
       "id": "other_references",

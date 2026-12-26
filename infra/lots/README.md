@@ -18,13 +18,16 @@ do lote).
   `{"titulo": "Piracanjuba-GO", "custodia": "...", "credito": "...", "licenca": "...", "datas": {"FOTO": "29/07/1964"}, "observacoes": ["..."]}`.
 - **`resultados.html`** (EPIC-101): o mesmo do LEIA-ME em página, com mapa, gráficos e tabela. Sai
   na mesma pasta, é um arquivo só e abre sem internet.
+- **Pacotes** (`lote-exportar.ps1`, EPIC-102): saem sozinhos no fim do lote em `cascata\pacotes`. A pasta
+  `entrega` tem tudo, com as GeoTIFFs; os zips `resumo`, `tecnico`, `visualizacao` e `reproducao`, uma
+  parte. Para levar a outro disco: `lote-exportar.ps1 -Cascata PASTA -Destino F:\envio`.
 - **Histórico dos relatórios** (EPIC-102, ADR-078): cada LEIA-ME e página fica guardado como era em
   `cascata\relatorios\relatorio-N`, com o que mudou desde o anterior. Na entrega está sempre o atual.
 - **Cabe no computador?** (`lote-cabe.ps1`, EPIC-103, ADR-077): os roteiros conferem disco e memória antes
   de começar. Se não couber, param e dizem quanto falta; `-SeguirMesmoAssim` continua, e `-ReservaGB`
   muda os 10 GB que ficam livres. Roda sozinho também: `-Fotos`, `-GsdFoto`, `-Saida` e `-Analise`.
 - **O que é cada arquivo** de um lote, o que ainda precisa dele e quanto custa refazer:
-  `ops lot-inventory PASTA --profile infra\mosaic-profiles\persistencia-0.1.0.json --out ARQUIVO`. Não apaga nada.
+  `ops lot-inventory PASTA --profile infra\mosaic-profiles\persistencia-0.2.0.json --out ARQUIVO`. Não apaga nada.
 - **Liberar espaço** (`lote-limpar.ps1`, EPIC-103): mostra o que sairia, quanto volta e o que custaria
   refazer; só apaga com `-Valer`. `-Refaziveis` inclui o que dá para refazer ou baixar de novo, e
   `-LiberarGB N` para quando liberar N GB. A entrega nunca sai.

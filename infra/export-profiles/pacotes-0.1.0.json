@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "pacotes-0.1.0",
+  "note": "EPIC-102 Lote 2 (ADR-078 D4). A entrega é uma pasta e leva sempre as GeoTIFFs; os outros são zips. Sem limite de tamanho: só o espaço em disco, menos reserve_gb.",
+  "reserve_gb": 10,
+  "preview": {"longest_px": 1600, "quality": 80},
+  "packages": [
+    {"id": "entrega", "title": "A entrega completa, com as GeoTIFFs", "form": "folder", "parts": ["images", "reports", "points", "tables", "readme", "page"]},
+    {"id": "resumo", "title": "O LEIA-ME e a página de resultados", "form": "zip", "parts": ["readme", "page"]},
+    {"id": "tecnico", "title": "Pontos, vereditos, proveniência e tabelas", "form": "zip", "parts": ["reports", "points", "tables", "readme"]},
+    {"id": "visualizacao", "title": "Prévias reduzidas das fotos e do mosaico", "form": "zip", "parts": ["previews", "mosaic", "readme"]},
+    {"id": "reproducao", "title": "Versões, perfis, manifestos e hashes para refazer o lote", "form": "zip", "parts": ["profiles", "manifests", "provenance", "history"]}
+  ]
+}

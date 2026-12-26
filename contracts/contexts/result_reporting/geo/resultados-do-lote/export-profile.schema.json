@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/export-profile/1.0.0",
+  "title": "ExportProfile",
+  "description": "EPIC-102 (ADR-078 D4). Os pacotes de um lote e o que cada um leva. Pelo menos um leva as GeoTIFFs (images). reserve_gb é o que precisa continuar livre no disco; não há limite de tamanho.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "reserve_gb",
+    "preview",
+    "packages"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reserve_gb": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "longest_px",
+        "quality"
+      ],
+      "properties": {
+        "longest_px": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 20000
+        },
+        "quality": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 100
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "form",
+          "parts"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form": {
+            "enum": [
+              "folder",
+              "zip"
+            ]
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "images",
+                "reports",
+                "points",
+                "tables",
+                "readme",
+                "page",
+                "previews",
+                "mosaic",
+                "profiles",
+                "manifests",
+                "provenance",
+                "history"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

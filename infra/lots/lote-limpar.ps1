@@ -40,7 +40,7 @@ $env:PYTHONUTF8 = "1"
 $Cultura = [System.Globalization.CultureInfo]::InvariantCulture
 $Pasta = "$Lote\limpezas"
 $Previa = "$Pasta\previa.json"
-$Comum = @($Lote, "--profile", "infra\mosaic-profiles\persistencia-0.1.0.json")
+$Comum = @($Lote, "--profile", "infra\mosaic-profiles\persistencia-0.2.0.json")
 
 function GB([double]$Bytes) { return ($Bytes / 1GB).ToString("0.00", $Cultura).Replace(".", ",") }
 function Limpar([string[]]$Argumentos) {

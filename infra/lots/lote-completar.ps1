@@ -52,6 +52,7 @@ param(
     [string]$Ajustado = "",
     [int]$Threads = 4,
     [switch]$SoVizinhas,
+    [switch]$SemPacotes,  # não faz os pacotes de entrega (lote-exportar.ps1)
     [switch]$SemLimpeza  # a cascata limpa depois
 )
 
@@ -423,6 +424,7 @@ if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
     $Rel = $Saiu.report
     if ($Rel.number) { Write-Host "   relatório $($Rel.number)$(if (-not $Rel.new) { ', sem mudança desde a última vez' }), guardado em $Cascata\relatorios" }
     foreach ($p in @($Saiu.problems) + @($Rel.problems)) { if ($p) { Write-Host "   confira: $p" } }
+    if (-not $SemPacotes) { & "$PSScriptRoot\lote-exportar.ps1" -Cascata $Cascata -Automatica }
 }
 # as GeoTIFFs das tentativas deste roteiro: as que valem têm outro nome na entrega
 if (-not $SemLimpeza) { & "$PSScriptRoot\lote-limpar.ps1" -Lote $Cascata -Tipo late_images -Automatica }

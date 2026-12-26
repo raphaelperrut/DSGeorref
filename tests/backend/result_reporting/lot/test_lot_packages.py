@@ -1,0 +1,275 @@
+"""The packages of a lot, ready to be sent (EPIC-102 Lote 2, ADR-078 D4, REQ-RMR-003)."""
+
+import hashlib
+import io
+import json
+import os
+import shutil
+import zipfile
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import jsonschema
+import numpy as np
+import pytest
+import rasterio
+from dsgeorref.contexts.operator_experience.adapters.cli import main as cli
+from dsgeorref.contexts.result_reporting.adapters.lot import package, packaging
+from dsgeorref.contexts.result_reporting.domain.lot.packages import folder_name, parse_profile
+from rasterio.transform import from_origin
+from test_lot_history import _report
+from test_lot_readme import ROOT, _write
+from test_lot_readme import lot as lot
+
+CONTRACT = ROOT / "contracts/contexts/result_reporting/geo/resultados-do-lote"
+PROFILE = ROOT / "infra/export-profiles/pacotes-0.1.0.json"
+GRIDS = (("31982", (600_000, 8_000_000), 2.0), ("4674", (-49, -17), 2e-5))
+IDS = ["entrega", "resumo", "tecnico", "visualizacao", "reproducao"]
+
+
+def _json(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _tif(path: Path, crs: str, corner: tuple[float, float], pixel: float) -> str:
+    """Half photo, half nothing; its SHA-256."""
+    pixels = np.full((3, 400, 600), 90, np.uint8)
+    mask = np.zeros((400, 600), np.uint8)
+    mask[:, :300] = 255
+    with (
+        rasterio.Env(GDAL_TIFF_INTERNAL_MASK=True),
+        rasterio.open(path, "w", driver="GTiff", width=600, height=400, count=3, dtype="uint8",
+                      crs=crs, transform=from_origin(*corner, pixel, pixel)) as out,
+    ):  # fmt: skip
+        out.write(pixels)
+        out.write_mask(mask)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.fixture
+def delivery(lot: dict[str, Path]) -> dict[str, Path]:
+    """The lot of the LEIA-ME with its GeoTIFFs, and its report."""
+    final = lot["final"]
+    for name in ("foto-a", "foto-b"):
+        outputs = []
+        for crs, corner, pixel in (
+            ("31982", (600_000, 8_000_000), 2.0),
+            ("4674", (-49, -17), 2e-5),
+        ):
+            file = f"{name}_georref_epsg_{crs}.tif"
+            sha = _tif(final / file, f"EPSG:{crs}", corner, pixel)
+            other = file.replace(".tif", ".validity.tif")
+            shutil.copy(final / file, final / other)
+            outputs.append({"crs": f"EPSG:{crs}", "file": {"name": file, "sha256": sha},
+                            "validity": {"name": other, "sha256": sha}})  # fmt: skip
+        render = final / f"{name}_georref.render.json"
+        _write(render, _json(render) | {"outputs": outputs})
+    manifest = _json(lot["manifest"])
+    for asset in manifest["assets"]:
+        asset["sha256"] = hashlib.sha256(asset["path"].encode()).hexdigest()
+    _write(lot["manifest"], manifest)
+    (lot["cascade"] / "mosaico/componente-1").mkdir(parents=True)
+    (lot["cascade"] / "mosaico/componente-1/previa.jpg").write_bytes(b"jpg")
+    _report(lot)
+    return lot | {"out": lot["cascade"] / "pacotes"}
+
+
+def _run(lot: dict[str, Path], *more: str) -> tuple[dict[str, Any], int]:
+    argv = ["ops", "lot-package", str(lot["final"]), "--cascade", str(lot["cascade"]),
+            "--manifest", str(lot["manifest"]), "--profile", str(PROFILE), "--out",
+            str(lot["out"]), "--lot-id", "lote-teste", "--mosaic",
+            str(lot["cascade"] / "mosaico"), "--used", str(PROFILE), "--revision", "abc",
+            *more]  # fmt: skip
+    said = io.StringIO()
+    code = cli.main(argv, env={}, out=said)
+    return json.loads(said.getvalue()), code
+
+
+def _inside(lot: dict[str, Path], name: str) -> dict[str, bytes]:
+    top = f"lote-teste-{name}"
+    with zipfile.ZipFile(lot["out"] / f"{top}.zip") as archive:
+        assert archive.testzip() is None
+        return {n.removeprefix(f"{top}/"): archive.read(n) for n in archive.namelist()}
+
+
+def _status(said: dict[str, Any]) -> dict[str, str]:
+    return {p["id"]: p["status"] for p in said["packages"]}
+
+
+def test_layered_summary_technical_visual_reproducibility_export_profiles(
+    delivery: dict[str, Path],
+) -> None:
+    final = delivery["final"]
+    before = {p: p.read_bytes() for p in final.rglob("*") if p.is_file()}
+    said, code = _run(delivery)
+    assert code == 0 and _status(said) == dict.fromkeys(IDS, "made"), said
+    assert {p: p.read_bytes() for p in final.rglob("*") if p.is_file()} == before
+    assert sorted(p.name for p in delivery["out"].iterdir()) == sorted(
+        ["lote-teste-entrega", *(f"lote-teste-{i}.zip" for i in IDS[1:])]
+    )
+
+    # the delivery: whole, with every GeoTIFF, which are not on the disk twice
+    whole = delivery["out"] / "lote-teste-entrega"
+    images = sorted(final.glob("*.tif"))
+    assert len(images) == 8 and said["linked"]
+    for image in images:
+        assert os.path.samefile(whole / image.name, image)
+    assert not os.path.samefile(whole / "LEIA-ME.txt", final / "LEIA-ME.txt")
+    names = {p.relative_to(whole).as_posix() for p in whole.rglob("*") if p.is_file()}
+    assert {"LEIA-ME.txt", "resultados.html", "LICENCAS.txt", "fotos.csv", "fotos.geojson",
+            "pontos/a-tm-v1.csv", "relatorios/foto-a_georref.render.json"} <= names  # fmt: skip
+
+    # the parts, each with only its own
+    summary, technical = _inside(delivery, "resumo"), _inside(delivery, "tecnico")
+    assert set(summary) == {"LEIA-ME.txt", "resultados.html", "LICENCAS.txt", "pacote.json"}
+    assert "pontos/a-tm-v1.csv" in technical and "resultados.html" not in technical
+    table = technical["fotos.csv"].decode("utf-8-sig").splitlines()
+    assert table[1].startswith("foto-a;aceita;sim;-17,46;-49,04;2,43;715;2;27,14;54,89;205,1;")
+    shape = json.loads(technical["fotos.geojson"])["features"][0]
+    assert shape["geometry"]["coordinates"][0][0] == pytest.approx([-49.1, -17.52])
+    drawn = _inside(delivery, "visualizacao")
+    assert drawn["mosaico/componente-1.jpg"] == b"jpg"
+    assert {"fotos/foto-a.jpg", "fotos/foto-a.wld", "fotos/foto-b.jpg"} <= set(drawn)
+    again = _inside(delivery, "reproducao")
+    assert again["perfis/pacotes-0.1.0.json"] == PROFILE.read_bytes()
+    kept = delivery["manifest"].parent.name
+    assert {"historico/relatorio-1/relatorio.json", f"manifestos/{kept}.json",
+            "relatorios/foto-b_georref.provenance.json"} <= set(again)  # fmt: skip
+    assert not [
+        n for part in (summary, technical, drawn, again) for n in part if n.endswith(".tif")
+    ]
+
+    # each says what it holds, where it came from, and what is not in it
+    report = delivery["cascade"] / "relatorios/relatorio-1/relatorio.json"
+    documents = [json.loads(p["pacote.json"]) for p in (summary, technical, drawn, again)]
+    for document in [_json(whole / "pacote.json"), *documents]:
+        jsonschema.validate(document, _json(CONTRACT / "lot-package.schema.json"))
+        sha = hashlib.sha256(report.read_bytes()).hexdigest()
+        assert document["report"] == {"number": 1, "sha256": sha} and document["revision"] == "abc"
+        out = {x["name"]: x for x in document["left_out"]}
+        assert set(out) == {"foto-a.tif", "foto-b.tif", "LT05_1984.tif"}
+        assert out["foto-a.tif"]["license"] == "não informado"  # said, never left out
+        assert out["LT05_1984.tif"]["license"] == "public-domain"
+        assert document["not_told"] == ["credito", "custodia", "licenca"]
+    listed = {f["name"]: f["sha256"] for f in _json(whole / "pacote.json")["files"]}
+    assert set(listed) == names - {"pacote.json"}
+    assert all(hashlib.sha256((whole / n).read_bytes()).hexdigest() == s for n, s in listed.items())
+    terms = " ".join(summary["LICENCAS.txt"].decode("utf-8-sig").split())
+    assert "CC-BY-NC-SA-4.0" in terms and "não permite uso comercial" in terms
+    assert "Licença: não informado" in terms
+
+
+def test_the_previews_open_in_their_place(delivery: dict[str, Path], tmp_path: Path) -> None:
+    _run(delivery, "--package", "visualizacao")
+    with zipfile.ZipFile(delivery["out"] / "lote-teste-visualizacao.zip") as archive:
+        archive.extractall(tmp_path / "z")
+    file = tmp_path / "z/lote-teste-visualizacao/fotos/foto-a.jpg"
+    with rasterio.open(file) as src:
+        assert src.crs.to_epsg() == 31982 and (src.width, src.height) == (600, 400)
+        assert src.bounds.left == pytest.approx(600_000) and src.res[0] == pytest.approx(2.0)
+        pixels = src.read(1)
+    assert abs(int(pixels[200, 100]) - 90) < 5 and pixels[200, 500] > 250  # white outside
+
+
+def test_the_same_lot_is_not_packed_twice_and_a_new_report_takes_its_place(
+    delivery: dict[str, Path],
+) -> None:
+    _run(delivery)
+    first = {p.name: p.stat().st_mtime_ns for p in delivery["out"].iterdir()}
+    said, code = _run(delivery)
+    assert code == 0 and set(_status(said).values()) == {"unchanged"}
+    assert {p.name: p.stat().st_mtime_ns for p in delivery["out"].iterdir()} == first
+    # one that lost a file is made again, alone
+    (delivery["out"] / "lote-teste-entrega/fotos.csv").unlink()
+    assert _status(_run(delivery)[0])["entrega"] == "made"
+    info = _write(delivery["cascade"] / "i.json", {"licenca": "CC-BY-4.0"})
+    _report(delivery, "--info", str(info))
+    said, _ = _run(delivery, "--info", str(info))
+    assert set(_status(said).values()) == {"made"} and said["not_told"] == ["credito", "custodia"]
+    document = json.loads(_inside(delivery, "resumo")["pacote.json"])
+    assert document["report"]["number"] == 2
+    assert {x["license"] for x in document["left_out"]} == {"CC-BY-4.0", "public-domain"}
+    assert not list(delivery["out"].glob(".*"))
+
+
+def test_on_another_disk_the_images_are_copied_and_compared(
+    delivery: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refused(*_: Any) -> None:
+        raise OSError("outro disco")
+
+    monkeypatch.setattr(packaging.os, "link", refused)
+    said, code = _run(delivery, "--package", "entrega")
+    image = delivery["final"] / "foto-a_georref_epsg_31982.tif"
+    copied = delivery["out"] / "lote-teste-entrega" / image.name
+    assert code == 0 and not said["linked"] and not os.path.samefile(copied, image)
+    assert copied.read_bytes() == image.read_bytes()
+    # an image that is not the one its report tells of: nothing goes out, what there was stays
+    raw = bytearray(image.read_bytes())
+    raw[-1] ^= 1
+    image.write_bytes(raw)
+    (delivery["out"] / "lote-teste-entrega/fotos.csv").unlink()
+    said, code = _run(delivery, "--package", "entrega")
+    assert code == 3 and "não é o que o relatório dele diz" in said["packages"][0]["why"]
+    assert copied.is_file() and not list(delivery["out"].glob(".*"))
+
+
+def test_only_the_room_on_the_disk_limits_and_a_ceiling_is_for_who_asks(
+    delivery: dict[str, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    free = package.rules.GB * 10 + 1000
+    usage = SimpleNamespace(disk_usage=lambda _: SimpleNamespace(free=free))
+    monkeypatch.setattr(package, "shutil", usage)
+    said, code = _run(delivery)
+    assert code == 3 and set(_status(said).values()) == {"no_room"}
+    assert "GB no disco" in said["packages"][0]["why"] and not list(delivery["out"].iterdir())
+    assert _run(delivery, "--reserve-gb", "9")[1] == 0
+    shutil.rmtree(delivery["out"])
+    said, code = _run(delivery, "--reserve-gb", "9", "--max-mb", "0.02")
+    assert code == 3 and _status(said)["entrega"] == "too_big"
+    assert not (delivery["out"] / "lote-teste-entrega").exists()
+    assert "size" not in _json(PROFILE) and "max" not in json.dumps(_json(PROFILE))
+
+
+def test_a_delivery_without_an_image_or_an_unknown_package_is_refused(
+    delivery: dict[str, Path],
+) -> None:
+    said, code = _run(delivery, "--package", "tudo")
+    assert code == 1 and "pacote que não existe" in said["problems"][0]
+    (delivery["final"] / "foto-b_georref_epsg_4674.tif").unlink()
+    said, code = _run(delivery)
+    assert code == 1 and "GeoTIFF que não está na entrega" in said["problems"][0]
+
+
+def test_the_profile_fits_its_contract_and_always_has_the_images() -> None:
+    profile = _json(PROFILE)
+    jsonschema.validate(profile, _json(CONTRACT / "export-profile.schema.json"))
+    rows = profile["packages"]
+    assert [r["id"] for r in rows] == IDS and rows[0]["form"] == "folder"
+    for wrong in (
+        profile | {"packages": rows[1:]},  # nobody has the GeoTIFFs (Owner, 2026-12-25, D2)
+        profile | {"packages": [*rows, rows[0]]},
+        profile | {"packages": [rows[0] | {"form": "rar"}]},
+        profile | {"packages": [rows[0] | {"parts": ["images", "segredo"]}]},
+        profile | {"reserve_gb": -1},
+        profile | {"max_mb": 500},
+        profile | {"schema_version": "9"},
+        [],
+    ):
+        with pytest.raises(ValueError):
+            parse_profile(wrong)
+    assert folder_name("Lote nº 1 / Goiás", "resumo") == "Lote-n-1-Goi-s-resumo"
+
+
+def test_every_lot_ends_with_its_packages() -> None:
+    lots = ROOT / "infra/lots"
+    late = (lots / "lote-completar.ps1").read_text(encoding="utf-8")
+    call = 'lote-exportar.ps1" -Cascata $Cascata -Automatica'
+    assert late.index('Ops "lot-readme"') < late.index(call)
+    script = (lots / "lote-exportar.ps1").read_text(encoding="utf-8")
+    assert "try { Exportar } catch" in script  # one that fails does not cost the lot
+    for line in script.splitlines():
+        for path in line.split('"')[1::2]:
+            if path.startswith("infra\\") and path.endswith(".json"):
+                assert (ROOT / path.replace("\\", "/")).is_file(), path

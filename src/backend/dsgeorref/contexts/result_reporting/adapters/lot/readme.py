@@ -149,7 +149,7 @@ def _missing(manifest: Path, photos: Sequence[Delivered]) -> list[str]:
     return sorted({Path(a["path"]).stem for a in assets} - {p.name for p in photos})
 
 
-def _lot(final: Path, options: Mapping[str, Any]) -> Lot:
+def read_lot(final: Path, options: Mapping[str, Any]) -> Lot:
     cascade = Path(options["cascade"])
     renders = sorted(final.glob(f"*{END}"))
     if not renders:
@@ -246,7 +246,7 @@ def readme_file(final: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any]
     problems: list[str] = []
     try:
         shown, problems = mosaic(options.get("mosaic"), options.get("mosaic_verdict"))
-        lot = replace(_lot(final, options), mosaic=shown)
+        lot = replace(read_lot(final, options), mosaic=shown)
         if options.get("history"):
             lot, report = _with_history(final, lot, options)
         for path, raw in _files(lot, options).items():
