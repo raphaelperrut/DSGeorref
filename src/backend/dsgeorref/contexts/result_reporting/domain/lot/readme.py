@@ -47,6 +47,8 @@ FILES = (
     ("fotos.csv", "todas as fotos do lote: o arquivo de cada uma, a foto original"),
     ("", "de onde veio, os endereços das duas e a qualidade"),
     ("fotos.json", "o mesmo, para outro programa ler"),
+    ("recusadas/", "as que uma pessoa recusou na revisão, se houve"),
+    ("revisao.json", "o que foi decidido na revisão, por quem e quando, se houve"),
     ("fotos.geojson", "a área de cada foto, para abrir num mapa"),
     ("contorno.geojson", "o contorno de todas juntas e as folhas MI que ele toca"),
     ("resultados.html", "este resumo como página, para abrir no navegador"),

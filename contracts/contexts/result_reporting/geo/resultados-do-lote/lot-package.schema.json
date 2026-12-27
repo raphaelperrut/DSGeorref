@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/lot-package/1.0.0",
+  "$id": "https://dsgeorref.local/contracts/lot-package/1.1.0",
   "title": "LotPackage",
   "description": "EPIC-102 (ADR-078 D4). O pacote.json de um pacote: os arquivos com o SHA-256, o relatório do lote de que saiu (report), a revisão do sistema, e o que não está nele (left_out: as fotos originais e as cenas usadas, com origem, licença e SHA-256). not_told diz o que ninguém informou sobre as fotos.",
   "type": "object",
@@ -16,11 +16,12 @@
     "photos",
     "left_out",
     "not_told",
-    "files"
+    "files",
+    "review_sha256"
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "package": {
       "type": "string",
@@ -154,6 +155,18 @@
           }
         }
       }
+    },
+    "review_sha256": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      ],
+      "description": "Do revisao.json de que o pacote saiu; null sem revisão (EPIC-035)."
     }
   }
 }

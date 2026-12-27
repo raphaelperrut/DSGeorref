@@ -2380,6 +2380,10 @@
       "en": "how the lot is called in the name of the label of its box of photographs",
       "pt-BR": "como o lote é chamado no nome da etiqueta da caixa de fotografias"
     },
+    "arg.package_review": {
+      "en": "what people decided about the photos left for review (lot-review 1.0.0)",
+      "pt-BR": "o que as pessoas decidiram sobre as fotos deixadas para revisão (lot-review 1.0.0)"
+    },
     "arg.package_folder": {
       "en": "how the folder of the delivery is to be called (default: LOT-entrega)",
       "pt-BR": "como a pasta da entrega vai se chamar (padrão: LOTE-entrega)"

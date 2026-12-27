@@ -4,15 +4,18 @@ read a georef-run candidate checked against its contract and the manifest; pick 
 pairs a command was asked for."""
 
 import json
-from collections.abc import Iterable, Mapping
+import sys
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 
 from ...domain import corpus
 from ...domain.corpus.records import Asset, Manifest, Pair
 from .filesystem import LocalCorpusFiles
+
+Item = TypeVar("Item")
 
 
 def load(path: Path, what: str) -> Any:
@@ -32,6 +35,14 @@ class Checked:
             same = size == asset.bytes and self.files.sha256(asset.path) == asset.sha256
             self.seen[asset.path] = same
         return self.seen[asset.path]
+
+
+def told(what: str, items: Sequence[Item]) -> Iterator[Item]:
+    """The items, saying on stderr how many are done: who waits sees it move (EPIC-113)."""
+    for k, item in enumerate(items):
+        print(f"{what}: {k}/{len(items)} fotos", file=sys.stderr, flush=True)
+        yield item
+    print(f"{what}: {len(items)}/{len(items)} fotos", file=sys.stderr, flush=True)
 
 
 def corpus_root(manifest: Manifest, root: Path | None, env: Mapping[str, str]) -> Path | None:

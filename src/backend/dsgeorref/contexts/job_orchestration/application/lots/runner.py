@@ -183,7 +183,7 @@ class Runner:
             heard.error = line[len(TOLD_ERROR) :]
             return
         after = heard.progress.after(line)
-        if after.stage != heard.progress.stage or after.round != heard.progress.round:
+        if any(getattr(after, k) != getattr(heard.progress, k) for k in ("stage", "round", "doing")):
             heard.written = 0.0  # a new stage is seen at once
         heard.progress = after
 

@@ -36,12 +36,14 @@ class LotError(Exception):
         "folder_not_found": "not_found",
         "transition_not_allowed": "conflict",
         "lots_in_progress": "conflict",
+        "review_changed": "conflict",
         "duplicate": "conflict",
         # what the person can put right, each with its own words on the screen
         "few_photos": "lot_refused",
         "inpe_email_missing": "lot_refused",
         "region_unknown": "lot_refused",
         "dialog_unavailable": "lot_refused",
+        "not_reviewable": "lot_refused",
         "authority_unavailable": "internal_error",
     }
 

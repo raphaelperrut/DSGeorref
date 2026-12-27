@@ -22,6 +22,7 @@ REGIONS = "dsgeorref_geo.contexts.reference_discovery.adapters.told_places"
 PICTURES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.photo_pictures"
 ROOT = Path(__file__).resolve().parents[7]
 TIMES = ROOT / "infra/server/tempos-0.1.0.json"
+BESIDE = ROOT / "infra/mosaic-profiles/vizinhas-0.1.0.json"
 BUDGET = ROOT / "infra/mosaic-profiles/orcamento-0.2.0.json"
 CUDA = "import onnxruntime as o; print('CUDAExecutionProvider' in o.get_available_providers())"
 
@@ -39,9 +40,9 @@ def cuda() -> bool:
     return done.stdout.strip() == "True"
 
 
-def picture(photo: Path, out: Path) -> Path | None:
+def picture(photo: Path, out: Path, large: bool = False) -> Path | None:
     """The image libraries are loaded when the first photo is looked at, not with the server."""
-    made: Path | None = import_module(PICTURES).picture(photo, out)
+    made: Path | None = import_module(PICTURES).picture(photo, out, large)
     return made
 
 
@@ -167,6 +168,14 @@ class Installation:
         return row["inpe_email"] if row else None
 
 
+    def person(self, account: UUID) -> str:
+        """The name a decision is signed with."""
+        with self.composition.tx.access.uow() as store:
+            row = store.get("profiles", {"account_id": account})
+            known = row or store.get("accounts", {"id": account}) or {}
+        return str(known.get("display_name") or known["username"])
+
+
 def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     """The routes of the queue; returns its runner, for the server to start and stop."""
     adapters, application = f"{LOTS}.adapters", f"{LOTS}.application.lots"
@@ -185,21 +194,34 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     folder.register(api, authorizer, around.choose, web)
     output, backdrop = (import_module(f"{adapters}.lots.{x}") for x in ("output", "backdrop"))
     seen: Any = import_module(f"{adapters}.lots.searching").search
+    images = backdrop.Backdrops()
     maps = import_module(f"{application}.mapping").LotMaps(
         uow,
         authorizer,
         around.server,
         output.photos,
         output.area,
-        backdrop.Backdrops(),
+        images,
         backdrop.picture,
         lambda folder, region: seen(folder, import_module(REGIONS).grid(), region),
     )
     import_module(f"{adapters}.lots.map_http").register(api, maps, web)
+    delivery: Any = import_module(f"{adapters}.lots.delivery")
+    reviews = import_module(f"{application}.reviewing").LotReviews(
+        uow,
+        authorizer,
+        delivery,
+        import_module(f"{adapters}.lots.reviewed").ReviewedFolders(),
+        backdrop.OnePhoto(images),
+        around.server,
+        around.person,
+        json.loads(BESIDE.read_text(encoding="utf-8"))["max_mismatch_m"],
+    )
+    import_module(f"{adapters}.lots.review_http").register(api, reviews, web)
     results = import_module(f"{application}.results").LotResults(
         uow,
         authorizer,
-        import_module(f"{adapters}.lots.delivery"),
+        delivery,
         around.names,
         picture,
     )

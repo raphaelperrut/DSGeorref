@@ -100,6 +100,9 @@ function Exportar() {
     if ($sabe -and $sabe.Projeto -and (Test-Path $sabe.Projeto)) { $argumentos += @("--used", $sabe.Projeto) }
     $revisao = try { "$(git rev-parse HEAD 2>$null)".Trim() } catch { "" }
     if ($revisao) { $argumentos += @("--revision", $revisao) }
+    # o que as pessoas decidiram na tela de revisão (EPIC-035, ADR-086); o servidor escreve
+    $revisadas = Join-Path (Split-Path (Resolve-Path $Cascata) -Parent) "revisao.json"
+    if (Test-Path $revisadas) { $argumentos += @("--review", $revisadas) }
     if ($originais) { $argumentos += @("--photos", $originais) }
     if ($sabe -and $sabe.Raiz) { $argumentos += @("--root", $sabe.Raiz) }
     if ($pasta) { $argumentos += @("--folder-name", $pasta, "--package", "entrega") }

@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `34`
+- **Operações:** `38`
 
 ## Operações
 
@@ -42,6 +42,10 @@
 | `GET` | `/lots/{lotId}/delivery` | `get_lots_lotid_delivery` | `—` | `GetLotsLotidDeliveryResponse` | `lot:read` | `FROZEN` |
 | `GET` | `/lots/{lotId}/delivery/file` | `get_lots_lotid_delivery_file` | `—` | `GetLotsLotidDeliveryFileResponse` | `lot:read` | `FROZEN` |
 | `GET` | `/lots/{lotId}/delivery/zip` | `get_lots_lotid_delivery_zip` | `—` | `GetLotsLotidDeliveryZipResponse` | `lot:read` | `FROZEN` |
+| `GET` | `/lots/{lotId}/review` | `get_lots_lotid_review` | `—` | `GetLotsLotidReviewResponse` | `lot:read` | `FROZEN` |
+| `POST` | `/lots/{lotId}/review` | `post_lots_lotid_review` | `PostLotsLotidReviewRequest` | `PostLotsLotidReviewResponse` | `lot:review` | `FROZEN` |
+| `GET` | `/lots/{lotId}/review-ground` | `get_lots_lotid_review_ground` | `—` | `GetLotsLotidReviewGroundResponse` | `lot:read` | `FROZEN` |
+| `GET` | `/lots/{lotId}/review-image` | `get_lots_lotid_review_image` | `—` | `GetLotsLotidReviewImageResponse` | `lot:read` | `FROZEN` |
 
 ## Invariantes
 

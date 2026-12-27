@@ -118,6 +118,22 @@ class PostgresLots:
             (operation, actor, _hash(key), _hash(payload), lot_id),
         )
 
+    def reviews(self, lot_id: UUID) -> list[Record]:
+        return self._rows(
+            "SELECT DISTINCT ON (photo) photo, decision, reviewer, at, number"
+            " FROM jobs.lot_reviews WHERE lot_id = %s ORDER BY photo, number DESC",
+            lot_id,
+        )
+
+    def review(self, decision: Record) -> None:
+        self.connection.execute(
+            "INSERT INTO jobs.lot_reviews"
+            " (lot_id, photo, decision, decided_by, reviewer, verdict_sha256) VALUES"
+            " (%(lot_id)s, %(photo)s, %(decision)s, %(decided_by)s, %(reviewer)s,"
+            " %(verdict_sha256)s)",
+            decision,
+        )
+
 
 class PostgresLotUnitOfWork:
     def __init__(self, dsn: str) -> None:

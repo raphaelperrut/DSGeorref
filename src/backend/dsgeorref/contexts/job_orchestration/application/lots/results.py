@@ -10,12 +10,14 @@ from pathlib import Path
 from typing import Any, Protocol
 from uuid import UUID
 
+from dsgeorref.contexts.job_orchestration.domain.lots import review
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
 from .ports import LotAuthorizer, LotUnitOfWork, Record
 
 HISTORY, EVERY_LOT = "lot_history:read", "lot_history:read_all"
 PICTURES = "mapa/fotos"
+BESIDE = "fotos vizinhas do lote"  # the reference of a photo placed by the ones beside it
 ORIGINALS = "originais"  # their folder in what is downloaded
 
 
@@ -27,13 +29,35 @@ class Delivery(Protocol):
     def originals(self, output: str | None, came_from: str) -> dict[str, Path]: ...
 
 
+def reviewed(photos: list[Record], decided: Mapping[str, Record]) -> list[Record]:
+    """The photos as people left them, before the output folder follows. One that the photos
+    beside it placed is to be looked at again when one of those was refused."""
+    state = {review.APPROVED: "ready", review.REFUSED: "refused"}
+    refused = {p["name"]: p["ground"] for p in photos if p["name"] in decided
+               and decided[p["name"]]["decision"] == review.REFUSED and p["ground"]}  # fmt: skip
+    placed = {p["name"]: p["ground"] for p in photos if p["reference"] == BESIDE and p["ground"]
+              and p["name"] not in refused}  # fmt: skip
+    leaning = review.leaning(refused, placed)
+    return [
+        photo
+        | {
+            "state": state[row["decision"]] if row and photo["file"] else photo["state"],
+            "reason": "refused" if row and row["decision"] == review.REFUSED else photo["reason"],
+            "review": row,
+            "leans_on": leaning.get(photo["name"], []),
+        }
+        for photo in photos
+        for row in (decided.get(photo["name"]),)
+    ]
+
+
 @dataclass(frozen=True)
 class LotResults:
     uow: LotUnitOfWork
     access: LotAuthorizer
     delivery: Delivery
     names: Callable[[Sequence[UUID]], Mapping[UUID, str]]
-    pictures: Callable[[Path, Path], Path | None]
+    pictures: Callable[[Path, Path, bool], Path | None]
 
     def _lot(self, credential: Any, lot_id: UUID) -> Record:
         self.access.authenticate(credential)
@@ -47,9 +71,16 @@ class LotResults:
     def photos(self, credential: Any, lot_id: UUID) -> list[Record] | None:
         """None while the lot has not ended, or when its folder is not there any more."""
         lot = self._lot(credential, lot_id)
-        return self.delivery.photos(lot["output_path"]) if lot["state"] == "succeeded" else None
+        found = self.delivery.photos(lot["output_path"]) if lot["state"] == "succeeded" else None
+        if found is None:
+            return None
+        with self.uow() as store:
+            decided = {row["photo"]: row for row in store.reviews(lot_id)}
+        return reviewed(found, decided)
 
-    def picture(self, credential: Any, lot_id: UUID, name: str) -> Path:
+    def picture(
+        self, credential: Any, lot_id: UUID, name: str, *, large: bool = False
+    ) -> Path:
         """A georeferenced photo, small, made when someone looks and kept with the lot."""
         lot = self._lot(credential, lot_id)
         where, found = self._there(lot)
@@ -57,7 +88,9 @@ class LotResults:
         file = next((row["file"] for row in rows if row["name"] == name and row["file"]), None)
         made = None
         if file in dict(found):
-            made = self.pictures(where / file, Path(lot["output_path"]) / PICTURES / f"{name}.webp")
+            kept = PICTURES + "/grandes" if large else PICTURES
+            out = Path(lot["output_path"]) / kept / f"{name}.webp"
+            made = self.pictures(where / file, out, large)
         if made is None:
             raise LotError("lot_not_found")
         return made

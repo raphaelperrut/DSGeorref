@@ -1,12 +1,13 @@
 """`dsgeorref ops lot-package FINAL --cascade DIR --manifest FILE ... --profile FILE --out DIR
 [--package ID ...] [--mosaic DIR] [--used FILE ...] [--revision SHA] [--info FILE] [--reserve-gb GB]
 [--max-mb MB] [--title TEXT] [--photos DIR] [--root DIR]
-[--folder-name NAME]` (EPIC-102 Lote 2, ADR-078 D4, REQ-RMR-003; EPIC-113 Lote 6, ADR-084): the
+[--folder-name NAME] [--review FILE]` (EPIC-102 Lote 2, ADR-078 D4, REQ-RMR-003; EPIC-113 Lote 6, ADR-084): the
 packages of a delivered lot.
 
 `entrega` is the whole delivery as a folder: the GeoTIFFs in EPSG:4674, every photo with the
 address of its original (--photos, or --root and the manifests), why the others have no file, and
-the label of the box of photographs, called by --title (EPIC-034, ADR-085);
+the label of the box of photographs, called by --title (EPIC-034, ADR-085). With --review, what
+people decided (`lot-review` 1.0.0): the refused photos go to a folder of their own (EPIC-035);
 `resumo`, `tecnico`, `visualizacao` and `reproducao` are zips with a part of it. Every one has
 LICENCAS.txt and `pacote.json` (`lot-package` 1.0.0): its files with their SHA-256, the report of
 the lot it comes from, and the photographs and scenes that are not in it. --used are the profiles
@@ -31,6 +32,7 @@ from dsgeorref.contexts.result_reporting.domain.lot import packages as rules
 from dsgeorref.contexts.result_reporting.domain.lot import photos
 from dsgeorref.contexts.result_reporting.domain.lot.photos import IMAGES
 from dsgeorref.contexts.result_reporting.domain.lot.readme import Lot, licences
+from dsgeorref.contexts.result_reporting.domain.lot.review import REFUSED, REVIEW, Review
 
 OK, PART, UNUSABLE = 0, 3, 1
 GEOGRAPHIC = "_georref_epsg_4674"
@@ -68,23 +70,29 @@ def _named(paths: Sequence[Path], where: str) -> list[Item]:
     return list(found.values())
 
 
-def _images(final: Path) -> list[Item]:
+def _images(final: Path, review: Review) -> list[Item]:
     """The GeoTIFFs of the delivery, in EPSG:4674; one that is told of and is not there stops the
     packages. The ones in metres are only of the work."""
     declared = _declared(final)
     there = {p.name: p for p in sorted(final.glob(f"*{GEOGRAPHIC}*.tif"))}
-    images = [Item(f"{IMAGES}/{n}", p, declared.get(n), True) for n, p in there.items()]
+    images = [
+        Item(f"{REFUSED if review.refused(n.split(GEOGRAPHIC)[0]) else IMAGES}/{n}", p,
+             declared.get(n), True)
+        for n, p in there.items()
+    ]  # fmt: skip
     missing = sorted({n for n in declared if GEOGRAPHIC in n} - set(there))
     if missing:
         raise ValueError(f"GeoTIFF que não está na entrega: {', '.join(missing[:5])}")
     return images
 
 
-def _listing(lot: Lot, options: Mapping[str, Any], home: Path) -> tuple[list[Item], list[Item]]:
+def _listing(
+    lot: Lot, options: Mapping[str, Any], home: Path, review: Review
+) -> tuple[list[Item], list[Item]]:
     """The table of all the photos, and a document for each one without a file."""
     cascade, delivered = Path(options["cascade"]), {p.name for p in lot.photos}
     began = originals(cascade, delivered, options)
-    rows, known = photos.rows(lot, began, str(home), os.sep), {o.name: o for o in began}
+    rows, known = photos.rows(lot, began, str(home), os.sep, review), {o.name: o for o in began}
 
     def item(name: str, document: Mapping[str, Any]) -> Item:
         text = json.dumps(document, ensure_ascii=False, indent=1) + "\n"
@@ -96,7 +104,7 @@ def _listing(lot: Lot, options: Mapping[str, Any], home: Path) -> tuple[list[Ite
         if r["georeferenced"] is None
     ]
     listed = [
-        Item("fotos.csv", photos.table(lot, rows)),
+        Item("fotos.csv", photos.table(lot, rows, review)),
         item("fotos.json", photos.document(lot, rows)),
     ]
     return listed, alone
@@ -111,19 +119,36 @@ def _label(options: Mapping[str, Any]) -> list[Item]:
     return [*(Item(f"{IMAGES}/{p.name}", p) for p in pages), *outline]
 
 
-def _parts(final: Path, lot: Lot, options: Mapping[str, Any], home: Path) -> dict[str, list[Item]]:
+def _review(final: Path, options: Mapping[str, Any]) -> Review:
+    """What people decided on the photos the verifier left for them; nothing, before anyone did."""
+    if not options.get("review"):
+        return Review()
+    verdicts = {p.name.split("_georref.")[0]: inputs.read(p)["verdict"]
+                for p in final.glob("*_georref.sgv-verdict.json")}  # fmt: skip
+    reviewable = {name for name, verdict in verdicts.items() if verdict == "reviewable"}
+    return Review.parse(inputs.read(Path(options["review"])), reviewable)
+
+
+def _parts(
+    final: Path, lot: Lot, options: Mapping[str, Any], home: Path, review: Review
+) -> dict[str, list[Item]]:
     """Every part there may be, and its files. `home`: where the delivery will be."""
-    listed, alone = _listing(lot, options, home)
+    listed, alone = _listing(lot, options, home, review)
     reports = [Item(f"relatorios/{p.name}", p) for p in sorted(final.glob("*_georref.*.json"))]
     manifests = [Path(m) for m in options["manifests"]]
     drawn = sorted(Path(options["mosaic"]).glob("*/previa.jpg")) if options.get("mosaic") else []
-    text = json.dumps(rules.footprints(lot), ensure_ascii=False).encode("utf-8")
+    text = json.dumps(rules.footprints(lot, review), ensure_ascii=False).encode("utf-8")
     pages = {part: [Item(name, final / name)] if (final / name).is_file() else []
              for part, name in PAGES.items()}  # fmt: skip
+    if review.decisions:
+        listed.append(Item(REVIEW, Path(options["review"])))
+        whole = [Item(i.name, i.source.read_bytes() + review.lines().encode("utf-8"))
+                 for i in pages["readme"] if isinstance(i.source, Path)]  # fmt: skip
+        pages["readme"] = whole
     numbered = _named([m.parent / f"{m.parent.name}.json" for m in manifests], "manifestos")
     return {
         **pages,
-        "images": _images(final),
+        "images": _images(final, review),
         "reports": reports,
         "points": _tree(final / "pontos", "pontos/"),
         "tables": [*listed, Item("fotos.geojson", text)],
@@ -149,6 +174,7 @@ def _head(lot: Lot, options: Mapping[str, Any], profile_sha: str) -> dict[str, A
         "report": report,
         "revision": options.get("revision"),
         "profile_sha256": profile_sha,
+        "review_sha256": packaging.sha256_of(Path(options["review"])) if options.get("review") else None,
         "photos": len(lot.photos),
         "left_out": rules.left_out(documents, lot),
         "not_told": rules.not_told(lot),
@@ -159,7 +185,7 @@ def _same(there: Mapping[str, Any] | None, head: Mapping[str, Any], items: list[
     """The package there is came from the same report and holds the same names."""
     if there is None or head["report"] is None:
         return False
-    keys = ("report", "profile_sha256", "left_out")
+    keys = ("report", "profile_sha256", "review_sha256", "left_out")
     names = [f["name"] for f in there.get("files", ())]
     return all(there.get(k) == head[k] for k in keys) and names == [i.name for i in items]
 
@@ -230,7 +256,7 @@ def package_file(final: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any
         packaging.clear(out)
         whole = next((r for r in rows if "images" in r["parts"]), None)
         home = _target(whole, lot.lot_id, options) if whole else final
-        parts = _parts(final, lot, options, home.resolve())
+        parts = _parts(final, lot, options, home.resolve(), _review(final, options))
         head = _head(lot, options, packaging.sha256_of(Path(options["profile"])))
         terms = Item("LICENCAS.txt", licences(lot))
         sample = next((i.source for i in parts["images"] if isinstance(i.source, Path)), None)

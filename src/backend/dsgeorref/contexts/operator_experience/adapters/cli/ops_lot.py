@@ -89,7 +89,7 @@ LABEL = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_label"
 PACKAGE_OPTIONS = (
     *("cascade", "modelpacks", "info", "positions", "lot_id", "mosaic", "manifests"),
     *("profile", "out", "package", "used", "revision", "reserve_gb", "max_mb"),
-    *("photos", "root", "folder_name"),
+    *("photos", "root", "folder_name", "review"),
 )
 
 
@@ -109,7 +109,7 @@ def _package(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
                     final, options["previews"], **profile["preview"]
                 )
             if "label" in parts:
-                options["label"], problem = _label(final, Path(folder), a.title or a.lot_id or "")
+                options["label"], problem = _label(final, Path(folder), a.title or a.lot_id or "", a.review)
                 failed += problem
             report, code = mod.package_file(final, options)
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -117,11 +117,13 @@ def _package(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
     return report | {"without_preview": failed}, code
 
 
-def _label(final: Path, folder: Path, title: str) -> tuple[Path | None, list[str]]:
+def _label(
+    final: Path, folder: Path, title: str, review: str | None
+) -> tuple[Path | None, list[str]]:
     """The label is an extra: the delivery goes out without it when it cannot be drawn."""
     drawn = folder / "etiqueta"
     try:
-        import_module(LABEL).label(final, drawn, title)
+        import_module(LABEL).label(final, drawn, title, review and Path(review))
     except Exception as error:  # of the raster library too, which is not this side's
         return None, [f"etiqueta: {type(error).__name__}: {error}"]
     return drawn, []
@@ -325,6 +327,7 @@ def _package_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--root", help=m("arg.corpus_root"))
     leaf.add_argument("--folder-name", help=m("arg.package_folder"))
     leaf.add_argument("--title", help=m("arg.package_title"))
+    leaf.add_argument("--review", help=m("arg.package_review"))
     leaf.add_argument("--modelpack", dest="modelpacks", action="append",
                       help=m("arg.triage_modelpack"))  # fmt: skip
     leaf.add_argument("--positions", help=m("arg.readme_positions"))

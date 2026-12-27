@@ -12,12 +12,12 @@ import numpy as np
 import rasterio
 from rasterio.enums import Resampling
 
-LONGEST, QUALITY, AT_ONCE = 900, 80, 2
+LONGEST, LARGE, QUALITY, AT_ONCE = 900, 3000, 80, 2
 
 
-def drawn(photo: Path) -> bytes:
+def drawn(photo: Path, longest: int = LONGEST) -> bytes:
     with rasterio.open(photo) as src:
-        shrink = max(1.0, max(src.width, src.height) / LONGEST)
+        shrink = max(1.0, max(src.width, src.height) / longest)
         size = max(1, round(src.height / shrink)), max(1, round(src.width / shrink))
         bands = [3, 2, 1] if src.count >= 3 else [1, 1, 1]
         pixels = src.read(bands, out_shape=(3, *size), resampling=Resampling.average)
@@ -35,12 +35,12 @@ class Pictures:
     def __init__(self) -> None:
         self._few = threading.Semaphore(AT_ONCE)
 
-    def __call__(self, photo: Path, out: Path) -> Path | None:
+    def __call__(self, photo: Path, out: Path, large: bool = False) -> Path | None:
         try:
             if out.is_file() and out.stat().st_mtime_ns >= photo.stat().st_mtime_ns:
                 return out
             with self._few:
-                data = drawn(photo)
+                data = drawn(photo, LARGE if large else LONGEST)
             out.parent.mkdir(parents=True, exist_ok=True)
             part = out.with_name(f"{out.name}.{threading.get_ident()}.parte")
             part.write_bytes(data)

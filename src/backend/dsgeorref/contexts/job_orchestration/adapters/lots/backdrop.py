@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[7]
 LOG = logging.getLogger(__name__)
 FOLDER, LANDSAT, CBERS = "mapa", "landsat", "cbers"
 MARGIN, LONGEST_PX, LIMIT_S = 0.25, 4096, 900
+BESIDE, ONE = 0.05, "foto-"  # around a photo that is being reviewed, and its file
 LOW = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)  # the lot comes first
 
 
@@ -71,6 +72,16 @@ class Backdrops:
             coming = coming or self._ask(output, source, wanted, rasters)
         return {"image": fallback, "coming": coming}
 
+    def near(self, output: Path, name: str, ground: Corners, mosaic: Path) -> dict[str, Any]:
+        """The same images over one photo only, as sharp as they are, to compare the two."""
+        source = f"{ONE}{name}"
+        image, wanted = drawn(output, source), around([ground], BESIDE)
+        if image is not None or wanted is None:
+            return {"image": image, "coming": False}
+        rasters = [*scenes(output), *([mosaic] if mosaic.is_file() else [])]
+        coming = bool(rasters) and self._ask(output, source, wanted, rasters)
+        return {"image": None, "coming": coming}
+
     def _ask(
         self, output: Path, source: str, bounds: Sequence[float], rasters: Sequence[Path]
     ) -> bool:
@@ -95,7 +106,18 @@ class Backdrops:
 
 def picture(output: Path, source: str) -> Path | None:
     path = output / FOLDER / f"{source}.jpg"
-    return path if source in (LANDSAT, CBERS) and path.is_file() else None
+    known = source in (LANDSAT, CBERS) or source.startswith(ONE)
+    return path if known and path.is_file() else None
+
+
+class OnePhoto:
+    """What the review needs of the images: only the ones of a single photo."""
+
+    def __init__(self, backdrops: Backdrops) -> None:
+        self.near = backdrops.near
+
+    def picture(self, output: Path, name: str) -> Path | None:
+        return picture(output, f"{ONE}{name}")
 
 
 def drawn(output: Path, source: str) -> dict[str, Any] | None:

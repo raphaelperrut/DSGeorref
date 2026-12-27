@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/lot-photos/1.0.0",
+  "$id": "https://dsgeorref.local/contracts/lot-photos/1.1.0",
   "title": "LotPhotos",
-  "description": "EPIC-113 Lote 6 (ADR-084). O fotos.json da pasta de saída: toda foto do lote, com o arquivo georreferenciado e a foto original de que saiu, os endereços das duas no computador que rodou o lote e, para a que não deu, o motivo.",
+  "description": "EPIC-113 Lote 6 (ADR-084). O fotos.json da pasta de saída: toda foto do lote, com o arquivo georreferenciado e a foto original de que saiu, os endereços das duas no computador que rodou o lote e, para a que não deu, o motivo. Na 1.1.0 (EPIC-035, ADR-086), também o que uma pessoa decidiu na revisão: a recusada sai das georreferenciadas, e o arquivo dela fica em recusadas.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,7 +14,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "lot_id": {
       "type": "string",
@@ -29,7 +29,8 @@
       "required": [
         "photos",
         "georeferenced",
-        "not_georeferenced"
+        "not_georeferenced",
+        "refused"
       ],
       "properties": {
         "photos": {
@@ -43,6 +44,11 @@
         "not_georeferenced": {
           "type": "integer",
           "minimum": 0
+        },
+        "refused": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Das não georreferenciadas, quantas uma pessoa recusou."
         }
       }
     },
@@ -57,7 +63,9 @@
           "georeferenced",
           "original",
           "reason",
-          "probable_place"
+          "probable_place",
+          "refused",
+          "review"
         ],
         "properties": {
           "name": {
@@ -148,7 +156,8 @@
                       "not_tried",
                       "rejected",
                       "reviewable",
-                      "does_not_fit"
+                      "does_not_fit",
+                      "refused"
                     ]
                   },
                   "text": {
@@ -188,6 +197,64 @@
                       "number",
                       "null"
                     ]
+                  }
+                }
+              }
+            ]
+          },
+          "refused": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "file",
+                  "path"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "pattern": "^recusadas/"
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          },
+          "review": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "decision",
+                  "by",
+                  "at"
+                ],
+                "properties": {
+                  "decision": {
+                    "enum": [
+                      "approved",
+                      "refused"
+                    ]
+                  },
+                  "by": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "O nome de quem decidiu, como era na hora."
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
                   }
                 }
               }

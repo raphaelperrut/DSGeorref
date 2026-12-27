@@ -63,6 +63,7 @@ class Caller:
 
 def lot_view(lot: Record) -> dict[str, Any]:
     progress, left = lot["progress"], lot["remaining"]
+    running = lot["state"] == "running"
     times = {name: lot[name].isoformat() if lot[name] else None for name in
              ("created_at", "started_at", "finished_at")}  # fmt: skip
     return {
@@ -85,6 +86,9 @@ def lot_view(lot: Record) -> dict[str, Any]:
         "round": progress.get("round"),
         "done": progress.get("done"),
         "total": progress.get("total"),
+        "doing": progress.get("doing") if running else None,
+        "source": progress.get("source") if running else None,
+        "resumed": bool(progress.get("resumed")) and running,
         "checking": bool(progress.get("checking")) and progress.get("stage") == "search",
         "graphicsCard": bool(progress.get("gpu")),
         "photosPositioned": lot["positioned"],

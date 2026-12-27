@@ -14,8 +14,10 @@ from typing import Any
 
 from dsgeorref.contexts.result_reporting.domain.lot.packages import COLUMNS, cell
 from dsgeorref.contexts.result_reporting.domain.lot.readme import Lot
+from dsgeorref.contexts.result_reporting.domain.lot.review import REFUSED, Review
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"  # 1.1.0: what a person decided (EPIC-035)
+ALONE = "1.1.0"  # of the document of a photo without a file
 IMAGES, UNDELIVERED = "georreferenciadas", "sem-georreferencia"
 REASONS = {
     "without_place": "A busca não achou onde esta foto cai.",
@@ -24,6 +26,7 @@ REASONS = {
     "para o SGV, o verificador, aceitar.",
     "reviewable": "Teve pontos para uma posição, mas duvidosa: o sistema não a entrega sozinho.",
     "does_not_fit": "Teve pontos bons, mas não encaixou nas fotos vizinhas já entregues.",
+    "refused": "Uma pessoa a recusou na revisão. O arquivo dela está na pasta recusadas.",
 }
 WEIGHT = {"accepted": ("does_not_fit", 3), "reviewable": ("reviewable", 2)}
 
@@ -48,7 +51,7 @@ class Original:
 
 
 def rows(
-    lot: Lot, originals: Sequence[Original], home: str, separator: str
+    lot: Lot, originals: Sequence[Original], home: str, separator: str, review: Review
 ) -> list[dict[str, Any]]:
     """One for each photo, in order. `home`: the folder of the delivery."""
     delivered = {p.name for p in lot.photos}
@@ -57,19 +60,20 @@ def rows(
     for name in sorted(delivered | set(known)):
         original = known.get(name, Original(name))
         file = f"{name}_georref_epsg_4674.tif"
-        made = name in delivered
+        refused = name in delivered and review.refused(name)
+        made = name in delivered and not refused
+        folder, why = (REFUSED, "refused") if refused else (IMAGES, original.reason)
+        there = {"file": f"{folder}/{file}", "path": separator.join((home, folder, file))}
         found.append({
             "name": name,
             "status": "georeferenced" if made else "not_georeferenced",
-            "georeferenced": {
-                "file": f"{IMAGES}/{file}", "path": separator.join((home, IMAGES, file))
-            } if made else None,
+            "georeferenced": there if made else None,
+            "refused": there if refused else None,
             "original": {
                 "file": original.file, "path": original.path, "sha256": original.sha256
             },
-            "reason": None if made else {
-                "code": original.reason, "text": REASONS[original.reason]
-            },
+            "reason": None if made else {"code": why, "text": REASONS[why]},
+            "review": review.decisions.get(name),
             "probable_place": None if original.place is None else dict(original.place),
         })  # fmt: skip
     return found
@@ -77,7 +81,9 @@ def rows(
 
 def document(lot: Lot, found: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     made = sum(r["status"] == "georeferenced" for r in found)
-    summary = {"photos": len(found), "georeferenced": made, "not_georeferenced": len(found) - made}
+    refused = sum(r["refused"] is not None for r in found)
+    summary = {"photos": len(found), "georeferenced": made, "not_georeferenced": len(found) - made,
+               "refused": refused}  # fmt: skip
     return {"schema_version": VERSION, "lot_id": lot.lot_id, "crs": "EPSG:4674",
             "summary": summary, "photos": list(found)}  # fmt: skip
 
@@ -85,7 +91,7 @@ def document(lot: Lot, found: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
 def undelivered(row: Mapping[str, Any], original: Original) -> dict[str, Any]:
     """What is known of a photo without a file."""
     kept = ("name", "status", "original", "reason", "probable_place")
-    head = {"schema_version": VERSION, **{k: row[k] for k in kept}}
+    head = {"schema_version": ALONE, **{k: row[k] for k in kept}}
     return head | {"tries": [dict(t) for t in original.tries]}
 
 
@@ -95,11 +101,11 @@ HEADER = (
 )
 
 
-def table(lot: Lot, found: Sequence[Mapping[str, Any]]) -> bytes:
+def table(lot: Lot, found: Sequence[Mapping[str, Any]], review: Review) -> bytes:
     """Every photo, and the quality of the ones that have a file."""
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";", lineterminator="\r\n")
-    writer.writerow([*HEADER, *(title for _, title in COLUMNS[1:])])
+    writer.writerow([*HEADER, *(title for _, title in COLUMNS[1:]), "Revisão"])
     delivered = {p.name: p for p in lot.photos}
     for row in found:
         geo, original, reason = row["georeferenced"] or {}, row["original"], row["reason"] or {}
@@ -109,6 +115,6 @@ def table(lot: Lot, found: Sequence[Mapping[str, Any]]) -> bytes:
         writer.writerow([cell(v) for v in (
             row["name"], "georreferenciada" if geo else "sem georreferência", geo.get("file"),
             geo.get("path"), original["file"], original["path"], original["sha256"],
-            reason.get("text"), *quality,
+            reason.get("text"), *quality, review.said(row["name"]),
         )])  # fmt: skip
     return b"\xef\xbb\xbf" + out.getvalue().encode("utf-8")

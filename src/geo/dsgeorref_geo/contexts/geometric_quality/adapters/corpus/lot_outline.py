@@ -4,7 +4,7 @@ sheet looks at. For finding, not for measuring.
 """
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -43,9 +43,12 @@ def _mask(paths: Sequence[Path]) -> tuple[Any, tuple[float, float, float]]:
     return found, (west, north, pixel)
 
 
-def outline(final: Path) -> tuple[list[Ring], tuple[Any, tuple[float, float, float]]]:
+def outline(
+    final: Path, without: Collection[str] = ()
+) -> tuple[list[Ring], tuple[Any, tuple[float, float, float]]]:
     """The rings of the photos together, a hole being a ring too, and the mask they came from."""
-    paths = sorted(final.glob(f"*{VALID}"))
+    there = sorted(final.glob(f"*{VALID}"))
+    paths = [p for p in there if p.name.removesuffix(VALID) not in without]
     if not paths:
         raise ValueError(f"nenhuma foto georreferenciada em {final}")
     mask, (west, north, pixel) = _mask(paths)

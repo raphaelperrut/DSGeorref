@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/lot-review/1.0.0",
+  "title": "LotReview",
+  "description": "EPIC-035 (ADR-086). O revisao.json: a última decisão de uma pessoa sobre cada foto que o SGV deixou para revisão. O veredito do SGV não muda com ela, e só foto revisável tem decisão.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "last",
+    "photos"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "last": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "O número da última decisão que está aqui."
+    },
+    "photos": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision",
+          "by",
+          "at"
+        ],
+        "properties": {
+          "decision": {
+            "enum": [
+              "approved",
+              "refused"
+            ]
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "O nome de quem decidiu, como era na hora."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
