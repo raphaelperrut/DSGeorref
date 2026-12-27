@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button, call, Choice, Field, go, Link, Notice, options, refusal, Select, size, submitting, t, Title, typed, Waiting, written } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Lot, LotCheck, OwnAccount, Project, ProjectDefaults } from "../../../operator_experience/contracts/openapi/generated";
-import { getProjectsProjectid, getProjectsProjectidLots, postProjectsProjectidLotChecks, postProjectsProjectidLots } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
+import { getProjectsProjectid, getProjectsProjectidLots, postProjectsProjectidFolderDialog, postProjectsProjectidLotChecks, postProjectsProjectidLots } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { DECADES, goodGsd, TYPES } from "../../../project_workspace/features/projetos/photos";
 import { FolderPicker } from "./folder-picker";
 
 type Wrong = { folder?: string; name?: string; gsd?: string; region?: string };
-const PROBLEM = { folder_not_found: "new.folder_not_found", other_disk: "new.other_disk", few_photos: "new.few_photos" } as const;
+const PROBLEM = { folder_not_found: "new.folder_not_found", few_photos: "new.few_photos" } as const;
 
 /** "Lote 3" when the project has two: the first number no lot of it has. */
 export function nextName(lots: readonly Pick<Lot, "name">[]): string {
@@ -26,6 +26,7 @@ function Space({ check, anyway, onAnyway }: { check: LotCheck; anyway: boolean; 
         {t("new.found", { photos: String(folder.photos), size: size(folder.sizeBytes) })}{" "}
         {space?.fits && t("new.fits", { size: size(space.staysBytes) })}
       </p>
+      {folder.copyBytes > 0 && <p className="muted">{t("new.copied", { size: size(folder.copyBytes) })}</p>}
       {space && !space.fits && <Notice>{t("new.short", { size: size(space.neededBytes), missing: size(space.missingBytes) })}</Notice>}
       {space && !space.enoughMemory && <Notice>{t("new.memory")}</Notice>}
       {space && !(space.fits && space.enoughMemory) && (
@@ -46,7 +47,7 @@ function Form({ account, project, first }: { account: OwnAccount; project: Proje
   const [region, setRegion] = useState("");
   const [check, setCheck] = useState<LotCheck | null>(null);
   const [anyway, setAnyway] = useState(false);
-  const [picking, setPicking] = useState(false);
+  const [picking, setPicking] = useState<"window" | "list" | null>(null);
   const [looking, setLooking] = useState(false);
   const [wrong, setWrong] = useState<Wrong>({});
   const [said, setSaid] = useState("");
@@ -54,9 +55,9 @@ function Form({ account, project, first }: { account: OwnAccount; project: Proje
   const turn = useRef(0), asked = useRef("");
 
   /** What the server says of what is on the screen; only the answer to the last question counts. */
-  async function look(entryId: string | null = null, place = where === "known" ? region : ""): Promise<LotCheck | null> {
+  async function look(entryId: string | null = null, place = where === "known" ? region : "", address = path): Promise<LotCheck | null> {
     const pixel = typed(gsd), mine = ++turn.current;
-    const body = { ...(entryId ? { folderEntryId: entryId } : path.trim() ? { folderPath: path } : {}),
+    const body = { ...(entryId ? { folderEntryId: entryId } : address.trim() ? { folderPath: address } : {}),
       ...(goodGsd(pixel) ? { gsdMeters: pixel } : {}), ...(place.trim() ? { region: place } : {}) };
     const question = JSON.stringify(body);
     if (question === asked.current && check) return check;
@@ -79,6 +80,20 @@ function Form({ account, project, first }: { account: OwnAccount; project: Proje
     } finally { if (mine === turn.current) setLooking(false); }
   }
 
+  /** The window of Windows at the server's own computer; from any other, the list on the screen. */
+  async function pick() {
+    setPicking("window"); setSaid("");
+    try {
+      const { data } = await call(postProjectsProjectidFolderDialog({ ...options(account), path: { projectId: project.projectId } }));
+      setPicking(null);
+      if (data.path) { setPath(data.path); setAnyway(false); setWrong({}); void look(null, undefined, data.path); }
+    } catch (error) {
+      const refused = refusal(error), list = refused.detail === "dialog_unavailable";
+      setPicking(list ? "list" : null);
+      if (!list) setSaid(refused.text);
+    }
+  }
+
   async function start() {
     setSaid("");
     const pixel = typed(gsd);
@@ -91,10 +106,10 @@ function Form({ account, project, first }: { account: OwnAccount; project: Proje
     const short = now?.space && !(now.space.fits && now.space.enoughMemory);
     if (!now?.folder || (where === "known" && !now.region?.sheets.length) || (short && !anyway)) { setBusy(false); return; }
     try {
-      await call(postProjectsProjectidLots({ ...options(account), path: { projectId: project.projectId }, body: {
+      const { data: lot } = await call(postProjectsProjectidLots({ ...options(account), path: { projectId: project.projectId }, body: {
         name: name.trim(), folderEntryId: now.folder.entryId, gsdMeters: pixel, decade: Number(decade), photoType: type,
         region: where === "known" ? region : null, proceedWithoutSpace: Boolean(short && anyway) } }));
-      go("/");
+      go(`/lotes/${lot.lotId}`);
     } catch (error) {
       const refused = refusal(error);
       if (refused.code === "conflict") setWrong({ name: t("new.name_taken") });
@@ -112,7 +127,8 @@ function Form({ account, project, first }: { account: OwnAccount; project: Proje
       <div className="stack tight">
         <Field label={t("new.folder")} value={path} onChange={e => { setPath(e.target.value); setAnyway(false); setWrong({}); }} onBlur={() => { if (path.trim()) void look(); }}
           hint={check?.folder ? undefined : t("new.folder_hint")} wrong={wrong.folder} autoComplete="off" spellCheck={false}
-          beside={<Button onClick={() => setPicking(true)}>{t("new.choose")}</Button>} />
+          beside={<Button busy={picking === "window"} onClick={() => void pick()}>{t("new.choose")}</Button>} />
+        {picking === "window" && <p className="muted" role="status">{t("new.window")}</p>}
         {looking ? <p className="muted" role="status">{t("new.checking")}</p> : check && <Space check={check} anyway={anyway} onAnyway={setAnyway} />}
       </div>
       <Field label={t("new.name")} value={name} onChange={e => { setName(e.target.value); setWrong(({ name: _fixed, ...rest }) => rest); }} wrong={wrong.name} maxLength={60} autoComplete="off" />
@@ -144,7 +160,7 @@ function Form({ account, project, first }: { account: OwnAccount; project: Proje
         <p className="muted">{check && (check.ahead ? t("new.waits", { place: String(check.ahead) }) : t("new.begins"))}{" "}
           {account.inpeEmail && t("new.email", { email: account.inpeEmail })}</p>
       </div>
-      {picking && <FolderPicker onClose={() => setPicking(false)} onChoose={entryId => { setPicking(false); setAnyway(false); void look(entryId); }} />}
+      {picking === "list" && <FolderPicker onClose={() => setPicking(null)} onChoose={entryId => { setPicking(null); setAnyway(false); void look(entryId); }} />}
     </form>
   );
 }

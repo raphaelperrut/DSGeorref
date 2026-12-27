@@ -23,12 +23,13 @@ def _look(desk, person=None, **given):
 def test_each_part_of_a_new_lot_is_answered_on_its_own(desk):
     photos = desk.around.root / "fotos"
     found = _look(desk, address=str(photos), gsd_m=2.54, region="Piracanjuba")
-    assert found["folder"] == {"entry": "fotos", "path": str(photos), "photos": 5, "bytes": 5}
-    assert found["space"]["fits"] is True and desk.around.measured == (photos, 2.54)
+    assert found["folder"] == {"entry": "fotos", "path": str(photos), "photos": 5, "bytes": 5,
+                               "copied": 0}  # fmt: skip
+    assert found["space"]["fits"] is True and desk.around.measured == (photos, 2.54, 0)
     assert found["region"]["sheets"] == ["2336"] and found["ahead"] == 0
     assert _look(desk, folder_entry="fotos")["space"] is None  # without how big a pixel is
     for wrong, problem in (
-        ({"address": "D:\\fotos"}, "other_disk"),
+        ({"address": "D:\\fotos"}, "folder_not_found"),
         ({"folder_entry": "nada"}, "folder_not_found"),
         ({"folder_entry": "poucas"}, "few_photos"),
     ):

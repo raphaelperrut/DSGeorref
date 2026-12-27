@@ -112,7 +112,9 @@ def _package(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
     return report | {"without_preview": failed}, code
 
 
+BACKDROP = "dsgeorref_geo.contexts.reference_discovery.adapters.backdrop"
 LOT_MODULES = {
+    "lot-backdrop": BACKDROP,
     "lot-package": PACKAGE,
     "lot-preflight": PREFLIGHT,
     "lot-inventory": INVENTORY,
@@ -126,6 +128,9 @@ LOT_MODULES = {
     "lot-look-again": AGAIN,
 }
 LOT_CALLS: dict[str, Any] = {
+    "lot-backdrop": lambda mod, a: mod.backdrop_file(  # EPIC-032
+        {"bounds": a.bounds, "raster": a.raster, "out": a.out, "longest_px": a.longest_px}
+    ),
     "lot-package": _package,  # EPIC-102
     "lot-preflight": lambda mod, a: mod.preflight_file(  # EPIC-103
         Path(a.photos), {name: getattr(a, name) for name in FIT_OPTIONS}
@@ -309,20 +314,27 @@ def _package_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--mosaic", help=m("arg.readme_mosaic"))
 
 
+def _backdrop_arguments(leaf: Any, m: Any) -> None:
+    leaf.add_argument("--bounds", nargs=4, type=float, required=True, help=m("arg.backdrop_bounds"))
+    leaf.add_argument("--raster", action="append", required=True, help=m("arg.backdrop_raster"))
+    leaf.add_argument("--out", required=True, help=m("arg.backdrop_out"))
+    leaf.add_argument("--longest-px", type=int, default=4096, help=m("arg.backdrop_longest"))
+
+
 def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3), lot-manifest (operational lot) and
     lot-readme (EPIC-101)."""
     if action == "lot-preflight":
         _fit_arguments(leaf, m)
         return
-    if action == "lot-package":
-        _package_arguments(leaf, m)
-        return
-    if action == "lot-clean":
-        _clean_arguments(leaf, m)
-        return
-    if action == "lot-inventory":
-        _inventory_arguments(leaf, m)
+    simple = {
+        "lot-backdrop": _backdrop_arguments,
+        "lot-package": _package_arguments,
+        "lot-clean": _clean_arguments,
+        "lot-inventory": _inventory_arguments,
+    }
+    if action in simple:
+        simple[action](leaf, m)
         return
     if action == "lot-manifest":
         _manifest_arguments(leaf, m)

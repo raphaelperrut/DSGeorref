@@ -1,0 +1,114 @@
+import { lazy, Suspense, useState } from "react";
+import { call, Link, Notice, options, refusal, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
+import type { Lot, LotMap as Found, LotQueuePlace, OwnAccount, Project } from "../../../operator_experience/contracts/openapi/generated";
+import { getLotQueue, getLotsLotid, getLotsLotidMap, getProjectsProjectid } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
+import { LotActions } from "./lot-actions";
+import { reason, STAGES, state } from "./lot-row";
+import { called, duration, part } from "./queue-strip";
+import { useEvery } from "./use-every";
+
+const LotMap = lazy(() => import("./lot-map"));
+type Stage = (typeof STAGES)[number];
+export type Step = { stage: Stage; how: "done" | "now" | "stopped" | "unused" | "next"; text: string };
+type Shown = { lot: Lot; project: Project; found: Found; queue: LotQueuePlace[] };
+
+/** Each stage as it is now: done and how long it took, going on, stopped in it, or still to come. */
+export function steps(lot: Lot): Step[] {
+  const at = lot.stage ? STAGES.indexOf(lot.stage) : -1, over = lot.state === "succeeded";
+  return STAGES.map((stage, place) => {
+    const times = lot.stages.find(each => each.stage === stage);
+    if (place === at && !over && lot.state !== "queued") {
+      if (lot.state !== "running") return { stage, how: "stopped", text: t("stage.stopped") };
+      const percent = lot.total ? Math.floor(100 * (lot.done ?? 0) / lot.total) : null;
+      return { stage, how: "now", text: percent === null ? t("stage.now") : t("stage.percent", { percent: String(percent) }) };
+    }
+    if (times?.finishedAt && (over || place < at || lot.state === "queued"))
+      return { stage, how: "done", text: spent((Date.parse(times.finishedAt) - Date.parse(times.startedAt)) / 1000) };
+    return over || place < at ? { stage, how: "unused", text: t("stage.unused") } : { stage, how: "next", text: "" };
+  });
+}
+export function spent(seconds: number): string {
+  if (seconds < 60) return t("stage.quick");
+  const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60);
+  if (!hours) return t("queue.minutes", { minutes: String(minutes) });
+  return minutes % 60 ? t("queue.hours", { hours: String(hours), minutes: String(minutes % 60) }) : t("queue.hour", { hours: String(hours) });
+}
+/** The number that matters most now, and what it counts. */
+export function headline(lot: Lot): { number: string; text: string } {
+  const total = String(lot.photos), of = (done: number | null) => t("lot.of", { done: String(done ?? 0), total });
+  if (lot.photosDelivered || lot.state === "succeeded") return { number: of(lot.photosDelivered), text: t("lot.now_delivered") };
+  if (lot.photosPositioned) return { number: of(lot.photosPositioned), text: t("lot.now_placed") };
+  return { number: total, text: t("lot.now_photos") };
+}
+
+function Details({ lot, found }: { lot: Lot; found: Found }) {
+  const rows = [
+    [t("project.gsd"), lot.gsdMeters.toLocaleString(document.documentElement.lang)],
+    [t("project.decade"), String(lot.decade)],
+    [t("detail.where"), lot.region ?? t("detail.everywhere")],
+    ...(lot.startedAt ? [[t("detail.card"), t(lot.graphicsCard ? "detail.card_on" : "detail.card_off")]] : []),
+    ...(lot.round !== null ? [[t("detail.round"), String(lot.round)]] : []),
+    ...(found.withoutPlace.length ? [[t("detail.without", { n: String(found.withoutPlace.length) }), found.withoutPlace.join(", ")]] : []),
+  ];
+  return (
+    <details>
+      <summary>{t("detail.title")}</summary>
+      <dl className="facts">{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+    </details>
+  );
+}
+
+function Side({ account, lot, project, found, queue, onChange }: Shown & { account: OwnAccount; onChange: () => void }) {
+  const { number, text } = headline(lot), now = state(lot), far = lot.state === "running" ? part(lot) : null;
+  const changes = project.role === "owner" || project.role === "editor";
+  const waiting = queue.filter(place => place.state === "queued" && place.lotId !== lot.lotId);
+  return (
+    <div className="side">
+      <div><Link to="/" className="muted">{project.name}</Link><Title>{lot.name}</Title></div>
+      <div className="stack tight">
+        <p className="big">{number}</p>
+        <p>{text} {lot.state === "running" && lot.remainingSeconds !== null && !lot.cancelRequested
+          ? t("lot.left", { time: duration(lot.remainingSeconds) }) : ""}</p>
+        {far !== null ? <progress max={1} value={far} aria-label={now.text} /> : <p className={`state ${now.kind}`}>{now.text}</p>}
+      </div>
+      {lot.state === "failed" && <Notice>{reason(lot)}</Notice>}
+      <ol className="steps">
+        {steps(lot).map(({ stage, how, text: told }) => (
+          <li key={stage} className={how} aria-current={how === "now" ? "step" : undefined}>
+            <span>{t(`stage.${stage}`)}</span><small>{told}</small></li>
+        ))}
+      </ol>
+      <Details lot={lot} found={found} />
+      {waiting.length > 0 && (
+        <div className="stack tight"><h2>{t("lot.queue")}</h2>
+          {waiting.map(place => <p key={place.position}><b>{t("queue.place", { place: String(place.position) })}</b> <span className="muted">{called(place)}</span></p>)}
+        </div>
+      )}
+      {changes && <LotActions account={account} lot={lot} onChange={onChange} />}
+    </div>
+  );
+}
+
+/** A lot by itself: how far it is, stage by stage, and its photos on the ground (EPIC-032). */
+export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string }) {
+  const [shown, setShown] = useState<Shown | null>(null);
+  const [said, setSaid] = useState("");
+  async function look() {
+    try {
+      const path = { lotId };
+      const [{ data: lot }, { data: found }, { items: queue }] = await Promise.all([
+        call(getLotsLotid({ ...options(), path })), call(getLotsLotidMap({ ...options(), path })), call(getLotQueue(options()))]);
+      const project = shown?.project ?? (await call(getProjectsProjectid({ ...options(), path: { projectId: lot.projectId } }))).data;
+      setShown({ lot, found, queue, project }); setSaid("");
+    } catch (error) { setSaid(refusal(error).text); }
+  }
+  useEvery(10, () => void look());
+  if (!shown) return <main className="page narrow"><Notice>{said}</Notice>{!said && <Waiting />}</main>;
+  return (
+    <main className="watch">
+      <Side account={account} {...shown} onChange={() => void look()} />
+      <Suspense fallback={<section className="map" />}><LotMap lotId={lotId} found={shown.found} /></Suspense>
+      {said && <div className="over"><Notice>{said}</Notice></div>}
+    </main>
+  );
+}

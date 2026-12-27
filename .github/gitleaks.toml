@@ -20,6 +20,15 @@ paths = ['''^evidence/operations/python-workspace-lock/linux-native-20261115/res
 regexTarget = "line"
 regexes = ['''^\n?[ \t]*"(?:archive-v0|wheels-v6|sdists-v9|interpreter-v4)/[^"\r\n]+": "[0-9a-f]{64}",?[ \t]*\r?$''']
 
+# OpenLayers inside the built map: `a=this.textKey_,o=this.fillKey_` are names of its own code.
+# AND binds the exact file and the exact value; anything else in the built screens still scans.
+[[rules.allowlists]]
+description = "Name of an OpenLayers property in the built map of a lot"
+condition = "AND"
+paths = ['''^src/frontend/dist/assets/lot-map\.js$''']
+regexTarget = "secret"
+regexes = ['''^o=this\.fillKey_$''']
+
 [[rules]]
 id = "confluent-secret-key"
 

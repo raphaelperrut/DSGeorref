@@ -3,6 +3,7 @@
 import importlib.util
 import sys
 import threading
+import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
@@ -62,7 +63,7 @@ class Around:
 
     def entry(self, _person, address):
         if not address.startswith(str(self.root)):
-            raise LotError("other_disk")
+            raise LotError("folder_not_found")
         return str(Path(address).relative_to(self.root))
 
     def folder(self, _person, entry):
@@ -72,8 +73,8 @@ class Around:
         known = {"Piracanjuba": {"label": "Piracanjuba, GO", "sheets": ["2336"], "others": []}}
         return known.get(text, {"label": text, "sheets": [], "others": ["Santa Luzia, MG"]})
 
-    def space(self, photos, gsd_m):
-        self.measured = (photos, gsd_m)
+    def space(self, photos, gsd_m, copied):
+        self.measured = (photos, gsd_m, copied)
         return {"fits": True, "needed": 9, "stays": 5, "missing": 0, "enough_memory": True}
 
     def names(self, projects):
@@ -89,6 +90,7 @@ class Scripts:
     def __init__(self):
         self.started, self.cleared, self.positioned, self.delivered = [], [], None, None
         self.arrived = threading.Semaphore(0)
+        self.brought, self.dropped, self.slow = [], [], False
 
     def start(self, lot, server, email):
         run = Run()
@@ -98,6 +100,15 @@ class Scripts:
 
     def clear(self, lot):
         self.cleared.append(lot["id"])
+
+    def bring(self, lot, go_on):
+        self.brought.append(lot["id"])
+        while self.slow and go_on():
+            time.sleep(0.02)
+        return None if self.slow else Path(lot["photos_path"])
+
+    def drop(self, lot):
+        self.dropped.append(lot["id"])
 
     def counts(self, _output):
         return self.positioned, self.delivered

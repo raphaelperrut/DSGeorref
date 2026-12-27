@@ -1,7 +1,7 @@
 import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Administration, ChoosePassword, MyAccount, SignIn } from "../../../../identity_access/features/contas";
-import { NewLot, QueueStrip } from "../../../../job_orchestration/features/lotes";
+import { LotPage, NewLot, QueueStrip } from "../../../../job_orchestration/features/lotes";
 import { ProjectForm, Projects } from "../../../../project_workspace/features/projetos";
 import type { OwnAccount } from "../../../contracts/openapi/generated";
 import { getAuthSession } from "../../../contracts/openapi/generated/sdk.gen";
@@ -57,11 +57,13 @@ function Screens() {
 
 function Screen({ path, account, onChange, onLeave }:
   { path: string; account: OwnAccount; onChange: (next: OwnAccount) => void; onLeave: () => void }) {
-  if (path === "/") return <><QueueStrip /><Projects account={account} /></>;
+  if (path === "/") return <><QueueStrip /><Projects /></>;
   if (path === "/projetos/novo") return <ProjectForm key="new" account={account} />;
   const [, project, place] = /^\/projetos\/([0-9a-f-]{36})\/(editar|novo-lote)$/.exec(path) ?? [];
   if (project && place === "editar") return <ProjectForm key={project} account={account} projectId={project} />;
   if (project) return <><QueueStrip /><NewLot key={project} account={account} projectId={project} /></>;
+  const [, lot] = /^\/lotes\/([0-9a-f-]{36})$/.exec(path) ?? [];
+  if (lot) return <LotPage key={lot} account={account} lotId={lot} />;
   if (path === "/conta") return <MyAccount account={account} onChange={onChange} onLeave={onLeave} />;
   if (path === "/administracao" && account.administrator) return <Administration account={account} />;
   return (

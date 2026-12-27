@@ -140,7 +140,8 @@ def test_a_person_uses_the_screens_from_the_first_sign_in_to_the_last(server, tm
         [shutil.which("node") or "node", str(Path(__file__).with_name("screens_browser.mjs"))],
         cwd=ROOT, text=True, capture_output=True, check=False, timeout=400,
         env=os.environ | {"ORIGIN": server.origin, "PASSWORD": PASSWORD,
-                          "FOLDER": str(server.given["semidense-model"])},
+                          "FOLDER": str(server.given["semidense-model"]),
+                          "OUTPUT": str(server.given["output"])},
     )  # fmt: skip
     assert done.stdout == "telas conferidas\n", done.stderr[-3000:]
     # the folder changed on the screen is the one of the next start
@@ -312,7 +313,7 @@ def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server,
         return body["data"]
 
     assert check(folderPath=str(photos))["folderProblem"] == "few_photos"
-    assert check(folderPath="/etc")["folderProblem"] == "other_disk"
+    assert check(folderPath="/etc")["folderProblem"] == "folder_not_found"
     assert check(folderPath=str(tmp_path / "nada"))["folderProblem"] == "folder_not_found"
     _photos(photos, 2)
     seen = check(folderPath=str(photos), gsdMeters=2.54, region="Piracanjuba, GO")
@@ -340,11 +341,26 @@ def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server,
     assert len(outputs) == 1 and "pessoa@" not in outputs[0].read_text("utf-8")
     assert json.loads(outputs[0].read_text("utf-8"))["Regiao"] == ["2336"]
 
+    # its map, from what the scripts leave in the folder; the window of folders is only of Windows
+    empty = {"photos": [], "withoutPlace": [], "image": None, "imageComing": False}
+    assert admin.api("GET", f"{lot}/map")[1]["data"] == empty
+    assert admin.api("GET", f"{lot}/map-image?source=landsat")[0] == 404
+    assert admin.api("GET", f"{lot}/map-image?source=../segredos")[0] == 422
+    made = outputs[0].with_name("mapa")
+    made.mkdir()
+    (made / "landsat.jpg").write_bytes(b"uma imagem")
+    status, picture, headers = admin.ask("GET", f"/api/v1{lot}/map-image?source=landsat&version=1")
+    assert (status, picture, headers["content-type"]) == (200, b"uma imagem", "image/jpeg")
+    window = admin.api("POST", f"{project}/folder-dialog")
+    assert (window[0], window[1]["detail"]) == (422, "dialog_unavailable")
+
     # who is not of the project sees neither the lot nor its name
     new = {"username": "ana.lima", "displayName": "Ana"}
     ana.sign_in("ana.lima", admin.api("POST", "/admin/accounts", new)[1]["data"]["password"])
     for method, path in (("GET", lot), ("GET", f"{project}/lots"), ("POST", f"{lot}/cancel"),
-                         ("POST", f"{lot}/resume"), ("POST", f"{project}/lot-checks")):  # fmt: skip
+                         ("POST", f"{lot}/resume"), ("POST", f"{project}/lot-checks"),
+                         ("GET", f"{lot}/map"), ("GET", f"{lot}/map-image?source=landsat"),
+                         ("POST", f"{project}/folder-dialog")):  # fmt: skip
         asked = {} if path.endswith("checks") else None
         assert ana.api(method, path, asked)[0] == 403, path
         assert Person(server).api(method, path, asked)[0] == 401, path

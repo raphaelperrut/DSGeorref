@@ -52,6 +52,19 @@ class SecretScanTests(unittest.TestCase):
             self.assertIn(result.returncode, (0, 1), result.stderr)
             return result.returncode, json.loads(report.read_text())
 
+    def test_only_the_openlayers_name_is_allowed_and_only_in_the_built_map(self) -> None:
+        # put together here, so that this file is not itself a finding
+        names = ("i=this.strokeKey_", "a=this.textKey_", "o=this.fillKey_")
+        code = ",".join(names) + ";this.saveTextStates_();"
+        built = "src/frontend/dist/assets/lot-map.js"
+        self.assertEqual(self.scan(code, built), (0, []))
+        for content, name in (
+            (code, "src/frontend/dist/assets/app.js"),
+            (f'{code}const api_key = "{VALUE}";', built),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(self.scan(content, name)[0], 1)
+
     def test_public_spdx_and_immutable_license_evidence(self) -> None:
         code, findings = self.scan(
             json.dumps({"license": "AGPL-3.0-or-later", "openapi_license": "AGPL-3.0-or-later"})

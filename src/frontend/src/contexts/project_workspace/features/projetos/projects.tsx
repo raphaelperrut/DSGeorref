@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { LotRow, useEvery } from "../../../job_orchestration/features/lotes";
 import { call, Link, Notice, options, refusal, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
-import type { Lot, OwnAccount, Project } from "../../../operator_experience/contracts/openapi/generated";
+import type { Lot, Project } from "../../../operator_experience/contracts/openapi/generated";
 import { getProjects, getProjectsProjectidLots } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 
 type Shown = { project: Project; lots: Lot[] };
@@ -27,7 +27,7 @@ async function everything(): Promise<Shown[]> {
   return shown.reverse(); // the newest project first
 }
 
-function ProjectCard({ account, project, lots, onChange }: Shown & { account: OwnAccount; onChange: () => void }) {
+function ProjectCard({ project, lots }: Shown) {
   const { projectId, name, role } = project, changes = role === "owner" || role === "editor", id = `project-${projectId}`;
   return (
     <section className="card project" aria-labelledby={id}>
@@ -36,13 +36,13 @@ function ProjectCard({ account, project, lots, onChange }: Shown & { account: Ow
         {role === "owner" && <Link to={`/projetos/${projectId}/editar`} className="button" aria-label={t("projects.edit_of", { name })}>{t("projects.edit")}</Link>}
         {changes && <Link to={`/projetos/${projectId}/novo-lote`} className="button main">{t("new.title")}</Link>}
       </div>
-      {lots.map(lot => <LotRow key={lot.lotId} account={account} lot={lot} changes={changes} onChange={onChange} />)}
+      {lots.map(lot => <LotRow key={lot.lotId} lot={lot} />)}
       {!lots.length && <div className="lot muted">{t("lot.none")}</div>}
     </section>
   );
 }
 
-export function Projects({ account }: { account: OwnAccount }) {
+export function Projects() {
   const [shown, setShown] = useState<Shown[] | null>(null);
   const [said, setSaid] = useState("");
   const load = useCallback(async () => {
@@ -56,7 +56,7 @@ export function Projects({ account }: { account: OwnAccount }) {
         <Link to="/projetos/novo" className={shown?.length === 0 ? "button main" : "button"}>{t("projects.new")}</Link></div>
       <Notice>{said}</Notice>
       {shown === null ? !said && <Waiting />
-        : shown.map(each => <ProjectCard key={each.project.projectId} account={account} {...each} onChange={() => void load()} />)}
+        : shown.map(each => <ProjectCard key={each.project.projectId} {...each} />)}
       {shown?.length === 0 && <p className="muted">{t("projects.none")}</p>}
     </main>
   );

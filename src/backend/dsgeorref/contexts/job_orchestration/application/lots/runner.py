@@ -111,13 +111,28 @@ class Runner:
             if email is None:
                 self._finish(lot, 1, "sem o e-mail do INPE", code="inpe_email_missing")
                 return True
-            running = self.launcher.start(lot, server, email)
+            photos = self.launcher.bring(lot, lambda: not self._stopping(lot))
+            if photos is None:  # cancelled, or the server is being turned off
+                self._stopped(lot)
+                return True
+            running = self.launcher.start({**lot, "photos_path": str(photos)}, server, email)
         except Exception as error:
             LOG.exception("o lote não começou")
             self._finish(lot, 1, str(error) or type(error).__name__)
             return True
         self._follow(lot, running)
         return True
+
+    def _stopping(self, lot: Record) -> bool:
+        with self.uow() as store:
+            row = store.get(lot["id"])
+        return self._off.is_set() or row is None or bool(row["cancel_requested"])
+
+    def _stopped(self, lot: Record) -> None:
+        if self._off.is_set():
+            self._back(lot)
+        else:
+            self._finish(lot, 1, "", cancelled=True)
 
     def _output(self, output: str, lot: Record) -> Path:
         """`output/project/lot`; the project's name can repeat, its number does not."""
@@ -206,6 +221,13 @@ class Runner:
                 known, text = failure(told)
                 ending |= {"state": "failed", "failure_code": code or known, "failure_text": text}
             store.update(row, ending)
+        self._drop(lot)
+
+    def _drop(self, lot: Record) -> None:
+        try:
+            self.launcher.drop(lot)
+        except OSError:
+            LOG.exception("a cópia das fotos não foi apagada")
 
 
 def _hear(running: Running, said: "queue.Queue[str | None]") -> None:

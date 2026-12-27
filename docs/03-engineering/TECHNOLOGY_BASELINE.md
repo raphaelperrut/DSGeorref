@@ -22,6 +22,7 @@
 | frontend-runtime | Node.js | `24.x LTS` | frontend toolchain runtime | .tool-versions and CI image digest |
 | frontend-package-manager | pnpm | `10.x` | single JS workspace and frozen lock | packageManager field and corepack digest |
 | frontend-ui | React | `19.2.x` | SPA component model; no React Server Components; react/react-dom same exact patch | pnpm-lock.yaml |
+| frontend-map | OpenLayers | `10.x` | map of the lot screens (ADR-014); image and vector layers | pnpm-lock.yaml |
 | frontend-build | Vite | `8.1.x` | SPA build/dev server | pnpm-lock.yaml |
 | frontend-types | TypeScript | `6.0.x` | primary strict type checker and generated OpenAPI client; conservative bridge release | pnpm-lock.yaml |
 | frontend-types-compat | TypeScript | `7.0.x` | mandatory compatibility lane; promotion only after Vite, Vitest, Playwright, generated-client and editor-tooling gate | separate CI matrix and pnpm lock experiment |

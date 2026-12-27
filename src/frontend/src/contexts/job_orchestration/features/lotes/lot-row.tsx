@@ -1,9 +1,7 @@
-import { useState } from "react";
-import { Button, call, Dialog, known, Notice, options, refusal, t } from "../../../operator_experience/contracts/frontend-shell/screens";
-import type { Lot, OwnAccount } from "../../../operator_experience/contracts/openapi/generated";
-import { postLotsLotidCancel, postLotsLotidResume } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
+import { known, Link, t } from "../../../operator_experience/contracts/frontend-shell/screens";
+import type { Lot } from "../../../operator_experience/contracts/openapi/generated";
 
-const STAGES = ["mosaic", "search", "imagery", "matching", "neighbours", "output"];
+export const STAGES = ["mosaic", "search", "imagery", "matching", "neighbours", "output"] as const;
 
 export function state(lot: Lot): { text: string; kind: string } {
   if (lot.cancelRequested && lot.state === "running") return { text: t("lot.cancelling"), kind: "stopped" };
@@ -28,44 +26,14 @@ export function reason(lot: Lot): string {
   return known(key) ? t(key) : lot.failureText ?? "";
 }
 
-export function LotRow({ account, lot, changes, onChange }:
-  { account: OwnAccount; lot: Lot; changes: boolean; onChange: () => void }) {
-  const [asking, setAsking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState("");
-  const { text, kind } = state(lot), { name } = lot, waits = lot.state === "queued";
-  const stoppable = (waits || lot.state === "running") && !lot.cancelRequested;
-  const resumable = lot.state === "failed" || lot.state === "cancelled";
-  async function act(route: typeof postLotsLotidCancel | typeof postLotsLotidResume) {
-    setBusy(true); setSaid("");
-    try { await call(route({ ...options(account), path: { lotId: lot.lotId } })); setAsking(false); onChange(); }
-    catch (error) { setSaid(refusal(error).text); }
-    finally { setBusy(false); }
-  }
+export function LotRow({ lot }: { lot: Lot }) {
+  const { text, kind } = state(lot);
   return (
-    <div className="lot">
-      <strong>{name}</strong>
+    <Link to={`/lotes/${lot.lotId}`} className="lot">
+      <strong>{lot.name}</strong>
       <span className={`state ${kind}`}>{text}</span>
       <span className="count">{count(lot)}</span>
-      {changes && <span className="act">
-        {stoppable && <button type="button" className="plain" aria-label={t("lot.cancel_of", { name })} onClick={() => setAsking(true)}>{t("lot.cancel")}</button>}
-        {resumable && <button type="button" className="plain" disabled={busy} aria-label={t("lot.resume_of", { name })}
-          onClick={() => void act(postLotsLotidResume)}>{t("lot.resume")}</button>}
-      </span>}
-      {lot.state === "failed" && <p className="why muted">{reason(lot)}</p>}
-      {!asking && said && <div className="why"><Notice>{said}</Notice></div>}
-      {asking && (
-        <Dialog title={t("lot.cancel_of", { name })} onClose={() => setAsking(false)}>
-          <div className="stack">
-            <p>{t(waits ? "lot.cancel_queued" : "lot.cancel_running")}</p>
-            <Notice>{said}</Notice>
-            <div className="actions">
-              <Button main busy={busy} onClick={() => void act(postLotsLotidCancel)}>{t("lot.cancel_confirm")}</Button>
-              <Button onClick={() => setAsking(false)}>{t("lot.keep")}</Button>
-            </div>
-          </div>
-        </Dialog>
-      )}
-    </div>
+      {lot.state === "failed" && <span className="why muted">{reason(lot)}</span>}
+    </Link>
   );
 }

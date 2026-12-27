@@ -107,6 +107,7 @@ def check_view(found: Record) -> dict[str, Any]:
             "path": folder["path"],
             "photos": folder["photos"],
             "sizeBytes": folder["bytes"],
+            "copyBytes": folder["copied"],
         },
         "folderProblem": found["folder_problem"],
         "space": space

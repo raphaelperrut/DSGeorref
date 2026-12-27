@@ -11,13 +11,16 @@ import shutil
 import signal
 import subprocess
 import time
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from importlib import import_module
 from pathlib import Path
 from typing import Any
 
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Record, Server
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
+
+from .output import counts
+from .photos import bring, drop
 
 ROOT = Path(__file__).resolve().parents[7]
 SCRIPT = ROOT / "infra/server/lote.ps1"
@@ -119,8 +122,15 @@ class ScriptLauncher:
                 time.sleep(0.2)
             raise LotError("authority_unavailable")
 
+    def bring(self, lot: Record, go_on: Callable[[], bool]) -> Path | None:
+        return bring(Path(lot["photos_path"]), Path(lot["output_path"]), go_on)
+
+    def drop(self, lot: Record) -> None:
+        if lot["output_path"]:
+            drop(Path(lot["output_path"]))
+
     def counts(self, output: Path) -> tuple[int | None, int | None]:
-        return positioned(output), delivered(output)
+        return counts(output)
 
 
 def environment(given: Mapping[str, str], email: str) -> dict[str, str]:
@@ -149,21 +159,3 @@ def request_of(lot: Record, server: Server) -> dict[str, Any]:
         "Regiao": lot["region_sheets"],
         "SeguirMesmoAssim": lot["proceed"],
     }
-
-
-def positioned(output: Path) -> int | None:
-    """How many photos the search placed; None before it ends."""
-    try:
-        document = json.loads((output / "onde/posicoes.json").read_text(encoding="utf-8-sig"))
-        return len(document["photos"])
-    except (OSError, ValueError, KeyError, TypeError):
-        return None
-
-
-def delivered(output: Path) -> int | None:
-    """Photos with a file in the newest cascade, the one that counts."""
-    folders = [p for p in output.glob("cascata*") if (p / "entrega/final").is_dir()]
-    if not folders:
-        return None
-    newest = max(folders, key=lambda p: p.stat().st_ctime)
-    return sum(1 for _ in (newest / "entrega/final").glob("*_georref.render.json"))

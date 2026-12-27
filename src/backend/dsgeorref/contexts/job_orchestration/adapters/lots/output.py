@@ -1,0 +1,105 @@
+"""What the scripts already left in the output folder of a lot, read while they still run.
+
+Nothing here is written. A file being written, or of another form, counts as not there yet.
+"""
+
+import json
+from collections.abc import Mapping
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from dsgeorref.contexts.job_orchestration.domain.lots.outline import located, probable
+
+POSITIONS, MOSAIC = "onde/posicoes.json", "onde/mosaico/mosaico-relativo.json"
+SCENES = "cbers/resumo.json"
+RENDER, GRID = "_georref.render.json", "_georref.output-grid.json"
+DEFAULT_SIDE = 9000  # pixels, of a photo whose size nobody told
+
+
+@lru_cache(maxsize=4096)
+def _parsed(path: Path, _changed: int, _size: int) -> Any:
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def _document(path: Path) -> Any:
+    try:
+        info = path.stat()
+        return _parsed(path, info.st_mtime_ns, info.st_size)
+    except (OSError, ValueError):
+        return None
+
+
+def positions(output: Path) -> dict[str, Any] | None:
+    """The places the search found; None before it ends."""
+    found = _document(output / POSITIONS)
+    return found if isinstance(found, dict) and isinstance(found.get("photos"), list) else None
+
+
+def renders(output: Path) -> dict[str, Path]:
+    """name -> the report of the GeoTIFF of each photo, in the newest cascade. While it runs,
+    of any of its attempts; when it ends, only of what it delivers."""
+    folders = [p for p in output.glob("cascata*") if p.is_dir()]
+    if not folders:
+        return {}
+    newest = max(folders, key=lambda p: p.stat().st_ctime)
+    final = newest / "entrega/final"
+    attempts = [final] if final.is_dir() else [
+        *newest.glob("rodada-0/entrega*"), *newest.glob("entrega/*")]  # fmt: skip
+    return {
+        path.name.removesuffix(RENDER): path
+        for folder in attempts
+        for path in sorted(folder.glob(f"*{RENDER}"))
+    }
+
+
+def counts(output: Path) -> tuple[int | None, int | None]:
+    """Photos with a place, and with a GeoTIFF; None before each begins."""
+    found = positions(output)
+    begun = next(output.glob("cascata*"), None) is not None
+    return len(found["photos"]) if found else None, len(renders(output)) if begun else None
+
+
+def scenes(output: Path) -> list[Path]:
+    """The CBERS images of the lot, once all of them are here."""
+    found = _document(output / SCENES)
+    named = found.get("references") if isinstance(found, dict) else None
+    paths = [Path(str(p)) for p in named] if isinstance(named, list) else []
+    return paths if all(p.is_file() for p in paths) else []
+
+
+def _sizes(output: Path) -> dict[str, tuple[int, int]]:
+    found = _document(output / MOSAIC)
+    rows = found.get("photos", []) if isinstance(found, dict) else []
+    return {p["name"]: (int(p["width"]), int(p["height"])) for p in rows}
+
+
+def _delivered(render: Path, place: Mapping[str, Any] | None) -> Any:
+    grid = _document(render.with_name(render.name.replace(RENDER, GRID)))
+    x0, dx, _, y0, _, dy = grid["delivery"]["geotransform"]
+    box = (x0, y0 + dy * grid["delivery"]["height"], x0 + dx * grid["delivery"]["width"], y0)
+    size = int(grid["photo"]["width"]), int(grid["photo"]["height"])
+    return located(box, size, place["turn_deg"] if place else None)
+
+
+def photos(output: Path, gsd_m: float) -> tuple[list[dict[str, Any]], list[str]]:
+    """Each photo with its outline, and the names of the ones without a place."""
+    try:
+        found = positions(output) or {"photos": []}
+        places = {p["name"]: p for p in found["photos"]}
+        sizes = _sizes(output)
+    except (KeyError, TypeError, ValueError):
+        return [], []
+    shown: dict[str, dict[str, Any]] = {}
+    for name, place in places.items():
+        size = sizes.get(name, (DEFAULT_SIDE, DEFAULT_SIDE))
+        outline = probable(place, size, gsd_m)
+        shown[name] = {"name": name, "state": "probable", "outline": outline}
+    for name, render in renders(output).items():
+        try:
+            outline = _delivered(render, places.get(name))
+        except (KeyError, TypeError, ValueError, ZeroDivisionError):
+            continue
+        shown[name] = {"name": name, "state": "georeferenced", "outline": outline}
+    left = [str(n) for n in found.get("without_position", []) if n not in shown]
+    return [shown[name] for name in sorted(shown)], sorted(left)
