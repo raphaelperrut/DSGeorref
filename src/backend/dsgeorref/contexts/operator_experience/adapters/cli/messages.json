@@ -2372,6 +2372,14 @@
       "en": "refuse a package over this many MB (default: no limit)",
       "pt-BR": "recusar um pacote acima de tantos MB (padrão: sem limite)"
     },
+    "arg.package_photos": {
+      "en": "the folder the original photos came from, for their addresses",
+      "pt-BR": "a pasta de onde vieram as fotos originais, para o endereço de cada uma"
+    },
+    "arg.package_folder": {
+      "en": "how the folder of the delivery is to be called (default: LOT-entrega)",
+      "pt-BR": "como a pasta da entrega vai se chamar (padrão: LOTE-entrega)"
+    },
     "arg.server_folder": {
       "en": "where the installation is kept, outside the repository",
       "pt-BR": "onde fica a instalação, fora do repositório"

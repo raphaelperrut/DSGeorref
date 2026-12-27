@@ -4,8 +4,8 @@
 # 2. Com -Valer, apaga exatamente o que a última prévia mostrou. Se o lote mudou depois dela, ou se há
 #    algo rodando, nada é apagado. Cada limpeza fica registrada em limpezas\limpeza-N.json.
 #
-# Sem opções, só sai o descartável: as GeoTIFFs das tentativas que não valeram, os mosaicos dos grupos
-# e pedaços de download. O que dá para refazer ou baixar de novo só sai se você pedir:
+# Sem opções, só sai o descartável: as GeoTIFFs das tentativas que não valeram e as em metros (a
+# entrega é em EPSG:4674), os mosaicos dos grupos e pedaços de download. O que dá para refazer ou baixar de novo só sai se você pedir:
 #   -Refaziveis     também o que ninguém mais usa neste lote: CBERS, Landsat, recortes, mosaico
 #   -LiberarGB 8    vai do mais barato de refazer ao mais caro, e para quando liberar 8 GB
 #   -Tipo scenes    só esses tipos (os nomes aparecem na prévia e no ops lot-inventory)
@@ -28,6 +28,7 @@ param(
     [string[]]$Tipo = @(),
     [string[]]$Manter = @(),
     [switch]$Valer,
+    [string]$Entregue = "",  # a pasta de saída: sem ela pronta, as GeoTIFFs em metros também ficam
     [switch]$Automatica
 )
 
@@ -40,7 +41,7 @@ $env:PYTHONUTF8 = "1"
 $Cultura = [System.Globalization.CultureInfo]::InvariantCulture
 $Pasta = "$Lote\limpezas"
 $Previa = "$Pasta\previa.json"
-$Comum = @($Lote, "--profile", "infra\mosaic-profiles\persistencia-0.2.0.json")
+$Comum = @($Lote, "--profile", "infra\mosaic-profiles\persistencia-0.3.0.json")
 
 function GB([double]$Bytes) { return ($Bytes / 1GB).ToString("0.00", $Cultura).Replace(".", ",") }
 function Limpar([string[]]$Argumentos) {
@@ -75,6 +76,7 @@ function Apagar([string[]]$Mais) {
 }
 
 if ($Automatica) {
+    if ($Entregue -and -not (Test-Path "$Entregue\pacote.json")) { $Manter += "cascata*/entrega/final/**" }
     try {
         $r = Prever
         if ($r.files -gt 0) {

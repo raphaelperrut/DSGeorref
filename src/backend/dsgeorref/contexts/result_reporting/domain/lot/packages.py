@@ -6,8 +6,6 @@ part. The photographs as they came and the satellite scenes are in none: their n
 licence and SHA-256 are. A licence nobody told is said to be unknown, never left out.
 """
 
-import csv
-import io
 import re
 from collections.abc import Mapping, Sequence
 from typing import Any
@@ -18,7 +16,7 @@ from dsgeorref.contexts.result_reporting.domain.lot.sections import VERDICTS
 PROFILE_VERSION = VERSION = "1.0.0"
 PARTS = (
     *("images", "reports", "points", "tables", "readme", "page"),
-    *("previews", "mosaic", "profiles", "manifests", "provenance", "history"),
+    *("previews", "mosaic", "profiles", "manifests", "provenance", "history", "undelivered"),
 )
 HEAD = {"schema_version", "profile_id", "reserve_gb", "preview", "packages"}
 ROW = {"id", "title", "form", "parts"}
@@ -75,7 +73,7 @@ COLUMNS = (
 )  # fmt: skip
 
 
-def _cell(value: Any) -> str:
+def cell(value: Any) -> str:
     if value is None:
         return ""
     if isinstance(value, bool):
@@ -83,16 +81,6 @@ def _cell(value: Any) -> str:
     if isinstance(value, float):
         return f"{value:.6f}".rstrip("0").rstrip(".").replace(".", ",")
     return VERDICTS.get(str(value), str(value))
-
-
-def table(lot: Lot) -> bytes:
-    """One row per photo, to open in a Brazilian Excel."""
-    out = io.StringIO()
-    writer = csv.writer(out, delimiter=";", lineterminator="\r\n")
-    writer.writerow([title for _, title in COLUMNS])
-    for photo in lot.photos:
-        writer.writerow([_cell(getattr(photo, key)) for key, _ in COLUMNS])
-    return b"\xef\xbb\xbf" + out.getvalue().encode("utf-8")
 
 
 def footprints(lot: Lot) -> dict[str, Any]:

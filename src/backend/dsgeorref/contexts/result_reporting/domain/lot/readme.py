@@ -35,13 +35,20 @@ PROGRAMS = {
 }
 UNKNOWN = "não informado"
 FILES = (
-    ("<foto>_georref_epsg_XXXXX.tif", "a imagem georreferenciada"),
-    ("<foto>_georref_epsg_XXXXX.validity.tif", "máscara: 255 = foto, 0 = fora da foto"),
-    ("<foto>_georref.render.json", "o que foi gerado, com o SHA-256"),
-    ("<foto>_georref.sgv-verdict.json", "relatório de qualidade e veredito do SGV"),
-    ("<foto>_georref.provenance.json", "entradas, versões e perfis"),
-    ("<foto>_georref.output-grid.json", "grade, tamanho do pixel e extensão"),
-    ("<foto>_georref.publication-request.json", "pedido de publicação interno do sistema"),
+    ("georreferenciadas", "as imagens: <foto>_georref_epsg_4674.tif, e a máscara de cada"),
+    ("", "uma (.validity.tif: 255 = foto, 0 = fora da foto)"),
+    ("sem-georreferencia", "uma ficha por foto que não deu: o motivo e com o que ela foi"),
+    ("", "comparada"),
+    ("relatorios", "por foto: o que foi gerado, com o SHA-256; a qualidade e o"),
+    ("", "veredito do SGV; as entradas, versões e perfis; a grade"),
+    ("pontos", "os pontos de controle, usados e descartados; o .gpkg e o"),
+    ("", ".points abrem no QGIS, no Georreferenciador"),
+    ("fotos.csv", "todas as fotos do lote: o arquivo de cada uma, a foto original"),
+    ("", "de onde veio, os endereços das duas e a qualidade"),
+    ("fotos.json", "o mesmo, para outro programa ler"),
+    ("fotos.geojson", "a área de cada foto, para abrir num mapa"),
+    ("resultados.html", "este resumo como página, para abrir no navegador"),
+    ("LICENCAS.txt", "de quem é cada dado usado"),
 )
 
 
@@ -135,12 +142,7 @@ def _files(lot: Lot) -> list[str]:
     return [
         "2. ARQUIVOS DESTA PASTA",
         "",
-        "Para cada foto (<foto> = nome da foto original):",
-        "",
-        *(f"{name} {'':.<{41 - len(name)}} {what}" for name, what in FILES),
-        "",
-        'Pasta "pontos": os pontos de controle de cada foto, usados e descartados. O .gpkg e o',
-        ".points abrem no QGIS (o .points, no Georreferenciador, sobre a foto original).",
+        *(f"{name.ljust(20)}{what}" for name, what in FILES),
         "",
         f"Sistemas de referência .. {', '.join(lot.crs)}",
         f"Pixel ................... de {_number(min(pixels), 2)} a {_number(max(pixels), 2)} m",

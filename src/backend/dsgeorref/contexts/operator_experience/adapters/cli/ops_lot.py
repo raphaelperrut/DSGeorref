@@ -88,6 +88,7 @@ PREVIEWS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_preview
 PACKAGE_OPTIONS = (
     *("cascade", "modelpacks", "info", "positions", "lot_id", "mosaic", "manifests"),
     *("profile", "out", "package", "used", "revision", "reserve_gb", "max_mb"),
+    *("photos", "root", "folder_name"),
 )
 
 
@@ -306,6 +307,9 @@ def _package_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--revision", help=m("arg.package_revision"))
     leaf.add_argument("--reserve-gb", type=float, help=m("arg.fit_reserve"))
     leaf.add_argument("--max-mb", type=float, help=m("arg.package_max"))
+    leaf.add_argument("--photos", help=m("arg.package_photos"))
+    leaf.add_argument("--root", help=m("arg.corpus_root"))
+    leaf.add_argument("--folder-name", help=m("arg.package_folder"))
     leaf.add_argument("--modelpack", dest="modelpacks", action="append",
                       help=m("arg.triage_modelpack"))  # fmt: skip
     leaf.add_argument("--positions", help=m("arg.readme_positions"))

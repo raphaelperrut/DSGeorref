@@ -52,15 +52,26 @@ def _wish(options: Mapping[str, Any]) -> Wish:
     )
 
 
+def _pictured(lot: Lot, *kinds: str) -> set[str]:
+    names = [f.path.rsplit("/", 1)[1] for k in kinds for f in lot.by_kind.get(k, [])]
+    return {n.split("_georref_")[0] for n in names if n.endswith(".tif")}
+
+
 def _only_copies(lot: Lot) -> set[str]:
-    """The pictures of a delivered photo whose own GeoTIFFs are not in the delivery any more:
-    those of the attempts are the last there are."""
+    """The pictures of a delivered photo that has none in the delivery that stays: the ones in
+    metres and, without them, those of the attempts are the last there are."""
     names = [f.path.rsplit("/", 1)[1] for f in lot.by_kind.get("delivery", [])]
     delivered = {n.removesuffix(DELIVERED) for n in names if n.endswith(DELIVERED)}
-    pictured = {n.split("_georref_")[0] for n in names if n.endswith(".tif")}
-    alone = tuple(f"/{n}_georref_" for n in delivered - pictured)
-    late = lot.by_kind.get("attempt_images", []) + lot.by_kind.get("late_images", [])
-    return {f.path for f in late if any(a in f.path for a in alone)}
+    last = delivered - _pictured(lot, "delivery", "output")
+    held = set()
+    for kinds, photos in (
+        (("technical_images",), last),
+        (("attempt_images", "late_images"), last - _pictured(lot, "technical_images")),
+    ):
+        alone = tuple(f"/{n}_georref_" for n in photos)
+        held |= {f.path for k in kinds for f in lot.by_kind.get(k, [])
+                 if any(a in f.path for a in alone)}  # fmt: skip
+    return held
 
 
 def _row(kind: Mapping[str, Any], these: list[File], classes: Mapping[str, str]) -> dict[str, Any]:

@@ -33,6 +33,7 @@ from rasterio.warp import transform_bounds
 from ...domain import corpus
 from .alternative_manifest import Derived, Reference, file_digest
 from .checking import corpus_root, load
+from .delivered_image import delivered_file, in_metres
 
 OK, NONE, UNUSABLE = 0, 3, 1
 SOURCE = "vizinhas-entregues"
@@ -50,13 +51,11 @@ class Delivered:
 
 
 def _delivered(final: Path, stem: str) -> Delivered:
-    for path in sorted(final.glob(f"{stem}_georref_epsg_*.tif")):
-        if path.name.endswith(".validity.tif"):
-            continue
-        with rasterio.open(path) as source:
-            if source.crs is not None and source.crs.is_projected:
-                return Delivered(path, source.crs.to_string(), tuple(source.bounds))
-    raise corpus.CorpusError(f"{stem}: sem GeoTIFF projetado em {final}")
+    path = delivered_file(final, stem)
+    if path is None:
+        raise corpus.CorpusError(f"{stem}: sem GeoTIFF em {final}")
+    with in_metres(path) as source:
+        return Delivered(path, source.crs.to_string(), tuple(source.bounds))
 
 
 def _reach(photo: Delivered, crs: str, window: Box) -> bool:
@@ -75,7 +74,8 @@ def _layer(
                   resampling=Resampling.average, add_alpha=True) as view,
     ):  # fmt: skip
         *bands, valid = view.read(out_dtype="float32")
-        side = min(source.width, source.height) * abs(source.transform.a)
+    west, south, east, north = photo.bounds
+    side = min(east - west, north - south)
     margin = 2 * max(1, round(FRAME * side / PIXEL_M)) + 1
     inside = cv2.erode(
         np.asarray(valid > 254, np.uint8), np.ones((margin, margin), np.uint8),

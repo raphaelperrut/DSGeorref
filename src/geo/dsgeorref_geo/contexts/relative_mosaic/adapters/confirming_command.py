@@ -19,10 +19,13 @@ from pathlib import Path
 from typing import Any
 
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.checking import load
+from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.delivered_image import (
+    delivered_file,
+)
 
 from ..domain import neighbours as nb
 from ..domain.profile import MosaicError
-from .neighbour_command import OK, SOME, UNUSABLE, Attempts, delivered_file
+from .neighbour_command import OK, SOME, UNUSABLE, Attempts
 from .neighbouring import Comparer
 
 

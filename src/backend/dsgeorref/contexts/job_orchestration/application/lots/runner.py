@@ -115,7 +115,11 @@ class Runner:
             if photos is None:  # cancelled, or the server is being turned off
                 self._stopped(lot)
                 return True
-            running = self.launcher.start({**lot, "photos_path": str(photos)}, server, email)
+            running = self.launcher.start(
+                {**lot, "photos_path": str(photos), "photos_from": lot["photos_path"]},
+                server,
+                email,
+            )
         except Exception as error:
             LOG.exception("o lote não começou")
             self._finish(lot, 1, str(error) or type(error).__name__)

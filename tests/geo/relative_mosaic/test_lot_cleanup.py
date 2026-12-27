@@ -58,8 +58,9 @@ def test_quota_pinning_dependency_aware_eviction_dry_run_and_recompute_plan(
     # the dry run: only what is disposable, and nothing leaves
     report, code = _preview(lot, tmp_path / "um.json")
     assert code == 0 and _there(lot) == before
-    assert _kinds(report) == ["group_mosaics", "attempt_images"]
-    assert report["files"] == 4 and report["freed_bytes"] == 50  # the pictures are the delivery's
+    assert _kinds(report) == ["group_mosaics", "attempt_images", "technical_images"]
+    # the ones in metres and the attempts are the same files; the delivery is in EPSG:4674
+    assert report["files"] == 7 and report["freed_bytes"] == 650
 
     # what can be made again leaves by order, the dearest last; the plan has the inputs first
     report, code = _preview(lot, tmp_path / "dois.json", recomputable=True)
@@ -106,8 +107,8 @@ def test_what_is_authoritative_needed_or_unknown_never_leaves(tmp_path: Path) ->
     _put(root / "minhas-coisas/tese.docx", b"x")
     report, _ = _preview(root, tmp_path / "um.json", recomputable=True)
     listed = {f["path"] for f in _json(tmp_path / "um.json")["files"]}
-    assert _kinds(report) == ["group_mosaics", "attempt_images", "mosaic"]
-    assert not any("entrega/final" in p or "minhas" in p or "cenas" in p for p in listed)
+    assert _kinds(report) == ["group_mosaics", "attempt_images", "technical_images", "mosaic"]
+    assert not any("4674" in p or "minhas" in p or "cenas" in p for p in listed)
     for name in ("delivery", "records", "scenes", "unknown", "nada"):
         report, code = _preview(root, tmp_path / f"{name}.json", kind=[name])
         assert code == 1 and not (tmp_path / f"{name}.json").exists(), name
@@ -125,7 +126,11 @@ def test_what_is_authoritative_needed_or_unknown_never_leaves(tmp_path: Path) ->
 
 
 def test_the_last_copy_of_a_delivered_photo_stays(lot: Path, tmp_path: Path) -> None:
-    (lot / "cascata/entrega/final/foto_b_georref_epsg_31982.tif").unlink()
+    final = lot / "cascata/entrega/final"
+    (final / "foto_b_georref_epsg_4674.tif").unlink()
+    report, _ = _preview(lot, tmp_path / "zero.json")
+    assert report["only_copies_kept"] == ["cascata/entrega/final/foto_b_georref_epsg_31982.tif"]
+    (final / "foto_b_georref_epsg_31982.tif").unlink()
     report, _ = _preview(lot, tmp_path / "um.json")
     last = "cascata/entrega/rodada-0/foto_b_georref_epsg_31982.tif"
     assert report["only_copies_kept"] == [last]

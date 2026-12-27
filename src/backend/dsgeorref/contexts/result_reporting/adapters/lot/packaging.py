@@ -132,6 +132,20 @@ def size_of(path: Path) -> int:
     return path.stat().st_size
 
 
+def _keep_others(target: Path, making: Path) -> None:
+    """What a person put in the folder stays in it; one the system did not make is not touched."""
+    try:
+        named = json.loads((target / DOCUMENT).read_text(encoding="utf-8"))["files"]
+    except (OSError, ValueError, KeyError, TypeError):
+        raise ValueError(f"{target.name} já existe e não foi feita pelo sistema") from None
+    known = {DOCUMENT, *(f["name"] for f in named)}
+    for path in sorted(p for p in target.rglob("*") if p.is_file()):
+        name = path.relative_to(target).as_posix()
+        if name not in known and not (making / name).exists():
+            (making / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, making / name)
+
+
 def write(
     items: Sequence[Item], head: Mapping[str, Any], target: Path, most: int | None
 ) -> tuple[int, bool]:
@@ -148,6 +162,8 @@ def write(
         _remove(making)
         return size, False
     old = target.with_name(f"{OLD}{target.name}")
+    if target.is_dir():
+        _keep_others(target, making)
     if target.exists():
         target.rename(old)  # one that is open somewhere stays as it was, and this fails
     making.rename(target)

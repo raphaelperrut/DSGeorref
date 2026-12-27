@@ -107,4 +107,4 @@ $Relativas = @($Cenas | ForEach-Object { $_.Substring($Raiz.Length) })
     -Lote "$Lote-$n" -Posicoes $Posicoes -Pastas $Pastas -Alternativas "$SaidaDir\alternativas" `
     -Baixar -Informacoes $Informacoes -Threads $Threads -SemAjuste:$SemAjuste -PackTexto $PackTexto -Mosaico "$Onde\mosaico" `
     -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
-Write-Host "Entrega: $Cascata\entrega\final"
+Write-Host "Entrega: $(& "$PSScriptRoot\lote-saida.ps1" -Cascata $Cascata)"

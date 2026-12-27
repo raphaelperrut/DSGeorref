@@ -302,11 +302,12 @@ if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -joi
 & "$PSScriptRoot\lote-completar.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
     -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes `
     -SemAjuste:$SemAjuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -PackTexto $PackTexto -Threads $Threads -SemLimpeza
+$PastaFinal = & "$PSScriptRoot\lote-saida.ps1" -Cascata $Saida
 if (-not $ManterTentativas) {
     # das outras tentativas ficam só os relatórios; o que saiu fica em limpezas\limpeza-N.json
-    & "$PSScriptRoot\lote-limpar.ps1" -Lote $Saida -Automatica
+    & "$PSScriptRoot\lote-limpar.ps1" -Lote $Saida -Entregue $PastaFinal -Automatica
 }
 
 Write-Host ""
-Write-Host "Pronto. $Final tem o resultado que vale por foto e o LEIA-ME.txt e a página resultados.html; $Entrega tem os relatórios das outras tentativas."
+Write-Host "Pronto. $PastaFinal tem as fotos georreferenciadas, o LEIA-ME.txt e a página resultados.html; $Entrega tem os relatórios das outras tentativas."
 Write-Host "vizinhas-N.json (a última) diz a tentativa que vale por foto e o encaixe com as vizinhas."

@@ -1,9 +1,41 @@
 {
   "schema_version": "1.0.0",
-  "profile_id": "persistencia-0.2.0",
+  "profile_id": "persistencia-0.3.0",
   "provisional": true,
-  "note": "EPIC-103 Lote 1 (ADR-077 D2). O primeiro tipo cujo padrão casa vale. class é o que o arquivo é quando nenhum estado de needed_while vale. minutes_per_gb medido no lote das 103 fotos; null onde não foi medido.",
+  "note": "EPIC-113 Lote 6 (ADR-084): a pasta entrega, com as GeoTIFFs em EPSG:4674, é o que fica; as em metros saem no fim. O primeiro tipo cujo padrão casa vale. class é o que o arquivo é quando nenhum estado de needed_while vale. minutes_per_gb medido no lote das 103 fotos; null onde não foi medido.",
   "kinds": [
+    {
+      "id": "output",
+      "match": [
+        "entrega/**",
+        "cascata*/saida/**"
+      ],
+      "class": "authoritative",
+      "needed_while": [],
+      "made_from": [],
+      "redo": null,
+      "note": "a pasta que o usuário recebe: nunca é apagada"
+    },
+    {
+      "id": "technical_images",
+      "match": [
+        "cascata*/entrega/final/*_georref_epsg_3*.tif"
+      ],
+      "class": "disposable",
+      "needed_while": [
+        "cascading"
+      ],
+      "made_from": [
+        "scenes",
+        "references"
+      ],
+      "redo": {
+        "by": "georef-render",
+        "minutes_per_gb": 13,
+        "download": false
+      },
+      "note": "as GeoTIFFs em metros, usadas para comparar as fotos entre si; a entrega é em EPSG:4674"
+    },
     {
       "id": "delivery",
       "match": [

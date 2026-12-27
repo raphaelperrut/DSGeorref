@@ -27,9 +27,10 @@ from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs
 from dsgeorref.contexts.result_reporting.adapters.lot.mosaic import NAME, mosaic
 from dsgeorref.contexts.result_reporting.domain.lot import history as told_before
 from dsgeorref.contexts.result_reporting.domain.lot.page import facts, page
-from dsgeorref.contexts.result_reporting.domain.lot.readme import Delivered, Lot, text
+from dsgeorref.contexts.result_reporting.domain.lot.readme import UNKNOWN, Delivered, Lot, text
 
 UNUSABLE = 1
+GEOGRAPHIC = "EPSG:4674"  # what is delivered; the ones in metres are of the work
 TOLD = {"titulo", "custodia", "credito", "licenca", "datas", "observacoes"}
 END = "_georref.render.json"
 PAGE = Path(__file__).with_name("page.html")
@@ -144,9 +145,12 @@ def _made(final: Path, found: Sequence[Any]) -> tuple[str, dict[str, str]]:
     return last.strftime("%d/%m/%Y"), programs  # the operator's own day, not the UTC one
 
 
-def _missing(manifest: Path, photos: Sequence[Delivered]) -> list[str]:
+def _missing(manifest: Path, positions: Any, photos: Sequence[Delivered]) -> list[str]:
+    """The ones that were compared and did not go in, and the ones the search did not place."""
+    unplaced = inputs.read(Path(positions)).get("without_position", ()) if positions else ()
     assets = [a for a in inputs.read(manifest)["assets"] if a["role"] == "target"]
-    return sorted({Path(a["path"]).stem for a in assets} - {p.name for p in photos})
+    names = {Path(a["path"]).stem for a in assets} | {str(n) for n in unplaced}
+    return sorted(names - {p.name for p in photos})
 
 
 def read_lot(final: Path, options: Mapping[str, Any]) -> Lot:
@@ -166,8 +170,9 @@ def read_lot(final: Path, options: Mapping[str, Any]) -> Lot:
         lot_id=str(options.get("lot_id") or cascade.name),
         processed=processed,
         photos=photos,
-        missing=_missing(manifests[0], photos),
-        crs=sorted({o["crs"] for _, r, _ in found for o in r["outputs"]}),
+        missing=_missing(manifests[0], options.get("positions"), photos),
+        crs=sorted({o["crs"] for _, r, _ in found for o in r["outputs"]} & {GEOGRAPHIC})
+        or [UNKNOWN],
         references=inputs.used(references, photos),
         terrain=inputs.terrain([r for _, r, _ in found]),
         packs=inputs.packs(options.get("modelpacks") or ()),
