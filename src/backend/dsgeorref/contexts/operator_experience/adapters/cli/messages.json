@@ -316,6 +316,14 @@
       "en": "project name",
       "pt-BR": "nome do projeto"
     },
+    "arg.defaults": {
+      "en": "what the photos are, for the next lots: type,metres,decade (ast10,2.54,1960)",
+      "pt-BR": "o que são as fotos, para os próximos lotes: tipo,metros,década (ast10,2.54,1960)"
+    },
+    "arg.kind": {
+      "en": "only folders (directory) or only files (file)",
+      "pt-BR": "só pastas (directory) ou só arquivos (file)"
+    },
     "arg.description": {
       "en": "project description",
       "pt-BR": "descrição do projeto"
@@ -1959,6 +1967,10 @@
     "arg.triage_near": {
       "en": "another triage: only the sheets around its best ones are searched",
       "pt-BR": "outra triagem: só as folhas em volta das melhores dela são vistas"
+    },
+    "arg.triage_around": {
+      "en": "an MI sheet the operator named: only the sheets around it are searched; may repeat",
+      "pt-BR": "uma folha MI dita pelo operador: só as folhas em volta dela são vistas; pode repetir"
     },
     "arg.triage_near_top": {
       "en": "how many of the best sheets of --near to search around (default 3)",

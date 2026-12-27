@@ -92,7 +92,8 @@ def database():
 @pytest.fixture
 def installation(database):
     with psycopg.connect(database) as connection:
-        connection.execute("""TRUNCATE identity.accounts,identity.bootstrap,identity.memberships,
+        connection.execute("""TRUNCATE identity.project_visibility,
+               identity.accounts,identity.bootstrap,identity.memberships,
           identity.oidc_links,identity.sessions,identity.tokens,identity.requests,
           identity.oidc_transactions,identity.ceremonies,identity.observations,
           identity.throttle_buckets,identity.throttle_decisions CASCADE""")

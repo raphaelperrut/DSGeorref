@@ -62,6 +62,7 @@ PUBLIC_ACTIONS = frozenset(
         # accounts and server, for administrators. A browser session only, never a token.
         "own_account:read",
         "own_account:update",
+        "person:list",  # EPIC-033: the names a project can be shared with
         "account:list",
         "account:create",
         "account:reset_password",

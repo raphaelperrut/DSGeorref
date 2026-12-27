@@ -97,7 +97,20 @@ class IdentityAuthorizer:
 
     def member_projects(self, account: UUID) -> list[UUID]:
         with self.tx.access.uow() as store:
-            return [row["project_id"] for row in store.rows("memberships", {"account_id": account})]
+            mine = [r["project_id"] for r in store.rows("memberships", {"account_id": account})]
+            opened = [r["project_id"] for r in store.rows("project_visibility", {"public": True})]
+        return [*mine, *(project for project in opened if project not in mine)]
+
+    def standing(self, project: UUID, account: UUID) -> dict[str, str]:
+        with self.tx.access.uow() as store:
+            key = {"project_id": project}
+            opened = store.get("project_visibility", key)
+            member = store.get("memberships", {**key, "account_id": account})
+        public = opened is not None and opened["public"] is True
+        return {
+            "visibility": "public" if public else "private",
+            "role": member["role"] if member else "viewer",
+        }
 
     def grant_owner(self, project: UUID, account: UUID) -> None:
         """Idempotent: a concurrent grant of the same membership is not an error."""

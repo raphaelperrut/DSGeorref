@@ -468,3 +468,18 @@ def test_epic_069_dominio_the_diagnosis_follows_the_role(api, cli, owner):
     assert seen.json()["data"]["actions"] == []
     admin = cli("jobs", "diagnose", job_id, "--json", token=owner["token"]).json()["data"]
     assert [a["action"] for a in admin["actions"]] == ["cancel", "priority", "quota"]
+
+
+def test_a_project_says_what_its_photos_are(cli, owner):
+    made = cli("projects", "create", "--name", "Voo", "--defaults", "ast10,2.54,1960", "--json",
+               token=owner["token"])  # fmt: skip
+    assert made.code == 0, made.err
+    assert made.json()["data"]["defaults"] == {
+        "photoType": "ast10",
+        "gsdMeters": 2.54,
+        "decade": 1960,
+    }
+    for wrong in ("ast10,2.54", "ast10,x,1960", "ast10,2.54,1965"):
+        refused = cli("projects", "create", "--name", "Voo", "--defaults", wrong,
+                      token=owner["token"])  # fmt: skip
+        assert refused.code != 0, wrong

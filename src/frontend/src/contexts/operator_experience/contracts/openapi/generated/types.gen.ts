@@ -65,9 +65,29 @@ export type Project = {
     projectId: string;
     name: string;
     description?: string;
+    defaults: ProjectDefaults | null;
+    /**
+     * public é lido por quem tem conta; private, só por quem está no projeto.
+     */
+    visibility: 'public' | 'private';
+    /**
+     * O que quem pergunta é no projeto; viewer em um projeto público alheio.
+     */
+    role: 'owner' | 'editor' | 'reviewer' | 'viewer';
     revision: number;
     createdAt: string;
     updatedAt: string;
+};
+
+/**
+ * ProjectDefaults
+ *
+ * O que o projeto já diz das fotos; cada lote novo começa com isto.
+ */
+export type ProjectDefaults = {
+    photoType: 'ast10' | 'other';
+    gsdMeters: number;
+    decade: number;
 };
 
 /**
@@ -599,6 +619,7 @@ export type GetProjectsResponse = {
 export type PostProjectsRequest = {
     name: string;
     description?: string;
+    defaults?: ProjectDefaults | null;
 };
 
 /**
@@ -623,6 +644,7 @@ export type GetProjectsProjectidResponse = {
 export type PatchProjectsProjectidRequest = {
     name?: string;
     description?: string;
+    defaults?: ProjectDefaults | null;
 };
 
 /**
@@ -1858,6 +1880,10 @@ export type Lot = {
     gsdMeters: number;
     decade: number;
     photoType: 'ast10' | 'other';
+    /**
+     * Onde a pessoa disse que as fotos caem; a busca começa por ali.
+     */
+    region: string | null;
     state: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
     /**
      * Lugar na fila, a partir de 1; só enquanto espera.
@@ -1927,6 +1953,14 @@ export type PostProjectsProjectidLotsRequest = {
     gsdMeters: number;
     decade: number;
     photoType: 'ast10' | 'other';
+    /**
+     * Município ou folha MI, como em POST /projects/{projectId}/lot-checks.
+     */
+    region?: string | null;
+    /**
+     * Seguir mesmo sem espaço que baste no disco.
+     */
+    proceedWithoutSpace?: boolean;
 };
 
 /**
@@ -1964,6 +1998,156 @@ export type PostLotsLotidResumeResponse = {
 export type GetLotQueueResponse = {
     items: Array<LotQueuePlace>;
     page: PageMeta;
+};
+
+/**
+ * Person
+ */
+export type Person = {
+    userId: string;
+    displayName: string;
+};
+
+/**
+ * ProjectAccessMember
+ */
+export type ProjectAccessMember = {
+    userId: string;
+    displayName: string;
+    role: 'editor' | 'viewer';
+};
+
+/**
+ * ProjectAccess
+ *
+ * Quem vê e quem modifica, além dos donos.
+ */
+export type ProjectAccess = {
+    visibility: 'public' | 'private';
+    members: Array<ProjectAccessMember>;
+};
+
+/**
+ * ProjectAccessChoice
+ */
+export type ProjectAccessChoice = {
+    userId: string;
+    role: 'editor' | 'viewer';
+};
+
+/**
+ * LotFolder
+ */
+export type LotFolder = {
+    entryId: string;
+    path: string;
+    photos: number;
+    sizeBytes: number;
+};
+
+/**
+ * LotSpace
+ */
+export type LotSpace = {
+    fits: boolean;
+    /**
+     * No pico, com os arquivos de trabalho.
+     */
+    neededBytes: number;
+    /**
+     * O que fica no fim.
+     */
+    staysBytes: number;
+    missingBytes: number;
+    enoughMemory: boolean;
+};
+
+/**
+ * LotRegion
+ */
+export type LotRegion = {
+    label: string;
+    /**
+     * Folhas MI 1:100.000 em volta das quais a busca começa; vazia quando o texto não é um lugar só.
+     */
+    sheets: Array<string>;
+    /**
+     * O que o texto poderia ser.
+     */
+    others: Array<string>;
+};
+
+/**
+ * LotCheck
+ *
+ * O que um lote novo seria. Nada é criado.
+ */
+export type LotCheck = {
+    folder: LotFolder | null;
+    folderProblem: 'folder_not_found' | 'other_disk' | 'few_photos' | null;
+    space: LotSpace | null;
+    region: LotRegion | null;
+    /**
+     * Lotes processando ou esperando agora.
+     */
+    ahead: number;
+};
+
+/**
+ * GetPeopleResponse
+ */
+export type GetPeopleResponse = {
+    items: Array<Person>;
+    page: PageMeta;
+};
+
+/**
+ * GetProjectsProjectidAccessResponse
+ */
+export type GetProjectsProjectidAccessResponse = {
+    data: ProjectAccess;
+};
+
+/**
+ * PutProjectsProjectidAccessResponse
+ */
+export type PutProjectsProjectidAccessResponse = {
+    data: ProjectAccess;
+};
+
+/**
+ * PutProjectsProjectidAccessRequest
+ *
+ * Request específico de put_projects_projectid_access.
+ */
+export type PutProjectsProjectidAccessRequest = {
+    visibility: 'public' | 'private';
+    members: Array<ProjectAccessChoice>;
+};
+
+/**
+ * PostProjectsProjectidLotChecksResponse
+ */
+export type PostProjectsProjectidLotChecksResponse = {
+    data: LotCheck;
+};
+
+/**
+ * PostProjectsProjectidLotChecksRequest
+ *
+ * Request específico de post_projects_projectid_lot_checks.
+ */
+export type PostProjectsProjectidLotChecksRequest = {
+    /**
+     * O endereço da pasta no servidor, como a pessoa o escreve.
+     */
+    folderPath?: string | null;
+    /**
+     * A pasta escolhida em GET /workspace/entries; vale quando não há folderPath.
+     */
+    folderEntryId?: string | null;
+    gsdMeters?: number | null;
+    region?: string | null;
 };
 
 /**
@@ -2724,6 +2908,10 @@ export type GetWorkspaceEntriesData = {
         parentId?: string;
         cursor?: string;
         limit?: number;
+        /**
+         * Só pastas ou só arquivos.
+         */
+        kind?: 'directory' | 'file';
     };
     url: '/workspace/entries';
 };
@@ -6747,3 +6935,188 @@ export type GetLotQueueResponses = {
 };
 
 export type GetLotQueueResponse2 = GetLotQueueResponses[keyof GetLotQueueResponses];
+
+export type GetPeopleData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/people';
+};
+
+export type GetPeopleErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetPeopleError = GetPeopleErrors[keyof GetPeopleErrors];
+
+export type GetPeopleResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetPeopleResponse;
+};
+
+export type GetPeopleResponse2 = GetPeopleResponses[keyof GetPeopleResponses];
+
+export type GetProjectsProjectidAccessData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/{projectId}/access';
+};
+
+export type GetProjectsProjectidAccessErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetProjectsProjectidAccessError = GetProjectsProjectidAccessErrors[keyof GetProjectsProjectidAccessErrors];
+
+export type GetProjectsProjectidAccessResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetProjectsProjectidAccessResponse;
+};
+
+export type GetProjectsProjectidAccessResponse2 = GetProjectsProjectidAccessResponses[keyof GetProjectsProjectidAccessResponses];
+
+export type PutProjectsProjectidAccessData = {
+    body: PutProjectsProjectidAccessRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/{projectId}/access';
+};
+
+export type PutProjectsProjectidAccessErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PutProjectsProjectidAccessError = PutProjectsProjectidAccessErrors[keyof PutProjectsProjectidAccessErrors];
+
+export type PutProjectsProjectidAccessResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PutProjectsProjectidAccessResponse;
+};
+
+export type PutProjectsProjectidAccessResponse2 = PutProjectsProjectidAccessResponses[keyof PutProjectsProjectidAccessResponses];
+
+export type PostProjectsProjectidLotChecksData = {
+    body: PostProjectsProjectidLotChecksRequest;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/{projectId}/lot-checks';
+};
+
+export type PostProjectsProjectidLotChecksErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostProjectsProjectidLotChecksError = PostProjectsProjectidLotChecksErrors[keyof PostProjectsProjectidLotChecksErrors];
+
+export type PostProjectsProjectidLotChecksResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PostProjectsProjectidLotChecksResponse;
+};
+
+export type PostProjectsProjectidLotChecksResponse2 = PostProjectsProjectidLotChecksResponses[keyof PostProjectsProjectidLotChecksResponses];

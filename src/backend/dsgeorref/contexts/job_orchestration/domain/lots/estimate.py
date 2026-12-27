@@ -10,6 +10,7 @@ from .stages import SEARCH, STAGES
 
 VERSION = "0.1.0"
 RECENT = 5
+AROUND = 0.1
 MEASURED, REFERENCE = "measured", "reference"
 
 
@@ -22,6 +23,10 @@ class Times:
 
     def of(self, stage: str, photos: int) -> float:
         return self.fixed.get(stage, 0.0) + self.per_photo.get(stage, 0.0) * photos
+
+    def around_a_region(self) -> "Times":
+        """The search of some 25 sheets, each seen in more turns, in the place of 3.055."""
+        return Times({**self.fixed, SEARCH: self.fixed.get(SEARCH, 0.0) * AROUND}, self.per_photo)
 
 
 def reference(document: Mapping[str, Any], gpu: bool) -> Times:

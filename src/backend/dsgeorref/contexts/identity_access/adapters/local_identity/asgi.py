@@ -23,7 +23,7 @@ from fastapi import FastAPI, Request
 from psycopg import ProgrammingError
 from psycopg.conninfo import conninfo_to_dict
 
-from . import people_http
+from . import people_http, sharing_http
 from .development_http import DevelopmentRoutes
 from .http import create_app
 from .settings import development_settings, security_profile
@@ -36,6 +36,7 @@ _HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware"
 _JOBS = "dsgeorref.contexts.job_orchestration.adapters.http"
 _PLANNING = "dsgeorref.contexts.processing_plan.adapters.api"
 _PEOPLE = "dsgeorref.contexts.identity_access.application.local_identity.people"
+_SHARING = "dsgeorref.contexts.identity_access.application.local_identity.sharing"
 _ADMIN = "dsgeorref.contexts.identity_access.adapters.administration"
 
 
@@ -253,6 +254,8 @@ def _development_routes(composition: Composition, oidc: Any, stage_recovery: Any
     import_module(_ADMIN + ".http").register(app, composition.controls, web)
     people = import_module(_PEOPLE).People(tx, composition.throttle)
     people_http.register(app, people, web)
+    sharing = import_module(_SHARING).Sharing(tx, composition.project_exists)
+    sharing_http.register(app, sharing, web)
     for module, context in composition.contexts.items():
         import_module(module + ".http").register(app, context, web)
     import_module(_HARDWARE + ".http").register(app, composition.hardware, web)

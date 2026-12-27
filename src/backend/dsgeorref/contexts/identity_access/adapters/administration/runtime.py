@@ -19,7 +19,7 @@ POLICY = (
     / "contracts/contexts/identity_access/plt"
     / "limites-idempotencia-audit-log-e-controles-administrat/policy.json"
 )
-SUPPORTED = "1.3.0"
+SUPPORTED = "1.4.0"
 
 
 def audit_query(store: Store, filters: Any, limit: int) -> list[Record]:

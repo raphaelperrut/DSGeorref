@@ -66,13 +66,14 @@ def _triage(module: Any, a: Any) -> Any:
     names = ("gsd_m", "coarse", "fine", "profile", "out", "component", "sheets", "cache", "truth")
     options = {name: getattr(a, name) for name in names} | {"features": a.features}
     if not a.modelpack:
-        if a.near:
+        if a.near or a.around:
             return {"ok": False, "problems": ["--near só com os casadores de IA (--modelpack)"]}, 1
         return module.triage_file(Path(a.mosaic), options)
     if a.registry is None or len(a.pack_dir or ()) != len(a.modelpack):
         problem = "cada --modelpack exige um --pack-dir, na mesma ordem, e --registry"
         return {"ok": False, "problems": [problem]}, 1
     options |= {"near": a.near, "near_top": a.near_top, "near_ring": a.near_ring,
+                "around": a.around,
                 "turn": a.turn}  # fmt: skip
     options |= {"keypoints": a.keypoints, "threads": a.threads}
     packs = [(Path(m), Path(d)) for m, d in zip(a.modelpack, a.pack_dir, strict=True)]
@@ -174,6 +175,7 @@ def _triage_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--keypoints", type=int, default=4096, help=m("arg.max_keypoints"))
     leaf.add_argument("--threads", type=int, default=1, help=m("arg.runner_threads"))
     leaf.add_argument("--near", help=m("arg.triage_near"))
+    leaf.add_argument("--around", action="append", help=m("arg.triage_around"))
     leaf.add_argument("--near-top", type=int, default=3, help=m("arg.triage_near_top"))
     leaf.add_argument("--near-ring", type=int, default=3, help=m("arg.triage_near_ring"))
     leaf.add_argument("--turn", type=float, help=m("arg.triage_turn"))

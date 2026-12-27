@@ -108,6 +108,10 @@ class Access:
             else None
         )
         membership = ProjectMembership(**member) if member else None
+        if project and membership is None:
+            opened = store.get("project_visibility", {"project_id": project})
+            if opened is not None and opened["public"] is True:  # who signs in reads it
+                membership = ProjectMembership(project, principal.account.id, "viewer")
         if not self.policy.allows(principal, action, project, membership):
             raise Denied("forbidden")
 

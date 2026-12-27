@@ -138,13 +138,16 @@ def test_epic_012_integracao(development_env):
         }
         return out | ({"Idempotency-Key": key} if key else {})
 
-    # Only administrators create; the creator becomes owner and can read it.
-    assert (
-        http.post(
-            "/api/v1/projects", json={"name": "Bacia"}, headers=headers("editor", KEY)
-        ).status_code
-        == 403
-    )
+    # Everyone who has an account creates (Owner, 2026-12-26); it is private and the creator's.
+    own = http.post("/api/v1/projects", json={"name": "Meu"}, headers=headers("estranho", KEY))
+    assert own.status_code == 201
+    assert {k: own.json()["data"][k] for k in ("visibility", "role", "defaults")} == {
+        "visibility": "private",
+        "role": "owner",
+        "defaults": None,
+    }
+    mine = own.json()["data"]["projectId"]
+    assert http.get(f"/api/v1/projects/{mine}", headers=headers("admin")).status_code == 403
     created = http.post(
         "/api/v1/projects",
         json={"name": "Bacia", "description": "Voo 3"},
@@ -170,7 +173,8 @@ def test_epic_012_integracao(development_env):
         assert added.status_code == 201, added.body
     listed = http.get("/api/v1/projects", headers=headers("leitor")).json()
     assert [item["projectId"] for item in listed["items"]] == [pid]
-    assert http.get("/api/v1/projects", headers=headers("estranho")).json()["items"] == []
+    seen = http.get("/api/v1/projects", headers=headers("estranho")).json()["items"]
+    assert [item["projectId"] for item in seen] == [mine]
     assert http.get(f"/api/v1/projects/{pid}", headers=headers("estranho")).status_code == 403
 
     patch = headers("admin", "patch-key-00000001", **{"If-Match": '"1"'})
@@ -229,3 +233,61 @@ def test_epic_012_integracao(development_env):
     assert (
         http.post(f"/api/v1/projects/{pid}/assets", json=body, headers=no_csrf).status_code == 403
     )
+
+
+def test_a_project_is_opened_to_all_and_says_what_its_photos_are(development_env):
+    w = development_env
+    http = AsgiClient(create_development_app())
+
+    def headers(who, key=None, **extra):
+        issued = w.sessions[who]
+        out = {"Cookie": f"dsgeorref_session={issued.secret}", "Origin": "https://localhost",
+               "Sec-Fetch-Site": "same-origin", "X-CSRF-Token": issued.csrf, **extra}  # fmt: skip
+        return out | ({"Idempotency-Key": key} if key else {})
+
+    defaults = {"photoType": "ast10", "gsdMeters": 2.54, "decade": 1960}
+    for wrong in (defaults | {"decade": 1965}, defaults | {"gsdMeters": 0}, {"decade": 1960}, []):
+        body = {"name": "Voo", "defaults": wrong}
+        refused = http.post("/api/v1/projects", json=body, headers=headers("editor", KEY))
+        assert refused.status_code == 422, wrong
+    made = http.post(
+        "/api/v1/projects",
+        json={"name": "Voo", "defaults": defaults},
+        headers=headers("editor", KEY),
+    ).json()["data"]
+    assert made["defaults"] == defaults
+    project = f"/api/v1/projects/{made['projectId']}"
+
+    def access(who, visibility, members=(), key="access-key-0000001"):
+        body = {"visibility": visibility, "members": list(members)}
+        return http.request("PUT", f"{project}/access", headers(who, key), body)
+
+    people = http.get("/api/v1/people", headers=headers("leitor")).json()["items"]
+    assert {"userId", "displayName"} == set(people[0]) and len(people) == len(w.accounts)
+    reader = {"userId": str(w.accounts["leitor"].id), "role": "viewer"}
+    for who in ("admin", "leitor"):  # not theirs: neither seen nor changed, administrator or not
+        assert http.get(project, headers=headers(who)).status_code == 403
+        assert access(who, "public").status_code == 403
+    done = access("editor", "private", [reader])
+    assert done.status_code == 200 and done.json()["data"]["members"][0]["role"] == "viewer"
+    assert http.get(project, headers=headers("leitor")).json()["data"]["role"] == "viewer"
+    owner = {"userId": str(w.accounts["editor"].id), "role": "viewer"}
+    nobody = {"userId": "00000000-0000-4000-8000-000000000000", "role": "viewer"}
+    assert access("editor", "private", [owner], "access-key-0000002").status_code == 422
+    assert access("editor", "private", [reader, reader], "access-key-0000003").status_code == 422
+    assert access("editor", "private", [nobody], "access-key-0000004").status_code == 404
+    kept = http.get(f"{project}/access", headers=headers("editor")).json()["data"]
+    assert [m["userId"] for m in kept["members"]] == [reader["userId"]]
+
+    # opened, and without anyone in the list: everybody reads it and nobody else changes it
+    assert access("editor", "public", [], "access-key-0000005").status_code == 200
+    for who in ("admin", "leitor", "estranho"):
+        found = http.get(project, headers=headers(who)).json()["data"]
+        assert (found["visibility"], found["role"]) == ("public", "viewer")
+        listed = http.get("/api/v1/projects", headers=headers(who)).json()["items"]
+        assert found["projectId"] in [p["projectId"] for p in listed]
+        assert http.get(f"{project}/access", headers=headers(who)).status_code == 403
+        patch = headers(who, "patch-key-00000001", **{"If-Match": '"1"'})
+        assert http.request("PATCH", project, patch, {"name": "X"}).status_code == 403
+    assert access("editor", "private", [], "access-key-0000006").status_code == 200
+    assert http.get(project, headers=headers("leitor")).status_code == 403

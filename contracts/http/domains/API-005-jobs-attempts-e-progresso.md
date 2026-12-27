@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `21`
+- **Operações:** `22`
 
 ## Operações
 
@@ -29,6 +29,7 @@
 | `POST` | `/lots/{lotId}/cancel` | `post_lots_lotid_cancel` | `—` | `PostLotsLotidCancelResponse` | `lot:cancel` | `FROZEN` |
 | `POST` | `/lots/{lotId}/resume` | `post_lots_lotid_resume` | `—` | `PostLotsLotidResumeResponse` | `lot:create` | `FROZEN` |
 | `GET` | `/lot-queue` | `get_lot_queue` | `—` | `GetLotQueueResponse` | `lot_queue:read` | `FROZEN` |
+| `POST` | `/projects/{projectId}/lot-checks` | `post_projects_projectid_lot_checks` | `PostProjectsProjectidLotChecksRequest` | `PostProjectsProjectidLotChecksResponse` | `lot:create` | `FROZEN` |
 
 ## Invariantes
 

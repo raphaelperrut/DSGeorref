@@ -20,8 +20,10 @@ from dsgeorref.contexts.project_workspace.domain.catalog.model import (
     encode_entry,
 )
 
-# Windows has none of these flags nor opening relative to a directory: there the module loads
-# and browsing is refused, until it has a resolution of its own (EPIC-113, EPIC-033).
+from . import walking
+
+# Windows has none of these flags nor opening relative to a directory: there each step is looked
+# at instead (walking.py, EPIC-033).
 RELATIVE = os.open in os.supports_dir_fd
 _SAFE = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_CLOEXEC", 0)
 DIRECTORY = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | _SAFE
@@ -40,7 +42,7 @@ class Entry:
 @contextmanager
 def opened(root: str, relative: PurePosixPath) -> Iterator[tuple[int, os.stat_result]]:
     """Open the entry without following symlinks; yields (fd, stat)."""
-    if not RELATIVE or not os.path.isabs(root):
+    if not RELATIVE or not os.path.isabs(root):  # without it, who calls uses walking.py
         raise CatalogError("authority_unavailable")
     descriptors: list[int] = []
     try:
@@ -73,6 +75,8 @@ def root_of(entry_id: str) -> UUID:
 
 def entry(root_id: UUID, root: str, entry_id: str) -> Entry:
     relative = _relative(root_id, entry_id)
+    if not RELATIVE:
+        return _describe(root_id, relative, walking.walked(root, relative)[1])
     with opened(root, relative) as (_fd, info):
         return _describe(root_id, relative, info)
 
@@ -80,6 +84,11 @@ def entry(root_id: UUID, root: str, entry_id: str) -> Entry:
 def children(root_id: UUID, root: str, entry_id: str | None) -> list[Entry]:
     """List one directory level; symlinks and special files are not listed."""
     relative = _relative(root_id, entry_id) if entry_id else PurePosixPath("")
+    if not RELATIVE:
+        folder, info = walking.walked(root, relative)
+        if not stat.S_ISDIR(info.st_mode):
+            raise CatalogError("invalid_entry")
+        return [_describe(root_id, relative / name, i) for name, i in walking.listed(folder)]
     with opened(root, relative) as (descriptor, info):
         if not stat.S_ISDIR(info.st_mode):
             raise CatalogError("invalid_entry")
@@ -119,6 +128,16 @@ def _describe(root_id: UUID, relative: PurePosixPath, info: os.stat_result) -> E
 def source(root_id: UUID, root: str, entry_id: str) -> Iterator[BinaryIO]:
     """Read a regular file through the same no-follow resolution as browsing."""
     relative = _relative(root_id, entry_id)
+    if not RELATIVE:
+        path, info = walking.walked(root, relative)
+        if not stat.S_ISREG(info.st_mode):
+            raise CatalogError("invalid_entry")
+        with path.open("rb") as handle:
+            now = os.fstat(handle.fileno())
+            if (now.st_dev, now.st_ino) != (info.st_dev, info.st_ino):
+                raise CatalogError("entry_not_found")  # swapped after it was looked at
+            yield handle
+        return
     with opened(root, relative) as (descriptor, info):
         if not stat.S_ISREG(info.st_mode):
             raise CatalogError("invalid_entry")

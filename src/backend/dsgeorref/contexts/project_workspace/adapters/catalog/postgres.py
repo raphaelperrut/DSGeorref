@@ -17,7 +17,7 @@ from psycopg.types.json import Jsonb
 
 Record = dict[str, Any]
 COLUMNS = {
-    "projects": "id name description revision created_at updated_at",
+    "projects": ("id name description photo_type gsd_m decade revision created_at updated_at"),
     "workspace_roots": "id name host_path read_only capabilities revision created_at updated_at",
     "objects": "sha256 size_bytes created_at",
     "assets": (
@@ -151,6 +151,16 @@ class PostgresCatalogStore:
                 "SELECT id, name, read_only, capabilities FROM workspace.workspace_roots "
                 "ORDER BY name"
             ).fetchall()
+        )
+
+    def keep_root(self, name: str, host_path: str) -> None:
+        """A folder of the server where people look for photos; the same one is not made twice."""
+        now = self.now()
+        self.connection.execute(
+            "INSERT INTO workspace.workspace_roots"
+            " (id, name, host_path, read_only, capabilities, revision, created_at, updated_at)"
+            " VALUES (%s, %s, %s, true, '{}', 1, %s, %s) ON CONFLICT DO NOTHING",
+            (self.new_id(), name, host_path, now, now),
         )
 
     def page_projects(

@@ -11,6 +11,8 @@ from uuid import UUID
 from dsgeorref.contexts.project_workspace.domain.catalog.model import (
     CatalogError,
     decode_entry,
+    encode_entry,
+    host_parts,
     sha256,
 )
 
@@ -52,13 +54,21 @@ class Workspace:
             return store.roots()
 
     def entries(
-        self, credential: Credential, root: UUID, parent: str | None, after: str | None, limit: int
+        self,
+        credential: Credential,
+        root: UUID,
+        parent: str | None,
+        after: str | None,
+        limit: int,
+        kind: str | None = None,
     ) -> tuple[list[Any], str | None]:
         if type(limit) is not int or not 1 <= limit <= MAX_PAGE:
             raise CatalogError("invalid_input")
+        if kind not in (None, "directory", "file"):
+            raise CatalogError("invalid_input")
         self.access.authorize(credential, "workspace_entry:list", None, mutation=False)
         host = self._root(root)
-        listed = self.lister(root, host, parent)
+        listed = [e for e in self.lister(root, host, parent) if kind in (None, e.kind)]
         if after is not None:
             decode_entry(after)
             listed = [entry for entry in listed if entry.entry_id > after]
@@ -74,6 +84,17 @@ class Workspace:
         host = self._root(root)
         self.lister(root, host, entry_id)
         return Path(host).joinpath(*relative.parts)
+
+    def locate(self, credential: Credential, address: str) -> str:
+        """The entry of an address someone typed, in the root it is in."""
+        self.access.authorize(credential, "workspace_entry:list", None, mutation=False)
+        with self.uow() as store:
+            roots = [store.get("workspace_roots", {"id": row["id"]}) for row in store.roots()]
+        for root in roots:
+            inside = host_parts(root["host_path"], address) if root else None
+            if root and inside is not None:
+                return encode_entry(root["id"], inside)
+        raise CatalogError("root_not_found")
 
     def register(
         self, credential: Credential, project: UUID, key: str, entry_id: Any, expected: Any

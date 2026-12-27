@@ -5,7 +5,6 @@ it. Who may change the project starts, stops and continues its lots; an administ
 any. Nobody changes the order.
 """
 
-import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -16,13 +15,14 @@ from uuid import UUID, uuid4
 from dsgeorref.contexts.job_orchestration.domain.lots.estimate import RECENT, Now, Times, remaining
 from dsgeorref.contexts.job_orchestration.domain.lots.model import (
     MIN_PHOTOS,
-    PHOTO,
     WAITING,
     LotError,
     LotRequest,
     move,
 )
+from dsgeorref.contexts.job_orchestration.domain.lots.stages import SEARCH
 
+from .checking import photos_of, same_disk
 from .ports import LotAuthorizer, LotStore, LotUnitOfWork, Record, Surroundings
 
 CREATE, CANCEL, RESUME = (
@@ -49,7 +49,7 @@ class Lots:
             if earlier is not None:
                 return self._shown(store, _found(store, earlier))
         photos = self.around.folder(credential, request.folder_entry)
-        count = count_photos(photos)
+        count, _size = photos_of(photos)
         if count < MIN_PHOTOS:
             raise LotError("few_photos")
         output = Path(self.around.server().paths["output"])
@@ -57,6 +57,9 @@ class Lots:
             raise LotError("other_disk")
         if self.around.inpe_email(actor) is None:
             raise LotError("inpe_email_missing")
+        place = self.around.region(request.region) if request.region else None
+        if place is not None and not place["sheets"]:
+            raise LotError("region_unknown")
         with self.uow() as store:
             now = store.now()
             lot = store.insert(
@@ -69,6 +72,9 @@ class Lots:
                     "gsd_m": request.gsd_m,
                     "decade": request.decade,
                     "photo_type": request.photo_type,
+                    "region": place["label"] if place else None,
+                    "region_sheets": place["sheets"] if place else [],
+                    "proceed": request.proceed,
                     "created_by": actor,
                     "created_at": now,
                     "updated_at": now,
@@ -168,10 +174,10 @@ class Lots:
             place += 1
         left = None
         if lot["state"] == "running" and not lot["cancel_requested"]:
-            start = self.times[bool(lot["progress"].get("gpu"))]
-            left = remaining(
-                lot["photos"], now_of(lot, store.now()), history(store.last_finished(RECENT)), start
-            )
+            start, near = self.times[bool(lot["progress"].get("gpu"))], bool(lot["region_sheets"])
+            last = history(store.last_finished(RECENT), near=near)
+            start = start.around_a_region() if near else start
+            left = remaining(lot["photos"], now_of(lot, store.now()), last, start)
         return {**lot, "position": place if lot["state"] == "queued" else None, "remaining": left}
 
 
@@ -180,22 +186,6 @@ def _found(store: LotStore, lot_id: UUID, *, lock: bool = False) -> Record:
     if lot is None:
         raise LotError("lot_not_found")
     return lot
-
-
-def count_photos(folder: Path) -> int:
-    try:
-        with os.scandir(folder) as entries:
-            return sum(1 for e in entries if e.is_file() and PHOTO.fullmatch(e.name))
-    except OSError:
-        raise LotError("folder_not_found") from None
-
-
-def same_disk(one: Path, other: Path) -> bool:
-    """The delivery uses hard links and the scripts relative paths: one disk for both."""
-    try:
-        return one.stat().st_dev == other.stat().st_dev
-    except OSError:
-        raise LotError("folder_not_found") from None
 
 
 def now_of(lot: Record, now: datetime) -> Now:
@@ -209,13 +199,18 @@ def now_of(lot: Record, now: datetime) -> Now:
     )
 
 
-def history(finished: Sequence[Record]) -> list[tuple[int, dict[str, float]]]:
+def history(
+    finished: Sequence[Record], *, near: bool = False
+) -> list[tuple[int, dict[str, float]]]:
     """Seconds of each stage of the last lots, the newest first. A stage that a lot found
-    already done from an earlier try took no time and says nothing."""
+    already done from an earlier try took no time and says nothing; a search of the whole
+    country says nothing of one around a region (`near`), nor the other way."""
     found = []
     for lot in finished:
         times = {}
         for stage in lot["stages"]:
+            if stage["stage"] == SEARCH and bool(lot["region_sheets"]) is not near:
+                continue
             if stage.get("finishedAt") and not stage.get("again"):
                 begun, ended = (
                     datetime.fromisoformat(stage[k]) for k in ("startedAt", "finishedAt")

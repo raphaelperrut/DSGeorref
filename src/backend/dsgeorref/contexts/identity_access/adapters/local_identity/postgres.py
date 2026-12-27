@@ -21,6 +21,7 @@ TABLES = {
     "tokens": "id account_id secret_hash scopes expires_at project_id state revision",
     "memberships": "project_id account_id role revision",
     "profiles": "account_id display_name inpe_email temporary_password revision",
+    "project_visibility": "project_id public revision",
     "bootstrap": "singleton state administrator_id revision",
     "requests": "key_hash operation principal_id payload_hash outcome_id",
     "oidc_links": "id account_id issuer subject state revision",
@@ -126,6 +127,14 @@ class PostgresStore:
         )
         cursor = self.connection.execute(query, [*map(_bind, changes.values()), *key.values()])
         if cursor.rowcount != 1:
+            raise Denied("precondition_failed")
+
+    def delete(self, table: str, key: Record) -> None:
+        """Only a membership is ever taken out; everything else of BC-002 is kept."""
+        if table != "memberships":
+            raise Denied("internal_error")
+        query = sql.SQL("DELETE FROM identity.memberships WHERE {}").format(self._where(table, key))
+        if self.connection.execute(query, list(key.values())).rowcount != 1:
             raise Denied("precondition_failed")
 
     def now(self) -> datetime:

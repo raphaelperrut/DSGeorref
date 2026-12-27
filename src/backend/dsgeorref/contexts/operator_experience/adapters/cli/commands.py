@@ -56,7 +56,7 @@ def workspace_roots(session: Session, _args: Any) -> Document:
 def workspace_ls(session: Session, args: Any) -> Document:
     workspace = session.context(WORKSPACE).workspace
     entries, following = workspace.entries(
-        session.credential, args.root_id, args.parent, args.cursor, args.limit
+        session.credential, args.root_id, args.parent, args.cursor, args.limit, args.kind
     )
     items = [entry_view(entry, args.root_id) for entry in entries]
     return {"items": items, "page": {"limit": args.limit, "nextCursor": following}}

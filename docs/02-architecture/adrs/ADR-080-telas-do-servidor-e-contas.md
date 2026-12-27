@@ -27,4 +27,4 @@ O servidor da ADR-079 fica num computador da rede e as pessoas usam o navegador.
 - A troca da senha provisória é cobrada pela tela, não por cada rota da API.
 - Não há como apagar ou desativar uma conta pela tela; redefinir a senha tira o acesso de quem a tinha.
 - Abrir uma sessão da versão anterior pede para entrar de novo, uma vez.
-- Projetos, lotes e histórico chegam nos próximos lotes. Até lá, a primeira página é Minha conta.
+- Projetos e novo lote chegaram na ADR-082; o histórico entra num lote seguinte.

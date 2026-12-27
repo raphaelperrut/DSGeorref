@@ -1,4 +1,4 @@
-"""HTTP translation of the queue of lots (OpenAPI 2.22.0, API-005; EPIC-113 Lote 3)."""
+"""HTTP translation of the queue of lots (API-005; EPIC-113 Lote 3, EPIC-033)."""
 
 from collections.abc import Callable
 from typing import Any
@@ -12,6 +12,7 @@ from dsgeorref.contexts.identity_access.adapters.local_identity.http import (
 )
 from dsgeorref.contexts.identity_access.adapters.local_identity.web import WebResponses
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
+from dsgeorref.contexts.job_orchestration.application.lots.checking import LotChecks
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Record
 from dsgeorref.contexts.job_orchestration.application.lots.service import Lots
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
@@ -19,6 +20,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
 
+CHECK = "post_projects_projectid_lot_checks"
 ERRORS = {
     "validation_failed": 422,
     "lot_refused": 422,
@@ -38,6 +40,16 @@ class LotBody(BaseModel):
     gsdMeters: Any
     decade: Any
     photoType: Any
+    region: Any = None
+    proceedWithoutSpace: Any = False
+
+
+class CheckBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    folderPath: Any = None
+    folderEntryId: Any = None
+    gsdMeters: Any = None
+    region: Any = None
 
 
 class Caller:
@@ -61,6 +73,7 @@ def lot_view(lot: Record) -> dict[str, Any]:
         "gsdMeters": lot["gsd_m"],
         "decade": lot["decade"],
         "photoType": lot["photo_type"],
+        "region": lot["region"],
         "state": lot["state"],
         "position": lot["position"],
         "cancelRequested": lot["cancel_requested"],
@@ -85,6 +98,31 @@ def lot_view(lot: Record) -> dict[str, Any]:
     }
 
 
+def check_view(found: Record) -> dict[str, Any]:
+    folder, space, region = found["folder"], found["space"], found["region"]
+    return {
+        "folder": folder
+        and {
+            "entryId": folder["entry"],
+            "path": folder["path"],
+            "photos": folder["photos"],
+            "sizeBytes": folder["bytes"],
+        },
+        "folderProblem": found["folder_problem"],
+        "space": space
+        and {
+            "fits": space["fits"],
+            "neededBytes": space["needed"],
+            "staysBytes": space["stays"],
+            "missingBytes": space["missing"],
+            "enoughMemory": space["enough_memory"],
+        },
+        "region": region
+        and {"label": region["label"], "sheets": region["sheets"], "others": region["others"]},
+        "ahead": found["ahead"],
+    }
+
+
 def place_view(place: Record) -> dict[str, Any]:
     """A lot of someone else's project says only that the place is taken."""
     lot = place["lot"]
@@ -99,7 +137,27 @@ def place_view(place: Record) -> dict[str, Any]:
     }
 
 
-def register(app: FastAPI, lots: Lots, web: WebResponses) -> None:
+def asked(body: LotBody) -> dict[str, Any]:
+    return {
+        "name": body.name,
+        "folder_entry": body.folderEntryId,
+        "gsd_m": body.gsdMeters,
+        "decade": body.decade,
+        "photo_type": body.photoType,
+        "region": body.region,
+        "proceed": body.proceedWithoutSpace,
+    }
+
+
+def key(request: Request) -> str:
+    return _single_header(request, "Idempotency-Key", "validation_failed")
+
+
+def paged(items: list[dict[str, Any]]) -> dict[str, Any]:
+    return {"items": items, "page": {"limit": max(1, len(items)), "nextCursor": None}}
+
+
+def register(app: FastAPI, lots: Lots, checks: LotChecks, web: WebResponses) -> None:
     def answer(operation: Callable[[], Any], status: int = 200) -> JSONResponse:
         headers = web.headers()
         try:
@@ -109,15 +167,8 @@ def register(app: FastAPI, lots: Lots, web: WebResponses) -> None:
         except LotError as error:
             return _problem(error.public, headers, ERRORS, detail=error.detail)
 
-    def key(request: Request) -> str:
-        return _single_header(request, "Idempotency-Key", "validation_failed")
-
-    def paged(items: list[dict[str, Any]]) -> dict[str, Any]:
-        return {"items": items, "page": {"limit": max(1, len(items)), "nextCursor": None}}
-
     def create(request: Request, projectId: UUID, body: LotBody) -> JSONResponse:
-        given = {"name": body.name, "folder_entry": body.folderEntryId, "gsd_m": body.gsdMeters,
-                 "decade": body.decade, "photo_type": body.photoType}  # fmt: skip
+        given = asked(body)
 
         def made() -> dict[str, Any]:
             return {
@@ -125,6 +176,13 @@ def register(app: FastAPI, lots: Lots, web: WebResponses) -> None:
             }
 
         return answer(made, 201)
+
+    def check(request: Request, projectId: UUID, body: CheckBody) -> JSONResponse:
+        given = {"address": body.folderPath, "folder_entry": body.folderEntryId,
+                 "gsd_m": body.gsdMeters, "region": body.region}  # fmt: skip
+        return answer(
+            lambda: {"data": check_view(checks.look(Caller(request, True), projectId, given))}
+        )
 
     def listed(request: Request, projectId: UUID) -> JSONResponse:
         return answer(
@@ -149,6 +207,7 @@ def register(app: FastAPI, lots: Lots, web: WebResponses) -> None:
 
     for method, path, handler, status, operation in (
         ("POST", "/projects/{projectId}/lots", create, 201, "post_projects_projectid_lots"),
+        ("POST", "/projects/{projectId}/lot-checks", check, 200, CHECK),
         ("GET", "/projects/{projectId}/lots", listed, 200, "get_projects_projectid_lots"),
         ("GET", "/lots/{lotId}", read, 200, "get_lots_lotid"),
         ("POST", "/lots/{lotId}/cancel", cancel, 200, "post_lots_lotid_cancel"),

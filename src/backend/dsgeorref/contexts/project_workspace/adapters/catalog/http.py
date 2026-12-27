@@ -45,6 +45,7 @@ class ProjectBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: Any = None
     description: Any = None
+    defaults: Any = None
 
 
 class AssetBody(BaseModel):
@@ -93,7 +94,11 @@ class Routes:
             lambda: {
                 "data": view(
                     self.projects.create(
-                        _caller(request, True), _key(request), body.name, body.description
+                        _caller(request, True),
+                        _key(request),
+                        body.name,
+                        body.description,
+                        body.defaults,
                     )
                 )
             },
@@ -132,10 +137,11 @@ class Routes:
         parentId: str | None = None,
         cursor: str | None = None,
         limit: Limit = 100,
+        kind: str | None = None,
     ) -> JSONResponse:
         def run() -> dict[str, Any]:
             entries, following = self.workspace.entries(
-                _caller(request, False), rootId, parentId, cursor, limit
+                _caller(request, False), rootId, parentId, cursor, limit, kind
             )
             items = [entry_view(e, rootId) for e in entries]
             return {"items": items, "page": {"limit": limit, "nextCursor": following}}

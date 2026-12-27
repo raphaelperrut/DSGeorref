@@ -1,5 +1,5 @@
 {
-  "version": "1.105.0",
+  "version": "1.106.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -89,7 +89,8 @@
       "options": [
         "--parent",
         "--limit",
-        "--cursor"
+        "--cursor",
+        "--kind"
       ]
     },
     "assets show": {
@@ -145,6 +146,7 @@
       "options": [
         "--name",
         "--description",
+        "--defaults",
         "--idempotency-key"
       ]
     },
@@ -159,6 +161,7 @@
         "--revision",
         "--name",
         "--description",
+        "--defaults",
         "--idempotency-key"
       ]
     },
@@ -558,7 +561,8 @@
     "1.102.0": "ops lot-readme --history keeps every report of a lot, and --mosaic with --mosaic-verdict show how its photos tie together (EPIC-102 Lote 1, ADR-078)",
     "1.103.0": "ops lot-package: the packages of a delivered lot, the whole delivery with its GeoTIFFs and the parts of it (EPIC-102 Lote 2, ADR-078)",
     "1.104.0": "ops server-setup, server-check and server-run: the installed server, with its database, HTTPS certificate and administrator (EPIC-113 Lote 1, ADR-079)",
-    "1.105.0": "ops server-recover: a new password for the administrator, with the recovery code (EPIC-031); server-run also serves the screens"
+    "1.105.0": "ops server-recover: a new password for the administrator, with the recovery code (EPIC-031); server-run also serves the screens",
+    "1.106.0": "ops reference-triage --around MI: only the sheets around the ones the operator named; projects create and update --defaults; workspace ls --kind (EPIC-033)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

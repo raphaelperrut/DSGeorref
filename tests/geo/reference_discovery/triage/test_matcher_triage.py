@@ -182,7 +182,15 @@ def test_a_search_around_another_one_only_sees_the_sheets_near_its_best(
         assert _run(world, "ruim", Sift(), Sift(), **{**around, **bad})[1] == 1
     (lead / "triagem.json").write_text(json.dumps({"candidates": []}), encoding="utf-8")
     report, code, _ = _run(world, "vazia", Sift(), Sift(), **around)
-    assert code == 1 and "não achou nenhuma folha" in report["problems"][0]
+    assert code == 1 and "nenhuma folha da grade" in report["problems"][0]
+    # the operator names the sheet instead (EPIC-033); the same four are seen
+    named: dict[str, Any] = {"around": ["T1"], "near_ring": 1, "turn": 0.0}
+    seen = Sift()
+    report, code, out = _run(world, "dita", seen, Sift(), **named)
+    document = _load(out / "triagem.json")
+    jsonschema.validate(document, _load(CONTRACT / "matcher-triage.schema.json"))
+    assert code == 0 and seen.calls == 4 and document["near"] == "MI T1"
+    assert _run(world, "fora", Sift(), Sift(), **{**named, "around": ["X"]})[1] == 1
 
 
 class OffTheMiddle(Sift):

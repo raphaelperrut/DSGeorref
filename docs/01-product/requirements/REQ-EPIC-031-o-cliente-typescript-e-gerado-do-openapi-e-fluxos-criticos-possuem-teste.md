@@ -4,7 +4,7 @@
 - **Categoria:** `EPIC`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-013`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Foundation/UX`
 
 ## Requisito

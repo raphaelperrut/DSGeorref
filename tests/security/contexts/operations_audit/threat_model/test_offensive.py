@@ -85,6 +85,10 @@ ROUTES = {
     ("GET", "/api/v1/admin/accounts"),
     ("POST", "/api/v1/admin/accounts"),
     ("POST", "/api/v1/admin/accounts/{accountId}/password"),
+    # EPIC-033 who sees and works in a project (OpenAPI 2.23.0).
+    ("GET", "/api/v1/people"),
+    ("GET", "/api/v1/projects/{projectId}/access"),
+    ("PUT", "/api/v1/projects/{projectId}/access"),
     # EPIC-029 ProcessingPlans and capabilities (API-004).
     ("POST", "/api/v1/projects/{projectId}/processing-plans"),
     ("GET", "/api/v1/processing-plans/{planId}"),
