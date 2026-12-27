@@ -93,7 +93,8 @@
                 "manifests",
                 "provenance",
                 "history",
-                "undelivered"
+                "undelivered",
+                "label"
               ]
             }
           }

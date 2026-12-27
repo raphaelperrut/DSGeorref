@@ -345,6 +345,7 @@ contracts/contexts/result_reporting/geo/resultados-do-lote/lot-report.schema.jso
 contracts/contexts/result_reporting/geo/resultados-do-lote/export-profile.schema.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-do-lote/lot-package.schema.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-do-lote/lot-photo-undelivered.schema.json,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/resultados-do-lote/lot-outline.schema.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-do-lote/lot-photos.schema.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-do-lote/examples/lot-results.example.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/ai_recovery/ai/registro-de-casadores/README.md,BC-009,contexts,VERSIONED,NO

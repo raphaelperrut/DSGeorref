@@ -22,7 +22,10 @@ OPENS = (
     ("=== pasta de saída", OUTPUT),
 )
 ROUND = re.compile(r"-- rodada (\d+)")
-COUNT = re.compile(r"(?:triagem|sobreposições)\b.*: (\d+)/(\d+) (?:folhas|pares)")
+COUNT = re.compile(r"(triagem|sobreposições)\b(.*): (\d+)/(\d+) (?:folhas|pares)")
+# A search that begins, and one that only looks again where another already found something.
+BEGINS = re.compile(r"-- .*(?:no Brasil inteiro|em volta da região informada)")
+AGAIN = re.compile(r"-- .*(?:confirma no lugar previsto|em volta do que já foi achado)")
 PERCENT = re.compile(r".*\((\d{1,3})%\) · ")
 STEP = re.compile(r"=?== ([a-z][a-z-]+) ")
 # How a lot stops, by the words of the scripts; anything else is told as it was said.
@@ -44,6 +47,8 @@ class Progress:
     done: int | None = None  # of `total`, inside the stage: sheets, pairs or percent
     total: int | None = None
     round: int | None = None
+    checking: bool | None = None  # every sheet was seen: now, again, only the best ones
+    counting: str | None = None  # the matcher that counts sheets
 
     def after(self, line: str) -> "Progress":
         line = line.strip()
@@ -52,8 +57,14 @@ class Progress:
                 return self._open(stage)
         if match := ROUND.fullmatch(line):
             return replace(self, done=None, total=None, round=int(match[1]))
+        if BEGINS.match(line) or AGAIN.match(line):
+            checking = True if AGAIN.match(line) else None
+            return replace(self, done=None, total=None, checking=checking, counting=None)
         if match := COUNT.fullmatch(line):
-            return replace(self, done=int(match[1]), total=int(match[2]))
+            # in one search, the second matcher sees only the best sheets of the first
+            second = match[1] == "triagem" and self.counting not in (None, match[2])
+            return replace(self, done=int(match[3]), total=int(match[4]), counting=match[2],
+                           checking=True if second else self.checking)  # fmt: skip
         if match := PERCENT.match(line):
             return replace(self, done=min(int(match[1]), 100), total=100)
         if STEP.match(line):  # another command: the count of the one before is over

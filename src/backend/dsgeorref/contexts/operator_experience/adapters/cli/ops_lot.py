@@ -85,6 +85,7 @@ FIT_OPTIONS = (
 )
 PACKAGE = "dsgeorref.contexts.result_reporting.adapters.lot.package"
 PREVIEWS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_previews"
+LABEL = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_label"
 PACKAGE_OPTIONS = (
     *("cascade", "modelpacks", "info", "positions", "lot_id", "mosaic", "manifests"),
     *("profile", "out", "package", "used", "revision", "reserve_gb", "max_mb"),
@@ -96,21 +97,34 @@ def _package(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
     """The geo side draws the small pictures; the packages are made on the BC-012 side."""
     options = {name: getattr(a, name) for name in PACKAGE_OPTIONS}
     failed: list[str] = []
+    final = Path(a.final)
     try:
         profile = mod.profile_of(options)
         rows = [r for r in profile["packages"] if not a.package or r["id"] in a.package]
-        if any("previews" in r["parts"] for r in rows):
-            with TemporaryDirectory(prefix="dsgeorref-previas-") as folder:
-                drawn = Path(folder) / "fotos"
+        parts = {part for r in rows for part in r["parts"]}
+        with TemporaryDirectory(prefix="dsgeorref-pacotes-") as folder:
+            if "previews" in parts:
+                options["previews"] = Path(folder) / "fotos"
                 failed = import_module(PREVIEWS).previews(
-                    Path(a.final), drawn, **profile["preview"]
+                    final, options["previews"], **profile["preview"]
                 )
-                report, code = mod.package_file(Path(a.final), options | {"previews": drawn})
-        else:
-            report, code = mod.package_file(Path(a.final), options)
+            if "label" in parts:
+                options["label"], problem = _label(final, Path(folder), a.title or a.lot_id or "")
+                failed += problem
+            report, code = mod.package_file(final, options)
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"ok": False, "problems": [f"entrada inutilizável: {error!r}"]}, UNUSABLE
     return report | {"without_preview": failed}, code
+
+
+def _label(final: Path, folder: Path, title: str) -> tuple[Path | None, list[str]]:
+    """The label is an extra: the delivery goes out without it when it cannot be drawn."""
+    drawn = folder / "etiqueta"
+    try:
+        import_module(LABEL).label(final, drawn, title)
+    except Exception as error:  # of the raster library too, which is not this side's
+        return None, [f"etiqueta: {type(error).__name__}: {error}"]
+    return drawn, []
 
 
 BACKDROP = "dsgeorref_geo.contexts.reference_discovery.adapters.backdrop"
@@ -310,6 +324,7 @@ def _package_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--photos", help=m("arg.package_photos"))
     leaf.add_argument("--root", help=m("arg.corpus_root"))
     leaf.add_argument("--folder-name", help=m("arg.package_folder"))
+    leaf.add_argument("--title", help=m("arg.package_title"))
     leaf.add_argument("--modelpack", dest="modelpacks", action="append",
                       help=m("arg.triage_modelpack"))  # fmt: skip
     leaf.add_argument("--positions", help=m("arg.readme_positions"))

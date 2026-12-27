@@ -1,0 +1,159 @@
+"""HTTP translation of what finished lots delivered (API-005, EPIC-034)."""
+
+import re
+from collections.abc import Callable, Mapping, Sequence
+from functools import partial
+from typing import Any
+from urllib.parse import quote
+from uuid import UUID
+
+from dsgeorref.contexts.identity_access.adapters.local_identity.http import _problem
+from dsgeorref.contexts.identity_access.adapters.local_identity.web import WebResponses
+from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
+from dsgeorref.contexts.job_orchestration.application.lots.ports import Record
+from dsgeorref.contexts.job_orchestration.application.lots.results import LotResults
+from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
+from fastapi import FastAPI, Request
+from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+
+from .delivery import zipped
+from .http import ERRORS, Caller
+
+PHOTO = {
+    "name": "name", "state": "state", "file": "file", "path": "path", "original": "original",
+    "originalPath": "original_path", "reason": "reason", "date": "date", "errorMeters": "error_m",
+    "errorMostMeters": "error_most_m", "orthophoto": "orthophoto", "pixelMeters": "pixel_m",
+    "inliers": "inliers", "points": "points", "reliefMeters": "relief_m",
+    "neighboursMeters": "neighbours_m", "reference": "reference", "provider": "provider",
+    "acquired": "acquired", "matcher": "matcher",
+}  # fmt: skip
+
+
+def _files(rows: Sequence[tuple[str, int]]) -> list[dict[str, Any]]:
+    return [{"name": name, "sizeBytes": size} for name, size in rows]
+
+
+def files_view(found: Record) -> dict[str, Any]:
+    came = found["originals"]
+    return {
+        "path": found["path"],
+        "files": _files(found["files"]),
+        "originalsPath": came["path"],
+        "originals": _files(came["files"]),
+    }
+
+
+def past_view(row: Record) -> dict[str, Any]:
+    lot, found = row["lot"], row["found"]
+    return {
+        "lotId": str(lot["id"]),
+        "lotName": lot["name"],
+        "projectId": str(lot["project_id"]),
+        "projectName": row["project_name"],
+        "opens": row["opens"],
+        "finishedAt": lot["finished_at"].isoformat(),
+        "path": row["path"],
+        "found": found
+        and {
+            "georeferenced": found["georeferenced"],
+            "others": found["others"],
+            "sheets": found["sheets"],
+            "sheetNames": found["inom"],
+            "outline": found["outline"],
+        },
+    }
+
+
+def _attached(headers: Mapping[str, str], name: str) -> dict[str, str]:
+    plain = re.sub(r"[^A-Za-z0-9._ -]", "_", name)
+    told = f"attachment; filename=\"{plain}\"; filename*=UTF-8''{quote(name)}"
+    return {**headers, "Content-Disposition": told, "Cache-Control": "private, no-store"}
+
+
+def _answer(web: WebResponses, operation: Callable[[dict[str, str]], Response]) -> Response:
+    headers = web.headers()
+    try:
+        return operation(headers)
+    except Denied as error:
+        return _problem(error.code, headers, ERRORS)
+    except LotError as error:
+        return _problem(error.public, headers, ERRORS, detail=error.detail)
+
+
+def _add(app: FastAPI, *routes: tuple[str, Callable[..., Response], str]) -> None:
+    for path, handler, operation in routes:
+        app.add_api_route("/api/v1" + path, handler, methods=["GET"], operation_id=operation)
+
+
+def _told(app: FastAPI, results: LotResults, web: WebResponses) -> None:
+    answer = partial(_answer, web)
+
+    def photos(request: Request, lotId: UUID) -> Response:
+        def told(headers: dict[str, str]) -> Response:
+            found = results.photos(Caller(request, False), lotId)
+            rows = None if found is None else [{k: p[v] for k, v in PHOTO.items()} for p in found]
+            return JSONResponse({"data": rows and {"photos": rows}}, headers=headers)
+
+        return answer(told)
+
+    def files(request: Request, lotId: UUID) -> Response:
+        return answer(
+            lambda headers: JSONResponse(
+                {"data": files_view(results.files(Caller(request, False), lotId))}, headers=headers
+            )
+        )
+
+    def history(request: Request) -> Response:
+        return answer(
+            lambda headers: JSONResponse(
+                {"data": {"lots": [past_view(r) for r in results.history(Caller(request, False))]}},
+                headers=headers,
+            )
+        )
+
+    _add(
+        app,
+        ("/lot-history", history, "get_lot_history"),
+        ("/lots/{lotId}/result", photos, "get_lots_lotid_result"),
+        ("/lots/{lotId}/delivery", files, "get_lots_lotid_delivery"),
+    )
+
+
+def _sent(app: FastAPI, results: LotResults, web: WebResponses) -> None:
+    answer = partial(_answer, web)
+
+    def picture(request: Request, lotId: UUID, name: str) -> Response:
+        def sent(headers: dict[str, str]) -> Response:
+            path = results.picture(Caller(request, False), lotId, name)
+            kept = headers | {"Cache-Control": "private, max-age=86400"}
+            return Response(path.read_bytes(), media_type="image/webp", headers=kept)
+
+        return answer(sent)
+
+    def file(request: Request, lotId: UUID, name: str) -> Response:
+        def sent(headers: dict[str, str]) -> Response:
+            path = results.file(Caller(request, False), lotId, name)
+            kind = "application/octet-stream"
+            return FileResponse(path, headers=_attached(headers, path.name), media_type=kind)
+
+        return answer(sent)
+
+    def zip_of(request: Request, lotId: UUID, originals: bool = False) -> Response:
+        def sent(headers: dict[str, str]) -> Response:
+            name, items = results.every_file(Caller(request, False), lotId, originals=originals)
+            told = _attached(headers, f"{name}.zip")
+            return StreamingResponse(zipped(items), headers=told, media_type="application/zip")
+
+        return answer(sent)
+
+    _add(
+        app,
+        ("/lots/{lotId}/photo-image", picture, "get_lots_lotid_photo_image"),
+        ("/lots/{lotId}/delivery/file", file, "get_lots_lotid_delivery_file"),
+        ("/lots/{lotId}/delivery/zip", zip_of, "get_lots_lotid_delivery_zip"),
+    )
+
+
+def register(app: FastAPI, results: LotResults, web: WebResponses) -> None:
+    _told(app, results, web)
+    _sent(app, results, web)

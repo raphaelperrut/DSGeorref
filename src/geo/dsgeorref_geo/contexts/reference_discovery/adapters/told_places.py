@@ -97,3 +97,9 @@ def region_of(text: str) -> Region:
 def grid() -> dict[str, tuple[int, int]]:
     """Where each sheet is in the grid, in half degrees from the origin: west and south edges."""
     return {mi: (round(2 * west), round(2 * south)) for mi, _inom, west, south, *_ in _sheets()}
+
+
+@cache
+def named_grid() -> dict[str, tuple[int, int, str]]:
+    """The same, with the INOM of each sheet."""
+    return {mi: (*grid()[mi], inom) for mi, inom, *_ in _sheets()}

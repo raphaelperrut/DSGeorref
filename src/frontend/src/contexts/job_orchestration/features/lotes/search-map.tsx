@@ -1,4 +1,5 @@
 import { useMemo, useState, type PointerEvent } from "react";
+import { COUNTRY, STATES } from "./state-lines";
 import { t } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { LotSearch } from "../../../operator_experience/contracts/openapi/generated";
 
@@ -19,7 +20,7 @@ export function drawing({ cells }: Pick<LotSearch, "cells">) {
 }
 
 /** Where the search has already looked, sheet by sheet (EPIC-113). It is not a result yet. */
-export function SearchMap({ search }: { search: LotSearch }) {
+export function SearchMap({ search, checking }: { search: LotSearch; checking: boolean }) {
   const { paths, box } = useMemo(() => drawing(search), [search]);
   const places = useMemo(() => new Map(search.cells.map(([x, y], n) => [`${x} ${y}`, n])), [search]);
   const [over, setOver] = useState<{ n: number; x: number; y: number } | null>(null);
@@ -40,13 +41,14 @@ export function SearchMap({ search }: { search: LotSearch }) {
       <div className="grid">
         <svg viewBox={box.join(" ")} role="img" aria-label={far} onPointerMove={point} onPointerLeave={() => setOver(null)}>
           {paths.map((path, level) => path && <path key={level} className={`seen${level}`} d={path} />)}
+          <path className="border" d={STATES} /><path className="border country" d={COUNTRY} />
           {best && <rect className="best" x={(best[0] ?? 0) - 0.2} y={-(best[1] ?? 0) - 1.2} width={1.3} height={1.3} />}
         </svg>
         {over && <div className="label" style={{ left: over.x, top: over.y }}>
           {points < 0 ? t("search.unseen", { sheet: search.sheets[over.n] ?? "" }) : t("search.sheet", { sheet: search.sheets[over.n] ?? "", points: number(points) })}</div>}
       </div>
       <div className="told">
-        <p><b>{far}</b></p>
+        <p><b>{far}</b>{checking && ` ${t("search.checking")}`}</p>
         {top && <p><i className="key best" />{top}</p>}
         <p className="scale"><span>{t("search.few")}</span>{[1, 2, 3, 4].map(level => <i key={level} className={`seen${level}`} />)}<span>{t("search.many")}</span></p>
       </div>

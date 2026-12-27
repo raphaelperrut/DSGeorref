@@ -1,5 +1,5 @@
 {
-  "version": "1.14.0",
+  "version": "1.15.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -30,6 +30,12 @@
     "get_lots_lotid_map": "lot:read",
     "get_lots_lotid_map_image": "lot:read",
     "get_lots_lotid_search": "lot:read",
+    "get_lots_lotid_result": "lot:read",
+    "get_lots_lotid_photo_image": "lot:read",
+    "get_lots_lotid_delivery": "lot:read",
+    "get_lots_lotid_delivery_file": "lot:read",
+    "get_lots_lotid_delivery_zip": "lot:read",
+    "get_lot_history": "lot_history:read",
     "get_lots_lotid_files": "lot:delete",
     "delete_lots_lotid": "lot:delete",
     "get_projects_projectid_lots": "lot:read",
@@ -87,15 +93,17 @@
       "admin_governor:read",
       "job_priority:update",
       "project_quota:update",
-      "lot_queue:cancel"
+      "lot_queue:cancel",
+      "lot_history:read_all"
     ],
     "any_account": [
-      "lot_queue:read"
+      "lot_queue:read",
+      "lot_history:read"
     ],
     "source": "administrator_account",
     "project_scope": false,
     "rule": "EPIC-019 (#178): the Resource Governor is the machine's, not a project's; only administrator accounts read it, a PAT still needs the explicit scope; EPIC-068 (#232): only administrator accounts set a job's priority (job_priority:update), audited as JobPriorityChanged; EPIC-068 Lote 3: only administrator accounts read (admin_governor:read) and set (project_quota:update) a project's quota, audited in jobs.project_quota_changes; EPIC-069: only administrator accounts read the scheduler metrics (admin_governor:read); EPIC-069 Lote 4: only administrator accounts read the scheduler SLOs (admin_governor:read); EPIC-104 Lote 4: only administrator accounts read a job's scheduler bundle (admin_governor:read), which shows other projects' waiting stages under pseudonyms"
   },
-  "lots": "Owner, 2026-12-26 (SPRINT-009): whoever may change the project starts, cancels and continues its lots; an administrator may cancel any lot (lot_queue:cancel). Every account sees the queue, where a lot of a project it cannot read is only a taken place. Nobody changes the order.",
+  "lots": "Owner, 2026-12-26 (SPRINT-009): whoever may change the project starts, cancels and continues its lots; an administrator may cancel any lot (lot_queue:cancel). Every account sees the queue, where a lot of a project it cannot read is only a taken place. Nobody changes the order. Every account reads the history of the finished lots of the projects it can read; an administrator sees every one there (lot_history:read_all), and opens only those of the projects open to the account (EPIC-034, ADR-085).",
   "diagnosis": "EPIC-069 Lote 5 (#233): whoever reads a job reads its diagnosis. The safe actions it lists are decided by BC-002 like any request, for the caller's role on the job's project (instance actions for administrators); a check there is not a request and is not audited, while running an action is authorized and audited as usual"
 }

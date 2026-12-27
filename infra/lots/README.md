@@ -18,6 +18,7 @@ do lote).
   `{"titulo": "Piracanjuba-GO", "custodia": "...", "credito": "...", "licenca": "...", "datas": {"FOTO": "29/07/1964"}, "observacoes": ["..."]}`.
 - **`resultados.html`** (EPIC-101): o mesmo do LEIA-ME em página, com mapa, gráficos e tabela. Sai
   na mesma pasta, é um arquivo só e abre sem internet.
+- **A etiqueta da caixa** (EPIC-034, ADR-085): um PDF de uma página, em `entrega\georreferenciadas`, com a folha MI que tem a maior parte das fotos.
 - **A pasta de saída** (`lote-exportar.ps1`, EPIC-113, ADR-084): todo lote termina em `entrega`, ao lado da
   `cascata`. Tem as GeoTIFFs em EPSG:4674 (`georreferenciadas`), a tabela que liga cada uma à foto original
   (`fotos.csv`), as fichas das que não deram (`sem-georreferencia`), os relatórios, os pontos e o LEIA-ME.

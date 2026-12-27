@@ -115,11 +115,13 @@ class Runner:
             if photos is None:  # cancelled, or the server is being turned off
                 self._stopped(lot)
                 return True
-            running = self.launcher.start(
-                {**lot, "photos_path": str(photos), "photos_from": lot["photos_path"]},
-                server,
-                email,
-            )
+            project = self.around.names([lot["project_id"]]).get(lot["project_id"], "")
+            told = {
+                "photos_path": str(photos),
+                "photos_from": lot["photos_path"],
+                "title": f"{project} {lot['name']}".strip(),
+            }
+            running = self.launcher.start({**lot, **told}, server, email)
         except Exception as error:
             LOG.exception("o lote não começou")
             self._finish(lot, 1, str(error) or type(error).__name__)
@@ -194,7 +196,9 @@ class Runner:
             row = store.get(lot["id"], lock=True)
             if row is None or row["state"] != "running":
                 return True
-            told = {k: v for k, v in asdict(heard.progress).items() if v is not None}
+            told = {
+                k: v for k, v in asdict(heard.progress).items() if v is not None and k != "counting"
+            }
             progress = {**told, "gpu": row["progress"].get("gpu", False)}
             positioned, delivered = self.launcher.counts(Path(row["output_path"]))
             changes = {

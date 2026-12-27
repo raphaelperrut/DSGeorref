@@ -1,11 +1,12 @@
 // The screens against the real installed server (EPIC-031): sign in, own account, accounts,
 // folders, and the first sign-in of a new account. Run by test_screens.py.
 import assert from "node:assert/strict";
-import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 
-const { ORIGIN, PASSWORD, FOLDER, OUTPUT, SHOTS } = process.env;
+const { ORIGIN, PASSWORD, FOLDER, OUTPUT, SHOTS, PYTHON, DSN } = process.env;
 const { chromium } = createRequire(new URL("../../../../src/frontend/package.json", import.meta.url))("@playwright/test");
 const browser = await chromium.launch();
 const problems = [];
@@ -212,6 +213,7 @@ try {
   await page.getByText("1 h 8 min").waitFor();
   await page.getByText("Georreferenciada (2)").waitFor();
   await page.getByText("Lugar provável (4)").waitFor();
+  assert.equal(await page.getByText("Área das imagens de satélite").count(), 0);  // already matching
   await page.getByText("Detalhes", { exact: true }).click();
   await page.getByText("Em uso", { exact: true }).waitFor();
   await page.getByText("foto_9").waitFor();
@@ -255,9 +257,92 @@ try {
   await phone.getByText("Público, de outro usuário, e você só visualiza.").waitFor();
   assert.equal(await phone.getByRole("link", { name: "Novo lote" }).count(), 0);
 
+  // The lot ended: what the scripts leave at the end, and the queue saying so (EPIC-034).
+  const kinds = ["accepted", "accepted", "accepted", "reviewable"];
+  const at = name => `${folder}/entrega/georreferenciadas/${name}_georref_epsg_4674.tif`;
+  leave("entrega/fotos.json", JSON.stringify({ summary: { photos: 7, georeferenced: 4, not_georeferenced: 3 }, photos: [...names, "foto_9"].map((name, k) => ({ name,
+    georeferenced: k < 4 ? { file: `georreferenciadas/${name}_georref_epsg_4674.tif`, path: at(name) } : null,
+    original: { file: `f${k}.tif`, path: `/acervo/voo 1/f${k}.tif` }, reason: k < 4 ? null : { code: name === "foto_9" ? "without_place" : "rejected", text: "" } })) }));
+  leave("entrega/fotos.geojson", JSON.stringify({ features: kinds.map((verdict, k) => ({ properties: { name: names[k], verdict, p50_m: 12.4, p95_m: 31, orthophoto: true,
+    pixel_m: 2.43, inliers: 715, points: 900, relief_m: 205, neighbours_m: 18, reference: k ? "LT05_1984_mosaico" : "fotos vizinhas do lote", matcher: "disk-lightglue",
+    provider: k ? "Landsat 4/5 TM" : "Fotos vizinhas do próprio lote", acquired: k ? "1984-07-29" : null, date: k === 1 ? "1964-08-07" : null } })) }));
+  leave("entrega/contorno.geojson", JSON.stringify({ features: [{ properties: { sheets: [{ mi: "2336", inom: "SE-22-X-D-I" }, { mi: "2337", inom: "SE-22-X-D-II" }] },
+    geometry: { type: "MultiLineString", coordinates: [[[-49.06, -17.24], [-48.83, -17.24], [-48.83, -17.42], [-49.06, -17.42], [-49.06, -17.24]]] } }] }));
+  leave("entrega/LEIA-ME.txt", "leia");
+  for (const name of names.slice(0, 4)) leave(`entrega/georreferenciadas/${name}_georref_epsg_4674.tif`, "tif");
+  execFileSync(PYTHON, ["-c", "import sys, psycopg\nwith psycopg.connect(sys.argv[1]) as c: [c.execute(\"UPDATE jobs.lots SET revision = revision + 1, state = %s, failure_code = NULL, failure_text = NULL, finished_at = CASE WHEN %s THEN now() END\", (s, s == 'succeeded')) for s in ('queued', 'running', 'succeeded')]", DSN]);
+  await page.getByRole("link", { name: /^Lote 1/ }).click();
+  await heading(page, "Lote 1: 4 de 7 georreferenciadas");
+  const photo = name => page.getByRole("complementary", { name, exact: true });
+  await photo("foto_1").getByText("Fotos vizinhas já prontas, casada por IA").waitFor();
+  await page.locator(".list").getByRole("button", { name: /^foto_2/ }).click();
+  await photo("foto_2").getByText("Landsat de 1984, casada por IA").waitFor();
+  await photo("foto_2").getByText("cerca de 12 m").waitFor();
+  await photo("foto_2").getByText("07/08/1964").waitFor();
+  await button(page, "Só contornos").click();
+  await button(page, "Mostrar fotos").click();
+  await page.waitForTimeout(500);
+  await shot(page, "resultado");
+  await photo("foto_2").getByText("Ver detalhes").click();
+  await photo("foto_2").getByText("715 de 900").waitFor();
+  const [taken] = await Promise.all([page.waitForEvent("download"), button(page, "Baixar GeoTIFF").click()]);
+  assert.equal(taken.suggestedFilename(), "foto_2_georref_epsg_4674.tif");
+  await page.getByLabel("Mostrar").selectOption({ label: "Não georreferenciadas (3)" });
+  assert.equal(await page.locator(".list button").count(), 3);
+  await page.locator(".list").getByRole("button", { name: /^foto_9/ }).click();
+  await photo("foto_9").getByText("A busca não achou onde esta foto cai.").waitFor();
+  await button(page, "Baixar lote").click();
+  await page.getByText("Arquivos (8).").waitFor();
+  await page.getByRole("link", { name: "LEIA-ME.txt" }).waitFor();
+  await page.getByText(`${folder}/entrega`, { exact: true }).waitFor();
+  assert.equal(await page.getByRole("checkbox").isChecked(), false);
+  await shot(page, "baixar-lote");
+  await page.evaluate(() => { window.showDirectoryPicker = undefined; });
+  const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Baixar tudo/ }).click()]);
+  assert.equal(zip.suggestedFilename(), "Campo Grande Lote 1.zip");
+  // Chrome with a folder to choose: here, one that the browser keeps for the page
+  await page.evaluate(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+  await page.getByRole("button", { name: /^Baixar tudo/ }).click();
+  await page.getByText(/^Tudo salvo em .*Campo Grande Lote 1\.$/).waitFor();
+  assert.equal(await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory(), lot = await root.getDirectoryHandle("Campo Grande Lote 1");
+    return (await (await lot.getFileHandle("LEIA-ME.txt")).getFile()).text();
+  }), "leia");
+  await button(page, "Fechar").click();
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await shot(page, "resultado-celular");
+  await page.setViewportSize({ width: 1280, height: 900 });
+
+  await page.getByRole("link", { name: "Histórico" }).click();
+  await heading(page, "Histórico");
+  await page.getByText("Você é administrador e vê").waitFor();
+  await page.getByText("MI 2336, 2337").waitFor();
+  await page.getByLabel("Campo Grande, Lote 1", { exact: true }).waitFor();
+  await page.waitForTimeout(500);
+  await shot(page, "historico");
+  await page.getByLabel("Procurar por folha").fill("mi 2337");
+  await page.getByRole("link", { name: "Campo Grande, Lote 1" }).waitFor();
+  await page.getByLabel("Procurar por folha").fill("2520");
+  await page.getByText("Nenhum lote toca a folha 2520.").waitFor();
+  await page.getByLabel("Procurar por folha").fill("");
+  await button(page, "Ver arquivos: Campo Grande, Lote 1").click();
+  await page.getByText("Arquivos (8).").waitFor();
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await shot(page, "historico-celular");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  renameSync(`${folder}/entrega`, `${folder}/outra`);
+  await page.reload();
+  await page.getByText("A pasta foi movida ou apagada").waitFor();
+  renameSync(`${folder}/outra`, `${folder}/entrega`);
+  await page.getByRole("link", { name: "Projetos" }).click();
+  await heading(page, "Projetos");
+
   // Deleting: only who changes the project, asked twice, and the files only when it is said.
   await phone.getByRole("link", { name: /^Lote 1/ }).click();
-  await heading(phone, "Lote 1");
+  await heading(phone, "Lote 1: 4 de 7 georreferenciadas");
   assert.equal(await button(phone, "Apagar lote").count(), 0);
   await page.getByRole("link", { name: /^Lote 1/ }).click();
   await button(page, "Apagar lote").click();

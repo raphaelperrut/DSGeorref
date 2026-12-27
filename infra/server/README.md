@@ -57,7 +57,7 @@ O nome do lote abre a página dele: as etapas, o tempo de cada uma e o mapa. Enq
 
 "Apagar lote" aparece quando o lote está parado, para quem pode modificar o projeto; "Apagar projeto", para o dono, em Editar. Os arquivos gerados só saem do disco se a opção for marcada, e as fotos originais nunca saem.
 
-Cada lote termina na pasta `entrega`, dentro da pasta dele: as GeoTIFFs em EPSG:4674, a tabela de todas as fotos com os endereços e o motivo de cada uma que não deu.
+Cada lote termina na pasta `entrega`, dentro da pasta dele: as GeoTIFFs em EPSG:4674, a tabela de todas as fotos com os endereços e o motivo de cada uma que não deu. Junto das GeoTIFFs vem um PDF para imprimir e colar na caixa das fotografias, com a folha MI. Na tela, o lote terminado mostra cada foto e baixa os arquivos; **Histórico** acha os lotes por folha.
 
 O servidor processa um lote por vez, por ordem de chegada, com os roteiros de `infra/lots`. Se for desligado no meio, o lote continua quando ele ligar de novo. Na pasta de cada lote, `registro.txt` guarda tudo o que os roteiros disseram.
 

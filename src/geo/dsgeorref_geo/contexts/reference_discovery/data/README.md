@@ -49,3 +49,13 @@ perto de onde a pessoa diz que as fotos caem (`adapters/told_places.py`, EPIC-03
 > NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 > DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
 > OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+# Estados do Brasil
+
+`estados.json`: o contorno dos 26 estados e do DF, para desenhar (a etiqueta da caixa de fotografias e o
+mapa da busca, EPIC-034). Não serve para medir nem para dizer a que município ou estado algo pertence.
+
+- **Origem:** Natural Earth, `ne_10m_admin_1_states_provinces`, obtido em 2026-12-27. Domínio público.
+- **Forma:** `uf`, `nome` e `aneis`, com longitude e latitude em centésimos de grau (uns 1.100 m). Ilhas
+  com menos de 0,01 grau quadrado saíram.
+- As linhas do mapa da busca (`state-lines.ts`) saem daqui, por `tools/make_state_lines.py`.

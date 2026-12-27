@@ -1897,6 +1897,10 @@ export type Lot = {
      * Dentro da etapa: folhas, pares ou por cento.
      */
     done: number | null;
+    /**
+     * Na etapa `search`: todas as folhas já foram vistas, e as melhores estão sendo conferidas.
+     */
+    checking: boolean;
     total: number | null;
     graphicsCard: boolean;
     photosPositioned: number | null;
@@ -2206,6 +2210,15 @@ export type LotMapImage = {
  * Onde estão as fotos do lote até agora.
  */
 export type LotMap = {
+    /**
+     * Onde o sistema procura as imagens de satélite, em volta das fotos: oeste, sul, leste e norte, em graus.
+     */
+    area: [
+        number,
+        number,
+        number,
+        number
+    ] | null;
     photos: Array<LotMapPhoto>;
     /**
      * As fotos que a busca não localizou.
@@ -2330,6 +2343,176 @@ export type DeleteLotsLotidResponse = {
 export type DeleteProjectsProjectidResponse = {
     data: Removed;
 };
+
+/**
+ * LotResultPhoto
+ */
+export type LotResultPhoto = {
+    name: string;
+    /**
+     * Pronta, para revisar, ou não georreferenciada.
+     */
+    state: 'ready' | 'review' | 'none';
+    /**
+     * Da GeoTIFF, dentro da pasta de saída.
+     */
+    file: string | null;
+    /**
+     * O endereço dela no servidor.
+     */
+    path: string | null;
+    /**
+     * Nome do arquivo da foto original.
+     */
+    original: string | null;
+    originalPath: string | null;
+    reason: 'without_place' | 'not_tried' | 'rejected' | 'reviewable' | 'does_not_fit' | null;
+    /**
+     * Da foto, como quem enviou o lote informou.
+     */
+    date: string | null;
+    /**
+     * Mediana da distância entre os pontos da foto e os da referência. Não é medida no terreno.
+     */
+    errorMeters: number | null;
+    /**
+     * 95% dos pontos ficam até esta distância.
+     */
+    errorMostMeters: number | null;
+    orthophoto: boolean | null;
+    pixelMeters: number | null;
+    inliers: number | null;
+    points: number | null;
+    reliefMeters: number | null;
+    neighboursMeters: number | null;
+    reference: string | null;
+    provider: string | null;
+    acquired: string | null;
+    matcher: string | null;
+};
+
+/**
+ * LotResult
+ */
+export type LotResult = {
+    photos: Array<LotResultPhoto>;
+};
+
+/**
+ * DeliveryFile
+ */
+export type DeliveryFile = {
+    name: string;
+    sizeBytes: number;
+};
+
+/**
+ * LotDelivery
+ */
+export type LotDelivery = {
+    /**
+     * A pasta de saída, no servidor.
+     */
+    path: string;
+    files: Array<DeliveryFile>;
+    originalsPath: string;
+    /**
+     * As fotos originais que ainda estão na pasta de onde vieram.
+     */
+    originals: Array<DeliveryFile>;
+};
+
+/**
+ * PastLotFound
+ */
+export type PastLotFound = {
+    georeferenced: number;
+    others: number;
+    /**
+     * Folhas MI 1:100.000 que o lote toca, a que tem mais dele primeiro.
+     */
+    sheets: Array<string>;
+    /**
+     * O INOM de cada uma, na mesma ordem.
+     */
+    sheetNames: Array<string>;
+    /**
+     * Anéis em longitude e latitude.
+     */
+    outline: Array<Array<[
+        number,
+        number
+    ]>>;
+};
+
+/**
+ * PastLot
+ */
+export type PastLot = {
+    lotId: string;
+    lotName: string;
+    projectId: string;
+    projectName: string;
+    /**
+     * Se quem pede pode abrir o lote. O administrador vê todos aqui, mas só abre os dos projetos abertos a ele.
+     */
+    opens: boolean;
+    finishedAt: string;
+    path: string;
+    /**
+     * `null` quando a pasta de saída foi movida ou apagada.
+     */
+    found: PastLotFound | null;
+};
+
+/**
+ * LotHistory
+ */
+export type LotHistory = {
+    lots: Array<PastLot>;
+};
+
+/**
+ * GetLotHistoryResponse
+ */
+export type GetLotHistoryResponse = {
+    data: LotHistory;
+};
+
+/**
+ * GetLotsLotidResultResponse
+ */
+export type GetLotsLotidResultResponse = {
+    data: LotResult | null;
+};
+
+/**
+ * GetLotsLotidPhotoImageResponse
+ *
+ * A foto georreferenciada, reduzida, transparente fora dela. Para ver, não para medir.
+ */
+export type GetLotsLotidPhotoImageResponse = Blob | File;
+
+/**
+ * GetLotsLotidDeliveryResponse
+ */
+export type GetLotsLotidDeliveryResponse = {
+    data: LotDelivery;
+};
+
+/**
+ * GetLotsLotidDeliveryFileResponse
+ *
+ * Um arquivo da pasta de saída, ou uma foto original.
+ */
+export type GetLotsLotidDeliveryFileResponse = Blob | File;
+
+/**
+ * GetLotsLotidDeliveryZipResponse
+ *
+ * A pasta de saída inteira, num zip.
+ */
+export type GetLotsLotidDeliveryZipResponse = Blob | File;
 
 /**
  * PersonalAccessToken
@@ -7654,3 +7837,294 @@ export type GetLotsLotidFilesResponses = {
 };
 
 export type GetLotsLotidFilesResponse2 = GetLotsLotidFilesResponses[keyof GetLotsLotidFilesResponses];
+
+export type GetLotHistoryData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/lot-history';
+};
+
+export type GetLotHistoryErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotHistoryError = GetLotHistoryErrors[keyof GetLotHistoryErrors];
+
+export type GetLotHistoryResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotHistoryResponse;
+};
+
+export type GetLotHistoryResponse2 = GetLotHistoryResponses[keyof GetLotHistoryResponses];
+
+export type GetLotsLotidResultData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/result';
+};
+
+export type GetLotsLotidResultErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidResultError = GetLotsLotidResultErrors[keyof GetLotsLotidResultErrors];
+
+export type GetLotsLotidResultResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidResultResponse;
+};
+
+export type GetLotsLotidResultResponse2 = GetLotsLotidResultResponses[keyof GetLotsLotidResultResponses];
+
+export type GetLotsLotidPhotoImageData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query: {
+        /**
+         * O nome de uma foto de `LotResult`.
+         */
+        name: string;
+    };
+    url: '/lots/{lotId}/photo-image';
+};
+
+export type GetLotsLotidPhotoImageErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidPhotoImageError = GetLotsLotidPhotoImageErrors[keyof GetLotsLotidPhotoImageErrors];
+
+export type GetLotsLotidPhotoImageResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidPhotoImageResponse;
+};
+
+export type GetLotsLotidPhotoImageResponse2 = GetLotsLotidPhotoImageResponses[keyof GetLotsLotidPhotoImageResponses];
+
+export type GetLotsLotidDeliveryData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/delivery';
+};
+
+export type GetLotsLotidDeliveryErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidDeliveryError = GetLotsLotidDeliveryErrors[keyof GetLotsLotidDeliveryErrors];
+
+export type GetLotsLotidDeliveryResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidDeliveryResponse;
+};
+
+export type GetLotsLotidDeliveryResponse2 = GetLotsLotidDeliveryResponses[keyof GetLotsLotidDeliveryResponses];
+
+export type GetLotsLotidDeliveryFileData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query: {
+        /**
+         * Um dos nomes de `LotDelivery`.
+         */
+        name: string;
+    };
+    url: '/lots/{lotId}/delivery/file';
+};
+
+export type GetLotsLotidDeliveryFileErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidDeliveryFileError = GetLotsLotidDeliveryFileErrors[keyof GetLotsLotidDeliveryFileErrors];
+
+export type GetLotsLotidDeliveryFileResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidDeliveryFileResponse;
+};
+
+export type GetLotsLotidDeliveryFileResponse2 = GetLotsLotidDeliveryFileResponses[keyof GetLotsLotidDeliveryFileResponses];
+
+export type GetLotsLotidDeliveryZipData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: {
+        /**
+         * Levar também as fotos originais.
+         */
+        originals?: boolean;
+    };
+    url: '/lots/{lotId}/delivery/zip';
+};
+
+export type GetLotsLotidDeliveryZipErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidDeliveryZipError = GetLotsLotidDeliveryZipErrors[keyof GetLotsLotidDeliveryZipErrors];
+
+export type GetLotsLotidDeliveryZipResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidDeliveryZipResponse;
+};
+
+export type GetLotsLotidDeliveryZipResponse2 = GetLotsLotidDeliveryZipResponses[keyof GetLotsLotidDeliveryZipResponses];

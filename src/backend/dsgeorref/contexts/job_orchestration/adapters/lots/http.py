@@ -85,6 +85,7 @@ def lot_view(lot: Record) -> dict[str, Any]:
         "round": progress.get("round"),
         "done": progress.get("done"),
         "total": progress.get("total"),
+        "checking": bool(progress.get("checking")) and progress.get("stage") == "search",
         "graphicsCard": bool(progress.get("gpu")),
         "photosPositioned": lot["positioned"],
         "photosDelivered": lot["delivered"],
