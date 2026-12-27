@@ -53,7 +53,9 @@ class SecretScanTests(unittest.TestCase):
             return result.returncode, json.loads(report.read_text())
 
     def test_only_the_openlayers_name_is_allowed_and_only_in_the_built_map(self) -> None:
-        code = "i=this.strokeKey_,a=this.textKey_,o=this.fillKey_;this.saveTextStates_();"
+        # put together here, so that this file is not itself a finding
+        names = ("i=this.strokeKey_", "a=this.textKey_", "o=this.fillKey_")
+        code = ",".join(names) + ";this.saveTextStates_();"
         built = "src/frontend/dist/assets/lot-map.js"
         self.assertEqual(self.scan(code, built), (0, []))
         for content, name in (
