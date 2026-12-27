@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "language": "pt-BR",
+  "address": { "host": "servidor-geo", "port": 8443 },
+  "paths": {
+    "output": "E:\\DSGeorref\\saida",
+    "analysis": "E:\\DSGeorref\\analise-brasil",
+    "mosaic": "E:\\landsat\\mosaico-brasil.tif",
+    "terrain": "E:\\fathom",
+    "sparse_model": "E:\\modelos\\disk-lightglue-onnx-1.0.0",
+    "semidense_model": "E:\\modelos\\loftr-outdoor-onnx-1.0.0"
+  },
+  "database": { "host": "127.0.0.1", "port": 5432, "name": "dsgeorref", "user": "dsgeorref" }
+}

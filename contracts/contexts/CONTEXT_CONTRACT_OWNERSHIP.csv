@@ -410,3 +410,6 @@ contracts/contexts/reference_discovery/geo/triagem-nacional/matcher-triage.schem
 contracts/contexts/reference_discovery/geo/triagem-nacional/examples/triage-profile.example.json,BC-005,contexts,VERSIONED,NO
 contracts/contexts/ai_recovery/ai/leitura-de-texto/README.md,BC-009,contexts,VERSIONED,NO
 contracts/contexts/ai_recovery/ai/leitura-de-texto/photo-notes.schema.json,BC-009,contexts,VERSIONED,NO
+contracts/contexts/release_installation/servidor/README.md,BC-015,contexts,VERSIONED,NO
+contracts/contexts/release_installation/servidor/server-config.schema.json,BC-015,contexts,VERSIONED,NO
+contracts/contexts/release_installation/servidor/examples/server-config.example.json,BC-015,contexts,VERSIONED,NO

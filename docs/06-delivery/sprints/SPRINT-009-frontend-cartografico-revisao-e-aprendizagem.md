@@ -2,7 +2,7 @@
 
 - **Estado:** `Planned`
 - **Cadência:** incremento limitado por evidência; WIP controlado pelo Tech Lead
-- **Épicos:** 9
+- **Épicos:** 10
 - **Dependências externas:** EPIC-004, EPIC-010, EPIC-011, EPIC-018, EPIC-024, EPIC-025, EPIC-029, EPIC-030, EPIC-049, EPIC-050, EPIC-053
 
 ## Objetivo da sprint
@@ -20,6 +20,21 @@ Frontend cartográfico, revisão e aprendizagem.
 - `EPIC-062` / `ISSUE-0062` — workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático
 - `EPIC-064` / `ISSUE-0064` — fila de revisão explicável, filtros, priorização, impacto em descendentes e operações em lote permitidas
 - `EPIC-084` / `ISSUE-0084` — UX guiada de IA, explicação do plano, capacidades instaladas/bloqueadas e laboratório separado
+- `EPIC-113` / `ISSUE-0113` — servidor instalável, fila de lotes e entrega para o frontend (incluído em 26/12/2026 pelo Owner)
+
+## Ordem e escopo aprovados pelo Owner (26/12/2026)
+
+1. EPIC-113: servidor e instalação.
+2. EPIC-031: base visual; entrar, minha conta e administração.
+3. EPIC-113: o lote na fila.
+4. EPIC-033: projetos, novo projeto e novo lote.
+5. EPIC-032: lote rodando, com o mapa.
+6. EPIC-113: a entrega em EPSG:4674, com a planilha que liga cada foto à original.
+7. EPIC-034 com o EPIC-084: resultado do lote e histórico.
+8. EPIC-035 com o EPIC-064: revisão; prova com um lote real, que fecha o EPIC-113.
+9. EPIC-036: guia do usuário.
+
+Fora desta sprint: EPIC-062, a tela de marcar pontos (REQ-ANC-005), o mapa de calor e os filtros salvos do EPIC-034 e o laboratório de IA do EPIC-084, que é do EPIC-088.
 
 ## Gate de entrada
 

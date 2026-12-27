@@ -1,0 +1,16 @@
+{
+  "version": "server-0.1.0",
+  "benchmark": "BP-003",
+  "approved": true,
+  "memory_kib": 65536,
+  "iterations": 3,
+  "lanes": 4,
+  "hash_concurrency": 4,
+  "min_password_length": 12,
+  "max_password_bytes": 256,
+  "session_absolute": 604800,
+  "session_idle": 86400,
+  "pat_lifetime": 2592000,
+  "oidc_lifetime": 600,
+  "io_timeout": 10
+}

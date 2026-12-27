@@ -1,0 +1,8 @@
+{
+  "version": "server-0.1.0",
+  "limit_after": 5,
+  "lock_after": 10,
+  "window_seconds": 900,
+  "cooldown_seconds": 60,
+  "lock_seconds": 900
+}
