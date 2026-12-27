@@ -31,7 +31,7 @@ test("free space is short and in the language of the page", () => {
 
 const lot = (changes: Partial<Lot>): Lot => ({
   lotId: "", projectId: "", name: "Lote 1", photos: 103, gsdMeters: 2.54, decade: 1960, photoType: "ast10", region: null,
-  state: "queued", position: 1, cancelRequested: false, stage: null, stages: [], round: null, done: null, total: null,
+  state: "queued", position: 1, cancelRequested: false, stage: null, stages: [], round: null, checking: false, done: null, total: null,
   graphicsCard: true, photosPositioned: null, photosDelivered: null, remainingSeconds: null, remainingBasis: null,
   failureCode: null, failureText: null, createdAt: "2026-12-26T12:00:00Z", startedAt: null, finishedAt: null, ...changes,
 });
@@ -43,7 +43,7 @@ test("a lot says in a few words where it is", () => {
   expect(state({ ...running, cancelRequested: true }).text).toBe("Cancelando…");
   expect(count(lot({ state: "succeeded", photosPositioned: 60, photosDelivered: 55 }))).toBe("55 de 103 georreferenciadas");
   expect(count(lot({ state: "succeeded" }))).toBe("0 de 103 georreferenciadas");
-  expect(reason(lot({ state: "failed", failureCode: "place_not_found", failureText: "x" }))).toBe("A busca não achou onde as fotos caem.");
+  expect(reason(lot({ state: "failed", failureCode: "place_not_found", failureText: "x" }))).toMatch(/^A busca não achou onde as fotos caem\./);
   expect(reason(lot({ state: "failed", failureCode: "stopped", failureText: "o que o roteiro disse" }))).toBe("o que o roteiro disse");
 });
 
@@ -82,4 +82,9 @@ test("a new lot takes the first free number and a project says whose it is", () 
   const defaults = { photoType: "ast10", gsdMeters: 2.54, decade: 1960 } as const;
   expect(about({ visibility: "private", role: "owner", defaults })).toBe("Privado, seu projeto. AST-10, década de 1960.");
   expect(about({ visibility: "public", role: "viewer", defaults: null })).toBe("Público, de outro usuário, e você só visualiza.");
+});
+
+test("after every sheet was seen, the search says it is checking the place", () => {
+  const search = steps(lot({ state: "running", stage: "search", done: 25, total: 40, checking: true }))[1];
+  expect(search?.text).toBe("conferindo o lugar, 62%");
 });

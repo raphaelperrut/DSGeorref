@@ -1,7 +1,7 @@
 import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Administration, ChoosePassword, MyAccount, SignIn } from "../../../../identity_access/features/contas";
-import { LotPage, NewLot, QueueStrip } from "../../../../job_orchestration/features/lotes";
+import { History, LotPage, NewLot, QueueStrip } from "../../../../job_orchestration/features/lotes";
 import { ProjectForm, Projects } from "../../../../project_workspace/features/projetos";
 import type { OwnAccount } from "../../../contracts/openapi/generated";
 import { getAuthSession } from "../../../contracts/openapi/generated/sdk.gen";
@@ -47,6 +47,10 @@ function Screens() {
     <>
       <header className="top">
         <Link to="/" className="brand"><Crest />DSGeorref</Link>
+        <nav aria-label={t("app.places")}>
+          <Link to="/" aria-current={path === "/" ? "page" : undefined}>{t("projects.title")}</Link>
+          <Link to="/historico" aria-current={path === "/historico" ? "page" : undefined}>{t("past.title")}</Link>
+        </nav>
         <Link to="/conta" aria-label={`${t("app.account")}: ${account.displayName}`}>{account.displayName}</Link>
       </header>
       <Screen path={path} account={account} onChange={next => setSession({ state: "in", account: next })}
@@ -64,6 +68,7 @@ function Screen({ path, account, onChange, onLeave }:
   if (project) return <><QueueStrip /><NewLot key={project} account={account} projectId={project} /></>;
   const [, lot] = /^\/lotes\/([0-9a-f-]{36})$/.exec(path) ?? [];
   if (lot) return <LotPage key={lot} account={account} lotId={lot} />;
+  if (path === "/historico") return <History account={account} />;
   if (path === "/conta") return <MyAccount account={account} onChange={onChange} onLeave={onLeave} />;
   if (path === "/administracao" && account.administrator) return <Administration account={account} />;
   return (
