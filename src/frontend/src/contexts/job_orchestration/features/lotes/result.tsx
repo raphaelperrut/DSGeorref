@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
-import { Button, go, language, Link, t, Title } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { Button, go, Help, language, Link, t, Title } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Lot, LotMap as Found, LotResultPhoto } from "../../../operator_experience/contracts/openapi/generated";
 import { download, fileAddress, Files } from "./files";
 
@@ -26,6 +26,9 @@ export function how(photo: LotResultPhoto): string {
   const year = photo.acquired?.slice(0, 4);
   return (year ? t("how.image_of", { image: name, year }) : name) + by;
 }
+const MODELS: Record<string, string> = { "disk-lightglue": "DISK + LightGlue", loftr: "LoFTR" };
+/** The AI that found the points, by the name the guide explains; empty when there was none. */
+export const ai = ({ matcher }: Pick<LotResultPhoto, "matcher">) => matcher === null || matcher === "classico" ? "" : MODELS[matcher] ?? matcher;
 const REASONS = { without_place: "why.without_place", not_tried: "why.not_tried", rejected: "why.rejected", reviewable: "why.reviewable", does_not_fit: "why.does_not_fit" } as const;
 
 function details(photo: LotResultPhoto): [string, string][] {
@@ -33,6 +36,7 @@ function details(photo: LotResultPhoto): [string, string][] {
   return ([
     [t("photo.most"), meters(photo.errorMostMeters)],
     [t("photo.points"), photo.inliers === null ? "" : t("photo.points_of", { used: number(photo.inliers), all: number(photo.points ?? photo.inliers) })],
+    [t("photo.matcher"), ai(photo)],
     [t("photo.relief"), photo.orthophoto === null ? "" : photo.orthophoto ? t("photo.ortho") : t("photo.flat")],
     [t("photo.pixel"), meters(photo.pixelMeters, 2)],
     [t("photo.neighbours"), meters(photo.neighboursMeters)],
@@ -53,18 +57,18 @@ function Photo({ lotId, photo }: { lotId: string; photo: LotResultPhoto }) {
     ...(kindOf(photo) !== "none" ? [[t("photo.how"), how(photo)] as [string, string]] : []),
     ...(photo.review ? [[t("photo.review"), t(photo.review.decision === "approved" ? "review.was_approved" : "review.was_refused", { by: photo.review.by })] as [string, string]] : []),
   ];
-  const { file, original } = photo, kind = kindOf(photo);
+  const { file, original } = photo, kind = kindOf(photo), lost = kind === "none" || kind === "refused";
   return (
     <aside className="chosen" aria-label={photo.name}>
       <div className="row"><h2>{photo.name}</h2><b className={`kind ${kind}`}>{t(`kind.one.${kind}`)}</b></div>
       {rows.length > 0 && <Facts rows={rows} />}
       {photo.leansOn.length > 0 && <p className="lean">{t("photo.leans", { names: photo.leansOn.join(", ") })}</p>}
-      {["none", "refused"].includes(kind) && <p>{t(kind === "refused" ? "why.refused" : photo.reason ? REASONS[photo.reason] : "why.unknown")}</p>}
+      {lost && <p>{t(kind === "refused" ? "why.refused" : photo.reason ? REASONS[photo.reason] : "why.unknown")} <Help about="problemas">{t("help.what")}</Help></p>}
       <div className="actions">
         {file ? <Button onClick={() => download(fileAddress(lotId, file))}>{t("photo.download")}</Button>
           : original && <Button onClick={() => download(fileAddress(lotId, `originais/${original}`))}>{t("photo.download_original")}</Button>}
       </div>
-      <details key={photo.name}><summary>{t("photo.more")}</summary><Facts rows={details(photo)} /></details>
+      <details key={photo.name}><summary>{t("photo.more")}</summary><Facts rows={details(photo)} />{ai(photo) && <Help about="ia">{t("help.ai")}</Help>}</details>
     </aside>
   );
 }

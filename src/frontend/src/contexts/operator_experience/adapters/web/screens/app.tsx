@@ -1,4 +1,4 @@
-import { StrictMode, useCallback, useEffect, useState } from "react";
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Administration, ChoosePassword, MyAccount, SignIn } from "../../../../identity_access/features/contas";
 import { History, LotPage, NewLot, QueueStrip, Review } from "../../../../job_orchestration/features/lotes";
@@ -10,6 +10,7 @@ import { Button, Crest, go, Link, Notice, onMove, Title, Waiting } from "./contr
 import { t } from "./messages";
 import "./theme.css";
 
+const Learn = lazy(() => import("../../../features/guia"));
 type Session = { state: "asking" | "ended" | "out" } | { state: "in"; account: OwnAccount } | { state: "off"; text: string };
 
 function Screens() {
@@ -50,6 +51,7 @@ function Screens() {
         <nav aria-label={t("app.places")}>
           <Link to="/" aria-current={path === "/" ? "page" : undefined}>{t("projects.title")}</Link>
           <Link to="/historico" aria-current={path === "/historico" ? "page" : undefined}>{t("past.title")}</Link>
+          <Link to="/guia" aria-current={path.startsWith("/guia") ? "page" : undefined}>{t("guide.title")}</Link>
         </nav>
         <Link to="/conta" aria-label={`${t("app.account")}: ${account.displayName}`}>{account.displayName}</Link>
       </header>
@@ -70,6 +72,8 @@ function Screen({ path, account, onChange, onLeave }:
   if (lot && review) return <Review key={lot} account={account} lotId={lot} />;
   if (lot) return <LotPage key={lot} account={account} lotId={lot} />;
   if (path === "/historico") return <History account={account} />;
+  const [guide, about] = /^\/guia(?:\/([a-z]+))?$/.exec(path) ?? [];
+  if (guide) return <Suspense fallback={<main className="page"><Waiting /></main>}><Learn place={about} /></Suspense>;
   if (path === "/conta") return <MyAccount account={account} onChange={onChange} onLeave={onLeave} />;
   if (path === "/administracao" && account.administrator) return <Administration account={account} />;
   return (

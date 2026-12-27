@@ -19,7 +19,7 @@ Os números de precisão são medidos contra as imagens de satélite, não no te
 
 ## Etapa atual e próximos passos
 
-Os sprints 1 a 8 estão concluídos, cada um com a sua tag. O sprint 9, das telas, está no fim: faltam o guia do usuário e a prova com um lote real, do começo ao fim, pelas telas. Depois vêm os resultados versionados e reproduzíveis (10), a operação, a segurança e as cópias de segurança (11), e a instalação e a publicação da versão 1.0 (12). O estado de cada épico está nas [issues](https://github.com/raphaelperrut/DSGeorref/issues).
+Os sprints 1 a 8 estão concluídos, cada um com a sua tag. O sprint 9, das telas, está no fim: falta a prova com um lote real, do começo ao fim, pelas telas. O guia do usuário fica dentro do sistema, em Guia. Depois vêm os resultados versionados e reproduzíveis (10), a operação, a segurança e as cópias de segurança (11), e a instalação e a publicação da versão 1.0 (12). O estado de cada épico está nas [issues](https://github.com/raphaelperrut/DSGeorref/issues).
 
 ## Visão geral
 

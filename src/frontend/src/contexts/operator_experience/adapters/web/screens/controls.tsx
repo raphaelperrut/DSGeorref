@@ -3,8 +3,8 @@ import type { ComponentProps, FormEvent, MouseEvent, ReactNode } from "react";
 import { t } from "./messages";
 
 /** A label, its field, what helps to fill it and what is wrong with it, tied together. */
-export function Field({ label, hint, wrong, beside, ...input }:
-  { label: string; hint?: string | undefined; wrong?: string | undefined; beside?: ReactNode } & ComponentProps<"input">) {
+export function Field({ label, hint, help, wrong, beside, ...input }:
+  { label: string; hint?: string | undefined; help?: ReactNode; wrong?: string | undefined; beside?: ReactNode } & ComponentProps<"input">) {
   const id = useId();
   const described = [hint ? `${id}-hint` : "", wrong ? `${id}-wrong` : ""].filter(Boolean).join(" ");
   return (
@@ -14,7 +14,7 @@ export function Field({ label, hint, wrong, beside, ...input }:
         <input id={id} aria-invalid={wrong ? true : undefined} aria-describedby={described || undefined} {...input} />
         {beside}
       </div>
-      {hint && <p className="hint" id={`${id}-hint`}>{hint}</p>}
+      {(hint || help) && <p className="hint">{hint && <span id={`${id}-hint`}>{hint}</span>} {help}</p>}
       {wrong && <p className="wrong" id={`${id}-wrong`}>{wrong}</p>}
     </div>
   );
@@ -113,6 +113,11 @@ export function Link({ to, children, ...rest }: { to: string } & ComponentProps<
     event.preventDefault(); go(to);
   }
   return <a href={to} onClick={follow} {...rest}>{children}</a>;
+}
+
+/** A subject of the guide, in another tab: what is on the screen, or typed in it, stays as it is. */
+export function Help({ about, children }: { about: string; children: string }) {
+  return <a className="help" href={`/guia/${about}`} target="_blank" rel="noopener" aria-label={t("help.tab", { text: children })}>{children}</a>;
 }
 
 /** The title of the screen: also of the window, and where the focus goes when it opens. */
