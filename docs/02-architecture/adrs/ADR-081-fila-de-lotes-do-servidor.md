@@ -24,6 +24,5 @@ A cascata que georreferencia um lote inteiro só existe nos roteiros PowerShell 
 ## Limites
 
 - As fotos e a pasta de saída precisam estar no mesmo disco, como os roteiros exigem.
-- Escolher a pasta das fotos ainda é recusado no Windows; entra com a tela de novo lote (EPIC-033). Até lá a fila não tem por onde começar no servidor do Owner.
-- A região aproximada informada pela pessoa entra com a mesma tela.
+- A escolha da pasta no Windows e a região aproximada chegaram na ADR-082.
 - O lote inteiro pela fila ainda não rodou com fotos reais: a prova é a do lote 8.

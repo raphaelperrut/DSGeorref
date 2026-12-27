@@ -8,6 +8,7 @@ import shutil
 import signal
 import socket
 import ssl
+import struct
 import subprocess
 import sys
 import time
@@ -117,12 +118,27 @@ def server(options):
         running.wait(10)
 
 
+def _photos(folder, many):
+    """Small photos with a real header: the server reads their size to say if the lot fits."""
+    folder.mkdir(parents=True, exist_ok=True)
+    pixel = b"\x01"
+    tags = [(256, 3, 1), (257, 3, 1), (258, 3, 8), (259, 3, 1), (262, 3, 1), (273, 4, 122),
+            (277, 3, 1), (278, 3, 1), (279, 4, 1)]  # fmt: skip
+    entries = b"".join(struct.pack("<HHLL", tag, kind, 1, value) for tag, kind, value in tags)
+    head = b"II*\0" + struct.pack("<LH", 8, len(tags)) + entries + b"\0" * 4
+    for k in range(many):
+        (folder / f"f{k}.tif").write_bytes(head + pixel)
+
+
 def test_a_person_uses_the_screens_from_the_first_sign_in_to_the_last(server, tmp_path):
+    """REQ-EPIC-031 (generated_client_component_accessibility_e2e): with the client made from the
+    OpenAPI, every control found by its role and name, in a real browser."""
     if not (FRONTEND / "node_modules").is_dir() and not os.environ.get("CI"):
         pytest.skip("frontend not installed (pnpm install)")
+    _photos(tmp_path / "acervo/voo 1", 3)
     done = subprocess.run(
         [shutil.which("node") or "node", str(Path(__file__).with_name("screens_browser.mjs"))],
-        cwd=ROOT, text=True, capture_output=True, check=False, timeout=150,
+        cwd=ROOT, text=True, capture_output=True, check=False, timeout=400,
         env=os.environ | {"ORIGIN": server.origin, "PASSWORD": PASSWORD,
                           "FOLDER": str(server.given["semidense-model"])},
     )  # fmt: skip
@@ -275,17 +291,6 @@ def test_the_page_comes_in_the_language_chosen_and_is_kept_by_the_browser(server
         assert person.ask("GET", missing)[0] == 404
 
 
-def _root(server, folder):
-    """The folder people may choose photos from; the screen of a new lot comes with EPIC-033."""
-    config, secrets = installing.installed(server.folder)
-    root = uuid.uuid4()
-    with psycopg.connect(database.dsn(config.database, secrets["database_password"])) as c:
-        c.execute("INSERT INTO workspace.workspace_roots VALUES "
-                  "(%s, 'fotos', %s, true, '{}', 1, now(), now())",
-                  (root, str(folder)))  # fmt: skip
-    return str(root)
-
-
 def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server, tmp_path):
     admin, ana = Person(server), Person(server)
     admin.sign_in("admin", PASSWORD)
@@ -294,19 +299,36 @@ def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server,
     project = f"/projects/{body['data']['projectId']}"
     photos = tmp_path / "acervo/voo 1"
     photos.mkdir(parents=True)
-    root = _root(server, tmp_path / "acervo")
-    entries = admin.api("GET", f"/workspace/entries?rootId={root}")[1]["items"]
-    order = {"name": "Lote 1", "folderEntryId": entries[0]["entryId"], "gsdMeters": 2.54,
-             "decade": 1960, "photoType": "ast10"}  # fmt: skip
-    for reason in ("few_photos", "inpe_email_missing"):
-        status, body = admin.api("POST", f"{project}/lots", order)
-        assert (status, body["code"], body["detail"]) == (422, "lot_refused", reason)
-        for k in range(2):
-            (photos / f"f{k}.tif").write_bytes(b"x")
+    # the disk of the output folder is where people look, without anyone preparing it
+    roots = admin.api("GET", "/workspace/roots")[1]["items"]
+    assert [r["name"] for r in roots] == [str(tmp_path)]
+    found = admin.api("GET", f"/workspace/entries?rootId={roots[0]['rootId']}&kind=directory")
+    assert "acervo" in [e["name"] for e in found[1]["items"]]
+    assert {e["kind"] for e in found[1]["items"]} == {"directory"}
+
+    def check(**asked):
+        status, body = admin.api("POST", f"{project}/lot-checks", asked)
+        assert status == 200, body
+        return body["data"]
+
+    assert check(folderPath=str(photos))["folderProblem"] == "few_photos"
+    assert check(folderPath="/etc")["folderProblem"] == "other_disk"
+    assert check(folderPath=str(tmp_path / "nada"))["folderProblem"] == "folder_not_found"
+    _photos(photos, 2)
+    seen = check(folderPath=str(photos), gsdMeters=2.54, region="Piracanjuba, GO")
+    assert seen["folder"]["photos"] == 2 and seen["folderProblem"] is None and seen["ahead"] == 0
+    assert seen["space"]["staysBytes"] > 0 and seen["region"]["sheets"] == ["2336"]
+    order = {"name": "Lote 1", "folderEntryId": seen["folder"]["entryId"], "gsdMeters": 2.54,
+             "decade": 1960, "photoType": "ast10", "region": "piracanjuba"}  # fmt: skip
+    status, body = admin.api("POST", f"{project}/lots", order)
+    assert (status, body["detail"]) == (422, "inpe_email_missing")
     admin.api("PUT", "/auth/account", {"inpeEmail": "pessoa@exemplo.gov.br"})
     assert admin.api("POST", f"{project}/lots", order | {"decade": 1965})[1]["detail"] == "decade"
+    unknown = admin.api("POST", f"{project}/lots", order | {"region": "Atlântida"})
+    assert (unknown[0], unknown[1]["detail"]) == (422, "region_unknown")
     status, body = admin.api("POST", f"{project}/lots", order)
     assert status == 201 and body["data"]["photos"] == 2
+    assert body["data"]["region"] == "Piracanjuba, GO"
     lot = f"/lots/{body['data']['lotId']}"
     assert admin.api("GET", f"{project}/lots")[1]["items"][0]["name"] == "Lote 1"
 
@@ -316,14 +338,16 @@ def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server,
     assert ended["failureText"] and ended["position"] is None
     outputs = list(Path(server.given["output"]).glob("Campo_Grande-*/Lote_1/pedido.json"))
     assert len(outputs) == 1 and "pessoa@" not in outputs[0].read_text("utf-8")
+    assert json.loads(outputs[0].read_text("utf-8"))["Regiao"] == ["2336"]
 
     # who is not of the project sees neither the lot nor its name
     new = {"username": "ana.lima", "displayName": "Ana"}
     ana.sign_in("ana.lima", admin.api("POST", "/admin/accounts", new)[1]["data"]["password"])
     for method, path in (("GET", lot), ("GET", f"{project}/lots"), ("POST", f"{lot}/cancel"),
-                         ("POST", f"{lot}/resume")):  # fmt: skip
-        assert ana.api(method, path)[0] == 403, path
-        assert Person(server).api(method, path)[0] == 401, path
+                         ("POST", f"{lot}/resume"), ("POST", f"{project}/lot-checks")):  # fmt: skip
+        asked = {} if path.endswith("checks") else None
+        assert ana.api(method, path, asked)[0] == 403, path
+        assert Person(server).api(method, path, asked)[0] == 401, path
     assert ana.api("GET", "/lot-queue")[1]["items"] == []
     assert admin.api("POST", f"{lot}/cancel")[0] == 409  # it already ended
     forged = {"Origin": "https://outro"}

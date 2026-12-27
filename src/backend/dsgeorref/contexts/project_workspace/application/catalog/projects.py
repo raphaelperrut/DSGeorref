@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from dsgeorref.contexts.project_workspace.domain.catalog.model import CatalogError
+from dsgeorref.contexts.project_workspace.domain.catalog.model import CatalogError, PhotoDefaults
 
 from . import idempotency
 from .ports import Authorizer, Credential
@@ -21,10 +21,29 @@ def _text(value: Any, limit: int, *, required: bool) -> str | None:
     return value
 
 
+def _defaults(value: Any) -> dict[str, Any]:
+    """The three together or none of them: half of it would only be asked again."""
+    if value is None:
+        return {"photo_type": None, "gsd_m": None, "decade": None}
+    if not isinstance(value, dict) or set(value) != {"photoType", "gsdMeters", "decade"}:
+        raise CatalogError("invalid_input")
+    given = PhotoDefaults(value["photoType"], value["gsdMeters"], value["decade"])
+    return {"photo_type": given.photo_type, "gsd_m": float(given.gsd_m), "decade": given.decade}
+
+
 def view(row: Record) -> dict[str, Any]:
     data = {
         "projectId": str(row["id"]),
         "name": row["name"],
+        "defaults": {
+            "photoType": row["photo_type"],
+            "gsdMeters": row["gsd_m"],
+            "decade": row["decade"],
+        }
+        if row["photo_type"]
+        else None,
+        "visibility": row["visibility"],
+        "role": row["role"],
         "revision": row["revision"],
         "createdAt": row["created_at"].isoformat(),
         "updatedAt": row["updated_at"].isoformat(),
@@ -39,12 +58,19 @@ class Projects:
         self.uow, self.access = uow, access
 
     def create(
-        self, credential: Credential, key: str, name: Any, description: Any = None
+        self,
+        credential: Credential,
+        key: str,
+        name: Any,
+        description: Any = None,
+        defaults: Any = None,
     ) -> Record:
         payload = {
             "name": _text(name, NAME, required=True),
             "description": _text(description, DESCRIPTION, required=False),
         }
+        if defaults is not None:  # an older request, without them, keeps its own key
+            payload |= _defaults(defaults)
         key = idempotency.key_of(key)
         actor = self.access.authorize(credential, "project:create", None, mutation=True)
         try:
@@ -56,7 +82,11 @@ class Projects:
             row = self._create(actor, key, payload)
         # The creator becomes owner in BC-002; a retry with the same key completes it.
         self.access.grant_owner(row["id"], actor)
-        return row
+        return self._seen(actor, row)
+
+    def _seen(self, actor: UUID, row: Record) -> Record:
+        """The project with who sees it and what the caller is in it (BC-002 decides both)."""
+        return {**row, **self.access.standing(row["id"], actor)}
 
     def _create(self, actor: UUID, key: str, payload: dict[str, Any]) -> Record:
         with self.uow() as store:
@@ -69,6 +99,7 @@ class Projects:
             now = store.now()
             row = {
                 "id": store.new_id(),
+                **_defaults(None),
                 **payload,
                 "revision": 1,
                 "created_at": now,
@@ -91,12 +122,12 @@ class Projects:
             return row
 
     def get(self, credential: Credential, project: UUID) -> Record:
-        self.access.authorize(credential, "project:read", project, mutation=False)
+        actor = self.access.authorize(credential, "project:read", project, mutation=False)
         with self.uow() as store:
             row = store.get("projects", {"id": project})
         if row is None:
             raise CatalogError("project_not_found")
-        return row
+        return self._seen(actor, row)
 
     def list(
         self, credential: Credential, cursor: tuple[datetime, UUID] | None, limit: int
@@ -108,7 +139,8 @@ class Projects:
         if not ids:
             return []
         with self.uow() as store:
-            return store.page_projects(ids, cursor, limit)
+            rows = store.page_projects(ids, cursor, limit)
+        return [self._seen(actor, row) for row in rows]
 
     def update(
         self,
@@ -118,12 +150,15 @@ class Projects:
         revision: int,
         changes: dict[str, Any],
     ) -> Record:
-        if not changes or set(changes) - {"name", "description"}:
+        if not changes or set(changes) - {"name", "description", "defaults"}:
             raise CatalogError("invalid_input")
-        payload = {
+        payload: dict[str, Any] = {
             field: _text(value, NAME if field == "name" else DESCRIPTION, required=field == "name")
             for field, value in changes.items()
+            if field != "defaults"
         }
+        if "defaults" in changes:
+            payload |= _defaults(changes["defaults"])
         key = idempotency.key_of(key)
         actor = self.access.authorize(credential, "project:update", project, mutation=True)
         request = {**payload, "revision": revision, "project": str(project)}
@@ -132,7 +167,7 @@ class Projects:
                 row = store.get("projects", {"id": project})
                 if row is None:
                     raise CatalogError("authority_unavailable")
-                return row
+                return self._seen(actor, row)
             row = store.get("projects", {"id": project}, lock=True)
             if row is None:
                 raise CatalogError("project_not_found")
@@ -154,4 +189,4 @@ class Projects:
                 },
             )
             idempotency.remember(store, "patch_projects_projectid", actor, key, request, project)
-            return {**row, **update}
+            return self._seen(actor, {**row, **update})

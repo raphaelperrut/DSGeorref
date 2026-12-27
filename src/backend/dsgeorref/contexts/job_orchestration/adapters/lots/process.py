@@ -146,6 +146,8 @@ def request_of(lot: Record, server: Server) -> dict[str, Any]:
         "Saida": lot["output_path"],
         "Lote": f"lote-{lot['id'].hex[-12:]}",
         "Cuda": server.gpu,
+        "Regiao": lot["region_sheets"],
+        "SeguirMesmoAssim": lot["proceed"],
     }
 
 

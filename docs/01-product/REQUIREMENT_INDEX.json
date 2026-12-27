@@ -233,7 +233,7 @@
         "EPIC-033"
       ],
       "evidence_or_test": "test_guided_ai_plan_no_raw_seven_mode_confusion",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AI-011-a-experiencia-de-ia-apresenta-plano-guiado-por-objetivo-e-recomendacao-explicavel-o-operador.md",
       "owning_context": "BC-004",
@@ -3756,7 +3756,7 @@
         "EPIC-031"
       ],
       "evidence_or_test": "generated_client_component_accessibility_e2e",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Foundation/UX",
       "file": "REQ-EPIC-031-o-cliente-typescript-e-gerado-do-openapi-e-fluxos-criticos-possuem-teste.md",
       "owning_context": "BC-001",
@@ -4251,7 +4251,7 @@
         "EPIC-041"
       ],
       "evidence_or_test": "test_directory_picker_path_traversal_symlink_escape",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/Security",
       "file": "REQ-FS-001-o-frontend-oferece-seletor-visual-de-diretorios-e-acessa-apenas-raizes-d.md",
       "owning_context": "BC-003",

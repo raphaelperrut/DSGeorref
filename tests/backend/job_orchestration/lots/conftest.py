@@ -12,10 +12,12 @@ import pytest
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.job_orchestration.adapters.jobs.migration import migrate
 from dsgeorref.contexts.job_orchestration.adapters.lots.postgres import PostgresLotUnitOfWork
+from dsgeorref.contexts.job_orchestration.application.lots.checking import LotChecks
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Server
 from dsgeorref.contexts.job_orchestration.application.lots.runner import Runner
 from dsgeorref.contexts.job_orchestration.application.lots.service import Lots
 from dsgeorref.contexts.job_orchestration.domain.lots.estimate import Times
+from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 from dsgeorref.contexts.job_orchestration.domain.lots.stages import STAGES
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
@@ -58,8 +60,21 @@ class Around:
     def server(self):
         return Server({"output": str(self.output)}, self.root, True)
 
+    def entry(self, _person, address):
+        if not address.startswith(str(self.root)):
+            raise LotError("other_disk")
+        return str(Path(address).relative_to(self.root))
+
     def folder(self, _person, entry):
         return self.root / entry
+
+    def region(self, text):
+        known = {"Piracanjuba": {"label": "Piracanjuba, GO", "sheets": ["2336"], "others": []}}
+        return known.get(text, {"label": text, "sheets": [], "others": ["Santa Luzia, MG"]})
+
+    def space(self, photos, gsd_m):
+        self.measured = (photos, gsd_m)
+        return {"fits": True, "needed": 9, "stays": 5, "missing": 0, "enough_memory": True}
 
     def names(self, projects):
         return {p: self.called.get(p, "Projeto") for p in projects}
@@ -148,7 +163,8 @@ def desk(database, tmp_path):
         return lots.create(person, into, key or uuid.uuid4().hex, given)
 
     made = SimpleNamespace(
-        lots=lots, uow=uow, access=access, around=around, scripts=scripts, create=create,
+        lots=lots, checks=LotChecks(uow, access, around),
+        uow=uow, access=access, around=around, scripts=scripts, create=create,
         raphael=raphael, ana=ana, project=project, other=other, dsn=database, runners=[],
     )  # fmt: skip
 

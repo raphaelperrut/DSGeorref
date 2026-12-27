@@ -6,6 +6,7 @@ lot already delivered stays where it is, and the next one uses the new folder.
 
 import shutil
 import subprocess
+from collections.abc import Callable
 from importlib import import_module
 from pathlib import Path
 from threading import Lock
@@ -65,6 +66,7 @@ class ServerDesk:
     def __init__(self, folder: Path, config: ServerConfig, tx: Any) -> None:
         self.folder, self.config, self.tx = folder, config, tx
         self._lock = Lock()
+        self.moved: Callable[[], None] = lambda: None  # what to do when the folders change
 
     def _enter(self, store: Any, caller: Any, action: str) -> Any:
         denied: Any = import_module(f"{IDENTITY}.domain.local_identity.models").Denied
@@ -101,6 +103,7 @@ class ServerDesk:
                 self.tx.observe(store, actor, "ServerFoldersChanged", actor)
                 files.write_config(self.folder, config)
                 self.config = config
+                self.moved()
         return self._status()
 
 

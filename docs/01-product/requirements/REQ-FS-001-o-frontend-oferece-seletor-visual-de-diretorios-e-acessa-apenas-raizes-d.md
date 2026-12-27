@@ -4,7 +4,7 @@
 - **Categoria:** `FS`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-014`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Data/Security`
 
 ## Requisito

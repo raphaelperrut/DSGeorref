@@ -1,7 +1,12 @@
 import { expect, test } from "vitest";
 import { languages } from "../../src/contexts/operator_experience/adapters/web/screens/messages";
 import { suggested } from "../../src/contexts/identity_access/features/contas/administration";
-import { size } from "../../src/contexts/release_installation/features/servidor/server-panel";
+import { size, typed, written } from "../../src/contexts/operator_experience/contracts/frontend-shell/screens";
+import { count, reason, state } from "../../src/contexts/job_orchestration/features/lotes/lot-row";
+import { nextName } from "../../src/contexts/job_orchestration/features/lotes/new-lot";
+import { duration, part } from "../../src/contexts/job_orchestration/features/lotes/queue-strip";
+import { about } from "../../src/contexts/project_workspace/features/projetos/projects";
+import type { Lot } from "../../src/contexts/operator_experience/contracts/openapi/generated";
 
 const { "pt-BR": pt, en } = languages;
 
@@ -21,4 +26,42 @@ test.each([["Ana Lima", "ana.lima"], ["João da Conceição Sá", "joao.sa"], ["
 test("free space is short and in the language of the page", () => {
   expect(size(412.4 * 1024 ** 3).replace(/\s/g, " ")).toBe("412 GB");
   expect(size(1.5 * 1024 ** 3).replace(/\s/g, " ")).toBe("1,5 GB");
+});
+
+const lot = (changes: Partial<Lot>): Lot => ({
+  lotId: "", projectId: "", name: "Lote 1", photos: 103, gsdMeters: 2.54, decade: 1960, photoType: "ast10", region: null,
+  state: "queued", position: 1, cancelRequested: false, stage: null, stages: [], round: null, done: null, total: null,
+  graphicsCard: true, photosPositioned: null, photosDelivered: null, remainingSeconds: null, remainingBasis: null,
+  failureCode: null, failureText: null, createdAt: "2026-12-26T12:00:00Z", startedAt: null, finishedAt: null, ...changes,
+});
+
+test("a lot says in a few words where it is", () => {
+  expect(state(lot({ position: 2 })).text).toBe("2º da fila");
+  const running = lot({ state: "running", position: null, stage: "imagery", photosPositioned: 60 });
+  expect([state(running).text, count(running)]).toEqual(["Processando, etapa 3 de 6", "60 de 103 localizadas"]);
+  expect(state({ ...running, cancelRequested: true }).text).toBe("Cancelando…");
+  expect(count(lot({ state: "succeeded", photosPositioned: 60, photosDelivered: 55 }))).toBe("55 de 103 georreferenciadas");
+  expect(count(lot({ state: "succeeded" }))).toBe("0 de 103 georreferenciadas");
+  expect(reason(lot({ state: "failed", failureCode: "place_not_found", failureText: "x" }))).toBe("A busca não achou onde as fotos caem.");
+  expect(reason(lot({ state: "failed", failureCode: "stopped", failureText: "o que o roteiro disse" }))).toBe("o que o roteiro disse");
+});
+
+test("the time left is round and the bar follows it", () => {
+  expect([duration(7_790), duration(200), duration(20), duration(3_599)]).toEqual(["2 h 10 min", "5 min", "1 min", "1 h"]);
+  const begun = lot({ state: "running", startedAt: "2026-12-26T12:00:00Z", remainingSeconds: 3600 });
+  expect(part(begun, Date.parse("2026-12-26T13:00:00Z"))).toBe(0.5);
+  expect(part(lot({}))).toBeNull();
+});
+
+test("numbers are read with a comma or a point, and nothing else is a number", () => {
+  expect([typed("2,54"), typed(" 2.54 "), written(2.54)]).toEqual([2.54, 2.54, "2,54"]);
+  for (const wrong of ["", "2,5,4", "1.000,5", "-1", "dois"]) expect(typed(wrong)).toBeNaN();
+});
+
+test("a new lot takes the first free number and a project says whose it is", () => {
+  expect(nextName([])).toBe("Lote 1");
+  expect(nextName([{ name: "Lote 2" }])).toBe("Lote 3");
+  const defaults = { photoType: "ast10", gsdMeters: 2.54, decade: 1960 } as const;
+  expect(about({ visibility: "private", role: "owner", defaults })).toBe("Privado, seu projeto. AST-10, década de 1960.");
+  expect(about({ visibility: "public", role: "viewer", defaults: null })).toBe("Público, de outro usuário, e você só visualiza.");
 });

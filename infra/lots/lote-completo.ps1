@@ -10,6 +10,9 @@
 # Com -Cuda, a IA roda na placa de vídeo NVIDIA (instalar antes o onnxruntime-gpu, em
 # infra\ai\README.md). A placa é testada logo no começo; se ela não responder, o roteiro para.
 #
+# -Regiao diz uma ou mais folhas MI 1:100.000 perto de onde as fotos caem: a busca começa em volta
+# delas (minutos) e só vai para o Brasil inteiro se não achar.
+#
 # As fotos que faltam são procuradas de novo pelo mosaico ajustado (EPIC-099); -SemAjuste desliga.
 # -PackTexto é opcional: veja lote-entrega.ps1.
 #
@@ -38,6 +41,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Lote,
     [string]$Informacoes = "",
     [string[]]$Folha = @(),
+    [string[]]$Regiao = @(),
     [switch]$Cuda,
     [switch]$SemAjuste,
     [string]$PackTexto = "",
@@ -83,7 +87,7 @@ $Inicio = Get-Date
 $Onde = "$Saida\onde"
 Write-Host "=== 1 de 2: onde o lote cai"
 & "$PSScriptRoot\lote-nacional.ps1" -Fotos $Fotos -GsdFoto $GsdFoto -Brasil $Brasil -Analise $Analise `
-    -Pack $Pack -PackLoftr $PackLoftr -Saida $Onde -Folha $Folha -Threads $Threads `
+    -Pack $Pack -PackLoftr $PackLoftr -Saida $Onde -Folha $Folha -Regiao $Regiao -Threads $Threads `
     -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
 $Achadas = @((Get-Content -Raw -Encoding utf8 "$Onde\posicoes.json" | ConvertFrom-Json).photos)
 if ($Achadas.Count -eq 0) { throw "a busca não achou o lugar: não há o que georreferenciar" }

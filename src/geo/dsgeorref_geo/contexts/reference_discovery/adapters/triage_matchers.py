@@ -291,22 +291,31 @@ def _step_report(result: Mapping[str, Any], given: Given, truth: Sequence[str]) 
 
 
 def around(sheets: Sequence[Sheet], options: Mapping[str, Any]) -> list[Sheet]:
-    """The sheets up to `near_ring` away from the `near_top` best of the search `near`."""
-    if options.get("near") is None:
+    """The sheets up to `near_ring` away from the `near_top` best of the search `near`, or
+    from the ones the operator named (`around`, EPIC-033)."""
+    if options.get("near") is None and not options.get("around"):
         return list(sheets)
     top, ring = int(options.get("near_top", 3)), int(options.get("near_ring", 3))
     if not 1 <= top <= 50 or not 1 <= ring <= 20:
         raise TriageError("--near-top entre 1 e 50, e --near-ring entre 1 e 20")
-    file = Path(options["near"])
-    file = file / "triagem.json" if file.is_dir() else file
-    best = [c["mi"] for c in json.loads(file.read_text(encoding="utf-8"))["candidates"][:top]]
+    best = list(options.get("around") or ())
+    if not best:
+        file = Path(options["near"])
+        file = file / "triagem.json" if file.is_dir() else file
+        best = [c["mi"] for c in json.loads(file.read_text(encoding="utf-8"))["candidates"][:top]]
     seeds = [centre_of(s) for s in sheets if s["mi"] in best]
     if not seeds:
-        raise TriageError("a busca de --near não achou nenhuma folha da grade")
+        raise TriageError("nenhuma folha da grade em volta do que foi pedido")
     reach = (ring + 0.5) * SHEET_DEG
     points, wanted = np.array([centre_of(s) for s in sheets]), np.array(seeds)
     apart = np.abs(points[:, None, :] - wanted[None, :, :]).max(axis=2).min(axis=1)
     return [sheets[int(k)] for k in np.flatnonzero(apart < reach)]
+
+
+def _centre(options: Mapping[str, Any]) -> str | None:
+    if options.get("around"):
+        return f"MI {', '.join(options['around'])}"
+    return str(options["near"]) if options.get("near") is not None else None
 
 
 def _context(
@@ -328,12 +337,13 @@ def _context(
         if raster_path is None or not Path(raster_path).is_file():
             raise TriageError(f"o perfil usa o mosaico nacional {step.mosaic}, que não foi achado")
     cache = Path(options.get("cache") or Path(options["out"]) / "cache")
+    near = _centre(options)
     context = {"profile": profile, "matchers": matchers, "raster": raster, "sha256": sha,
                "gsd": float(options["gsd_m"]), "national": national, "cache": cache,
                "features": options.get("features"),
                "turn": float(options.get("turn") or 0.0),
-               "between": options.get("near") is not None and options.get("turn") is None,
-               "near": None if options.get("near") is None else str(options["near"]),
+               "between": bool(near) and options.get("turn") is None,
+               "near": near,
                "deadline": time.monotonic() + profile.budget_hours * 3600}  # fmt: skip
     return context, around(read_sheets(Path(options.get("sheets") or SHEETS)), options)
 

@@ -30,7 +30,7 @@ CONTRACT = (
     / "contracts/contexts/operator_experience/cli"
     / "cli-estavel-para-projetos-ingestao-jobs-e-resultados/cli.json"
 )
-SUPPORTED = "1.105.0"
+SUPPORTED = "1.106.0"
 STREAMS = ("jobs wait",)
 INTERRUPTED = 130
 # How each option of the contract is parsed; `range` is inclusive, None means unbounded.
@@ -41,6 +41,8 @@ OPTIONS: dict[str, dict[str, Any]] = {
     "--after": {"range": (0, None), "default": 0, "help": "arg.after"},
     "--name": {"help": "arg.name"},
     "--description": {"help": "arg.description"},
+    "--defaults": {"help": "arg.defaults"},
+    "--kind": {"choices": ("directory", "file"), "help": "arg.kind"},
     "--revision": {"range": (1, None), "required": True, "help": "arg.revision"},
     "--sha256": {"help": "arg.sha256"},
     "--plan": {"type": UUID, "required": True, "help": "arg.plan"},

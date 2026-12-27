@@ -27,3 +27,25 @@ Para atualizar, gere de novo a partir de um gpkg conferido, mantendo as colunas 
 - **Origem:** gerado pelo Owner com o plugin DSGTools do QGIS e conferido por ele.
   SHA-256: `7c3314e33ef629978d59c3e8a713ad716e5dcf33f5f1bcb4a38d76dfe5a3b13c`.
 - **Leitura:** só o envelope de cada geometria (cabeçalho GeoPackage), sem GDAL.
+
+# Municípios do Brasil
+
+`municipios.csv`: nome, UF e coordenada da sede de 5.571 municípios, usados para achar a folha MI
+perto de onde a pessoa diz que as fotos caem (`adapters/told_places.py`, EPIC-033).
+
+- **Origem:** `csv/municipios.csv` de https://github.com/kelvins/municipios-brasileiros, obtido em
+  2026-12-26, com dados do IBGE. Aqui só ficam quatro colunas, em ordem de UF e nome.
+- **Licença:** MIT, Copyright (c) 2016 Kelvin S. do Prado.
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+> associated documentation files (the "Software"), to deal in the Software without restriction,
+> including without limitation the rights to use, copy, modify, merge, publish, distribute,
+> sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions: The above copyright notice and this
+> permission notice shall be included in all copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+> NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+> NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+> DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+> OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

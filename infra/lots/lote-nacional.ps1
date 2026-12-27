@@ -42,6 +42,7 @@ param(
     [Parameter(Mandatory = $true)][string]$PackLoftr,
     [Parameter(Mandatory = $true)][string]$Saida,
     [string[]]$Folha = @(),
+    [string[]]$Regiao = @(),
     [switch]$ManterGrupos,
     [switch]$Cuda,
     [double]$ReservaGB = -1,
@@ -101,6 +102,8 @@ $Veredito = "$Saida\veredito.json"
 $null = Ops "relative-mosaic-verify" "$Saida\veredito-resumo.json" @($Grupos, "--profile", $PerfilVerificador, "--out", $Veredito, "--gsd-m", $Gsd)
 
 $Buscas = "$Saida\buscas"
+$ForaDaRegiao = "$Saida\buscas-na-regiao"  # existe quando a região dita não era a certa
+if (Test-Path $ForaDaRegiao) { $Regiao = @() }
 $Posicoes = "$Saida\posicoes.json"
 if (Test-Path $Posicoes) {
     # Um grupo que ficou sem lugar com o perfil de antes (ADR-075 D18) é buscado de novo em volta.
@@ -131,7 +134,17 @@ function Repor([string]$Grupo) {
 while ($true) {
     $codigo = Ops "relative-mosaic-locate" "$Saida\posicoes-resumo.json" $Onde
     $proxima = (Get-Content -Raw -Encoding utf8 "$Saida\posicoes-resumo.json" | ConvertFrom-Json).next
-    if (-not $proxima) { break }
+    if (-not $proxima) {
+        # a região é uma pista: se nada foi achado em volta dela, vale o Brasil inteiro
+        $lugares = @((Get-Content -Raw -Encoding utf8 $Posicoes | ConvertFrom-Json).photos).Count
+        if ($Regiao.Count -eq 0 -or $lugares -gt 0) { break }
+        Write-Host "-- nada em volta da região informada: procurando no Brasil inteiro"
+        $Regiao = @()
+        Remove-Item $Posicoes
+        if (Test-Path $Buscas) { Move-Item $Buscas $ForaDaRegiao }
+        else { New-Item -ItemType Directory $ForaDaRegiao | Out-Null }
+        continue
+    }
     New-Item -ItemType Directory -Force $proxima.out | Out-Null
     Repor $proxima.group
     $Busca = @($Grupos, "--component", $proxima.group, "--out", $proxima.out) + $Comum
@@ -145,8 +158,14 @@ while ($true) {
             Write-Host "-- $($proxima.group): em volta do que já foi achado, também entre as folhas"
             $Busca += @("--profile", $PerfilEmVolta) + $Loftr
         } else {
-            Write-Host "-- $($proxima.group): no Brasil inteiro (horas)"
-            $Busca += @("--profile", $PerfilTriagem) + $Loftr
+            if ($Regiao.Count -gt 0) {
+                Write-Host "-- $($proxima.group): em volta da região informada (folha MI $($Regiao -join ', '))"
+                foreach ($mi in $Regiao) { $Busca += @("--around", $mi) }
+                $Busca += @("--near-ring", "2", "--profile", $PerfilEmVolta) + $Loftr
+            } else {
+                Write-Host "-- $($proxima.group): no Brasil inteiro (horas)"
+                $Busca += @("--profile", $PerfilTriagem) + $Loftr
+            }
         }
     }
     $null = Ops "reference-triage" "$($proxima.out)\resumo.json" $Busca

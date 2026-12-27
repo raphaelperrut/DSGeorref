@@ -7,7 +7,7 @@ import base64
 import binascii
 import re
 from dataclasses import dataclass
-from pathlib import PurePosixPath
+from pathlib import PurePosixPath, PureWindowsPath
 from typing import ClassVar
 from uuid import UUID
 
@@ -67,6 +67,17 @@ def encode_entry(root: UUID, relative: str) -> str:
     return base64.urlsafe_b64encode(root.bytes + relative.encode()).decode().rstrip("=")
 
 
+def host_parts(root: str, text: str) -> str | None:
+    """The address a person typed, relative to the root; None when it is not inside it.
+
+    Written as in the root's own system: in Windows, `e:/Fotos` is inside `E:\\`."""
+    kind = PureWindowsPath if re.match(r"[A-Za-z]:", root) else PurePosixPath
+    typed = kind(text.strip().strip('"'))
+    if not typed.is_absolute() or ".." in typed.parts or not typed.is_relative_to(kind(root)):
+        return None
+    return "/".join(typed.relative_to(kind(root)).parts)
+
+
 def decode_entry(entry_id: str) -> tuple[UUID, PurePosixPath]:
     if not isinstance(entry_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{22,6000}", entry_id):
         raise CatalogError("invalid_entry")
@@ -90,6 +101,25 @@ def object_locator(digest: str) -> str:
     """Content-addressed, relative locator (REQ-ARTLAYOUT-002, REQ-DBSCHEMA-006)."""
     digest = sha256(digest)
     return f"objects/{digest[:2]}/{digest[2:4]}/{digest}"
+
+
+PHOTO_TYPES = ("ast10", "other")
+
+
+@dataclass(frozen=True)
+class PhotoDefaults:
+    """What a project says of its photos, for each new lot to begin with."""
+
+    photo_type: str
+    gsd_m: float
+    decade: int
+
+    def __post_init__(self) -> None:
+        numbers = isinstance(self.gsd_m, int | float) and not isinstance(self.gsd_m, bool)
+        if self.photo_type not in PHOTO_TYPES or not numbers or not 0.05 <= self.gsd_m <= 50:
+            raise CatalogError("invalid_input")
+        if type(self.decade) is not int or self.decade % 10 or not 1910 <= self.decade <= 2030:
+            raise CatalogError("invalid_input")
 
 
 ASSET_TRANSITIONS = {"ingesting": {"ready", "rejected"}, "ready": set(), "rejected": set()}

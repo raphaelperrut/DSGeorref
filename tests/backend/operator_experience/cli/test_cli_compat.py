@@ -35,6 +35,8 @@ NAMES = {
     "--idempotency-key": ("param", "Idempotency-Key"),
     "--name": ("body", "name"),
     "--description": ("body", "description"),
+    "--defaults": ("body", "defaults"),
+    "--kind": ("param", "kind"),
     "--sha256": ("body", "expectedSha256"),
     "--plan": ("body", "planId"),
     "--mode": ("body", "executionMode"),

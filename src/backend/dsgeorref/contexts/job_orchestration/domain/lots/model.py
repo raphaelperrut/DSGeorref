@@ -40,6 +40,7 @@ class LotError(Exception):
         "few_photos": "lot_refused",
         "other_disk": "lot_refused",
         "inpe_email_missing": "lot_refused",
+        "region_unknown": "lot_refused",
         "authority_unavailable": "internal_error",
     }
 
@@ -67,6 +68,8 @@ class LotRequest:
     gsd_m: float
     decade: int
     photo_type: str
+    region: str | None = None  # a municipality or a map sheet, as the person writes it
+    proceed: bool = False  # even without enough disk
 
     @classmethod
     def parse(cls, given: Mapping[str, Any]) -> "LotRequest":
@@ -87,7 +90,18 @@ class LotRequest:
             raise LotError("invalid_input", "decade")
         if kind not in PHOTO_TYPES:
             raise LotError("invalid_input", "photoType")
-        return cls(name.strip(), entry, float(gsd), decade, kind)
+        region, proceed = _wishes(given)
+        return cls(name.strip(), entry, float(gsd), decade, kind, region, proceed)
+
+
+def _wishes(given: Mapping[str, Any]) -> tuple[str | None, bool]:
+    """What a person may add: the approximate place, and to go on without enough disk."""
+    region, proceed = given.get("region"), given.get("proceed", False)
+    if region is not None and (not isinstance(region, str) or not 0 < len(region) <= 120):
+        raise LotError("invalid_input", "region")
+    if type(proceed) is not bool:
+        raise LotError("invalid_input", "proceedWithoutSpace")
+    return region, proceed
 
 
 def move(current: str, target: str) -> str:

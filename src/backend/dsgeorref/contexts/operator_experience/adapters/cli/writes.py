@@ -30,18 +30,37 @@ def idempotency_key(args: Any) -> str:
     return str(given)
 
 
+def _defaults(text: str | None) -> Document | None:
+    """`ast10,2.54,1960` as the API takes it; what is wrong with it the service says."""
+    if text is None:
+        return None
+    try:
+        kind, metres, decade = text.split(",")
+        return {"photoType": kind.strip(), "gsdMeters": float(metres), "decade": int(decade)}
+    except ValueError as error:
+        raise CliError("validation_failed") from error
+
+
 def projects_create(session: Session, args: Any) -> Document:
     projects = session.context(WORKSPACE).projects
-    row = projects.create(session.credential, idempotency_key(args), args.name, args.description)
+    row = projects.create(
+        session.credential,
+        idempotency_key(args),
+        args.name,
+        args.description,
+        _defaults(args.defaults),
+    )
     return {"data": view(row)}
 
 
 def projects_update(session: Session, args: Any) -> Document:
-    changes = {
+    changes: Document = {
         field: getattr(args, field)
         for field in ("name", "description")
         if getattr(args, field) is not None
     }
+    if args.defaults is not None:
+        changes["defaults"] = _defaults(args.defaults)
     projects = session.context(WORKSPACE).projects
     row = projects.update(
         session.credential, args.project_id, idempotency_key(args), args.revision, changes

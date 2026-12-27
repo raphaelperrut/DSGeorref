@@ -45,7 +45,11 @@ Quem esqueceu a senha pede outra ao administrador. Se for o administrador, com o
 .\infra\server\recuperar.ps1
 ```
 
-## Os lotes
+## Projetos e lotes
+
+A primeira tela mostra os projetos e a fila. Cada projeto é privado, só de quem o criou e das pessoas que ele escolher, ou público, visto por todos os cadastrados.
+
+As fotos de um lote precisam estar no mesmo disco da pasta de saída; em Novo lote dá para escolher a pasta ou escrever o endereço. Quem sabe a região aproximada pode dizer o município ou a folha do mapa: a busca começa ali e só vai ao Brasil inteiro se não achar.
 
 O servidor processa um lote por vez, por ordem de chegada, com os roteiros de `infra/lots`. Se for desligado no meio, o lote continua quando ele ligar de novo. Na pasta de cada lote, `registro.txt` guarda tudo o que os roteiros disseram.
 

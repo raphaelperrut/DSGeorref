@@ -39,8 +39,11 @@ try {
   await signIn(page, "admin", "uma senha errada");
   await page.getByRole("alert").getByText("Usuário ou senha incorretos.").waitFor();
   await signIn(page, "admin", PASSWORD);
-  await page.getByRole("heading", { name: "Minha conta" }).waitFor();
+  await page.getByRole("heading", { name: "Projetos" }).waitFor();
+  await page.getByText("Nenhum projeto ainda.").waitFor();
   await page.reload();  // the session goes on, and it can still change things
+  await page.getByRole("heading", { name: "Projetos" }).waitFor();
+  await page.getByRole("link", { name: /^Minha conta/ }).click();
   await page.getByRole("heading", { name: "Minha conta" }).waitFor();
 
   await page.getByLabel("E-mail cadastrado no INPE").fill("sem arroba");
@@ -97,6 +100,8 @@ try {
   await phone.getByRole("heading", { name: "Escolha a sua senha" }).waitFor();
   await shot(phone, "escolha-a-senha-celular");
   await change(phone, temporary, "a senha da ana lima", undefined, "Senha provisória");
+  await phone.getByRole("heading", { name: "Projetos" }).waitFor();
+  await phone.getByRole("link", { name: /^Minha conta/ }).click();
   await phone.getByRole("heading", { name: "Minha conta" }).waitFor();
   assert.equal(await phone.getByRole("heading", { name: "Administração" }).count(), 0);
   assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
@@ -104,7 +109,74 @@ try {
   await phone.goto(`${ORIGIN}/administracao`);
   await phone.getByText("Esta página não existe.").waitFor();
   await phone.getByRole("link", { name: "Voltar ao início" }).click();
-  await phone.getByRole("heading", { name: "Minha conta" }).waitFor();
+  await phone.getByRole("heading", { name: "Projetos" }).waitFor();
+
+  // A project of the administrator, private with Ana in it, and its first lot (EPIC-033).
+  const heading = (who, name) => who.getByRole("heading", { name, exact: true }).waitFor();
+  await page.getByRole("link", { name: "DSGeorref" }).click();
+  await page.getByRole("link", { name: "Novo projeto" }).click();
+  await heading(page, "Novo projeto");
+  await button(page, "Criar projeto").click();
+  await page.getByText("Escreva o nome do projeto.").waitFor();
+  await page.getByLabel("Nome").fill("Campo Grande");
+  await page.getByLabel("Resolução das fotos, em metros").fill("2,5");
+  await page.getByLabel("Adicionar pessoa").selectOption({ label: "Ana Lima" });
+  await page.getByLabel("O que Ana Lima pode fazer").selectOption({ label: "Ver e modificar" });
+  await shot(page, "novo-projeto");
+  await button(page, "Criar projeto").click();
+  await heading(page, "Campo Grande");
+  await page.getByText("Privado, seu projeto. AST-10, década de 1960.").waitFor();
+  await phone.reload();
+  await phone.getByText("Privado, de outro usuário, e você pode modificar.").waitFor();
+  assert.equal(await phone.getByRole("link", { name: "Editar" }).count(), 0);
+
+  await page.getByRole("link", { name: "Novo lote" }).click();
+  await heading(page, "Novo lote");
+  assert.equal(await page.getByLabel("Nome do lote").inputValue(), "Lote 1");
+  assert.equal(await page.getByLabel("Resolução das fotos, em metros").inputValue(), "2,5");
+  await button(page, "Iniciar lote").click();
+  await page.getByText("Escolha a pasta das fotos.").waitFor();
+  await page.getByLabel("Pasta das fotos").fill("/outro/disco");
+  await page.getByLabel("Nome do lote").focus();
+  await page.getByText("As fotos precisam estar no mesmo disco").waitFor();
+  await button(page, "Escolher pasta").click();
+  await button(page.getByRole("dialog"), "acervo").click();
+  await button(page.getByRole("dialog"), "voo 1").click();
+  await page.getByText("Não há outras pastas aqui.").waitFor();
+  await shot(page, "escolher-pasta");
+  await button(page, "Usar esta pasta").click();
+  await page.getByText(/^3 fotos encontradas, .* e cabe no disco\.$/).waitFor({ timeout: 60_000 });
+  assert.match(await page.getByLabel("Pasta das fotos").inputValue(), /acervo\/voo 1$/);
+  await page.getByLabel("Sei a região aproximada").check();
+  await page.getByLabel("Município ou folha do mapa").fill("Santa Luzia");
+  await page.getByLabel("Nome do lote").focus();
+  await page.getByText("Qual deles?").waitFor({ timeout: 60_000 });
+  await button(page, "Santa Luzia, MG").click();
+  await page.getByText(/^Santa Luzia, MG: a busca começa em volta da folha/).waitFor({ timeout: 60_000 });
+  await page.getByText("Começa agora. As imagens do CBERS são baixadas com o seu e-mail, p•••@•••.br.").waitFor();
+  await shot(page, "novo-lote");
+  await button(page, "Iniciar lote").click();
+  await heading(page, "Projetos");
+  await page.getByText("Parou", { exact: true }).waitFor({ timeout: 60_000 });  // no Windows .venv here
+  await button(page, "Continuar o Lote 1").waitFor();
+  await shot(page, "projetos");
+  await phone.reload();
+  await phone.getByText("Lote 1", { exact: true }).waitFor();
+  assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await shot(phone, "projetos-celular");
+
+  await page.getByRole("link", { name: "Editar o projeto Campo Grande" }).click();
+  await heading(page, "Campo Grande");
+  assert.equal(await page.getByLabel("O que Ana Lima pode fazer").inputValue(), "editor");
+  await page.getByLabel("Público").check();
+  await button(page, "Salvar projeto").click();
+  await page.getByText("Público, seu projeto. AST-10, década de 1960.").waitFor();
+  await phone.reload();
+  await phone.getByText("Público, de outro usuário, e você só visualiza.").waitFor();
+  assert.equal(await phone.getByRole("link", { name: "Novo lote" }).count(), 0);
+  await page.getByRole("link", { name: /^Minha conta/ }).click();
+  await page.getByRole("link", { name: "Abrir" }).click();
+  await phone.getByRole("link", { name: /^Minha conta/ }).click();
 
   await button(page, "Redefinir a senha de Ana Lima").click();
   await button(page.getByRole("dialog"), "Redefinir senha").click();

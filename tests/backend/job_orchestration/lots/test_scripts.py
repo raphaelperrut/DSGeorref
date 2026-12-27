@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import time
 import uuid
@@ -95,6 +96,7 @@ def copy(tmp_path):
         declared
         + """
 Write-Host "=== 1 de 2: onde o lote cai em $Fotos, $GsdFoto, $Decada, $($Cuda), $SemAtualizar"
+Write-Host "região $($Regiao -join '+') $($Regiao.Count) $SeguirMesmoAssim"
 Write-Host "projeto $(Test-Path $Projeto) $(Split-Path $Projeto -Leaf)"
 if ($Lote -like "*parar") { throw "o lote não cabe: libere  espaço" }
 if ($Lote -like "*longo") { & .venv\\Scripts\\python -c "import time; time.sleep(600)" }
@@ -116,7 +118,8 @@ def _start(copy, tmp_path, monkeypatch, kind=""):
     server = Server(paths | {"terrain": "/mdt"}, tmp_path / "instalado", False)
     output = tmp_path / "saida/lote"
     lot = {"id": uuid.uuid4(), "photos_path": "/fotos com espaço", "gsd_m": 2.54, "decade": 1960,
-           "photo_type": "ast10", "output_path": str(output)}  # fmt: skip
+           "photo_type": "ast10", "output_path": str(output),
+           "region_sheets": ["2336"] if kind == "l" else [], "proceed": kind == "l"}  # fmt: skip
     launcher = process.ScriptLauncher(copy / "infra/server/lote.ps1")
     monkeypatch.setattr(
         process, "request_of", lambda a, b, real=process.request_of: real(a, b) | {"Lote": kind}
@@ -129,6 +132,7 @@ def test_the_script_of_the_server_runs_the_whole_lot(copy, tmp_path, monkeypatch
     said = list(run.lines())
     assert run.process.wait(20) == 0, said
     assert "=== 1 de 2: onde o lote cai em /fotos com espaço, 2.54, 1960, False, True" in said
+    assert "região 2336 1 True" in said
     project = next(line for line in said if line.startswith("projeto"))
     assert re.fullmatch(r"projeto True ast10-[0-9a-f]{8}\.json", project)
     assert said[-1] == "::pronto"
@@ -141,6 +145,7 @@ def test_the_script_of_the_server_runs_the_whole_lot(copy, tmp_path, monkeypatch
 def test_the_reason_of_a_stop_comes_whole(copy, tmp_path, monkeypatch):
     _launcher, _lot, _output, run = _start(copy, tmp_path, monkeypatch, "parar")
     said = list(run.lines())
+    assert "região  0 False" in said
     assert run.process.wait(20) == 1 and said[-1] == "::erro o lote não cabe: libere espaço"
     assert stages.failure(said[-1])[0] == "does_not_fit"
 
@@ -170,3 +175,69 @@ def test_the_photos_are_counted_from_what_is_on_disk(tmp_path):
             (final / f"f{k}_georref.render.json").write_text("{}")
         time.sleep(0.02)
     assert process.ScriptLauncher().counts(tmp_path) == (3, 2)
+
+
+SEARCHER = """#!{python}
+import json, sys
+from pathlib import Path
+a = [x.replace(chr(92), "/") for x in sys.argv[4:]]
+command, given = a[0], a[1:]
+value = lambda name: given[given.index(name) + 1]
+def write(path, document):
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps(document))
+if command == "lot-preflight":
+    print(json.dumps({{"problems": ["x"]}})); sys.exit(1)
+if command in ("relative-mosaic", "relative-mosaic-groups"):
+    write(value("--out") + "/mosaico-relativo.json",
+          {{"mosaics": [{{"id": "g", "raster": "m.tif", "raster_sha256": "x"}}]}})
+    write(value("--out") + "/m.tif", 0)
+    print(json.dumps({{"groups": [{{"id": "g", "photos": 2, "component": "g", "reason": ""}}]}}))
+if command == "relative-mosaic-verify":
+    print("{{}}")
+if command == "relative-mosaic-locate":
+    done = Path(value("--searches")) / "g-brasil/triagem.json"
+    if not done.is_file():
+        print(json.dumps({{"next": {{"group": "g", "near": None, "turn": None,
+                                     "out": str(done.parent)}}}})); sys.exit(3)
+    found = json.loads(done.read_text())["found"]
+    write(value("--out"), {{"photos": [1, 2] if found else [], "groups": [], "sheets": [],
+          "area": {{"bounds": [1, 2], "margin_km": 1}}, "without_position": []}})
+    print(json.dumps({{"next": None}}))
+if command == "reference-triage":
+    around = [given[k + 1] for k, x in enumerate(given) if x == "--around"]
+    with open("{log}", "a") as log:
+        log.write(json.dumps([around, Path(value("--profile")).stem]) + "\\n")
+    write(value("--out") + "/triagem.json", {{"found": not around or around == ["2336"]}})
+    print(json.dumps({{"complete": True}}))
+"""
+
+
+@pytest.mark.parametrize(
+    ("region", "seen"),
+    (
+        ("2336", [["2336"]]),  # there: the country is never searched
+        ("9", [["9"], []]),  # not there: the country comes next, and only once
+        ("", [[]]),
+    ),
+)
+def test_a_region_is_searched_first_and_the_country_only_without_it(copy, tmp_path, region, seen):
+    log = tmp_path / "buscas.txt"
+    python = copy / ".venv/Scripts/python"
+    python.write_text(SEARCHER.format(python=sys.executable, log=log))
+    for name in ("lote-nacional.ps1", "lote-cabe.ps1"):
+        shutil.copy(ROOT / "infra/lots" / name, copy / "infra/lots")
+    photos = tmp_path / "fotos"
+    photos.mkdir()
+    for k in range(2):
+        (photos / f"f{k}.tif").write_bytes(b"x")
+    command = [SHELL, "-NoProfile", "-File", str(copy / "infra/lots/lote-nacional.ps1"),
+               "-Fotos", str(photos), "-GsdFoto", "2.54", "-Saida", str(tmp_path / "onde"),
+               *(x for n in ("Brasil", "Analise", "Pack", "PackLoftr") for x in (f"-{n}", "/x")),
+               *(("-Regiao", region) if region else ())]  # fmt: skip
+    for _again in range(2):  # the same command goes on from where it was
+        done = subprocess.run(command, cwd=copy, capture_output=True, text=True, check=False)
+        assert done.returncode == 0, done.stdout + done.stderr
+    asked = [json.loads(line) for line in log.read_text().splitlines()]
+    assert [around for around, _profile in asked] == seen, done.stdout
+    assert all(p.startswith("triagem-em-volta" if a else "triagem-nacional") for a, p in asked)

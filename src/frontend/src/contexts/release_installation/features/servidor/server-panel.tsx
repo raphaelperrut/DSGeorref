@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, call, Card, Dialog, Field, language, Notice, options, refusal, submitting, t, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { Button, call, Card, Dialog, Field, Notice, options, refusal, size, submitting, t, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Key } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { OwnAccount, PutAdminServerRequest, ServerFolder, ServerStatus } from "../../../operator_experience/contracts/openapi/generated";
 import { getAdminServer, putAdminServer } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
@@ -8,11 +8,6 @@ type Name = ServerFolder["name"];
 const PROBLEMS: Record<string, Key> = {
   path_absolute: "server.path_absolute", path_missing: "server.path_missing", path_create: "server.path_create",
 };
-
-export function size(bytes: number): string {
-  const gigabytes = bytes / 1024 ** 3;
-  return new Intl.NumberFormat(language, { style: "unit", unit: "gigabyte", maximumFractionDigits: gigabytes < 10 ? 1 : 0 }).format(gigabytes);
-}
 
 function Folders({ account, folders, onClose, onSaved }:
   { account: OwnAccount; folders: ServerFolder[]; onClose: () => void; onSaved: (status: ServerStatus) => void }) {

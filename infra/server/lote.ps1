@@ -34,6 +34,7 @@ try {
         Fotos = $p.Fotos; GsdFoto = $p.GsdFoto; Decada = $p.Decada; Brasil = $p.Brasil; Analise = $p.Analise
         Pack = $p.Pack; PackLoftr = $p.PackLoftr; Projeto = $Projeto; Saida = $p.Saida; Lote = $p.Lote
         Cuda = [bool]$p.Cuda; SemAtualizar = $true
+        Regiao = @($p.Regiao | Where-Object { $_ }); SeguirMesmoAssim = [bool]$p.SeguirMesmoAssim
     }
     & "$Raiz/infra/lots/lote-completo.ps1" @Lote
     Write-Host "::pronto"
