@@ -1,10 +1,11 @@
-"""The screens of the installed server and the accounts behind them (EPIC-031 Lote 2)."""
+"""The installed server as people use it: screens, accounts (EPIC-031) and lots (EPIC-113)."""
 
 import base64
 import http.client
 import json
 import os
 import shutil
+import signal
 import socket
 import ssl
 import subprocess
@@ -64,6 +65,15 @@ class Person:
         body = {"currentPassword": current, "newPassword": new}
         return self.api("PUT", "/auth/password", body, **headers)
 
+    def wait(self, path, check, seconds=60):
+        end = time.monotonic() + seconds
+        while time.monotonic() < end:
+            data = self.api("GET", path)[1]["data"]
+            if check(data):
+                return data
+            time.sleep(0.3)
+        raise AssertionError(data)
+
 
 def _command(server, action, *more, typed=None):
     environment = {k: v for k, v in os.environ.items() if not k.startswith("DSGEOREF_")} | {
@@ -100,6 +110,7 @@ def server(options):
                 if probe.connect_ex(("127.0.0.1", port)) == 0:
                     break
             time.sleep(0.2)
+        made.process = running
         yield made
     finally:
         running.terminate()
@@ -262,3 +273,72 @@ def test_the_page_comes_in_the_language_chosen_and_is_kept_by_the_browser(server
     assert person.ask("GET", "/assets/app.js")[2]["content-type"].startswith("text/javascript")
     for missing in ("/nada.js", "/../pyproject.toml", "/assets/%2e%2e/index.map"):
         assert person.ask("GET", missing)[0] == 404
+
+
+def _root(server, folder):
+    """The folder people may choose photos from; the screen of a new lot comes with EPIC-033."""
+    config, secrets = installing.installed(server.folder)
+    root = uuid.uuid4()
+    with psycopg.connect(database.dsn(config.database, secrets["database_password"])) as c:
+        c.execute("INSERT INTO workspace.workspace_roots VALUES "
+                  "(%s, 'fotos', %s, true, '{}', 1, now(), now())",
+                  (root, str(folder)))  # fmt: skip
+    return str(root)
+
+
+def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server, tmp_path):
+    admin, ana = Person(server), Person(server)
+    admin.sign_in("admin", PASSWORD)
+    status, body = admin.api("POST", "/projects", {"name": "Campo Grande"})
+    assert status == 201
+    project = f"/projects/{body['data']['projectId']}"
+    photos = tmp_path / "acervo/voo 1"
+    photos.mkdir(parents=True)
+    root = _root(server, tmp_path / "acervo")
+    entries = admin.api("GET", f"/workspace/entries?rootId={root}")[1]["items"]
+    order = {"name": "Lote 1", "folderEntryId": entries[0]["entryId"], "gsdMeters": 2.54,
+             "decade": 1960, "photoType": "ast10"}  # fmt: skip
+    for reason in ("few_photos", "inpe_email_missing"):
+        status, body = admin.api("POST", f"{project}/lots", order)
+        assert (status, body["code"], body["detail"]) == (422, "lot_refused", reason)
+        for k in range(2):
+            (photos / f"f{k}.tif").write_bytes(b"x")
+    admin.api("PUT", "/auth/account", {"inpeEmail": "pessoa@exemplo.gov.br"})
+    assert admin.api("POST", f"{project}/lots", order | {"decade": 1965})[1]["detail"] == "decade"
+    status, body = admin.api("POST", f"{project}/lots", order)
+    assert status == 201 and body["data"]["photos"] == 2
+    lot = f"/lots/{body['data']['lotId']}"
+    assert admin.api("GET", f"{project}/lots")[1]["items"][0]["name"] == "Lote 1"
+
+    # there is no Windows .venv here: the real script starts, stops and says it
+    ended = admin.wait(lot, lambda x: x["state"] not in ("queued", "running"))
+    assert ended["state"] == "failed" and ended["failureCode"] == "stopped", ended
+    assert ended["failureText"] and ended["position"] is None
+    outputs = list(Path(server.given["output"]).glob("Campo_Grande-*/Lote_1/pedido.json"))
+    assert len(outputs) == 1 and "pessoa@" not in outputs[0].read_text("utf-8")
+
+    # who is not of the project sees neither the lot nor its name
+    new = {"username": "ana.lima", "displayName": "Ana"}
+    ana.sign_in("ana.lima", admin.api("POST", "/admin/accounts", new)[1]["data"]["password"])
+    for method, path in (("GET", lot), ("GET", f"{project}/lots"), ("POST", f"{lot}/cancel"),
+                         ("POST", f"{lot}/resume")):  # fmt: skip
+        assert ana.api(method, path)[0] == 403, path
+        assert Person(server).api(method, path)[0] == 401, path
+    assert ana.api("GET", "/lot-queue")[1]["items"] == []
+    assert admin.api("POST", f"{lot}/cancel")[0] == 409  # it already ended
+    forged = {"Origin": "https://outro"}
+    assert admin.api("POST", f"{lot}/resume", **forged)[0] == 403
+
+
+def test_an_open_page_does_not_hold_the_server_on(server):
+    trusted = ssl.create_default_context(cafile=server.folder / files.CERTIFICATE)
+    with socket.create_connection(("localhost", server.port)) as raw:
+        page = trusted.wrap_socket(raw, server_hostname="localhost")
+        page.sendall(b"GET / HTTP/1.1\r\nHost: localhost\r\n\r\n")
+        assert page.recv(10) == b"HTTP/1.1 3"  # sent to the right address, and still connected
+        began = time.monotonic()
+        server.process.send_signal(signal.SIGINT)
+        assert server.process.wait(20) == 0
+        assert time.monotonic() - began < 10
+        page.close()
+    assert "Traceback" not in server.process.stderr.read().decode()

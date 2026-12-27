@@ -5,7 +5,6 @@ and no way to create the first administrator over the network.
 """
 
 from collections.abc import Callable
-from typing import Any
 from uuid import UUID
 
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
@@ -32,13 +31,13 @@ def compose_server(*, stage_recovery: Callable[[UUID, str], None] | None = None)
 
 
 def create_server_app(
-    extend: Callable[[FastAPI, Any, WebResponses], None] | None = None,
+    extend: Callable[[FastAPI, Composition, WebResponses], None] | None = None,
 ) -> FastAPI:
     """The REST surface of the installed server; the first administrator already exists.
 
-    `extend` adds the routes of the installation itself, over the same transactions."""
+    `extend` adds the routes of the installation itself, over the same services."""
     composition = compose_server()
     app = _development_routes(composition, None, None)
     if extend is not None:
-        extend(app, composition.tx, WebResponses(composition.policy))
+        extend(app, composition, WebResponses(composition.policy))
     return app

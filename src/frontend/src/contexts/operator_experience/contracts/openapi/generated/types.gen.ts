@@ -1839,6 +1839,134 @@ export type PutAdminServerRequest = {
 };
 
 /**
+ * LotStage
+ */
+export type LotStage = {
+    stage: 'mosaic' | 'search' | 'imagery' | 'matching' | 'neighbours' | 'output';
+    startedAt: string;
+    finishedAt: string | null;
+};
+
+/**
+ * Lot
+ */
+export type Lot = {
+    lotId: string;
+    projectId: string;
+    name: string;
+    photos: number;
+    gsdMeters: number;
+    decade: number;
+    photoType: 'ast10' | 'other';
+    state: 'queued' | 'running' | 'succeeded' | 'failed' | 'cancelled';
+    /**
+     * Lugar na fila, a partir de 1; só enquanto espera.
+     */
+    position: number | null;
+    cancelRequested: boolean;
+    stage: 'mosaic' | 'search' | 'imagery' | 'matching' | 'neighbours' | 'output' | null;
+    stages: Array<LotStage>;
+    round: number | null;
+    /**
+     * Dentro da etapa: folhas, pares ou por cento.
+     */
+    done: number | null;
+    total: number | null;
+    graphicsCard: boolean;
+    photosPositioned: number | null;
+    photosDelivered: number | null;
+    /**
+     * Estimativa até o fim do lote.
+     */
+    remainingSeconds: number | null;
+    /**
+     * measured: dos últimos lotes deste servidor; reference: de outro lote, até haver um daqui.
+     */
+    remainingBasis: 'measured' | 'reference' | null;
+    failureCode: string | null;
+    failureText: string | null;
+    createdAt: string;
+    startedAt: string | null;
+    finishedAt: string | null;
+};
+
+/**
+ * LotQueuePlace
+ */
+export type LotQueuePlace = {
+    state: 'queued' | 'running';
+    /**
+     * 0 é o que está processando.
+     */
+    position: number;
+    lotId: string | null;
+    lotName: string | null;
+    projectId: string | null;
+    projectName: string | null;
+    photos: number | null;
+};
+
+/**
+ * PostProjectsProjectidLotsResponse
+ */
+export type PostProjectsProjectidLotsResponse = {
+    data: Lot;
+};
+
+/**
+ * PostProjectsProjectidLotsRequest
+ *
+ * Request específico de post_projects_projectid_lots.
+ */
+export type PostProjectsProjectidLotsRequest = {
+    name: string;
+    /**
+     * A pasta das fotos, como GET /workspace/entries a deu.
+     */
+    folderEntryId: string;
+    gsdMeters: number;
+    decade: number;
+    photoType: 'ast10' | 'other';
+};
+
+/**
+ * GetProjectsProjectidLotsResponse
+ */
+export type GetProjectsProjectidLotsResponse = {
+    items: Array<Lot>;
+    page: PageMeta;
+};
+
+/**
+ * GetLotsLotidResponse
+ */
+export type GetLotsLotidResponse = {
+    data: Lot;
+};
+
+/**
+ * PostLotsLotidCancelResponse
+ */
+export type PostLotsLotidCancelResponse = {
+    data: Lot;
+};
+
+/**
+ * PostLotsLotidResumeResponse
+ */
+export type PostLotsLotidResumeResponse = {
+    data: Lot;
+};
+
+/**
+ * GetLotQueueResponse
+ */
+export type GetLotQueueResponse = {
+    items: Array<LotQueuePlace>;
+    page: PageMeta;
+};
+
+/**
  * PersonalAccessToken
  */
 export type PersonalAccessTokenWritable = {
@@ -6326,3 +6454,296 @@ export type PutAdminServerResponses = {
 };
 
 export type PutAdminServerResponse2 = PutAdminServerResponses[keyof PutAdminServerResponses];
+
+export type GetProjectsProjectidLotsData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/{projectId}/lots';
+};
+
+export type GetProjectsProjectidLotsErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetProjectsProjectidLotsError = GetProjectsProjectidLotsErrors[keyof GetProjectsProjectidLotsErrors];
+
+export type GetProjectsProjectidLotsResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetProjectsProjectidLotsResponse;
+};
+
+export type GetProjectsProjectidLotsResponse2 = GetProjectsProjectidLotsResponses[keyof GetProjectsProjectidLotsResponses];
+
+export type PostProjectsProjectidLotsData = {
+    body: PostProjectsProjectidLotsRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/{projectId}/lots';
+};
+
+export type PostProjectsProjectidLotsErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostProjectsProjectidLotsError = PostProjectsProjectidLotsErrors[keyof PostProjectsProjectidLotsErrors];
+
+export type PostProjectsProjectidLotsResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    201: PostProjectsProjectidLotsResponse;
+};
+
+export type PostProjectsProjectidLotsResponse2 = PostProjectsProjectidLotsResponses[keyof PostProjectsProjectidLotsResponses];
+
+export type GetLotsLotidData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}';
+};
+
+export type GetLotsLotidErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidError = GetLotsLotidErrors[keyof GetLotsLotidErrors];
+
+export type GetLotsLotidResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidResponse;
+};
+
+export type GetLotsLotidResponse2 = GetLotsLotidResponses[keyof GetLotsLotidResponses];
+
+export type PostLotsLotidCancelData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/cancel';
+};
+
+export type PostLotsLotidCancelErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostLotsLotidCancelError = PostLotsLotidCancelErrors[keyof PostLotsLotidCancelErrors];
+
+export type PostLotsLotidCancelResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PostLotsLotidCancelResponse;
+};
+
+export type PostLotsLotidCancelResponse2 = PostLotsLotidCancelResponses[keyof PostLotsLotidCancelResponses];
+
+export type PostLotsLotidResumeData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/resume';
+};
+
+export type PostLotsLotidResumeErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostLotsLotidResumeError = PostLotsLotidResumeErrors[keyof PostLotsLotidResumeErrors];
+
+export type PostLotsLotidResumeResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PostLotsLotidResumeResponse;
+};
+
+export type PostLotsLotidResumeResponse2 = PostLotsLotidResumeResponses[keyof PostLotsLotidResumeResponses];
+
+export type GetLotQueueData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/lot-queue';
+};
+
+export type GetLotQueueErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotQueueError = GetLotQueueErrors[keyof GetLotQueueErrors];
+
+export type GetLotQueueResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotQueueResponse;
+};
+
+export type GetLotQueueResponse2 = GetLotQueueResponses[keyof GetLotQueueResponses];

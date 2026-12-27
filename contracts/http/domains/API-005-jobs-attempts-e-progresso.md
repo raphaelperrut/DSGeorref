@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `9`
+- **Operações:** `21`
 
 ## Operações
 
@@ -23,6 +23,12 @@
 | `POST` | `/jobs/{jobId}/items/{itemId}/pause` | `post_jobs_jobid_items_itemid_pause` | `—` | `PostJobsJobidItemsItemidPauseResponse` | `job:pause` | `FROZEN` |
 | `POST` | `/jobs/{jobId}/items/{itemId}/resume` | `post_jobs_jobid_items_itemid_resume` | `—` | `PostJobsJobidItemsItemidResumeResponse` | `job:resume` | `FROZEN` |
 | `GET` | `/jobs/{jobId}/results` | `get_jobs_jobid_results` | `—` | `GetJobsJobidResultsResponse` | `result:list` | `FROZEN` |
+| `POST` | `/projects/{projectId}/lots` | `post_projects_projectid_lots` | `PostProjectsProjectidLotsRequest` | `PostProjectsProjectidLotsResponse` | `lot:create` | `FROZEN` |
+| `GET` | `/projects/{projectId}/lots` | `get_projects_projectid_lots` | `—` | `GetProjectsProjectidLotsResponse` | `lot:read` | `FROZEN` |
+| `GET` | `/lots/{lotId}` | `get_lots_lotid` | `—` | `GetLotsLotidResponse` | `lot:read` | `FROZEN` |
+| `POST` | `/lots/{lotId}/cancel` | `post_lots_lotid_cancel` | `—` | `PostLotsLotidCancelResponse` | `lot:cancel` | `FROZEN` |
+| `POST` | `/lots/{lotId}/resume` | `post_lots_lotid_resume` | `—` | `PostLotsLotidResumeResponse` | `lot:create` | `FROZEN` |
+| `GET` | `/lot-queue` | `get_lot_queue` | `—` | `GetLotQueueResponse` | `lot_queue:read` | `FROZEN` |
 
 ## Invariantes
 

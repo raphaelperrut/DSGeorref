@@ -89,5 +89,6 @@ A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../G
 | [ADR-078](ADR-078-relatorios-e-pacotes-do-lote.md) | Relatórios com histórico e pacotes do lote | Vigente | EPIC-102 (#561): cada relatório da entrega fica guardado como foi escrito, com o que mudou; as ligações do mosaico na página; pacotes no fim do lote |
 | [ADR-079](ADR-079-servidor-instalado-no-windows.md) | Servidor instalado direto no computador, com HTTPS próprio | Vigente | EPIC-113 (#1334): instalação nativa no Windows por linha de comando, com PostgreSQL do próprio computador, administrador criado na instalação e um endereço HTTPS só |
 | [ADR-080](ADR-080-telas-do-servidor-e-contas.md) | Telas do servidor e contas | Vigente | EPIC-031 (#598): telas prontas no repositório, uma base visual só, português ou inglês conforme a instalação; contas criadas pelo administrador, com senha provisória |
+| [ADR-081](ADR-081-fila-de-lotes-do-servidor.md) | Fila de lotes do servidor | Vigente | EPIC-113 (#1334): um lote por vez, por ordem de chegada, rodado pelos roteiros de `infra/lots` sem reescrever; etapas, tempo que falta, cancelar e continuar |
 
 Ao aceitar, superar ou restringir uma ADR, atualize a linha dela aqui no mesmo PR. O teste `tests/fnd/ci/test_adr_index.py` confere que toda ADR do diretório está no índice, com o estado coerente com o arquivo.

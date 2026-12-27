@@ -67,6 +67,12 @@ PUBLIC_ACTIONS = frozenset(
         "account:reset_password",
         "server:read",
         "server:update",
+        # EPIC-113 the queue of lots (BC-010 access.json 1.11.0).
+        "lot:create",
+        "lot:read",
+        "lot:cancel",
+        "lot_queue:read",
+        "lot_queue:cancel",
     }
 )
 # Actions granted only by a role on a project (the project_role_grants of BC-002, BC-003
@@ -89,6 +95,9 @@ PROJECT_ACTIONS = frozenset(
         "job_event:list",
         "job_item:list",
         "job_item:cancel",
+        "lot:create",
+        "lot:read",
+        "lot:cancel",
         "processing_plan:create",
         "processing_plan:read",
         "processing_plan:preview",

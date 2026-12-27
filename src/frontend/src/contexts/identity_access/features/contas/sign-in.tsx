@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, call, Field, Notice, options, refusal, submitting, t } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { Button, call, Crest, Field, Notice, options, refusal, submitting, t } from "../../../operator_experience/contracts/frontend-shell/screens";
 import { postAuthSession } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 
 export function SignIn({ ended, onEnter }: { ended: boolean; onEnter: () => Promise<void> }) {
@@ -21,7 +21,7 @@ export function SignIn({ ended, onEnter }: { ended: boolean; onEnter: () => Prom
     <main className="signin">
       <form onSubmit={submitting(() => void enter())}>
         <div className="brand">
-          {"crest" in document.documentElement.dataset && <img src="/brasao.png" alt={t("app.crest")} />}
+          <Crest described />
           <div><h1>DSGeorref</h1><p className="muted">{t("app.tagline")}</p></div>
         </div>
         {said ? <Notice>{said}</Notice> : ended && <Notice good>{t("signin.ended")}</Notice>}

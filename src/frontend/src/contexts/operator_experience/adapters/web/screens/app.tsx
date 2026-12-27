@@ -4,7 +4,7 @@ import { Administration, ChoosePassword, MyAccount, SignIn } from "../../../../i
 import type { OwnAccount } from "../../../contracts/openapi/generated";
 import { getAuthSession } from "../../../contracts/openapi/generated/sdk.gen";
 import { call, onSessionEnd, options, refusal } from "./calls";
-import { Button, go, Link, Notice, onMove, Title, Waiting } from "./controls";
+import { Button, Crest, go, Link, Notice, onMove, Title, Waiting } from "./controls";
 import { t } from "./messages";
 import "./theme.css";
 
@@ -44,7 +44,7 @@ function Screens() {
   return (
     <>
       <header className="top">
-        <Link to="/" className="brand">DSGeorref</Link>
+        <Link to="/" className="brand"><Crest />DSGeorref</Link>
         <Link to="/conta" aria-label={`${t("app.account")}: ${account.displayName}`}>{account.displayName}</Link>
       </header>
       <Screen path={path} account={account} onChange={next => setSession({ state: "in", account: next })}

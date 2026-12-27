@@ -109,7 +109,7 @@ def test_downgrade_refuses_to_lose_results_or_checkpoints(service, engine):
     with pytest.raises(Exception, match="checkpoints or results exist"):
         alembic(dsn, "downgrade", "jobs_v2")
     # The refused downgrade rolls back whole: the schema stays at head.
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v16",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v17",)]
 
 
 MANIFEST = {"format": "unit-state/1", "codeVersion": "1.0.0", "inputs": {}, "schemas": {}}
@@ -130,7 +130,7 @@ def test_v13_downgrade_refuses_to_lose_declared_manifests(service, engine):
     without_snapshots(dsn)
     with pytest.raises(Exception, match="checkpoints with a manifest exist"):
         alembic(dsn, "downgrade", "jobs_v12")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v16",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v17",)]
     assert sql(dsn, COLUMNS) == [("content_digest",), ("manifest",)]
 
 
@@ -156,7 +156,7 @@ def test_v14_downgrade_refuses_to_lose_restore_evidence(service, engine):
     without_snapshots(dsn)
     with pytest.raises(Exception, match="checkpoint decisions exist"):
         alembic(dsn, "downgrade", "jobs_v13")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v16",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v17",)]
 
 
 def test_v15_downgrade_refuses_to_make_released_checkpoints_reusable(service, engine):
@@ -168,7 +168,7 @@ def test_v15_downgrade_refuses_to_make_released_checkpoints_reusable(service, en
     without_snapshots(dsn)
     with pytest.raises(Exception, match="released checkpoints exist"):
         alembic(dsn, "downgrade", "jobs_v14")
-    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v16",)]
+    assert sql(dsn, "SELECT version_num FROM jobs.alembic_version") == [("jobs_v17",)]
 
 
 def test_v15_round_trip_restores_the_v14_outcomes(service):

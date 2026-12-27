@@ -51,4 +51,6 @@ try {
     Write-Host "Para ligar:  .\infra\server\iniciar.ps1 -Pasta $Pasta"
     Write-Host "Para os outros computadores abrirem, libere a porta uma vez, num PowerShell de administrador:"
     Write-Host "  New-NetFirewallRule -DisplayName DSGeorref -Direction Inbound -Protocol TCP -LocalPort $porta -Action Allow -Profile Domain,Private"
+    Write-Host "Para o navegador deste computador não avisar do certificado (o Windows pede confirmação):"
+    Write-Host "  Import-Certificate -FilePath $(Join-Path $Pasta "certificado.cer") -CertStoreLocation Cert:\CurrentUser\Root"
 } finally { Pop-Location }

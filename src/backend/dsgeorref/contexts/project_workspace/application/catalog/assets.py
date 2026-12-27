@@ -4,6 +4,7 @@ Registration streams the source into the content-addressed store outside the
 database transaction, then records object, asset and outcome in one transaction.
 """
 
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -64,6 +65,15 @@ class Workspace:
         listed.sort(key=lambda entry: entry.entry_id)
         page = listed[:limit]
         return page, page[-1].entry_id if len(listed) > limit else None
+
+    def folder(self, credential: Credential, entry_id: str) -> Path:
+        """The folder of an entry, for the server's own work (EPIC-113): it is opened by the
+        same guarded way as browsing, and its host path never leaves the server."""
+        self.access.authorize(credential, "workspace_entry:list", None, mutation=False)
+        root, relative = decode_entry(entry_id)
+        host = self._root(root)
+        self.lister(root, host, entry_id)
+        return Path(host).joinpath(*relative.parts)
 
     def register(
         self, credential: Credential, project: UUID, key: str, entry_id: Any, expected: Any
