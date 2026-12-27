@@ -4,7 +4,7 @@
 - **Categoria:** `UX`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-014`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `UX/Docs`
 
 ## Requisito

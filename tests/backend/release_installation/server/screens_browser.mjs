@@ -44,6 +44,10 @@ try {
   await signIn(page, "admin", PASSWORD);
   await page.getByRole("heading", { name: "Projetos" }).waitFor();
   await page.getByText("Nenhum projeto ainda.").waitFor();
+  await page.getByRole("link", { name: "Primeira vez aqui? Veja o guia." }).click();
+  await page.getByRole("heading", { name: "Antes de começar" }).waitFor();
+  await shot(page, "guia");
+  await page.getByRole("link", { name: "Projetos" }).click();
   await page.reload();  // the session goes on, and it can still change things
   await page.getByRole("heading", { name: "Projetos" }).waitFor();
   await page.getByRole("link", { name: /^Minha conta/ }).click();
@@ -137,6 +141,10 @@ try {
   await heading(page, "Novo lote");
   assert.equal(await page.getByLabel("Nome do lote").inputValue(), "Lote 1");
   assert.equal(await page.getByLabel("Resolução das fotos, em metros").inputValue(), "2,5");
+  // help opens beside the form: nothing typed is lost
+  const [beside] = await Promise.all([page.context().waitForEvent("page"), page.getByRole("link", { name: "Como calcular (abre em outra aba)" }).click()]);
+  await beside.getByRole("heading", { name: "Como saber a resolução" }).waitFor();
+  await beside.close();
   await button(page, "Iniciar lote").click();
   await page.getByText("Escolha a pasta das fotos.").waitFor();
   await page.getByLabel("Pasta das fotos").fill("/nao/existe");
@@ -162,6 +170,7 @@ try {
   await heading(page, "Lote 1");  // straight to the page of the lot (EPIC-032)
   await page.getByText("Parou", { exact: true }).waitFor({ timeout: 60_000 });  // no Windows .venv here
   await button(page, "Continuar").waitFor();
+  assert.match(await page.getByRole("link", { name: /^O que fazer/ }).getAttribute("href"), /^\/guia\/problemas$/);
   await page.getByText("As fotos aparecem aqui quando").waitFor();
   await shot(page, "lote-parado");
 
@@ -289,12 +298,17 @@ try {
   await shot(page, "resultado");
   await photo("foto_2").getByText("Ver detalhes").click();
   await photo("foto_2").getByText("715 de 900").waitFor();
+  await photo("foto_2").getByText("DISK + LightGlue").waitFor();
+  await photo("foto_2").getByRole("link", { name: /^O papel da IA/ }).waitFor();
+  await shot(page, "resultado-detalhes");
   const [taken] = await Promise.all([page.waitForEvent("download"), button(page, "Baixar GeoTIFF").click()]);
   assert.equal(taken.suggestedFilename(), "foto_2_georref_epsg_4674.tif");
   await page.getByLabel("Mostrar").selectOption({ label: "Não georreferenciadas (3)" });
   assert.equal(await page.locator(".list button").count(), 3);
   await page.locator(".list").getByRole("button", { name: /^foto_9/ }).click();
   await photo("foto_9").getByText("A busca não achou onde esta foto cai.").waitFor();
+  await photo("foto_9").getByRole("link", { name: /^O que fazer/ }).waitFor();
+  await shot(page, "resultado-sem-lugar");
   await button(page, "Baixar lote").click();
   await page.getByText("Arquivos (10).").waitFor();
   await page.getByRole("link", { name: "LEIA-ME.txt" }).waitFor();
@@ -323,6 +337,7 @@ try {
   await page.getByText("Foto 1 de 2 para revisar").waitFor();
   await heading(page, "foto_4");
   await page.getByText("O encaixe pode estar deslocado. Compare estradas e rios.").waitFor();
+  await page.getByRole("link", { name: /^Como decidir/ }).waitFor();
   await page.getByLabel("Quanto da foto aparece sobre o satélite").fill("35");
   await page.waitForTimeout(500);
   await shot(page, "revisao");

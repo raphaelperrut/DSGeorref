@@ -365,7 +365,7 @@
         "EPIC-084"
       ],
       "evidence_or_test": "test_guided_explainable_ai_ux_without_seven_modes",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Definido pelo épico vinculado",
       "file": "REQ-AI-016-a-interface-explica-quando-a-ia-foi-usada-qual-capability-e-modelpack-foram-selecionados-o-m.md",
       "owning_context": "BC-016",
@@ -11497,7 +11497,7 @@
         "EPIC-036"
       ],
       "evidence_or_test": "visual_examples_license_accessibility_e2e",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "UX/Docs",
       "file": "REQ-UX-003-o-produto-oferece-aprendizagem-visual-exemplos-licenciados-ou-sinteticos.md",
       "owning_context": "BC-016",

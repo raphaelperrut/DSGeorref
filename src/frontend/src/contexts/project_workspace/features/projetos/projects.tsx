@@ -57,7 +57,7 @@ export function Projects() {
       <Notice>{said}</Notice>
       {shown === null ? !said && <Waiting />
         : shown.map(each => <ProjectCard key={each.project.projectId} {...each} />)}
-      {shown?.length === 0 && <p className="muted">{t("projects.none")}</p>}
+      {shown?.length === 0 && <p className="muted">{t("projects.none")} <Link to="/guia">{t("help.first")}</Link></p>}
     </main>
   );
 }

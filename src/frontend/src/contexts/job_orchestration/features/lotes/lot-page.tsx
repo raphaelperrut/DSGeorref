@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef, useState } from "react";
-import { call, Link, Notice, options, refusal, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { call, Help, Link, Notice, options, refusal, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Lot, LotMap as Found, LotQueuePlace, LotResultPhoto, LotSearch, OwnAccount, Project } from "../../../operator_experience/contracts/openapi/generated";
 import { getLotQueue, getLotsLotid, getLotsLotidMap, getLotsLotidResult, getLotsLotidSearch, getProjectsProjectid } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { LotActions } from "./lot-actions";
@@ -96,7 +96,7 @@ function Side({ account, lot, project, found, queue, onChange }: Omit<Shown, "se
           ? t("lot.left", { time: duration(lot.remainingSeconds) }) : ""}</p>
         {far !== null ? <progress max={1} value={far} aria-label={now.text} /> : <p className={`state ${now.kind}`}>{now.text}</p>}
       </div>
-      {lot.state === "failed" && <Notice>{reason(lot)}</Notice>}
+      {lot.state === "failed" && <div className="stack tight"><Notice>{reason(lot)}</Notice><Help about="problemas">{t("help.what")}</Help></div>}
       <Steps lot={lot} />
       {lot.resumed && <p className="muted">{t("step.resumed")}</p>}
       <Details lot={lot} found={found} />

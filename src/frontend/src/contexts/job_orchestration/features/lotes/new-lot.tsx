@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Button, call, Choice, Field, go, Link, Notice, options, refusal, Select, size, submitting, t, Title, typed, Waiting, written } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { Button, call, Choice, Field, go, Help, Link, Notice, options, refusal, Select, size, submitting, t, Title, typed, Waiting, written } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Lot, LotCheck, OwnAccount, Project, ProjectDefaults } from "../../../operator_experience/contracts/openapi/generated";
 import { getProjectsProjectid, getProjectsProjectidLots, postProjectsProjectidFolderDialog, postProjectsProjectidLotChecks, postProjectsProjectidLots } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { DECADES, goodGsd, TYPES } from "../../../project_workspace/features/projetos/photos";
@@ -136,7 +136,7 @@ function Form({ account, project, first }: { account: OwnAccount; project: Proje
         onChange={e => setType(e.target.value as ProjectDefaults["photoType"])} />}
       <div className="pair">
         <Field label={t("project.gsd")} value={gsd} onChange={e => { setGsd(e.target.value); setWrong(({ gsd: _fixed, ...rest }) => rest); }} onBlur={() => { if (path.trim()) void look(); }}
-          inputMode="decimal" autoComplete="off" wrong={wrong.gsd} hint={standard(typed(gsd) === defaults?.gsdMeters)} />
+          inputMode="decimal" autoComplete="off" wrong={wrong.gsd} hint={standard(typed(gsd) === defaults?.gsdMeters)} help={<Help about="comecar">{t("help.gsd")}</Help>} />
         <Select label={t("project.decade")} value={decade} choices={DECADES} onChange={e => setDecade(e.target.value)}
           hint={standard(Number(decade) === defaults?.decade)} />
       </div>

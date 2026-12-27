@@ -48,3 +48,60 @@ test("the language of the installation is the one of the screens", async ({ page
   await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   await expect(page).toHaveTitle("Sign in · DSGeorref");
 });
+
+const enter = (page: Page) => page.route("**/api/v1/**", route => route.fulfill(route.request().url().endsWith("/auth/session")
+  ? { json: { data: { accountId: "0", login: "ana", displayName: "Ana", administrator: false, temporaryPassword: false, inpeEmail: null, csrfToken: "x" } } } : { json: { items: [] } }));
+const SUBJECTS = ["comecar", "lote", "decisao", "revisao", "ia", "problemas", "arquivos"];
+
+// REQ-UX-003: the examples are drawn by the page itself, so they need no licence of anyone.
+test("visual_examples_license_accessibility_e2e", async ({ page }) => {
+  const found = problems(page), asked: string[] = [];
+  page.on("request", request => { if (!/\/(assets|api)\//.test(request.url()) && request.resourceType() !== "document") asked.push(request.url()); });
+  await enter(page);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const subject of SUBJECTS) {
+      await page.goto(`/guia/${subject}`);
+      const title = page.getByRole("heading", { level: 1 });
+      await expect(title).toBeFocused();
+      await expect(page).toHaveTitle(`${await title.innerText()} · DSGeorref`);
+      await expect(page.getByRole("navigation", { name: "Assuntos do guia" }).locator("[aria-current=page]")).toHaveCount(1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), subject).toBe(0);
+      expect(await page.locator("main svg:not([aria-label])").count(), subject).toBe(0);
+      expect(await page.locator("main img").count()).toBe(0);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guia-${subject}-${width}.png`, fullPage: true });
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/guia/outro");
+  await page.getByRole("main").getByRole("link", { name: "Guia" }).click();
+  await expect(page.getByRole("heading", { name: "Antes de começar" })).toBeVisible();
+  await page.getByRole("link", { name: "A seguir: Fazer um lote" }).click();
+  await expect(page.getByRole("heading", { name: "Fazer um lote" })).toBeFocused();
+  expect([found, asked]).toEqual([[], []]);
+});
+
+test("the example lot is reviewed by keyboard alone, and nothing is sent", async ({ page }) => {
+  const sent: string[] = [];
+  page.on("request", request => { if (request.method() !== "GET") sent.push(request.url()); });
+  await enter(page);
+  await page.goto("/guia/revisao");
+  await page.getByRole("main").getByRole("link", { name: "Praticar a revisão" }).click();
+  const press = async (name: string) => { await page.getByRole("button", { name, exact: true }).focus(); await page.keyboard.press("Enter"); };
+  for (const [k, [answer, told]] of [["Aprovar", "Isso."], ["Recusar", "Isso."], ["Aprovar", "Esta era para recusar."], ["Aprovar", "Isso."]].entries() as Iterable<[number, [string, string]]>) {
+    await expect(page.getByText(`Foto ${k + 1} de 4`, { exact: true })).toBeVisible();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pratica-${k + 1}.png` });
+    await press(answer);
+    await expect(page.getByRole("status")).toContainText(told);
+    await expect(page.getByRole("button", { name: k < 3 ? "Próxima foto" : "Terminar" })).toBeFocused();
+    if (process.env.SHOTS && k === 2) await page.screenshot({ path: `${process.env.SHOTS}/pratica-resposta.png` });
+    await page.keyboard.press("Enter");
+  }
+  await expect(page.getByRole("heading", { name: "Você acertou 3 de 4" })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await press("Praticar de novo");
+  await expect(page.getByText("Foto 1 de 4", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pratica-celular.png` });
+  expect(sent).toEqual([]);
+});

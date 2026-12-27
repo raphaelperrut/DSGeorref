@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Button, call, Link, Notice, options, refusal, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { Button, call, Help, Link, Notice, options, refusal, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Lot, LotMap as Found, LotReview, OwnAccount, Project, ReviewGround, ReviewPhoto } from "../../../operator_experience/contracts/openapi/generated";
 import { getLotsLotid, getLotsLotidMap, getLotsLotidReview, getLotsLotidReviewGround, getProjectsProjectid, postLotsLotidReview } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { useEvery } from "./use-every";
@@ -73,7 +73,7 @@ function One({ account, shown, at, onDecided }:
       <Suspense fallback={<section className="map" />}><ReviewMap lotId={lotId} name={name} found={found} ground={ground} opacity={opacity / 100} /></Suspense>
       <div className="decide">
         <div className="which"><small>{t("review.place", { n: String(at + 1), total: String(review.photos.length) })}</small>
-          <h2>{name}</h2>{photo.doubts.map(doubt => <p key={doubt}>{t(`doubt.${doubt}`)}</p>)}
+          <h2>{name}</h2>{photo.doubts.map(doubt => <p key={doubt}>{t(`doubt.${doubt}`)}</p>)}<Help about="revisao">{t("help.review")}</Help>
           {before && <p><b>{t(before.decision === "approved" ? "review.was_approved" : "review.was_refused", { by: before.by })}</b></p>}
           <Notice>{said}</Notice></div>
         <label className="slide"><span>{t("review.satellite")}</span>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, call, Choice, Delete, Field, go, Notice, options, refusal, Select, submitting, t, Title, typed, Waiting, written } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { Button, call, Choice, Delete, Field, go, Help, Notice, options, refusal, Select, submitting, t, Title, typed, Waiting, written } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { OwnAccount, Person, Project, ProjectAccess, ProjectDefaults } from "../../../operator_experience/contracts/openapi/generated";
 import { deleteProjectsProjectid, getPeople, getProjectsProjectid, getProjectsProjectidAccess, patchProjectsProjectid, postProjects, putProjectsProjectidAccess } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { DECADES, goodGsd, TYPES } from "./photos";
@@ -71,7 +71,7 @@ function Form({ account, start }: { account: OwnAccount; start: Start }) {
       <Select label={t("project.type")} hint={t("project.type_hint")} value={type} choices={TYPES()}
         onChange={e => setType(e.target.value as ProjectDefaults["photoType"])} />
       <div className="pair">
-        <Field label={t("project.gsd")} value={gsd} onChange={e => { setGsd(e.target.value); setWrong({}); }} wrong={wrong.gsd} inputMode="decimal" autoComplete="off" />
+        <Field label={t("project.gsd")} value={gsd} onChange={e => { setGsd(e.target.value); setWrong({}); }} wrong={wrong.gsd} inputMode="decimal" autoComplete="off" help={<Help about="comecar">{t("help.gsd")}</Help>} />
         <Select label={t("project.decade")} value={decade} choices={DECADES} onChange={e => setDecade(e.target.value)} />
       </div>
       <Choice title={t("project.who")} value={access.visibility} onChange={visibility => setAccess({ ...access, visibility })} choices={[
