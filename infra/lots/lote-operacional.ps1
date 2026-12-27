@@ -38,7 +38,8 @@ param(
     [double]$JanelaKm = 22,
     [double]$GsdTrabalho = 0,
     [string]$PackLoftr = "",
-    [int]$Threads = 4
+    [int]$Threads = 4,
+    [hashtable]$Continuar = $null  # só o lote-cascata.ps1 diz (lote-passo.ps1)
 )
 
 $ErrorActionPreference = "Stop"
@@ -58,16 +59,7 @@ $PerfilLoftr = "contracts\contexts\georeferencing\geo\correspondencias-e-homogra
 $ModelPackLoftr = "infra\ai\model-packs\loftr-outdoor-onnx-1.0.0.json"
 if (-not (Test-Path $Projeto)) { throw "projeto não encontrado: rode antes o ops project-setup" }
 
-function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
-    Write-Host "== $Comando -> $Arquivo"
-    $inicio = Get-Date
-    & $Py -m dsgeorref ops $Comando @Argumentos | Out-File -Encoding utf8 $Arquivo
-    $codigo = $LASTEXITCODE
-    $segundos = [int]((Get-Date) - $inicio).TotalSeconds
-    Write-Host "   saída $codigo em $segundos s"
-    if ($codigo -eq 1) { throw "${Comando}: entrada inutilizável (veja $Arquivo)" }
-    return $codigo
-}
+. "$PSScriptRoot\lote-passo.ps1"
 
 New-Item -ItemType Directory -Force $Saida | Out-Null
 if ($GsdTrabalho -gt 0) {

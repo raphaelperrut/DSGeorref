@@ -162,11 +162,13 @@ def _states() -> list[dict[str, Any]]:
             for r in rows]  # fmt: skip
 
 
-def label(final: Path, out: Path, title: str) -> tuple[Path, Path]:
+def label(final: Path, out: Path, title: str, review: Path | None = None) -> tuple[Path, Path]:
     """Writes in `out`, a new folder, the page (its name has the sheet and the lot) and the
-    outline."""
+    outline. The photos a person refused (`revisao.json`) are not in the box any more."""
+    decided = json.loads(review.read_text(encoding="utf-8"))["photos"] if review else {}
+    refused = {name for name, d in decided.items() if d["decision"] == "refused"}
     grid = import_module(PLACES).named_grid()
-    rings, seen = outline(final)
+    rings, seen = outline(final, refused)
     cover = sheets(seen, {mi: place[:2] for mi, place in grid.items()})
     if not cover:
         raise ValueError("as fotos estão fora da grade 1:100.000 do Brasil")

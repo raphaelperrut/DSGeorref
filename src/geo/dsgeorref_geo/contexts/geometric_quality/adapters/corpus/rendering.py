@@ -46,7 +46,7 @@ from dsgeorref_geo.contexts.georeferencing.domain import output as out
 
 from ...domain import corpus, sgv
 from ...domain.corpus.records import Manifest
-from .checking import corpus_root, load
+from .checking import corpus_root, load, told
 from .filesystem import LocalCorpusFiles, OutsideRoot
 from .graph_rendering import GraphSources, Source, own, sources_of
 
@@ -149,7 +149,7 @@ def _render_all(
     assets = {a.asset_id: a for a in manifest.assets}
     pairs = {p.pair_id: p for p in manifest.pairs}
     rendered, skipped, apart = {}, {}, []
-    for row in run["chosen"]:
+    for row in told("arquivos", run["chosen"]):
         pair_id = str(row["pair_id"])
         try:
             if "problem" in row:

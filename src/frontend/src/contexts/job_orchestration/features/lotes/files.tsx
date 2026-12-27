@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, call, Dialog, Notice, options, refusal, size, t, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
-import type { DeliveryFile, LotDelivery } from "../../../operator_experience/contracts/openapi/generated";
-import { getLotsLotidDelivery } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
+import type { DeliveryFile, LotDelivery, LotReview } from "../../../operator_experience/contracts/openapi/generated";
+import { getLotsLotidDelivery, getLotsLotidReview } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
+import { FolderState } from "./review";
 
 type Folder = { name: string; getDirectoryHandle: (name: string, how: { create: boolean }) => Promise<Folder>;
   getFileHandle: (name: string, how: { create: boolean }) => Promise<{ createWritable: () => Promise<WritableStream<Uint8Array>> }> };
@@ -93,18 +94,28 @@ function Download({ lotId, title, found, onClose }: { lotId: string; title: stri
 }
 
 /** The files a lot left on the server: where they are, each of them, and all of them at once. */
-export function Files({ lotId, title, onClose }: { lotId: string; title: string; onClose: () => void }) {
+export function Files({ lotId, title, reviewed, onClose }: { lotId: string; title: string; reviewed?: boolean; onClose: () => void }) {
+  const [folder, setFolder] = useState<LotReview["folder"]>("ready"); // a review is still on its way to it
   const [found, setFound] = useState<LotDelivery | null>(null);
   const [said, setSaid] = useState("");
   const list = useId();
   useEffect(() => {
     call(getLotsLotidDelivery({ ...options(), path: { lotId } })).then(({ data }) => setFound(data),
       (error: unknown) => { const refused = refusal(error); setSaid(refused.code === "not_found" ? t("past.gone") : refused.text); });
-  }, [lotId]);
+  }, [lotId, folder]);
+  useEffect(() => {
+    if (!reviewed) return;
+    const path = { lotId };
+    const look = () => void call(getLotsLotidReview({ ...options(), path })).then(({ data }) => setFolder(data.folder), () => {});
+    look();
+    const timer = window.setInterval(look, 5000);
+    return () => window.clearInterval(timer);
+  }, [lotId, reviewed]);
   return (
     <Dialog title={t("files.title", { lot: title })} onClose={onClose}>
       <div className="stack">
         <Notice>{said}</Notice>
+        <FolderState folder={folder} />
         {!found && !said && <Waiting />}
         {found && <>
           <div><p className="muted">{t("files.where")}</p><Address path={found.path} /></div>

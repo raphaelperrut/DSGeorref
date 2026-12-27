@@ -70,19 +70,36 @@ param(
     [string]$Mosaico = "",
     [double]$ReservaGB = -1,
     [switch]$SeguirMesmoAssim,
+    [switch]$Continua,
+    [string]$Desta = "",
     [string]$PerfilPonte = "contracts\contexts\georeferencing\geo\correspondencias-e-homografia\examples\matching-profile.example.json"
 )
 
 $ErrorActionPreference = "Stop"
-if (Test-Path $Saida) { throw "$Saida já existe: escolha outra -Saida" }
+$Continuar = if ($Continua -and (Test-Path $Saida)) { @{ refaz = $false } } else { $null }
+if ((Test-Path $Saida) -and -not $Continuar) { throw "$Saida já existe: escolha outra -Saida" }
 if ($PackTexto -and -not (Test-Path $PackTexto)) { throw "não encontrado: $PackTexto" }
 $Rodada0 = "$Saida\rodada-0"
 if (-not $Alternativas) { $Alternativas = "$Raiz\alternativas" }
 if ($Dica.Count -eq 0 -and -not $Posicoes) { throw "diga onde o lote cai: -Dica por foto, ou -Posicoes (lote-nacional.ps1)" }
 & "$PSScriptRoot\lote-cabe.ps1" -Fotos (Join-Path $Raiz $Fotos) -Posicoes $Posicoes -Cascata $Saida -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
+# Continuar (lote-entrega.ps1 decide, EPIC-113, ADR-086): as rodadas prontas ficam, e a primeira que
+# parou no meio é refeita. O lote-completar.ps1 não tem passos: se ele já tinha começado, o que ele
+# pôs sai e ele roda inteiro de novo.
+$Antes = "$Saida\antes-de-completar.json"
+$Completado = "$Saida\completado"
+if ($Continuar -and (Test-Path $Antes) -and -not (Test-Path $Completado)) {
+    $havia = Get-Content -Raw -Encoding utf8 $Antes | ConvertFrom-Json
+    foreach ($par in @(@($Saida, "*", @($havia.cascata)), @("$Saida\entrega", "*", @($havia.entrega)), @($Alternativas, "$Lote-*", @($havia.alternativas)))) {
+        foreach ($novo in @(Get-ChildItem $par[0] -Filter $par[1] -ErrorAction SilentlyContinue | Where-Object { $par[2] -notcontains $_.Name })) { Remove-Item -LiteralPath $novo.FullName -Recurse -Force }
+    }
+}
+New-Item -ItemType Directory -Force $Saida | Out-Null
+if ($Desta) { $Desta | Out-File -Encoding utf8 "$Saida\comecada.txt" }
+if ($Continuar) { Write-Host "=== continua de onde parou: $Saida" }
 & "$PSScriptRoot\lote-operacional.ps1" -Raiz $Raiz -Fotos $Fotos -Cenas $Cenas -Decada $Decada `
     -Pack $Pack -Projeto $Projeto -Saida $Rodada0 -Lote "$Lote-0" -JanelaKm $JanelaKm `
-    -Threads $Threads -Dica $Dica -Posicoes $Posicoes -PackLoftr $PackLoftr
+    -Threads $Threads -Dica $Dica -Posicoes $Posicoes -PackLoftr $PackLoftr -Continuar $Continuar
 
 Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
 $env:PYTHONPATH = "src\backend;src\geo;src\ai"
@@ -111,16 +128,7 @@ $Ponte = @("--bridge-profile", $PerfilPonte, "--sgv-profile", $SGV)
 $Pasta = @()
 foreach ($p in $Pastas) { $Pasta += @("--folder", $p) }
 
-function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
-    Write-Host "== $Comando -> $Arquivo"
-    $inicio = Get-Date
-    & $Py -m dsgeorref ops $Comando @Argumentos | Out-File -Encoding utf8 $Arquivo
-    $codigo = $LASTEXITCODE
-    $segundos = [int]((Get-Date) - $inicio).TotalSeconds
-    Write-Host "   saída $codigo em $segundos s"
-    if ($codigo -eq 1) { throw "${Comando}: entrada inutilizável (veja $Arquivo)" }
-    return $codigo
-}
+. "$PSScriptRoot\lote-passo.ps1"
 
 # Uma tentativa julgada, até a entrega: câmera, render, pontos, proveniência e resultados.
 function Entregar([string]$Manifesto, [string]$Cand, [string]$Vered, [string]$R, [string]$Sufixo, [string]$Saidas) {
@@ -155,8 +163,8 @@ function Conferir() {
 # A rodada 0 entregue: a CBERS.
 $Entrega = "$Saida\entrega"
 New-Item -ItemType Directory -Force $Entrega | Out-Null
-if (Test-Path "$Rodada0\entrega") {
-    Move-Item "$Rodada0\entrega" "$Entrega\rodada-0"
+Mover "$Rodada0\entrega" "$Entrega\rodada-0"
+if (Test-Path "$Entrega\rodada-0") {
     $Tentativas += @("--attempt", "rodada-0", $Manifesto, "$Rodada0\vereditos", "$Entrega\rodada-0")
 }
 
@@ -168,7 +176,7 @@ $Entregues = @()  # a pasta de entrega de cada tentativa, na ordem dos --round
 if ($codigo -eq 3) { Write-Host "   nenhuma foto sem resultado; nada a buscar" }
 $Atual = $Pedido
 if (Test-Path "$Rodada0\vereditos-loftr") {
-    Move-Item "$Rodada0\entrega-loftr" "$Entrega\rodada-0-loftr"
+    Mover "$Rodada0\entrega-loftr" "$Entrega\rodada-0-loftr"
     $Rodadas += @("--round", $Manifesto, "$Rodada0\vereditos-loftr")
     $Entregues += "rodada-0-loftr"
     $Tentativas += @("--attempt", "rodada-0-loftr", $Manifesto, "$Rodada0\vereditos-loftr", "$Entrega\rodada-0-loftr")
@@ -189,7 +197,7 @@ for ($k = 1; $k -le $MaxRodadas; $k++) {
     Write-Host "-- rodada $k"
     $null = Ops "reference-search" "$R\reference-search.json" (@($Atual, "--profile", $PerfilBusca, "--catalogues", $Catalogos, "--policy", $Politica, "--out", "$R\busca") + $Pasta)
     $DestaRodada = "$Alternativas\$Lote-$k"
-    if (Test-Path $DestaRodada) { throw "$DestaRodada já existe: escolha outro -Lote" }
+    if ((Test-Path $DestaRodada) -and -not $Continuar) { throw "$DestaRodada já existe: escolha outro -Lote" }
     $null = Ops "reference-plan" "$R\reference-plan.json" (@("$R\busca", "--request", $Atual, "--recipes", $Receitas, "--catalogues", $Catalogos, "--profile", $PerfilBusca, "--out", "$R\plano", "--scenes", "$R\cenas", "--no-ask") + $Aquisicao)
     $plano = Get-Content -Raw -Encoding utf8 "$R\reference-plan.json" | ConvertFrom-Json
     $DaRodada = @("--plan", "$R\plano") + $Aquisicao
@@ -214,6 +222,7 @@ for ($k = 1; $k -le $MaxRodadas; $k++) {
         $perfil.preparation.working_gsd_m = $Gsd
         $PerfilAlt = Join-Path (Resolve-Path $R) "perfil-alternativa.json"
         [System.IO.File]::WriteAllText($PerfilAlt, ($perfil | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding $false))
+        Write-Host "-- fonte $(@($Preparo.prepared | ForEach-Object { $_.source_id } | Select-Object -Unique) -join ", ")"
         Write-Host "   rodada $k`: $($Pares.Count) pares novos; resolução de trabalho $Gsd m"
         $Derivado = "$DestaRodada\manifest.json"
         $Selecao = @()
@@ -255,59 +264,67 @@ if ($Rodadas.Count -gt 0) {
 # vizinhas. Uma foto que ela não viu não tem arquivo georreferenciado em tentativa nenhuma.
 $null = Conferir
 $Final = "$Entrega\final"
-New-Item -ItemType Directory -Force $Final | Out-Null
-$n = 0
-$Entregues | ForEach-Object { $n++; "$n = $_" } | Out-File -Encoding utf8 "$Saida\tentativas.txt"
-# Um GeoTIFF vai como mais um nome do mesmo arquivo (hard link), para não ocupar o disco duas
-# vezes; onde o disco não aceita isso, é copiado.
-function Levar($Arquivo) {
-    if ($Arquivo.Extension -eq ".tif") {
-        try {
-            $null = New-Item -ItemType HardLink -Path "$Final\$($Arquivo.Name)" -Target $Arquivo.FullName -ErrorAction Stop
-            return
-        } catch { }
+if (-not (Test-Path $Completado)) {
+    if (Test-Path $Final) { Remove-Item -LiteralPath $Final -Recurse -Force }
+    New-Item -ItemType Directory -Force $Final | Out-Null
+    $n = 0
+    $Entregues | ForEach-Object { $n++; "$n = $_" } | Out-File -Encoding utf8 "$Saida\tentativas.txt"
+    # Um GeoTIFF vai como mais um nome do mesmo arquivo (hard link), para não ocupar o disco duas
+    # vezes; onde o disco não aceita isso, é copiado.
+    function Levar($Arquivo) {
+        if ($Arquivo.Extension -eq ".tif") {
+            try {
+                $null = New-Item -ItemType HardLink -Path "$Final\$($Arquivo.Name)" -Target $Arquivo.FullName -ErrorAction Stop
+                return
+            } catch { }
+        }
+        Copy-Item $Arquivo.FullName -Destination $Final
     }
-    Copy-Item $Arquivo.FullName -Destination $Final
-}
-$Vale = @{}
-$Fora = @()
-if ($Conferida.arquivo) {
-    foreach ($foto in (Get-Content -Raw -Encoding utf8 $Conferida.arquivo | ConvertFrom-Json).photos) {
-        $Vale[$foto.photo_id] = $foto
-        if ($foto.status -eq "disagrees") { $Fora += "$($foto.photo_id) ($($foto.mismatch_m) m)" }
+    $Vale = @{}
+    $Fora = @()
+    if ($Conferida.arquivo) {
+        foreach ($foto in (Get-Content -Raw -Encoding utf8 $Conferida.arquivo | ConvertFrom-Json).photos) {
+            $Vale[$foto.photo_id] = $foto
+            if ($foto.status -eq "disagrees") { $Fora += "$($foto.photo_id) ($($foto.mismatch_m) m)" }
+        }
     }
-}
-$Sem = @()
-foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Json).assets | Where-Object { $_.role -eq "target" })) {
-    $nome = [System.IO.Path]::GetFileNameWithoutExtension($alvo.path)
-    $achada = $Vale[$alvo.asset_id]
-    if (-not $achada) { $Sem += $nome; continue }
-    $de = $achada.attempt
-    $par = $achada.pair_id
-    $arquivos = @(Get-ChildItem "$Entrega\$de" -File -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith("${nome}_georref") })
-    if ($arquivos.Count -eq 0) { $Sem += $nome; continue }
-    foreach ($arquivo in $arquivos) { Levar $arquivo }
-    $pontos = @(Get-ChildItem "$Entrega\$de\pontos" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith("$par-v") })
-    if ($pontos.Count -gt 0) {
-        New-Item -ItemType Directory -Force "$Final\pontos" | Out-Null
-        $pontos | Copy-Item -Destination "$Final\pontos"
+    $Sem = @()
+    foreach ($alvo in ((Get-Content -Raw -Encoding utf8 $Manifesto | ConvertFrom-Json).assets | Where-Object { $_.role -eq "target" })) {
+        $nome = [System.IO.Path]::GetFileNameWithoutExtension($alvo.path)
+        $achada = $Vale[$alvo.asset_id]
+        if (-not $achada) { $Sem += $nome; continue }
+        $de = $achada.attempt
+        $par = $achada.pair_id
+        $arquivos = @(Get-ChildItem "$Entrega\$de" -File -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith("${nome}_georref") })
+        if ($arquivos.Count -eq 0) { $Sem += $nome; continue }
+        foreach ($arquivo in $arquivos) { Levar $arquivo }
+        $pontos = @(Get-ChildItem "$Entrega\$de\pontos" -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name.StartsWith("$par-v") })
+        if ($pontos.Count -gt 0) {
+            New-Item -ItemType Directory -Force "$Final\pontos" | Out-Null
+            $pontos | Copy-Item -Destination "$Final\pontos"
+        }
+        Write-Host "   $nome`: $de"
     }
-    Write-Host "   $nome`: $de"
-}
-if ($Fora.Count -gt 0) { Write-Host "   confira: não encaixam nas vizinhas: $($Fora -join ', ')" }
-if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -join ', ')" }
+    if ($Fora.Count -gt 0) { Write-Host "   confira: não encaixam nas vizinhas: $($Fora -join ', ')" }
+    if ($Sem.Count -gt 0) { Write-Host "   sem arquivo georreferenciado: $($Sem -join ', ')" }
 
-# As que faltam: revisáveis de terreno plano e as vizinhas como referência; depois o LEIA-ME.txt
-# e a página.
-& "$PSScriptRoot\lote-completar.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
-    -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes `
-    -SemAjuste:$SemAjuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -PackTexto $PackTexto -Threads $Threads -SemLimpeza
+    function Nomes([string]$Pasta, [string]$Filtro) { return @(Get-ChildItem $Pasta -Filter $Filtro -ErrorAction SilentlyContinue | ForEach-Object { $_.Name }) }
+    $havia = [ordered]@{ cascata = @(Nomes $Saida "*" | Where-Object { $_ -ne "antes-de-completar.json" }) + @("antes-de-completar.json"); entrega = @(Nomes $Entrega "*"); alternativas = @(Nomes $Alternativas "$Lote-*") }
+    [System.IO.File]::WriteAllText((Join-Path (Resolve-Path $Saida).ProviderPath "antes-de-completar.json"), ($havia | ConvertTo-Json), (New-Object System.Text.UTF8Encoding $false))
+    # As que faltam: revisáveis de terreno plano e as vizinhas como referência; depois o LEIA-ME.txt
+    # e a página.
+    & "$PSScriptRoot\lote-completar.ps1" -Cascata $Saida -Raiz $Raiz -Alternativas $Alternativas -Lote $Lote `
+        -Projeto $Projeto -Posicoes $Posicoes -Informacoes $Informacoes `
+        -SemAjuste:$SemAjuste -Mosaico $Mosaico -Pack $Pack -PackLoftr $PackLoftr -PackTexto $PackTexto -Threads $Threads -SemLimpeza
+    "$(Get-Date -Format s)" | Out-File -Encoding utf8 $Completado
+}
 $PastaFinal = & "$PSScriptRoot\lote-saida.ps1" -Cascata $Saida
 if (-not $ManterTentativas) {
     # das outras tentativas ficam só os relatórios; o que saiu fica em limpezas\limpeza-N.json
     & "$PSScriptRoot\lote-limpar.ps1" -Lote $Saida -Entregue $PastaFinal -Automatica
 }
 
+"$(Get-Date -Format s)" | Out-File -Encoding utf8 "$Saida\terminada"
 Write-Host ""
 Write-Host "Pronto. $PastaFinal tem as fotos georreferenciadas, o LEIA-ME.txt e a página resultados.html; $Entrega tem os relatórios das outras tentativas."
 Write-Host "vizinhas-N.json (a última) diz a tentativa que vale por foto e o encaixe com as vizinhas."

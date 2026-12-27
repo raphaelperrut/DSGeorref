@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dsgeorref.local/contracts/lot-photo-undelivered/1.0.0",
+  "$id": "https://dsgeorref.local/contracts/lot-photo-undelivered/1.1.0",
   "title": "LotPhotoUndelivered",
   "description": "EPIC-113 Lote 6 (ADR-084). A ficha de uma foto sem arquivo: o motivo, o lugar provável e cada imagem de referência com que foi comparada, com o veredito do SGV.",
   "type": "object",
@@ -16,7 +16,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "name": {
       "type": "string",
@@ -73,7 +73,8 @@
             "not_tried",
             "rejected",
             "reviewable",
-            "does_not_fit"
+            "does_not_fit",
+            "refused"
           ]
         },
         "text": {

@@ -11,9 +11,10 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from dsgeorref.contexts.result_reporting.domain.lot.readme import UNKNOWN, Lot
+from dsgeorref.contexts.result_reporting.domain.lot.review import Review
 from dsgeorref.contexts.result_reporting.domain.lot.sections import VERDICTS
 
-PROFILE_VERSION = VERSION = "1.0.0"
+PROFILE_VERSION, VERSION = "1.0.0", "1.1.0"
 PARTS = (
     *("images", "reports", "points", "tables", "readme", "page"),
     *(
@@ -92,7 +93,7 @@ def cell(value: Any) -> str:
     return VERDICTS.get(str(value), str(value))
 
 
-def footprints(lot: Lot) -> dict[str, Any]:
+def footprints(lot: Lot, review: Review) -> dict[str, Any]:
     """The extent of each GeoTIFF, with what the table says, for a map."""
     features, used = [], {r["name"]: r for r in lot.references}
     dates = lot.told.get("datas") or {}
@@ -102,7 +103,8 @@ def footprints(lot: Lot) -> dict[str, Any]:
         facts = {key: getattr(photo, key) for key, _ in COLUMNS}
         scene = used.get(photo.reference, {})
         facts |= {"matcher": photo.matcher, "provider": scene.get("provider"),
-                  "acquired": scene.get("acquired"), "date": dates.get(photo.name)}  # fmt: skip
+                  "acquired": scene.get("acquired"), "date": dates.get(photo.name),
+                  "review": review.of(photo.name)}  # fmt: skip
         features.append({
             "type": "Feature", "properties": facts,
             "geometry": {"type": "Polygon", "coordinates": [ring]},

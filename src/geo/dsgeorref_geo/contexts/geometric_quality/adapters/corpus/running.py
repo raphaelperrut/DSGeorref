@@ -56,7 +56,7 @@ from dsgeorref_geo.contexts.reference_discovery.domain import search as rd
 
 from ...domain import corpus
 from ...domain.corpus.records import Asset, Manifest, Pair
-from .checking import Checked, corpus_root, load, selected
+from .checking import Checked, corpus_root, load, selected, told
 from .filesystem import LocalCorpusFiles, OutsideRoot
 from .masking import SUMMARY, masks_of
 
@@ -296,7 +296,7 @@ def run_file(
         checked = Checked(LocalCorpusFiles(base))
         rows = [
             _run_pair(p, manifest, base.resolve(), checked, profile, out, windows, found, external)
-            for p in chosen
+            for p in told("casamento", chosen)
         ]
     except OutsideRoot as error:
         return {"ok": False, "problems": [f"caminho fora da raiz do corpus: {error}"]}, UNUSABLE

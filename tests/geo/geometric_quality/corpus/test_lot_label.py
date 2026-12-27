@@ -9,7 +9,7 @@ import jsonschema
 import numpy as np
 import pytest
 import rasterio
-from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import lot_label
+from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import lot_label, lot_outline
 from dsgeorref_geo.contexts.reference_discovery.adapters.told_places import named_grid
 from rasterio.transform import from_origin
 
@@ -61,6 +61,20 @@ def test_nothing_is_drawn_without_a_photo(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         lot_label.label(tmp_path / "final", tmp_path / "etiqueta", "Lote 1")
     assert not list(tmp_path.rglob("*.pdf"))
+
+
+def test_a_photo_refused_in_the_review_is_not_in_the_box_any_more(tmp_path: Path) -> None:
+    final = tmp_path / "final"
+    final.mkdir()
+    _photo(final, "a", -49.3, -17.1)
+    _photo(final, "b", -48.9, -17.1)
+    decided = {"photos": {"b": {"decision": "refused"}, "a": {"decision": "approved"}}}
+    (tmp_path / "revisao.json").write_text(json.dumps(decided), encoding="utf-8")
+    both = lot_outline.outline(final)[0]
+    _, drawn = lot_label.label(final, tmp_path / "x", "Lote 1", tmp_path / "revisao.json")
+    left = json.loads(drawn.read_text(encoding="utf-8"))["features"][0]["geometry"]["coordinates"]
+    assert (len(both), len(left)) == (2, 1)
+    assert max(x for ring in left for x, _ in ring) < -49.0
 
 
 def test_the_sheets_have_the_names_of_the_national_index() -> None:

@@ -4,7 +4,7 @@
 - **Categoria:** `REV`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-048`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `UX/Quality`
 
 ## Requisito

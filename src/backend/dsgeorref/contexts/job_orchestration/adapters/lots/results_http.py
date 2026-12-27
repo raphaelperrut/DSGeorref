@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 
 from .delivery import zipped
 from .http import ERRORS, Caller
+from .review_http import review_view
 
 PHOTO = {
     "name": "name", "state": "state", "file": "file", "path": "path", "original": "original",
@@ -25,8 +26,16 @@ PHOTO = {
     "errorMostMeters": "error_most_m", "orthophoto": "orthophoto", "pixelMeters": "pixel_m",
     "inliers": "inliers", "points": "points", "reliefMeters": "relief_m",
     "neighboursMeters": "neighbours_m", "reference": "reference", "provider": "provider",
-    "acquired": "acquired", "matcher": "matcher",
+    "acquired": "acquired", "matcher": "matcher", "leansOn": "leans_on",
 }  # fmt: skip
+
+
+def photo_view(photo: Record) -> dict[str, Any]:
+    return {
+        **{told: photo[name] for told, name in PHOTO.items()},
+        **({"state": "none", "reason": None} if photo["state"] == "refused" else {}),
+        "review": review_view(photo["review"]),
+    }
 
 
 def _files(rows: Sequence[tuple[str, int]]) -> list[dict[str, Any]]:
@@ -91,7 +100,7 @@ def _told(app: FastAPI, results: LotResults, web: WebResponses) -> None:
     def photos(request: Request, lotId: UUID) -> Response:
         def told(headers: dict[str, str]) -> Response:
             found = results.photos(Caller(request, False), lotId)
-            rows = None if found is None else [{k: p[v] for k, v in PHOTO.items()} for p in found]
+            rows = None if found is None else [photo_view(p) for p in found]
             return JSONResponse({"data": rows and {"photos": rows}}, headers=headers)
 
         return answer(told)
@@ -122,9 +131,9 @@ def _told(app: FastAPI, results: LotResults, web: WebResponses) -> None:
 def _sent(app: FastAPI, results: LotResults, web: WebResponses) -> None:
     answer = partial(_answer, web)
 
-    def picture(request: Request, lotId: UUID, name: str) -> Response:
+    def picture(request: Request, lotId: UUID, name: str, large: bool = False) -> Response:
         def sent(headers: dict[str, str]) -> Response:
-            path = results.picture(Caller(request, False), lotId, name)
+            path = results.picture(Caller(request, False), lotId, name, large=large)
             kept = headers | {"Cache-Control": "private, max-age=86400"}
             return Response(path.read_bytes(), media_type="image/webp", headers=kept)
 

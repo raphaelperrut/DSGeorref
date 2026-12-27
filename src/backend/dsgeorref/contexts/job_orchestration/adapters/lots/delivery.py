@@ -5,6 +5,7 @@
 folder that was moved or deleted is told as that.
 """
 
+import hashlib
 import os
 import zipfile
 from collections.abc import Iterator, Mapping, Sequence
@@ -33,7 +34,37 @@ def folder(output: str | None) -> Path | None:
 def _facts(where: Path) -> dict[str, Mapping[str, Any]]:
     found = _document(where / QUALITY)
     rows = found.get("features", []) if isinstance(found, dict) else []
-    return {r["properties"]["name"]: r["properties"] for r in rows}
+    return {
+        r["properties"]["name"]: r["properties"] | {"ground": _ground(r.get("geometry"))}
+        for r in rows
+    }
+
+
+def _ground(geometry: Any) -> list[float] | None:
+    """West, south, east and north of a GeoTIFF."""
+    if not isinstance(geometry, dict):
+        return None
+    ring = geometry["coordinates"][0]
+    east, north = [p[0] for p in ring], [p[1] for p in ring]
+    return [min(east), min(north), max(east), max(north)]
+
+
+def facts(output: str | None) -> dict[str, Mapping[str, Any]] | None:
+    """By photo, what the verifier and the scripts found out about each GeoTIFF."""
+    where = folder(output)
+    return None if where is None else _facts(where)
+
+
+def verdict(output: str | None, name: str) -> Any:
+    """The verdict of the verifier on a photo, and the SHA-256 of its file."""
+    where = folder(output)
+    if where is None or name not in _facts(where):
+        return None
+    path = where / f"relatorios/{name}_georref.sgv-verdict.json"
+    found = _document(path)
+    if not isinstance(found, dict):
+        return None
+    return {**found, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
 def photos(output: str | None) -> list[dict[str, Any]] | None:
@@ -41,12 +72,13 @@ def photos(output: str | None) -> list[dict[str, Any]] | None:
     where = folder(output)
     if where is None:
         return None
-    found, facts = _document(where / TABLE), _facts(where)
+    found, known_of = _document(where / TABLE), _facts(where)
     if not isinstance(found, dict):
         return None
     rows = []
     for photo in found["photos"]:
-        known, geo = facts.get(photo["name"], {}), photo["georeferenced"]
+        known = known_of.get(photo["name"], {})
+        geo = photo["georeferenced"] or photo.get("refused")
         rows.append({
             "name": photo["name"],
             "state": STATES.get(str(known.get("verdict")), "ready") if geo else "none",
@@ -55,6 +87,7 @@ def photos(output: str | None) -> list[dict[str, Any]] | None:
             "original": photo["original"]["file"],
             "original_path": photo["original"]["path"],
             "reason": (photo["reason"] or {}).get("code"),
+            "ground": known.get("ground"),
             **{name: known.get(key) for name, key in FACTS.items()},
         })  # fmt: skip
     return rows

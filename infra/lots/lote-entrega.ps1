@@ -97,14 +97,25 @@ foreach ($c in $Cenas) { Write-Host "   $c" }
 foreach ($p in @($achadas.problems)) { Write-Host "   de fora: $p" }
 if (@($achadas.photos_without_scene).Count -gt 0) { Write-Host "   fotos sem CBERS, que seguem para o Landsat: $(@($achadas.photos_without_scene).Count)" }
 
-# A cascata, numa pasta nova
+# A cascata, numa pasta nova; ou a última, se ela parou no meio e é das mesmas fotos (ADR-086)
 $n = 1
 $Cascata = "$SaidaDir\cascata"
 while (Test-Path $Cascata) { $n++; $Cascata = "$SaidaDir\cascata-$n" }
+$Desta = "$Posicoes|$FotosDir|$Lote"
+$Continua = $false
+if ($n -gt 1) {
+    $ultima = if ($n -eq 2) { "$SaidaDir\cascata" } else { "$SaidaDir\cascata-$($n - 1)" }
+    $marca = "$ultima\comecada.txt"
+    if ((Test-Path $marca) -and -not (Test-Path "$ultima\terminada") -and "$(Get-Content -Raw -Encoding utf8 $marca)".Trim() -eq $Desta) {
+        $n--
+        $Cascata = $ultima
+        $Continua = $true
+    }
+}
 $Relativas = @($Cenas | ForEach-Object { $_.Substring($Raiz.Length) })
 & "$PSScriptRoot\lote-cascata.ps1" -Raiz $Raiz -Fotos $FotosDir.Substring($Raiz.Length) -Cenas $Relativas `
     -Decada $Decada -Pack $Pack -PackLoftr $PackLoftr -Projeto $Projeto -Saida $Cascata `
     -Lote "$Lote-$n" -Posicoes $Posicoes -Pastas $Pastas -Alternativas "$SaidaDir\alternativas" `
     -Baixar -Informacoes $Informacoes -Threads $Threads -SemAjuste:$SemAjuste -PackTexto $PackTexto -Mosaico "$Onde\mosaico" `
-    -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim
+    -ReservaGB $ReservaGB -SeguirMesmoAssim:$SeguirMesmoAssim -Continua:$Continua -Desta $Desta
 Write-Host "Entrega: $(& "$PSScriptRoot\lote-saida.ps1" -Cascata $Cascata)"

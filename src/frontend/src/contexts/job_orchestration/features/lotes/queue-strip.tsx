@@ -13,10 +13,12 @@ export function duration(seconds: number): string {
 export const called = ({ lotName, projectName }: LotQueuePlace) =>
   lotName && projectName ? t("queue.lot", { lot: lotName, project: projectName }) : t("queue.private");
 
-/** How far a lot is, by the time gone and the time it should still take. */
+/** How far a lot is, by the time its stages took and the time it should still take. The start of
+ * the lot is not in the sum: it moves when the server is turned off and on again. */
 export function part(lot: Lot, now = Date.now()): number | null {
   if (lot.startedAt === null || lot.remainingSeconds === null) return null;
-  const gone = Math.max(0, (now - Date.parse(lot.startedAt)) / 1000);
+  const gone = lot.stages.reduce((sum, { startedAt, finishedAt }) =>
+    sum + Math.max(0, ((finishedAt ? Date.parse(finishedAt) : now) - Date.parse(startedAt)) / 1000), 0);
   return gone / Math.max(1, gone + lot.remainingSeconds);
 }
 

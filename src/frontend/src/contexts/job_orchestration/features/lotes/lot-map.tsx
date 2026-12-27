@@ -45,19 +45,20 @@ const PLACED = [WHITE, new Style({ stroke: new Stroke({ color: "#00786e", width:
 const PROBABLE = [WHITE, new Style({ stroke: new Stroke({ color: "#8a4d08", width: 2.5, lineDash: [8, 6] }), fill: new Fill({ color: "rgb(138 77 8 / 3%)" }) })];
 const styleOf = (feature: { get: (key: string) => unknown }) => feature.get("state") === "georeferenced" ? PLACED : PROBABLE;
 
-const READY = new Stroke({ color: "#ffffff", width: 2 }), REVIEW = new Stroke({ color: "#ffb35c", width: 3.5, lineDash: [10, 5] });
+const READY = new Stroke({ color: "#ffffff", width: 2 }), REVIEW = new Stroke({ color: "#ffb35c", width: 3.5, lineDash: [10, 5] }),
+  REFUSED = new Stroke({ color: "#ff9d92", width: 2.5, lineDash: [2, 5] });
 const DARK = new Style({ stroke: new Stroke({ color: "rgb(11 42 51 / 75%)", width: 5 }) });
 const LIGHT = new Fill({ color: "rgb(255 255 255 / 1%)" }), OVER = [
   new Style({ stroke: new Stroke({ color: "#ffffff", width: 8 }), zIndex: 9 }),
   new Style({ stroke: new Stroke({ color: "#0b2a33", width: 4.5 }), fill: new Fill({ color: "rgb(255 255 255 / 1%)" }), zIndex: 9 })];
-const DELIVERED = { ready: [DARK, new Style({ stroke: READY, fill: LIGHT })], review: [DARK, new Style({ stroke: REVIEW, fill: LIGHT })] };
+const DELIVERED = { ready: [DARK, new Style({ stroke: READY, fill: LIGHT })], review: [DARK, new Style({ stroke: REVIEW, fill: LIGHT })], refused: [DARK, new Style({ stroke: REFUSED, fill: LIGHT })] };
 const AREA = [new Style({ stroke: new Stroke({ color: "rgb(255 255 255 / 80%)", width: 5 }) }), new Style({ stroke: new Stroke({ color: "#2457a6", width: 2.5 }), fill: new Fill({ color: "rgb(36 87 166 / 8%)" }) })];
 /** The box around the outline of a photo is the one of its GeoTIFF, and of its picture. */
 export function boxOf(outline: number[][]): [number, number, number, number] {
   const x = outline.map(([east = 0]) => east), y = outline.map(([, north = 0]) => north);
   return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)];
 }
-type Kinds = ReadonlyMap<string, "ready" | "review" | "none">;
+type Kinds = ReadonlyMap<string, "ready" | "review" | "refused" | "none">;
 type Told = { kinds: Kinds | undefined; chosen: string | undefined; onChoose: ((name: string) => void) | undefined };
 function styleIn({ kinds, chosen }: Told) {
   return (feature: { get: (key: string) => unknown }) => {
@@ -77,7 +78,8 @@ function build(place: HTMLDivElement, label: HTMLDivElement, offline: () => void
   map.addOverlay(name);
   map.on(["pointermove", "click"] as never, ((event: { type: string; pixel: number[]; coordinate: number[]; dragging?: boolean }) => {
     if (event.dragging) return;
-    const under = map.getFeaturesAtPixel(event.pixel).map(feature => String(feature.get("name")));
+    const under = map.getFeaturesAtPixel(event.pixel).map(feature => feature.get("name") as string | undefined)
+      .filter(found => found !== undefined); // the area of the search has no name
     label.textContent = under.length > 3 ? t("map.many", { names: under.slice(0, 3).join(", "), more: String(under.length - 3) }) : under.join(", ");
     name.setPosition(under.length ? event.coordinate : undefined);
     const { chosen, onChoose } = told.current; // where photos overlap, each click takes the next one
@@ -88,17 +90,16 @@ function build(place: HTMLDivElement, label: HTMLDivElement, offline: () => void
 }
 type Built = ReturnType<typeof build>;
 
-type Given = { lotId: string; found: Found; kinds?: Kinds; chosen?: string; onChoose?: (name: string) => void; arriving?: boolean };
+type Given = { lotId: string; found: Found; kinds?: Kinds; chosen?: string; onChoose?: (name: string) => void; arriving?: boolean; searching?: boolean };
 /** The photos of a lot on the ground. With `kinds`, those of its result, one of them chosen. */
-export default function LotMap({ lotId, found, kinds, chosen, onChoose, arriving }: Given) {
+export default function LotMap({ lotId, found, kinds, chosen, onChoose, arriving, searching }: Given) {
   const told = useRef<Told>({ kinds, chosen, onChoose });
   const place = useRef<HTMLDivElement>(null), label = useRef<HTMLDivElement>(null), built = useRef<Built | null>(null);
   const [streets, setStreets] = useState(false);
   const [offline, setOffline] = useState(false);
   const [clear, setClear] = useState(false);
   const { photos, image, imageComing } = found;
-  // while the images are looked for and matched; in a result they are no longer news
-  const area = kinds || photos.some(photo => photo.state === "georeferenced") ? undefined : found.area?.join();
+  const area = searching ? found.area?.join() : undefined; // only while the images are looked for
   useEffect(() => {
     if (!place.current || !label.current) return;
     const made = built.current = build(place.current, label.current, () => setOffline(true), told);
@@ -150,7 +151,7 @@ export default function LotMap({ lotId, found, kinds, chosen, onChoose, arriving
   }, [streets, lotId]);
   const placed = photos.filter(photo => photo.state === "georeferenced").length, probable = photos.length - placed;
   const kind = (which: string) => photos.filter(photo => kinds?.get(photo.name) === which).length;
-  const legend = (kinds ? [["ready", kind("ready")], ["review", kind("review")], ["probable", photos.length - kind("ready") - kind("review")]] as const
+  const legend = (kinds ? [["ready", kind("ready")], ["review", kind("review")], ["refused", kind("refused")], ["probable", photos.length - kind("ready") - kind("review") - kind("refused")]] as const
     : [["placed", placed], ["probable", probable]] as const).filter(([, n]) => n);
   const note = streets ? offline && t("map.offline") : !image && photos.length > 0 && t(imageComing ? "map.coming" : "map.none");
   return (

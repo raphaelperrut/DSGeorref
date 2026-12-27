@@ -340,6 +340,7 @@ contracts/contexts/result_reporting/geo/resultados-por-imagem/examples/image-res
 contracts/contexts/result_reporting/geo/resultados-por-imagem/examples/image-results.example.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-por-imagem/examples/image-results.example.csv,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-do-lote/README.md,BC-012,contexts,VERSIONED,NO
+contracts/contexts/result_reporting/geo/resultados-do-lote/lot-review.schema.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-do-lote/lot-results.schema.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-do-lote/lot-report.schema.json,BC-012,contexts,VERSIONED,NO
 contracts/contexts/result_reporting/geo/resultados-do-lote/export-profile.schema.json,BC-012,contexts,VERSIONED,NO

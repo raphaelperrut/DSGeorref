@@ -26,6 +26,11 @@ class LotStore(Protocol):
     def remember(
         self, operation: str, actor: UUID, key: str, payload: Record, lot_id: UUID
     ) -> None: ...
+    def reviews(self, lot_id: UUID) -> list[Record]:
+        """The last decision on each photo of the lot."""
+        ...
+
+    def review(self, decision: Record) -> None: ...
 
 
 LotUnitOfWork = Callable[[], AbstractContextManager[LotStore]]

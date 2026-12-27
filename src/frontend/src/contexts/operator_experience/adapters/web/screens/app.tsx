@@ -1,7 +1,7 @@
 import { StrictMode, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Administration, ChoosePassword, MyAccount, SignIn } from "../../../../identity_access/features/contas";
-import { History, LotPage, NewLot, QueueStrip } from "../../../../job_orchestration/features/lotes";
+import { History, LotPage, NewLot, QueueStrip, Review } from "../../../../job_orchestration/features/lotes";
 import { ProjectForm, Projects } from "../../../../project_workspace/features/projetos";
 import type { OwnAccount } from "../../../contracts/openapi/generated";
 import { getAuthSession } from "../../../contracts/openapi/generated/sdk.gen";
@@ -66,7 +66,8 @@ function Screen({ path, account, onChange, onLeave }:
   const [, project, place] = /^\/projetos\/([0-9a-f-]{36})\/(editar|novo-lote)$/.exec(path) ?? [];
   if (project && place === "editar") return <ProjectForm key={project} account={account} projectId={project} />;
   if (project) return <><QueueStrip /><NewLot key={project} account={account} projectId={project} /></>;
-  const [, lot] = /^\/lotes\/([0-9a-f-]{36})$/.exec(path) ?? [];
+  const [, lot, review] = /^\/lotes\/([0-9a-f-]{36})(\/revisao)?$/.exec(path) ?? [];
+  if (lot && review) return <Review key={lot} account={account} lotId={lot} />;
   if (lot) return <LotPage key={lot} account={account} lotId={lot} />;
   if (path === "/historico") return <History account={account} />;
   if (path === "/conta") return <MyAccount account={account} onChange={onChange} onLeave={onLeave} />;

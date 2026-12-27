@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import psycopg
 import pytest
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
+from dsgeorref.contexts.job_orchestration.application.lots.runner import _stages
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
 
@@ -158,6 +159,22 @@ def test_a_lot_that_stops_says_why_and_goes_on_from_the_same_folder(desk):
     from dsgeorref.contexts.job_orchestration.application.lots.service import history
 
     assert history([ended]) == [(5, {})]
+
+
+def test_the_time_of_a_stage_goes_on_from_what_it_had_taken():
+    def minute(m):
+        return f"2026-12-27T12:{m:02d}:00+00:00"
+
+    before = [{"stage": "mosaic", "startedAt": minute(0), "finishedAt": minute(4), "again": True},
+              {"stage": "matching", "startedAt": minute(4), "finishedAt": minute(14),
+               "again": True}]  # fmt: skip
+    now = _stages(before, "mosaic", minute(30))
+    assert _stages(now, "mosaic", minute(31)) is now  # not begun once more at each look
+    now = _stages(now, "matching", minute(31))
+    # the 4 minutes and the one of now; and the 10 minutes of the matching are still there
+    assert [(s["stage"], s["startedAt"]) for s in now] == [
+        ("mosaic", minute(26)), ("matching", minute(21))]  # fmt: skip
+    assert now[0]["finishedAt"] == minute(31) and "finishedAt" not in now[1]
 
 
 def test_turning_the_server_off_and_on_goes_on_with_the_same_lot(desk):

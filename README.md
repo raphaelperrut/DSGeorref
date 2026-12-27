@@ -2,6 +2,25 @@
 
 O DSGeorref é um sistema e webservice Python/FastAPI voltado ao georreferenciamento de imagens antigas ou atuais que não possuem referência espacial confiável. O projeto busca transformar essas imagens em resultados verificáveis, rastreáveis e reproduzíveis, com uma arquitetura preparada para processamento individual e em lote, validação geométrica, revisão assistida e operação governada.
 
+## O que o sistema já faz
+
+O DSGeorref roda num servidor da própria organização e é usado pelo navegador. A pessoa aponta uma pasta de fotografias aéreas antigas, sem coordenadas, e recebe GeoTIFFs em SIRGAS 2000, com a precisão estimada de cada uma e o motivo das que não deram.
+
+1. **Junta as fotos** do lote num mosaico, sem precisar saber onde elas caem.
+2. **Procura o lugar** nas 3.055 folhas 1:100.000 do Brasil, comparando o mosaico com imagens Landsat.
+3. **Baixa as imagens de satélite** daquele lugar, do CBERS-4A e do Landsat.
+4. **Casa cada foto** com as imagens, por IA (LightGlue e LoFTR), corrige o relevo e a câmera, e confere o resultado com regras geométricas. A IA propõe pontos; quem aceita ou rejeita é o verificador.
+5. **Usa as fotos vizinhas** já prontas para posicionar as que faltam.
+6. **Entrega** uma pasta com as GeoTIFFs, os relatórios, a tabela de todas as fotos e um PDF para a caixa das originais. As fotos em dúvida ficam para uma pessoa aprovar ou recusar, sobre a imagem de satélite.
+
+Num lote de 14 fotos da década de 1960, sem dizer onde elas caem, a busca no Brasil inteiro levou 20 minutos até a folha certa, em Piracanjuba (GO).
+
+Os números de precisão são medidos contra as imagens de satélite, não no terreno: servem para comparar e triar, não para enquadrar um produto em norma. Para instalar, veja [infra/server](infra/server/README.md); para rodar pelo PowerShell, [infra/lots](infra/lots/README.md).
+
+## Etapa atual e próximos passos
+
+Os sprints 1 a 8 estão concluídos, cada um com a sua tag. O sprint 9, das telas, está no fim: faltam o guia do usuário e a prova com um lote real, do começo ao fim, pelas telas. Depois vêm os resultados versionados e reproduzíveis (10), a operação, a segurança e as cópias de segurança (11), e a instalação e a publicação da versão 1.0 (12). O estado de cada épico está nas [issues](https://github.com/raphaelperrut/DSGeorref/issues).
+
 ## Visão geral
 
 A visão do produto combina referências raster ou tileadas, locais ou externas — incluindo MBTiles quando aplicável — com busca provável, correspondências, consenso espacial e área de interesse (AOI) explícita. A geometria resultante passa por verificação forte e fail-closed; a homografia projetiva é o modelo canônico previsto para a estimação geométrica.

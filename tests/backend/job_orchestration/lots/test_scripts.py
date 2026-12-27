@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 
 import pytest
-from dsgeorref.contexts.job_orchestration.adapters.lots import process
+from dsgeorref.contexts.job_orchestration.adapters.lots import process, reviewed
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Server
 from dsgeorref.contexts.job_orchestration.domain.lots import stages
 from dsgeorref.contexts.job_orchestration.domain.lots.model import folder_name
@@ -62,6 +62,25 @@ def test_a_lot_only_goes_forward():
     assert seen[3] == ("mosaic", None, 5, 10) and seen[5] == ("search", None, 50, 3055)
     assert seen[6] == seen[5] and seen[7][2:] == (None, None)
     assert seen[9] == ("imagery", None, 50, 100) and seen[11] == ("matching", 2, None, None)
+
+
+def test_the_matching_says_the_images_and_what_it_does_now():
+    now, seen = stages.Progress(), []
+    for line in (
+        "=== continua de onde parou: rodada-0", "== lot-manifest -> a", "casamento: 3/14 fotos",
+        "== georef-estimation-sweep -> b", "-- rodada 1", "-- fonte landsat-tm",
+        "== georef-render -> c", "arquivos: 5/8 fotos", "== lot-report -> d",
+    ):  # fmt: skip
+        now = now.after(line)
+        seen.append((now.source, now.round, now.doing, now.done))
+    assert seen[1:4] == [("cbers4a-wpm-pan", None, "preparing", None),
+                         ("cbers4a-wpm-pan", None, "preparing", 3),
+                         ("cbers4a-wpm-pan", None, "first_ai", None)]  # fmt: skip
+    assert seen[4][0] is None and seen[7] == ("landsat-tm", 1, "writing", 5)
+    assert seen[8] == ("landsat-tm", 1, "writing", None) and now.resumed
+    text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "infra/lots").glob("*.ps1"))
+    assert stages.GOES_ON in text and "-- fonte " in text
+    assert all(command in text for command in stages.DOING), "um comando que nenhum roteiro chama"
 
 
 def test_a_name_becomes_a_folder_any_windows_accepts():
@@ -140,6 +159,34 @@ def test_the_script_of_the_server_runs_the_whole_lot(copy, tmp_path, monkeypatch
     assert kept.splitlines() == said
     everything = "".join(p.read_text("utf-8") for p in output.iterdir() if p.is_file())
     assert EMAIL not in everything  # it goes by the environment alone
+
+
+def test_the_output_folder_is_made_again_with_the_review(copy, tmp_path, monkeypatch):
+    for name in ("lote-exportar.ps1", "lote-saida.ps1"):
+        shutil.copy(ROOT / "infra/lots" / name, copy / "infra/lots")
+    python = copy / ".venv/Scripts/python"
+    made = '{"packages": [{"id": "entrega", "status": "made"}]}'
+    python.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{tmp_path}/pedido"\n'
+                      f"echo '{made}'\n")  # fmt: skip
+    monkeypatch.setattr(reviewed, "ROOT", copy)
+    lot = tmp_path / "saida/Lote 1"
+    for k, name in enumerate(("cascata", "cascata-2", "cascata-4")):
+        (lot / name / "entrega/final").mkdir(parents=True)
+        (lot / name / "entrega/final/a_georref.render.json").write_text("{}")
+        told = lot / name / "completar.json"
+        places = "posicoes-que-faltam.json" if k == 2 else "posicoes.json"
+        order = {"Lote": "lote-1", "Alternativas": str(lot / "x"), "Posicoes": str(lot / places)}
+        told.write_text(json.dumps(order))
+        os.utime(told, (1_800_000_000 + k, 1_800_000_000 + k))
+    (lot / "cascata-3").mkdir()  # one that did not end
+    (lot / "revisao.json").write_text("{}")
+    assert reviewed.export(lot)
+    asked = (tmp_path / "pedido").read_text("utf-8").splitlines()
+    assert Path(asked[asked.index("lot-package") + 1].replace("\\", "/")).parts[-3] == "cascata-2"
+    assert Path(asked[asked.index("--review") + 1]) == lot / "revisao.json"
+    assert asked[asked.index("--folder-name") + 1] == "entrega"
+    assert "=== pasta de saída" in (lot / "registro.txt").read_text("utf-8")
+    assert not reviewed.export(tmp_path / "sem lote")
 
 
 def test_the_reason_of_a_stop_comes_whole(copy, tmp_path, monkeypatch):

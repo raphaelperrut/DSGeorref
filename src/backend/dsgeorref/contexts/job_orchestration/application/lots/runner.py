@@ -10,6 +10,7 @@ import queue
 import threading
 import time
 from dataclasses import asdict, dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -83,10 +84,13 @@ class Runner:
             now = store.get(lot["id"], lock=True)
             if now is None or now["state"] != "running":
                 return
+            # the last time it was heard of: the server may have been off since then
+            stages = {"stages": _closed(now["stages"], now["updated_at"].isoformat())}
             if now["cancel_requested"]:
-                store.update(now, {"state": "cancelled", "finished_at": store.now()})
+                ended = {"state": "cancelled", "finished_at": store.now()}
+                store.update(now, {**ended, **stages})
             else:
-                store.update(now, {"state": "queued", "process_id": None})
+                store.update(now, {"state": "queued", "process_id": None, **stages})
 
     def run_next(self) -> bool:
         with self.uow() as store:
@@ -96,14 +100,14 @@ class Runner:
             lot = store.get(waiting[0]["id"], lock=True)
             if lot is None or lot["state"] != "queued":
                 return True
-            server = self.around.server()
+            server, heard = self.around.server(), lot["updated_at"].isoformat()
             begun = {
                 "state": "running",
                 "started_at": store.now(),
                 "process_id": None,
                 "output_path": lot["output_path"] or str(self._output(server.paths["output"], lot)),
                 "progress": {"gpu": server.gpu},
-                "stages": [{**s, "again": True} for s in lot["stages"]],
+                "stages": [{**s, "again": True} for s in _closed(lot["stages"], heard)],
             }
             lot = store.update(lot, begun)
         try:
@@ -183,7 +187,9 @@ class Runner:
             heard.error = line[len(TOLD_ERROR) :]
             return
         after = heard.progress.after(line)
-        if after.stage != heard.progress.stage or after.round != heard.progress.round:
+        if any(
+            getattr(after, k) != getattr(heard.progress, k) for k in ("stage", "round", "doing")
+        ):
             heard.written = 0.0  # a new stage is seen at once
         heard.progress = after
 
@@ -219,12 +225,12 @@ class Runner:
             if row is None or row["state"] != "running":
                 return
             now = store.now()
-            ending: dict[str, Any] = {"finished_at": now, "process_id": None}
+            stages = _closed(row["stages"], now.isoformat())
+            ending: dict[str, Any] = {"finished_at": now, "process_id": None, "stages": stages}
             if cancelled or (exit_code != 0 and row["cancel_requested"]):
                 ending |= {"state": "cancelled"}
             elif exit_code == 0:
-                stages = _closed(row["stages"], now.isoformat())
-                ending |= {"state": "succeeded", "stages": stages}
+                ending |= {"state": "succeeded"}
             else:
                 known, text = failure(told)
                 ending |= {"state": "failed", "failure_code": code or known, "failure_text": text}
@@ -261,9 +267,16 @@ def _closed(stages: list[Record], at: str) -> list[Record]:
 
 
 def _stages(stages: list[Record], stage: str | None, at: str) -> list[Record]:
-    """The stages gone through, with the times. One started again takes the place it had."""
-    if stage is None or (stages and stages[-1]["stage"] == stage and not stages[-1].get("again")):
+    """The stages gone through, with the times. One started again takes the place it had, and
+    keeps the time it had already taken."""
+    if stage is None or (
+        stages and stages[-1]["stage"] == stage and not stages[-1].get("finishedAt")
+    ):
         return stages
     before = [s for s in stages if s["stage"] != stage]
+    start = datetime.fromisoformat(at)
+    for past in _closed([s for s in stages if s["stage"] == stage], at):
+        ended, began = (datetime.fromisoformat(past[k]) for k in ("finishedAt", "startedAt"))
+        start -= ended - began
     again = {"again": True} if len(before) < len(stages) else {}
-    return [*_closed(before, at), {"stage": stage, "startedAt": at, **again}]
+    return [*_closed(before, at), {"stage": stage, "startedAt": start.isoformat(), **again}]
