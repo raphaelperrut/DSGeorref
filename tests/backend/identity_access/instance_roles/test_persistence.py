@@ -193,7 +193,7 @@ def test_existing_schema_populated_rollback_refuses_data_loss(runtime):
     with psycopg.connect(r.dsn) as connection:
         assert (
             connection.execute("SELECT version_num FROM identity.alembic_version").fetchone()[0]
-            == "identity_admin_drain_v4"
+            == "identity_profiles_v5"
         )
 
 

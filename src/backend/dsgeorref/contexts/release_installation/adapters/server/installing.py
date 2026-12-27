@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from importlib import import_module
 from pathlib import Path
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import psycopg
 from dsgeorref.contexts.release_installation.domain.server.config import (
@@ -56,7 +56,7 @@ def path_problem(name: str, path: Path) -> str | None:
         except OSError:
             return "path_create"
         return None
-    return None if _there(name, path) else "path_missing"
+    return None if there(name, path) else "path_missing"
 
 
 def check_paths(config: ServerConfig) -> None:
@@ -64,10 +64,10 @@ def check_paths(config: ServerConfig) -> None:
         path = Path(config.paths[name])
         problem = path_problem(name, path)
         if problem is not None:
-            raise SetupError(problem, path=path)
+            raise SetupError(problem, path=path, name=name)
 
 
-def _there(name: str, path: Path) -> bool:
+def there(name: str, path: Path) -> bool:
     return path.is_file() if name == "mosaic" else path.is_dir()
 
 
@@ -143,6 +143,30 @@ def _administrator(
     return True
 
 
+def recover(folder: Path, code: str, password: str) -> str:
+    """A new password for the administrator who has the recovery code; the code then changes.
+
+    Being on the server with its secrets is the ceremony; the code is still required."""
+    config, secrets = installed(folder)
+    check_people("admin", password)
+    models = import_module(f"{IDENTITY}.domain.local_identity.models")
+    recovery = import_module(f"{IDENTITY}.application.local_identity.recovery")
+    composed = serving.composition(folder, config, secrets, None)
+    with composed.tx.access.uow() as store:
+        state = store.get("bootstrap", {"singleton": True})
+        account = store.get("accounts", {"id": state["administrator_id"]}) if state else None
+    if account is None:
+        raise SetupError("not_installed", path=folder)
+    ceremony = recovery.AdministrativeRecovery(composed.tx, lambda _account, _ceremony: True)
+    try:
+        following = ceremony.recover(account["id"], code.strip(), password, uuid4())
+    except models.Denied as error:
+        refused = "recovery_same" if error.code == "password_policy_failed" else "recovery_code"
+        raise SetupError(refused) from None
+    files.private(folder / files.RECOVERY, f"{account['username']}\n{following}\n".encode())
+    return str(account["username"])
+
+
 def installed(folder: Path) -> tuple[ServerConfig, dict[str, str]]:
     config, secrets = files.read_config(folder), files.read_secrets(folder)
     if config is None or secrets is None:
@@ -174,7 +198,7 @@ def check(folder: Path) -> tuple[dict[str, Any], int]:
         "database": database.answers(config.database, password),
         "administrator": _administered(config, password),
         "certificate": days is not None and days > 0,
-        **{f"path_{name}": _there(name, Path(config.paths[name])) for name in PATHS},
+        **{f"path_{name}": there(name, Path(config.paths[name])) for name in PATHS},
     }
     ok = all(found.values())
     report = {

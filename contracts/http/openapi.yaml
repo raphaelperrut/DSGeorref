@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.20.0
+  version: 2.21.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -313,6 +313,81 @@ paths:
       parameters:
       - $ref: '#/components/parameters/IdempotencyKey'
       - $ref: '#/components/parameters/IfMatch'
+      x-bounded-context: BC-002
+    get:
+      tags:
+      - API-001
+      summary: Auth Session
+      operationId: get_auth_session
+      x-contract-status: FROZEN
+      x-required-permission: own_account:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAuthSessionResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
       x-bounded-context: BC-002
   /auth/tokens:
     post:
@@ -10382,6 +10457,782 @@ paths:
               redactionProfile: example
               includeLogsHours: example
       x-bounded-context: BC-014
+  /auth/password:
+    put:
+      tags:
+      - API-001
+      summary: Auth Password
+      operationId: put_auth_password
+      x-contract-status: FROZEN
+      x-required-permission: own_account:update
+      x-error-codes:
+      - validation_failed
+      - password_policy_failed
+      - unauthorized
+      - invalid_credentials
+      - forbidden
+      - conflict
+      - rate_limited
+      - account_locked
+      - internal_error
+      x-idempotency: required
+      responses:
+        '204':
+          description: Operação concluída sem corpo.
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+                password_policy_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/password_policy_failed
+                    title: password policy failed
+                    status: 422
+                    code: password_policy_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+                invalid_credentials:
+                  value:
+                    type: https://dsgeorref.local/problems/invalid_credentials
+                    title: invalid credentials
+                    status: 401
+                    code: invalid_credentials
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+                account_locked:
+                  value:
+                    type: https://dsgeorref.local/problems/account_locked
+                    title: account locked
+                    status: 429
+                    code: account_locked
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutAuthPasswordRequest'
+      x-bounded-context: BC-002
+  /auth/account:
+    put:
+      tags:
+      - API-001
+      summary: Auth Account
+      operationId: put_auth_account
+      x-contract-status: FROZEN
+      x-required-permission: own_account:update
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - conflict
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PutAuthAccountResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutAuthAccountRequest'
+      x-bounded-context: BC-002
+  /admin/accounts:
+    get:
+      tags:
+      - API-010
+      summary: Admin Accounts
+      operationId: get_admin_accounts
+      x-contract-status: FROZEN
+      x-required-permission: account:list
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAdminAccountsResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      x-bounded-context: BC-002
+    post:
+      tags:
+      - API-010
+      summary: Admin Accounts
+      operationId: post_admin_accounts
+      x-contract-status: FROZEN
+      x-required-permission: account:create
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - conflict
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '201':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostAdminAccountsResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostAdminAccountsRequest'
+      x-bounded-context: BC-002
+  /admin/accounts/{accountId}/password:
+    post:
+      tags:
+      - API-010
+      summary: Admin Accounts Accountid Password
+      operationId: post_admin_accounts_accountid_password
+      x-contract-status: FROZEN
+      x-required-permission: account:reset_password
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostAdminAccountsAccountidPasswordResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: accountId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-bounded-context: BC-002
+  /admin/server:
+    get:
+      tags:
+      - API-010
+      summary: Admin Server
+      operationId: get_admin_server
+      x-contract-status: FROZEN
+      x-required-permission: server:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAdminServerResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      x-bounded-context: BC-015
+    put:
+      tags:
+      - API-010
+      summary: Admin Server
+      operationId: put_admin_server
+      x-contract-status: FROZEN
+      x-required-permission: server:update
+      x-error-codes:
+      - validation_failed
+      - folder_unavailable
+      - unauthorized
+      - forbidden
+      - conflict
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PutAdminServerResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+                folder_unavailable:
+                  value:
+                    type: https://dsgeorref.local/problems/folder_unavailable
+                    title: folder unavailable
+                    status: 422
+                    code: folder_unavailable
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PutAdminServerRequest'
+      x-bounded-context: BC-015
 components:
   securitySchemes:
     sessionCookie:
@@ -13748,4 +14599,273 @@ components:
           $ref: '#/components/schemas/SupportBundle'
       required:
       - data
+    OwnAccount:
+      type: object
+      title: OwnAccount
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        administrator:
+          type: boolean
+        temporaryPassword:
+          type: boolean
+        inpeEmail:
+          type:
+          - string
+          - 'null'
+          description: 'Mascarado: nunca volta inteiro.'
+        expiresAt:
+          type: string
+          format: date-time
+        revision:
+          type: integer
+          minimum: 1
+        csrfToken:
+          type: string
+          minLength: 32
+      required:
+      - userId
+      - username
+      - displayName
+      - administrator
+      - temporaryPassword
+      - inpeEmail
+      - expiresAt
+      - revision
+      - csrfToken
+    AccountSummary:
+      type: object
+      title: AccountSummary
+      additionalProperties: false
+      properties:
+        userId:
+          type: string
+          format: uuid
+        username:
+          type: string
+        displayName:
+          type: string
+        administrator:
+          type: boolean
+      required:
+      - userId
+      - username
+      - displayName
+      - administrator
+    IssuedAccount:
+      type: object
+      title: IssuedAccount
+      additionalProperties: false
+      properties:
+        account:
+          $ref: '#/components/schemas/AccountSummary'
+        password:
+          type: string
+          description: Senha provisória, mostrada só nesta resposta.
+      required:
+      - account
+      - password
+    ServerFolder:
+      type: object
+      title: ServerFolder
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          enum:
+          - output
+          - analysis
+          - mosaic
+          - terrain
+          - sparse_model
+          - semidense_model
+        path:
+          type: string
+        found:
+          type: boolean
+        freeBytes:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+      required:
+      - name
+      - path
+      - found
+      - freeBytes
+    ServerStatus:
+      type: object
+      title: ServerStatus
+      additionalProperties: false
+      properties:
+        address:
+          type: string
+        language:
+          type: string
+          enum:
+          - pt-BR
+          - en
+        folders:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServerFolder'
+        gpu:
+          type:
+          - string
+          - 'null'
+      required:
+      - address
+      - language
+      - folders
+      - gpu
+    GetAuthSessionResponse:
+      type: object
+      title: GetAuthSessionResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/OwnAccount'
+      required:
+      - data
+    PutAuthPasswordRequest:
+      type: object
+      title: PutAuthPasswordRequest
+      additionalProperties: false
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 12
+      required:
+      - currentPassword
+      - newPassword
+      description: Request específico de put_auth_password.
+    PutAuthAccountResponse:
+      type: object
+      title: PutAuthAccountResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/OwnAccount'
+      required:
+      - data
+    PutAuthAccountRequest:
+      type: object
+      title: PutAuthAccountRequest
+      additionalProperties: false
+      properties:
+        inpeEmail:
+          type:
+          - string
+          - 'null'
+          maxLength: 254
+      required:
+      - inpeEmail
+      description: Request específico de put_auth_account.
+    GetAdminAccountsResponse:
+      type: object
+      title: GetAdminAccountsResponse
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccountSummary'
+        page:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - page
+    PostAdminAccountsResponse:
+      type: object
+      title: PostAdminAccountsResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/IssuedAccount'
+      required:
+      - data
+    PostAdminAccountsRequest:
+      type: object
+      title: PostAdminAccountsRequest
+      additionalProperties: false
+      properties:
+        username:
+          type: string
+          minLength: 3
+          maxLength: 60
+          pattern: ^[a-z0-9][a-z0-9._-]*$
+        displayName:
+          type: string
+          minLength: 1
+          maxLength: 80
+      required:
+      - username
+      - displayName
+      description: Request específico de post_admin_accounts.
+    PostAdminAccountsAccountidPasswordResponse:
+      type: object
+      title: PostAdminAccountsAccountidPasswordResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/IssuedAccount'
+      required:
+      - data
+    GetAdminServerResponse:
+      type: object
+      title: GetAdminServerResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/ServerStatus'
+      required:
+      - data
+    PutAdminServerResponse:
+      type: object
+      title: PutAdminServerResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/ServerStatus'
+      required:
+      - data
+    PutAdminServerRequest:
+      type: object
+      title: PutAdminServerRequest
+      additionalProperties: false
+      properties:
+        output:
+          type: string
+          minLength: 1
+        analysis:
+          type: string
+          minLength: 1
+        mosaic:
+          type: string
+          minLength: 1
+        terrain:
+          type: string
+          minLength: 1
+        sparse_model:
+          type: string
+          minLength: 1
+        semidense_model:
+          type: string
+          minLength: 1
+      required:
+      - output
+      - analysis
+      - mosaic
+      - terrain
+      - sparse_model
+      - semidense_model
+      description: Request específico de put_admin_server.
 x-ddd-context-map: docs/02-architecture/ddd/DDD-040-CONTEXT-MAP.md

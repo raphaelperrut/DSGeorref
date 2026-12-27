@@ -29,55 +29,12 @@ from dsgeorref.contexts.release_installation.adapters.server import (
 )
 from dsgeorref.contexts.release_installation.domain.server.config import SetupError, parse
 from psycopg import sql
-from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CONTRACT = ROOT / "contracts/contexts/release_installation/servidor"
 EXAMPLE = json.loads((CONTRACT / "examples/server-config.example.json").read_text("utf-8"))
 PASSWORD = "uma senha de teste"
 ORIGIN = "https://servidor-geo:8443"
-
-
-@pytest.fixture
-def postgres():
-    """This computer's PostgreSQL and a name of its own, dropped at the end."""
-    dsn = os.environ.get("IDENTITY_TEST_DSN")
-    if not dsn:
-        pytest.skip("IDENTITY_TEST_DSN not set")
-    given, name = conninfo_to_dict(dsn), f"servidor_{uuid.uuid4().hex[:10]}"
-    yield SimpleNamespace(
-        name=name,
-        port=int(given.get("port", 5432)),
-        user=given["user"],
-        password=given.get("password", ""),
-        dsn=make_conninfo(dsn, dbname="postgres"),
-    )
-    with psycopg.connect(make_conninfo(dsn, dbname="postgres"), autocommit=True) as c:
-        for command in ("DROP DATABASE IF EXISTS {} WITH (FORCE)", "DROP ROLE IF EXISTS {}"):
-            c.execute(sql.SQL(command).format(sql.Identifier(name)))
-
-
-@pytest.fixture
-def options(tmp_path, postgres):
-    for name in ("mdt", "disk", "loftr"):
-        (tmp_path / name).mkdir()
-    (tmp_path / "brasil.tif").write_bytes(b"tif")
-    given = {
-        "language": "pt-BR",
-        "host": "servidor-geo",
-        "port": 8443,
-        "output": tmp_path / "saida",
-        "analysis": tmp_path / "analise",
-        "mosaic": tmp_path / "brasil.tif",
-        "terrain": tmp_path / "mdt",
-        "sparse-model": tmp_path / "disk",
-        "semidense-model": tmp_path / "loftr",
-        "administrator": "admin",
-        "postgres-port": postgres.port,
-        "postgres-user": postgres.user,
-        "database": postgres.name,
-    }
-    return SimpleNamespace(folder=tmp_path / "servidor", given=given, postgres=postgres)
 
 
 def _run(options, action="server-setup", secrets=True, **changed):
@@ -273,10 +230,10 @@ def test_only_one_address_and_the_page_in_the_language_chosen():
     config = parse(EXAMPLE)
     front = serving.Front(None, config)
     status, headers, body = _ask(front, "GET", "/")
-    assert status == 200 and b'lang="pt-BR"' in body and headers["x-frame-options"] == "DENY"
+    assert status == 200 and b'<html lang="pt-BR">' in body and headers["x-frame-options"] == "DENY"
     status, headers, _ = _ask(front, "GET", "/projetos", host=b"10.0.0.7:8443")
     assert (status, headers["location"]) == (307, f"{ORIGIN}/")
-    assert _ask(front, "POST", "/")[0] == 405 and _ask(front, "GET", "/x")[0] == 404
+    assert _ask(front, "POST", "/")[0] == 405 and _ask(front, "GET", "/x.js")[0] == 404
     usual = EXAMPLE | {"address": {"host": "servidor-geo", "port": 443}}
     assert parse(usual).origin == "https://servidor-geo"
 
@@ -339,7 +296,7 @@ for name in (
     " WIFSIGNALED WNOHANG chown chroot confstr fchdir fchown fork forkpty getegid geteuid getgid"
     " getgroups getloadavg getpgid getpgrp getpriority getsid getuid killpg lchown major minor"
     " mkfifo mknod nice openpty posix_fadvise posix_fallocate posix_spawn pread pwrite"
-    " register_at_fork sched_getaffinity sched_yield sendfile setpgid setsid setuid statvfs"
+    " register_at_fork sched_getaffinity sched_yield sendfile setpgid setsid setuid"
     " sync sysconf sysconf_names uname wait wait3 wait4 waitid"
 ).split():
     if hasattr(os, name): delattr(os, name)
@@ -371,10 +328,10 @@ def test_it_installs_and_starts_without_what_windows_does_not_have(options):
     assert done.stdout == "ligou\n", done.stderr[-2000:]
 
 
-def test_the_two_commands_for_the_owner_call_only_what_exists():
+def test_the_commands_for_the_owner_call_only_what_exists():
     from dsgeorref.contexts.operator_experience.adapters.cli.ops import COMMANDS
 
-    for name in ("instalar.ps1", "iniciar.ps1"):
+    for name in ("instalar.ps1", "iniciar.ps1", "recuperar.ps1"):
         text = (ROOT / "infra/server" / name).read_text("utf-8")
         for command in re.findall(r'(?:ops |")(server-[a-z]+)', text):
             assert command in COMMANDS

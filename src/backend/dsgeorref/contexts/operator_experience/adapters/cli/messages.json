@@ -2408,6 +2408,10 @@
       "en": "turns the installed server on (EPIC-113)",
       "pt-BR": "liga o servidor instalado (EPIC-113)"
     },
+    "cmd.ops.server-recover": {
+      "en": "Give the administrator a new password, with the recovery code",
+      "pt-BR": "Dar uma senha nova ao administrador, com o código de recuperação"
+    },
     "ask.server_host": {
       "en": "Name or IP address of this computer on the network",
       "pt-BR": "Nome ou endereço IP deste computador na rede"
@@ -2447,6 +2451,10 @@
     "ask.server_password": {
       "en": "Password of the administrator of DSGeorref (at least 12 characters; nothing shows while you type)",
       "pt-BR": "Senha do administrador do DSGeorref (pelo menos 12 caracteres; nada aparece enquanto você digita)"
+    },
+    "ask.server_recovery": {
+      "en": "Recovery code of the administrator",
+      "pt-BR": "Código de recuperação do administrador"
     },
     "ask.server_again": {
       "en": "The same password again",
@@ -2491,6 +2499,10 @@
     "server.recovery": {
       "en": "Recovery code of the administrator: {path}. Keep a copy outside this computer and delete the file.",
       "pt-BR": "Código de recuperação do administrador: {path}. Guarde uma cópia fora deste computador e apague o arquivo."
+    },
+    "server.recovered": {
+      "en": "New password saved for {user}. Whoever was signed in as the administrator has to sign in again, and the recovery code changed.",
+      "pt-BR": "Senha nova salva para {user}. Quem estava dentro como administrador precisa entrar de novo, e o código de recuperação mudou."
     },
     "server.on": {
       "en": "Server on at {address}. Close this window or press Ctrl+C to turn it off.",
@@ -2575,6 +2587,18 @@
     "server.error_certificate": {
       "en": "The certificate is missing or is not for this address. Run the installation again: accounts stay as they are.",
       "pt-BR": "O certificado falta ou não é deste endereço. Rode a instalação de novo: as contas continuam como estão."
+    },
+    "server.error_recovery_same": {
+      "en": "The new password is the same as the current one. Choose another.",
+      "pt-BR": "A senha nova é igual à atual. Escolha outra."
+    },
+    "server.error_recovery_code": {
+      "en": "This is not the current recovery code. Nothing changed.",
+      "pt-BR": "Este não é o código de recuperação atual. Nada mudou."
+    },
+    "server.error_screens": {
+      "en": "The screens are not in {path}. Run git pull again.",
+      "pt-BR": "As telas não estão em {path}. Rode o git pull de novo."
     },
     "server.error_private": {
       "en": "Could not close {path} to the other users of Windows.",

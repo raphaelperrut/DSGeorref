@@ -6,9 +6,14 @@ export default defineConfig(({ command }) => {
   const server = backend ? identityServer(backend) : { host: "127.0.0.1" };
   return {
     build: {
-      outDir: "../../node_modules/.cache/frontend-stage-a-dist",
+      // Committed: the server serves these files, and the computer it is installed on needs
+      // no Node. `pnpm build:check` refuses a build that is not the one of the sources.
+      outDir: "dist",
       emptyOutDir: true,
-      manifest: true,
+      assetsInlineLimit: 0,
+      rolldownOptions: { output: {
+        entryFileNames: "assets/app.js", chunkFileNames: "assets/[name].js", assetFileNames: "assets/[name][extname]",
+      } },
     },
     define: { "import.meta.env.VITE_IDENTITY_DEV": JSON.stringify(Boolean(backend)) },
     server,

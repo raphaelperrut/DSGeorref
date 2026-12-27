@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { DeleteAuthSessionData, DeleteAuthSessionErrors, DeleteAuthSessionResponses, GetAcquisitionsIdData, GetAcquisitionsIdErrors, GetAcquisitionsIdResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminGovernorData, GetAdminGovernorErrors, GetAdminGovernorResponses, GetAdminHealthData, GetAdminHealthErrors, GetAdminHealthResponses, GetAdminJobsJobidSchedulerBundleData, GetAdminJobsJobidSchedulerBundleErrors, GetAdminJobsJobidSchedulerBundleResponses, GetAdminProjectsProjectidQuotaData, GetAdminProjectsProjectidQuotaErrors, GetAdminProjectsProjectidQuotaResponses, GetAdminReadinessData, GetAdminReadinessErrors, GetAdminReadinessResponses, GetAdminResourcesData, GetAdminResourcesErrors, GetAdminResourcesResponses, GetAdminRetentionPoliciesData, GetAdminRetentionPoliciesErrors, GetAdminRetentionPoliciesResponses, GetAdminSchedulerMetricsData, GetAdminSchedulerMetricsErrors, GetAdminSchedulerMetricsResponses, GetAdminSchedulerSlosData, GetAdminSchedulerSlosErrors, GetAdminSchedulerSlosResponses, GetAdminVersionData, GetAdminVersionErrors, GetAdminVersionResponses, GetArtifactSetsArtifactsetidManifestData, GetArtifactSetsArtifactsetidManifestErrors, GetArtifactSetsArtifactsetidManifestResponses, GetAssetsAssetidData, GetAssetsAssetidErrors, GetAssetsAssetidResponses, GetAttemptsAttemptidDeformationData, GetAttemptsAttemptidDeformationErrors, GetAttemptsAttemptidDeformationResponses, GetAttemptsAttemptidDiagnosticsData, GetAttemptsAttemptidDiagnosticsErrors, GetAttemptsAttemptidDiagnosticsResponses, GetAttemptsAttemptidQualityData, GetAttemptsAttemptidQualityErrors, GetAttemptsAttemptidQualityResponses, GetAttemptsAttemptidSgvData, GetAttemptsAttemptidSgvErrors, GetAttemptsAttemptidSgvResponses, GetAuthOidcCallbackData, GetAuthOidcCallbackErrors, GetAuthOidcCallbackResponses, GetAuthorizationCheckData, GetAuthorizationCheckErrors, GetAuthorizationCheckResponses, GetCapabilitiesData, GetCapabilitiesErrors, GetCapabilitiesResponses, GetExportsExportidData, GetExportsExportidErrors, GetExportsExportidResponses, GetJobsJobidAttemptsData, GetJobsJobidAttemptsErrors, GetJobsJobidAttemptsResponses, GetJobsJobidData, GetJobsJobidDiagnosisData, GetJobsJobidDiagnosisErrors, GetJobsJobidDiagnosisResponses, GetJobsJobidErrors, GetJobsJobidEventsData, GetJobsJobidEventsErrors, GetJobsJobidEventsResponses, GetJobsJobidItemsData, GetJobsJobidItemsErrors, GetJobsJobidItemsResponses, GetJobsJobidProgressData, GetJobsJobidProgressErrors, GetJobsJobidProgressResponses, GetJobsJobidResponses, GetJobsJobidResultsData, GetJobsJobidResultsErrors, GetJobsJobidResultsResponses, GetProcessingPlansPlanidData, GetProcessingPlansPlanidErrors, GetProcessingPlansPlanidResponses, GetProjectsData, GetProjectsErrors, GetProjectsProjectidData, GetProjectsProjectidErrors, GetProjectsProjectidMembersData, GetProjectsProjectidMembersErrors, GetProjectsProjectidMembersResponses, GetProjectsProjectidResponses, GetProjectsResponses, GetProvidersData, GetProviderSearchesIdData, GetProviderSearchesIdErrors, GetProviderSearchesIdResponses, GetProvidersErrors, GetProvidersResponses, GetResultsIdComparisonsData, GetResultsIdComparisonsErrors, GetResultsIdComparisonsResponses, GetResultsResultidData, GetResultsResultidErrors, GetResultsResultidResponses, GetReviewQueueData, GetReviewQueueErrors, GetReviewQueueResponses, GetWorkspaceEntriesData, GetWorkspaceEntriesErrors, GetWorkspaceEntriesResponses, GetWorkspaceRootsData, GetWorkspaceRootsErrors, GetWorkspaceRootsResponses, PatchAdminRetentionPoliciesData, PatchAdminRetentionPoliciesErrors, PatchAdminRetentionPoliciesResponses, PatchProjectsProjectidData, PatchProjectsProjectidErrors, PatchProjectsProjectidResponses, PostAcquisitionsData, PostAcquisitionsErrors, PostAcquisitionsResponses, PostAdminBackupsData, PostAdminBackupsErrors, PostAdminBackupsResponses, PostAdminDrainData, PostAdminDrainErrors, PostAdminDrainResponses, PostAdminGcPreviewsData, PostAdminGcPreviewsErrors, PostAdminGcPreviewsResponses, PostAdminRestoresValidateData, PostAdminRestoresValidateErrors, PostAdminRestoresValidateResponses, PostAdminSupportBundlesData, PostAdminSupportBundlesErrors, PostAdminSupportBundlesResponses, PostAdminUpgradesData, PostAdminUpgradesErrors, PostAdminUpgradesPreflightData, PostAdminUpgradesPreflightErrors, PostAdminUpgradesPreflightResponses, PostAdminUpgradesResponses, PostAttemptsAttemptidCorrectionSetsData, PostAttemptsAttemptidCorrectionSetsErrors, PostAttemptsAttemptidCorrectionSetsResponses, PostAuthBootstrapData, PostAuthBootstrapErrors, PostAuthBootstrapResponses, PostAuthSessionData, PostAuthSessionErrors, PostAuthSessionResponses, PostAuthTokensData, PostAuthTokensErrors, PostAuthTokensResponses, PostCorrectionSetsIdAttemptsData, PostCorrectionSetsIdAttemptsErrors, PostCorrectionSetsIdAttemptsResponses, PostJobsJobidCancelData, PostJobsJobidCancelErrors, PostJobsJobidCancelResponses, PostJobsJobidItemsItemidCancelData, PostJobsJobidItemsItemidCancelErrors, PostJobsJobidItemsItemidCancelResponses, PostJobsJobidItemsItemidPauseData, PostJobsJobidItemsItemidPauseErrors, PostJobsJobidItemsItemidPauseResponses, PostJobsJobidItemsItemidResumeData, PostJobsJobidItemsItemidResumeErrors, PostJobsJobidItemsItemidResumeResponses, PostJobsJobidPauseData, PostJobsJobidPauseErrors, PostJobsJobidPauseResponses, PostJobsJobidPriorityData, PostJobsJobidPriorityErrors, PostJobsJobidPriorityResponses, PostJobsJobidResumeData, PostJobsJobidResumeErrors, PostJobsJobidResumeResponses, PostProcessingPlansPlanidPreviewData, PostProcessingPlansPlanidPreviewErrors, PostProcessingPlansPlanidPreviewResponses, PostProjectsData, PostProjectsErrors, PostProjectsProjectidAssetsData, PostProjectsProjectidAssetsErrors, PostProjectsProjectidAssetsResponses, PostProjectsProjectidJobsData, PostProjectsProjectidJobsErrors, PostProjectsProjectidJobsResponses, PostProjectsProjectidMembersData, PostProjectsProjectidMembersErrors, PostProjectsProjectidMembersResponses, PostProjectsProjectidProcessingPlansData, PostProjectsProjectidProcessingPlansErrors, PostProjectsProjectidProcessingPlansResponses, PostProjectsResponses, PostProviderSearchesData, PostProviderSearchesErrors, PostProviderSearchesResponses, PostResultsResultidExportsData, PostResultsResultidExportsErrors, PostResultsResultidExportsResponses, PutAdminProjectsProjectidQuotaData, PutAdminProjectsProjectidQuotaErrors, PutAdminProjectsProjectidQuotaResponses } from './types.gen';
+import type { DeleteAuthSessionData, DeleteAuthSessionErrors, DeleteAuthSessionResponses, GetAcquisitionsIdData, GetAcquisitionsIdErrors, GetAcquisitionsIdResponses, GetAdminAccountsData, GetAdminAccountsErrors, GetAdminAccountsResponses, GetAdminAuditData, GetAdminAuditErrors, GetAdminAuditResponses, GetAdminGovernorData, GetAdminGovernorErrors, GetAdminGovernorResponses, GetAdminHealthData, GetAdminHealthErrors, GetAdminHealthResponses, GetAdminJobsJobidSchedulerBundleData, GetAdminJobsJobidSchedulerBundleErrors, GetAdminJobsJobidSchedulerBundleResponses, GetAdminProjectsProjectidQuotaData, GetAdminProjectsProjectidQuotaErrors, GetAdminProjectsProjectidQuotaResponses, GetAdminReadinessData, GetAdminReadinessErrors, GetAdminReadinessResponses, GetAdminResourcesData, GetAdminResourcesErrors, GetAdminResourcesResponses, GetAdminRetentionPoliciesData, GetAdminRetentionPoliciesErrors, GetAdminRetentionPoliciesResponses, GetAdminSchedulerMetricsData, GetAdminSchedulerMetricsErrors, GetAdminSchedulerMetricsResponses, GetAdminSchedulerSlosData, GetAdminSchedulerSlosErrors, GetAdminSchedulerSlosResponses, GetAdminServerData, GetAdminServerErrors, GetAdminServerResponses, GetAdminVersionData, GetAdminVersionErrors, GetAdminVersionResponses, GetArtifactSetsArtifactsetidManifestData, GetArtifactSetsArtifactsetidManifestErrors, GetArtifactSetsArtifactsetidManifestResponses, GetAssetsAssetidData, GetAssetsAssetidErrors, GetAssetsAssetidResponses, GetAttemptsAttemptidDeformationData, GetAttemptsAttemptidDeformationErrors, GetAttemptsAttemptidDeformationResponses, GetAttemptsAttemptidDiagnosticsData, GetAttemptsAttemptidDiagnosticsErrors, GetAttemptsAttemptidDiagnosticsResponses, GetAttemptsAttemptidQualityData, GetAttemptsAttemptidQualityErrors, GetAttemptsAttemptidQualityResponses, GetAttemptsAttemptidSgvData, GetAttemptsAttemptidSgvErrors, GetAttemptsAttemptidSgvResponses, GetAuthOidcCallbackData, GetAuthOidcCallbackErrors, GetAuthOidcCallbackResponses, GetAuthorizationCheckData, GetAuthorizationCheckErrors, GetAuthorizationCheckResponses, GetAuthSessionData, GetAuthSessionErrors, GetAuthSessionResponses, GetCapabilitiesData, GetCapabilitiesErrors, GetCapabilitiesResponses, GetExportsExportidData, GetExportsExportidErrors, GetExportsExportidResponses, GetJobsJobidAttemptsData, GetJobsJobidAttemptsErrors, GetJobsJobidAttemptsResponses, GetJobsJobidData, GetJobsJobidDiagnosisData, GetJobsJobidDiagnosisErrors, GetJobsJobidDiagnosisResponses, GetJobsJobidErrors, GetJobsJobidEventsData, GetJobsJobidEventsErrors, GetJobsJobidEventsResponses, GetJobsJobidItemsData, GetJobsJobidItemsErrors, GetJobsJobidItemsResponses, GetJobsJobidProgressData, GetJobsJobidProgressErrors, GetJobsJobidProgressResponses, GetJobsJobidResponses, GetJobsJobidResultsData, GetJobsJobidResultsErrors, GetJobsJobidResultsResponses, GetProcessingPlansPlanidData, GetProcessingPlansPlanidErrors, GetProcessingPlansPlanidResponses, GetProjectsData, GetProjectsErrors, GetProjectsProjectidData, GetProjectsProjectidErrors, GetProjectsProjectidMembersData, GetProjectsProjectidMembersErrors, GetProjectsProjectidMembersResponses, GetProjectsProjectidResponses, GetProjectsResponses, GetProvidersData, GetProviderSearchesIdData, GetProviderSearchesIdErrors, GetProviderSearchesIdResponses, GetProvidersErrors, GetProvidersResponses, GetResultsIdComparisonsData, GetResultsIdComparisonsErrors, GetResultsIdComparisonsResponses, GetResultsResultidData, GetResultsResultidErrors, GetResultsResultidResponses, GetReviewQueueData, GetReviewQueueErrors, GetReviewQueueResponses, GetWorkspaceEntriesData, GetWorkspaceEntriesErrors, GetWorkspaceEntriesResponses, GetWorkspaceRootsData, GetWorkspaceRootsErrors, GetWorkspaceRootsResponses, PatchAdminRetentionPoliciesData, PatchAdminRetentionPoliciesErrors, PatchAdminRetentionPoliciesResponses, PatchProjectsProjectidData, PatchProjectsProjectidErrors, PatchProjectsProjectidResponses, PostAcquisitionsData, PostAcquisitionsErrors, PostAcquisitionsResponses, PostAdminAccountsAccountidPasswordData, PostAdminAccountsAccountidPasswordErrors, PostAdminAccountsAccountidPasswordResponses, PostAdminAccountsData, PostAdminAccountsErrors, PostAdminAccountsResponses, PostAdminBackupsData, PostAdminBackupsErrors, PostAdminBackupsResponses, PostAdminDrainData, PostAdminDrainErrors, PostAdminDrainResponses, PostAdminGcPreviewsData, PostAdminGcPreviewsErrors, PostAdminGcPreviewsResponses, PostAdminRestoresValidateData, PostAdminRestoresValidateErrors, PostAdminRestoresValidateResponses, PostAdminSupportBundlesData, PostAdminSupportBundlesErrors, PostAdminSupportBundlesResponses, PostAdminUpgradesData, PostAdminUpgradesErrors, PostAdminUpgradesPreflightData, PostAdminUpgradesPreflightErrors, PostAdminUpgradesPreflightResponses, PostAdminUpgradesResponses, PostAttemptsAttemptidCorrectionSetsData, PostAttemptsAttemptidCorrectionSetsErrors, PostAttemptsAttemptidCorrectionSetsResponses, PostAuthBootstrapData, PostAuthBootstrapErrors, PostAuthBootstrapResponses, PostAuthSessionData, PostAuthSessionErrors, PostAuthSessionResponses, PostAuthTokensData, PostAuthTokensErrors, PostAuthTokensResponses, PostCorrectionSetsIdAttemptsData, PostCorrectionSetsIdAttemptsErrors, PostCorrectionSetsIdAttemptsResponses, PostJobsJobidCancelData, PostJobsJobidCancelErrors, PostJobsJobidCancelResponses, PostJobsJobidItemsItemidCancelData, PostJobsJobidItemsItemidCancelErrors, PostJobsJobidItemsItemidCancelResponses, PostJobsJobidItemsItemidPauseData, PostJobsJobidItemsItemidPauseErrors, PostJobsJobidItemsItemidPauseResponses, PostJobsJobidItemsItemidResumeData, PostJobsJobidItemsItemidResumeErrors, PostJobsJobidItemsItemidResumeResponses, PostJobsJobidPauseData, PostJobsJobidPauseErrors, PostJobsJobidPauseResponses, PostJobsJobidPriorityData, PostJobsJobidPriorityErrors, PostJobsJobidPriorityResponses, PostJobsJobidResumeData, PostJobsJobidResumeErrors, PostJobsJobidResumeResponses, PostProcessingPlansPlanidPreviewData, PostProcessingPlansPlanidPreviewErrors, PostProcessingPlansPlanidPreviewResponses, PostProjectsData, PostProjectsErrors, PostProjectsProjectidAssetsData, PostProjectsProjectidAssetsErrors, PostProjectsProjectidAssetsResponses, PostProjectsProjectidJobsData, PostProjectsProjectidJobsErrors, PostProjectsProjectidJobsResponses, PostProjectsProjectidMembersData, PostProjectsProjectidMembersErrors, PostProjectsProjectidMembersResponses, PostProjectsProjectidProcessingPlansData, PostProjectsProjectidProcessingPlansErrors, PostProjectsProjectidProcessingPlansResponses, PostProjectsResponses, PostProviderSearchesData, PostProviderSearchesErrors, PostProviderSearchesResponses, PostResultsResultidExportsData, PostResultsResultidExportsErrors, PostResultsResultidExportsResponses, PutAdminProjectsProjectidQuotaData, PutAdminProjectsProjectidQuotaErrors, PutAdminProjectsProjectidQuotaResponses, PutAdminServerData, PutAdminServerErrors, PutAdminServerResponses, PutAuthAccountData, PutAuthAccountErrors, PutAuthAccountResponses, PutAuthPasswordData, PutAuthPasswordErrors, PutAuthPasswordResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -39,6 +39,19 @@ export const deleteAuthSession = <ThrowOnError extends boolean = false>(options:
             name: 'dsgeorref_session',
             type: 'apiKey'
         }, { scheme: 'bearer', type: 'http' }],
+    url: '/auth/session',
+    ...options
+});
+
+/**
+ * Auth Session
+ */
+export const getAuthSession = <ThrowOnError extends boolean = false>(options?: Options<GetAuthSessionData, ThrowOnError>) => (options?.client ?? client).get<GetAuthSessionResponses, GetAuthSessionErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }],
     url: '/auth/session',
     ...options
 });
@@ -1033,6 +1046,113 @@ export const postAdminSupportBundles = <ThrowOnError extends boolean = false>(op
             type: 'apiKey'
         }, { scheme: 'bearer', type: 'http' }],
     url: '/admin/support-bundles',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Auth Password
+ */
+export const putAuthPassword = <ThrowOnError extends boolean = false>(options: Options<PutAuthPasswordData, ThrowOnError>) => (options.client ?? client).put<PutAuthPasswordResponses, PutAuthPasswordErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }],
+    url: '/auth/password',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Auth Account
+ */
+export const putAuthAccount = <ThrowOnError extends boolean = false>(options: Options<PutAuthAccountData, ThrowOnError>) => (options.client ?? client).put<PutAuthAccountResponses, PutAuthAccountErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }],
+    url: '/auth/account',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Admin Accounts
+ */
+export const getAdminAccounts = <ThrowOnError extends boolean = false>(options?: Options<GetAdminAccountsData, ThrowOnError>) => (options?.client ?? client).get<GetAdminAccountsResponses, GetAdminAccountsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }],
+    url: '/admin/accounts',
+    ...options
+});
+
+/**
+ * Admin Accounts
+ */
+export const postAdminAccounts = <ThrowOnError extends boolean = false>(options: Options<PostAdminAccountsData, ThrowOnError>) => (options.client ?? client).post<PostAdminAccountsResponses, PostAdminAccountsErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }],
+    url: '/admin/accounts',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Admin Accounts Accountid Password
+ */
+export const postAdminAccountsAccountidPassword = <ThrowOnError extends boolean = false>(options: Options<PostAdminAccountsAccountidPasswordData, ThrowOnError>) => (options.client ?? client).post<PostAdminAccountsAccountidPasswordResponses, PostAdminAccountsAccountidPasswordErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }],
+    url: '/admin/accounts/{accountId}/password',
+    ...options
+});
+
+/**
+ * Admin Server
+ */
+export const getAdminServer = <ThrowOnError extends boolean = false>(options?: Options<GetAdminServerData, ThrowOnError>) => (options?.client ?? client).get<GetAdminServerResponses, GetAdminServerErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }],
+    url: '/admin/server',
+    ...options
+});
+
+/**
+ * Admin Server
+ */
+export const putAdminServer = <ThrowOnError extends boolean = false>(options: Options<PutAdminServerData, ThrowOnError>) => (options.client ?? client).put<PutAdminServerResponses, PutAdminServerErrors, ThrowOnError>({
+    security: [{
+            in: 'cookie',
+            name: 'dsgeorref_session',
+            type: 'apiKey'
+        }],
+    url: '/admin/server',
     ...options,
     headers: {
         'Content-Type': 'application/json',

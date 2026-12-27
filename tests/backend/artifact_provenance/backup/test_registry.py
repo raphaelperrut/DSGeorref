@@ -34,7 +34,7 @@ def manifest(backup_id, objects=("a" * 64, "b" * 64)):
         {"format": "pg_dump_custom", "sha256": DIGEST, "size_bytes": 4},
         {"count": len(objects), "list_sha256": object_list_digest(list(objects))},
         {
-            "identity": "identity_admin_drain_v4",
+            "identity": "identity_profiles_v5",
             "workspace": "workspace_requests_v2",
             "provenance": "provenance_backup_v1",
         },

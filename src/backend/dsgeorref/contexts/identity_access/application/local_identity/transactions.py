@@ -1,5 +1,6 @@
 """Shared transactional operations within the local identity application."""
 
+import base64
 import hashlib
 import hmac
 import json
@@ -73,8 +74,15 @@ class IdentityTransactions:
             {"outcome_id": outcome},
         )
 
+    def csrf(self, secret: str) -> str:
+        """The CSRF token of a session, made from its secret: a page opened again gets the
+        same one, and no other page of the same session loses its own (EPIC-031)."""
+        made = hmac.new(self._replay_key, f"csrf\0{secret}".encode(), hashlib.sha256).digest()
+        return base64.urlsafe_b64encode(made).decode().rstrip("=")
+
     def session(self, store: Store, account: UUID, link: UUID | None = None) -> IssuedSession:
-        secret, csrf = opaque(), opaque()
+        secret = opaque()
+        csrf = self.csrf(secret)
         now = store.now()
         session = Session(
             uuid7(),

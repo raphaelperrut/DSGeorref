@@ -57,7 +57,7 @@ frontend-quality:
 	$(PNPM) run frontend:typecheck
 	$(PNPM) run frontend:test:unit
 	$(PNPM) run frontend:test:browser
-	$(PNPM) run frontend:build
+	$(PNPM) --dir src/frontend build:check
 	$(PNPM) --dir src/frontend test:smoke
 
 # Every product test suite, found by directory; needs PostgreSQL and RabbitMQ (see the script).

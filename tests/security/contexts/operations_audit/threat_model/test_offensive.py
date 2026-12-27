@@ -78,6 +78,13 @@ ROUTES = {
     ("GET", "/api/v1/admin/jobs/{jobId}/scheduler-bundle"),
     # EPIC-069 diagnosis (OpenAPI 2.17.0).
     ("GET", "/api/v1/jobs/{jobId}/diagnosis"),
+    # EPIC-031 own account and accounts (OpenAPI 2.21.0).
+    ("GET", "/api/v1/auth/session"),
+    ("PUT", "/api/v1/auth/password"),
+    ("PUT", "/api/v1/auth/account"),
+    ("GET", "/api/v1/admin/accounts"),
+    ("POST", "/api/v1/admin/accounts"),
+    ("POST", "/api/v1/admin/accounts/{accountId}/password"),
     # EPIC-029 ProcessingPlans and capabilities (API-004).
     ("POST", "/api/v1/projects/{projectId}/processing-plans"),
     ("GET", "/api/v1/processing-plans/{planId}"),

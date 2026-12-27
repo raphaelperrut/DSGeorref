@@ -68,6 +68,7 @@ def _problem(
     code: str,
     headers: dict[str, str],
     errors: dict[str, int] = _ERRORS,
+    detail: str | None = None,
 ) -> JSONResponse:
     if code not in errors:
         code = "internal_error"
@@ -78,6 +79,7 @@ def _problem(
             "title": code.replace("_", " "),
             "status": status,
             "code": code,
+            **({"detail": detail} if detail else {}),
         },
         status_code=status,
         headers=headers,

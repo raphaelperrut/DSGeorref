@@ -1,0 +1,89 @@
+import { useEffect, useId, useRef } from "react";
+import type { ComponentProps, FormEvent, MouseEvent, ReactNode } from "react";
+import { t } from "./messages";
+
+/** A label, its field, what helps to fill it and what is wrong with it, tied together. */
+export function Field({ label, hint, wrong, ...input }:
+  { label: string; hint?: string | undefined; wrong?: string | undefined } & ComponentProps<"input">) {
+  const id = useId();
+  const described = [hint ? `${id}-hint` : "", wrong ? `${id}-wrong` : ""].filter(Boolean).join(" ");
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input id={id} aria-invalid={wrong ? true : undefined} aria-describedby={described || undefined} {...input} />
+      {hint && <p className="hint" id={`${id}-hint`}>{hint}</p>}
+      {wrong && <p className="wrong" id={`${id}-wrong`}>{wrong}</p>}
+    </div>
+  );
+}
+
+export function Button({ main, busy, children, ...rest }: { main?: boolean; busy?: boolean } & ComponentProps<"button">) {
+  return (
+    <button type="button" {...rest} className={main ? "button main" : "button"}
+      disabled={busy || rest.disabled} aria-busy={busy || undefined}>{children}</button>
+  );
+}
+
+/** What happened, said to who sees it and to who hears it. */
+export function Notice({ good, children }: { good?: boolean; children: ReactNode }) {
+  return children ? <p className={good ? "notice good" : "notice bad"} role={good ? "status" : "alert"}>{children}</p> : null;
+}
+
+export function Card({ title, action, children }: { title: string; action?: ReactNode; children?: ReactNode }) {
+  const id = useId();
+  return (
+    <section className="card" aria-labelledby={id}>
+      <div className="row"><h2 id={id}>{title}</h2>{action}</div>
+      {children}
+    </section>
+  );
+}
+
+/** A window over the page: Esc and the cross close it, and the focus goes back to its button. */
+export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    const from = document.activeElement;
+    const dialog = box.current;
+    dialog?.showModal();
+    return () => { dialog?.close(); if (from instanceof HTMLElement) from.focus(); };
+  }, []);
+  return (
+    <dialog ref={box} aria-labelledby={id} onCancel={event => { event.preventDefault(); onClose(); }}>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </dialog>
+  );
+}
+
+export function submitting(action: () => void) {
+  return (event: FormEvent) => { event.preventDefault(); action(); };
+}
+
+const MOVED = "dsgeorref:moved";
+/** Change of screen without loading the page again; the address and the back button still work. */
+export function go(path: string) {
+  if (path !== window.location.pathname) window.history.pushState(null, "", path);
+  window.dispatchEvent(new Event(MOVED));
+}
+export function onMove(action: () => void): () => void {
+  const names = [MOVED, "popstate"];
+  names.forEach(name => window.addEventListener(name, action));
+  return () => names.forEach(name => window.removeEventListener(name, action));
+}
+export function Link({ to, children, ...rest }: { to: string } & ComponentProps<"a">) {
+  function follow(event: MouseEvent) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); go(to);
+  }
+  return <a href={to} onClick={follow} {...rest}>{children}</a>;
+}
+
+/** The title of the screen: also of the window, and where the focus goes when it opens. */
+export function Title({ children }: { children: string }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { document.title = `${children} · DSGeorref`; heading.current?.focus(); }, [children]);
+  return <h1 ref={heading} tabIndex={-1}>{children}</h1>;
+}
+export function Waiting() { return <p role="status">{t("app.loading")}</p>; }

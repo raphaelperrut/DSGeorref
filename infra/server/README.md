@@ -23,7 +23,8 @@ A instalação fica em `C:\DSGeorref-servidor` (`-Pasta` muda), fora do reposit�
 | `segredos.json` | senha do banco e chaves; sem ele o servidor não abre |
 | `certificado.cer` | o certificado do endereço, para os outros computadores aceitarem |
 | `certificado.key` | a chave dele, que não sai daqui |
-| `recuperacao-do-administrador.txt` | guarde uma cópia fora do computador e apague |
+| `brasao.png` | opcional: o brasão que aparece ao lado do nome na tela de entrar; coloque aqui e ligue de novo |
+| `recuperacao-do-administrador.txt` | o código para o administrador que esqueceu a senha; guarde uma cópia fora do computador e apague |
 
 ## Ligar
 
@@ -34,7 +35,19 @@ A instalação fica em `C:\DSGeorref-servidor` (`-Pasta` muda), fora do reposit�
 
 Os outros computadores precisam que a porta seja liberada uma vez; o comando aparece no fim da instalação. Na primeira visita o navegador avisa que não conhece o certificado. Para não avisar mais, instale o `certificado.cer` naquele computador em "Autoridades de Certificação Raiz Confiáveis".
 
+## As telas
+
+O endereço da instalação abre a tela de entrar. O administrador cria as contas em Minha conta → Administração: cada pessoa recebe uma senha provisória e a troca na primeira entrada. As telas já vêm prontas no repositório (`src/frontend/dist`); este computador não precisa de Node.
+
+Quem esqueceu a senha pede outra ao administrador. Se for o administrador, com o código de recuperação guardado na instalação:
+
+```powershell
+.\infra\server\recuperar.ps1
+```
+
 ## Mudar
+
+- **Só as pastas:** na tela Administração, em Mudar pastas.
 
 - **Endereço, idioma ou pastas:** rode `instalar.ps1` de novo. As contas ficam; se o endereço mudar, sai um certificado novo.
 - **Regras de senha e sessão:** `seguranca-0.1.0.json` e `tentativas-de-login-0.1.0.json`.

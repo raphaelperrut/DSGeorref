@@ -23,6 +23,7 @@ from fastapi import FastAPI, Request
 from psycopg import ProgrammingError
 from psycopg.conninfo import conninfo_to_dict
 
+from . import people_http
 from .development_http import DevelopmentRoutes
 from .http import create_app
 from .settings import development_settings, security_profile
@@ -34,6 +35,7 @@ _PROVENANCE = "dsgeorref.contexts.artifact_provenance.adapters.backup"
 _HARDWARE = "dsgeorref.contexts.operations_audit.adapters.hardware"
 _JOBS = "dsgeorref.contexts.job_orchestration.adapters.http"
 _PLANNING = "dsgeorref.contexts.processing_plan.adapters.api"
+_PEOPLE = "dsgeorref.contexts.identity_access.application.local_identity.people"
 _ADMIN = "dsgeorref.contexts.identity_access.adapters.administration"
 
 
@@ -249,6 +251,8 @@ def _development_routes(composition: Composition, oidc: Any, stage_recovery: Any
     tx, web = composition.tx, WebResponses(composition.policy)
     app = create_app(Sessions(tx), web)
     import_module(_ADMIN + ".http").register(app, composition.controls, web)
+    people = import_module(_PEOPLE).People(tx, composition.throttle)
+    people_http.register(app, people, web)
     for module, context in composition.contexts.items():
         import_module(module + ".http").register(app, context, web)
     import_module(_HARDWARE + ".http").register(app, composition.hardware, web)
