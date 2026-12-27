@@ -6,6 +6,8 @@ O servidor fica num computador da rede, e as pessoas abrem as telas pelo navegad
 
 - PostgreSQL instalado neste computador, com a senha do administrador dele (`postgres`).
 - O `.venv` do projeto. O que faltar do servidor é instalado nele.
+- O arquivo do mosaico Landsat do Brasil e a pasta do modelo do terreno: são de quem instala.
+- Os dois modelos de IA, DISK + LightGlue e LoFTR, não precisam: deixe a pasta em branco e o sistema baixa, confere o SHA-256 e instala em `modelos`, na pasta da instalação. O LoFTR leva alguns minutos e usa uns 3 GB só enquanto é preparado. Quem já tem os arquivos aponta a pasta.
 
 ## Instalar
 
@@ -51,7 +53,11 @@ A primeira tela mostra os projetos e a fila. Cada projeto é privado, só de que
 
 Em Novo lote, "Escolher pasta" abre a janela do Windows quando o navegador está neste computador; de outro, a tela mostra os discos daqui. Também dá para escrever o endereço. Fotos em outro disco são copiadas para o disco da pasta de saída enquanto o lote roda, e a cópia é apagada no fim. Endereços de rede (`\\outro\pasta`) ainda não são aceitos; um disco de rede com letra, sim. Quem sabe a região aproximada pode dizer o município ou a folha do mapa: a busca começa ali e só vai ao Brasil inteiro se não achar.
 
-O nome do lote abre a página dele: as etapas, o tempo de cada uma e o mapa com as fotos já localizadas.
+O nome do lote abre a página dele: as etapas, o tempo de cada uma e o mapa. Enquanto a busca roda, ele mostra as folhas do Brasil já vistas; depois, as fotos localizadas.
+
+"Apagar lote" aparece quando o lote está parado, para quem pode modificar o projeto; "Apagar projeto", para o dono, em Editar. Os arquivos gerados só saem do disco se a opção for marcada, e as fotos originais nunca saem.
+
+Cada lote termina na pasta `entrega`, dentro da pasta dele: as GeoTIFFs em EPSG:4674, a tabela de todas as fotos com os endereços e o motivo de cada uma que não deu.
 
 O servidor processa um lote por vez, por ordem de chegada, com os roteiros de `infra/lots`. Se for desligado no meio, o lote continua quando ele ligar de novo. Na pasta de cada lote, `registro.txt` guarda tudo o que os roteiros disseram.
 

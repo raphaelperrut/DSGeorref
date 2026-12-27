@@ -22,6 +22,7 @@ from .language import SUPPORTED, Messages
 CONFIG = "dsgeorref.contexts.release_installation.domain.server.config"
 FILES = "dsgeorref.contexts.release_installation.adapters.server.files"
 INSTALLING = "dsgeorref.contexts.release_installation.adapters.server.installing"
+MODELS = "dsgeorref.contexts.release_installation.adapters.server.models"
 ADMIN_PASSWORD, POSTGRES_PASSWORD = (
     "DSGEOREF_SETUP_ADMIN_PASSWORD",
     "DSGEOREF_SETUP_POSTGRES_PASSWORD",
@@ -70,6 +71,23 @@ class Questions:
             if problem is None or getattr(self.args, name) is not None:
                 return text
             print(self.m(f"server.error_{problem}", path=text))
+
+    def model(self, name: str, before: str | None) -> str:
+        """One of the AI models: blank means that the system brings it."""
+        models = import_module(MODELS)
+        own = str(models.place(Path(self.args.folder), name))
+        if getattr(self.args, name) == "":
+            return own
+        if getattr(self.args, name) is None and before is None:
+            typed = self._ask(f"{self.m(f'ask.server_{name}')}: ").strip().strip('"')
+            if not typed:
+                return own
+            problem = import_module(INSTALLING).path_problem(name, Path(typed))
+            if problem is None:
+                return typed
+            print(self.m(f"server.error_{problem}", path=typed))
+            return self.model(name, before)
+        return own if before == own else self.path(name, before)
 
     def number(self, name: str, before: int) -> int:
         text = self.text(name, before)
@@ -120,7 +138,8 @@ def _config(q: Questions, language: str, before: Any, made: bool) -> Any:
     paths = {}
     for option in PATHS:
         name = option.replace("-", "_")
-        paths[name] = q.path(name, old["paths"].get(name))
+        asked = q.model if name.endswith("_model") else q.path
+        paths[name] = asked(name, old["paths"].get(name))
     document = {
         "schema_version": import_module(CONFIG).VERSION,
         "language": language,
@@ -139,7 +158,7 @@ def _setup(args: Any, env: Mapping[str, str], err: IO[str], ask: Ask, hidden: As
     q = Questions(args, m, ask, hidden)
     made = before is not None and not module.needs_postgres(folder, before)
     config = _config(q, language, before, made)
-    module.check_paths(config)  # before asking for any password
+    module.check_paths(folder, config)  # before asking for any password
     account = ("", "")  # nobody is asked when the administrator already exists
     if module.needs_administrator(folder, config):
         user = q.text("administrator", "admin")

@@ -7,9 +7,10 @@ REQ-RMR-003; EPIC-113 Lote 6, ADR-084): the packages of a delivered lot.
 address of its original (--photos, or --root and the manifests), and why the others have no file;
 `resumo`, `tecnico`, `visualizacao` and `reproducao` are zips with a part of it. Every one has
 LICENCAS.txt and `pacote.json` (`lot-package` 1.0.0): its files with their SHA-256, the report of
-the lot it comes from, and the photographs and scenes that are not in it. --used are the profiles the lot ran
-with. There is no limit of size but the room on the disk, less the reserve; --max-mb sets one.
-A package that says the same as the one there is not made again. Nothing in FINAL changes.
+the lot it comes from, and the photographs and scenes that are not in it. --used are the profiles
+the lot ran with. There is no limit of size but the room on the disk, less the reserve; --max-mb
+sets one. A package that says the same as the one there is not made again. Nothing in FINAL
+changes.
 Exit 0 every package is there; 3 one is not (no room, over --max-mb, or it failed); 1 unusable.
 """
 

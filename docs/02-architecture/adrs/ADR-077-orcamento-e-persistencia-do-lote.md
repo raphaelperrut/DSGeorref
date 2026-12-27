@@ -20,7 +20,7 @@ Um lote roda por horas e grava dezenas de gigabytes. Até aqui só a materializa
   - **Memória:** recusa se o computador inteiro não tem o provável; se são outros programas que a ocupam, avisa.
   - **Qualidade:** o preflight só admite ou recusa. Nunca propõe resolução menor, menos fotos nem limite mais frouxo.
   - Se a própria conta falhar, o roteiro avisa e o lote segue.
-- **D2, classes (Owner):** `ops lot-inventory` diz o que é cada arquivo do lote, pelo catálogo `persistencia-0.2.0`:
+- **D2, classes (Owner):** `ops lot-inventory` diz o que é cada arquivo do lote, pelo catálogo `persistencia-0.3.0`:
   - `authoritative`: a entrega, os pontos e os relatórios; ficam sempre;
   - `needed`: o que alguma etapa ainda pode pedir, no estado em que o lote está;
   - `recomputable`: ninguém pede agora, e o sistema refaz ou baixa de novo, com o custo e o que falta para refazer; só sai por ordem;

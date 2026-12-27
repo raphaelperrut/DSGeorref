@@ -115,7 +115,7 @@ def test_layered_summary_technical_visual_reproducibility_export_profiles(
     assert len(images) == 4 and said["linked"]
     for image in images:
         assert os.path.samefile(whole / "georreferenciadas" / image.name, image)
-    assert not [p for p in whole.rglob("*31982*")]  # the ones in metres are of the work
+    assert not list(whole.rglob("*31982*"))  # the ones in metres are of the work
     assert not os.path.samefile(whole / "LEIA-ME.txt", final / "LEIA-ME.txt")
     names = {p.relative_to(whole).as_posix() for p in whole.rglob("*") if p.is_file()}
     assert {"LEIA-ME.txt", "resultados.html", "LICENCAS.txt", "fotos.csv", "fotos.json",

@@ -1,7 +1,8 @@
 # Instala o servidor do DSGeorref neste computador (EPIC-113, ADR-079).
 #
 # Pergunta o idioma e depois o que falta: nome deste computador na rede, pastas, a senha do
-# administrador do DSGeorref e a do PostgreSQL. No fim, o servidor está pronto para ligar com
+# administrador do DSGeorref e a do PostgreSQL. As pastas dos dois modelos de IA podem ficar em
+# branco: o sistema baixa, confere e instala. O mosaico e o modelo do terreno são de quem instala. No fim, o servidor está pronto para ligar com
 # iniciar.ps1. Nada é apagado, e rodar de novo continua de onde parou: as contas ficam.
 #
 # Precisa antes: PostgreSQL instalado neste computador e o .venv do projeto.
