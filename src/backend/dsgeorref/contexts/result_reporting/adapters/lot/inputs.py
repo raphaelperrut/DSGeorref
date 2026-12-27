@@ -13,6 +13,7 @@ from dsgeorref.contexts.result_reporting.domain.lot.readme import (
     UNKNOWN,
     Delivered,
 )
+from dsgeorref.contexts.result_reporting.domain.lot.review import Review
 
 GEOGRAPHIC = "EPSG:4674"  # what is delivered; the ones in metres are of the work
 
@@ -92,3 +93,13 @@ def systems(reports: Sequence[Mapping[str, Any]]) -> list[str]:
     """In what the delivery is; the image in metres is only of the work."""
     made = {str(o["crs"]) for r in reports for o in r["outputs"]}
     return [GEOGRAPHIC] if GEOGRAPHIC in made else [UNKNOWN]
+
+
+def review(final: Path, decided: str | None) -> Review:
+    """What people decided on the photos the verifier left for them; nothing, before anyone did."""
+    if not decided:
+        return Review()
+    verdicts = {p.name.split("_georref.")[0]: read(p)["verdict"]
+                for p in final.glob("*_georref.sgv-verdict.json")}  # fmt: skip
+    reviewable = {name for name, verdict in verdicts.items() if verdict == "reviewable"}
+    return Review.parse(read(Path(decided)), reviewable)

@@ -3782,7 +3782,7 @@
         "EPIC-035"
       ],
       "evidence_or_test": "test_reviewable_gate_and_hard_gate_non_override",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Quality/UX",
       "file": "REQ-EPIC-035-revisao-humana-altera-apenas-gates-revisaveis-o-veredito-automatico-e-ha.md",
       "owning_context": "BC-016",
@@ -8294,7 +8294,7 @@
         "EPIC-064"
       ],
       "evidence_or_test": "test_review_queue_explainable_priority_no_bulk_approval",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "UX/Quality",
       "file": "REQ-REV-004-a-fila-de-revisao-e-filtravel-e-priorizada-de-forma-explicavel-sem-aprov.md",
       "owning_context": "BC-011",

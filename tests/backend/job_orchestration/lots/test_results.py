@@ -42,7 +42,7 @@ def results(desk):
         desk.access,
         delivery,
         desk.around.names,
-        lambda photo, out: out if photo.is_file() else None,
+        lambda photo, out, _large: out if photo.is_file() else None,
     )
 
 

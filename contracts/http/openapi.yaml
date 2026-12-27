@@ -18959,9 +18959,8 @@ components:
           enum:
           - ready
           - review
-          - refused
           - none
-          description: Pronta, para revisar, recusada na revisão, ou não georreferenciada.
+          description: Pronta, para revisar, ou não georreferenciada. A recusada na revisão é `none`, com a decisão em `review`.
         file:
           type:
           - string
@@ -18991,7 +18990,6 @@ components:
           - rejected
           - reviewable
           - does_not_fit
-          - refused
           - null
         date:
           type:

@@ -1,8 +1,8 @@
 """`dsgeorref ops lot-package FINAL --cascade DIR --manifest FILE ... --profile FILE --out DIR
 [--package ID ...] [--mosaic DIR] [--used FILE ...] [--revision SHA] [--info FILE] [--reserve-gb GB]
 [--max-mb MB] [--title TEXT] [--photos DIR] [--root DIR]
-[--folder-name NAME] [--review FILE]` (EPIC-102 Lote 2, ADR-078 D4, REQ-RMR-003; EPIC-113 Lote 6, ADR-084): the
-packages of a delivered lot.
+[--folder-name NAME] [--review FILE]` (EPIC-102 Lote 2, ADR-078 D4, REQ-RMR-003; EPIC-113
+Lote 6, ADR-084): the packages of a delivered lot.
 
 `entrega` is the whole delivery as a folder: the GeoTIFFs in EPSG:4674, every photo with the
 address of its original (--photos, or --root and the manifests), why the others have no file, and
@@ -107,6 +107,8 @@ def _listing(
         Item("fotos.csv", photos.table(lot, rows, review)),
         item("fotos.json", photos.document(lot, rows)),
     ]
+    if review.decisions:
+        listed.append(Item(REVIEW, Path(options["review"])))
     return listed, alone
 
 
@@ -119,14 +121,15 @@ def _label(options: Mapping[str, Any]) -> list[Item]:
     return [*(Item(f"{IMAGES}/{p.name}", p) for p in pages), *outline]
 
 
-def _review(final: Path, options: Mapping[str, Any]) -> Review:
-    """What people decided on the photos the verifier left for them; nothing, before anyone did."""
-    if not options.get("review"):
-        return Review()
-    verdicts = {p.name.split("_georref.")[0]: inputs.read(p)["verdict"]
-                for p in final.glob("*_georref.sgv-verdict.json")}  # fmt: skip
-    reviewable = {name for name, verdict in verdicts.items() if verdict == "reviewable"}
-    return Review.parse(inputs.read(Path(options["review"])), reviewable)
+def _pages(final: Path, review: Review) -> dict[str, list[Item]]:
+    """The LEIA-ME was written before anyone looked: what was decided comes at its end."""
+    pages = {part: [Item(name, final / name)] if (final / name).is_file() else []
+             for part, name in PAGES.items()}  # fmt: skip
+    if review.decisions and pages["readme"]:
+        name = PAGES["readme"]
+        told = (final / name).read_bytes() + review.lines().encode("utf-8")
+        pages["readme"] = [Item(name, told)]
+    return pages
 
 
 def _parts(
@@ -138,16 +141,9 @@ def _parts(
     manifests = [Path(m) for m in options["manifests"]]
     drawn = sorted(Path(options["mosaic"]).glob("*/previa.jpg")) if options.get("mosaic") else []
     text = json.dumps(rules.footprints(lot, review), ensure_ascii=False).encode("utf-8")
-    pages = {part: [Item(name, final / name)] if (final / name).is_file() else []
-             for part, name in PAGES.items()}  # fmt: skip
-    if review.decisions:
-        listed.append(Item(REVIEW, Path(options["review"])))
-        whole = [Item(i.name, i.source.read_bytes() + review.lines().encode("utf-8"))
-                 for i in pages["readme"] if isinstance(i.source, Path)]  # fmt: skip
-        pages["readme"] = whole
     numbered = _named([m.parent / f"{m.parent.name}.json" for m in manifests], "manifestos")
     return {
-        **pages,
+        **_pages(final, review),
         "images": _images(final, review),
         "reports": reports,
         "points": _tree(final / "pontos", "pontos/"),
@@ -174,7 +170,9 @@ def _head(lot: Lot, options: Mapping[str, Any], profile_sha: str) -> dict[str, A
         "report": report,
         "revision": options.get("revision"),
         "profile_sha256": profile_sha,
-        "review_sha256": packaging.sha256_of(Path(options["review"])) if options.get("review") else None,
+        "review_sha256": packaging.sha256_of(Path(options["review"]))
+        if options.get("review")
+        else None,
         "photos": len(lot.photos),
         "left_out": rules.left_out(documents, lot),
         "not_told": rules.not_told(lot),
@@ -256,7 +254,7 @@ def package_file(final: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any
         packaging.clear(out)
         whole = next((r for r in rows if "images" in r["parts"]), None)
         home = _target(whole, lot.lot_id, options) if whole else final
-        parts = _parts(final, lot, options, home.resolve(), _review(final, options))
+        parts = _parts(final, lot, options, home.resolve(), inputs.review(final, options.get("review")))
         head = _head(lot, options, packaging.sha256_of(Path(options["profile"])))
         terms = Item("LICENCAS.txt", licences(lot))
         sample = next((i.source for i in parts["images"] if isinstance(i.source, Path)), None)

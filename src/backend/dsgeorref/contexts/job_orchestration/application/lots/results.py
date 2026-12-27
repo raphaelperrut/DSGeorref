@@ -78,9 +78,7 @@ class LotResults:
             decided = {row["photo"]: row for row in store.reviews(lot_id)}
         return reviewed(found, decided)
 
-    def picture(
-        self, credential: Any, lot_id: UUID, name: str, *, large: bool = False
-    ) -> Path:
+    def picture(self, credential: Any, lot_id: UUID, name: str, *, large: bool = False) -> Path:
         """A georeferenced photo, small, made when someone looks and kept with the lot."""
         lot = self._lot(credential, lot_id)
         where, found = self._there(lot)

@@ -46,6 +46,11 @@ def picture(photo: Path, out: Path, large: bool = False) -> Path | None:
     return made
 
 
+def most_apart() -> float:
+    """Metres from which a photo disagrees with the ones beside it, as the lots are made."""
+    return float(json.loads(BESIDE.read_text(encoding="utf-8"))["max_mismatch_m"])
+
+
 def needed(photos: Path, asked: list[str], output: Path, copied: int) -> dict[str, Any] | None:
     """The same count the scripts make before they begin (`lote-cabe.ps1`, EPIC-103), and the
     copy of photos that are on another disk, which stays in the output's until the lot ends."""
@@ -167,7 +172,6 @@ class Installation:
             row = store.get("profiles", {"account_id": account})
         return row["inpe_email"] if row else None
 
-
     def person(self, account: UUID) -> str:
         """The name a decision is signed with."""
         with self.composition.tx.access.uow() as store:
@@ -208,14 +212,12 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     import_module(f"{adapters}.lots.map_http").register(api, maps, web)
     delivery: Any = import_module(f"{adapters}.lots.delivery")
     reviews = import_module(f"{application}.reviewing").LotReviews(
-        uow,
-        authorizer,
-        delivery,
+        *(uow, authorizer, delivery),
         import_module(f"{adapters}.lots.reviewed").ReviewedFolders(),
         backdrop.OnePhoto(images),
         around.server,
         around.person,
-        json.loads(BESIDE.read_text(encoding="utf-8"))["max_mismatch_m"],
+        most_apart(),
     )
     import_module(f"{adapters}.lots.review_http").register(api, reviews, web)
     results = import_module(f"{application}.results").LotResults(

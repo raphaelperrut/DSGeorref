@@ -25,14 +25,17 @@ from .process import ROOT, environment, shell
 
 LOG = logging.getLogger(__name__)
 REVIEW, VERSION = "revisao.json", "1.0.0"
+MISSING = "posicoes-que-faltam.json"
 QUIET_S, LIMIT_S, AGAIN_S = 5.0, 1800, 60.0
 LOW = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
 Row = tuple[Path, float]
 
 
 def cascade(output: Path) -> Path | None:
-    """The one that ended last: the output folder is of it."""
-    ended = [p.parent for p in output.glob("cascata*/completar.json")]
+    """The one that ended last: the output folder is of it. One that ran only for the photos
+    that were missing has a folder of its own (`lote-saida.ps1`)."""
+    ended = [p.parent for p in output.glob("cascata*/completar.json")
+             if not str((_document(p) or {}).get("Posicoes")).endswith(MISSING)]  # fmt: skip
     return max(ended, key=lambda p: (p / "completar.json").stat().st_mtime, default=None)
 
 
@@ -69,9 +72,7 @@ def _write(path: Path, document: Mapping[str, Any]) -> None:
 
 
 class ReviewedFolders:
-    def __init__(
-        self, make: Callable[[Path], bool] = export, quiet_s: float = QUIET_S
-    ) -> None:
+    def __init__(self, make: Callable[[Path], bool] = export, quiet_s: float = QUIET_S) -> None:
         self.make, self.quiet_s = make, quiet_s
         self._lock, self._one = threading.Lock(), threading.Lock()
         self._asked: dict[UUID, float] = {}  # when each was last asked for, while it is made

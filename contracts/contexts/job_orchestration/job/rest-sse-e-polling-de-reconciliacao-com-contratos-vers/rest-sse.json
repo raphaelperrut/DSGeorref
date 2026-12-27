@@ -32,7 +32,8 @@
       "put_admin_projects_projectid_quota",
       "post_projects_projectid_lots",
       "post_lots_lotid_cancel",
-      "post_lots_lotid_resume"
+      "post_lots_lotid_resume",
+      "post_lots_lotid_review"
     ],
     "store": "jobs.requests, per operation, principal and key hash; the same key and payload replays the outcome, a different payload is conflict"
   },

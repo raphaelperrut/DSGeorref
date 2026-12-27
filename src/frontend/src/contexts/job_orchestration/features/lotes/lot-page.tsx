@@ -21,11 +21,11 @@ export function steps(lot: Lot): Step[] {
     const times = lot.stages.find(each => each.stage === stage);
     if (place === at && !over && lot.state !== "queued") {
       if (lot.state !== "running") return { stage, how: "stopped", text: t("stage.stopped") };
-      const percent = lot.total ? Math.floor(100 * (lot.done ?? 0) / lot.total) : null;
+      const percent = lot.total && !lot.doing ? Math.floor(100 * (lot.done ?? 0) / lot.total) : null;
       if (lot.checking) return { stage, how: "now", text: percent === null ? t("stage.checking") : t("stage.checking_percent", { percent: String(percent) }) };
       return { stage, how: "now", text: percent === null ? t("stage.now") : t("stage.percent", { percent: String(percent) }) };
     }
-    if (times?.finishedAt && (over || place < at || lot.state === "queued"))
+    if (times?.finishedAt && (over || place < at || (lot.state === "queued" && place !== at)))
       return { stage, how: "done", text: spent((Date.parse(times.finishedAt) - Date.parse(times.startedAt)) / 1000) };
     return over || place < at ? { stage, how: "unused", text: t("stage.unused") } : { stage, how: "next", text: "" };
   });
@@ -35,6 +35,15 @@ export function spent(seconds: number): string {
   const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60);
   if (!hours) return t("queue.minutes", { minutes: String(minutes) });
   return minutes % 60 ? t("queue.hours", { hours: String(hours), minutes: String(minutes % 60) }) : t("queue.hour", { hours: String(hours) });
+}
+const SOURCES = [["cbers", "CBERS"], ["landsat", "Landsat"], ["spot", "SPOT"], ["mosaico", "Landsat"]] as const;
+/** What the server is doing inside the longest stages, so that it never looks stuck. */
+export function doing(lot: Lot): string {
+  if (lot.state !== "running" || !lot.doing) return "";
+  const now = t(`step.${lot.doing}`), source = SOURCES.find(([word]) => lot.source?.includes(word))?.[1] ?? lot.source;
+  const step = lot.stage !== "matching" || !source ? `${now.charAt(0).toUpperCase()}${now.slice(1)}`
+    : lot.round ? t("step.round", { n: String(lot.round), source, doing: now }) : `${source}: ${now}`;
+  return lot.total ? t("step.count", { step, done: String(lot.done ?? 0), total: String(lot.total) }) : step;
 }
 /** The number that matters most now, and what it counts. */
 export function headline(lot: Lot): { number: string; text: string } {
@@ -49,7 +58,7 @@ function Steps({ lot }: { lot: Lot }) {
     <ol className="steps">
       {steps(lot).map(({ stage, how, text: told }) => (
         <li key={stage} className={how} aria-current={how === "now" ? "step" : undefined}>
-          <span>{t(`stage.${stage}`)}</span><small>{told}</small></li>
+          <span>{t(`stage.${stage}`)}{how === "now" && doing(lot) && <em>{doing(lot)}</em>}</span><small>{told}</small></li>
       ))}
     </ol>
   );
@@ -89,6 +98,7 @@ function Side({ account, lot, project, found, queue, onChange }: Omit<Shown, "se
       </div>
       {lot.state === "failed" && <Notice>{reason(lot)}</Notice>}
       <Steps lot={lot} />
+      {lot.resumed && <p className="muted">{t("step.resumed")}</p>}
       <Details lot={lot} found={found} />
       {waiting.length > 0 && (
         <div className="stack tight"><h2>{t("lot.queue")}</h2>
@@ -125,7 +135,7 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
   const { lot, project, found, result } = shown;
   if (result?.length) {
     return (
-      <Result lot={lot} project={project.name} photos={result} found={found}>
+      <Result lot={lot} project={project.name} photos={result} found={found} changes={mayChange(project)}>
         <div className="side"><Details lot={lot} found={found} stages />
           {mayChange(project) && <LotActions account={account} lot={lot} onChange={() => void look()} />}</div>
       </Result>
@@ -134,7 +144,7 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
   return (
     <main className="watch">
       <Side account={account} {...shown} onChange={() => void look()} />
-      {shown.search ? <SearchMap search={shown.search} checking={lot.checking} /> : <Suspense fallback={<section className="map" />}><LotMap lotId={lotId} found={shown.found} arriving={searched.current} /></Suspense>}
+      {shown.search ? <SearchMap search={shown.search} checking={lot.checking} /> : <Suspense fallback={<section className="map" />}><LotMap lotId={lotId} found={shown.found} arriving={searched.current} searching={lot.stage === "imagery" && lot.state === "running"} /></Suspense>}
       {said && <div className="over"><Notice>{said}</Notice></div>}
     </main>
   );

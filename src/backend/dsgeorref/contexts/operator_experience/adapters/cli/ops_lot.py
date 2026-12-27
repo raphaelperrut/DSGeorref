@@ -109,7 +109,9 @@ def _package(mod: Any, a: Any) -> tuple[dict[str, Any], int]:
                     final, options["previews"], **profile["preview"]
                 )
             if "label" in parts:
-                options["label"], problem = _label(final, Path(folder), a.title or a.lot_id or "", a.review)
+                options["label"], problem = _label(
+                    final, Path(folder), a.title or a.lot_id or "", a.review
+                )
                 failed += problem
             report, code = mod.package_file(final, options)
     except (OSError, ValueError, KeyError, TypeError) as error:

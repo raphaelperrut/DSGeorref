@@ -2,7 +2,7 @@
 // folders, and the first sign-in of a new account. Run by test_screens.py.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname } from "node:path";
 
@@ -198,7 +198,7 @@ try {
   const began = minutes => new Date(Date.now() - minutes * 60_000).toISOString();
   await page.route(/\/api\/v1\/lots\/[0-9a-f-]+$/, async route => {
     const answer = await route.fetch(), { data } = await answer.json();
-    await route.fulfill({ response: answer, json: { data: { ...data, state: "running", photos: 7, stage: "matching", round: 1, done: 42, total: 100,
+    await route.fulfill({ response: answer, json: { data: { ...data, state: "running", photos: 7, stage: "matching", round: 1, doing: "writing", source: "landsat-tm", resumed: true, done: 5, total: 8,
       failureCode: null, failureText: null, photosPositioned: 6, photosDelivered: null, graphicsCard: true, startedAt: began(100), finishedAt: null,
       remainingSeconds: 3100, remainingBasis: "reference", stages: [
         { stage: "mosaic", startedAt: began(100), finishedAt: began(98) }, { stage: "search", startedAt: began(98), finishedAt: began(30) },
@@ -209,11 +209,12 @@ try {
   assert.equal((await picture).status(), 200);
   await page.getByText("6 de 7", { exact: true }).waitFor();
   await page.getByText("fotos localizadas. Faltam cerca de 50 min.").waitFor();
-  await page.getByText("agora, 42%").waitFor();
+  await page.getByText("Rodada 1, Landsat: gravando os arquivos, 5 de 8").waitFor();
+  await page.getByText("O servidor parou no meio do lote.").waitFor();
   await page.getByText("1 h 8 min").waitFor();
   await page.getByText("Georreferenciada (2)").waitFor();
   await page.getByText("Lugar provável (4)").waitFor();
-  assert.equal(await page.getByText("Área das imagens de satélite").count(), 0);  // already matching
+  assert.equal(await page.getByText("Onde procura as imagens de satélite").count(), 0);  // already matching
   await page.getByText("Detalhes", { exact: true }).click();
   await page.getByText("Em uso", { exact: true }).waitFor();
   await page.getByText("foto_9").waitFor();
@@ -258,17 +259,20 @@ try {
   assert.equal(await phone.getByRole("link", { name: "Novo lote" }).count(), 0);
 
   // The lot ended: what the scripts leave at the end, and the queue saying so (EPIC-034).
-  const kinds = ["accepted", "accepted", "accepted", "reviewable"];
+  const kinds = ["accepted", "accepted", "reviewable", "reviewable"];
+  const square = k => [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]].map(([x, y]) => [-49.06 + 0.05 * (k % 3) + 0.12 * x, -17.24 - 0.06 * Math.floor(k / 3) - 0.12 * y]);
   const at = name => `${folder}/entrega/georreferenciadas/${name}_georref_epsg_4674.tif`;
   leave("entrega/fotos.json", JSON.stringify({ summary: { photos: 7, georeferenced: 4, not_georeferenced: 3 }, photos: [...names, "foto_9"].map((name, k) => ({ name,
     georeferenced: k < 4 ? { file: `georreferenciadas/${name}_georref_epsg_4674.tif`, path: at(name) } : null,
     original: { file: `f${k}.tif`, path: `/acervo/voo 1/f${k}.tif` }, reason: k < 4 ? null : { code: name === "foto_9" ? "without_place" : "rejected", text: "" } })) }));
-  leave("entrega/fotos.geojson", JSON.stringify({ features: kinds.map((verdict, k) => ({ properties: { name: names[k], verdict, p50_m: 12.4, p95_m: 31, orthophoto: true,
+  leave("entrega/fotos.geojson", JSON.stringify({ features: kinds.map((verdict, k) => ({ geometry: { type: "Polygon", coordinates: [square(k)] }, properties: { name: names[k], verdict, p50_m: 12.4, p95_m: 31, orthophoto: true,
     pixel_m: 2.43, inliers: 715, points: 900, relief_m: 205, neighbours_m: 18, reference: k ? "LT05_1984_mosaico" : "fotos vizinhas do lote", matcher: "disk-lightglue",
     provider: k ? "Landsat 4/5 TM" : "Fotos vizinhas do próprio lote", acquired: k ? "1984-07-29" : null, date: k === 1 ? "1964-08-07" : null } })) }));
   leave("entrega/contorno.geojson", JSON.stringify({ features: [{ properties: { sheets: [{ mi: "2336", inom: "SE-22-X-D-I" }, { mi: "2337", inom: "SE-22-X-D-II" }] },
     geometry: { type: "MultiLineString", coordinates: [[[-49.06, -17.24], [-48.83, -17.24], [-48.83, -17.42], [-49.06, -17.42], [-49.06, -17.24]]] } }] }));
   leave("entrega/LEIA-ME.txt", "leia");
+  for (const [name, value] of [["foto_3", 60], ["foto_4", 120]]) leave(`entrega/relatorios/${name}_georref.sgv-verdict.json`, JSON.stringify({ verdict: "reviewable",
+    hard_gates: [{ name: "model_valid", passed: true }], review_gates: [{ name: "transfer_error_p50_m", value, accept: 40, reject: 150, outcome: "review" }] }));
   for (const name of names.slice(0, 4)) leave(`entrega/georreferenciadas/${name}_georref_epsg_4674.tif`, "tif");
   execFileSync(PYTHON, ["-c", "import sys, psycopg\nwith psycopg.connect(sys.argv[1]) as c: [c.execute(\"UPDATE jobs.lots SET revision = revision + 1, state = %s, failure_code = NULL, failure_text = NULL, finished_at = CASE WHEN %s THEN now() END\", (s, s == 'succeeded')) for s in ('queued', 'running', 'succeeded')]", DSN]);
   await page.getByRole("link", { name: /^Lote 1/ }).click();
@@ -292,7 +296,7 @@ try {
   await page.locator(".list").getByRole("button", { name: /^foto_9/ }).click();
   await photo("foto_9").getByText("A busca não achou onde esta foto cai.").waitFor();
   await button(page, "Baixar lote").click();
-  await page.getByText("Arquivos (8).").waitFor();
+  await page.getByText("Arquivos (10).").waitFor();
   await page.getByRole("link", { name: "LEIA-ME.txt" }).waitFor();
   await page.getByText(`${folder}/entrega`, { exact: true }).waitFor();
   assert.equal(await page.getByRole("checkbox").isChecked(), false);
@@ -314,6 +318,44 @@ try {
   await shot(page, "resultado-celular");
   await page.setViewportSize({ width: 1280, height: 900 });
 
+  // The review: the photo nearest to a rejection first, one at a time, over the satellite image (EPIC-035).
+  await button(page, "Revisar 2 fotos").click();
+  await page.getByText("Foto 1 de 2 para revisar").waitFor();
+  await heading(page, "foto_4");
+  await page.getByText("O encaixe pode estar deslocado. Compare estradas e rios.").waitFor();
+  await page.getByLabel("Quanto da foto aparece sobre o satélite").fill("35");
+  await page.waitForTimeout(500);
+  await shot(page, "revisao");
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await shot(page, "revisao-celular");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await button(page, "Recusar").click();
+  await heading(page, "foto_3");
+  await button(page, "Aprovar").click();
+  await page.getByText("Aprovadas: 1. Recusadas: 1.").waitFor();
+  await page.getByText("A pasta de saída está sendo atualizada com a revisão.").waitFor();
+  await shot(page, "revisao-terminada");
+  assert.equal(JSON.parse(readFileSync(`${folder}/revisao.json`)).photos.foto_4.decision, "refused");
+  await page.getByRole("link", { name: "Voltar ao lote" }).click();
+  await heading(page, "Lote 1: 3 de 7 georreferenciadas");
+  await page.locator(".list").getByRole("button", { name: /^foto_4 *Recusada/ }).click();
+  await photo("foto_4").getByText(/^Recusada por .*\.$/).waitFor();
+  await page.locator(".list").getByRole("button", { name: /^foto_1/ }).click();
+  await photo("foto_1").getByText("Confira: ela se apoiou em foto vizinha que foi recusada (foto_4).").waitFor();
+  await shot(page, "resultado-revisado");
+  await button(page, "Ver a revisão").click();
+  await button(page, "Rever as decisões").click();
+  await page.getByText(/^Recusada por /).waitFor();
+  await button(page, "Aprovar").click();
+  await heading(page, "foto_3");
+  await button(page, "Aprovar").click();  // as it was: nothing is sent
+  await page.getByText("Aprovadas: 2. Recusadas: 0.").waitFor();
+  // what the script does on the server: the folder made again, with the review in it
+  leave("entrega/revisao.json", readFileSync(`${folder}/revisao.json`, "utf8"));
+  await page.getByRole("link", { name: "Voltar ao lote" }).click();
+  await heading(page, "Lote 1: 4 de 7 georreferenciadas");
+
   await page.getByRole("link", { name: "Histórico" }).click();
   await heading(page, "Histórico");
   await page.getByText("Você é administrador e vê").waitFor();
@@ -327,7 +369,7 @@ try {
   await page.getByText("Nenhum lote toca a folha 2520.").waitFor();
   await page.getByLabel("Procurar por folha").fill("");
   await button(page, "Ver arquivos: Campo Grande, Lote 1").click();
-  await page.getByText("Arquivos (8).").waitFor();
+  await page.getByText("Arquivos (11).").waitFor();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 800 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);

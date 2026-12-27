@@ -33,6 +33,7 @@ PHOTO = {
 def photo_view(photo: Record) -> dict[str, Any]:
     return {
         **{told: photo[name] for told, name in PHOTO.items()},
+        **({"state": "none", "reason": None} if photo["state"] == "refused" else {}),
         "review": review_view(photo["review"]),
     }
 

@@ -1898,6 +1898,18 @@ export type Lot = {
      */
     done: number | null;
     /**
+     * O que o servidor faz agora dentro de `matching` ou `neighbours`; `done` e `total` contam as fotos disso.
+     */
+    doing: 'preparing' | 'first_ai' | 'second_ai' | 'comparing' | 'verifying' | 'writing' | 'fetching' | 'neighbours' | null;
+    /**
+     * A fonte das imagens da rodada, como `cbers4a-wpm-pan` ou `landsat-tm`.
+     */
+    source: string | null;
+    /**
+     * O servidor parou no meio do lote, que segue do que já estava pronto.
+     */
+    resumed: boolean;
+    /**
      * Na etapa `search`: todas as folhas já foram vistas, e as melhores estão sendo conferidas.
      */
     checking: boolean;
@@ -2348,11 +2360,19 @@ export type DeleteProjectsProjectidResponse = {
  * LotResultPhoto
  */
 export type LotResultPhoto = {
+    /**
+     * A última decisão de uma pessoa sobre a foto; o veredito não muda com ela.
+     */
+    review: PhotoReview | null;
+    /**
+     * Fotos recusadas em que o lugar desta pode ter se apoiado; é bom conferir.
+     */
+    leansOn: Array<string>;
     name: string;
     /**
-     * Pronta, para revisar, ou não georreferenciada.
+     * Pronta, para revisar, recusada na revisão, ou não georreferenciada.
      */
-    state: 'ready' | 'review' | 'none';
+    state: 'ready' | 'review' | 'refused' | 'none';
     /**
      * Da GeoTIFF, dentro da pasta de saída.
      */
@@ -2366,7 +2386,7 @@ export type LotResultPhoto = {
      */
     original: string | null;
     originalPath: string | null;
-    reason: 'without_place' | 'not_tried' | 'rejected' | 'reviewable' | 'does_not_fit' | null;
+    reason: 'without_place' | 'not_tried' | 'rejected' | 'reviewable' | 'does_not_fit' | 'refused' | null;
     /**
      * Da foto, como quem enviou o lote informou.
      */
@@ -2513,6 +2533,119 @@ export type GetLotsLotidDeliveryFileResponse = Blob | File;
  * A pasta de saída inteira, num zip.
  */
 export type GetLotsLotidDeliveryZipResponse = Blob | File;
+
+/**
+ * PhotoReview
+ */
+export type PhotoReview = {
+    decision: 'approved' | 'refused';
+    /**
+     * O nome de quem decidiu, como era na hora.
+     */
+    by: string;
+    at: string;
+    /**
+     * Cresce a cada decisão; vai em `seen` na próxima sobre a mesma foto.
+     */
+    number: number;
+};
+
+/**
+ * ReviewPhoto
+ */
+export type ReviewPhoto = {
+    name: string;
+    /**
+     * Por que uma pessoa precisa olhar, o motivo mais forte primeiro.
+     */
+    doubts: Array<'few_points' | 'uneven' | 'loose' | 'bent' | 'far_from_neighbours'>;
+    /**
+     * De 0, perto do que o verificador aceita, a 1, perto do que ele rejeita. A fila vem da maior para a menor.
+     */
+    urgency: number;
+    neighboursMeters: number | null;
+    review: PhotoReview | null;
+};
+
+/**
+ * LotReview
+ */
+export type LotReview = {
+    photos: Array<ReviewPhoto>;
+    /**
+     * Se a pasta de saída já tem as decisões. `outdated`: não deu para atualizar, e o servidor tenta de novo.
+     */
+    folder: 'ready' | 'updating' | 'outdated';
+};
+
+/**
+ * ReviewImage
+ */
+export type ReviewImage = {
+    /**
+     * Oeste, sul, leste e norte em EPSG:3857.
+     */
+    extent: [
+        number,
+        number,
+        number,
+        number
+    ];
+    version: string;
+};
+
+/**
+ * ReviewGround
+ */
+export type ReviewGround = {
+    image: ReviewImage | null;
+    /**
+     * Ela ainda está sendo feita.
+     */
+    imageComing: boolean;
+};
+
+/**
+ * GetLotsLotidReviewResponse
+ */
+export type GetLotsLotidReviewResponse = {
+    data: LotReview;
+};
+
+/**
+ * PostLotsLotidReviewResponse
+ */
+export type PostLotsLotidReviewResponse = {
+    data: PhotoReview;
+};
+
+/**
+ * PostLotsLotidReviewRequest
+ *
+ * Request específico de post_lots_lotid_review.
+ */
+export type PostLotsLotidReviewRequest = {
+    photo: string;
+    decision: 'approved' | 'refused';
+    /**
+     * O `number` da decisão que a pessoa via; `null` se não havia. Outra no meio responde `conflict`.
+     */
+    seen: number | null;
+};
+
+/**
+ * GetLotsLotidReviewGroundResponse
+ */
+export type GetLotsLotidReviewGroundResponse = {
+    data: ReviewGround;
+};
+
+/**
+ * GetLotsLotidReviewImageResponse
+ *
+ * A imagem de satélite sob uma foto. Para ver, não para medir.
+ */
+export type GetLotsLotidReviewImageResponse = Blob | File;
 
 /**
  * PersonalAccessToken
@@ -7936,6 +8069,10 @@ export type GetLotsLotidPhotoImageData = {
          * O nome de uma foto de `LotResult`.
          */
         name: string;
+        /**
+         * Maior, para a revisão.
+         */
+        large?: boolean;
     };
     url: '/lots/{lotId}/photo-image';
 };
@@ -8128,3 +8265,208 @@ export type GetLotsLotidDeliveryZipResponses = {
 };
 
 export type GetLotsLotidDeliveryZipResponse2 = GetLotsLotidDeliveryZipResponses[keyof GetLotsLotidDeliveryZipResponses];
+
+export type GetLotsLotidReviewData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/review';
+};
+
+export type GetLotsLotidReviewErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidReviewError = GetLotsLotidReviewErrors[keyof GetLotsLotidReviewErrors];
+
+export type GetLotsLotidReviewResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidReviewResponse;
+};
+
+export type GetLotsLotidReviewResponse2 = GetLotsLotidReviewResponses[keyof GetLotsLotidReviewResponses];
+
+export type PostLotsLotidReviewData = {
+    body: PostLotsLotidReviewRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/review';
+};
+
+export type PostLotsLotidReviewErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostLotsLotidReviewError = PostLotsLotidReviewErrors[keyof PostLotsLotidReviewErrors];
+
+export type PostLotsLotidReviewResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PostLotsLotidReviewResponse;
+};
+
+export type PostLotsLotidReviewResponse2 = PostLotsLotidReviewResponses[keyof PostLotsLotidReviewResponses];
+
+export type GetLotsLotidReviewGroundData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query: {
+        /**
+         * O nome de uma foto de `LotReview`.
+         */
+        name: string;
+    };
+    url: '/lots/{lotId}/review-ground';
+};
+
+export type GetLotsLotidReviewGroundErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidReviewGroundError = GetLotsLotidReviewGroundErrors[keyof GetLotsLotidReviewGroundErrors];
+
+export type GetLotsLotidReviewGroundResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidReviewGroundResponse;
+};
+
+export type GetLotsLotidReviewGroundResponse2 = GetLotsLotidReviewGroundResponses[keyof GetLotsLotidReviewGroundResponses];
+
+export type GetLotsLotidReviewImageData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query: {
+        /**
+         * O nome de uma foto de `LotReview`.
+         */
+        name: string;
+    };
+    url: '/lots/{lotId}/review-image';
+};
+
+export type GetLotsLotidReviewImageErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidReviewImageError = GetLotsLotidReviewImageErrors[keyof GetLotsLotidReviewImageErrors];
+
+export type GetLotsLotidReviewImageResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidReviewImageResponse;
+};
+
+export type GetLotsLotidReviewImageResponse2 = GetLotsLotidReviewImageResponses[keyof GetLotsLotidReviewImageResponses];

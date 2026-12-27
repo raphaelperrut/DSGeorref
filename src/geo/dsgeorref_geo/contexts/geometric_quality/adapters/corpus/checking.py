@@ -7,15 +7,13 @@ import json
 import sys
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any
 
 from dsgeorref_geo.contexts.georeferencing.domain import homography
 
 from ...domain import corpus
 from ...domain.corpus.records import Asset, Manifest, Pair
 from .filesystem import LocalCorpusFiles
-
-Item = TypeVar("Item")
 
 
 def load(path: Path, what: str) -> Any:
@@ -37,7 +35,7 @@ class Checked:
         return self.seen[asset.path]
 
 
-def told(what: str, items: Sequence[Item]) -> Iterator[Item]:
+def told[Item](what: str, items: Sequence[Item]) -> Iterator[Item]:
     """The items, saying on stderr how many are done: who waits sees it move (EPIC-113)."""
     for k, item in enumerate(items):
         print(f"{what}: {k}/{len(items)} fotos", file=sys.stderr, flush=True)

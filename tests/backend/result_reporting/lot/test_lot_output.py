@@ -56,7 +56,8 @@ def test_every_photo_is_told_with_its_file_and_its_original(whole: dict[str, Pat
     assert code == 0 and [p["path"] for p in said["packages"]] == [str(folder)], said
     told = _json(folder / "fotos.json")
     jsonschema.validate(told, _json(CONTRACT / "lot-photos.schema.json"))
-    assert told["summary"] == {"photos": 4, "georeferenced": 2, "not_georeferenced": 2}
+    assert told["summary"] == {"photos": 4, "georeferenced": 2, "not_georeferenced": 2,
+                               "refused": 0}  # fmt: skip
     photos = {p["name"]: p for p in told["photos"]}
     for row in photos.values():  # both addresses open
         assert Path(row["original"]["path"]).is_file()
@@ -129,3 +130,51 @@ def test_the_reason_is_the_best_a_photo_got() -> None:
     assert reason("reviewable", "rejected") == "reviewable"
     assert reason("reviewable", "accepted") == "does_not_fit"
     json.dumps(REASONS)
+
+
+def test_a_refused_photo_leaves_the_georeferenced_ones_and_nothing_is_deleted(
+    whole: dict[str, Path], tmp_path: Path
+) -> None:
+    final, folder = whole["final"], whole["out"] / "entrega"
+    before = {p: p.read_bytes() for p in final.rglob("*") if p.is_file()}
+    _output(whole)
+    image = (folder / "georreferenciadas/foto-b_georref_epsg_4674.tif").read_bytes()
+    decided = {"decision": "refused", "by": "Ana Lima", "at": "2026-12-27T15:00:00-03:00"}
+    document = {"schema_version": "1.0.0", "last": 7, "photos": {"foto-b": decided}}
+    jsonschema.validate(document, _json(CONTRACT / "lot-review.schema.json"))
+    review = _write(tmp_path / "revisao.json", document)
+    said, code = _output(whole, "--review", str(review))
+    assert code == 0 and said["packages"][0]["status"] == "made", said
+    assert (folder / "recusadas/foto-b_georref_epsg_4674.tif").read_bytes() == image
+    assert not list((folder / "georreferenciadas").glob("foto-b*"))
+    assert _json(folder / "revisao.json") == document
+    told = _json(folder / "fotos.json")
+    jsonschema.validate(told, _json(CONTRACT / "lot-photos.schema.json"))
+    assert told["summary"] == {"photos": 4, "georeferenced": 1, "not_georeferenced": 3,
+                               "refused": 1}  # fmt: skip
+    row = next(p for p in told["photos"] if p["name"] == "foto-b")
+    assert row["reason"]["code"] == "refused" and Path(row["refused"]["path"]).is_file()
+    alone = _json(folder / "sem-georreferencia/foto-b.json")
+    jsonschema.validate(alone, _json(CONTRACT / "lot-photo-undelivered.schema.json"))
+    jsonschema.validate(_json(folder / "pacote.json"), _json(CONTRACT / "lot-package.schema.json"))
+    table = (folder / "fotos.csv").read_text(encoding="utf-8-sig")
+    assert "Recusada por Ana Lima em 27/12/2026" in table
+    assert "foto-b: Recusada por Ana Lima" in (folder / "LEIA-ME.txt").read_text("utf-8-sig")
+    assert {p: p.read_bytes() for p in final.rglob("*") if p.is_file()} == before
+    # a change of mind brings it back, and the same review is not made twice
+    decided["decision"], document["last"] = "approved", 8
+    _write(review, document)
+    assert _output(whole, "--review", str(review))[0]["packages"][0]["status"] == "made"
+    assert (folder / "georreferenciadas/foto-b_georref_epsg_4674.tif").read_bytes() == image
+    assert not (folder / "recusadas").exists()
+    assert _output(whole, "--review", str(review))[0]["packages"][0]["status"] == "unchanged"
+
+
+def test_only_what_the_verifier_left_for_a_person_can_have_a_decision(
+    whole: dict[str, Path], tmp_path: Path
+) -> None:
+    decided = {"decision": "refused", "by": "Ana", "at": "2026-12-27T15:00:00-03:00"}
+    document = {"schema_version": "1.0.0", "last": 1, "photos": {"foto-a": decided}}
+    said, code = _output(whole, "--review", str(_write(tmp_path / "revisao.json", document)))
+    assert code != 0 and "não deixou para revisão: foto-a" in said["problems"][0]
+    assert not (whole["out"] / "entrega").exists()

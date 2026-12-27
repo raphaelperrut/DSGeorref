@@ -36,9 +36,11 @@ def write(path, document):
     path.write_text(document if isinstance(document, str) else json.dumps(document))
 out, die = value("--out"), os.environ.get("PARAR") == str(number)
 if command == "relative-mosaic-locate":
-    Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text("{{}}"); print("{{}}"); sys.exit(0)
+    Path(out).parent.mkdir(parents=True, exist_ok=True); Path(out).write_text("{{}}")
+    print("{{}}"); sys.exit(0)
 if command == "lot-references":
-    print(json.dumps({{"references": [str(Path(out) / "A.tif")], "problems": [], "photos_without_scene": []}})); sys.exit(0)
+    found = {{"references": [str(Path(out) / "A.tif")], "problems": []}}
+    print(json.dumps(found | {{"photos_without_scene": []}})); sys.exit(0)
 PHOTOS = ("a", "b", "c")
 stem = f"{{command}} " + " ".join(given)
 if out and die:
@@ -46,12 +48,14 @@ if out and die:
 if die:
     os.kill(os.getpid(), 9)
 said, code = {{"ok": True}}, 0
-manifest = {{"assets": [{{"asset_id": n, "role": "target", "path": f"fotos/{{n}}.tif"}} for n in PHOTOS]}}
+manifest = {{"assets": [{{"asset_id": n, "role": "target", "path": f"fotos/{{n}}.tif"}}
+                       for n in PHOTOS]}}
 if command == "lot-manifest":
     write(out, manifest)
 elif command == "reference-prepare":
     write(out + "/manifest.json", manifest)
-    write(out + "/prepared.json", {{"pairs": ["p"], "prepared": [{{"gsd_m": 30.0, "source_id": "landsat-tm"}}]}})
+    scene = {{"gsd_m": 30.0, "source_id": "landsat-tm"}}
+    write(out + "/prepared.json", {{"pairs": ["p"], "prepared": [scene]}})
 elif command == "reference-plan":
     write(out + "/plano.json", stem); said = {{"decision": "download"}}
 elif command == "georef-escalate":
@@ -67,12 +71,14 @@ elif command == "reference-next":
     write(out, stem)
 elif command == "neighbour-check":
     last = [given[k + 1] for k, x in enumerate(given) if x == "--attempt"][-1]
-    write(out, {{"photos": [{{"photo_id": n, "attempt": last, "pair_id": "p", "status": "agrees"}} for n in PHOTOS]}})
+    fits = {{"attempt": last, "pair_id": "p", "status": "agrees"}}
+    write(out, {{"photos": [{{"photo_id": n, **fits}} for n in PHOTOS]}})
 elif out:
     write(out if out.endswith(".json") else out + "/x.json", stem)
 print(json.dumps(said)); sys.exit(code)
 """
-COMPLETAR = """param([string]$Cascata, [string]$Alternativas, [string]$Lote, [Parameter(ValueFromRemainingArguments = $true)]$Resto)
+COMPLETAR = """param([string]$Cascata, [string]$Alternativas, [string]$Lote,
+    [Parameter(ValueFromRemainingArguments = $true)]$Resto)
 if (Test-Path "$Cascata\\vizinhas-9.json") { throw "sobrou de antes" }
 "{}" | Out-File "$Cascata\\completar.json"
 "x" | Out-File "$Cascata\\vizinhas-9.json"

@@ -99,8 +99,10 @@ percorre esse ciclo na faixa sintética.
 | `visualizacao` | zip | prévias reduzidas das fotos, que abrem no lugar certo num SIG, e do mosaico |
 | `reproducao` | zip | perfis, manifestos, proveniência e histórico |
 
-Todo lote termina com a pasta `entrega` (`--folder-name`); os zips saem quando alguém pede. `fotos.json` (`lot-photos` 1.0.0) lista todas as fotos, com o arquivo georreferenciado, a original (`--photos`, ou `--root` e os manifestos) e os endereços das duas. `sem-georreferencia/<foto>.json` (`lot-photo-undelivered` 1.0.0) diz por que uma foto não tem arquivo.
+Todo lote termina com a pasta `entrega` (`--folder-name`); os zips saem quando alguém pede. `fotos.json` (`lot-photos` 1.1.0) lista todas as fotos, com o arquivo georreferenciado, a original (`--photos`, ou `--root` e os manifestos) e os endereços das duas. `sem-georreferencia/<foto>.json` (`lot-photo-undelivered` 1.1.0) diz por que uma foto não tem arquivo.
 
 Desde o EPIC-034 (ADR-085), a pasta `entrega` traz também a etiqueta da caixa das fotografias: `georreferenciadas/MI_<folha>_<projeto e lote>.pdf`, chamada por `--title`, e `contorno.geojson` (`lot-outline` 1.0.0), com o contorno de todas as fotos juntas e as folhas MI que ele toca. Se ela não puder ser desenhada, a entrega sai sem ela e o relatório do comando diz por quê.
 
-Todos têm `LICENCAS.txt` e `pacote.json` (`lot-package` 1.0.0), com o SHA-256 de cada arquivo e o que ficou de fora. No mesmo disco, a GeoTIFF da pasta `entrega` é o mesmo arquivo da entrega, com outro nome: não ocupa de novo, e alterar uma altera a outra.
+Desde o EPIC-035 (ADR-086), `--review` recebe o `revisao.json` (`lot-review` 1.0.0): a última decisão de uma pessoa sobre cada foto que o SGV deixou para revisão, com quem e quando. A recusada vai para `recusadas/` e sai do contorno e da etiqueta; nada é apagado e o veredito não muda.
+
+Todos têm `LICENCAS.txt` e `pacote.json` (`lot-package` 1.1.0), com o SHA-256 de cada arquivo e o que ficou de fora. No mesmo disco, a GeoTIFF da pasta `entrega` é o mesmo arquivo da entrega, com outro nome: não ocupa de novo, e alterar uma altera a outra.

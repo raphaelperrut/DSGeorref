@@ -19,6 +19,8 @@ do lote).
 - **`resultados.html`** (EPIC-101): o mesmo do LEIA-ME em página, com mapa, gráficos e tabela. Sai
   na mesma pasta, é um arquivo só e abre sem internet.
 - **A etiqueta da caixa** (EPIC-034, ADR-085): um PDF de uma página, em `entrega\georreferenciadas`, com a folha MI que tem a maior parte das fotos.
+- **A revisão** (EPIC-035, ADR-086): o servidor grava `revisao.json` na pasta do lote, e `lote-exportar.ps1` refaz a pasta de saída com ele. As fotos recusadas vão para `entrega\recusadas`; nenhum arquivo é apagado.
+- **Um lote interrompido continua** (ADR-086): cada passo da cascata deixa um `.pronto` ao lado do que fez (`lote-passo.ps1`). Rodado de novo com a mesma entrada, o passo é aproveitado; o que ficou pela metade é refeito. Não apague os `.pronto` de um lote que ainda vai continuar.
 - **A pasta de saída** (`lote-exportar.ps1`, EPIC-113, ADR-084): todo lote termina em `entrega`, ao lado da
   `cascata`. Tem as GeoTIFFs em EPSG:4674 (`georreferenciadas`), a tabela que liga cada uma à foto original
   (`fotos.csv`), as fichas das que não deram (`sem-georreferencia`), os relatórios, os pontos e o LEIA-ME.
