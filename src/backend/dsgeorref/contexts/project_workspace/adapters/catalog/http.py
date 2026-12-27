@@ -75,7 +75,8 @@ class Routes:
         except Denied as error:
             return _problem(error.code, headers, ERRORS)
         except CatalogError as error:
-            return _problem(error.public, headers, ERRORS)
+            told = error.code if error.code == "lots_in_progress" else None
+            return _problem(error.public, headers, ERRORS, detail=told)
         return JSONResponse(data, status_code=status, headers=headers)
 
     def list_projects(
@@ -121,6 +122,20 @@ class Routes:
             return {"data": view(row)}
 
         return self.respond(200, run)
+
+    def delete_project(
+        self, request: Request, projectId: UUID, files: bool = False
+    ) -> JSONResponse:
+        return self.respond(
+            200,
+            lambda: {
+                "data": {
+                    "filesLeft": not self.projects.delete(
+                        _caller(request, True), projectId, files=files
+                    )
+                }
+            },
+        )
 
     def list_roots(self, request: Request) -> JSONResponse:
         def run() -> dict[str, Any]:
@@ -178,6 +193,13 @@ def register(app: FastAPI, runtime: Any, web: WebResponses) -> None:
         ("/projects", "POST", routes.create_project, 201, "post_projects"),
         ("/projects/{projectId}", "GET", routes.read_project, 200, "get_projects_projectid"),
         ("/projects/{projectId}", "PATCH", routes.update_project, 200, "patch_projects_projectid"),
+        (
+            "/projects/{projectId}",
+            "DELETE",
+            routes.delete_project,
+            200,
+            "delete_projects_projectid",
+        ),
         ("/workspace/roots", "GET", routes.list_roots, 200, "get_workspace_roots"),
         ("/workspace/entries", "GET", routes.list_entries, 200, "get_workspace_entries"),
         (

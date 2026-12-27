@@ -24,7 +24,7 @@ POLICY = (
     / "contracts/contexts/project_workspace/dat"
     / "raizes-de-workspace-api-de-navegacao-segura-catalogo-h/access.json"
 )
-SUPPORTED = "1.1.0"
+SUPPORTED = "1.2.0"
 
 
 @dataclass(frozen=True)

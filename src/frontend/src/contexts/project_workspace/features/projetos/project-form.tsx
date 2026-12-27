@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, call, Choice, Field, go, Notice, options, refusal, Select, submitting, t, Title, typed, Waiting, written } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { Button, call, Choice, Delete, Field, go, Notice, options, refusal, Select, submitting, t, Title, typed, Waiting, written } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { OwnAccount, Person, Project, ProjectAccess, ProjectDefaults } from "../../../operator_experience/contracts/openapi/generated";
-import { getPeople, getProjectsProjectid, getProjectsProjectidAccess, patchProjectsProjectid, postProjects, putProjectsProjectidAccess } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
+import { deleteProjectsProjectid, getPeople, getProjectsProjectid, getProjectsProjectidAccess, patchProjectsProjectid, postProjects, putProjectsProjectidAccess } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { DECADES, goodGsd, TYPES } from "./photos";
 
 type Member = ProjectAccess["members"][number];
@@ -104,6 +104,8 @@ export function ProjectForm({ account, projectId }: { account: OwnAccount; proje
       <Title>{projectId ? start?.project?.name ?? t("projects.title") : t("projects.new")}</Title>
       <Notice>{said}</Notice>
       {start ? <Form account={account} start={start} /> : !said && <Waiting />}
+      {start?.project && <Delete title={t("project.delete_of", { name: start.project.name })} text={t("project.delete_text")} confirm={t("project.delete")}
+        remove={async files => (await call(deleteProjectsProjectid({ ...options(account), path: { projectId: projectId ?? "" }, query: { files } }))).data.filesLeft} />}
     </main>
   );
 }

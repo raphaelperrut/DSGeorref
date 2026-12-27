@@ -17,7 +17,10 @@ from psycopg.types.json import Jsonb
 
 Record = dict[str, Any]
 COLUMNS = {
-    "projects": ("id name description photo_type gsd_m decade revision created_at updated_at"),
+    "projects": (
+        "id name description photo_type gsd_m decade revision created_at updated_at "
+        "deleted_at deleted_by"
+    ),
     "workspace_roots": "id name host_path read_only capabilities revision created_at updated_at",
     "objects": "sha256 size_bytes created_at",
     "assets": (
@@ -80,8 +83,11 @@ class PostgresCatalogStore:
 
     def get(self, table: str, key: Record, *, lock: bool = False) -> Record | None:
         self._checked(table, key)
+        there = " AND deleted_at IS NULL" if table == "projects" else ""
         query = sql.SQL("SELECT * FROM workspace.{} WHERE {}{}").format(
-            sql.Identifier(table), self._where(key), sql.SQL(" FOR UPDATE" if lock else "")
+            sql.Identifier(table),
+            self._where(key),
+            sql.SQL(there + (" FOR UPDATE" if lock else "")),
         )
         return self.connection.execute(query, list(key.values())).fetchone()
 
@@ -170,6 +176,7 @@ class PostgresCatalogStore:
         return list(
             self.connection.execute(
                 """SELECT * FROM workspace.projects WHERE id = ANY(%s)
+               AND deleted_at IS NULL
                AND (%s::timestamptz IS NULL OR (created_at, id) > (%s, %s))
                ORDER BY created_at, id LIMIT %s""",
                 (ids, stamp, stamp, last, limit),

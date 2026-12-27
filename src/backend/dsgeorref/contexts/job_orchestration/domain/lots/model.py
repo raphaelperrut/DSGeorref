@@ -35,6 +35,7 @@ class LotError(Exception):
         "project_not_found": "not_found",
         "folder_not_found": "not_found",
         "transition_not_allowed": "conflict",
+        "lots_in_progress": "conflict",
         "duplicate": "conflict",
         # what the person can put right, each with its own words on the screen
         "few_photos": "lot_refused",

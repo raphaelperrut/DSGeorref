@@ -24,6 +24,7 @@ class CatalogError(Exception):
         "asset_not_found": "not_found",
         "transition_not_allowed": "precondition_failed",
         "immutable": "conflict",
+        "lots_in_progress": "conflict",
         "duplicate": "conflict",
         "hash_mismatch": "conflict",
         "asset_too_large": "validation_failed",

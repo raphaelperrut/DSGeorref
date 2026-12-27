@@ -47,6 +47,8 @@ class Lots:
             earlier = store.replay(CREATE, actor, key, payload)
             if earlier is not None:
                 return self._shown(store, _found(store, earlier))
+        if project not in self.around.names([project]):  # deleted a moment ago
+            raise LotError("project_not_found")
         photos = self.around.folder(credential, request.folder_entry)
         count, _size = photos_of(photos)
         if count < MIN_PHOTOS:

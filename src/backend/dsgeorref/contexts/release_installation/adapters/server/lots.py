@@ -75,6 +75,7 @@ class Installation:
 
     def __init__(self, desk: ServerDesk, composition: Any) -> None:
         self.desk, self.composition, self.window = desk, composition, FolderWindow()
+        self.removal: Any = None  # the use case that deletes lots, made with the queue
         self.ports: Any = import_module(f"{LOTS}.application.lots.ports")
         self.errors: Any = import_module(f"{LOTS}.domain.lots.model")
 
@@ -125,6 +126,14 @@ class Installation:
         self.keep_roots()
         raise self.errors.LotError("dialog_unavailable")
 
+    def leave(self, project: UUID, actor: UUID, files: bool) -> bool:
+        """The lots of a project that is being deleted; the catalog speaks of it its own way."""
+        catalog: Any = import_module(f"{CATALOG}.domain.catalog.model").CatalogError
+        try:
+            return bool(self.removal.project(project, actor, files))
+        except self.errors.LotError as error:
+            raise catalog(error.code) from error
+
     def region(self, text: str) -> dict[str, Any]:
         found = import_module(REGIONS).region_of(text)
         return {
@@ -168,10 +177,23 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     folder: Any = import_module(f"{adapters}.lots.folder_http")
     folder.register(api, authorizer, around.choose, web)
     output, backdrop = (import_module(f"{adapters}.lots.{x}") for x in ("output", "backdrop"))
+    seen: Any = import_module(f"{adapters}.lots.searching").search
     maps = import_module(f"{application}.mapping").LotMaps(
-        uow, authorizer, around.server, output.photos, backdrop.Backdrops(), backdrop.picture
+        uow,
+        authorizer,
+        around.server,
+        output.photos,
+        backdrop.Backdrops(),
+        backdrop.picture,
+        lambda folder, region: seen(folder, import_module(REGIONS).grid(), region),
     )
     import_module(f"{adapters}.lots.map_http").register(api, maps, web)
+    disk: Any = import_module(f"{adapters}.lots.removing")
+    around.removal = import_module(f"{application}.removal").Removal(
+        uow, authorizer, disk.measure, disk.remove
+    )
+    import_module(f"{adapters}.lots.removal_http").register(api, around.removal, web)
+    composition.contexts[WORKSPACE].projects.leaving = around.leave
     around.keep_roots()
     desk.moved = around.keep_roots
     desk.closing = around.window.close

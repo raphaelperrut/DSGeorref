@@ -35,7 +35,7 @@ def manifest(backup_id, objects=("a" * 64, "b" * 64)):
         {"count": len(objects), "list_sha256": object_list_digest(list(objects))},
         {
             "identity": "identity_project_visibility_v6",
-            "workspace": "workspace_screens_v3",
+            "workspace": "workspace_deleted_v4",
             "provenance": "provenance_backup_v1",
         },
     )

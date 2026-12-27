@@ -39,7 +39,7 @@ class PostgresLots:
         return int(self._rows("SELECT nextval('jobs.lot_arrival') AS n")[0]["n"])
 
     def get(self, lot_id: UUID, *, lock: bool = False) -> Record | None:
-        query = "SELECT * FROM jobs.lots WHERE id = %s"
+        query = "SELECT * FROM jobs.lots WHERE id = %s AND deleted_at IS NULL"
         found = self._rows(query + (" FOR UPDATE" if lock else ""), lot_id)
         return found[0] if found else None
 
@@ -66,8 +66,14 @@ class PostgresLots:
 
     def of_project(self, project: UUID) -> list[Record]:
         return self._rows(
-            "SELECT * FROM jobs.lots WHERE project_id = %s ORDER BY created_at, id", project
+            "SELECT * FROM jobs.lots WHERE project_id = %s AND deleted_at IS NULL"
+            " ORDER BY created_at, id",
+            project,
         )
+
+    def photo_folders(self) -> list[str]:
+        """Of every lot, deleted ones too: where there are photographs of someone."""
+        return [r["photos_path"] for r in self._rows("SELECT DISTINCT photos_path FROM jobs.lots")]
 
     def waiting(self) -> list[Record]:
         return self._rows(
