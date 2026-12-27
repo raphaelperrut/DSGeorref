@@ -1,7 +1,8 @@
 # A pasta de saída de um lote e os pacotes para enviar (EPIC-102, ADR-078 D4; EPIC-113, ADR-084).
 #
 #   entrega       pasta com tudo: as GeoTIFFs em EPSG:4674, os relatórios, os pontos, a tabela que
-#                 liga cada uma à foto original, as fichas das que não deram, LEIA-ME, página e licenças
+#                 liga cada uma à foto original, as fichas das que não deram, LEIA-ME, página, licenças
+#                 e a etiqueta da caixa das fotografias (PDF com o MI, junto das GeoTIFFs)
 #   resumo        LEIA-ME e página
 #   tecnico       pontos, vereditos, proveniência e tabelas (CSV, JSON e GeoJSON)
 #   visualizacao  prévias reduzidas das fotos e do mosaico
@@ -59,7 +60,9 @@ function Exportar() {
         $pasta = Split-Path $onde -Leaf
     }
     $doPedido = Join-Path (Split-Path (Resolve-Path $Cascata) -Parent) "pedido.json"
-    $originais = if ($Fotos) { $Fotos } elseif (Test-Path $doPedido) { (Get-Content -Raw -Encoding utf8 $doPedido | ConvertFrom-Json).FotosOriginais } else { "" }
+    $pedido = if (Test-Path $doPedido) { Get-Content -Raw -Encoding utf8 $doPedido | ConvertFrom-Json } else { $null }
+    $originais = if ($Fotos) { $Fotos } elseif ($pedido) { $pedido.FotosOriginais } else { "" }
+    $titulo = if ($pedido -and $pedido.Titulo) { $pedido.Titulo } else { $nome }
     $env:PYTHONPATH = "src\backend;src\geo;src\ai"
     $env:PYTHONUTF8 = "1"
     [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -70,7 +73,7 @@ function Exportar() {
     if (Test-Path $alt) { $lista += @(Get-ChildItem $alt -Directory | Sort-Object Name | ForEach-Object { "$($_.FullName)\manifest.json" }) }
     $lista += @(Get-ChildItem (Split-Path (Resolve-Path $Cascata) -Parent) -Directory -Filter "cascata*" | ForEach-Object { "$($_.FullName)\rodada-0\manifesto.json" })
     $vistos = @{}
-    $argumentos = @($final, "--cascade", $Cascata, "--profile", "infra\export-profiles\pacotes-0.2.0.json", "--out", $para, "--lot-id", $nome)
+    $argumentos = @($final, "--cascade", $Cascata, "--profile", "infra\export-profiles\pacotes-0.3.0.json", "--out", $para, "--lot-id", $nome, "--title", $titulo)
     foreach ($m in $lista) {
         if (-not (Test-Path $m)) { continue }
         $cheio = (Resolve-Path $m).ProviderPath
@@ -116,7 +119,7 @@ function Exportar() {
         Write-Host "   $($p.id): $como$(if ($tamanho) { ", $tamanho" })$(if ($p.why) { ": $($p.why)" })"
     }
     if ($r.linked -and @($r.packages | Where-Object { $_.id -eq "entrega" -and $_.status -in @("made", "unchanged") }).Count -gt 0) { Write-Host "   as GeoTIFFs da pasta entrega são as mesmas da final: não ocupam de novo" }
-    foreach ($f in @($r.without_preview)) { if ($f) { Write-Host "   sem prévia: $f" } }
+    foreach ($f in @($r.without_preview)) { if ($f) { Write-Host "   sem prévia ou etiqueta: $f" } }
     if (@($r.not_told).Count -gt 0) { Write-Host "   não informado sobre as fotos: $(@($r.not_told) -join ', ') (-Informacoes)" }
     if ($codigo -ne 0 -and -not $Automatica) { throw "nem todo pacote ficou pronto" }
 }

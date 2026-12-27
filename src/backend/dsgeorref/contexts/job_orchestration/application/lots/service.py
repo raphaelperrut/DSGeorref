@@ -189,12 +189,11 @@ def _found(store: LotStore, lot_id: UUID, *, lock: bool = False) -> Record:
 def now_of(lot: Record, now: datetime) -> Now:
     progress, stages = lot["progress"], lot["stages"]
     begun = datetime.fromisoformat(stages[-1]["startedAt"]) if stages else lot["started_at"]
-    return Now(
-        progress.get("stage"),
-        max((now - begun).total_seconds(), 0.0),
-        progress.get("done"),
-        progress.get("total"),
+    # the count of the best sheets begins again, and says nothing of the time of the whole search
+    count = (
+        (None, None) if progress.get("checking") else (progress.get("done"), progress.get("total"))
     )
+    return Now(progress.get("stage"), max((now - begun).total_seconds(), 0.0), *count)
 
 
 def history(

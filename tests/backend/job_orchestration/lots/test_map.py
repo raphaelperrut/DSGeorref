@@ -177,10 +177,10 @@ def test_an_image_that_cannot_be_made_is_not_tried_again_and_again(tmp_path):
 def test_only_who_may_read_the_lot_sees_its_map(desk, tmp_path):
     lot = desk.create()
     server = Server({"mosaic": str(tmp_path / "nada.tif")}, tmp_path, True)
-    maps = LotMaps(desk.uow, desk.access, lambda: server, output.photos,
+    maps = LotMaps(desk.uow, desk.access, lambda: server, output.photos, output.area,
                    backdrop.Backdrops(lambda _: False), backdrop.picture,
                    lambda _folder, _region: {"seen": 1})  # fmt: skip
-    empty = {"photos": [], "without_place": [], "image": None, "coming": False}
+    empty = {"photos": [], "without_place": [], "image": None, "coming": False, "area": None}
     assert maps.look(desk.raphael, lot["id"]) == empty  # it still waits for its turn
     with pytest.raises(LotError, match="lot_not_found"):
         maps.image(desk.raphael, lot["id"], "landsat")
@@ -234,3 +234,18 @@ def test_a_lot_is_cancelled_while_its_photos_are_copied_and_the_copy_goes_away(d
         threading.Event().wait(0.01)
     assert desk.lots.get(desk.raphael, lot["id"])["state"] == "cancelled"
     assert desk.scripts.dropped == [lot["id"]] and desk.scripts.started == []
+
+
+def test_the_area_of_the_images_is_the_one_the_scripts_ask_for(tmp_path):
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_references import _request
+
+    assert output.area(tmp_path) is None
+    _searched(tmp_path)
+    found = json.loads((tmp_path / output.POSITIONS).read_text(encoding="utf-8-sig"))
+    for k, photo in enumerate(found["photos"]):
+        photo |= {"name": f"foto-{k}", "longitude": -49.0 - k / 10, "latitude": -17.3 - k}
+    _write(tmp_path / output.POSITIONS, found)
+    boxes = [p["area"]["bounds"] for p in _request(found, {"decade": 1960})["photos"]]
+    west, south, east, north = zip(*boxes, strict=True)
+    asked = [min(west), min(south), max(east), max(north)]
+    assert output.area(tmp_path) == pytest.approx(asked, abs=1e-4)

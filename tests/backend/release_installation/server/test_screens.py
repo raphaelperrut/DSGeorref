@@ -19,6 +19,7 @@ from types import SimpleNamespace
 import psycopg
 import pytest
 from dsgeorref.contexts.release_installation.adapters.server import database, files, installing
+from psycopg.conninfo import make_conninfo
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 PASSWORD = "uma senha de teste"
@@ -141,7 +142,8 @@ def test_a_person_uses_the_screens_from_the_first_sign_in_to_the_last(server, tm
         cwd=ROOT, text=True, capture_output=True, check=False, timeout=400,
         env=os.environ | {"ORIGIN": server.origin, "PASSWORD": PASSWORD,
                           "FOLDER": str(server.given["semidense-model"]),
-                          "OUTPUT": str(server.given["output"])},
+                          "OUTPUT": str(server.given["output"]), "PYTHON": sys.executable,
+                          "DSN": make_conninfo(server.postgres.dsn, dbname=server.postgres.name)},
     )  # fmt: skip
     assert done.stdout == "telas conferidas\n", done.stderr[-3000:]
     # the folder changed on the screen is the one of the next start
@@ -342,7 +344,7 @@ def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server,
     assert json.loads(outputs[0].read_text("utf-8"))["Regiao"] == ["2336"]
 
     # its map, from what the scripts leave in the folder; the window of folders is only of Windows
-    empty = {"photos": [], "withoutPlace": [], "image": None, "imageComing": False}
+    empty = {"photos": [], "withoutPlace": [], "image": None, "imageComing": False, "area": None}
     assert admin.api("GET", f"{lot}/map")[1]["data"] == empty
     assert admin.api("GET", f"{lot}/map-image?source=landsat")[0] == 404
     assert admin.api("GET", f"{lot}/map-image?source=../segredos")[0] == 422

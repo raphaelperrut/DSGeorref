@@ -23,7 +23,7 @@ from test_lot_readme import ROOT, _write
 from test_lot_readme import lot as lot
 
 CONTRACT = ROOT / "contracts/contexts/result_reporting/geo/resultados-do-lote"
-PROFILE = ROOT / "infra/export-profiles/pacotes-0.2.0.json"
+PROFILE = ROOT / "infra/export-profiles/pacotes-0.3.0.json"
 GRIDS = (("31982", (600_000, 8_000_000), 2.0), ("4674", (-49, -17), 2e-5))
 IDS = ["entrega", "resumo", "tecnico", "visualizacao", "reproducao"]
 
@@ -119,7 +119,8 @@ def test_layered_summary_technical_visual_reproducibility_export_profiles(
     assert not os.path.samefile(whole / "LEIA-ME.txt", final / "LEIA-ME.txt")
     names = {p.relative_to(whole).as_posix() for p in whole.rglob("*") if p.is_file()}
     assert {"LEIA-ME.txt", "resultados.html", "LICENCAS.txt", "fotos.csv", "fotos.json",
-            "fotos.geojson", "sem-georreferencia/foto-c.json",
+            "fotos.geojson", "sem-georreferencia/foto-c.json", "contorno.geojson",
+            "georreferenciadas/MI_2337_lote-teste.pdf",
             "pontos/a-tm-v1.csv", "relatorios/foto-a_georref.render.json"} <= names  # fmt: skip
 
     # the parts, each with only its own
@@ -137,7 +138,7 @@ def test_layered_summary_technical_visual_reproducibility_export_profiles(
     assert drawn["mosaico/componente-1.jpg"] == b"jpg"
     assert {"fotos/foto-a.jpg", "fotos/foto-a.wld", "fotos/foto-b.jpg"} <= set(drawn)
     again = _inside(delivery, "reproducao")
-    assert again["perfis/pacotes-0.2.0.json"] == PROFILE.read_bytes()
+    assert again["perfis/pacotes-0.3.0.json"] == PROFILE.read_bytes()
     kept = delivery["manifest"].parent.name
     assert {"historico/relatorio-1/relatorio.json", f"manifestos/{kept}.json",
             "relatorios/foto-b_georref.provenance.json"} <= set(again)  # fmt: skip
@@ -278,3 +279,22 @@ def test_every_lot_ends_with_its_packages() -> None:
         for path in line.split('"')[1::2]:
             if path.startswith("infra\\") and path.endswith(".json"):
                 assert (ROOT / path.replace("\\", "/")).is_file(), path
+
+
+def test_a_delivery_goes_out_without_the_label_that_could_not_be_drawn(
+    delivery: dict[str, Path],
+) -> None:
+    for mask in delivery["final"].glob("*.validity.tif"):
+        with rasterio.open(mask, "r+") as out:
+            out.transform = from_origin(-30, -17, 2e-5, 2e-5)  # in the ocean, in no sheet
+    said, code = _run(delivery, "--package", "entrega", "--title", "Campo Grande Lote 1")
+    assert code == 0 and _status(said) == {"entrega": "made"}
+    assert [w for w in said["without_preview"] if w.startswith("etiqueta: ")]
+    whole = delivery["out"] / "lote-teste-entrega"
+    assert not list(whole.rglob("*.pdf")) and not (whole / "contorno.geojson").exists()
+
+
+def test_the_label_is_called_by_the_name_people_know(delivery: dict[str, Path]) -> None:
+    assert _run(delivery, "--package", "entrega", "--title", "Campo Grande Lote 1")[1] == 0
+    label = "lote-teste-entrega/georreferenciadas/MI_2337_Campo_Grande_Lote_1.pdf"
+    assert (delivery["out"] / label).read_bytes().startswith(b"%PDF-")

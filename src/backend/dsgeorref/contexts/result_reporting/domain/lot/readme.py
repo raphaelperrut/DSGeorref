@@ -36,7 +36,8 @@ PROGRAMS = {
 UNKNOWN = "não informado"
 FILES = (
     ("georreferenciadas", "as imagens: <foto>_georref_epsg_4674.tif, e a máscara de cada"),
-    ("", "uma (.validity.tif: 255 = foto, 0 = fora da foto)"),
+    ("", "uma (.validity.tif: 255 = foto, 0 = fora da foto); MI_*.pdf é a"),
+    ("", "etiqueta para imprimir e colar na caixa das fotografias"),
     ("sem-georreferencia", "uma ficha por foto que não deu: o motivo e com o que ela foi"),
     ("", "comparada"),
     ("relatorios", "por foto: o que foi gerado, com o SHA-256; a qualidade e o"),
@@ -47,6 +48,7 @@ FILES = (
     ("", "de onde veio, os endereços das duas e a qualidade"),
     ("fotos.json", "o mesmo, para outro programa ler"),
     ("fotos.geojson", "a área de cada foto, para abrir num mapa"),
+    ("contorno.geojson", "o contorno de todas juntas e as folhas MI que ele toca"),
     ("resultados.html", "este resumo como página, para abrir no navegador"),
     ("LICENCAS.txt", "de quem é cada dado usado"),
 )

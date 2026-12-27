@@ -6,14 +6,20 @@ Nothing here is written. A file being written, or of another form, counts as not
 import json
 from collections.abc import Mapping
 from functools import lru_cache
+from math import cos, radians
 from pathlib import Path
 from typing import Any
 
-from dsgeorref.contexts.job_orchestration.domain.lots.outline import located, probable
+from dsgeorref.contexts.job_orchestration.domain.lots.outline import (
+    METRES_PER_DEGREE,
+    located,
+    probable,
+)
 
 POSITIONS, MOSAIC = "onde/posicoes.json", "onde/mosaico/mosaico-relativo.json"
 SCENES = "cbers/resumo.json"
 RENDER, GRID = "_georref.render.json", "_georref.output-grid.json"
+WANTED_KM = 16.0  # the side of the square around each photo, the default of `lot-references`
 DEFAULT_SIDE = 9000  # pixels, of a photo whose size nobody told
 
 
@@ -34,6 +40,23 @@ def positions(output: Path) -> dict[str, Any] | None:
     """The places the search found; None before it ends."""
     found = _document(output / POSITIONS)
     return found if isinstance(found, dict) and isinstance(found.get("photos"), list) else None
+
+
+def area(output: Path) -> list[float] | None:
+    """Around the places the search found: where `lot-references` looks for satellite images."""
+    try:
+        places = (positions(output) or {"photos": []})["photos"]
+        north = [float(p["latitude"]) for p in places]
+        half = WANTED_KM * 500 / METRES_PER_DEGREE
+        wide = [half / cos(radians(y)) for y in north]
+        east = [float(p["longitude"]) for p in places]
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not places:
+        return None
+    pairs = list(zip(east, wide, strict=True))
+    return [min(x - w for x, w in pairs), min(north) - half,
+            max(x + w for x, w in pairs), max(north) + half]  # fmt: skip
 
 
 def renders(output: Path) -> dict[str, Path]:

@@ -1,10 +1,12 @@
 """`dsgeorref ops lot-package FINAL --cascade DIR --manifest FILE ... --profile FILE --out DIR
 [--package ID ...] [--mosaic DIR] [--used FILE ...] [--revision SHA] [--info FILE] [--reserve-gb GB]
-[--max-mb MB] [--photos DIR] [--root DIR] [--folder-name NAME]` (EPIC-102 Lote 2, ADR-078 D4,
-REQ-RMR-003; EPIC-113 Lote 6, ADR-084): the packages of a delivered lot.
+[--max-mb MB] [--title TEXT] [--photos DIR] [--root DIR]
+[--folder-name NAME]` (EPIC-102 Lote 2, ADR-078 D4, REQ-RMR-003; EPIC-113 Lote 6, ADR-084): the
+packages of a delivered lot.
 
 `entrega` is the whole delivery as a folder: the GeoTIFFs in EPSG:4674, every photo with the
-address of its original (--photos, or --root and the manifests), and why the others have no file;
+address of its original (--photos, or --root and the manifests), why the others have no file, and
+the label of the box of photographs, called by --title (EPIC-034, ADR-085);
 `resumo`, `tecnico`, `visualizacao` and `reproducao` are zips with a part of it. Every one has
 LICENCAS.txt and `pacote.json` (`lot-package` 1.0.0): its files with their SHA-256, the report of
 the lot it comes from, and the photographs and scenes that are not in it. --used are the profiles
@@ -32,6 +34,7 @@ from dsgeorref.contexts.result_reporting.domain.lot.readme import Lot, licences
 
 OK, PART, UNUSABLE = 0, 3, 1
 GEOGRAPHIC = "_georref_epsg_4674"
+OUTLINE = "contorno.geojson"
 PAGES = {"readme": "LEIA-ME.txt", "page": "resultados.html"}
 
 
@@ -99,6 +102,15 @@ def _listing(lot: Lot, options: Mapping[str, Any], home: Path) -> tuple[list[Ite
     return listed, alone
 
 
+def _label(options: Mapping[str, Any]) -> list[Item]:
+    """The page to stick on the box of photographs, beside the images, and the outline of the lot;
+    drawn on the geo side."""
+    drawn = options.get("label")
+    pages = sorted(Path(drawn).glob("*.pdf")) if drawn else []
+    outline = [Item(OUTLINE, Path(drawn) / OUTLINE)] if drawn and pages else []
+    return [*(Item(f"{IMAGES}/{p.name}", p) for p in pages), *outline]
+
+
 def _parts(final: Path, lot: Lot, options: Mapping[str, Any], home: Path) -> dict[str, list[Item]]:
     """Every part there may be, and its files. `home`: where the delivery will be."""
     listed, alone = _listing(lot, options, home)
@@ -116,6 +128,7 @@ def _parts(final: Path, lot: Lot, options: Mapping[str, Any], home: Path) -> dic
         "points": _tree(final / "pontos", "pontos/"),
         "tables": [*listed, Item("fotos.geojson", text)],
         "undelivered": alone,
+        "label": _label(options),
         "previews": _tree(Path(options["previews"]), "fotos/") if options.get("previews") else [],
         "mosaic": [Item(f"mosaico/{p.parent.name}.jpg", p) for p in drawn],
         "profiles": _named([Path(u) for u in options.get("used") or ()], "perfis"),

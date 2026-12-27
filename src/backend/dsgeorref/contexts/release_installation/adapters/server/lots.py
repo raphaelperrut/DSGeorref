@@ -19,6 +19,7 @@ LOTS = "dsgeorref.contexts.job_orchestration"
 CATALOG = "dsgeorref.contexts.project_workspace"
 WORKSPACE = f"{CATALOG}.adapters.catalog"
 REGIONS = "dsgeorref_geo.contexts.reference_discovery.adapters.told_places"
+PICTURES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.photo_pictures"
 ROOT = Path(__file__).resolve().parents[7]
 TIMES = ROOT / "infra/server/tempos-0.1.0.json"
 BUDGET = ROOT / "infra/mosaic-profiles/orcamento-0.2.0.json"
@@ -36,6 +37,12 @@ def cuda() -> bool:
     except (OSError, subprocess.SubprocessError):
         return False
     return done.stdout.strip() == "True"
+
+
+def picture(photo: Path, out: Path) -> Path | None:
+    """The image libraries are loaded when the first photo is looked at, not with the server."""
+    made: Path | None = import_module(PICTURES).picture(photo, out)
+    return made
 
 
 def needed(photos: Path, asked: list[str], output: Path, copied: int) -> dict[str, Any] | None:
@@ -183,11 +190,20 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
         authorizer,
         around.server,
         output.photos,
+        output.area,
         backdrop.Backdrops(),
         backdrop.picture,
         lambda folder, region: seen(folder, import_module(REGIONS).grid(), region),
     )
     import_module(f"{adapters}.lots.map_http").register(api, maps, web)
+    results = import_module(f"{application}.results").LotResults(
+        uow,
+        authorizer,
+        import_module(f"{adapters}.lots.delivery"),
+        around.names,
+        picture,
+    )
+    import_module(f"{adapters}.lots.results_http").register(api, results, web)
     disk: Any = import_module(f"{adapters}.lots.removing")
     around.removal = import_module(f"{application}.removal").Removal(
         uow, authorizer, disk.measure, disk.remove

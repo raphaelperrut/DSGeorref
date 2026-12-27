@@ -19,6 +19,7 @@ from .http import ERRORS, Caller
 def map_view(found: Record) -> dict[str, Any]:
     image = found["image"]
     return {
+        "area": found["area"],
         "photos": found["photos"],
         "withoutPlace": found["without_place"],
         "image": image

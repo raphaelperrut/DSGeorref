@@ -71,6 +71,13 @@ class PostgresLots:
             project,
         )
 
+    def finished(self) -> list[Record]:
+        """Every lot that reached its end, the last one first."""
+        return self._rows(
+            "SELECT * FROM jobs.lots WHERE state = 'succeeded' AND deleted_at IS NULL"
+            " ORDER BY finished_at DESC, id"
+        )
+
     def photo_folders(self) -> list[str]:
         """Of every lot, deleted ones too: where there are photographs of someone."""
         return [r["photos_path"] for r in self._rows("SELECT DISTINCT photos_path FROM jobs.lots")]

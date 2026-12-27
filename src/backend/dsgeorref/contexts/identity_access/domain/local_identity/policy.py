@@ -76,6 +76,8 @@ PUBLIC_ACTIONS = frozenset(
         "lot:delete",
         "lot_queue:read",
         "lot_queue:cancel",
+        "lot_history:read",
+        "lot_history:read_all",
     }
 )
 # Actions granted only by a role on a project (the project_role_grants of BC-002, BC-003

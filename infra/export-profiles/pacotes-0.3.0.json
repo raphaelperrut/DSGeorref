@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0.0",
-  "profile_id": "pacotes-0.2.0",
-  "note": "EPIC-113 Lote 6 (ADR-084). Todo lote termina com a pasta entrega: as GeoTIFFs em EPSG:4674 e o que se sabe das fotos que não deram. Os outros são zips, só quando alguém pede. Sem limite de tamanho: só o espaço em disco, menos reserve_gb.",
+  "profile_id": "pacotes-0.3.0",
+  "note": "EPIC-113 Lote 6 (ADR-084) e EPIC-034 (ADR-085: a etiqueta da caixa de fotografias). Todo lote termina com a pasta entrega: as GeoTIFFs em EPSG:4674 e o que se sabe das fotos que não deram. Os outros são zips, só quando alguém pede. Sem limite de tamanho: só o espaço em disco, menos reserve_gb.",
   "reserve_gb": 10,
   "preview": {"longest_px": 1600, "quality": 80},
   "packages": [
-    {"id": "entrega", "title": "A entrega completa, com as GeoTIFFs", "form": "folder", "parts": ["images", "reports", "points", "tables", "undelivered", "readme", "page"]},
+    {"id": "entrega", "title": "A entrega completa, com as GeoTIFFs", "form": "folder", "parts": ["images", "reports", "points", "tables", "undelivered", "label", "readme", "page"]},
     {"id": "resumo", "title": "O LEIA-ME e a página de resultados", "form": "zip", "parts": ["readme", "page"]},
     {"id": "tecnico", "title": "Pontos, vereditos, proveniência e tabelas", "form": "zip", "parts": ["reports", "points", "tables", "readme"]},
     {"id": "visualizacao", "title": "Prévias reduzidas das fotos e do mosaico", "form": "zip", "parts": ["previews", "mosaic", "readme"]},

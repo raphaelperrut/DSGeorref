@@ -16,7 +16,16 @@ from dsgeorref.contexts.result_reporting.domain.lot.sections import VERDICTS
 PROFILE_VERSION = VERSION = "1.0.0"
 PARTS = (
     *("images", "reports", "points", "tables", "readme", "page"),
-    *("previews", "mosaic", "profiles", "manifests", "provenance", "history", "undelivered"),
+    *(
+        "previews",
+        "mosaic",
+        "profiles",
+        "manifests",
+        "provenance",
+        "history",
+        "undelivered",
+        "label",
+    ),
 )
 HEAD = {"schema_version", "profile_id", "reserve_gb", "preview", "packages"}
 ROW = {"id", "title", "form", "parts"}
@@ -85,11 +94,15 @@ def cell(value: Any) -> str:
 
 def footprints(lot: Lot) -> dict[str, Any]:
     """The extent of each GeoTIFF, with what the table says, for a map."""
-    features = []
+    features, used = [], {r["name"]: r for r in lot.references}
+    dates = lot.told.get("datas") or {}
     for photo in lot.photos:
         west, south, east, north = photo.extent
         ring = [[west, south], [east, south], [east, north], [west, north], [west, south]]
         facts = {key: getattr(photo, key) for key, _ in COLUMNS}
+        scene = used.get(photo.reference, {})
+        facts |= {"matcher": photo.matcher, "provider": scene.get("provider"),
+                  "acquired": scene.get("acquired"), "date": dates.get(photo.name)}  # fmt: skip
         features.append({
             "type": "Feature", "properties": facts,
             "geometry": {"type": "Polygon", "coordinates": [ring]},
