@@ -8,7 +8,6 @@ any. Nobody changes the order.
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -22,7 +21,7 @@ from dsgeorref.contexts.job_orchestration.domain.lots.model import (
 )
 from dsgeorref.contexts.job_orchestration.domain.lots.stages import SEARCH
 
-from .checking import photos_of, same_disk
+from .checking import photos_of
 from .ports import LotAuthorizer, LotStore, LotUnitOfWork, Record, Surroundings
 
 CREATE, CANCEL, RESUME = (
@@ -52,9 +51,6 @@ class Lots:
         count, _size = photos_of(photos)
         if count < MIN_PHOTOS:
             raise LotError("few_photos")
-        output = Path(self.around.server().paths["output"])
-        if not same_disk(photos, output):
-            raise LotError("other_disk")
         if self.around.inpe_email(actor) is None:
             raise LotError("inpe_email_missing")
         place = self.around.region(request.region) if request.region else None

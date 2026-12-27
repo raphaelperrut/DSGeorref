@@ -51,7 +51,7 @@ class Server:
 class Surroundings(Protocol):
     def server(self) -> Server: ...
     def entry(self, credential: Any, address: str) -> str:
-        """The entry of an address someone typed; `other_disk` when no root has it."""
+        """The entry of an address someone typed."""
         ...
 
     def folder(self, credential: Any, entry: str) -> Path: ...
@@ -59,8 +59,9 @@ class Surroundings(Protocol):
         """`label`, `sheets` to search around and, when it is not one place, `others`."""
         ...
 
-    def space(self, photos: Path, gsd_m: float) -> Record | None:
-        """What the lot needs of the disk, or None when it could not be told."""
+    def space(self, photos: Path, gsd_m: float, copied: int) -> Record | None:
+        """What the lot needs of the disk, with a copy of `copied` bytes of the photos, or None
+        when it could not be told."""
         ...
 
     def names(self, projects: Sequence[UUID]) -> Mapping[UUID, str]: ...
@@ -81,6 +82,15 @@ class Launcher(Protocol):
     def start(self, lot: Record, server: Server, email: str) -> Running: ...
     def clear(self, lot: Record) -> None:
         """Make sure nothing of a lot interrupted by a hard stop is still running."""
+        ...
+
+    def bring(self, lot: Record, go_on: Callable[[], bool]) -> Path | None:
+        """The folder the scripts read the photos from: a copy when they are on another disk;
+        None when `go_on` said to stop."""
+        ...
+
+    def drop(self, lot: Record) -> None:
+        """The copy goes away; the photos themselves are never touched."""
         ...
 
     def counts(self, output: Path) -> tuple[int | None, int | None]: ...

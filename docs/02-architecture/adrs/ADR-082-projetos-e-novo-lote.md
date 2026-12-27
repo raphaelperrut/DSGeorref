@@ -17,7 +17,7 @@ O servidor já tinha contas (ADR-080) e a fila de lotes (ADR-081), mas nenhuma t
 - **O projeto guarda os padrões das fotos** (tipo, resolução e década), e cada lote começa com eles.
 - **O lote é conferido antes de existir** (`POST /projects/{projectId}/lot-checks`): fotos da pasta, espaço e região, cada parte com a sua resposta. O espaço é a mesma conta do `lote-cabe.ps1` (ADR-077).
 - **Se não couber, a tela para e dá a opção de seguir,** como na ADR-077 D1.
-- **As pastas oferecidas são as do disco da pasta de saída,** o único que serve, porque a entrega usa hard links. O servidor cadastra esse disco sozinho ao ligar e quando a pasta de saída muda. A pessoa pode navegar ou escrever o endereço.
+- **As pastas oferecidas são as do disco da pasta de saída,** o único que serve, porque a entrega usa hard links. O servidor cadastra esse disco sozinho ao ligar e quando a pasta de saída muda. A pessoa pode navegar ou escrever o endereço. *Substituído pela ADR-083: valem todos os discos.*
 - **No Windows, cada passo do caminho é olhado sem ser seguido** (`walking.py`): atalho, junção e qualquer ponto de nova análise são recusados, e também nomes que o Windows leria como outra coisa. Pastas ocultas e de sistema não aparecem.
 - **A região é uma pista, nunca um limite.** A pessoa escreve um município ou uma folha MI, e a busca começa nas folhas em volta (duas de distância, com o perfil `triagem-em-volta`). Se nada for achado ali, o mesmo lote procura no Brasil inteiro. Errar a região custa minutos, não o lote.
 - **Nenhum modo técnico é pedido** (REQ-AI-011): qual IA, qual limiar e a placa de vídeo são escolhas do sistema. A tela diz o que vai fazer e por quê: o padrão do projeto, onde a busca começa, quanto ocupa e que lugar terá na fila.
@@ -31,5 +31,4 @@ As sedes dos municípios vêm de `github.com/kelvins/municipios-brasileiros` (MI
 - Entre olhar e abrir uma pasta no Windows, quem já pode escrever nela conseguiria trocá-la. Essa pessoa também pode mudar as próprias fotos.
 - O município vale pela sede. Num município muito grande, a folha da sede pode ficar longe das fotos; aí vale o número da folha, ou a busca no Brasil inteiro.
 - O desenho aprovado previa também "Ver, modificar e apagar". Como nada no sistema apaga projeto ou lote ainda, a opção não aparece; ela entra quando houver o que apagar.
-- Enquanto a tela do lote não chega (EPIC-032), cancelar e continuar ficam na linha do lote, em Projetos.
 - O disco do servidor só é navegável por quem é dono ou modifica algum projeto; como todos podem criar projeto, isso inclui qualquer cadastrado.

@@ -3,6 +3,7 @@ import { languages } from "../../src/contexts/operator_experience/adapters/web/s
 import { suggested } from "../../src/contexts/identity_access/features/contas/administration";
 import { size, typed, written } from "../../src/contexts/operator_experience/contracts/frontend-shell/screens";
 import { count, reason, state } from "../../src/contexts/job_orchestration/features/lotes/lot-row";
+import { headline, spent, steps } from "../../src/contexts/job_orchestration/features/lotes/lot-page";
 import { nextName } from "../../src/contexts/job_orchestration/features/lotes/new-lot";
 import { duration, part } from "../../src/contexts/job_orchestration/features/lotes/queue-strip";
 import { about } from "../../src/contexts/project_workspace/features/projetos/projects";
@@ -51,6 +52,23 @@ test("the time left is round and the bar follows it", () => {
   const begun = lot({ state: "running", startedAt: "2026-12-26T12:00:00Z", remainingSeconds: 3600 });
   expect(part(begun, Date.parse("2026-12-26T13:00:00Z"))).toBe(0.5);
   expect(part(lot({}))).toBeNull();
+});
+
+test("each stage of a lot says how it went, and the big number is the one that matters now", () => {
+  const at = (hour: number) => `2026-12-26T${String(hour).padStart(2, "0")}:00:00Z`;
+  const stages = [{ stage: "mosaic", startedAt: at(1), finishedAt: at(2) }, { stage: "search", startedAt: at(2), finishedAt: at(4) },
+    { stage: "matching", startedAt: at(4), finishedAt: null }] as Lot["stages"];
+  const running = lot({ state: "running", stage: "matching", done: 1, total: 3, stages, photosPositioned: 60 });
+  const told = (which: Lot) => steps(which).map(({ how, text }) => `${how} ${text}`.trim());
+  expect(told(running)).toEqual(["done 1 h", "done 2 h", "unused não precisou", "now agora, 33%", "next", "next"]);
+  expect(told({ ...running, state: "failed" })[3]).toBe("stopped parou aqui");
+  expect(told(lot({})).join()).toBe("next,next,next,next,next,next");
+  expect(told({ ...running, state: "succeeded", stage: "output" })[5]).toBe("unused não precisou");
+  expect([spent(20), spent(4_080)]).toEqual(["menos de 1 min", "1 h 8 min"]);
+  expect(headline(lot({})).number).toBe("103");
+  expect(headline(running)).toEqual({ number: "60 de 103", text: "fotos localizadas." });
+  expect(headline({ ...running, photosDelivered: 5 }).text).toBe("fotos georreferenciadas.");
+  expect(headline(lot({ state: "succeeded", photosPositioned: 60 })).number).toBe("0 de 103");
 });
 
 test("numbers are read with a comma or a point, and nothing else is a number", () => {

@@ -24,6 +24,7 @@ upstream copyright/license texts required for redistribution.
 | npm | jsdom | 30.0.1 | MIT | development |
 | npm | typescript | 6.0.3 | Apache-2.0 | development |
 | npm | vitest | 4.1.12 | MIT | development |
+| npm | ol | 10.11.0 | BSD-2-Clause | runtime |
 | npm | react | 19.2.4 | MIT | runtime |
 | npm | react-dom | 19.2.4 | MIT | runtime |
 | npm | @hey-api/openapi-ts | 0.97.3 | MIT | development |

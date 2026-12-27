@@ -52,9 +52,9 @@ export function Choice<T extends string>({ title, value, choices, onChange }:
   );
 }
 
-export function Button({ main, busy, children, ...rest }: { main?: boolean; busy?: boolean } & ComponentProps<"button">) {
+export function Button({ main, danger, busy, children, ...rest }: { main?: boolean; danger?: boolean; busy?: boolean } & ComponentProps<"button">) {
   return (
-    <button type="button" {...rest} className={main ? "button main" : "button"}
+    <button type="button" {...rest} className={main ? "button main" : danger ? "button danger" : "button"}
       disabled={busy || rest.disabled} aria-busy={busy || undefined}>{children}</button>
   );
 }

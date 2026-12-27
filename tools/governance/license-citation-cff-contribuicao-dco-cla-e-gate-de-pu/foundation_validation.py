@@ -88,6 +88,7 @@ EXPECTED_DEPENDENCY_LICENSES = {
     ("npm", "jsdom"): "MIT",
     ("npm", "typescript"): "Apache-2.0",
     ("npm", "vitest"): "MIT",
+    ("npm", "ol"): "BSD-2-Clause",
     ("npm", "react"): "MIT",
     ("npm", "react-dom"): "MIT",
     ("npm", "@hey-api/openapi-ts"): "MIT",
@@ -98,7 +99,7 @@ EXPECTED_DEPENDENCY_LICENSES = {
     ("npm", "yaml"): "ISC",
 }
 EXPECTED_RUNTIME_DEPENDENCIES = frozenset(
-    {("npm", "react"), ("npm", "react-dom")}
+    {("npm", "ol"), ("npm", "react"), ("npm", "react-dom")}
 )
 ALLOWED_DEPENDENCY_LICENSES = frozenset(EXPECTED_DEPENDENCY_LICENSES.values())
 ALLOWED_ASSET_LICENSES = frozenset({"AGPL-3.0-or-later", "Apache-2.0", "CC-BY-4.0"})

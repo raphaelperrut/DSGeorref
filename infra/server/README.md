@@ -49,7 +49,9 @@ Quem esqueceu a senha pede outra ao administrador. Se for o administrador, com o
 
 A primeira tela mostra os projetos e a fila. Cada projeto é privado, só de quem o criou e das pessoas que ele escolher, ou público, visto por todos os cadastrados.
 
-As fotos de um lote precisam estar no mesmo disco da pasta de saída; em Novo lote dá para escolher a pasta ou escrever o endereço. Quem sabe a região aproximada pode dizer o município ou a folha do mapa: a busca começa ali e só vai ao Brasil inteiro se não achar.
+Em Novo lote, "Escolher pasta" abre a janela do Windows quando o navegador está neste computador; de outro, a tela mostra os discos daqui. Também dá para escrever o endereço. Fotos em outro disco são copiadas para o disco da pasta de saída enquanto o lote roda, e a cópia é apagada no fim. Endereços de rede (`\\outro\pasta`) ainda não são aceitos; um disco de rede com letra, sim. Quem sabe a região aproximada pode dizer o município ou a folha do mapa: a busca começa ali e só vai ao Brasil inteiro se não achar.
+
+O nome do lote abre a página dele: as etapas, o tempo de cada uma e o mapa com as fotos já localizadas.
 
 O servidor processa um lote por vez, por ordem de chegada, com os roteiros de `infra/lots`. Se for desligado no meio, o lote continua quando ele ligar de novo. Na pasta de cada lote, `registro.txt` guarda tudo o que os roteiros disseram.
 

@@ -1,9 +1,11 @@
 // The screens against the real installed server (EPIC-031): sign in, own account, accounts,
 // folders, and the first sign-in of a new account. Run by test_screens.py.
 import assert from "node:assert/strict";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { dirname } from "node:path";
 
-const { ORIGIN, PASSWORD, FOLDER, SHOTS } = process.env;
+const { ORIGIN, PASSWORD, FOLDER, OUTPUT, SHOTS } = process.env;
 const { chromium } = createRequire(new URL("../../../../src/frontend/package.json", import.meta.url))("@playwright/test");
 const browser = await chromium.launch();
 const problems = [];
@@ -136,9 +138,9 @@ try {
   assert.equal(await page.getByLabel("Resolução das fotos, em metros").inputValue(), "2,5");
   await button(page, "Iniciar lote").click();
   await page.getByText("Escolha a pasta das fotos.").waitFor();
-  await page.getByLabel("Pasta das fotos").fill("/outro/disco");
+  await page.getByLabel("Pasta das fotos").fill("/nao/existe");
   await page.getByLabel("Nome do lote").focus();
-  await page.getByText("As fotos precisam estar no mesmo disco").waitFor();
+  await page.getByText("Esta pasta não foi encontrada no servidor.").waitFor();
   await button(page, "Escolher pasta").click();
   await button(page.getByRole("dialog"), "acervo").click();
   await button(page.getByRole("dialog"), "voo 1").click();
@@ -156,9 +158,73 @@ try {
   await page.getByText("Começa agora. As imagens do CBERS são baixadas com o seu e-mail, p•••@•••.br.").waitFor();
   await shot(page, "novo-lote");
   await button(page, "Iniciar lote").click();
-  await heading(page, "Projetos");
+  await heading(page, "Lote 1");  // straight to the page of the lot (EPIC-032)
   await page.getByText("Parou", { exact: true }).waitFor({ timeout: 60_000 });  // no Windows .venv here
-  await button(page, "Continuar o Lote 1").waitFor();
+  await button(page, "Continuar").waitFor();
+  await page.getByText("As fotos aparecem aqui quando").waitFor();
+  await shot(page, "lote-parado");
+
+  // What the scripts would leave, and the same lot as it is while it runs.
+  const folder = `${OUTPUT}/${readdirSync(OUTPUT).find(name => name.startsWith("Campo_Grande-"))}/Lote_1`;
+  const leave = (name, content) => { mkdirSync(dirname(`${folder}/${name}`), { recursive: true }); writeFileSync(`${folder}/${name}`, content); };
+  const names = Array.from({ length: 6 }, (_, k) => `foto_${k + 1}`);
+  leave("onde/mosaico/mosaico-relativo.json", JSON.stringify({ photos: names.map(name => ({ name, width: 5000, height: 5000 })) }));
+  leave("onde/posicoes.json", JSON.stringify({ without_position: ["foto_9"], photos: names.map((name, k) =>
+    ({ name, longitude: -49 + 0.05 * (k % 3), latitude: -17.3 - 0.06 * Math.floor(k / 3), turn_deg: 8 })) }));
+  const extent = [-5476000, -1980000, -5421000, -1945000];
+  leave("mapa/landsat.jpg", await page.screenshot({ type: "jpeg" }));
+  leave("mapa/landsat.json", JSON.stringify({ bounds: [-50, -18, -48, -17], extent }));
+  for (const [k, name] of names.slice(0, 2).entries()) {
+    const side = 0.1295, west = -49 + 0.05 * k - side / 2, north = -17.3 + 0.0617;
+    leave(`cascata/rodada-0/entrega/${name}_georref.output-grid.json`, JSON.stringify({ photo: { width: 5000, height: 5000 },
+      delivery: { width: 1000, height: 1000, geotransform: [west, side / 1000, 0, north, 0, -0.1234 / 1000] } }));
+    leave(`cascata/rodada-0/entrega/${name}_georref.render.json`, "{}");
+  }
+  const began = minutes => new Date(Date.now() - minutes * 60_000).toISOString();
+  await page.route(/\/api\/v1\/lots\/[0-9a-f-]+$/, async route => {
+    const answer = await route.fetch(), { data } = await answer.json();
+    await route.fulfill({ response: answer, json: { data: { ...data, state: "running", photos: 7, stage: "matching", round: 1, done: 42, total: 100,
+      failureCode: null, failureText: null, photosPositioned: 6, photosDelivered: null, graphicsCard: true, startedAt: began(100), finishedAt: null,
+      remainingSeconds: 3100, remainingBasis: "reference", stages: [
+        { stage: "mosaic", startedAt: began(100), finishedAt: began(98) }, { stage: "search", startedAt: began(98), finishedAt: began(30) },
+        { stage: "imagery", startedAt: began(30), finishedAt: began(12) }, { stage: "matching", startedAt: began(12), finishedAt: null }] } } });
+  });
+  const picture = page.waitForResponse(answer => answer.url().includes("/map-image?source=landsat"));
+  await page.reload();
+  assert.equal((await picture).status(), 200);
+  await page.getByText("6 de 7", { exact: true }).waitFor();
+  await page.getByText("fotos localizadas. Faltam cerca de 50 min.").waitFor();
+  await page.getByText("agora, 42%").waitFor();
+  await page.getByText("1 h 8 min").waitFor();
+  await page.getByText("Georreferenciada (2)").waitFor();
+  await page.getByText("Lugar provável (4)").waitFor();
+  await page.getByText("Detalhes", { exact: true }).click();
+  await page.getByText("Em uso", { exact: true }).waitFor();
+  await page.getByText("foto_9").waitFor();
+  const ground = await page.locator(".map").boundingBox();
+  await page.mouse.move(ground.x + ground.width / 2, ground.y + ground.height / 2);
+  await page.locator(".map .label").getByText(/foto_\d/).waitFor();
+  await page.waitForTimeout(400);
+  await shot(page, "lote-rodando");
+  await page.context().route(/tile\.openstreetmap\.org/, route => {
+    assert.equal(route.request().headers().referer, `${ORIGIN}/`);
+    return route.abort();
+  });
+  await button(page, "Ver mapa de ruas").click();
+  await page.getByText("O mapa de ruas precisa de internet neste computador.").waitFor();
+  await button(page, "Ver imagem de satélite").click();
+  await button(page, "Cancelar lote").click();
+  await page.getByText("O processamento para em segundos.").waitFor();
+  await shot(page, "cancelar-lote");
+  await button(page.getByRole("dialog"), "Voltar").click();
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await shot(page, "lote-celular");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.unrouteAll();
+  await page.getByRole("link", { name: "DSGeorref" }).click();
+  await heading(page, "Projetos");
+  await page.getByRole("link", { name: /^Lote 1/ }).waitFor();
   await shot(page, "projetos");
   await phone.reload();
   await phone.getByText("Lote 1", { exact: true }).waitFor();

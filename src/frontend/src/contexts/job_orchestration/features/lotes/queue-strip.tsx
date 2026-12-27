@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { call, options, t } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { call, Link, options, t } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Lot, LotQueuePlace } from "../../../operator_experience/contracts/openapi/generated";
 import { getLotQueue, getLotsLotid } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { useEvery } from "./use-every";
@@ -10,7 +10,7 @@ export function duration(seconds: number): string {
   const hours = String(Math.floor(minutes / 60)), rest = minutes % 60;
   return rest ? t("queue.hours", { hours, minutes: String(rest) }) : t("queue.hour", { hours });
 }
-const called = ({ lotName, projectName }: LotQueuePlace) =>
+export const called = ({ lotName, projectName }: LotQueuePlace) =>
   lotName && projectName ? t("queue.lot", { lot: lotName, project: projectName }) : t("queue.private");
 
 /** How far a lot is, by the time gone and the time it should still take. */
@@ -40,7 +40,7 @@ export function QueueStrip() {
         const mine = running?.lotId === place.lotId ? running : null, far = mine && part(mine);
         return place.state === "running" ? (
           <p key="now">
-            <b className="now">{t("queue.now")}</b> <span>{called(place)}</span>
+            <b className="now">{t("queue.now")}</b> {place.lotId ? <Link to={`/lotes/${place.lotId}`}>{called(place)}</Link> : <span>{called(place)}</span>}
             {far !== null && <progress max={1} value={far} aria-label={called(place)} />}
             {mine?.remainingSeconds != null && <span className="muted">{t("queue.left", { time: duration(mine.remainingSeconds) })}</span>}
           </p>

@@ -2043,6 +2043,10 @@ export type LotFolder = {
     path: string;
     photos: number;
     sizeBytes: number;
+    /**
+     * O que o sistema copia para o disco da pasta de saída enquanto o lote roda; zero quando as fotos já estão nele.
+     */
+    copyBytes: number;
 };
 
 /**
@@ -2084,7 +2088,7 @@ export type LotRegion = {
  */
 export type LotCheck = {
     folder: LotFolder | null;
-    folderProblem: 'folder_not_found' | 'other_disk' | 'few_photos' | null;
+    folderProblem: 'folder_not_found' | 'few_photos' | null;
     space: LotSpace | null;
     region: LotRegion | null;
     /**
@@ -2148,6 +2152,101 @@ export type PostProjectsProjectidLotChecksRequest = {
     folderEntryId?: string | null;
     gsdMeters?: number | null;
     region?: string | null;
+};
+
+/**
+ * LotMapPhoto
+ */
+export type LotMapPhoto = {
+    name: string;
+    state: 'probable' | 'georeferenced';
+    /**
+     * Os quatro cantos da foto, em longitude e latitude (EPSG:4674). Para ver, não para medir.
+     */
+    outline: [
+        [
+            number,
+            number
+        ],
+        [
+            number,
+            number
+        ],
+        [
+            number,
+            number
+        ],
+        [
+            number,
+            number
+        ]
+    ];
+};
+
+/**
+ * LotMapImage
+ */
+export type LotMapImage = {
+    source: 'landsat' | 'cbers';
+    /**
+     * Oeste, sul, leste e norte, em EPSG:3857.
+     */
+    extent: [
+        number,
+        number,
+        number,
+        number
+    ];
+    version: string;
+};
+
+/**
+ * LotMap
+ *
+ * Onde estão as fotos do lote até agora.
+ */
+export type LotMap = {
+    photos: Array<LotMapPhoto>;
+    /**
+     * As fotos que a busca não localizou.
+     */
+    withoutPlace: Array<string>;
+    image: LotMapImage | null;
+    /**
+     * Uma imagem de fundo melhor está sendo feita.
+     */
+    imageComing: boolean;
+};
+
+/**
+ * FolderChoice
+ */
+export type FolderChoice = {
+    /**
+     * null quando a pessoa fechou a janela sem escolher.
+     */
+    path: string | null;
+};
+
+/**
+ * GetLotsLotidMapResponse
+ */
+export type GetLotsLotidMapResponse = {
+    data: LotMap;
+};
+
+/**
+ * GetLotsLotidMapImageResponse
+ *
+ * Uma imagem JPEG em tons de cinza.
+ */
+export type GetLotsLotidMapImageResponse = Blob | File;
+
+/**
+ * PostProjectsProjectidFolderDialogResponse
+ */
+export type PostProjectsProjectidFolderDialogResponse = {
+    data: FolderChoice;
 };
 
 /**
@@ -7120,3 +7219,150 @@ export type PostProjectsProjectidLotChecksResponses = {
 };
 
 export type PostProjectsProjectidLotChecksResponse2 = PostProjectsProjectidLotChecksResponses[keyof PostProjectsProjectidLotChecksResponses];
+
+export type GetLotsLotidMapData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/map';
+};
+
+export type GetLotsLotidMapErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidMapError = GetLotsLotidMapErrors[keyof GetLotsLotidMapErrors];
+
+export type GetLotsLotidMapResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidMapResponse;
+};
+
+export type GetLotsLotidMapResponse2 = GetLotsLotidMapResponses[keyof GetLotsLotidMapResponses];
+
+export type GetLotsLotidMapImageData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query: {
+        source: 'landsat' | 'cbers';
+        /**
+         * A de `LotMapImage`: o navegador guarda a imagem até ela mudar.
+         */
+        version?: string;
+    };
+    url: '/lots/{lotId}/map-image';
+};
+
+export type GetLotsLotidMapImageErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidMapImageError = GetLotsLotidMapImageErrors[keyof GetLotsLotidMapImageErrors];
+
+export type GetLotsLotidMapImageResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidMapImageResponse;
+};
+
+export type GetLotsLotidMapImageResponse2 = GetLotsLotidMapImageResponses[keyof GetLotsLotidMapImageResponses];
+
+export type PostProjectsProjectidFolderDialogData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: never;
+    url: '/projects/{projectId}/folder-dialog';
+};
+
+export type PostProjectsProjectidFolderDialogErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostProjectsProjectidFolderDialogError = PostProjectsProjectidFolderDialogErrors[keyof PostProjectsProjectidFolderDialogErrors];
+
+export type PostProjectsProjectidFolderDialogResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PostProjectsProjectidFolderDialogResponse;
+};
+
+export type PostProjectsProjectidFolderDialogResponse2 = PostProjectsProjectidFolderDialogResponses[keyof PostProjectsProjectidFolderDialogResponses];

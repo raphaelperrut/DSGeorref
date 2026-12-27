@@ -19,7 +19,7 @@ async function inside({ rootId, entryId }: Folder): Promise<Folder[]> {
 const read = (query: { rootId: string; kind: "directory"; limit: number; parentId?: string; cursor?: string }) =>
   call(getWorkspaceEntries({ ...options(), query }));
 
-/** The folders of the server, one level at a time; the disk is where the output folder is. */
+/** The folders of the server, one level at a time, for who is at another computer. */
 export function FolderPicker({ onChoose, onClose }: { onChoose: (entryId: string) => void; onClose: () => void }) {
   const [path, setPath] = useState<Folder[]>([]);
   const [folders, setFolders] = useState<Folder[] | null>(null);

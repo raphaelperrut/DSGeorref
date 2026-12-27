@@ -67,6 +67,7 @@ class ServerDesk:
         self.folder, self.config, self.tx = folder, config, tx
         self._lock = Lock()
         self.moved: Callable[[], None] = lambda: None  # what to do when the folders change
+        self.closing: Callable[[], None] = lambda: None  # and when the server is turned off
 
     def _enter(self, store: Any, caller: Any, action: str) -> Any:
         denied: Any = import_module(f"{IDENTITY}.domain.local_identity.models").Denied

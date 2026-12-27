@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
+from .disks import FolderWindow, disks, same_computer
 from .http import ServerDesk, graphics_card
 
 LOTS = "dsgeorref.contexts.job_orchestration"
@@ -37,18 +38,9 @@ def cuda() -> bool:
     return done.stdout.strip() == "True"
 
 
-def disk_of(folder: Path) -> Path:
-    """`E:\\` in Windows. Elsewhere, where its disk is mounted; the whole system is never given."""
-    if folder.drive:
-        return Path(folder.anchor)
-    here = folder
-    while here.parent != here and here.parent.stat().st_dev == here.stat().st_dev:
-        here = here.parent
-    return folder.parent if here.parent == here else here
-
-
-def needed(photos: Path, asked: list[str]) -> dict[str, Any] | None:
-    """The same count the scripts make before they begin (`lote-cabe.ps1`, EPIC-103)."""
+def needed(photos: Path, asked: list[str], output: Path, copied: int) -> dict[str, Any] | None:
+    """The same count the scripts make before they begin (`lote-cabe.ps1`, EPIC-103), and the
+    copy of photos that are on another disk, which stays in the output's until the lot ends."""
     kept = {k: v for k, v in os.environ.items() if not k.upper().startswith("DSGEOREF_")}
     command = [sys.executable, "-m", "dsgeorref", "ops", "lot-preflight", str(photos),
                "--profile", str(BUDGET), *asked]  # fmt: skip
@@ -59,6 +51,13 @@ def needed(photos: Path, asked: list[str]) -> dict[str, Any] | None:
         )  # fmt: skip
         report = json.loads(done.stdout)
         disks, memory = report["disks"], report["memory"]
+        disk = output.stat().st_dev
+        for d in disks:
+            if copied and os.stat(d["disk"]).st_dev == disk:
+                d["peak_likely"] += copied
+                d["missing_bytes"] = d["peak_likely"] + d["reserve_bytes"] - d["free_bytes"]
+                if d["missing_bytes"] > 0:
+                    d["verdict"] = "does_not_fit"
     except (OSError, subprocess.SubprocessError, ValueError, KeyError):
         return None  # the count is a help: the lot can still be made
     short = [d["missing_bytes"] for d in disks if d["verdict"] == "does_not_fit"]
@@ -75,7 +74,7 @@ class Installation:
     """What the queue asks of this server, always as it is now."""
 
     def __init__(self, desk: ServerDesk, composition: Any) -> None:
-        self.desk, self.composition = desk, composition
+        self.desk, self.composition, self.window = desk, composition, FolderWindow()
         self.ports: Any = import_module(f"{LOTS}.application.lots.ports")
         self.errors: Any = import_module(f"{LOTS}.domain.lots.model")
 
@@ -88,24 +87,43 @@ class Installation:
 
     def _workspace(self, ask: Callable[[Any], Any]) -> Any:
         refused: Any = import_module(f"{CATALOG}.domain.catalog.model").CatalogError
-        codes = {"root_not_found": "other_disk", "authority_unavailable": "authority_unavailable"}
         try:
             return ask(self.composition.contexts[WORKSPACE].workspace)
         except refused as error:
-            code = codes.get(error.code, "folder_not_found")
+            code = error.code if error.code == "authority_unavailable" else "folder_not_found"
             raise self.errors.LotError(code, "folderEntryId") from error
 
     def entry(self, credential: Any, address: str) -> str:
-        return str(self._workspace(lambda workspace: workspace.locate(credential, address)))
+        def ask(workspace: Any) -> Any:
+            return workspace.locate(credential, address)
+
+        try:
+            return str(self._workspace(ask))
+        except self.errors.LotError:
+            self.keep_roots()  # a disk that was plugged in after the server started
+            return str(self._workspace(ask))
 
     def folder(self, credential: Any, entry: str) -> Path:
         return Path(self._workspace(lambda workspace: workspace.folder(credential, entry)))
 
-    def keep_root(self) -> None:
-        """People look for photos in the disk of the output folder, the only one that serves."""
-        root = disk_of(Path(self.desk.config.paths["output"]))
+    def keep_roots(self) -> None:
+        """People look for photos in every disk of this computer; what is not in the disk of
+        the output folder is copied to it (`adapters/lots/photos.py`)."""
+        found = disks(Path(self.desk.config.paths["output"]))
         with self.composition.contexts[WORKSPACE].uow() as store:
-            store.keep_root(str(root), str(root))
+            for root in found:
+                store.keep_root(str(root), str(root))
+
+    def choose(self, scope: dict[str, Any]) -> str | None:
+        """The folder chosen in the window of the server's own computer. From any other, or
+        when it cannot open, the screen shows its list, with the disks there are now."""
+        try:
+            if same_computer(scope):
+                return self.window.choose(self.desk.config.language)
+        except OSError:
+            pass  # the list is for this too
+        self.keep_roots()
+        raise self.errors.LotError("dialog_unavailable")
 
     def region(self, text: str) -> dict[str, Any]:
         found = import_module(REGIONS).region_of(text)
@@ -115,12 +133,12 @@ class Installation:
             "others": list(found.others),
         }
 
-    def space(self, photos: Path, gsd_m: float) -> dict[str, Any] | None:
+    def space(self, photos: Path, gsd_m: float, copied: int) -> dict[str, Any] | None:
         paths = self.desk.config.paths
         new = Path(paths["output"]) / "lote-a-conferir"  # it only says the disk: never made
         asked = ["--search", new / "onde", "--analysis", paths["analysis"]]
         asked += ["--scenes", new / "cbers", "--cascade", new / "cascata", "--gsd-m", gsd_m]
-        return needed(photos, [str(x) for x in asked])
+        return needed(photos, [str(x) for x in asked], Path(paths["output"]), copied)
 
     def names(self, projects: Sequence[UUID]) -> Mapping[UUID, str]:
         with self.composition.contexts[WORKSPACE].uow() as store:
@@ -147,7 +165,15 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     lots = import_module(f"{application}.service").Lots(uow, authorizer, around, times)
     checks = import_module(f"{application}.checking").LotChecks(uow, authorizer, around)
     import_module(f"{adapters}.lots.http").register(api, lots, checks, web)
-    around.keep_root()
-    desk.moved = around.keep_root
+    folder: Any = import_module(f"{adapters}.lots.folder_http")
+    folder.register(api, authorizer, around.choose, web)
+    output, backdrop = (import_module(f"{adapters}.lots.{x}") for x in ("output", "backdrop"))
+    maps = import_module(f"{application}.mapping").LotMaps(
+        uow, authorizer, around.server, output.photos, backdrop.Backdrops(), backdrop.picture
+    )
+    import_module(f"{adapters}.lots.map_http").register(api, maps, web)
+    around.keep_roots()
+    desk.moved = around.keep_roots
+    desk.closing = around.window.close
     launcher = import_module(f"{adapters}.lots.process").ScriptLauncher()
     return import_module(f"{application}.runner").Runner(uow, around, launcher)

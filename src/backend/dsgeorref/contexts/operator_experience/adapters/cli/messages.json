@@ -2324,6 +2324,26 @@
       "en": "the verdict of relative-mosaic-verify",
       "pt-BR": "o veredito do relative-mosaic-verify"
     },
+    "cmd.ops.lot-backdrop": {
+      "en": "the satellite image behind the photos of a lot, for the map on the screen",
+      "pt-BR": "a imagem de satélite atrás das fotos de um lote, para o mapa da tela"
+    },
+    "arg.backdrop_bounds": {
+      "en": "west south east north, in degrees",
+      "pt-BR": "oeste sul leste norte, em graus"
+    },
+    "arg.backdrop_raster": {
+      "en": "an image the lot already uses; may repeat, the first one stays where two overlap",
+      "pt-BR": "uma imagem que o lote já usa; pode repetir, e a primeira fica onde duas se cobrem"
+    },
+    "arg.backdrop_out": {
+      "en": "the .jpg to write; its place goes beside it in a .json",
+      "pt-BR": "o .jpg a gravar; o lugar dele vai ao lado, num .json"
+    },
+    "arg.backdrop_longest": {
+      "en": "pixels of the longest side, at most (default 4096)",
+      "pt-BR": "pixels do lado maior, no máximo (padrão 4096)"
+    },
     "cmd.ops.lot-package": {
       "en": "the packages of a delivered lot, ready to be sent (EPIC-102)",
       "pt-BR": "os pacotes de um lote entregue, prontos para enviar (EPIC-102)"

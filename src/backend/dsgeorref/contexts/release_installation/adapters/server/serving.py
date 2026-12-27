@@ -33,6 +33,10 @@ SCREENS = ROOT / "src/frontend/dist"
 CREST = "brasao.png"
 LOTS = "dsgeorref.contexts.release_installation.adapters.server.lots"
 LEAVE_S = 5.0
+# Only the pictures of the street map come from outside, when someone asks for it (ADR-083).
+CONTENT = (
+    b"default-src 'self'; img-src 'self' https://tile.openstreetmap.org; frame-ancestors 'none'"
+)
 KINDS = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -136,7 +140,7 @@ class Front:
         safe = [
             (b"x-content-type-options", b"nosniff"),
             (b"x-frame-options", b"DENY"),
-            (b"content-security-policy", b"default-src 'self'; frame-ancestors 'none'"),
+            (b"content-security-policy", CONTENT),
             (b"referrer-policy", b"no-referrer"),
             (b"cache-control", b"no-cache"),
             *headers,
@@ -149,8 +153,8 @@ def app(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> Front:
     return parts(folder, config, secrets)[0]
 
 
-def parts(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> tuple[Front, Any]:
-    """The application, and the runner of the queue of lots, not started yet."""
+def parts(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> tuple[Front, Any, Any]:
+    """The application, the runner of the queue of lots, not started yet, and the desk."""
     os.environ.update(environment(folder, config, secrets))
     found: list[Any] = []
 
@@ -158,10 +162,10 @@ def parts(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> tuple[
         http = import_module(DESK)
         desk = http.ServerDesk(folder, config, composition.tx)
         http.register(api, desk, web)
-        found.append(import_module(LOTS).register(api, desk, composition, web))
+        found.extend((import_module(LOTS).register(api, desk, composition, web), desk))
 
     front = Front(import_module(IDENTITY).create_server_app(extend), config, folder / CREST)
-    return front, found[0]
+    return front, found[0], found[1]
 
 
 def _quiet(record: logging.LogRecord) -> bool:
@@ -172,7 +176,7 @@ def _quiet(record: logging.LogRecord) -> bool:
 def serve(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> None:
     """Until it is stopped. Every network card: the other computers open it too (D1)."""
     uvicorn = import_module("uvicorn")
-    front, lots = parts(folder, config, secrets)
+    front, lots, desk = parts(folder, config, secrets)
     logging.getLogger("asyncio").addFilter(_quiet)
     settings = uvicorn.Config(
         front,
@@ -187,7 +191,7 @@ def serve(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> None:
         timeout_graceful_shutdown=2,
     )
     server, over = uvicorn.Server(settings), threading.Event()
-    threading.Thread(target=_leave, args=(server, lots, over), daemon=True).start()
+    threading.Thread(target=_leave, args=(server, lots, desk, over), daemon=True).start()
     lots.start()
     try:
         server.run()
@@ -198,11 +202,12 @@ def serve(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> None:
         over.set()
 
 
-def _leave(server: Any, lots: Any, over: threading.Event) -> None:
+def _leave(server: Any, lots: Any, desk: Any, over: threading.Event) -> None:
     """An open page must not hold the server on: asked to stop, it is off within seconds."""
     while not server.should_exit:
         if over.wait(0.2):
             return
+    desk.closing()
     if not over.wait(LEAVE_S):
         lots.stop()
         os._exit(0)

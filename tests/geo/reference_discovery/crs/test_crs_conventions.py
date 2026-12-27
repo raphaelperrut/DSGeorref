@@ -29,6 +29,7 @@ PIXEL_FLOAT32 = {
     "geometric_quality/adapters/corpus/alternative_bridge.py",  # remap grid, pixels
     "geometric_quality/adapters/corpus/lot_neighbours.py",  # raster sample type; pixel distances
     "reference_discovery/adapters/thumbnails.py",  # keypoints of thumbnails, pixels
+    "reference_discovery/adapters/backdrop.py",  # brightness of a picture; places in float64
     "georeferencing/domain/homography/runner.py",  # docstring: the image as float32
     "georeferencing/adapters/output/cog.py",  # raster sample type
     "georeferencing/adapters/output/rendering.py",  # remap grid, pixels; raster sample type

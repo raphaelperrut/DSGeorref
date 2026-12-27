@@ -37,7 +37,7 @@ class LotChecks:
             try:
                 folder = self._folder(credential, address, entry)
             except LotError as error:
-                if error.code not in ("folder_not_found", "other_disk", "few_photos"):
+                if error.code not in ("folder_not_found", "few_photos"):
                     raise
                 problem = error.code
         region = _text(given, "region")
@@ -48,7 +48,7 @@ class LotChecks:
         return {
             "folder": folder,
             "folder_problem": problem,
-            "space": self.around.space(Path(folder["path"]), float(gsd))
+            "space": self.around.space(Path(folder["path"]), float(gsd), folder["copied"])
             if folder and known and gsd is not None and MIN_GSD <= gsd <= MAX_GSD
             else None,
             "region": self.around.region(region) if region else None,
@@ -62,9 +62,9 @@ class LotChecks:
         count, size = photos_of(path)
         if count < MIN_PHOTOS:
             raise LotError("few_photos")
-        if not same_disk(path, Path(self.around.server().paths["output"])):
-            raise LotError("other_disk")
-        return {"entry": entry, "path": str(path), "photos": count, "bytes": size}
+        here = same_disk(path, Path(self.around.server().paths["output"]))
+        return {"entry": entry, "path": str(path), "photos": count, "bytes": size,
+                "copied": 0 if here else size}  # fmt: skip
 
 
 def _text(given: Mapping[str, Any], name: str) -> str | None:
@@ -88,7 +88,9 @@ def photos_of(folder: Path) -> tuple[int, int]:
 
 
 def same_disk(one: Path, other: Path) -> bool:
-    """The delivery uses hard links and the scripts relative paths: one disk for both."""
+    """The scripts want the photos in the disk of the output: hard links, relative paths."""
+    if one.drive.lower() != other.drive.lower():
+        return False
     try:
         return one.stat().st_dev == other.stat().st_dev
     except OSError:

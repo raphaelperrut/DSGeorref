@@ -91,5 +91,6 @@ A fonte do estado é o próprio arquivo da ADR mais o [GOVERNANCE.md](../../../G
 | [ADR-080](ADR-080-telas-do-servidor-e-contas.md) | Telas do servidor e contas | Vigente | EPIC-031 (#598): telas prontas no repositório, uma base visual só, português ou inglês conforme a instalação; contas criadas pelo administrador, com senha provisória |
 | [ADR-081](ADR-081-fila-de-lotes-do-servidor.md) | Fila de lotes do servidor | Vigente | EPIC-113 (#1334): um lote por vez, por ordem de chegada, rodado pelos roteiros de `infra/lots` sem reescrever; etapas, tempo que falta, cancelar e continuar |
 | [ADR-082](ADR-082-projetos-e-novo-lote.md) | Projetos, acesso e novo lote | Vigente | EPIC-033 (#600): todo cadastrado cria projeto, público ou privado; o lote é conferido antes de existir; a região informada é uma pista; navegação de pastas no Windows |
+| [ADR-083](ADR-083-tela-do-lote-e-mapa.md) | Tela do lote, mapa e fotos de qualquer disco | Vigente | EPIC-032 (#599): a página do lote lê o que os roteiros deixam; fundo de satélite ou ruas; janela de pastas do Windows no servidor; fotos de outro disco são copiadas e a cópia é apagada |
 
 Ao aceitar, superar ou restringir uma ADR, atualize a linha dela aqui no mesmo PR. O teste `tests/fnd/ci/test_adr_index.py` confere que toda ADR do diretório está no índice, com o estado coerente com o arquivo.
