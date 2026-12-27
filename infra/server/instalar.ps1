@@ -31,7 +31,13 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "não foi possível conferir as bibliotecas do .venv" }
     if ($faltam.Count -gt 0) {
         Write-Host "=== instalando no .venv: $($faltam -join ', ')"
-        & .venv\Scripts\python -m pip install --disable-pip-version-check $faltam
+        if (Get-Command uv -ErrorAction SilentlyContinue) {  # um .venv feito pelo uv não tem pip
+            & uv pip install --python .venv\Scripts\python.exe $faltam
+        } else {
+            & .venv\Scripts\python -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('pip') is None)"
+            if ($LASTEXITCODE -ne 0) { & .venv\Scripts\python -m ensurepip --default-pip }
+            & .venv\Scripts\python -m pip install --disable-pip-version-check $faltam
+        }
         if ($LASTEXITCODE -ne 0) { throw "a instalação das bibliotecas falhou" }
     }
 

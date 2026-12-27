@@ -88,6 +88,8 @@ class FileObjectStore:
             if final.stat().st_size != stored.size_bytes:
                 raise CatalogError("authority_unavailable") from None
             return
+        if not hasattr(os, "O_DIRECTORY"):
+            return  # Windows does not open a folder to flush it; NTFS journals its names
         directory = os.open(final.parent, os.O_RDONLY | os.O_DIRECTORY)
         try:
             os.fsync(directory)

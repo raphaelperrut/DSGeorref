@@ -329,15 +329,28 @@ def test_every_reason_and_question_has_its_words_in_both_languages():
         assert set(CATALOG["messages"][key]) == {"en", "pt-BR"}, key
 
 
+# What the Python of Windows does not have. The first installation of the Owner (2026-12-26)
+# stopped at os.sysconf, which a shorter list had left out.
 WINDOWS = """
-import os, signal, sys
-for name in ("O_NOFOLLOW", "O_DIRECTORY", "O_CLOEXEC", "O_NONBLOCK", "getuid", "fork", "killpg"):
+import getpass, os, signal, subprocess, sys, tempfile, uuid
+import asyncio, multiprocessing.util  # the standard library picks its own names first
+for name in (
+    "O_CLOEXEC O_DIRECTORY O_NOCTTY O_NOFOLLOW O_NONBLOCK O_SYNC WEXITSTATUS WIFEXITED"
+    " WIFSIGNALED WNOHANG chown chroot confstr fchdir fchown fork forkpty getegid geteuid getgid"
+    " getgroups getloadavg getpgid getpgrp getpriority getsid getuid killpg lchown major minor"
+    " mkfifo mknod nice openpty posix_fadvise posix_fallocate posix_spawn pread pwrite"
+    " register_at_fork sched_getaffinity sched_yield sendfile setpgid setsid setuid statvfs"
+    " sync sysconf sysconf_names uname wait wait3 wait4 waitid"
+).split():
     if hasattr(os, name): delattr(os, name)
 os.supports_dir_fd = set()
-del signal.SIGKILL
-for name in ("fcntl", "resource", "pwd", "grp", "termios"): sys.modules[name] = None
+for name in "SIGALRM SIGHUP SIGKILL SIGPIPE SIGQUIT SIGUSR1 SIGUSR2 alarm setitimer".split():
+    delattr(signal, name)
+for name in ("fcntl", "resource", "pwd", "grp", "termios", "syslog"): sys.modules[name] = None
 from pathlib import Path
+from dsgeorref.contexts.operator_experience.adapters.cli.main import main
 from dsgeorref.contexts.release_installation.adapters.server import installing, serving
+assert main(sys.argv[2:]) == 0
 folder = Path(sys.argv[1])
 serving.app(folder, *installing.installed(folder))
 print("ligou")
@@ -345,12 +358,15 @@ print("ligou")
 
 
 @pytest.mark.usefixtures("clean_environment")
-def test_it_starts_without_what_windows_does_not_have(options):
-    assert _run(options)[0] == 0
+def test_it_installs_and_starts_without_what_windows_does_not_have(options):
+    argv = ["ops", "server-setup", str(options.folder)]
+    argv += [x for name, value in options.given.items() for x in (f"--{name}", str(value))]
     done = subprocess.run(
-        [sys.executable, "-c", WINDOWS, str(options.folder)],
+        [sys.executable, "-c", WINDOWS, str(options.folder), *argv],
         capture_output=True, text=True, check=False, cwd=ROOT,
-        env=os.environ | {"PYTHONPATH": "src/backend:src/geo:src/ai"},
+        env=os.environ | {"PYTHONPATH": "src/backend:src/geo:src/ai",
+                          ops_server.ADMIN_PASSWORD: PASSWORD,
+                          ops_server.POSTGRES_PASSWORD: options.postgres.password},
     )  # fmt: skip
     assert done.stdout == "ligou\n", done.stderr[-2000:]
 

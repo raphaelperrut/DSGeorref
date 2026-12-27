@@ -1,4 +1,4 @@
-"""Process trees from /proc (EPIC-067 Lote 2). Linux only.
+"""Process trees from /proc (EPIC-067 Lote 2). Works on Linux only; loads anywhere.
 
 A process is identified by (pid, starttime): a pid alone may be reused by an unrelated
 process once the original dies, so nothing is signalled unless its starttime still
@@ -12,7 +12,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 PROC = Path("/proc")
-PAGE = os.sysconf("SC_PAGE_SIZE")
+# The installed server loads this module on Windows, where nothing is supervised through it.
+PAGE = os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 4096
 PR_SET_CHILD_SUBREAPER = 36
 Process = tuple[int, int]  # (pid, starttime)
 
