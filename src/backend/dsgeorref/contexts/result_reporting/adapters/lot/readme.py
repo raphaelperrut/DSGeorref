@@ -27,10 +27,9 @@ from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs
 from dsgeorref.contexts.result_reporting.adapters.lot.mosaic import NAME, mosaic
 from dsgeorref.contexts.result_reporting.domain.lot import history as told_before
 from dsgeorref.contexts.result_reporting.domain.lot.page import facts, page
-from dsgeorref.contexts.result_reporting.domain.lot.readme import UNKNOWN, Delivered, Lot, text
+from dsgeorref.contexts.result_reporting.domain.lot.readme import Delivered, Lot, text
 
 UNUSABLE = 1
-GEOGRAPHIC = "EPSG:4674"  # what is delivered; the ones in metres are of the work
 TOLD = {"titulo", "custodia", "credito", "licenca", "datas", "observacoes"}
 END = "_georref.render.json"
 PAGE = Path(__file__).with_name("page.html")
@@ -171,8 +170,7 @@ def read_lot(final: Path, options: Mapping[str, Any]) -> Lot:
         processed=processed,
         photos=photos,
         missing=_missing(manifests[0], options.get("positions"), photos),
-        crs=sorted({o["crs"] for _, r, _ in found for o in r["outputs"]} & {GEOGRAPHIC})
-        or [UNKNOWN],
+        crs=inputs.systems([r for _, r, _ in found]),
         references=inputs.used(references, photos),
         terrain=inputs.terrain([r for _, r, _ in found]),
         packs=inputs.packs(options.get("modelpacks") or ()),

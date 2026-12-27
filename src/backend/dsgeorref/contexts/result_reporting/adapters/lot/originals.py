@@ -31,7 +31,8 @@ def _placed(path: Any) -> tuple[dict[str, dict[str, Any]], list[str]]:
 
 def _targets(manifests: Sequence[Path]) -> tuple[dict[str, Mapping[str, Any]], dict[str, str]]:
     """The photographs of the manifests by name, and whose each pair is."""
-    assets, whose = {}, {}
+    assets: dict[str, Mapping[str, Any]] = {}
+    whose: dict[str, str] = {}
     for path in manifests:
         document = inputs.read(path)
         targets = {a["asset_id"]: a for a in document["assets"] if a["role"] == "target"}

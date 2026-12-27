@@ -7,7 +7,14 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from dsgeorref.contexts.result_reporting.domain.lot.readme import MATCHERS, NEIGHBOURS, Delivered
+from dsgeorref.contexts.result_reporting.domain.lot.readme import (
+    MATCHERS,
+    NEIGHBOURS,
+    UNKNOWN,
+    Delivered,
+)
+
+GEOGRAPHIC = "EPSG:4674"  # what is delivered; the ones in metres are of the work
 
 
 def read(path: Path) -> Any:
@@ -79,3 +86,9 @@ def located(path: Any) -> dict[str, Any] | None:
     if not document.get("sheets") or not points:
         return None
     return {"sheets": list(document["sheets"]), "points": max(points)}
+
+
+def systems(reports: Sequence[Mapping[str, Any]]) -> list[str]:
+    """In what the delivery is; the image in metres is only of the work."""
+    made = {str(o["crs"]) for r in reports for o in r["outputs"]}
+    return [GEOGRAPHIC] if GEOGRAPHIC in made else [UNKNOWN]
