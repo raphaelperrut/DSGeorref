@@ -1,5 +1,5 @@
 {
-  "version": "1.108.0",
+  "version": "1.109.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -565,7 +565,8 @@
     "1.105.0": "ops server-recover: a new password for the administrator, with the recovery code (EPIC-031); server-run also serves the screens",
     "1.106.0": "ops reference-triage --around MI: only the sheets around the ones the operator named; projects create and update --defaults; workspace ls --kind (EPIC-033)",
     "1.107.0": "ops lot-backdrop: the satellite image behind the photos of a lot (EPIC-032, ADR-083)",
-    "1.108.0": "ops lot-package: --photos, --root and --folder-name, the GeoTIFFs only in EPSG:4674, every photo of the lot with the address of its original, and why each of the others has no file (EPIC-113 Lote 6, ADR-084)"
+    "1.108.0": "ops lot-package: --photos, --root and --folder-name, the GeoTIFFs only in EPSG:4674, every photo of the lot with the address of its original, and why each of the others has no file (EPIC-113 Lote 6, ADR-084)",
+    "1.109.0": "ops lot-package --title and the part `label`: the page to stick on the box of photographs, with the map sheets the lot touches (EPIC-034, ADR-085)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/lot-outline/1.0.0",
+  "title": "LotOutline",
+  "description": "EPIC-034 (ADR-085). O contorno.geojson da pasta de saída: o contorno de todas as fotos georreferenciadas juntas e as folhas MI 1:100.000 que ele toca.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "name", "schema_version", "crs", "features"],
+  "properties": {
+    "type": {"const": "FeatureCollection"},
+    "name": {"const": "contorno"},
+    "schema_version": {"const": "1.0.0"},
+    "crs": {"const": {"type": "name", "properties": {"name": "urn:ogc:def:crs:EPSG::4674"}}},
+    "features": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "properties", "geometry"],
+        "properties": {
+          "type": {"const": "Feature"},
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "mi", "inom", "sheets"],
+            "properties": {
+              "title": {"type": "string"},
+              "mi": {"type": "string", "description": "A folha que tem a maior parte das fotos."},
+              "inom": {"type": "string"},
+              "sheets": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["mi", "inom", "part"],
+                  "properties": {
+                    "mi": {"type": "string"},
+                    "inom": {"type": "string"},
+                    "part": {"type": "number", "minimum": 0, "maximum": 1, "description": "A parte da área das fotos que cai nesta folha."}
+                  }
+                }
+              }
+            }
+          },
+          "geometry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "coordinates"],
+            "properties": {
+              "type": {"const": "MultiLineString"},
+              "coordinates": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "array",
+                  "minItems": 4,
+                  "items": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number"}}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
