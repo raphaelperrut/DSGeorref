@@ -254,7 +254,9 @@ def package_file(final: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any
         packaging.clear(out)
         whole = next((r for r in rows if "images" in r["parts"]), None)
         home = _target(whole, lot.lot_id, options) if whole else final
-        parts = _parts(final, lot, options, home.resolve(), inputs.review(final, options.get("review")))
+        parts = _parts(
+            final, lot, options, home.resolve(), inputs.review(final, options.get("review"))
+        )
         head = _head(lot, options, packaging.sha256_of(Path(options["profile"])))
         terms = Item("LICENCAS.txt", licences(lot))
         sample = next((i.source for i in parts["images"] if isinstance(i.source, Path)), None)

@@ -2370,9 +2370,9 @@ export type LotResultPhoto = {
     leansOn: Array<string>;
     name: string;
     /**
-     * Pronta, para revisar, recusada na revisão, ou não georreferenciada.
+     * Pronta, para revisar, ou não georreferenciada. A recusada na revisão é `none`, com a decisão em `review`.
      */
-    state: 'ready' | 'review' | 'refused' | 'none';
+    state: 'ready' | 'review' | 'none';
     /**
      * Da GeoTIFF, dentro da pasta de saída.
      */
@@ -2386,7 +2386,7 @@ export type LotResultPhoto = {
      */
     original: string | null;
     originalPath: string | null;
-    reason: 'without_place' | 'not_tried' | 'rejected' | 'reviewable' | 'does_not_fit' | 'refused' | null;
+    reason: 'without_place' | 'not_tried' | 'rejected' | 'reviewable' | 'does_not_fit' | null;
     /**
      * Da foto, como quem enviou o lote informou.
      */
