@@ -1,29 +1,37 @@
 """`dsgeorref ops lot-package FINAL --cascade DIR --manifest FILE ... --profile FILE --out DIR
 [--package ID ...] [--mosaic DIR] [--used FILE ...] [--revision SHA] [--info FILE] [--reserve-gb GB]
-[--max-mb MB]` (EPIC-102 Lote 2, ADR-078 D4, REQ-RMR-003): the packages of a delivered lot.
+[--max-mb MB] [--photos DIR] [--root DIR] [--folder-name NAME]` (EPIC-102 Lote 2, ADR-078 D4,
+REQ-RMR-003; EPIC-113 Lote 6, ADR-084): the packages of a delivered lot.
 
-`entrega` is the whole delivery, always with the GeoTIFFs, as a folder; `resumo`, `tecnico`,
-`visualizacao` and `reproducao` are zips with a part of it. Every one has LICENCAS.txt and
-`pacote.json` (`lot-package` 1.0.0): its files with their SHA-256, the report of the lot it comes
-from, and the photographs and scenes that are not in it. --used are the profiles the lot ran
-with. There is no limit of size but the room on the disk, less the reserve; --max-mb sets one.
-A package that says the same as the one there is not made again. Nothing in FINAL changes.
+`entrega` is the whole delivery as a folder: the GeoTIFFs in EPSG:4674, every photo with the
+address of its original (--photos, or --root and the manifests), and why the others have no file;
+`resumo`, `tecnico`, `visualizacao` and `reproducao` are zips with a part of it. Every one has
+LICENCAS.txt and `pacote.json` (`lot-package` 1.0.0): its files with their SHA-256, the report of
+the lot it comes from, and the photographs and scenes that are not in it. --used are the profiles
+the lot ran with. There is no limit of size but the room on the disk, less the reserve; --max-mb
+sets one. A package that says the same as the one there is not made again. Nothing in FINAL
+changes.
 Exit 0 every package is there; 3 one is not (no room, over --max-mb, or it failed); 1 unusable.
 """
 
 import json
+import os
 import shutil
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
 from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs, packaging
+from dsgeorref.contexts.result_reporting.adapters.lot.originals import originals
 from dsgeorref.contexts.result_reporting.adapters.lot.packaging import Item
 from dsgeorref.contexts.result_reporting.adapters.lot.readme import END, read_lot
 from dsgeorref.contexts.result_reporting.domain.lot import packages as rules
+from dsgeorref.contexts.result_reporting.domain.lot import photos
+from dsgeorref.contexts.result_reporting.domain.lot.photos import IMAGES
 from dsgeorref.contexts.result_reporting.domain.lot.readme import Lot, licences
 
 OK, PART, UNUSABLE = 0, 3, 1
+GEOGRAPHIC = "_georref_epsg_4674"
 PAGES = {"readme": "LEIA-ME.txt", "page": "resultados.html"}
 
 
@@ -58,17 +66,42 @@ def _named(paths: Sequence[Path], where: str) -> list[Item]:
 
 
 def _images(final: Path) -> list[Item]:
-    """Every GeoTIFF of the delivery; one that is told of and is not there stops the packages."""
+    """The GeoTIFFs of the delivery, in EPSG:4674; one that is told of and is not there stops the
+    packages. The ones in metres are only of the work."""
     declared = _declared(final)
-    images = [Item(p.name, p, declared.get(p.name), True) for p in sorted(final.glob("*.tif"))]
-    missing = sorted(set(declared) - {i.name for i in images})
+    there = {p.name: p for p in sorted(final.glob(f"*{GEOGRAPHIC}*.tif"))}
+    images = [Item(f"{IMAGES}/{n}", p, declared.get(n), True) for n, p in there.items()]
+    missing = sorted({n for n in declared if GEOGRAPHIC in n} - set(there))
     if missing:
         raise ValueError(f"GeoTIFF que não está na entrega: {', '.join(missing[:5])}")
     return images
 
 
-def _parts(final: Path, lot: Lot, options: Mapping[str, Any]) -> dict[str, list[Item]]:
-    """Every part there may be, and its files."""
+def _listing(lot: Lot, options: Mapping[str, Any], home: Path) -> tuple[list[Item], list[Item]]:
+    """The table of all the photos, and a document for each one without a file."""
+    cascade, delivered = Path(options["cascade"]), {p.name for p in lot.photos}
+    began = originals(cascade, delivered, options)
+    rows, known = photos.rows(lot, began, str(home), os.sep), {o.name: o for o in began}
+
+    def item(name: str, document: Mapping[str, Any]) -> Item:
+        text = json.dumps(document, ensure_ascii=False, indent=1) + "\n"
+        return Item(name, text.encode("utf-8"))
+
+    alone = [
+        item(f"{photos.UNDELIVERED}/{r['name']}.json", photos.undelivered(r, known[r["name"]]))
+        for r in rows
+        if r["georeferenced"] is None
+    ]
+    listed = [
+        Item("fotos.csv", photos.table(lot, rows)),
+        item("fotos.json", photos.document(lot, rows)),
+    ]
+    return listed, alone
+
+
+def _parts(final: Path, lot: Lot, options: Mapping[str, Any], home: Path) -> dict[str, list[Item]]:
+    """Every part there may be, and its files. `home`: where the delivery will be."""
+    listed, alone = _listing(lot, options, home)
     reports = [Item(f"relatorios/{p.name}", p) for p in sorted(final.glob("*_georref.*.json"))]
     manifests = [Path(m) for m in options["manifests"]]
     drawn = sorted(Path(options["mosaic"]).glob("*/previa.jpg")) if options.get("mosaic") else []
@@ -81,7 +114,8 @@ def _parts(final: Path, lot: Lot, options: Mapping[str, Any]) -> dict[str, list[
         "images": _images(final),
         "reports": reports,
         "points": _tree(final / "pontos", "pontos/"),
-        "tables": [Item("fotos.csv", rules.table(lot)), Item("fotos.geojson", text)],
+        "tables": [*listed, Item("fotos.geojson", text)],
+        "undelivered": alone,
         "previews": _tree(Path(options["previews"]), "fotos/") if options.get("previews") else [],
         "mosaic": [Item(f"mosaico/{p.parent.name}.jpg", p) for p in drawn],
         "profiles": _named([Path(u) for u in options.get("used") or ()], "perfis"),
@@ -121,12 +155,20 @@ def _need(items: Sequence[Item], linked: bool) -> int:
     return sum(i.size for i in items if not (linked and i.link))
 
 
+def _target(row: Mapping[str, Any], lot_id: str, options: Mapping[str, Any]) -> Path:
+    """`folder_name` is how the person wants the folder of the delivery to be called."""
+    name = rules.folder_name(lot_id, row["id"])
+    if row["form"] == "folder":
+        return Path(options["out"]) / str(options.get("folder_name") or name)
+    return Path(options["out"]) / f"{name}.zip"
+
+
 def _one(
     row: Mapping[str, Any], items: list[Item], head: Mapping[str, Any], options: Mapping[str, Any]
 ) -> dict[str, Any]:
     """Makes a package, or says why not. `options`: out, linked, reserve, most."""
-    name = rules.folder_name(str(head["lot_id"]), row["id"])
-    target = Path(options["out"]) / (name if row["form"] == "folder" else f"{name}.zip")
+    target = _target(row, str(head["lot_id"]), options)
+    name = target.stem if target.suffix == ".zip" else target.name
     told: dict[str, Any] = {"id": row["id"], "title": row["title"], "path": str(target)}
     if _same(packaging.read_document(target, name), head, items):
         return {**told, "status": "unchanged", "bytes": packaging.size_of(target), "why": None}
@@ -173,12 +215,14 @@ def package_file(final: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any
         lot, out = read_lot(final, options), Path(options["out"])
         out.mkdir(parents=True, exist_ok=True)
         packaging.clear(out)
-        parts = _parts(final, lot, options)
+        whole = next((r for r in rows if "images" in r["parts"]), None)
+        home = _target(whole, lot.lot_id, options) if whole else final
+        parts = _parts(final, lot, options, home.resolve())
         head = _head(lot, options, packaging.sha256_of(Path(options["profile"])))
         terms = Item("LICENCAS.txt", licences(lot))
         sample = next((i.source for i in parts["images"] if isinstance(i.source, Path)), None)
         ready = {"out": out, "linked": packaging.can_link(sample, out), "reserve": reserve,
-                 "most": most}  # fmt: skip
+                 "most": most, "folder_name": options.get("folder_name")}  # fmt: skip
         made = [_one(r, [*(i for p in r["parts"] for i in parts[p]), terms], head, ready)
                 for r in rows]  # fmt: skip
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:

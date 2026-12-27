@@ -2372,6 +2372,14 @@
       "en": "refuse a package over this many MB (default: no limit)",
       "pt-BR": "recusar um pacote acima de tantos MB (padrão: sem limite)"
     },
+    "arg.package_photos": {
+      "en": "the folder the original photos came from, for their addresses",
+      "pt-BR": "a pasta de onde vieram as fotos originais, para o endereço de cada uma"
+    },
+    "arg.package_folder": {
+      "en": "how the folder of the delivery is to be called (default: LOT-entrega)",
+      "pt-BR": "como a pasta da entrega vai se chamar (padrão: LOTE-entrega)"
+    },
     "arg.server_folder": {
       "en": "where the installation is kept, outside the repository",
       "pt-BR": "onde fica a instalação, fora do repositório"
@@ -2405,12 +2413,12 @@
       "pt-BR": "pasta do modelo do terreno (FathomDEM)"
     },
     "arg.server_sparse_model": {
-      "en": "folder of the DISK + LightGlue model",
-      "pt-BR": "pasta do modelo DISK + LightGlue"
+      "en": "folder of the DISK + LightGlue model; empty, the system downloads it",
+      "pt-BR": "pasta do modelo DISK + LightGlue; vazio, o sistema baixa"
     },
     "arg.server_semidense_model": {
-      "en": "folder of the LoFTR model",
-      "pt-BR": "pasta do modelo LoFTR"
+      "en": "folder of the LoFTR model; empty, the system downloads and prepares it",
+      "pt-BR": "pasta do modelo LoFTR; vazio, o sistema baixa e prepara"
     },
     "arg.server_administrator": {
       "en": "user name of the administrator",
@@ -2469,12 +2477,12 @@
       "pt-BR": "Pasta do modelo do terreno (FathomDEM)"
     },
     "ask.server_sparse_model": {
-      "en": "Folder of the DISK + LightGlue model",
-      "pt-BR": "Pasta do modelo DISK + LightGlue"
+      "en": "Folder of the DISK + LightGlue model (blank: the system downloads it, 50 MB)",
+      "pt-BR": "Pasta do modelo DISK + LightGlue (em branco: o sistema baixa, 50 MB)"
     },
     "ask.server_semidense_model": {
-      "en": "Folder of the LoFTR model",
-      "pt-BR": "Pasta do modelo LoFTR"
+      "en": "Folder of the LoFTR model (blank: the system downloads and prepares it, some minutes)",
+      "pt-BR": "Pasta do modelo LoFTR (em branco: o sistema baixa e prepara, alguns minutos)"
     },
     "ask.server_administrator": {
       "en": "User name of the administrator",
@@ -2507,6 +2515,22 @@
     "server.step_paths": {
       "en": "folders checked",
       "pt-BR": "pastas conferidas"
+    },
+    "server.step_bringing_sparse_model": {
+      "en": "downloading DISK + LightGlue",
+      "pt-BR": "baixando o DISK + LightGlue"
+    },
+    "server.step_brought_sparse_model": {
+      "en": "DISK + LightGlue installed and checked",
+      "pt-BR": "DISK + LightGlue instalado e conferido"
+    },
+    "server.step_bringing_semidense_model": {
+      "en": "downloading and preparing LoFTR; this takes some minutes",
+      "pt-BR": "baixando e preparando o LoFTR; leva alguns minutos"
+    },
+    "server.step_brought_semidense_model": {
+      "en": "LoFTR installed and checked",
+      "pt-BR": "LoFTR instalado e conferido"
     },
     "server.step_database": {
       "en": "database ready",
@@ -2575,6 +2599,22 @@
     "server.error_path_create": {
       "en": "Could not make the folder: {path}",
       "pt-BR": "Não foi possível criar a pasta: {path}"
+    },
+    "server.error_model_download": {
+      "en": "The AI model could not be downloaded from {url} ({reason}). Check the internet of this computer and run it again: it goes on from here. Or copy the folder of the model from a computer that has it.",
+      "pt-BR": "Não foi possível baixar o modelo de IA de {url} ({reason}). Confira a internet deste computador e rode de novo: continua daqui. Ou copie a pasta do modelo de um computador que já tem."
+    },
+    "server.error_model_convert": {
+      "en": "LoFTR was downloaded, and preparing it failed: {reason}. Run it again, or copy the folder of the model from a computer that has it.",
+      "pt-BR": "O LoFTR foi baixado, mas a preparação falhou: {reason}. Rode de novo, ou copie a pasta do modelo de um computador que já tem."
+    },
+    "server.error_model_different": {
+      "en": "The files of {name} did not come out as the ones the project checked, and were not kept. Copy them to {path} from a computer that has them.",
+      "pt-BR": "Os arquivos do {name} não saíram iguais aos que o projeto conferiu, e não ficaram. Copie-os para {path} de um computador que já tem."
+    },
+    "server.error_model_room": {
+      "en": "Preparing LoFTR needs {gb} GB free for some minutes in {path}.",
+      "pt-BR": "Preparar o LoFTR precisa de {gb} GB livres por alguns minutos em {path}."
     },
     "server.error_path_missing": {
       "en": "Not found: {path}",

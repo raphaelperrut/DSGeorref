@@ -99,7 +99,7 @@ class ServerDesk:
             actor = self._enter(store, caller, "server:update")
             if self.tx.request(store, "put_admin_server", actor, caller.key, paths) is None:
                 config = parse({**self.config.document(), "paths": paths})
-                installing.check_paths(config)
+                installing.check_paths(None, config)
                 self.tx.finish(store, "put_admin_server", actor, caller.key, actor)
                 self.tx.observe(store, actor, "ServerFoldersChanged", actor)
                 files.write_config(self.folder, config)

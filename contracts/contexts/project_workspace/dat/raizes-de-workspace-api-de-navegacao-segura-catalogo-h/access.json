@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "owner": "BC-003",
   "decision": "Owner, 2026-12-26 (SPRINT-009): everyone who has an account creates projects, private until their owner opens them; an open one is read by everyone who signs in (BC-002 project_visibility). Owner, 2026-11-21: administrators and accounts that are owner or editor of some project browse workspace roots.",
   "evaluation": "server-side by BC-002 Access, per operation, without cache",
@@ -8,6 +8,7 @@
     "post_projects": "project:create",
     "get_projects_projectid": "project:read",
     "patch_projects_projectid": "project:update",
+    "delete_projects_projectid": "project:delete",
     "get_workspace_roots": "workspace_root:list",
     "get_workspace_entries": "workspace_entry:list",
     "post_projects_projectid_assets": "asset:create",
@@ -19,7 +20,7 @@
     "owner_or_editor_of_any_project": ["workspace_root:list", "workspace_entry:list"]
   },
   "project_role_grants": {
-    "owner": ["project:read", "project:update", "asset:create", "asset:read"],
+    "owner": ["project:read", "project:update", "project:delete", "asset:create", "asset:read"],
     "editor": ["project:read", "asset:create", "asset:read"],
     "reviewer": ["project:read", "asset:read"],
     "viewer": ["project:read", "asset:read"]

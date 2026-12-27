@@ -44,6 +44,13 @@ def register(app: FastAPI, maps: LotMaps, web: WebResponses) -> None:
             )
         )
 
+    def searched(request: Request, lotId: UUID) -> Response:
+        return answer(
+            lambda headers: JSONResponse(
+                {"data": maps.searched(Caller(request, False), lotId)}, headers=headers
+            )
+        )
+
     def image(request: Request, lotId: UUID, source: Literal["landsat", "cbers"]) -> Response:
         return answer(
             lambda headers: Response(
@@ -56,6 +63,7 @@ def register(app: FastAPI, maps: LotMaps, web: WebResponses) -> None:
 
     for path, handler, operation in (
         ("/lots/{lotId}/map", look, "get_lots_lotid_map"),
+        ("/lots/{lotId}/search", searched, "get_lots_lotid_search"),
         ("/lots/{lotId}/map-image", image, "get_lots_lotid_map_image"),
     ):
         app.add_api_route("/api/v1" + path, handler, methods=["GET"], operation_id=operation)

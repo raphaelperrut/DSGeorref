@@ -1,5 +1,5 @@
 {
-  "version": "1.13.0",
+  "version": "1.14.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -29,6 +29,9 @@
     "post_projects_projectid_folder_dialog": "lot:create",
     "get_lots_lotid_map": "lot:read",
     "get_lots_lotid_map_image": "lot:read",
+    "get_lots_lotid_search": "lot:read",
+    "get_lots_lotid_files": "lot:delete",
+    "delete_lots_lotid": "lot:delete",
     "get_projects_projectid_lots": "lot:read",
     "get_lots_lotid": "lot:read",
     "post_lots_lotid_cancel": "lot:cancel",
@@ -47,7 +50,8 @@
       "job_item:cancel",
       "lot:create",
       "lot:read",
-      "lot:cancel"
+      "lot:cancel",
+      "lot:delete"
     ],
     "editor": [
       "job:create",
@@ -60,7 +64,8 @@
       "job_item:cancel",
       "lot:create",
       "lot:read",
-      "lot:cancel"
+      "lot:cancel",
+      "lot:delete"
     ],
     "reviewer": [
       "job:read",

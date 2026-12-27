@@ -92,7 +92,8 @@
                 "profiles",
                 "manifests",
                 "provenance",
-                "history"
+                "history",
+                "undelivered"
               ]
             }
           }

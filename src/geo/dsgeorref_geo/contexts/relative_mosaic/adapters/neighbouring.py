@@ -16,11 +16,12 @@ from typing import Any, cast
 
 import cv2
 import numpy as np
-import rasterio
 from affine import Affine
 from numpy.typing import NDArray
 from rasterio.enums import Resampling
 from rasterio.warp import transform, transform_bounds
+
+from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.delivered_image import in_metres
 
 from ..domain.neighbours import Delivered, Mismatch, NeighbourProfile
 from ..domain.profile import MosaicError
@@ -37,7 +38,7 @@ class Read:
 
 
 def read_delivered(path: Path, profile: NeighbourProfile) -> Read:
-    with rasterio.open(path) as source:
+    with in_metres(path) as source:
         if source.crs is None or not source.crs.is_projected:
             raise MosaicError(f"{path.name}: o CRS deve ser projetado, em metros")
         factor = max(1.0, profile.gsd_m / abs(source.transform.a))

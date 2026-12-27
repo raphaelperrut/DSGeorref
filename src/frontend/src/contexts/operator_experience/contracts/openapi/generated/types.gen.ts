@@ -2250,6 +2250,88 @@ export type PostProjectsProjectidFolderDialogResponse = {
 };
 
 /**
+ * LotSearchBest
+ */
+export type LotSearchBest = {
+    /**
+     * Folha MI 1:100.000.
+     */
+    sheet: string;
+    points: number;
+};
+
+/**
+ * LotSearch
+ *
+ * Até onde a busca do lugar foi. Não é um resultado.
+ */
+export type LotSearch = {
+    /**
+     * Uma por folha MI 1:100.000 da busca: borda oeste e borda sul, em meios graus, e os pontos que concordaram, ou -1 se ela ainda não foi vista.
+     */
+    cells: Array<[
+        number,
+        number,
+        number
+    ]>;
+    /**
+     * O número MI de cada uma, na mesma ordem.
+     */
+    sheets: Array<string>;
+    seen: number;
+    total: number;
+    best: LotSearchBest | null;
+};
+
+/**
+ * LotFiles
+ *
+ * O que o lote ocupa no disco do servidor.
+ */
+export type LotFiles = {
+    path: string | null;
+    sizeBytes: number;
+};
+
+/**
+ * Removed
+ */
+export type Removed = {
+    /**
+     * Pedidos para apagar, alguns arquivos ficaram: estavam em uso, ou a pasta tem fotos de um lote.
+     */
+    filesLeft: boolean;
+};
+
+/**
+ * GetLotsLotidSearchResponse
+ */
+export type GetLotsLotidSearchResponse = {
+    data: LotSearch | null;
+};
+
+/**
+ * GetLotsLotidFilesResponse
+ */
+export type GetLotsLotidFilesResponse = {
+    data: LotFiles;
+};
+
+/**
+ * DeleteLotsLotidResponse
+ */
+export type DeleteLotsLotidResponse = {
+    data: Removed;
+};
+
+/**
+ * DeleteProjectsProjectidResponse
+ */
+export type DeleteProjectsProjectidResponse = {
+    data: Removed;
+};
+
+/**
  * PersonalAccessToken
  */
 export type PersonalAccessTokenWritable = {
@@ -2646,6 +2728,62 @@ export type PostProjectsResponses = {
 };
 
 export type PostProjectsResponse2 = PostProjectsResponses[keyof PostProjectsResponses];
+
+export type DeleteProjectsProjectidData = {
+    body?: never;
+    path: {
+        projectId: string;
+    };
+    query?: {
+        /**
+         * Apagar também os arquivos do disco.
+         */
+        files?: boolean;
+    };
+    url: '/projects/{projectId}';
+};
+
+export type DeleteProjectsProjectidErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type DeleteProjectsProjectidError = DeleteProjectsProjectidErrors[keyof DeleteProjectsProjectidErrors];
+
+export type DeleteProjectsProjectidResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: DeleteProjectsProjectidResponse;
+};
+
+export type DeleteProjectsProjectidResponse2 = DeleteProjectsProjectidResponses[keyof DeleteProjectsProjectidResponses];
 
 export type GetProjectsProjectidData = {
     body?: never;
@@ -6839,6 +6977,62 @@ export type PostProjectsProjectidLotsResponses = {
 
 export type PostProjectsProjectidLotsResponse2 = PostProjectsProjectidLotsResponses[keyof PostProjectsProjectidLotsResponses];
 
+export type DeleteLotsLotidData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: {
+        /**
+         * Apagar também os arquivos do disco.
+         */
+        files?: boolean;
+    };
+    url: '/lots/{lotId}';
+};
+
+export type DeleteLotsLotidErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type DeleteLotsLotidError = DeleteLotsLotidErrors[keyof DeleteLotsLotidErrors];
+
+export type DeleteLotsLotidResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: DeleteLotsLotidResponse;
+};
+
+export type DeleteLotsLotidResponse2 = DeleteLotsLotidResponses[keyof DeleteLotsLotidResponses];
+
 export type GetLotsLotidData = {
     body?: never;
     path: {
@@ -7366,3 +7560,97 @@ export type PostProjectsProjectidFolderDialogResponses = {
 };
 
 export type PostProjectsProjectidFolderDialogResponse2 = PostProjectsProjectidFolderDialogResponses[keyof PostProjectsProjectidFolderDialogResponses];
+
+export type GetLotsLotidSearchData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/search';
+};
+
+export type GetLotsLotidSearchErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidSearchError = GetLotsLotidSearchErrors[keyof GetLotsLotidSearchErrors];
+
+export type GetLotsLotidSearchResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidSearchResponse;
+};
+
+export type GetLotsLotidSearchResponse2 = GetLotsLotidSearchResponses[keyof GetLotsLotidSearchResponses];
+
+export type GetLotsLotidFilesData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/files';
+};
+
+export type GetLotsLotidFilesErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidFilesError = GetLotsLotidFilesErrors[keyof GetLotsLotidFilesErrors];
+
+export type GetLotsLotidFilesResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidFilesResponse;
+};
+
+export type GetLotsLotidFilesResponse2 = GetLotsLotidFilesResponses[keyof GetLotsLotidFilesResponses];

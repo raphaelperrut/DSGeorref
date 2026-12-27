@@ -23,7 +23,7 @@ from test_lot_readme import ROOT, _write
 from test_lot_readme import lot as lot
 
 CONTRACT = ROOT / "contracts/contexts/result_reporting/geo/resultados-do-lote"
-PROFILE = ROOT / "infra/export-profiles/pacotes-0.1.0.json"
+PROFILE = ROOT / "infra/export-profiles/pacotes-0.2.0.json"
 GRIDS = (("31982", (600_000, 8_000_000), 2.0), ("4674", (-49, -17), 2e-5))
 IDS = ["entrega", "resumo", "tecnico", "visualizacao", "reproducao"]
 
@@ -111,13 +111,15 @@ def test_layered_summary_technical_visual_reproducibility_export_profiles(
 
     # the delivery: whole, with every GeoTIFF, which are not on the disk twice
     whole = delivery["out"] / "lote-teste-entrega"
-    images = sorted(final.glob("*.tif"))
-    assert len(images) == 8 and said["linked"]
+    images = sorted(final.glob("*_4674*.tif"))
+    assert len(images) == 4 and said["linked"]
     for image in images:
-        assert os.path.samefile(whole / image.name, image)
+        assert os.path.samefile(whole / "georreferenciadas" / image.name, image)
+    assert not list(whole.rglob("*31982*"))  # the ones in metres are of the work
     assert not os.path.samefile(whole / "LEIA-ME.txt", final / "LEIA-ME.txt")
     names = {p.relative_to(whole).as_posix() for p in whole.rglob("*") if p.is_file()}
-    assert {"LEIA-ME.txt", "resultados.html", "LICENCAS.txt", "fotos.csv", "fotos.geojson",
+    assert {"LEIA-ME.txt", "resultados.html", "LICENCAS.txt", "fotos.csv", "fotos.json",
+            "fotos.geojson", "sem-georreferencia/foto-c.json",
             "pontos/a-tm-v1.csv", "relatorios/foto-a_georref.render.json"} <= names  # fmt: skip
 
     # the parts, each with only its own
@@ -125,14 +127,17 @@ def test_layered_summary_technical_visual_reproducibility_export_profiles(
     assert set(summary) == {"LEIA-ME.txt", "resultados.html", "LICENCAS.txt", "pacote.json"}
     assert "pontos/a-tm-v1.csv" in technical and "resultados.html" not in technical
     table = technical["fotos.csv"].decode("utf-8-sig").splitlines()
-    assert table[1].startswith("foto-a;aceita;sim;-17,46;-49,04;2,43;715;2;27,14;54,89;205,1;")
+    row = table[1].split(";")
+    assert row[:3] == ["foto-a", "georreferenciada",
+                       "georreferenciadas/foto-a_georref_epsg_4674.tif"]  # fmt: skip
+    assert ";".join(row[8:]).startswith("aceita;sim;-17,46;-49,04;2,43;715;2;27,14;54,89;205,1;")
     shape = json.loads(technical["fotos.geojson"])["features"][0]
     assert shape["geometry"]["coordinates"][0][0] == pytest.approx([-49.1, -17.52])
     drawn = _inside(delivery, "visualizacao")
     assert drawn["mosaico/componente-1.jpg"] == b"jpg"
     assert {"fotos/foto-a.jpg", "fotos/foto-a.wld", "fotos/foto-b.jpg"} <= set(drawn)
     again = _inside(delivery, "reproducao")
-    assert again["perfis/pacotes-0.1.0.json"] == PROFILE.read_bytes()
+    assert again["perfis/pacotes-0.2.0.json"] == PROFILE.read_bytes()
     kept = delivery["manifest"].parent.name
     assert {"historico/relatorio-1/relatorio.json", f"manifestos/{kept}.json",
             "relatorios/foto-b_georref.provenance.json"} <= set(again)  # fmt: skip
@@ -201,8 +206,8 @@ def test_on_another_disk_the_images_are_copied_and_compared(
 
     monkeypatch.setattr(packaging.os, "link", refused)
     said, code = _run(delivery, "--package", "entrega")
-    image = delivery["final"] / "foto-a_georref_epsg_31982.tif"
-    copied = delivery["out"] / "lote-teste-entrega" / image.name
+    image = delivery["final"] / "foto-a_georref_epsg_4674.tif"
+    copied = delivery["out"] / "lote-teste-entrega/georreferenciadas" / image.name
     assert code == 0 and not said["linked"] and not os.path.samefile(copied, image)
     assert copied.read_bytes() == image.read_bytes()
     # an image that is not the one its report tells of: nothing goes out, what there was stays

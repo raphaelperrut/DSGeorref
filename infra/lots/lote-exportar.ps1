@@ -1,23 +1,25 @@
-# Os pacotes de um lote, prontos para enviar (EPIC-102 Lote 2, ADR-078 D4).
+# A pasta de saída de um lote e os pacotes para enviar (EPIC-102, ADR-078 D4; EPIC-113, ADR-084).
 #
-#   entrega       pasta com tudo: GeoTIFFs, relatórios, pontos, tabelas, LEIA-ME, página e licenças
+#   entrega       pasta com tudo: as GeoTIFFs em EPSG:4674, os relatórios, os pontos, a tabela que
+#                 liga cada uma à foto original, as fichas das que não deram, LEIA-ME, página e licenças
 #   resumo        LEIA-ME e página
-#   tecnico       pontos, vereditos, proveniência e tabelas (CSV e GeoJSON)
+#   tecnico       pontos, vereditos, proveniência e tabelas (CSV, JSON e GeoJSON)
 #   visualizacao  prévias reduzidas das fotos e do mosaico
 #   reproducao    perfis, manifestos, histórico e hashes, para refazer o lote
 #
-# lote-completar.ps1 chama este roteiro no fim de todo lote (-Automatica) e os deixa em
-# <cascata>\pacotes. No mesmo disco, a GeoTIFF da pasta entrega é o mesmo arquivo da final com outro
-# nome: não ocupa de novo, mas editar uma edita a outra. Não há limite de tamanho; antes de gravar,
-# confere o espaço livre, menos 10 GB (-ReservaGB muda). As fotos originais e as cenas de satélite não
-# vão em nenhum: vão nome, origem, licença e SHA-256.
+# lote-completar.ps1 chama este roteiro no fim de todo lote (-Automatica) e deixa só a pasta entrega,
+# ao lado da cascata: <pasta do lote>\entrega. No mesmo disco, a GeoTIFF dela é o mesmo arquivo da
+# final com outro nome: não ocupa de novo. Um arquivo que alguém pôs nela continua lá. Não há limite
+# de tamanho; antes de gravar, confere o espaço livre, menos 10 GB (-ReservaGB muda). As fotos
+# originais e as cenas de satélite não vão: vão nome, endereço, origem, licença e SHA-256.
 #
 # Para levar a outro disco, com as GeoTIFFs copiadas e conferidas:
 #
 #   .\infra\lots\lote-exportar.ps1 -Cascata E:\lote\cascata -Destino F:\envio -Pacote entrega
 #
 # Os dados do lote vêm de completar.json, que o lote-completar.ps1 deixa na cascata; numa cascata
-# mais antiga, diga -Alternativas e -Lote. -MaxMB recusa um pacote maior que isso.
+# mais antiga, diga -Alternativas e -Lote. -Fotos é a pasta das fotos originais (num lote do servidor,
+# ela vem do pedido). -MaxMB recusa um pacote maior que isso.
 
 param(
     [Parameter(Mandatory = $true)][string]$Cascata,
@@ -27,6 +29,7 @@ param(
     [string]$Lote = "",
     [string]$Informacoes = "",
     [string]$Mosaico = "",
+    [string]$Fotos = "",
     [double]$ReservaGB = -1,
     [double]$MaxMB = 0,
     [switch]$Automatica
@@ -49,6 +52,14 @@ function Exportar() {
     $info = if ($Informacoes) { $Informacoes } elseif ($sabe) { $sabe.Informacoes } else { "" }
     $mos = if ($Mosaico) { $Mosaico } elseif ($sabe) { $sabe.Mosaico } else { "" }
     $para = if ($Destino) { $Destino } else { "$Cascata\pacotes" }
+    $pasta = ""
+    if ($Automatica) {
+        $onde = & "$PSScriptRoot\lote-saida.ps1" -Cascata $Cascata
+        $para = Split-Path $onde -Parent
+        $pasta = Split-Path $onde -Leaf
+    }
+    $doPedido = Join-Path (Split-Path (Resolve-Path $Cascata) -Parent) "pedido.json"
+    $originais = if ($Fotos) { $Fotos } elseif (Test-Path $doPedido) { (Get-Content -Raw -Encoding utf8 $doPedido | ConvertFrom-Json).FotosOriginais } else { "" }
     $env:PYTHONPATH = "src\backend;src\geo;src\ai"
     $env:PYTHONUTF8 = "1"
     [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
@@ -59,7 +70,7 @@ function Exportar() {
     if (Test-Path $alt) { $lista += @(Get-ChildItem $alt -Directory | Sort-Object Name | ForEach-Object { "$($_.FullName)\manifest.json" }) }
     $lista += @(Get-ChildItem (Split-Path (Resolve-Path $Cascata) -Parent) -Directory -Filter "cascata*" | ForEach-Object { "$($_.FullName)\rodada-0\manifesto.json" })
     $vistos = @{}
-    $argumentos = @($final, "--cascade", $Cascata, "--profile", "infra\export-profiles\pacotes-0.1.0.json", "--out", $para, "--lot-id", $nome)
+    $argumentos = @($final, "--cascade", $Cascata, "--profile", "infra\export-profiles\pacotes-0.2.0.json", "--out", $para, "--lot-id", $nome)
     foreach ($m in $lista) {
         if (-not (Test-Path $m)) { continue }
         $cheio = (Resolve-Path $m).ProviderPath
@@ -86,11 +97,14 @@ function Exportar() {
     if ($sabe -and $sabe.Projeto -and (Test-Path $sabe.Projeto)) { $argumentos += @("--used", $sabe.Projeto) }
     $revisao = try { "$(git rev-parse HEAD 2>$null)".Trim() } catch { "" }
     if ($revisao) { $argumentos += @("--revision", $revisao) }
+    if ($originais) { $argumentos += @("--photos", $originais) }
+    if ($sabe -and $sabe.Raiz) { $argumentos += @("--root", $sabe.Raiz) }
+    if ($pasta) { $argumentos += @("--folder-name", $pasta, "--package", "entrega") }
     foreach ($p in @($Pacote | ForEach-Object { $_ -split "," })) { $argumentos += @("--package", $p) }
     if ($ReservaGB -ge 0) { $argumentos += @("--reserve-gb", $ReservaGB.ToString($Cultura)) }
     if ($MaxMB -gt 0) { $argumentos += @("--max-mb", $MaxMB.ToString($Cultura)) }
 
-    Write-Host "=== pacotes do lote -> $para"
+    if ($pasta) { Write-Host "=== pasta de saída -> $para\$pasta" } else { Write-Host "=== pacotes do lote -> $para" }
     $texto = & .venv\Scripts\python -m dsgeorref ops lot-package @argumentos | Out-String
     $codigo = $LASTEXITCODE
     $r = try { $texto | ConvertFrom-Json } catch { $null }
@@ -109,7 +123,7 @@ function Exportar() {
 
 if ($Automatica) {
     # um pacote que falha não derruba o lote: a entrega já está na final
-    try { Exportar } catch { Write-Host "   sem os pacotes: $($_.Exception.Message)" }
+    try { Exportar } catch { Write-Host "   sem a pasta de saída: $($_.Exception.Message)" }
     return
 }
 Exportar

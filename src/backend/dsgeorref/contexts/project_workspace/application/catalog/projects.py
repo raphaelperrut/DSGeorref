@@ -1,5 +1,6 @@
 """Project use cases for API-002 (post/get/list/patch), authorized by BC-002 per call."""
 
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 from uuid import UUID
@@ -56,6 +57,9 @@ def view(row: Record) -> dict[str, Any]:
 class Projects:
     def __init__(self, uow: UnitOfWork, access: Authorizer) -> None:
         self.uow, self.access = uow, access
+        # What else goes with a project: whoever keeps it says whether nothing was left, or
+        # refuses. (project, who deletes it, also the files on the disk)
+        self.leaving: Callable[[UUID, UUID, bool], bool] = lambda _project, _actor, _files: True
 
     def create(
         self,
@@ -190,3 +194,34 @@ class Projects:
             )
             idempotency.remember(store, "patch_projects_projectid", actor, key, request, project)
             return self._seen(actor, {**row, **update})
+
+    def delete(self, credential: Credential, project: UUID, *, files: bool) -> bool:
+        """The project and its lots leave every screen; True when nothing of the files that
+        were to be deleted was left. Refused while a lot of it runs or waits."""
+        actor = self.access.authorize(credential, "project:delete", project, mutation=True)
+        with self.uow() as store:
+            row = store.get("projects", {"id": project}, lock=True)
+            if row is None:
+                raise CatalogError("project_not_found")
+            clean = self.leaving(project, actor, files)
+            now = store.now()
+            changes = {
+                "deleted_at": now,
+                "deleted_by": actor,
+                "revision": row["revision"] + 1,
+                "updated_at": now,
+            }
+            store.update("projects", {"id": project, "revision": row["revision"]}, changes)
+            store.insert(
+                "outbox",
+                {
+                    "id": store.new_id(),
+                    "kind": "ProjectDeleted",
+                    "aggregate_id": project,
+                    "payload": {"by": str(actor)},
+                    "payload_version": "1",
+                    "created_at": now,
+                    "published_at": None,
+                },
+            )
+        return clean

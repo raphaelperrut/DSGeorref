@@ -144,9 +144,12 @@ def _made(final: Path, found: Sequence[Any]) -> tuple[str, dict[str, str]]:
     return last.strftime("%d/%m/%Y"), programs  # the operator's own day, not the UTC one
 
 
-def _missing(manifest: Path, photos: Sequence[Delivered]) -> list[str]:
+def _missing(manifest: Path, positions: Any, photos: Sequence[Delivered]) -> list[str]:
+    """The ones that were compared and did not go in, and the ones the search did not place."""
+    unplaced = inputs.read(Path(positions)).get("without_position", ()) if positions else ()
     assets = [a for a in inputs.read(manifest)["assets"] if a["role"] == "target"]
-    return sorted({Path(a["path"]).stem for a in assets} - {p.name for p in photos})
+    names = {Path(a["path"]).stem for a in assets} | {str(n) for n in unplaced}
+    return sorted(names - {p.name for p in photos})
 
 
 def read_lot(final: Path, options: Mapping[str, Any]) -> Lot:
@@ -166,8 +169,8 @@ def read_lot(final: Path, options: Mapping[str, Any]) -> Lot:
         lot_id=str(options.get("lot_id") or cascade.name),
         processed=processed,
         photos=photos,
-        missing=_missing(manifests[0], photos),
-        crs=sorted({o["crs"] for _, r, _ in found for o in r["outputs"]}),
+        missing=_missing(manifests[0], options.get("positions"), photos),
+        crs=inputs.systems([r for _, r, _ in found]),
         references=inputs.used(references, photos),
         terrain=inputs.terrain([r for _, r, _ in found]),
         packs=inputs.packs(options.get("modelpacks") or ()),

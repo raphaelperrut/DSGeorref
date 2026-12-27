@@ -52,7 +52,7 @@ param(
     [string]$Ajustado = "",
     [int]$Threads = 4,
     [switch]$SoVizinhas,
-    [switch]$SemPacotes,  # não faz os pacotes de entrega (lote-exportar.ps1)
+    [switch]$SemPacotes,  # não faz a pasta de saída (lote-exportar.ps1)
     [switch]$SemLimpeza  # a cascata limpa depois
 )
 
@@ -100,6 +100,7 @@ $PoliticaNomes = "infra\sources\ibge-bngb\egress-policy.json"
 $PerfilSuficiencia = "infra\mosaic-profiles\suficiencia-0.1.0.json"
 $Entrega = "$Cascata\entrega"
 $Final = "$Entrega\final"
+$PastaFinal = & "$PSScriptRoot\lote-saida.ps1" -Cascata $Cascata
 
 function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {
     Write-Host "== $Comando -> $Arquivo"
@@ -427,7 +428,7 @@ if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
     if (-not $SemPacotes) { & "$PSScriptRoot\lote-exportar.ps1" -Cascata $Cascata -Automatica }
 }
 # as GeoTIFFs das tentativas deste roteiro: as que valem têm outro nome na entrega
-if (-not $SemLimpeza) { & "$PSScriptRoot\lote-limpar.ps1" -Lote $Cascata -Tipo late_images -Automatica }
+if (-not $SemLimpeza) { & "$PSScriptRoot\lote-limpar.ps1" -Lote $Cascata -Tipo late_images, technical_images -Entregue $PastaFinal -Automatica }
 if (Ultima) {
     if ($Ajuste) {
         try { Aconselhar } catch { Write-Host "   sem o conselho de onde marcar pontos: $($_.Exception.Message)" }
@@ -435,4 +436,4 @@ if (Ultima) {
     $Faltam = @(SemArquivo | ForEach-Object { $Alvos[$_] } | Sort-Object)
     Write-Host "   entraram $($Entraram.Count) fotos; sem arquivo: $($Faltam.Count) $($Faltam -join ', ')"
 }
-Write-Host "Entrega: $Final"
+Write-Host "Entrega: $(if (Test-Path "$PastaFinal\pacote.json") { $PastaFinal } else { $Final })"

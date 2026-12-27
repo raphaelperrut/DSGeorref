@@ -27,7 +27,7 @@ from dsgeorref_geo.contexts.relative_mosaic.domain.profile import MosaicError
 ROOT = Path(__file__).resolve().parents[3]
 CONTRACT = ROOT / "contracts/contexts/relative_mosaic/geo/mosaico-relativo"
 BUDGET = ROOT / "infra/mosaic-profiles/orcamento-0.2.0.json"
-CATALOGUE = ROOT / "infra/mosaic-profiles/persistencia-0.2.0.json"
+CATALOGUE = ROOT / "infra/mosaic-profiles/persistencia-0.3.0.json"
 BENCHMARK = ROOT / "infra/benchmarks/mosaics/benchmark-epic-103-orcamento.json"
 NAMES = ("foto_a", "foto_b", "foto_c")
 
@@ -214,6 +214,7 @@ def _lot(root: Path, delivered: tuple[str, ...], done: bool = True) -> Path:
         other = run / f"entrega/final/{name}_georref_epsg_31982.tif"
         other.parent.mkdir(parents=True, exist_ok=True)
         os.link(run / f"entrega/rodada-0/{name}_georref_epsg_31982.tif", other)
+        _put(run / f"entrega/final/{name}_georref_epsg_4674.tif", b"e" * 300)
         _put(run / f"entrega/final/{name}_georref.render.json", "{}")
         _put(run / f"entrega/final/pontos/{name}-v1.points", "x")
     if done:
@@ -309,7 +310,10 @@ def test_the_profiles_fit_their_contracts_and_bad_ones_are_refused() -> None:
         with pytest.raises(MosaicError):
             parse_budget_profile(wrong)
     kinds = parse_catalogue(catalogue)
-    assert kind_of("CASCATA-2/entrega/Final/pontos/a.points", kinds) == kinds[0]
+    assert kind_of("entrega/georreferenciadas/a.tif", kinds) == kinds[0]
+    assert kind_of("CASCATA-2/entrega/Final/a_georref_epsg_31983.tif", kinds) == kinds[1]
+    for name in ("pontos/a.points", "a_georref_epsg_4674.tif"):
+        assert kind_of(f"CASCATA-2/entrega/Final/{name}", kinds) == kinds[2]
     scenes = next(k for k in kinds if k["id"] == "scenes")
     for wrong in (
         scenes | {"class": "talvez"},

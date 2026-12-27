@@ -21,7 +21,7 @@ from dsgeorref.contexts.release_installation.domain.server.config import (
     SetupError,
 )
 
-from . import certificate, database, files, serving
+from . import certificate, database, files, models, serving
 
 MIN_PASSWORD, MIN_USER, MAX_PASSWORD_BYTES = 12, 3, 256
 RENEW_DAYS = 30
@@ -59,10 +59,12 @@ def path_problem(name: str, path: Path) -> str | None:
     return None if there(name, path) else "path_missing"
 
 
-def check_paths(config: ServerConfig) -> None:
+def check_paths(folder: Path | None, config: ServerConfig) -> None:
+    """`folder`: of an installation going on, where the models the system still brings may miss."""
     for name in PATHS:
         path = Path(config.paths[name])
-        problem = path_problem(name, path)
+        later = folder is not None and models.pending(folder, name, path)
+        problem = None if later else path_problem(name, path)
         if problem is not None:
             raise SetupError(problem, path=path, name=name)
 
@@ -87,9 +89,12 @@ def install(folder: Path, config: ServerConfig, people: People, say: Say) -> dic
         raise SetupError("path_absolute", path=folder)
     if needs_administrator(folder, config):
         check_people(people.administrator, people.password)
-    check_paths(config)
+    check_paths(folder, config)
     folder.mkdir(parents=True, exist_ok=True)
     files.write_config(folder, config)  # the answers stay, even if the next step stops
+    for name in models.MODELS:
+        if Path(config.paths[name]) == models.place(folder, name):
+            models.bring(folder, name, say)
     say("paths")
     kept = files.read_secrets(folder) or files.new_secrets(folder)
     password = kept["database_password"]
@@ -120,7 +125,7 @@ def _administrator(
     """The first account, once: False when the installation already has its administrator."""
     if _administered(config, secrets["database_password"]):
         return False
-    models = import_module(f"{IDENTITY}.domain.local_identity.models")
+    identity = import_module(f"{IDENTITY}.domain.local_identity.models")
     web = import_module(f"{IDENTITY}.domain.local_identity.web")
     accounts = import_module(f"{IDENTITY}.application.local_identity.accounts")
 
@@ -137,7 +142,7 @@ def _administrator(
             web.Provenance(config.origin, "same-origin"),
             stage_recovery=keep,
         )
-    except models.Denied as error:
+    except identity.Denied as error:
         (folder / files.RECOVERY).unlink(missing_ok=True)
         raise SetupError("administrator", reason=error.code) from None
     return True
@@ -149,7 +154,7 @@ def recover(folder: Path, code: str, password: str) -> str:
     Being on the server with its secrets is the ceremony; the code is still required."""
     config, secrets = installed(folder)
     check_people("admin", password)
-    models = import_module(f"{IDENTITY}.domain.local_identity.models")
+    identity = import_module(f"{IDENTITY}.domain.local_identity.models")
     recovery = import_module(f"{IDENTITY}.application.local_identity.recovery")
     composed = serving.composition(folder, config, secrets, None)
     with composed.tx.access.uow() as store:
@@ -160,7 +165,7 @@ def recover(folder: Path, code: str, password: str) -> str:
     ceremony = recovery.AdministrativeRecovery(composed.tx, lambda _account, _ceremony: True)
     try:
         following = ceremony.recover(account["id"], code.strip(), password, uuid4())
-    except models.Denied as error:
+    except identity.Denied as error:
         refused = "recovery_same" if error.code == "password_policy_failed" else "recovery_code"
         raise SetupError(refused) from None
     files.private(folder / files.RECOVERY, f"{account['username']}\n{following}\n".encode())

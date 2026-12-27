@@ -91,3 +91,9 @@ def region_of(text: str) -> Region:
     if not named and len(wanted) >= 3:  # what was meant, perhaps not written whole
         named = {(n, uf): (x, y) for n, uf, x, y in _seats() if plain(n).startswith(wanted)}
     return Region(text.strip(), others=tuple(f"{n}, {uf}" for n, uf in sorted(named))[:MAX_TOLD])
+
+
+@cache
+def grid() -> dict[str, tuple[int, int]]:
+    """Where each sheet is in the grid, in half degrees from the origin: west and south edges."""
+    return {mi: (round(2 * west), round(2 * south)) for mi, _inom, west, south, *_ in _sheets()}

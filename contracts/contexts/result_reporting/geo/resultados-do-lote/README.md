@@ -87,16 +87,18 @@ percorre esse ciclo na faixa sintética.
 
 `ops lot-readme --history PASTA` guarda cada relatório da entrega em `relatorio-N`: o `LEIA-ME.txt`, a página e o `relatorio.json` (`lot-report` 1.0.0), que aponta o anterior pelo SHA-256 e diz quais fotos entraram, saíram ou mudaram. Nenhum é regravado. Se nada mudou, não há relatório novo. Na entrega fica sempre o atual, com a lista de todos.
 
-## Pacotes do lote (EPIC-102, ADR-078)
+## Pasta de saída e pacotes do lote (EPIC-102, ADR-078; EPIC-113, ADR-084)
 
-`ops lot-package FINAL ... --profile infra/export-profiles/pacotes-0.1.0.json --out PASTA` faz os pacotes prontos para enviar:
+`ops lot-package FINAL ... --profile infra/export-profiles/pacotes-0.2.0.json --out PASTA` faz os pacotes prontos para enviar:
 
 | Pacote | Forma | O que leva |
 |---|---|---|
-| `entrega` | pasta | tudo: GeoTIFFs, relatórios, pontos, tabelas, LEIA-ME e página |
+| `entrega` | pasta | tudo: GeoTIFFs em EPSG:4674, relatórios, pontos, tabelas, as fichas das fotos sem arquivo, LEIA-ME e página |
 | `resumo` | zip | LEIA-ME e página |
-| `tecnico` | zip | relatórios, pontos e tabelas (`fotos.csv`, `fotos.geojson`) |
+| `tecnico` | zip | relatórios, pontos e tabelas (`fotos.csv`, `fotos.json`, `fotos.geojson`) |
 | `visualizacao` | zip | prévias reduzidas das fotos, que abrem no lugar certo num SIG, e do mosaico |
 | `reproducao` | zip | perfis, manifestos, proveniência e histórico |
+
+Todo lote termina com a pasta `entrega` (`--folder-name`); os zips saem quando alguém pede. `fotos.json` (`lot-photos` 1.0.0) lista todas as fotos, com o arquivo georreferenciado, a original (`--photos`, ou `--root` e os manifestos) e os endereços das duas. `sem-georreferencia/<foto>.json` (`lot-photo-undelivered` 1.0.0) diz por que uma foto não tem arquivo.
 
 Todos têm `LICENCAS.txt` e `pacote.json` (`lot-package` 1.0.0), com o SHA-256 de cada arquivo e o que ficou de fora. No mesmo disco, a GeoTIFF da pasta `entrega` é o mesmo arquivo da entrega, com outro nome: não ocupa de novo, e alterar uma altera a outra.

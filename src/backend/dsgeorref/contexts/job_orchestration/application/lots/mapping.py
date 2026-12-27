@@ -21,6 +21,7 @@ class Backdrop(Protocol):
 
 Photos = Callable[[Path, float], tuple[list[Record], list[str]]]
 Picture = Callable[[Path, str], Path | None]
+Search = Callable[[Path, list[str]], Record | None]
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,7 @@ class LotMaps:
     photos: Photos
     backdrop: Backdrop
     picture: Picture
+    search: Search
 
     def _lot(self, credential: Any, lot_id: UUID) -> Record:
         self.access.authenticate(credential)
@@ -50,6 +52,13 @@ class LotMaps:
         mosaic = Path(self.server().paths["mosaic"])
         behind = self.backdrop.look(output, [p["outline"] for p in photos], mosaic)
         return {"photos": photos, "without_place": left, **behind}
+
+    def searched(self, credential: Any, lot_id: UUID) -> Record | None:
+        """The sheets the search has seen, or None when it has not begun."""
+        lot = self._lot(credential, lot_id)
+        if not lot["output_path"]:
+            return None
+        return self.search(Path(lot["output_path"]), lot["region_sheets"])
 
     def image(self, credential: Any, lot_id: UUID, source: str) -> Path:
         lot = self._lot(credential, lot_id)

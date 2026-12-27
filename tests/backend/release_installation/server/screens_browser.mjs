@@ -167,6 +167,20 @@ try {
   // What the scripts would leave, and the same lot as it is while it runs.
   const folder = `${OUTPUT}/${readdirSync(OUTPUT).find(name => name.startsWith("Campo_Grande-"))}/Lote_1`;
   const leave = (name, content) => { mkdirSync(dirname(`${folder}/${name}`), { recursive: true }); writeFileSync(`${folder}/${name}`, content); };
+  const sheets = Array.from({ length: 1500 }, (_, k) => JSON.stringify({ mi: String(2976 - k), inliers: k % 7 }));
+  leave("onde/buscas-na-regiao/lido.txt", "");
+  leave("onde/buscas/grupo-1-brasil/cache/passo.jsonl", [...sheets, JSON.stringify({ mi: "2336", inliers: 444 })].join("\n") + "\n");
+  await page.reload();
+  await page.getByText(/^1\.50\d de 3\.055 folhas vistas$/).waitFor();
+  await page.getByText("Melhor até agora: folha 2336, 444 pontos").waitFor();
+  const best = await page.locator(".searching rect.best").boundingBox();
+  await page.mouse.move(best.x + best.width / 2, best.y + best.height / 2);
+  await page.getByText("Folha 2336: 444 pontos").waitFor();
+  await shot(page, "busca-no-mapa");
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await shot(page, "busca-no-celular");
+  await page.setViewportSize({ width: 1280, height: 900 });
   const names = Array.from({ length: 6 }, (_, k) => `foto_${k + 1}`);
   leave("onde/mosaico/mosaico-relativo.json", JSON.stringify({ photos: names.map(name => ({ name, width: 5000, height: 5000 })) }));
   leave("onde/posicoes.json", JSON.stringify({ without_position: ["foto_9"], photos: names.map((name, k) =>
@@ -240,6 +254,26 @@ try {
   await phone.reload();
   await phone.getByText("Público, de outro usuário, e você só visualiza.").waitFor();
   assert.equal(await phone.getByRole("link", { name: "Novo lote" }).count(), 0);
+
+  // Deleting: only who changes the project, asked twice, and the files only when it is said.
+  await phone.getByRole("link", { name: /^Lote 1/ }).click();
+  await heading(phone, "Lote 1");
+  assert.equal(await button(phone, "Apagar lote").count(), 0);
+  await page.getByRole("link", { name: /^Lote 1/ }).click();
+  await button(page, "Apagar lote").click();
+  await page.getByText("Apagar também os arquivos gerados no disco (").waitFor();
+  assert.equal(await page.getByRole("checkbox").isChecked(), false);
+  await shot(page, "apagar-lote");
+  await page.getByRole("checkbox").check();
+  await button(page.getByRole("dialog"), "Apagar lote").click();
+  await heading(page, "Projetos");
+  await page.getByText("Nenhum lote ainda.").waitFor();
+  assert.equal(readdirSync(OUTPUT).length, 0);
+  await page.getByRole("link", { name: "Editar o projeto Campo Grande" }).click();
+  await button(page, "Apagar projeto").click();
+  await shot(page, "apagar-projeto");
+  await button(page.getByRole("dialog"), "Apagar projeto").click();
+  await page.getByText("Nenhum projeto ainda.").waitFor();
   await page.getByRole("link", { name: /^Minha conta/ }).click();
   await page.getByRole("link", { name: "Abrir" }).click();
   await phone.getByRole("link", { name: /^Minha conta/ }).click();

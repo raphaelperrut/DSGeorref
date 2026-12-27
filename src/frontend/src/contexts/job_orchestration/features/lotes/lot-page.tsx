@@ -1,16 +1,17 @@
 import { lazy, Suspense, useState } from "react";
 import { call, Link, Notice, options, refusal, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
-import type { Lot, LotMap as Found, LotQueuePlace, OwnAccount, Project } from "../../../operator_experience/contracts/openapi/generated";
-import { getLotQueue, getLotsLotid, getLotsLotidMap, getProjectsProjectid } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
+import type { Lot, LotMap as Found, LotQueuePlace, LotSearch, OwnAccount, Project } from "../../../operator_experience/contracts/openapi/generated";
+import { getLotQueue, getLotsLotid, getLotsLotidMap, getLotsLotidSearch, getProjectsProjectid } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { LotActions } from "./lot-actions";
 import { reason, STAGES, state } from "./lot-row";
 import { called, duration, part } from "./queue-strip";
+import { SearchMap } from "./search-map";
 import { useEvery } from "./use-every";
 
 const LotMap = lazy(() => import("./lot-map"));
 type Stage = (typeof STAGES)[number];
 export type Step = { stage: Stage; how: "done" | "now" | "stopped" | "unused" | "next"; text: string };
-type Shown = { lot: Lot; project: Project; found: Found; queue: LotQueuePlace[] };
+type Shown = { lot: Lot; project: Project; found: Found; queue: LotQueuePlace[]; search: LotSearch | null };
 
 /** Each stage as it is now: done and how long it took, going on, stopped in it, or still to come. */
 export function steps(lot: Lot): Step[] {
@@ -58,7 +59,7 @@ function Details({ lot, found }: { lot: Lot; found: Found }) {
   );
 }
 
-function Side({ account, lot, project, found, queue, onChange }: Shown & { account: OwnAccount; onChange: () => void }) {
+function Side({ account, lot, project, found, queue, onChange }: Omit<Shown, "search"> & { account: OwnAccount; onChange: () => void }) {
   const { number, text } = headline(lot), now = state(lot), far = lot.state === "running" ? part(lot) : null;
   const changes = project.role === "owner" || project.role === "editor";
   const waiting = queue.filter(place => place.state === "queued" && place.lotId !== lot.lotId);
@@ -99,7 +100,9 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
       const [{ data: lot }, { data: found }, { items: queue }] = await Promise.all([
         call(getLotsLotid({ ...options(), path })), call(getLotsLotidMap({ ...options(), path })), call(getLotQueue(options()))]);
       const project = shown?.project ?? (await call(getProjectsProjectid({ ...options(), path: { projectId: lot.projectId } }))).data;
-      setShown({ lot, found, queue, project }); setSaid("");
+      // until there are photos on the map, it shows where the search has looked
+      const search = found.photos.length ? null : (await call(getLotsLotidSearch({ ...options(), path }))).data;
+      setShown({ lot, found, queue, project, search }); setSaid("");
     } catch (error) { setSaid(refusal(error).text); }
   }
   useEvery(10, () => void look());
@@ -107,7 +110,7 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
   return (
     <main className="watch">
       <Side account={account} {...shown} onChange={() => void look()} />
-      <Suspense fallback={<section className="map" />}><LotMap lotId={lotId} found={shown.found} /></Suspense>
+      {shown.search ? <SearchMap search={shown.search} /> : <Suspense fallback={<section className="map" />}><LotMap lotId={lotId} found={shown.found} /></Suspense>}
       {said && <div className="over"><Notice>{said}</Notice></div>}
     </main>
   );

@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `10`
+- **Operações:** `11`
 
 ## Operações
 
@@ -18,6 +18,7 @@
 | `GET` | `/people` | `get_people` | `—` | `GetPeopleResponse` | `person:list` | `FROZEN` |
 | `GET` | `/projects/{projectId}/access` | `get_projects_projectid_access` | `—` | `GetProjectsProjectidAccessResponse` | `project_member:create` | `FROZEN` |
 | `PUT` | `/projects/{projectId}/access` | `put_projects_projectid_access` | `PutProjectsProjectidAccessRequest` | `PutProjectsProjectidAccessResponse` | `project_member:create` | `FROZEN` |
+| `DELETE` | `/projects/{projectId}` | `delete_projects_projectid` | `—` | `DeleteProjectsProjectidResponse` | `project:delete` | `FROZEN` |
 
 ## Invariantes
 

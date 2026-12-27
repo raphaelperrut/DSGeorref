@@ -25,6 +25,7 @@ from dsgeorref.contexts.release_installation.adapters.server import (
     database,
     files,
     installing,
+    models,
     serving,
 )
 from dsgeorref.contexts.release_installation.domain.server.config import SetupError, parse
@@ -279,6 +280,7 @@ def test_every_reason_and_question_has_its_words_in_both_languages():
     codes = set(re.findall(r'SetupError\(\s*"([a-z_]+)"', source))
     codes |= set(re.findall(r'raise SetupError\(code|_text\([^)]*, "([a-z_]+)"\)', source)) - {""}
     steps = {"paths", "database", "certificate", "administrator", "administrator_kept"}
+    steps |= {f"{done}_{model}" for done in ("bringing", "brought") for model in models.MODELS}
     keys = {f"server.error_{c}" for c in codes} | {f"server.step_{s}" for s in steps}
     keys |= {f"ask.server_{p.replace('-', '_')}" for p in ops_server.PATHS}
     assert len(codes) > 15

@@ -144,6 +144,7 @@ def request_of(lot: Record, server: Server) -> dict[str, Any]:
     projects = server.folder / "projetos"
     return {
         "Fotos": lot["photos_path"],
+        "FotosOriginais": lot.get("photos_from") or lot["photos_path"],
         "GsdFoto": lot["gsd_m"],
         "Decada": lot["decade"],
         "Brasil": server.paths["mosaic"],

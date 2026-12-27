@@ -18,27 +18,17 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-import rasterio
-
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import cascade
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.checking import load
+from dsgeorref_geo.contexts.geometric_quality.adapters.corpus.delivered_image import (
+    delivered_file,
+)
 
 from ..domain import neighbours as nb
 from ..domain.profile import MosaicError
 from .neighbouring import Comparer
 
 OK, SOME, UNUSABLE = 0, 3, 1
-
-
-def delivered_file(folder: Path, stem: str) -> Path | None:
-    """The photo's GeoTIFF in a projected CRS (the technical one), if it was delivered."""
-    for path in sorted(folder.glob(f"{stem}_georref*.tif")):
-        if path.name.endswith(".validity.tif"):
-            continue
-        with rasterio.open(path) as source:
-            if source.crs is not None and source.crs.is_projected:
-                return path
-    return None
 
 
 class Attempts:

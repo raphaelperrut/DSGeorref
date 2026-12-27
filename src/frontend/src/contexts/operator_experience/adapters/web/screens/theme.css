@@ -82,6 +82,11 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
 .key { width: 20px; height: 14px; border: 2.5px solid var(--teal); background: rgb(0 120 110 / 6%); } .key.probable { border: 2.5px dashed var(--amber); background: none; }
 .map > .note { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 9px; background: var(--paper); font-weight: 600; text-align: center; } .map > .note.middle { bottom: auto; top: 45%; }
 .map .label:not(:empty), .ground .label:not(:empty) { padding: 6px 10px; border-radius: 7px; background: var(--navy); color: #fff; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.map.searching { display: flex; flex-direction: column; gap: 14px; padding: 20px; background: #eef1f0; } .searching .grid { position: relative; flex: 1; min-height: 0; } .searching svg { width: 100%; height: 100%; display: block; }
+.searching .label { position: absolute; transform: translate(-50%, calc(-100% - 12px)); } .searching .told { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; } .searching .told p { display: flex; align-items: center; gap: 8px; }
+.side .plain.remove, .page > div > .plain.remove { margin-left: -8px; }
+.seen0 { fill: #cdd5d3; } .seen1 { fill: #a5dcca; background: #a5dcca; } .seen2 { fill: #58b89f; background: #58b89f; } .seen3 { fill: #00786e; background: #00786e; } .seen4 { fill: #00403a; background: #00403a; }
+.searching .best { fill: none; stroke: var(--amber); stroke-width: .35; } .key.best { border-color: var(--amber); background: none; } .scale i { width: 20px; height: 12px; } .path { overflow-wrap: anywhere; } .check small { display: block; color: var(--muted); }
 .map .ol-zoom { left: 16px; top: 16px; padding: 0; background: none; } .map .ol-zoom button { width: 36px; height: 36px; margin: 0 0 4px; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); color: var(--text); font-size: 20px; } .map.bare .ol-zoom { display: none; } .over { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); }
 
 .signin { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px 16px; background: var(--navy); }

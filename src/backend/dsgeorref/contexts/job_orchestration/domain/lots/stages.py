@@ -19,7 +19,7 @@ OPENS = (
     ("=== revisáveis de terreno plano", NEIGHBOURS),
     ("=== o mosaico ajustado", NEIGHBOURS),
     ("=== vizinhas como referência", NEIGHBOURS),
-    ("=== pacotes do lote", OUTPUT),
+    ("=== pasta de saída", OUTPUT),
 )
 ROUND = re.compile(r"-- rodada (\d+)")
 COUNT = re.compile(r"(?:triagem|sobreposições)\b.*: (\d+)/(\d+) (?:folhas|pares)")

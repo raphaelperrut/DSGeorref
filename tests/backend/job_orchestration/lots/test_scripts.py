@@ -53,7 +53,7 @@ def test_a_lot_only_goes_forward():
         "== lot-manifest -> e", "-- rodada 2", "== georef-render -> f",
         "=== revisáveis de terreno plano (3 fotos sem arquivo)",
         "=== vizinhas como referência, passada 1 (2 fotos sem arquivo)",
-        "== lot-manifest -> outra vez", "=== pacotes do lote -> g",
+        "== lot-manifest -> outra vez", "=== pasta de saída -> g",
     ):  # fmt: skip
         now = now.after(line)
         seen.append((now.stage, now.round, now.done, now.total))

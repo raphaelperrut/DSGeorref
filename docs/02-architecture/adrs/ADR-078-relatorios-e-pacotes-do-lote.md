@@ -22,7 +22,7 @@ O `LEIA-ME.txt` e o `resultados.html` eram regravados a cada rodada, e o que diz
   - O histórico e o mosaico são um extra: se não puderem ser lidos ou gravados, o relatório da entrega sai sem eles e avisa.
 - **D2, o mosaico no relatório:** as partes, as ligações, o veredito do verificador e as fotos presas por uma sobreposição só. A posição no desenho é a da entrega; o mosaico não mede posição no terreno.
 - **D3, mapa interativo** com níveis de detalhe (`REQ-RMR-002`): SPRINT-009, por decisão do Owner em 23/12/2026.
-- **D4, pacotes (Owner, 25/12/2026; lote 2):** `ops lot-package`, pelo perfil `pacotes-0.1.0`. Saem sozinhos no fim do lote, em `cascata\pacotes`.
+- **D4, pacotes (Owner, 25/12/2026; lote 2):** `ops lot-package`, pelo perfil `pacotes-0.2.0`. Desde a ADR-084, só a pasta `entrega` sai sozinha no fim do lote; os zips, quando alguém pede.
   - **`entrega` leva sempre as GeoTIFFs:** elas são o produto. É uma pasta; no mesmo disco cada GeoTIFF é o mesmo arquivo da entrega com outro nome (hard link) e não ocupa de novo. O resto é cópia, para poder ser aberto e editado.
   - **Partes, em zip:** `resumo`, `tecnico`, `visualizacao` e `reproducao`.
   - **Sem limite de tamanho:** só o espaço em disco, menos 10 GB. `--max-mb` põe um teto para quem precisar.

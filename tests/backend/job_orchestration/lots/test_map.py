@@ -178,7 +178,8 @@ def test_only_who_may_read_the_lot_sees_its_map(desk, tmp_path):
     lot = desk.create()
     server = Server({"mosaic": str(tmp_path / "nada.tif")}, tmp_path, True)
     maps = LotMaps(desk.uow, desk.access, lambda: server, output.photos,
-                   backdrop.Backdrops(lambda _: False), backdrop.picture)  # fmt: skip
+                   backdrop.Backdrops(lambda _: False), backdrop.picture,
+                   lambda _folder, _region: {"seen": 1})  # fmt: skip
     empty = {"photos": [], "without_place": [], "image": None, "coming": False}
     assert maps.look(desk.raphael, lot["id"]) == empty  # it still waits for its turn
     with pytest.raises(LotError, match="lot_not_found"):

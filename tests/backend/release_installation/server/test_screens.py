@@ -360,7 +360,9 @@ def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server,
     for method, path in (("GET", lot), ("GET", f"{project}/lots"), ("POST", f"{lot}/cancel"),
                          ("POST", f"{lot}/resume"), ("POST", f"{project}/lot-checks"),
                          ("GET", f"{lot}/map"), ("GET", f"{lot}/map-image?source=landsat"),
-                         ("POST", f"{project}/folder-dialog")):  # fmt: skip
+                         ("POST", f"{project}/folder-dialog"), ("GET", f"{lot}/search"),
+                         ("GET", f"{lot}/files"), ("DELETE", f"{lot}?files=true"),
+                         ("DELETE", f"{project}?files=true")):  # fmt: skip
         asked = {} if path.endswith("checks") else None
         assert ana.api(method, path, asked)[0] == 403, path
         assert Person(server).api(method, path, asked)[0] == 401, path
@@ -368,6 +370,21 @@ def test_a_lot_goes_from_the_folder_to_the_queue_and_says_why_it_stopped(server,
     assert admin.api("POST", f"{lot}/cancel")[0] == 409  # it already ended
     forged = {"Origin": "https://outro"}
     assert admin.api("POST", f"{lot}/resume", **forged)[0] == 403
+    assert admin.api("DELETE", lot, **forged)[0] == 403
+
+    # an editor deletes a lot, and only the owner the project; the photographs stay
+    assert admin.api("GET", f"{lot}/search")[1]["data"] is None  # it did not get there
+    assert admin.api("GET", f"{lot}/files")[1]["data"]["path"] == str(outputs[0].parent)
+    person = admin.api("GET", "/people")[1]["items"]
+    person = next(p["userId"] for p in person if p["displayName"] == "Ana")
+    shared = {"visibility": "private", "members": [{"userId": person, "role": "editor"}]}
+    assert admin.api("PUT", f"{project}/access", shared)[0] == 200
+    assert ana.api("DELETE", f"{lot}?files=true")[1] == {"data": {"filesLeft": False}}
+    assert not outputs[0].exists() and ana.api("GET", lot)[0] == 404
+    assert ana.api("DELETE", project)[0] == 403
+    assert admin.api("DELETE", project)[1] == {"data": {"filesLeft": False}}
+    assert admin.api("GET", project)[0] == 404 and admin.api("GET", "/projects")[1]["items"] == []
+    assert len(list((tmp_path / "acervo").rglob("*.tif"))) >= 2
 
 
 def test_an_open_page_does_not_hold_the_server_on(server):
