@@ -30,6 +30,7 @@ class JobsAccess(Access):
         }
         self.actions = frozenset().union(*self.roles.values())
         self.instance = frozenset(document["instance_grants"]["administrator"])
+        self.everyone = frozenset(document["instance_grants"]["any_account"])
 
     def enforce(
         self, store: Store, principal: Principal, action: str, project: UUID | None = None
@@ -37,6 +38,10 @@ class JobsAccess(Access):
         if action in self.instance and project is None:
             allowed = self.instance if principal.account.administrator is True else frozenset()
             policy = replace(self.policy, account_grants={principal.account.id: allowed})
+            Access(self.uow, policy, self.profile).enforce(store, principal, action, None)
+            return
+        if action in self.everyone and project is None:
+            policy = replace(self.policy, account_grants={principal.account.id: self.everyone})
             Access(self.uow, policy, self.profile).enforce(store, principal, action, None)
             return
         if action not in self.actions:
@@ -48,7 +53,7 @@ class JobsAccess(Access):
         Access(self.uow, policy, self.profile).enforce(store, principal, action, project)
 
     def known_actions(self) -> frozenset[str]:
-        return self.inner.known_actions() | self.actions | self.instance
+        return self.inner.known_actions() | self.actions | self.instance | self.everyone
 
 
 class JobsAuthorizer:

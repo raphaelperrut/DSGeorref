@@ -17,7 +17,8 @@ a { color: var(--teal); } a:hover { color: var(--teal-dark); }
 .top { background: var(--navy); color: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 28px; padding: 0 32px; min-height: 60px; }
 .top a { min-height: 44px; display: inline-flex; align-items: center; color: #fff; text-decoration: none; font-weight: 600; }
 .top a:hover { text-decoration: underline; }
-.top .brand { color: var(--mint); font-weight: 700; font-size: 18px; letter-spacing: .03em; }
+.top .brand { gap: 10px; color: var(--mint); font-weight: 700; font-size: 18px; letter-spacing: .03em; }
+.top .crest { height: 40px; width: auto; }
 .page { max-width: 1000px; margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 24px; }
 .page.narrow { max-width: 720px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }

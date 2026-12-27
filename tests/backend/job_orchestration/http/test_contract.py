@@ -1,4 +1,4 @@
-"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.21.0 and BC-002."""
+"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.22.0 and BC-002."""
 
 import copy
 import csv
@@ -10,6 +10,8 @@ import yaml
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.identity_access.domain.local_identity.policy import PUBLIC_ACTIONS
 from dsgeorref.contexts.job_orchestration.adapters.http import runtime
+from dsgeorref.contexts.job_orchestration.adapters.lots.http import ERRORS as LOT_ERRORS
+from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 OPENAPI = yaml.safe_load((ROOT / "contracts/http/openapi.yaml").read_text(encoding="utf-8"))
@@ -36,10 +38,12 @@ JOB_ERRORS = {
     "signing_unavailable",  # EPIC-104: no key to sign a scheduler bundle (ADR-061)
 }
 
+LOTS = {name for name, grant in ACCESS["operations"].items() if grant.startswith("lot")}
+
 
 def test_epic_017_contrato_versions_and_operations():
-    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.21.0"
-    assert CATALOG["baseline_version"] == "2.21.0"
+    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.22.0"
+    assert CATALOG["baseline_version"] == "2.22.0"
     # 2.9.0: get_admin_governor; 2.10.0: pause and resume one image (EPIC-067);
     # 2.11.0: the job priority; 2.12.0: project quotas (EPIC-068);
     # 2.13.0: extensible wait reasons; 2.14.0: timeline and metrics;
@@ -47,7 +51,8 @@ def test_epic_017_contrato_versions_and_operations():
     # 2.18.0: the checkpoint decision of each attempt; 2.19.0: released (EPIC-066).
     # 2.20.0: the scheduler bundle of a job (EPIC-104).
     # 2.21.0: own account, accounts and the server screen (EPIC-031).
-    assert len(CATALOG["operations"]) == len(OPERATIONS) == 80
+    # 2.22.0: the queue of lots (EPIC-113).
+    assert len(CATALOG["operations"]) == len(OPERATIONS) == 86
     catalog = {op["operation_id"]: op for op in CATALOG["operations"]}
     with (ROOT / "contracts/http/API_CONTRACT_INDEX.csv").open(encoding="utf-8") as index:
         rows = {row["operation_id"]: row for row in csv.DictReader(index)}
@@ -94,10 +99,19 @@ def test_epic_017_contrato_events_offer_polling_and_sse_on_one_cursor():
 def test_epic_017_contrato_every_job_error_has_a_problem_code():
     mapping = SURFACE["errors"]["map"]
     assert set(mapping) == JOB_ERRORS
-    for operation in ACCESS["operations"]:
+    for operation in ACCESS["operations"].keys() - LOTS:  # the lots have their own refusals
         allowed = set(OPERATIONS[operation][2]["x-error-codes"])
         assert set(mapping.values()) <= allowed
         assert SURFACE["errors"]["unknown"] in allowed
+
+
+def test_epic_113_contrato_every_lot_refusal_has_a_problem_code():
+    create = set(OPERATIONS["post_projects_projectid_lots"][2]["x-error-codes"])
+    assert set(LotError.PUBLIC.values()) <= create
+    for operation in LOTS:
+        codes = set(OPERATIONS[operation][2]["x-error-codes"])
+        assert codes <= set(LOT_ERRORS) and {"unauthorized", "forbidden"} <= codes
+    assert len(LOTS) == 6
 
 
 def test_epic_017_contrato_grants_follow_the_owner_decision():
@@ -105,17 +119,20 @@ def test_epic_017_contrato_grants_follow_the_owner_decision():
     # EPIC-019: the governor is the machine's; administrators read it, no project role does.
     # EPIC-068: only administrators set a job's priority and a project's quota.
     instance = set(ACCESS["instance_grants"]["administrator"])
-    assert instance == {"admin_governor:read", "job_priority:update", "project_quota:update"}
+    assert instance == {"admin_governor:read", "job_priority:update", "project_quota:update",
+                        "lot_queue:cancel"}  # fmt: skip
+    # EPIC-113: every account sees the queue of lots; an administrator cancels any lot.
+    assert ACCESS["instance_grants"]["any_account"] == ["lot_queue:read"]
     assert ACCESS["instance_grants"]["project_scope"] is False
     assert not instance & set().union(*roles.values())
-    everything = set(ACCESS["operations"].values()) - instance
+    everything = set(ACCESS["operations"].values()) - instance - {"lot_queue:read"}
     assert instance <= PUBLIC_ACTIONS
     assert roles == {
         "owner": everything,
         "editor": everything,
         # EPIC-018: whoever follows a job also lists its images.
-        "reviewer": {"job:read", "job_event:list", "job_item:list"},
-        "viewer": {"job:read", "job_event:list", "job_item:list"},
+        "reviewer": {"job:read", "job_event:list", "job_item:list", "lot:read"},
+        "viewer": {"job:read", "job_event:list", "job_item:list", "lot:read"},
     }
     assert everything <= PUBLIC_ACTIONS
     assert ACCESS["administrator_project_bypass"] is False

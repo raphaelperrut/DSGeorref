@@ -7,7 +7,9 @@ accepts requests of one origin only. The screens are the ones built in `src/fron
 """
 
 import hashlib
+import logging
 import os
+import threading
 from collections.abc import Awaitable, Callable
 from importlib import import_module
 from pathlib import Path
@@ -29,6 +31,8 @@ DESK = "dsgeorref.contexts.release_installation.adapters.server.http"
 SCREENS = ROOT / "src/frontend/dist"
 # The crest of who installs it, from the folder of the installation: it is not of the project.
 CREST = "brasao.png"
+LOTS = "dsgeorref.contexts.release_installation.adapters.server.lots"
+LEAVE_S = 5.0
 KINDS = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -67,31 +71,34 @@ def composition(
 
 
 class Screens:
-    """The built screens, read once: the page in the language chosen, and what it loads."""
+    """The built screens, read once: the page in the language chosen, and what it loads. The
+    crest is looked at again each time: putting it in the folder is enough to see it."""
 
     def __init__(self, folder: Path, language: str, crest: Path | None = None) -> None:
-        self.files: dict[str, tuple[bytes, str, str]] = {}
-        shown = crest is not None and crest.is_file()
-        opening = f'<html lang="{language}"{" data-crest" if shown else ""}>'.encode()
-        for path in sorted(folder.rglob("*")):
-            if path.is_file() and path.suffix in KINDS:
-                content = path.read_bytes()
-                if path.name == "index.html":
-                    content = content.replace(b'<html lang="pt-BR">', opening)
-                self._add(f"/{path.relative_to(folder).as_posix()}", content)
+        self.language, self.crest = language, crest
+        self.files = {
+            f"/{path.relative_to(folder).as_posix()}": path.read_bytes()
+            for path in folder.rglob("*")
+            if path.is_file() and path.suffix in KINDS
+        }
         if "/index.html" not in self.files:
             raise SetupError("screens", path=folder)
-        if crest is not None and shown:
-            self._add(f"/{CREST}", crest.read_bytes())
-
-    def _add(self, address: str, content: bytes) -> None:
-        tag = f'"{hashlib.sha256(content).hexdigest()[:32]}"'
-        self.files[address] = (content, KINDS[Path(address).suffix], tag)
 
     def find(self, path: str) -> tuple[bytes, str, str] | None:
         """A name with an extension is a file; any other address is a screen."""
-        last = path.rpartition("/")[2]
-        return self.files.get(path) if "." in last else self.files["/index.html"]
+        address = path if "." in path.rpartition("/")[2] else "/index.html"
+        crest = self.crest if self.crest is not None and self.crest.is_file() else None
+        if address == f"/{CREST}":
+            content = crest.read_bytes() if crest else None
+        else:
+            content = self.files.get(address)
+        if content is None:
+            return None
+        if address == "/index.html":
+            opening = f'<html lang="{self.language}"{" data-crest" if crest else ""}>'
+            content = content.replace(b'<html lang="pt-BR">', opening.encode())
+        tag = f'"{hashlib.sha256(content).hexdigest()[:32]}"'
+        return content, KINDS[Path(address).suffix], tag
 
 
 class Front:
@@ -139,20 +146,36 @@ class Front:
 
 
 def app(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> Front:
+    return parts(folder, config, secrets)[0]
+
+
+def parts(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> tuple[Front, Any]:
+    """The application, and the runner of the queue of lots, not started yet."""
     os.environ.update(environment(folder, config, secrets))
+    found: list[Any] = []
 
-    def desk(api: Any, tx: Any, web: Any) -> None:
+    def extend(api: Any, composition: Any, web: Any) -> None:
         http = import_module(DESK)
-        http.register(api, http.ServerDesk(folder, config, tx), web)
+        desk = http.ServerDesk(folder, config, composition.tx)
+        http.register(api, desk, web)
+        found.append(import_module(LOTS).register(api, desk, composition, web))
 
-    return Front(import_module(IDENTITY).create_server_app(desk), config, folder / CREST)
+    front = Front(import_module(IDENTITY).create_server_app(extend), config, folder / CREST)
+    return front, found[0]
+
+
+def _quiet(record: logging.LogRecord) -> bool:
+    """A browser that closes its connection is not an error of the server (Windows says so)."""
+    return not (record.exc_info and isinstance(record.exc_info[1], ConnectionError))
 
 
 def serve(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> None:
     """Until it is stopped. Every network card: the other computers open it too (D1)."""
     uvicorn = import_module("uvicorn")
-    uvicorn.run(
-        app(folder, config, secrets),
+    front, lots = parts(folder, config, secrets)
+    logging.getLogger("asyncio").addFilter(_quiet)
+    settings = uvicorn.Config(
+        front,
         host="0.0.0.0",  # nosec B104
         port=config.port,
         ssl_keyfile=str(folder / files.KEY),
@@ -160,5 +183,26 @@ def serve(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> None:
         access_log=False,
         proxy_headers=False,
         server_header=False,
-        log_level="warning",
+        log_level="critical",
+        timeout_graceful_shutdown=2,
     )
+    server, over = uvicorn.Server(settings), threading.Event()
+    threading.Thread(target=_leave, args=(server, lots, over), daemon=True).start()
+    lots.start()
+    try:
+        server.run()
+    except KeyboardInterrupt:
+        pass  # Ctrl+C is how it is turned off
+    finally:
+        lots.stop()
+        over.set()
+
+
+def _leave(server: Any, lots: Any, over: threading.Event) -> None:
+    """An open page must not hold the server on: asked to stop, it is off within seconds."""
+    while not server.should_exit:
+        if over.wait(0.2):
+            return
+    if not over.wait(LEAVE_S):
+        lots.stop()
+        os._exit(0)

@@ -86,4 +86,9 @@ export function Title({ children }: { children: string }) {
   useEffect(() => { document.title = `${children} · DSGeorref`; heading.current?.focus(); }, [children]);
   return <h1 ref={heading} tabIndex={-1}>{children}</h1>;
 }
+/** The crest of who installed the server, when there is one in its folder (ADR-080). */
+export function Crest({ described }: { described?: boolean }) {
+  return "crest" in document.documentElement.dataset
+    ? <img className="crest" src="/brasao.png" alt={described ? t("app.crest") : ""} /> : null;
+}
 export function Waiting() { return <p role="status">{t("app.loading")}</p>; }

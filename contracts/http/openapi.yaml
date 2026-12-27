@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.21.0
+  version: 2.22.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -11233,6 +11233,700 @@ paths:
             schema:
               $ref: '#/components/schemas/PutAdminServerRequest'
       x-bounded-context: BC-015
+  /projects/{projectId}/lots:
+    post:
+      tags:
+      - API-005
+      summary: Projects Projectid Lots
+      operationId: post_projects_projectid_lots
+      x-contract-status: FROZEN
+      x-required-permission: lot:create
+      x-error-codes:
+      - validation_failed
+      - lot_refused
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '201':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostProjectsProjectidLotsResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+                lot_refused:
+                  value:
+                    type: https://dsgeorref.local/problems/lot_refused
+                    title: lot refused
+                    status: 422
+                    code: lot_refused
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostProjectsProjectidLotsRequest'
+      x-bounded-context: BC-010
+    get:
+      tags:
+      - API-005
+      summary: Projects Projectid Lots
+      operationId: get_projects_projectid_lots
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetProjectsProjectidLotsResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-bounded-context: BC-010
+  /lots/{lotId}:
+    get:
+      tags:
+      - API-005
+      summary: Lots Lotid
+      operationId: get_lots_lotid
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLotsLotidResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-bounded-context: BC-010
+  /lots/{lotId}/cancel:
+    post:
+      tags:
+      - API-005
+      summary: Lots Lotid Cancel
+      operationId: post_lots_lotid_cancel
+      x-contract-status: FROZEN
+      x-required-permission: lot:cancel
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      - conflict
+      x-idempotency: required
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLotsLotidCancelResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-bounded-context: BC-010
+  /lots/{lotId}/resume:
+    post:
+      tags:
+      - API-005
+      summary: Lots Lotid Resume
+      operationId: post_lots_lotid_resume
+      x-contract-status: FROZEN
+      x-required-permission: lot:create
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      - conflict
+      x-idempotency: required
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLotsLotidResumeResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      x-bounded-context: BC-010
+  /lot-queue:
+    get:
+      tags:
+      - API-005
+      summary: Lot Queue
+      operationId: get_lot_queue
+      x-contract-status: FROZEN
+      x-required-permission: lot_queue:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLotQueueResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      x-bounded-context: BC-010
 components:
   securitySchemes:
     sessionCookie:
@@ -14868,4 +15562,321 @@ components:
       - sparse_model
       - semidense_model
       description: Request específico de put_admin_server.
+    LotStage:
+      type: object
+      title: LotStage
+      additionalProperties: false
+      properties:
+        stage:
+          type: string
+          enum:
+          - mosaic
+          - search
+          - imagery
+          - matching
+          - neighbours
+          - output
+        startedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - stage
+      - startedAt
+      - finishedAt
+    Lot:
+      type: object
+      title: Lot
+      additionalProperties: false
+      properties:
+        lotId:
+          type: string
+          format: uuid
+        projectId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        photos:
+          type: integer
+          minimum: 2
+        gsdMeters:
+          type: number
+        decade:
+          type: integer
+        photoType:
+          type: string
+          enum:
+          - ast10
+          - other
+        state:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          - cancelled
+        position:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Lugar na fila, a partir de 1; só enquanto espera.
+        cancelRequested:
+          type: boolean
+        stage:
+          type:
+          - string
+          - 'null'
+          enum:
+          - mosaic
+          - search
+          - imagery
+          - matching
+          - neighbours
+          - output
+          - null
+        stages:
+          type: array
+          items:
+            $ref: '#/components/schemas/LotStage'
+        round:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        done:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: 'Dentro da etapa: folhas, pares ou por cento.'
+        total:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        graphicsCard:
+          type: boolean
+        photosPositioned:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        photosDelivered:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+        remainingSeconds:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+          description: Estimativa até o fim do lote.
+        remainingBasis:
+          type:
+          - string
+          - 'null'
+          enum:
+          - measured
+          - reference
+          - null
+          description: 'measured: dos últimos lotes deste servidor; reference: de outro lote,
+            até haver um daqui.'
+        failureCode:
+          type:
+          - string
+          - 'null'
+        failureText:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        createdAt:
+          type: string
+          format: date-time
+        startedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        finishedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - lotId
+      - projectId
+      - name
+      - photos
+      - gsdMeters
+      - decade
+      - photoType
+      - state
+      - position
+      - cancelRequested
+      - stage
+      - stages
+      - round
+      - done
+      - total
+      - graphicsCard
+      - photosPositioned
+      - photosDelivered
+      - remainingSeconds
+      - remainingBasis
+      - failureCode
+      - failureText
+      - createdAt
+      - startedAt
+      - finishedAt
+    LotQueuePlace:
+      type: object
+      title: LotQueuePlace
+      additionalProperties: false
+      properties:
+        state:
+          type: string
+          enum:
+          - queued
+          - running
+        position:
+          type: integer
+          minimum: 0
+          description: 0 é o que está processando.
+        lotId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        lotName:
+          type:
+          - string
+          - 'null'
+        projectId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        projectName:
+          type:
+          - string
+          - 'null'
+        photos:
+          type:
+          - integer
+          - 'null'
+          minimum: 0
+      required:
+      - state
+      - position
+      - lotId
+      - lotName
+      - projectId
+      - projectName
+      - photos
+    PostProjectsProjectidLotsResponse:
+      type: object
+      title: PostProjectsProjectidLotsResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Lot'
+      required:
+      - data
+    PostProjectsProjectidLotsRequest:
+      type: object
+      title: PostProjectsProjectidLotsRequest
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 60
+        folderEntryId:
+          type: string
+          description: A pasta das fotos, como GET /workspace/entries a deu.
+        gsdMeters:
+          type: number
+          minimum: 0.05
+          maximum: 50
+        decade:
+          type: integer
+          minimum: 1910
+          maximum: 2030
+          multipleOf: 10
+        photoType:
+          type: string
+          enum:
+          - ast10
+          - other
+      required:
+      - name
+      - folderEntryId
+      - gsdMeters
+      - decade
+      - photoType
+      description: Request específico de post_projects_projectid_lots.
+    GetProjectsProjectidLotsResponse:
+      type: object
+      title: GetProjectsProjectidLotsResponse
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lot'
+        page:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - page
+    GetLotsLotidResponse:
+      type: object
+      title: GetLotsLotidResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Lot'
+      required:
+      - data
+    PostLotsLotidCancelResponse:
+      type: object
+      title: PostLotsLotidCancelResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Lot'
+      required:
+      - data
+    PostLotsLotidResumeResponse:
+      type: object
+      title: PostLotsLotidResumeResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/Lot'
+      required:
+      - data
+    GetLotQueueResponse:
+      type: object
+      title: GetLotQueueResponse
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LotQueuePlace'
+        page:
+          $ref: '#/components/schemas/PageMeta'
+      required:
+      - items
+      - page
 x-ddd-context-map: docs/02-architecture/ddd/DDD-040-CONTEXT-MAP.md

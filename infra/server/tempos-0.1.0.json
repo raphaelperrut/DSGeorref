@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "unit": "segundos",
+  "note": "Referência para o primeiro lote de um servidor; depois valem os tempos dos últimos lotes dele. Medidas do Owner na RTX 4060 (103 fotos, 23 e 24/12/2026: 0,83 s por folha na busca, 4,9 h de casamento) e em CPU (14 fotos, 22 e 23/12/2026: 5,3 h de busca, 95 min de casamento). As etapas sem medida própria (mosaico, imagens, vizinhas, saída) são aproximadas.",
+  "gpu": {
+    "mosaic": { "fixed_s": 60, "per_photo_s": 10 },
+    "search": { "fixed_s": 5400, "per_photo_s": 0 },
+    "imagery": { "fixed_s": 1800, "per_photo_s": 0 },
+    "matching": { "fixed_s": 1200, "per_photo_s": 160 },
+    "neighbours": { "fixed_s": 600, "per_photo_s": 60 },
+    "output": { "fixed_s": 60, "per_photo_s": 5 }
+  },
+  "cpu": {
+    "mosaic": { "fixed_s": 60, "per_photo_s": 10 },
+    "search": { "fixed_s": 21600, "per_photo_s": 0 },
+    "imagery": { "fixed_s": 1800, "per_photo_s": 0 },
+    "matching": { "fixed_s": 1200, "per_photo_s": 330 },
+    "neighbours": { "fixed_s": 600, "per_photo_s": 120 },
+    "output": { "fixed_s": 60, "per_photo_s": 5 }
+  }
+}

@@ -23,7 +23,7 @@ A instalação fica em `C:\DSGeorref-servidor` (`-Pasta` muda), fora do reposit�
 | `segredos.json` | senha do banco e chaves; sem ele o servidor não abre |
 | `certificado.cer` | o certificado do endereço, para os outros computadores aceitarem |
 | `certificado.key` | a chave dele, que não sai daqui |
-| `brasao.png` | opcional: o brasão que aparece ao lado do nome na tela de entrar; coloque aqui e ligue de novo |
+| `brasao.png` | opcional: o brasão que aparece ao lado do nome na tela de entrar; coloque aqui e recarregue a página |
 | `recuperacao-do-administrador.txt` | o código para o administrador que esqueceu a senha; guarde uma cópia fora do computador e apague |
 
 ## Ligar
@@ -44,6 +44,10 @@ Quem esqueceu a senha pede outra ao administrador. Se for o administrador, com o
 ```powershell
 .\infra\server\recuperar.ps1
 ```
+
+## Os lotes
+
+O servidor processa um lote por vez, por ordem de chegada, com os roteiros de `infra/lots`. Se for desligado no meio, o lote continua quando ele ligar de novo. Na pasta de cada lote, `registro.txt` guarda tudo o que os roteiros disseram.
 
 ## Mudar
 
