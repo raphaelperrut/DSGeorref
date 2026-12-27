@@ -20,6 +20,7 @@ TABLES = {
     ),
     "tokens": "id account_id secret_hash scopes expires_at project_id state revision",
     "memberships": "project_id account_id role revision",
+    "profiles": "account_id display_name inpe_email temporary_password revision",
     "bootstrap": "singleton state administrator_id revision",
     "requests": "key_hash operation principal_id payload_hash outcome_id",
     "oidc_links": "id account_id issuer subject state revision",

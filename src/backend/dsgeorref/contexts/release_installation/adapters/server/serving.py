@@ -2,20 +2,20 @@
 
 The surface is the one the development app already has, composed by BC-002 in `server` mode.
 Someone who opens the address by another name is taken to the right one, because the login
-accepts requests of one origin only. The screens come with EPIC-031; until then `/` says
-that the server is on.
+accepts requests of one origin only. The screens are the ones built in `src/frontend/dist`
+(EPIC-031), so the server needs no Node.
 """
 
+import hashlib
 import os
 from collections.abc import Awaitable, Callable
-from html import escape
 from importlib import import_module
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID
 
-from dsgeorref.contexts.release_installation.domain.server.config import ServerConfig
+from dsgeorref.contexts.release_installation.domain.server.config import ServerConfig, SetupError
 
 from . import files
 from .database import dsn
@@ -25,9 +25,16 @@ SECURITY = ROOT / "infra/server/seguranca-0.1.0.json"
 THROTTLE = ROOT / "infra/server/tentativas-de-login-0.1.0.json"
 POLICY = ROOT / "contracts/contexts/identity_access/plt/usuarios-e-papeis-da-instancia/policy.json"
 IDENTITY = "dsgeorref.contexts.identity_access.adapters.local_identity.server"
-ON = {
-    "pt-BR": ("O servidor está ligado.", "As telas chegam na próxima versão."),
-    "en": ("The server is on.", "The screens come with the next version."),
+DESK = "dsgeorref.contexts.release_installation.adapters.server.http"
+SCREENS = ROOT / "src/frontend/dist"
+# The crest of who installs it, from the folder of the installation: it is not of the project.
+CREST = "brasao.png"
+KINDS = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
 }
 Message = dict[str, Any]
 Receive = Callable[[], Awaitable[Message]]
@@ -53,38 +60,68 @@ def composition(
     folder: Path,
     config: ServerConfig,
     secrets: dict[str, str],
-    stage_recovery: Callable[[UUID, str], None],
+    stage_recovery: Callable[[UUID, str], None] | None,
 ) -> Any:
     os.environ.update(environment(folder, config, secrets))
     return import_module(IDENTITY).compose_server(stage_recovery=stage_recovery)
 
 
-class Front:
-    """The one address: `/api` to the REST surface, the rest to the page."""
+class Screens:
+    """The built screens, read once: the page in the language chosen, and what it loads."""
 
-    def __init__(self, api: Any, config: ServerConfig) -> None:
+    def __init__(self, folder: Path, language: str, crest: Path | None = None) -> None:
+        self.files: dict[str, tuple[bytes, str, str]] = {}
+        shown = crest is not None and crest.is_file()
+        opening = f'<html lang="{language}"{" data-crest" if shown else ""}>'.encode()
+        for path in sorted(folder.rglob("*")):
+            if path.is_file() and path.suffix in KINDS:
+                content = path.read_bytes()
+                if path.name == "index.html":
+                    content = content.replace(b'<html lang="pt-BR">', opening)
+                self._add(f"/{path.relative_to(folder).as_posix()}", content)
+        if "/index.html" not in self.files:
+            raise SetupError("screens", path=folder)
+        if crest is not None and shown:
+            self._add(f"/{CREST}", crest.read_bytes())
+
+    def _add(self, address: str, content: bytes) -> None:
+        tag = f'"{hashlib.sha256(content).hexdigest()[:32]}"'
+        self.files[address] = (content, KINDS[Path(address).suffix], tag)
+
+    def find(self, path: str) -> tuple[bytes, str, str] | None:
+        """A name with an extension is a file; any other address is a screen."""
+        last = path.rpartition("/")[2]
+        return self.files.get(path) if "." in last else self.files["/index.html"]
+
+
+class Front:
+    """The one address: `/api` to the REST surface, the rest to the screens."""
+
+    def __init__(self, api: Any, config: ServerConfig, crest: Path | None = None) -> None:
         self.api, self.origin = api, config.origin
         self.host = urlsplit(config.origin).netloc.encode()
-        title, text = ON[config.language]
-        self.page = (
-            f'<!doctype html><html lang="{config.language}"><meta charset="utf-8">'
-            f"<title>DSGeorref</title><h1>DSGeorref</h1><p>{escape(title)} {escape(text)}</p>"
-        ).encode()
+        self.screens = Screens(SCREENS, config.language, crest)
 
     async def __call__(self, scope: Message, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or scope["path"].startswith("/api/"):
             await self.api(scope, receive, send)
             return
-        host = next((v for k, v in scope["headers"] if k == b"host"), b"").lower()
+        given = dict(reversed(scope["headers"]))
+        found = self.screens.find(scope["path"])
         if scope["method"] not in ("GET", "HEAD"):
             await self._answer(send, 405, [(b"allow", b"GET, HEAD")])
-        elif host != self.host:  # never to where the request says: always to the configured one
+        elif given.get(b"host", b"").lower() != self.host:
+            # never to where the request says: always to the configured address
             await self._answer(send, 307, [(b"location", f"{self.origin}/".encode())])
-        elif scope["path"] != "/":
+        elif found is None:
             await self._answer(send, 404, [])
         else:
-            page = self.page if scope["method"] == "GET" else b""
-            await self._answer(send, 200, [(b"content-type", b"text/html; charset=utf-8")], page)
+            content, kind, tag = found
+            headers = [(b"content-type", kind.encode()), (b"etag", tag.encode())]
+            if given.get(b"if-none-match") == tag.encode():
+                await self._answer(send, 304, headers[1:])
+            else:
+                await self._answer(send, 200, headers, content if scope["method"] == "GET" else b"")
 
     async def _answer(
         self, send: Send, status: int, headers: list[tuple[bytes, bytes]], body: bytes = b""
@@ -94,7 +131,7 @@ class Front:
             (b"x-frame-options", b"DENY"),
             (b"content-security-policy", b"default-src 'self'; frame-ancestors 'none'"),
             (b"referrer-policy", b"no-referrer"),
-            (b"cache-control", b"no-store"),
+            (b"cache-control", b"no-cache"),
             *headers,
         ]
         await send({"type": "http.response.start", "status": status, "headers": safe})
@@ -103,7 +140,12 @@ class Front:
 
 def app(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> Front:
     os.environ.update(environment(folder, config, secrets))
-    return Front(import_module(IDENTITY).create_server_app(), config)
+
+    def desk(api: Any, tx: Any, web: Any) -> None:
+        http = import_module(DESK)
+        http.register(api, http.ServerDesk(folder, config, tx), web)
+
+    return Front(import_module(IDENTITY).create_server_app(desk), config, folder / CREST)
 
 
 def serve(folder: Path, config: ServerConfig, secrets: dict[str, str]) -> None:

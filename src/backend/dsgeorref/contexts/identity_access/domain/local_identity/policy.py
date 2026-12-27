@@ -58,6 +58,15 @@ PUBLIC_ACTIONS = frozenset(
         "processing_plan:create",
         "processing_plan:read",
         "processing_plan:preview",
+        # EPIC-031 screens (administration policy 1.3.0): the own account, for everybody;
+        # accounts and server, for administrators. A browser session only, never a token.
+        "own_account:read",
+        "own_account:update",
+        "account:list",
+        "account:create",
+        "account:reset_password",
+        "server:read",
+        "server:update",
     }
 )
 # Actions granted only by a role on a project (the project_role_grants of BC-002, BC-003

@@ -33,4 +33,4 @@ As telas da SPRINT-009 precisam de um servidor de verdade. O backend já tinha c
 - O servidor fica ligado enquanto a janela estiver aberta. Ligar junto com o Windows fica para depois.
 - O estado da máquina (`GET /admin/resources`) ainda só é lido no Linux.
 - Navegar nas pastas pela tela ainda é recusado no Windows; entra com a tela de novo lote (EPIC-033).
-- Trocar a senha e usar o código de recuperação entram com as telas de conta (EPIC-031).
+- Trocar a senha e usar o código de recuperação: ver a ADR-080.

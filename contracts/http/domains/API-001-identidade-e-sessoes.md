@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `5`
+- **Operações:** `8`
 
 ## Operações
 
@@ -13,6 +13,9 @@
 | `DELETE` | `/auth/session` | `delete_auth_session` | `—` | `—` | `session:revoke` | `FROZEN` |
 | `POST` | `/auth/tokens` | `post_auth_tokens` | `PostAuthTokensRequest` | `PostAuthTokensResponse` | `token:create` | `FROZEN` |
 | `GET` | `/auth/oidc/callback` | `get_auth_oidc_callback` | `—` | `GetAuthOidcCallbackResponse` | `oidc:callback` | `FROZEN` |
+| `GET` | `/auth/session` | `get_auth_session` | `—` | `GetAuthSessionResponse` | `own_account:read` | `FROZEN` |
+| `PUT` | `/auth/password` | `put_auth_password` | `PutAuthPasswordRequest` | `—` | `own_account:update` | `FROZEN` |
+| `PUT` | `/auth/account` | `put_auth_account` | `PutAuthAccountRequest` | `PutAuthAccountResponse` | `own_account:update` | `FROZEN` |
 
 ## Invariantes
 

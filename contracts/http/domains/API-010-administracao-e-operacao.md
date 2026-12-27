@@ -2,7 +2,7 @@
 
 - **Estado:** `FROZEN`
 - **ADR normativa:** `ADR-010`
-- **Operações:** `6`
+- **Operações:** `16`
 
 ## Operações
 
@@ -19,6 +19,11 @@
 | `PUT` | `/admin/projects/{projectId}/quota` | `put_admin_projects_projectid_quota` | `PutAdminProjectsProjectidQuotaRequest` | `PutAdminProjectsProjectidQuotaResponse` | `project_quota:update` | `FROZEN` |
 | `POST` | `/admin/drain` | `post_admin_drain` | `PostAdminDrainRequest` | `PostAdminDrainResponse` | `admin_drain:create` | `FROZEN` |
 | `GET` | `/admin/audit` | `get_admin_audit` | `—` | `GetAdminAuditResponse` | `audit:list` | `FROZEN` |
+| `GET` | `/admin/accounts` | `get_admin_accounts` | `—` | `GetAdminAccountsResponse` | `account:list` | `FROZEN` |
+| `POST` | `/admin/accounts` | `post_admin_accounts` | `PostAdminAccountsRequest` | `PostAdminAccountsResponse` | `account:create` | `FROZEN` |
+| `POST` | `/admin/accounts/{accountId}/password` | `post_admin_accounts_accountid_password` | `—` | `PostAdminAccountsAccountidPasswordResponse` | `account:reset_password` | `FROZEN` |
+| `GET` | `/admin/server` | `get_admin_server` | `—` | `GetAdminServerResponse` | `server:read` | `FROZEN` |
+| `PUT` | `/admin/server` | `put_admin_server` | `PutAdminServerRequest` | `PutAdminServerResponse` | `server:update` | `FROZEN` |
 
 ## Invariantes
 

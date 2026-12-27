@@ -1687,6 +1687,158 @@ export type PostAdminSupportBundlesResponse = {
 };
 
 /**
+ * OwnAccount
+ */
+export type OwnAccount = {
+    userId: string;
+    username: string;
+    displayName: string;
+    administrator: boolean;
+    temporaryPassword: boolean;
+    /**
+     * Mascarado: nunca volta inteiro.
+     */
+    inpeEmail: string | null;
+    expiresAt: string;
+    revision: number;
+    csrfToken: string;
+};
+
+/**
+ * AccountSummary
+ */
+export type AccountSummary = {
+    userId: string;
+    username: string;
+    displayName: string;
+    administrator: boolean;
+};
+
+/**
+ * IssuedAccount
+ */
+export type IssuedAccount = {
+    account: AccountSummary;
+    /**
+     * Senha provisória, mostrada só nesta resposta.
+     */
+    password: string;
+};
+
+/**
+ * ServerFolder
+ */
+export type ServerFolder = {
+    name: 'output' | 'analysis' | 'mosaic' | 'terrain' | 'sparse_model' | 'semidense_model';
+    path: string;
+    found: boolean;
+    freeBytes: number | null;
+};
+
+/**
+ * ServerStatus
+ */
+export type ServerStatus = {
+    address: string;
+    language: 'pt-BR' | 'en';
+    folders: Array<ServerFolder>;
+    gpu: string | null;
+};
+
+/**
+ * GetAuthSessionResponse
+ */
+export type GetAuthSessionResponse = {
+    data: OwnAccount;
+};
+
+/**
+ * PutAuthPasswordRequest
+ *
+ * Request específico de put_auth_password.
+ */
+export type PutAuthPasswordRequest = {
+    currentPassword: string;
+    newPassword: string;
+};
+
+/**
+ * PutAuthAccountResponse
+ */
+export type PutAuthAccountResponse = {
+    data: OwnAccount;
+};
+
+/**
+ * PutAuthAccountRequest
+ *
+ * Request específico de put_auth_account.
+ */
+export type PutAuthAccountRequest = {
+    inpeEmail: string | null;
+};
+
+/**
+ * GetAdminAccountsResponse
+ */
+export type GetAdminAccountsResponse = {
+    items: Array<AccountSummary>;
+    page: PageMeta;
+};
+
+/**
+ * PostAdminAccountsResponse
+ */
+export type PostAdminAccountsResponse = {
+    data: IssuedAccount;
+};
+
+/**
+ * PostAdminAccountsRequest
+ *
+ * Request específico de post_admin_accounts.
+ */
+export type PostAdminAccountsRequest = {
+    username: string;
+    displayName: string;
+};
+
+/**
+ * PostAdminAccountsAccountidPasswordResponse
+ */
+export type PostAdminAccountsAccountidPasswordResponse = {
+    data: IssuedAccount;
+};
+
+/**
+ * GetAdminServerResponse
+ */
+export type GetAdminServerResponse = {
+    data: ServerStatus;
+};
+
+/**
+ * PutAdminServerResponse
+ */
+export type PutAdminServerResponse = {
+    data: ServerStatus;
+};
+
+/**
+ * PutAdminServerRequest
+ *
+ * Request específico de put_admin_server.
+ */
+export type PutAdminServerRequest = {
+    output: string;
+    analysis: string;
+    mosaic: string;
+    terrain: string;
+    sparse_model: string;
+    semidense_model: string;
+};
+
+/**
  * PersonalAccessToken
  */
 export type PersonalAccessTokenWritable = {
@@ -1798,6 +1950,43 @@ export type DeleteAuthSessionResponses = {
 };
 
 export type DeleteAuthSessionResponse = DeleteAuthSessionResponses[keyof DeleteAuthSessionResponses];
+
+export type GetAuthSessionData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/auth/session';
+};
+
+export type GetAuthSessionErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAuthSessionError = GetAuthSessionErrors[keyof GetAuthSessionErrors];
+
+export type GetAuthSessionResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAuthSessionResponse;
+};
+
+export type GetAuthSessionResponse2 = GetAuthSessionResponses[keyof GetAuthSessionResponses];
 
 export type PostAuthSessionData = {
     body: PostAuthSessionRequest;
@@ -5809,3 +5998,331 @@ export type PostAdminSupportBundlesResponses = {
 };
 
 export type PostAdminSupportBundlesResponse2 = PostAdminSupportBundlesResponses[keyof PostAdminSupportBundlesResponses];
+
+export type PutAuthPasswordData = {
+    body: PutAuthPasswordRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/auth/password';
+};
+
+export type PutAuthPasswordErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PutAuthPasswordError = PutAuthPasswordErrors[keyof PutAuthPasswordErrors];
+
+export type PutAuthPasswordResponses = {
+    /**
+     * Operação concluída sem corpo.
+     */
+    204: void;
+};
+
+export type PutAuthPasswordResponse = PutAuthPasswordResponses[keyof PutAuthPasswordResponses];
+
+export type PutAuthAccountData = {
+    body: PutAuthAccountRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/auth/account';
+};
+
+export type PutAuthAccountErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PutAuthAccountError = PutAuthAccountErrors[keyof PutAuthAccountErrors];
+
+export type PutAuthAccountResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PutAuthAccountResponse;
+};
+
+export type PutAuthAccountResponse2 = PutAuthAccountResponses[keyof PutAuthAccountResponses];
+
+export type GetAdminAccountsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/accounts';
+};
+
+export type GetAdminAccountsErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAdminAccountsError = GetAdminAccountsErrors[keyof GetAdminAccountsErrors];
+
+export type GetAdminAccountsResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAdminAccountsResponse;
+};
+
+export type GetAdminAccountsResponse2 = GetAdminAccountsResponses[keyof GetAdminAccountsResponses];
+
+export type PostAdminAccountsData = {
+    body: PostAdminAccountsRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/admin/accounts';
+};
+
+export type PostAdminAccountsErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostAdminAccountsError = PostAdminAccountsErrors[keyof PostAdminAccountsErrors];
+
+export type PostAdminAccountsResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    201: PostAdminAccountsResponse;
+};
+
+export type PostAdminAccountsResponse2 = PostAdminAccountsResponses[keyof PostAdminAccountsResponses];
+
+export type PostAdminAccountsAccountidPasswordData = {
+    body?: never;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        accountId: string;
+    };
+    query?: never;
+    url: '/admin/accounts/{accountId}/password';
+};
+
+export type PostAdminAccountsAccountidPasswordErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostAdminAccountsAccountidPasswordError = PostAdminAccountsAccountidPasswordErrors[keyof PostAdminAccountsAccountidPasswordErrors];
+
+export type PostAdminAccountsAccountidPasswordResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PostAdminAccountsAccountidPasswordResponse;
+};
+
+export type PostAdminAccountsAccountidPasswordResponse2 = PostAdminAccountsAccountidPasswordResponses[keyof PostAdminAccountsAccountidPasswordResponses];
+
+export type GetAdminServerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/server';
+};
+
+export type GetAdminServerErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAdminServerError = GetAdminServerErrors[keyof GetAdminServerErrors];
+
+export type GetAdminServerResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAdminServerResponse;
+};
+
+export type GetAdminServerResponse2 = GetAdminServerResponses[keyof GetAdminServerResponses];
+
+export type PutAdminServerData = {
+    body: PutAdminServerRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path?: never;
+    query?: never;
+    url: '/admin/server';
+};
+
+export type PutAdminServerErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PutAdminServerError = PutAdminServerErrors[keyof PutAdminServerErrors];
+
+export type PutAdminServerResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PutAdminServerResponse;
+};
+
+export type PutAdminServerResponse2 = PutAdminServerResponses[keyof PutAdminServerResponses];

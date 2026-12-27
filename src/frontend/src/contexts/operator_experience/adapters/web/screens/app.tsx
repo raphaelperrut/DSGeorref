@@ -1,0 +1,73 @@
+import { StrictMode, useCallback, useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Administration, ChoosePassword, MyAccount, SignIn } from "../../../../identity_access/features/contas";
+import type { OwnAccount } from "../../../contracts/openapi/generated";
+import { getAuthSession } from "../../../contracts/openapi/generated/sdk.gen";
+import { call, onSessionEnd, options, refusal } from "./calls";
+import { Button, go, Link, Notice, onMove, Title, Waiting } from "./controls";
+import { t } from "./messages";
+import "./theme.css";
+
+type Session = { state: "asking" | "ended" | "out" } | { state: "in"; account: OwnAccount } | { state: "off"; text: string };
+
+function Screens() {
+  const [session, setSession] = useState<Session>({ state: "asking" });
+  const [path, setPath] = useState(window.location.pathname);
+  const enter = useCallback(async () => {
+    try {
+      const { data } = await call(getAuthSession(options()));
+      setSession({ state: "in", account: data });
+    } catch (error) {
+      const refused = refusal(error);
+      setSession(refused.code === "unauthorized" ? { state: "out" } : { state: "off", text: refused.text });
+    }
+  }, []);
+  useEffect(() => onMove(() => setPath(window.location.pathname)), []);
+  useEffect(() => {
+    // Only who was in is told that the session ended; opening the page is not an ending.
+    onSessionEnd(() => setSession(now => now.state === "in" ? { state: "ended" } : now));
+    void enter();
+  }, [enter]);
+
+  if (session.state === "asking") return <main className="page"><Waiting /></main>;
+  if (session.state === "off") {
+    return (
+      <main className="page narrow">
+        <Title>DSGeorref</Title><Notice>{session.text}</Notice>
+        <div><Button onClick={() => void enter()}>{t("app.retry")}</Button></div>
+      </main>
+    );
+  }
+  if (session.state !== "in") return <SignIn ended={session.state === "ended"} onEnter={enter} />;
+  const { account } = session;
+  if (account.temporaryPassword) return <ChoosePassword account={account} onDone={enter} />;
+  return (
+    <>
+      <header className="top">
+        <Link to="/" className="brand">DSGeorref</Link>
+        <Link to="/conta" aria-label={`${t("app.account")}: ${account.displayName}`}>{account.displayName}</Link>
+      </header>
+      <Screen path={path} account={account} onChange={next => setSession({ state: "in", account: next })}
+        onLeave={() => { setSession({ state: "out" }); go("/"); }} />
+    </>
+  );
+}
+
+function Screen({ path, account, onChange, onLeave }:
+  { path: string; account: OwnAccount; onChange: (next: OwnAccount) => void; onLeave: () => void }) {
+  // The projects take the first page with their screen (EPIC-033); until then it is the account.
+  if (path === "/" || path === "/conta") return <MyAccount account={account} onChange={onChange} onLeave={onLeave} />;
+  if (path === "/administracao" && account.administrator) return <Administration account={account} />;
+  return (
+    <main className="page narrow">
+      <Title>{t("app.missing")}</Title>
+      <p><Link to="/">{t("app.home")}</Link></p>
+    </main>
+  );
+}
+
+export function mountScreens(container: Element): () => void {
+  const root = createRoot(container);
+  root.render(<StrictMode><Screens /></StrictMode>);
+  return () => root.unmount();
+}

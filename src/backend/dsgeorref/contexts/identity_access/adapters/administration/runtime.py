@@ -19,7 +19,7 @@ POLICY = (
     / "contracts/contexts/identity_access/plt"
     / "limites-idempotencia-audit-log-e-controles-administrat/policy.json"
 )
-SUPPORTED = "1.2.0"
+SUPPORTED = "1.3.0"
 
 
 def audit_query(store: Store, filters: Any, limit: int) -> list[Record]:
@@ -81,13 +81,16 @@ def build_administration(
         if grants["project_scope"] is not False or grants["pat_requires_scope"] is not True:
             raise ValueError("unsupported grant scope")
         administration = frozenset(document["http"]["operations"].values())
+        if document["own_account"]["credential"] != "browser_session":
+            raise ValueError("unsupported own account credential")
+        own = frozenset(document["own_account"]["operations"].values())
         module = import_module(APPLICATION)
         current = tx.access
         access = module.AdminAccess(
             current.uow,
             current.policy,
             current.profile,
-            frozenset(getattr(current, "self_service", frozenset())),
+            frozenset(getattr(current, "self_service", frozenset())) | own,
             administration,
         )
         administered = IdentityTransactions(

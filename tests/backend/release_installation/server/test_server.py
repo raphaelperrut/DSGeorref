@@ -29,55 +29,12 @@ from dsgeorref.contexts.release_installation.adapters.server import (
 )
 from dsgeorref.contexts.release_installation.domain.server.config import SetupError, parse
 from psycopg import sql
-from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
 ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
 CONTRACT = ROOT / "contracts/contexts/release_installation/servidor"
 EXAMPLE = json.loads((CONTRACT / "examples/server-config.example.json").read_text("utf-8"))
 PASSWORD = "uma senha de teste"
 ORIGIN = "https://servidor-geo:8443"
-
-
-@pytest.fixture
-def postgres():
-    """This computer's PostgreSQL and a name of its own, dropped at the end."""
-    dsn = os.environ.get("IDENTITY_TEST_DSN")
-    if not dsn:
-        pytest.skip("IDENTITY_TEST_DSN not set")
-    given, name = conninfo_to_dict(dsn), f"servidor_{uuid.uuid4().hex[:10]}"
-    yield SimpleNamespace(
-        name=name,
-        port=int(given.get("port", 5432)),
-        user=given["user"],
-        password=given.get("password", ""),
-        dsn=make_conninfo(dsn, dbname="postgres"),
-    )
-    with psycopg.connect(make_conninfo(dsn, dbname="postgres"), autocommit=True) as c:
-        for command in ("DROP DATABASE IF EXISTS {} WITH (FORCE)", "DROP ROLE IF EXISTS {}"):
-            c.execute(sql.SQL(command).format(sql.Identifier(name)))
-
-
-@pytest.fixture
-def options(tmp_path, postgres):
-    for name in ("mdt", "disk", "loftr"):
-        (tmp_path / name).mkdir()
-    (tmp_path / "brasil.tif").write_bytes(b"tif")
-    given = {
-        "language": "pt-BR",
-        "host": "servidor-geo",
-        "port": 8443,
-        "output": tmp_path / "saida",
-        "analysis": tmp_path / "analise",
-        "mosaic": tmp_path / "brasil.tif",
-        "terrain": tmp_path / "mdt",
-        "sparse-model": tmp_path / "disk",
-        "semidense-model": tmp_path / "loftr",
-        "administrator": "admin",
-        "postgres-port": postgres.port,
-        "postgres-user": postgres.user,
-        "database": postgres.name,
-    }
-    return SimpleNamespace(folder=tmp_path / "servidor", given=given, postgres=postgres)
 
 
 def _run(options, action="server-setup", secrets=True, **changed):
@@ -273,10 +230,10 @@ def test_only_one_address_and_the_page_in_the_language_chosen():
     config = parse(EXAMPLE)
     front = serving.Front(None, config)
     status, headers, body = _ask(front, "GET", "/")
-    assert status == 200 and b'lang="pt-BR"' in body and headers["x-frame-options"] == "DENY"
+    assert status == 200 and b'<html lang="pt-BR">' in body and headers["x-frame-options"] == "DENY"
     status, headers, _ = _ask(front, "GET", "/projetos", host=b"10.0.0.7:8443")
     assert (status, headers["location"]) == (307, f"{ORIGIN}/")
-    assert _ask(front, "POST", "/")[0] == 405 and _ask(front, "GET", "/x")[0] == 404
+    assert _ask(front, "POST", "/")[0] == 405 and _ask(front, "GET", "/x.js")[0] == 404
     usual = EXAMPLE | {"address": {"host": "servidor-geo", "port": 443}}
     assert parse(usual).origin == "https://servidor-geo"
 
@@ -329,15 +286,28 @@ def test_every_reason_and_question_has_its_words_in_both_languages():
         assert set(CATALOG["messages"][key]) == {"en", "pt-BR"}, key
 
 
+# What the Python of Windows does not have. The first installation of the Owner (2026-12-26)
+# stopped at os.sysconf, which a shorter list had left out.
 WINDOWS = """
-import os, signal, sys
-for name in ("O_NOFOLLOW", "O_DIRECTORY", "O_CLOEXEC", "O_NONBLOCK", "getuid", "fork", "killpg"):
+import getpass, os, signal, subprocess, sys, tempfile, uuid
+import asyncio, multiprocessing.util  # the standard library picks its own names first
+for name in (
+    "O_CLOEXEC O_DIRECTORY O_NOCTTY O_NOFOLLOW O_NONBLOCK O_SYNC WEXITSTATUS WIFEXITED"
+    " WIFSIGNALED WNOHANG chown chroot confstr fchdir fchown fork forkpty getegid geteuid getgid"
+    " getgroups getloadavg getpgid getpgrp getpriority getsid getuid killpg lchown major minor"
+    " mkfifo mknod nice openpty posix_fadvise posix_fallocate posix_spawn pread pwrite"
+    " register_at_fork sched_getaffinity sched_yield sendfile setpgid setsid setuid"
+    " sync sysconf sysconf_names uname wait wait3 wait4 waitid"
+).split():
     if hasattr(os, name): delattr(os, name)
 os.supports_dir_fd = set()
-del signal.SIGKILL
-for name in ("fcntl", "resource", "pwd", "grp", "termios"): sys.modules[name] = None
+for name in "SIGALRM SIGHUP SIGKILL SIGPIPE SIGQUIT SIGUSR1 SIGUSR2 alarm setitimer".split():
+    delattr(signal, name)
+for name in ("fcntl", "resource", "pwd", "grp", "termios", "syslog"): sys.modules[name] = None
 from pathlib import Path
+from dsgeorref.contexts.operator_experience.adapters.cli.main import main
 from dsgeorref.contexts.release_installation.adapters.server import installing, serving
+assert main(sys.argv[2:]) == 0
 folder = Path(sys.argv[1])
 serving.app(folder, *installing.installed(folder))
 print("ligou")
@@ -345,20 +315,23 @@ print("ligou")
 
 
 @pytest.mark.usefixtures("clean_environment")
-def test_it_starts_without_what_windows_does_not_have(options):
-    assert _run(options)[0] == 0
+def test_it_installs_and_starts_without_what_windows_does_not_have(options):
+    argv = ["ops", "server-setup", str(options.folder)]
+    argv += [x for name, value in options.given.items() for x in (f"--{name}", str(value))]
     done = subprocess.run(
-        [sys.executable, "-c", WINDOWS, str(options.folder)],
+        [sys.executable, "-c", WINDOWS, str(options.folder), *argv],
         capture_output=True, text=True, check=False, cwd=ROOT,
-        env=os.environ | {"PYTHONPATH": "src/backend:src/geo:src/ai"},
+        env=os.environ | {"PYTHONPATH": "src/backend:src/geo:src/ai",
+                          ops_server.ADMIN_PASSWORD: PASSWORD,
+                          ops_server.POSTGRES_PASSWORD: options.postgres.password},
     )  # fmt: skip
     assert done.stdout == "ligou\n", done.stderr[-2000:]
 
 
-def test_the_two_commands_for_the_owner_call_only_what_exists():
+def test_the_commands_for_the_owner_call_only_what_exists():
     from dsgeorref.contexts.operator_experience.adapters.cli.ops import COMMANDS
 
-    for name in ("instalar.ps1", "iniciar.ps1"):
+    for name in ("instalar.ps1", "iniciar.ps1", "recuperar.ps1"):
         text = (ROOT / "infra/server" / name).read_text("utf-8")
         for command in re.findall(r'(?:ops |")(server-[a-z]+)', text):
             assert command in COMMANDS

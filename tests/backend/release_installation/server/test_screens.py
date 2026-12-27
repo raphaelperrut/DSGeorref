@@ -1,0 +1,264 @@
+"""The screens of the installed server and the accounts behind them (EPIC-031 Lote 2)."""
+
+import base64
+import http.client
+import json
+import os
+import shutil
+import socket
+import ssl
+import subprocess
+import sys
+import time
+import uuid
+from pathlib import Path
+from types import SimpleNamespace
+
+import psycopg
+import pytest
+from dsgeorref.contexts.release_installation.adapters.server import database, files, installing
+
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / "pyproject.toml").is_file())
+PASSWORD = "uma senha de teste"
+OTHER = "uma senha bem nova"
+FRONTEND = ROOT / "src/frontend"
+# One transparent pixel, in the place of who installs the crest.
+CREST = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg=="
+)
+
+
+class Person:
+    """One browser: its cookie, and the token of the session it signed in with."""
+
+    def __init__(self, server):
+        self.server, self.cookie, self.csrf = server, "", ""
+
+    def ask(self, method, path, body=None, **headers):
+        server = self.server
+        trusted = ssl.create_default_context(cafile=server.folder / files.CERTIFICATE)
+        connection = http.client.HTTPSConnection("localhost", server.port, context=trusted)
+        given = {"Origin": server.origin, "Sec-Fetch-Site": "same-origin", "Cookie": self.cookie,
+                 "Content-Type": "application/json", "X-CSRF-Token": self.csrf,
+                 "Idempotency-Key": uuid.uuid4().hex} | headers  # fmt: skip
+        text = json.dumps(body) if body is not None else None
+        connection.request(method, path, text, {k: v for k, v in given.items() if v})
+        answer = connection.getresponse()
+        raw = answer.read()
+        connection.close()
+        kind = answer.headers.get("content-type", "")
+        return answer.status, json.loads(raw) if "json" in kind else raw, answer.headers
+
+    def api(self, method, path, body=None, **headers):
+        return self.ask(method, "/api/v1" + path, body, **headers)[:2]
+
+    def sign_in(self, user, password):
+        status, body, headers = self.ask(
+            "POST", "/api/v1/auth/session", {"username": user, "password": password}
+        )
+        if status == 202:
+            self.cookie, self.csrf = headers["set-cookie"].split(";")[0], body["data"]["csrfToken"]
+        return status
+
+    def change(self, current, new, **headers):
+        body = {"currentPassword": current, "newPassword": new}
+        return self.api("PUT", "/auth/password", body, **headers)
+
+
+def _command(server, action, *more, typed=None):
+    environment = {k: v for k, v in os.environ.items() if not k.startswith("DSGEOREF_")} | {
+        "PYTHONPATH": "src/backend:src/geo:src/ai",
+        "DSGEOREF_SETUP_ADMIN_PASSWORD": server.password,
+        "DSGEOREF_SETUP_POSTGRES_PASSWORD": server.postgres.password,
+    }
+    argv = [sys.executable, "-m", "dsgeorref", "ops", action, str(server.folder), *more]
+    if action == "server-run":
+        return subprocess.Popen(argv, cwd=ROOT, env=environment, stderr=subprocess.PIPE)
+    return subprocess.run(
+        argv, cwd=ROOT, env=environment, input=typed, text=True, capture_output=True, check=False
+    )
+
+
+@pytest.fixture
+def server(options):
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    made = SimpleNamespace(folder=options.folder, port=port, origin=f"https://localhost:{port}",
+                           postgres=options.postgres, password=PASSWORD,
+                           given=options.given)  # fmt: skip
+    given = options.given | {"host": "localhost", "port": port}
+    more = [x for name, value in given.items() for x in (f"--{name}", str(value))]
+    done = _command(made, "server-setup", *more)
+    assert done.returncode == 0, done.stderr
+    (options.folder / "brasao.png").write_bytes(CREST)
+    running = _command(made, "server-run")
+    try:
+        for _ in range(100):
+            assert running.poll() is None, running.stderr.read().decode()
+            with socket.socket() as probe:
+                if probe.connect_ex(("127.0.0.1", port)) == 0:
+                    break
+            time.sleep(0.2)
+        yield made
+    finally:
+        running.terminate()
+        running.wait(10)
+
+
+def test_a_person_uses_the_screens_from_the_first_sign_in_to_the_last(server, tmp_path):
+    if not (FRONTEND / "node_modules").is_dir() and not os.environ.get("CI"):
+        pytest.skip("frontend not installed (pnpm install)")
+    done = subprocess.run(
+        [shutil.which("node") or "node", str(Path(__file__).with_name("screens_browser.mjs"))],
+        cwd=ROOT, text=True, capture_output=True, check=False, timeout=150,
+        env=os.environ | {"ORIGIN": server.origin, "PASSWORD": PASSWORD,
+                          "FOLDER": str(server.given["semidense-model"])},
+    )  # fmt: skip
+    assert done.stdout == "telas conferidas\n", done.stderr[-3000:]
+    # the folder changed on the screen is the one of the next start
+    config, _secrets = installing.installed(server.folder)
+    assert config.paths["terrain"] == str(server.given["semidense-model"])
+
+
+def test_accounts_are_only_the_administrators_and_a_password_is_shown_once(server):
+    admin, ana = Person(server), Person(server)
+    assert admin.api("GET", "/auth/session")[0] == 401
+    assert admin.sign_in("admin", PASSWORD) == 202
+    key = uuid.uuid4().hex
+    person = {"username": "ana.lima", "displayName": " Ana Lima "}
+    status, body = admin.api("POST", "/admin/accounts", person, **{"Idempotency-Key": key})
+    assert status == 201 and body["data"]["account"]["displayName"] == "Ana Lima"
+    temporary, ana_id = body["data"]["password"], body["data"]["account"]["userId"]
+    # asked again with the same key it does not make another, nor show the password again
+    assert admin.api("POST", "/admin/accounts", person, **{"Idempotency-Key": key})[0] == 409
+    assert admin.api("POST", "/admin/accounts", person)[0] == 409
+    for wrong in ("Ana", "an", "ana lima", "ána", "-ana"):
+        assert admin.api("POST", "/admin/accounts", person | {"username": wrong})[0] == 422
+
+    assert ana.sign_in("ana.lima", temporary) == 202
+    me = ana.api("GET", "/auth/session")[1]["data"]
+    assert me["temporaryPassword"] is True and me["administrator"] is False
+    assert me["csrfToken"] == ana.csrf  # the same for every page of the session
+    paths = {name: str(server.given[name.replace("_", "-")]) for name in
+             ("output", "analysis", "mosaic", "terrain", "sparse_model",
+              "semidense_model")}  # fmt: skip
+    for method, path, sent in (
+        ("GET", "/admin/accounts", None),
+        ("POST", "/admin/accounts", {"username": "outra", "displayName": "x"}),
+        ("POST", f"/admin/accounts/{ana_id}/password", None),
+        ("GET", "/admin/server", None),
+        ("PUT", "/admin/server", paths),
+    ):
+        assert ana.api(method, path, sent)[0] == 403, path
+        assert Person(server).api(method, path, sent)[0] == 401, path
+    # a page of another site changes nothing, even with the cookie
+    for forged in ({"X-CSRF-Token": "x" * 43}, {"Origin": "https://outro"},
+                   {"Sec-Fetch-Site": "cross-site"}):  # fmt: skip
+        assert admin.api("POST", f"/admin/accounts/{ana_id}/password", **forged)[0] == 403
+        assert admin.api("PUT", "/admin/server", paths, **forged)[0] == 403
+        assert ana.change(temporary, OTHER, **forged)[0] == 403
+
+    listed = admin.api("GET", "/admin/accounts")[1]["items"]
+    assert [a["username"] for a in listed] == ["admin", "ana.lima"]
+    admin_id = listed[0]["userId"]
+    assert admin.api("POST", f"/admin/accounts/{admin_id}/password")[0] == 403
+    assert admin.api("POST", f"/admin/accounts/{uuid.uuid4()}/password")[0] == 404
+    status, body = admin.api("POST", f"/admin/accounts/{ana_id}/password")
+    assert status == 200 and body["data"]["password"] != temporary
+    assert ana.api("GET", "/auth/session")[0] == 401  # signed out everywhere
+    assert ana.sign_in("ana.lima", temporary) == 401
+    assert ana.sign_in("ana.lima", body["data"]["password"]) == 202
+
+
+def test_a_new_password_ends_the_other_sessions_and_wrong_ones_are_limited(server):
+    here, there = Person(server), Person(server)
+    assert here.sign_in("admin", PASSWORD) == there.sign_in("admin", PASSWORD) == 202
+    # a token of the account is not a person in front of a screen
+    status, body = here.api("POST", "/auth/tokens", {"name": "x", "scopes": ["session:revoke"]})
+    assert status == 201
+    token = Person(server)
+    bearer = {"Authorization": f"Bearer {body['data']['token']}"}
+    assert token.api("GET", "/auth/session", **bearer)[0] == 403
+    assert token.change(PASSWORD, OTHER, **bearer)[0] == 403
+
+    assert here.change(PASSWORD, "curta")[0] == 422
+    assert here.change(PASSWORD, PASSWORD)[1]["code"] == "password_policy_failed"
+    key = {"Idempotency-Key": uuid.uuid4().hex}
+    assert here.change(PASSWORD, OTHER, **key)[0] == 204
+    assert here.change(PASSWORD, OTHER, **key)[0] == 204  # the answer was lost and it asks again
+    assert here.api("GET", "/auth/session")[0] == 200
+    assert there.api("GET", "/auth/session")[0] == 401
+    assert token.api("GET", "/projects", **bearer)[0] == 401
+    seen = [here.change("errada errada", "mais uma senha")[1]["code"] for _ in range(6)]
+    assert seen[0] == "invalid_credentials" and seen[-1] == "rate_limited"
+    assert here.change(OTHER, "mais uma senha boa")[0] == 429  # not even the right one, for now
+
+
+def test_the_email_goes_only_to_its_place_and_never_comes_back_whole(server):
+    admin = Person(server)
+    admin.sign_in("admin", PASSWORD)
+    for wrong in ("sem arroba", "a@b", "a b@c.d", "x" * 260 + "@a.br"):
+        assert admin.api("PUT", "/auth/account", {"inpeEmail": wrong})[0] == 422
+    status, body = admin.api("PUT", "/auth/account", {"inpeEmail": " pessoa@exemplo.gov.br "})
+    assert status == 200 and body["data"]["inpeEmail"] == "p•••@•••.br"
+    config, secrets = installing.installed(server.folder)
+    with psycopg.connect(database.dsn(config.database, secrets["database_password"])) as c:
+        kept = c.execute("SELECT inpe_email FROM identity.profiles").fetchall()
+        noted = c.execute("SELECT o::text FROM identity.observations o").fetchall()
+    assert kept == [("pessoa@exemplo.gov.br",)] and "pessoa" not in str(noted)
+    status, body = admin.api("PUT", "/auth/account", {"inpeEmail": None})
+    assert status == 200 and body["data"]["inpeEmail"] is None
+
+
+def test_the_folders_change_whole_or_not_at_all(server):
+    admin = Person(server)
+    admin.sign_in("admin", PASSWORD)
+    status, body = admin.api("GET", "/admin/server")
+    found = {f["name"]: f for f in body["data"]["folders"]}
+    assert status == 200 and all(f["found"] for f in found.values())
+    assert found["output"]["freeBytes"] > 0 and found["terrain"]["freeBytes"] is None
+    assert body["data"]["address"] == server.origin and body["data"]["language"] == "pt-BR"
+    paths = {name: f["path"] for name, f in found.items()}
+    before = (server.folder / files.CONFIG).read_bytes()
+    for name, value, reason in (("mosaic", "/nada.tif", "path_missing"),
+                                ("output", "saida", "path_absolute")):  # fmt: skip
+        status, body = admin.api("PUT", "/admin/server", paths | {name: value})
+        assert (status, body["code"], body["detail"]) == (
+            422,
+            "folder_unavailable",
+            f"{name}:{reason}",
+        )
+    assert (server.folder / files.CONFIG).read_bytes() == before
+    new = str(server.folder.parent / "outra saida")
+    status, body = admin.api("PUT", "/admin/server", paths | {"output": f'"{new}"'})
+    assert status == 200 and body["data"]["folders"][0]["path"] == new
+    assert installing.installed(server.folder)[0].paths["output"] == new
+
+
+def test_the_recovery_code_gives_the_administrator_a_new_password_once(server):
+    admin = Person(server)
+    admin.sign_in("admin", PASSWORD)
+    code = (server.folder / files.RECOVERY).read_text().split()[1]
+    server.password = OTHER
+    refused = _command(server, "server-recover", typed="outro código\n")
+    assert refused.returncode == 1 and "não é o código de recuperação atual" in refused.stderr
+    done = _command(server, "server-recover", typed=f"{code}\n")
+    assert done.returncode == 0 and "Senha nova salva para admin" in done.stderr, done.stderr
+    assert code not in done.stderr + done.stdout and OTHER not in done.stderr + done.stdout
+    assert admin.api("GET", "/auth/session")[0] == 401
+    assert admin.sign_in("admin", PASSWORD) == 401 and admin.sign_in("admin", OTHER) == 202
+    assert (server.folder / files.RECOVERY).read_text().split()[1] != code
+    assert _command(server, "server-recover", typed=f"{code}\n").returncode == 1
+
+
+def test_the_page_comes_in_the_language_chosen_and_is_kept_by_the_browser(server):
+    person = Person(server)
+    status, page, headers = person.ask("GET", "/administracao")
+    assert status == 200 and b'<html lang="pt-BR" data-crest>' in page
+    assert person.ask("GET", "/brasao.png")[1] == CREST
+    assert headers["content-security-policy"].startswith("default-src 'self'")
+    assert person.ask("GET", "/", **{"If-None-Match": headers["etag"]})[0] == 304
+    assert person.ask("GET", "/assets/app.js")[2]["content-type"].startswith("text/javascript")
+    for missing in ("/nada.js", "/../pyproject.toml", "/assets/%2e%2e/index.map"):
+        assert person.ask("GET", missing)[0] == 404

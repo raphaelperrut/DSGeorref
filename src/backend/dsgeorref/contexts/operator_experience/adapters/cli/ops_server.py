@@ -1,9 +1,10 @@
-"""`dsgeorref ops server-setup|server-check|server-run FOLDER` (EPIC-113 Lote 1, ADR-079).
+"""`dsgeorref ops server-setup|server-check|server-run|server-recover FOLDER` (EPIC-113, ADR-079).
 
 server-setup asks, in the language chosen first, what was not given as an option and installs
 the server; run again, it goes on from where it stopped with the answers it already has.
 server-check says what is missing (exit 0 nothing, 3 something). server-run serves until it is
-stopped. A password is never an option: it is typed without echo, or comes in the environment
+stopped. server-recover gives the administrator a new password, with the recovery code. A
+password is never an option: it is typed without echo, or comes in the environment
 variables below for an unattended installation. Exit 1: refused, with the reason.
 """
 
@@ -157,6 +158,22 @@ def _setup(args: Any, env: Mapping[str, str], err: IO[str], ask: Ask, hidden: As
     return report
 
 
+def _recover(
+    folder: Path, args: Any, env: Mapping[str, str], err: IO[str], ask: Ask, hidden: Ask
+) -> None:
+    config, _secrets = import_module(INSTALLING).installed(folder)
+    args.language = config.language  # what is said, and a refusal, in the server's language
+    m = Messages(config.language)
+    code = ask(m("ask.server_recovery") + ": ")
+    password = Questions(args, m, ask, hidden).password(
+        env, ADMIN_PASSWORD, "ask.server_password", True
+    )
+    user = import_module(INSTALLING).recover(folder, code, password)
+    path = folder / import_module(FILES).RECOVERY
+    print(m("server.recovered", user=user), file=err)
+    print(m("server.recovery", path=path), file=err)
+
+
 def server(
     action: str,
     args: Any,
@@ -176,6 +193,9 @@ def server(
                 return 0
         elif action == "server-check":
             report, code = import_module(INSTALLING).check(folder)
+        elif action == "server-recover":
+            _recover(folder, args, env, err, ask, hidden)
+            return 0
         else:
             module = import_module(INSTALLING)
             config, _secrets = module.installed(folder)
