@@ -37,18 +37,18 @@ function One({ account, shown, at, onDecided }:
   { account: OwnAccount; shown: Shown; at: number; onDecided: (review: LotReview, moved: boolean) => void }) {
   const { lot, found, review } = shown, lotId = lot.lotId, photo = review.photos[at];
   const [opacity, setOpacity] = useState(60);
-  const [ground, setGround] = useState<ReviewGround | null>(null);
+  const [told, setTold] = useState<{ name: string; ground: ReviewGround } | null>(null);
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState("");
-  const name = photo?.name ?? "";
+  const name = photo?.name ?? "", ground = told?.name === name ? told.ground : null; // never the one of the photo before
   useEffect(() => {
     let timer: number | undefined, gone = false;
-    setGround(null); setSaid("");
+    setSaid("");
     async function look() {
-      const told = await call(getLotsLotidReviewGround({ ...options(), path: { lotId }, query: { name } })).catch(() => null);
+      const answer = await call(getLotsLotidReviewGround({ ...options(), path: { lotId }, query: { name } })).catch(() => null);
       if (gone) return;
-      setGround(told?.data ?? null);
-      if (told?.data.imageComing) timer = window.setTimeout(() => void look(), 3000);
+      if (answer) setTold({ name, ground: answer.data });
+      if (answer?.data.imageComing) timer = window.setTimeout(() => void look(), 3000);
     }
     void look();
     return () => { gone = true; window.clearTimeout(timer); };

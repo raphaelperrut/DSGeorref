@@ -10,6 +10,7 @@ import pytest
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.job_orchestration.adapters.jobs.migration import migrate
 from dsgeorref.contexts.job_orchestration.adapters.lots import backdrop, delivery, reviewed
+from dsgeorref.contexts.job_orchestration.application.lots import reviewing
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Server
 from dsgeorref.contexts.job_orchestration.application.lots.results import LotResults
 from dsgeorref.contexts.job_orchestration.application.lots.reviewing import LotReviews
@@ -237,6 +238,21 @@ def test_the_image_under_a_photo_is_asked_for_its_ground_only(desk, lot):
     for name in ("a", "../../pedido", ""):
         with pytest.raises(LotError, match="lot_not_found"):
             desk.reviews.ground_image(desk.raphael, lot, name)
+
+
+def test_the_images_of_the_next_photos_are_made_before_anyone_gets_to_them(desk, lot, monkeypatch):
+    (desk.output / "nenhum.tif").write_bytes(b"x")
+
+    def asked():
+        return sorted(Path(a[a.index("--out") + 1]).stem for a in list(desk.drawn))
+
+    monkeypatch.setattr(reviewing, "AHEAD", 1)
+    desk.reviews.queue(desk.raphael, lot)
+    _until(asked, ["foto-c"])  # the first of the queue, and once
+    _decide(desk, lot, "c", "approved")
+    desk.reviews.queue(desk.raphael, lot)
+    desk.reviews.queue(desk.raphael, lot)
+    _until(asked, ["foto-b", "foto-c"])
 
 
 def test_a_decision_is_not_lost_by_going_back_a_version(desk, lot):

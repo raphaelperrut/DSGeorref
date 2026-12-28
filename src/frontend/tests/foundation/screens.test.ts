@@ -80,6 +80,7 @@ test("the matching says the round, the images and what it does now", () => {
   expect(doing(running)).toBe("Rodada 1, Landsat: gravando os arquivos, 5 de 8");
   expect(doing({ ...running, round: null, source: "cbers4a-wpm-pan", doing: "first_ai", total: null })).toBe("CBERS: a primeira IA procura pontos em comum");
   expect(doing({ ...running, stage: "neighbours", total: null, doing: "neighbours" })).toBe("Comparando as fotos vizinhas");
+  expect(doing({ ...running, doing: "fetching", done: 100, total: 100 })).toBe("Rodada 1, Landsat: buscando imagens de satélite, 100%");
   expect(doing({ ...running, state: "cancelled" })).toBe("");
   expect(steps(running)[3]?.text).toBe("agora");
 });

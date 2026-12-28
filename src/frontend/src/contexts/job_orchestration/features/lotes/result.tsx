@@ -35,7 +35,8 @@ function details(photo: LotResultPhoto): [string, string][] {
   const meters = (value: number | null, places = 0) => value === null ? "" : `${number(value, places)} m`;
   return ([
     [t("photo.most"), meters(photo.errorMostMeters)],
-    [t("photo.points"), photo.inliers === null ? "" : t("photo.points_of", { used: number(photo.inliers), all: number(photo.points ?? photo.inliers) })],
+    [t("photo.points"), photo.inliers === null ? "" : number(photo.inliers)],
+    [t("photo.control"), photo.points === null ? "" : number(photo.points)],
     [t("photo.matcher"), ai(photo)],
     [t("photo.relief"), photo.orthophoto === null ? "" : photo.orthophoto ? t("photo.ortho") : t("photo.flat")],
     [t("photo.pixel"), meters(photo.pixelMeters, 2)],

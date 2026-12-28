@@ -25,21 +25,27 @@ export default function ReviewMap({ lotId, name, found, ground, opacity }:
     built.current = { map, wide, near, photo };
     return () => { map.setTarget(undefined); map.dispose(); built.current = null; };
   }, [lotId]);
+  // A layer keeps drawing its last image until the next one arrives: each photo has new layers, so
+  // that nobody decides on one photo while looking at the one before.
   useEffect(() => {
     if (!built.current || !box) return;
-    const extent = box.split(",").map(Number);
-    built.current.photo.setSource(still(`${address}/photo-image?${query}&large=true`, extent));
+    const extent = box.split(",").map(Number), photo = new ImageLayer<ImageStatic>({ source: still(`${address}/photo-image?${query}&large=true`, extent) });
+    built.current.map.getLayers().setAt(2, photo);
+    built.current.photo = photo;
     built.current.map.getView().fit(extent, { padding: [30, 30, 150, 30], maxZoom: 18 });
   }, [lotId, name, box]);
   const { version } = ground?.image ?? {}, extent = ground?.image?.extent.join();
   useEffect(() => {
-    built.current?.near.setSource(extent ? still(`${address}/review-image?${query}&version=${version}`, extent.split(",").map(Number)) : null);
+    if (!built.current) return;
+    const near = new ImageLayer<ImageStatic>(extent ? { source: still(`${address}/review-image?${query}&version=${version}`, extent.split(",").map(Number)) } : {});
+    built.current.map.getLayers().setAt(1, near);
+    built.current.near = near;
   }, [lotId, name, version, extent]);
-  useEffect(() => { built.current?.photo.setOpacity(opacity); }, [opacity, lotId]);
+  useEffect(() => { built.current?.photo.setOpacity(opacity); }, [opacity, lotId, name, box]);
   return (
     <section className="map" aria-label={t("map.title")}>
       <div className="ground" ref={place} />
-      {ground?.imageComing && <p className="note high" role="status">{t("map.coming")}</p>}
+      {ground?.imageComing && <p className="note corner" role="status">{t(found.image ? "map.sharper" : "map.coming")}</p>}
     </section>
   );
 }

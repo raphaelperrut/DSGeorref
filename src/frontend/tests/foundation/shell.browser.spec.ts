@@ -105,3 +105,46 @@ test("the example lot is reviewed by keyboard alone, and nothing is sent", async
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/pratica-celular.png` });
   expect(sent).toEqual([]);
 });
+
+// What the Owner saw in a real lot (27/12/2026): the photo before stayed on the map under the name of the next one.
+test("the review never shows the photo before under the name of the next one", async ({ page }) => {
+  const lot = "01a2b593-4a33-7f9e-a626-2f90e25ee8f3", at = { a: -49, b: -48.9 }, square = (west: number) => [[west, -17], [west + 0.2, -17], [west + 0.2, -17.2], [west, -17.2]];
+  const dots = await page.evaluate(() => ["#ff0000", "#0000ff"].map(color => {
+    const canvas = document.createElement("canvas"), pen = canvas.getContext("2d")!;
+    canvas.width = canvas.height = 8; pen.fillStyle = color; pen.fillRect(0, 0, 8, 8);
+    return canvas.toDataURL("image/png").split(",")[1] ?? "";
+  }));
+  let release = () => {};
+  const held = new Promise<void>(done => { release = done; }), decided: string[] = [];
+  const queued = (name: string) => ({ name, doubts: [], urgency: 0.5, neighboursMeters: null,
+    review: decided.includes(name) ? { decision: "approved", by: "Ana", at: "2026-12-27T20:00:00Z", number: 1 } : null });
+  await enter(page);
+  await page.route("**/api/v1/projects/p", route => route.fulfill({ json: { data: { projectId: "p", name: "Projeto", role: "owner" } } }));
+  await page.route(url => url.pathname.includes(`/lots/${lot}`), async route => {
+    const url = new URL(route.request().url()), name = url.searchParams.get("name"), what = url.pathname.split(`/lots/${lot}`)[1];
+    if (what === "/photo-image") { if (name === "b") await held; return route.fulfill({ contentType: "image/png", body: Buffer.from(dots[name === "b" ? 1 : 0] ?? "", "base64") }); }
+    if (route.request().method() === "POST") { decided.push((route.request().postDataJSON() as { photo: string }).photo); return route.fulfill({ json: { data: queued("a").review } }); }
+    const data = what === "/map" ? { photos: Object.entries(at).map(([photo, west]) => ({ name: photo, outline: square(west), state: "georeferenced" })), image: null, imageComing: false, area: null }
+      : what === "/review" ? { photos: ["a", "b"].map(queued), folder: "ready" }
+        : what === "/review-ground" ? { image: null, imageComing: true } : { lotId: lot, projectId: "p", name: "Lote 1", state: "succeeded" };
+    return route.fulfill({ json: { data } });
+  });
+  const seen = () => page.evaluate(() => { // how many points of each colour are on the map
+    const all = { red: 0, blue: 0 };
+    for (const canvas of document.querySelectorAll<HTMLCanvasElement>(".ground canvas")) {
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      for (let k = 0; k < data.length; k += 400) if ((data[k + 3] ?? 0) > 60) { if ((data[k] ?? 0) > 200) all.red += 1; if ((data[k + 2] ?? 0) > 200) all.blue += 1; }
+    }
+    return all;
+  });
+  await page.goto(`/lotes/${lot}/revisao`);
+  await expect(page.getByRole("heading", { name: "a", exact: true })).toBeVisible();
+  await expect.poll(async () => (await seen()).red).toBeGreaterThan(50);
+  await expect(page.getByText("Preparando a imagem de satélite…")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/revisao.png` });
+  await page.getByRole("button", { name: "Aprovar" }).click();
+  await expect(page.getByRole("heading", { name: "b", exact: true })).toBeVisible();
+  await expect.poll(async () => (await seen()).red).toBe(0);
+  release();
+  await expect.poll(async () => (await seen()).blue).toBeGreaterThan(50);
+});

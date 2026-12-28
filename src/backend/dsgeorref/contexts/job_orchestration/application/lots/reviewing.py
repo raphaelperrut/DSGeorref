@@ -5,7 +5,7 @@ made it and when. The output folder follows: it is made again, by the script tha
 the refused photos out of the georeferenced ones. No file is deleted and no verdict is changed.
 """
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -17,6 +17,7 @@ from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 from .ports import LotAuthorizer, LotStore, LotUnitOfWork, Record, Server
 
 DECIDE = "post_lots_lotid_review"
+AHEAD = 4  # photos whose satellite image is made before the person gets to them
 
 
 class ReviewedDelivery(Protocol):
@@ -42,6 +43,11 @@ class Folder(Protocol):
 def latest(store: LotStore, lot_id: UUID) -> dict[str, Record]:
     """The last decision on each photo."""
     return {row["photo"]: row for row in store.reviews(lot_id)}
+
+
+def corners(ground: Sequence[float]) -> list[list[float]]:
+    west, south, east, north = ground
+    return [[west, south], [east, south], [east, north], [west, north]]
 
 
 def last_of(decisions: Mapping[str, Record]) -> int | None:
@@ -77,7 +83,16 @@ class LotReviews:
                 why = review.doubts(verdict, known.get("neighbours_m"), self.neighbours_m)
                 rows.append({"name": name, **why, "neighbours_m": known.get("neighbours_m"),
                              "review": decisions.get(name)})  # fmt: skip
-        return {"photos": review.queue(rows), "folder": self.folder.state(lot, last_of(decisions))}
+        photos = review.queue(rows)
+        self._ahead(lot, [row["name"] for row in photos if row["review"] is None][:AHEAD])
+        return {"photos": photos, "folder": self.folder.state(lot, last_of(decisions))}
+
+    def _ahead(self, lot: Record, names: list[str]) -> None:
+        """Each image takes a while: the next ones are asked for while a person looks at one."""
+        facts, mosaic = self._facts(lot), Path(self.server().paths["mosaic"])
+        for name in names:
+            if ground := facts[name].get("ground"):
+                self.images.near(Path(lot["output_path"]), name, corners(ground), mosaic)
 
     def _facts(self, lot: Record) -> dict[str, Mapping[str, Any]]:
         found = self.delivery.facts(lot["output_path"]) if lot["state"] == "succeeded" else None
@@ -97,10 +112,9 @@ class LotReviews:
 
     def ground(self, credential: Any, lot_id: UUID, name: str) -> Record:
         """The satellite image under one photo, and whether it is still being made."""
-        output, (west, south, east, north) = self._photo(credential, lot_id, name)
-        corners = [[west, south], [east, south], [east, north], [west, north]]
+        output, ground = self._photo(credential, lot_id, name)
         mosaic = Path(self.server().paths["mosaic"])
-        return self.images.near(output, name, corners, mosaic)
+        return self.images.near(output, name, corners(ground), mosaic)
 
     def ground_image(self, credential: Any, lot_id: UUID, name: str) -> Path:
         output, _ = self._photo(credential, lot_id, name)
