@@ -139,6 +139,7 @@ class CatalogueFetch:
             return []
         prefixes = self.catalogues[source.source_id].id_prefixes
         found = provider.search(box, when)
+        self._note(source.source_id).problems += found.problems
         return [
             self._scene(source, item)
             for item in found.items

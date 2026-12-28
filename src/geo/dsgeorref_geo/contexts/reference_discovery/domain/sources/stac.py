@@ -10,6 +10,8 @@ product), its asset class, the CRSs the system accepts from it and the paging li
 (`bdc:size`, when given) and SHA-256 (from `checksum:multihash`, when it is a SHA2-256);
 with the cloud cover (`eo:cloud_cover`) and the footprint the scene search uses (EPIC-059).
 In 1.1.0, `download_twin` gives another address of the same files (EPIC-101, ADR-075 D15).
+In 1.2.0, `cloud_catalogue` names the catalogue that says how cloudy the same scenes are, for
+a collection that does not (ADR-075 D19); a scene is the same by its date, path and row.
 The CRS an item declares (`proj:code` or `proj:epsg`, on the asset or the item) must be
 one the configuration accepts, or the item is skipped with the reason; an item that
 declares none is accepted here and its file is checked after download (the INPE declares
@@ -28,7 +30,7 @@ from .errors import SourceError
 from .policy import ID, keys
 
 STAC_VERSION = "1.0.0"
-STAC_VERSIONS = (STAC_VERSION, "1.1.0")  # the second with download_twin
+STAC_VERSIONS = (STAC_VERSION, "1.1.0", "1.2.0")  # + download_twin, + cloud_catalogue
 KEYS = (
     "schema_version",
     "capabilities",
@@ -47,6 +49,10 @@ SHA2_256 = re.compile(r"^1220([a-f0-9]{64})$")  # multihash: code 0x12, length 0
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 Point = tuple[float, float]
 TWIN = ("from", "to", "email_env")
+CLOUDS = ("api_root", "collection")
+PASS = re.compile(
+    r"(?<!\d)(\d{8})_(\d{3})_(\d{3})(?!\d)"
+)  # date, path and row, in an id of the INPE
 
 
 @dataclass(frozen=True)
@@ -65,6 +71,14 @@ class Twin:
 
 
 @dataclass(frozen=True)
+class CloudCatalogue:
+    """The catalogue with the cloud cover of the same scenes (1.2.0)."""
+
+    api_root: str
+    collection: str
+
+
+@dataclass(frozen=True)
 class StacConfig:
     capabilities: ProviderCapabilities
     api_root: str
@@ -75,6 +89,7 @@ class StacConfig:
     page_limit: int
     max_pages: int
     twin: Twin | None = None
+    clouds: CloudCatalogue | None = None
 
 
 @dataclass(frozen=True)
@@ -118,13 +133,24 @@ def _twin(value: Any) -> Twin | None:
     return Twin(t["from"], t["to"], t["email_env"])
 
 
+def _clouds(value: Any) -> CloudCatalogue | None:
+    if value is None:
+        return None
+    c = keys(value, CLOUDS, "catálogo da nuvem")
+    root, collection = c["api_root"], c["collection"]
+    known = isinstance(root, str) and root.startswith("https://") and not root.endswith("/")
+    if not known or not isinstance(collection, str) or not NAME.match(collection):
+        raise SourceError("catálogo da nuvem: api_root ou collection malformados")
+    return CloudCatalogue(root, collection)
+
+
 def parse_stac_config(document: Any) -> StacConfig:
     w = "provider STAC"
     version = document.get("schema_version") if isinstance(document, Mapping) else None
     if version not in STAC_VERSIONS:
         raise SourceError(f"{w}: schema_version deve ser {' ou '.join(STAC_VERSIONS)}")
-    wanted = KEYS if version == "1.0.0" else (*KEYS, "download_twin")
-    c: Mapping[str, Any] = keys(document, wanted, w)
+    added = ("download_twin", "cloud_catalogue")[: STAC_VERSIONS.index(version)]
+    c: Mapping[str, Any] = keys(document, (*KEYS, *added), w)
     capabilities = parse_capabilities(c["capabilities"])
     if not _well_formed(c):
         raise SourceError(f"{w}: configuração malformada")
@@ -140,6 +166,7 @@ def parse_stac_config(document: Any) -> StacConfig:
         c["page_limit"],
         c["max_pages"],
         _twin(c.get("download_twin")),
+        _clouds(c.get("cloud_catalogue")),
     )
 
 
@@ -196,6 +223,29 @@ def _item(feature: Any, config: StacConfig) -> StacItem | str:
 def _cloud(value: Any) -> float | None:
     number = isinstance(value, int | float) and not isinstance(value, bool)
     return float(value) if number and 0 <= value <= 100 else None
+
+
+def pass_of(item_id: str) -> tuple[str, int, int] | None:
+    """The date, the path and the row in the id of a scene."""
+    found = PASS.search(item_id)
+    return (found[1], int(found[2]), int(found[3])) if found else None
+
+
+def parse_clouds(page: Any) -> tuple[dict[tuple[str, int, int], float], int, int]:
+    """One page of the cloud catalogue: the cloud of each pass, the scenes in it and in all."""
+    if not isinstance(page, Mapping) or not isinstance(page.get("features"), list):
+        raise SourceError("catálogo da nuvem: resposta sem features")
+    found = {}
+    for feature in page["features"]:
+        told = feature.get("properties") if isinstance(feature, Mapping) else None
+        told = told if isinstance(told, Mapping) else {}
+        cloud, when = _cloud(told.get("cloud_cover")), str(told.get("datetime") or "")[:10]
+        path, row = told.get("path"), told.get("row")
+        if cloud is not None and isinstance(path, int) and isinstance(row, int):
+            found[when.replace("-", ""), path, row] = cloud
+    matched = (page.get("context") or {}).get("matched")
+    many = len(page["features"])
+    return found, many, matched if isinstance(matched, int) else many
 
 
 def _footprint(feature: Mapping[str, Any], box: tuple[float, ...]) -> tuple[Point, ...]:

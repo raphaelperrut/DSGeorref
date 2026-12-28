@@ -72,10 +72,18 @@ def test_the_configuration_follows_its_contract() -> None:
         wrong["download_twin"] |= change
         with pytest.raises(src.SourceError):
             src.parse_stac_config(wrong)
+    for change in ({"api_root": "http://www.dgi.inpe.br/lgi-stac"}, {"collection": "a b"}):
+        wrong = copy.deepcopy(_config())
+        wrong["cloud_catalogue"] |= change
+        with pytest.raises(src.SourceError):
+            src.parse_stac_config(wrong)
     old = _config() | {"schema_version": "1.0.0"}
     assert not validator.is_valid(old)
     with pytest.raises(src.SourceError):
         src.parse_stac_config(old)
+    del old["cloud_catalogue"]
+    before = old | {"schema_version": "1.1.0"}
+    assert validator.is_valid(before) and src.parse_stac_config(before).clouds is None
     del old["download_twin"]
     assert validator.is_valid(old) and src.parse_stac_config(old).twin is None
 

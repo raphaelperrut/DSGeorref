@@ -9,7 +9,7 @@ them), `aquisicao.json` (the ledger, ADR-069) and `cenas/SCENE/` with the files.
 
 Nobody is there to answer, so only what the acquisition policy gets by itself is downloaded
 (mode `automatic`): free, authorised, of known size, within its limits. --months keeps the
-scenes of those months: a catalogue that does not say how cloudy a scene is (the CBERS-4A) is
+scenes of those months: even with the cloud of each scene told (ADR-075 D19), the CBERS-4A is
 better searched in the dry season. A download that fails is tried again; a scene that cannot be
 had is left out, never the lot. Called again, it keeps the choice and what is already there.
 Exit 0 every scene here and every photo under one; 3 something is missing (`references` lists

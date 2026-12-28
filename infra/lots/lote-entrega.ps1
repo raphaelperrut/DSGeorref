@@ -84,7 +84,7 @@ New-Item -ItemType Directory -Force $Referencias | Out-Null
 $Cenas = @()
 for ($vez = 1; $vez -le 6; $vez++) {
     Write-Host "== lot-references (tentativa $vez de 6) -> $Referencias"
-    & $Py -m dsgeorref ops lot-references $Posicoes --decade $Decada --profile "infra\discovery-profiles\referencia-cbers-0.1.0.json" --catalogues "infra\sources\busca-de-cenas\catalogos-de-cenas.json" --policy "infra\sources\busca-de-cenas\egress-policy-cenas-inteiras.json" --acquisition-policy "infra\discovery-profiles\aquisicao-automatica-0.1.0.json" --out $Referencias --lot-id $Lote --months 5 9 | Out-File -Encoding utf8 "$Referencias\resumo.json"
+    & $Py -m dsgeorref ops lot-references $Posicoes --decade $Decada --profile "infra\discovery-profiles\referencia-cbers-0.2.0.json" --catalogues "infra\sources\busca-de-cenas\catalogos-de-cenas.json" --policy "infra\sources\busca-de-cenas\egress-policy-cenas-inteiras.json" --acquisition-policy "infra\discovery-profiles\aquisicao-automatica-0.1.0.json" --out $Referencias --lot-id $Lote --months 5 9 | Out-File -Encoding utf8 "$Referencias\resumo.json"
     if ($LASTEXITCODE -eq 1) { throw "lot-references: veja $Referencias\resumo.json" }
     $achadas = Get-Content -Raw -Encoding utf8 "$Referencias\resumo.json" | ConvertFrom-Json
     $Cenas = @($achadas.references)

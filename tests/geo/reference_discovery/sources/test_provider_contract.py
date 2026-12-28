@@ -61,7 +61,7 @@ def stac(mirror: str, tmp_path: Path, mode: str, audit: AuditLog | None = None) 
     document = _load(INPE / "stac-provider.json")
     for capability in ("search", "metadata", "download"):
         document["capabilities"]["capabilities"][capability] = {"hosts": [HOST]}
-    config = replace(src.parse_stac_config(document), api_root=f"{base}/bdc/stac/v1")
+    config = replace(src.parse_stac_config(document), api_root=f"{base}/bdc/stac/v1", clouds=None)
     return StacProvider(config, policy(mode, ["inpe-bdc"]), tmp_path, resolver, audit)
 
 

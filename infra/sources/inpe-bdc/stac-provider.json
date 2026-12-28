@@ -1,5 +1,5 @@
 {
-  "schema_version": "1.1.0",
+  "schema_version": "1.2.0",
   "capabilities": {
     "schema_version": "1.1.0",
     "provider_id": "inpe-bdc",
@@ -8,7 +8,8 @@
     "capabilities": {
       "search": {
         "hosts": [
-          "data.inpe.br"
+          "data.inpe.br",
+          "www.dgi.inpe.br"
         ]
       },
       "metadata": {
@@ -72,5 +73,9 @@
     "from": "https://data.inpe.br/bdc/data/CB4A-WPM-L4-DN/",
     "to": "https://www.dgi.inpe.br/api/download/TIFF/CBERS4A/",
     "email_env": "DSGEOREF_INPE_EMAIL"
+  },
+  "cloud_catalogue": {
+    "api_root": "https://www.dgi.inpe.br/lgi-stac",
+    "collection": "CBERS4A_WPM_L4_DN"
   }
 }

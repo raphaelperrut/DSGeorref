@@ -10,7 +10,15 @@ from .errors import SourceError
 from .mirror import MIRROR_VERSION, LocalMirror, Tile, parse_mirror
 from .policy import POLICY_VERSION, EgressPolicy, Limits, parse_policy
 from .rights import DATA_KINDS, Encoding, Rights
-from .stac import STAC_VERSION, StacConfig, StacItem, parse_page, parse_stac_config
+from .stac import (
+    STAC_VERSION,
+    StacConfig,
+    StacItem,
+    parse_clouds,
+    parse_page,
+    parse_stac_config,
+    pass_of,
+)
 
 __all__ = [
     "CAPABILITIES_VERSION",
@@ -39,8 +47,10 @@ __all__ = [
     "held",
     "parse_capabilities",
     "parse_catalog",
+    "parse_clouds",
     "parse_mirror",
     "parse_page",
     "parse_policy",
     "parse_stac_config",
+    "pass_of",
 ]
