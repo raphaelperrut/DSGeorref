@@ -1,0 +1,71 @@
+{
+ "type": "FeatureCollection",
+ "context": {
+  "page": 1,
+  "limit": 1000,
+  "matched": 6,
+  "returned": 6
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "id": "CBERS4A_WPM20712920250712ETC2",
+   "properties": {
+    "datetime": "2025-07-12T13:21:44",
+    "path": 207,
+    "row": 129,
+    "cloud_cover": 0
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "CBERS4A_WPM20713020250712ETC2",
+   "properties": {
+    "datetime": "2025-07-12T13:21:44",
+    "path": 207,
+    "row": 130,
+    "cloud_cover": 10
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "CBERS4A_WPM20713120250712ETC2",
+   "properties": {
+    "datetime": "2025-07-12T13:21:44",
+    "path": 207,
+    "row": 131,
+    "cloud_cover": 30
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "CBERS4A_WPM20713220250712ETC2",
+   "properties": {
+    "datetime": "2025-07-12T13:21:44",
+    "path": 207,
+    "row": 132,
+    "cloud_cover": 70
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "CBERS4A_WPM20812920250712ETC2",
+   "properties": {
+    "datetime": "2025-07-12T13:21:44",
+    "path": 208,
+    "row": 129,
+    "cloud_cover": 0
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "CBERS4A_WPM20813020250712ETC2",
+   "properties": {
+    "datetime": "2025-07-12T13:21:44",
+    "path": 208,
+    "row": 130,
+    "cloud_cover": 20
+   }
+  }
+ ]
+}

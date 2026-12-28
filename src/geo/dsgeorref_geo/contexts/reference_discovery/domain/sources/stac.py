@@ -10,6 +10,8 @@ product), its asset class, the CRSs the system accepts from it and the paging li
 (`bdc:size`, when given) and SHA-256 (from `checksum:multihash`, when it is a SHA2-256);
 with the cloud cover (`eo:cloud_cover`) and the footprint the scene search uses (EPIC-059).
 In 1.1.0, `download_twin` gives another address of the same files (EPIC-101, ADR-075 D15).
+In 1.2.0, `cloud_catalogue` names the catalogue that says how cloudy the same scenes are, for
+a collection that does not (ADR-075 D19); a scene is the same by its date, path and row.
 The CRS an item declares (`proj:code` or `proj:epsg`, on the asset or the item) must be
 one the configuration accepts, or the item is skipped with the reason; an item that
 declares none is accepted here and its file is checked after download (the INPE declares
@@ -24,11 +26,12 @@ from urllib.parse import urlencode
 
 from .availability import Offer
 from .capabilities import ProviderCapabilities, parse_capabilities
+from .clouds import NAME, CloudCatalogue, cloud_of, parse_cloud_catalogue
 from .errors import SourceError
 from .policy import ID, keys
 
 STAC_VERSION = "1.0.0"
-STAC_VERSIONS = (STAC_VERSION, "1.1.0")  # the second with download_twin
+STAC_VERSIONS = (STAC_VERSION, "1.1.0", "1.2.0")  # + download_twin, + cloud_catalogue
 KEYS = (
     "schema_version",
     "capabilities",
@@ -42,7 +45,6 @@ KEYS = (
 )
 EPSG = re.compile(r"^EPSG:[0-9]{4,6}$")
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}$")
-NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 SHA2_256 = re.compile(r"^1220([a-f0-9]{64})$")  # multihash: code 0x12, length 0x20
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 Point = tuple[float, float]
@@ -75,6 +77,7 @@ class StacConfig:
     page_limit: int
     max_pages: int
     twin: Twin | None = None
+    clouds: CloudCatalogue | None = None
 
 
 @dataclass(frozen=True)
@@ -123,8 +126,8 @@ def parse_stac_config(document: Any) -> StacConfig:
     version = document.get("schema_version") if isinstance(document, Mapping) else None
     if version not in STAC_VERSIONS:
         raise SourceError(f"{w}: schema_version deve ser {' ou '.join(STAC_VERSIONS)}")
-    wanted = KEYS if version == "1.0.0" else (*KEYS, "download_twin")
-    c: Mapping[str, Any] = keys(document, wanted, w)
+    added = ("download_twin", "cloud_catalogue")[: STAC_VERSIONS.index(version)]
+    c: Mapping[str, Any] = keys(document, (*KEYS, *added), w)
     capabilities = parse_capabilities(c["capabilities"])
     if not _well_formed(c):
         raise SourceError(f"{w}: configuração malformada")
@@ -140,6 +143,7 @@ def parse_stac_config(document: Any) -> StacConfig:
         c["page_limit"],
         c["max_pages"],
         _twin(c.get("download_twin")),
+        parse_cloud_catalogue(c.get("cloud_catalogue")),
     )
 
 
@@ -189,13 +193,8 @@ def _item(feature: Any, config: StacConfig) -> StacItem | str:
     bbox = feature.get("bbox")
     box = tuple(float(v) for v in bbox) if isinstance(bbox, list) else ()
     when = when if isinstance(when, str) else None
-    cloud = _cloud(properties.get("eo:cloud_cover"))
+    cloud = cloud_of(properties.get("eo:cloud_cover"))
     return StacItem(feature["id"], when, box, offer, cloud, _footprint(feature, box))
-
-
-def _cloud(value: Any) -> float | None:
-    number = isinstance(value, int | float) and not isinstance(value, bool)
-    return float(value) if number and 0 <= value <= 100 else None
 
 
 def _footprint(feature: Mapping[str, Any], box: tuple[float, ...]) -> tuple[Point, ...]:

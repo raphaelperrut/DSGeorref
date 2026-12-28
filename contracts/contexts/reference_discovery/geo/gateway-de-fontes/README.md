@@ -201,7 +201,10 @@ O registro real do FathomDEM está em `infra/sources/fathomdem/provider-capabili
   de cada item;
 - `class_id`;
 - `supported_crs`: os CRS aceitos desse provider;
-- `page_limit` e `max_pages`.
+- `page_limit` e `max_pages`;
+- desde a 1.1.0, `download_twin`: outro endereço dos mesmos arquivos (ADR-075 D15);
+- desde a 1.2.0, `cloud_catalogue`: o catálogo que informa a nuvem das mesmas cenas, quando
+  o da coleção não informa (ADR-075 D19).
 
 O registro real fica em `infra/sources/inpe-bdc/`: o STAC do INPE (Brazil Data Cube),
 coleção `CB4A-WPM-L4-DN-1`, só a pancromática `BAND0` (2 m), nunca o produto fundido.

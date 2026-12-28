@@ -47,6 +47,7 @@ GEOJSON = {"Content-Type": "application/geo+json"}
 ROUTES = {
     "/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1/items": "stac-inpe-pagina-1.json",
     "/bdc/stac/v1/collections/CB4A-WPM-L4-DN-1/items-pagina-2": "stac-inpe-pagina-2.json",
+    "/lgi-stac/collections/CBERS4A_WPM_L4_DN/items": "stac-inpe-nuvem.json",
     "/bdc/stac/v1/collections/landsat-2/items": "stac-bdc-landsat-pagina.json",
     "/stac-server/collections/landsat-c2l1/items": "stac-usgs-mss-pagina.json",
 }
@@ -95,7 +96,10 @@ def _config(path: Path, base: str) -> src.StacConfig:
         document["capabilities"]["capabilities"][capability] = {"hosts": [HOST]}
     config = src.parse_stac_config(document)
     root = config.api_root.split("/", 3)[3]
-    return replace(config, api_root=f"{base}/{root}")
+    clouds = config.clouds and replace(
+        config.clouds, api_root=f"{base}/{config.clouds.api_root.split('/', 3)[3]}"
+    )
+    return replace(config, api_root=f"{base}/{root}", clouds=clouds)
 
 
 def _policy(**changes: Any) -> src.EgressPolicy:
