@@ -95,6 +95,26 @@
   ],
   "asset_records": [
     {
+      "path": "docs/01-product/telas/busca-nacional.webp",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "path": "docs/01-product/telas/historico.webp",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "path": "docs/01-product/telas/lote-andamento.webp",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "path": "docs/01-product/telas/resultado.webp",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "path": "docs/01-product/telas/revisao.webp",
+      "license": "CC-BY-4.0"
+    },
+    {
       "path": "src/ai/dsgeorref_ai/contexts/ai_recovery/adapters/onnx/dual_softmax_share.onnx",
       "license": "AGPL-3.0-or-later"
     },

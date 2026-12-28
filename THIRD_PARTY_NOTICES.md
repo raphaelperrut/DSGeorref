@@ -38,3 +38,13 @@ The generated OpenAPI client includes the Fetch runtime from @hey-api/openapi-ts
 
 The machine-readable source of this table and its input manifests is
 `docs/03-engineering/contexts/engineering_governance/license-citation-cff-contribuicao-dco-cla-e-gate-de-pu/dependency-inventory.json`.
+
+## Telas do README
+
+As imagens em `docs/01-product/telas/` são capturas do próprio sistema, sob CC-BY-4.0. O material de terceiros que aparece nelas continua com os seus termos:
+
+- mapas de ruas: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright);
+- imagens CBERS-4A: INPE;
+- imagens Landsat: cortesia do U.S. Geological Survey;
+- fotografias aéreas AST-10 (década de 1960), já ortorretificadas: publicadas com autorização do responsável pelo projeto; a correção do relevo usou o FathomDEM, sob CC BY-NC-SA 4.0;
+- brasão da Diretoria de Serviço Geográfico: identificação institucional, fora da licença das capturas.

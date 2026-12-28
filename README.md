@@ -13,13 +13,60 @@ O DSGeorref roda num servidor da própria organização e é usado pelo navegado
 5. **Usa as fotos vizinhas** já prontas para posicionar as que faltam.
 6. **Entrega** uma pasta com as GeoTIFFs, os relatórios, a tabela de todas as fotos e um PDF para a caixa das originais. As fotos em dúvida ficam para uma pessoa aprovar ou recusar, sobre a imagem de satélite.
 
-Num lote de 14 fotos da década de 1960, sem dizer onde elas caem, a busca no Brasil inteiro levou 20 minutos até a folha certa, em Piracanjuba (GO).
+## Um lote real, do começo ao fim
+
+São 14 fotografias aéreas AST-10, da década de 1960, sem nenhuma coordenada e sem dizer ao sistema onde elas caem. O lote rodou em 27/12/2026, pelas telas, num computador com Windows e placa de vídeo.
+
+**1. A busca no Brasil inteiro.** As fotos, já juntas num mosaico, são comparadas com 3.055 folhas. A folha 2336, em Goiás, se destaca.
+
+![Tela do lote durante a busca: mapa do Brasil dividido em folhas, com 1.805 de 3.055 já vistas e a melhor delas marcada em Goiás](docs/01-product/telas/busca-nacional.webp)
+
+**2. O casamento com as imagens de satélite.** Cada foto passa de lugar provável (tracejado) a georreferenciada (verde).
+
+![Tela do lote em andamento: 11 de 14 fotos georreferenciadas sobre o mapa de ruas, na região de Piracanjuba](docs/01-product/telas/lote-andamento.webp)
+
+**3. O resultado.** As 14 fotos no lugar, cada uma com a precisão estimada e a imagem que serviu de referência.
+
+![Tela do resultado: as 14 fotos sobre a imagem de satélite, a lista das fotos e o cartão de uma delas, com precisão estimada de cerca de 28 metros](docs/01-product/telas/resultado.webp)
+
+**4. A revisão.** Oito ficaram prontas sozinhas. As outras seis foram para uma pessoa, que compara a foto com o satélite e aprova ou recusa. As seis foram aprovadas.
+
+![Tela da revisão: uma foto de 1964 semitransparente sobre a imagem de satélite, com o controle deslizante e os botões Recusar e Aprovar](docs/01-product/telas/revisao.webp)
+
+**5. O histórico.** Pelo número da folha se acha o lote, a área no mapa e a pasta com os arquivos.
+
+![Tela do histórico: busca pela folha 2336, contorno do lote no mapa e o endereço da pasta de saída](docs/01-product/telas/historico.webp)
+
+| Etapa | Tempo |
+|---|---:|
+| Juntar as fotos num mosaico | 4 min |
+| Procurar o lugar no Brasil inteiro | 21 min |
+| Baixar as imagens de satélite | 6 min |
+| Casar as fotos com as imagens | 1 h 1 min |
+| Usar as fotos vizinhas nas que faltam | 3 min |
+| Montar a pasta de saída | menos de 1 min |
+
+É um lote só: os tempos e o resultado mudam com as fotos, a região, a internet e o computador.
+
+## Imagens de referência e licenças
+
+As imagens de satélite usadas como referência estão disponíveis de graça na internet:
+
+- **Landsat**, do USGS;
+- **CBERS-4A**, do INPE, com cadastro;
+- **SPOT 1 a 5**, do CNES (programa SPOT World Heritage), com cadastro e crédito ao CNES. São usadas quando a pessoa já baixou as cenas.
+
+As ortofotos levam a licença do modelo de terreno usado para corrigir o relevo. Com o FathomDEM, é a CC BY-NC-SA 4.0: podem ser distribuídas com crédito, sem uso comercial e sob a mesma licença. A página de resultados de cada lote traz os créditos e as condições.
+
+As telas acima mostram fotografias AST-10, publicadas aqui com autorização do responsável pelo projeto, imagens do INPE e do USGS e mapas © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Veja os [avisos de terceiros](THIRD_PARTY_NOTICES.md#telas-do-readme).
+
+## Precisão e instalação
 
 Os números de precisão são medidos contra as imagens de satélite, não no terreno: servem para comparar e triar, não para enquadrar um produto em norma. Para instalar, veja [infra/server](infra/server/README.md); para rodar pelo PowerShell, [infra/lots](infra/lots/README.md).
 
 ## Etapa atual e próximos passos
 
-Os sprints 1 a 8 estão concluídos, cada um com a sua tag. O sprint 9, das telas, está no fim: falta a prova com um lote real, do começo ao fim, pelas telas. O guia do usuário fica dentro do sistema, em Guia. Depois vêm os resultados versionados e reproduzíveis (10), a operação, a segurança e as cópias de segurança (11), e a instalação e a publicação da versão 1.0 (12). O estado de cada épico está nas [issues](https://github.com/raphaelperrut/DSGeorref/issues).
+Os sprints 1 a 8 estão concluídos, cada um com a sua tag. O sprint 9, das telas, foi provado em 27/12/2026 com o lote real mostrado acima. O guia do usuário fica dentro do sistema, em Guia. Depois vêm os resultados versionados e reproduzíveis (10), a operação, a segurança e as cópias de segurança (11), e a instalação e a publicação da versão 1.0 (12). O estado de cada épico está nas [issues](https://github.com/raphaelperrut/DSGeorref/issues).
 
 ## Visão geral
 
