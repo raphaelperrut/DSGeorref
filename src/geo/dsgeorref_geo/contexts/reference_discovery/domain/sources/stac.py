@@ -26,6 +26,7 @@ from urllib.parse import urlencode
 
 from .availability import Offer
 from .capabilities import ProviderCapabilities, parse_capabilities
+from .clouds import NAME, CloudCatalogue, cloud_of, parse_cloud_catalogue
 from .errors import SourceError
 from .policy import ID, keys
 
@@ -44,15 +45,10 @@ KEYS = (
 )
 EPSG = re.compile(r"^EPSG:[0-9]{4,6}$")
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}$")
-NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 SHA2_256 = re.compile(r"^1220([a-f0-9]{64})$")  # multihash: code 0x12, length 0x20
 HEX64 = re.compile(r"^[a-f0-9]{64}$")
 Point = tuple[float, float]
 TWIN = ("from", "to", "email_env")
-CLOUDS = ("api_root", "collection")
-PASS = re.compile(
-    r"(?<!\d)(\d{8})_(\d{3})_(\d{3})(?!\d)"
-)  # date, path and row, in an id of the INPE
 
 
 @dataclass(frozen=True)
@@ -68,14 +64,6 @@ class Twin:
         if not email or not EMAIL.match(email) or not url.startswith(self.old):
             return None
         return f"{self.new}{url.removeprefix(self.old)}?{urlencode({'email': email})}"
-
-
-@dataclass(frozen=True)
-class CloudCatalogue:
-    """The catalogue with the cloud cover of the same scenes (1.2.0)."""
-
-    api_root: str
-    collection: str
 
 
 @dataclass(frozen=True)
@@ -133,17 +121,6 @@ def _twin(value: Any) -> Twin | None:
     return Twin(t["from"], t["to"], t["email_env"])
 
 
-def _clouds(value: Any) -> CloudCatalogue | None:
-    if value is None:
-        return None
-    c = keys(value, CLOUDS, "catálogo da nuvem")
-    root, collection = c["api_root"], c["collection"]
-    known = isinstance(root, str) and root.startswith("https://") and not root.endswith("/")
-    if not known or not isinstance(collection, str) or not NAME.match(collection):
-        raise SourceError("catálogo da nuvem: api_root ou collection malformados")
-    return CloudCatalogue(root, collection)
-
-
 def parse_stac_config(document: Any) -> StacConfig:
     w = "provider STAC"
     version = document.get("schema_version") if isinstance(document, Mapping) else None
@@ -166,7 +143,7 @@ def parse_stac_config(document: Any) -> StacConfig:
         c["page_limit"],
         c["max_pages"],
         _twin(c.get("download_twin")),
-        _clouds(c.get("cloud_catalogue")),
+        parse_cloud_catalogue(c.get("cloud_catalogue")),
     )
 
 
@@ -216,36 +193,8 @@ def _item(feature: Any, config: StacConfig) -> StacItem | str:
     bbox = feature.get("bbox")
     box = tuple(float(v) for v in bbox) if isinstance(bbox, list) else ()
     when = when if isinstance(when, str) else None
-    cloud = _cloud(properties.get("eo:cloud_cover"))
+    cloud = cloud_of(properties.get("eo:cloud_cover"))
     return StacItem(feature["id"], when, box, offer, cloud, _footprint(feature, box))
-
-
-def _cloud(value: Any) -> float | None:
-    number = isinstance(value, int | float) and not isinstance(value, bool)
-    return float(value) if number and 0 <= value <= 100 else None
-
-
-def pass_of(item_id: str) -> tuple[str, int, int] | None:
-    """The date, the path and the row in the id of a scene."""
-    found = PASS.search(item_id)
-    return (found[1], int(found[2]), int(found[3])) if found else None
-
-
-def parse_clouds(page: Any) -> tuple[dict[tuple[str, int, int], float], int, int]:
-    """One page of the cloud catalogue: the cloud of each pass, the scenes in it and in all."""
-    if not isinstance(page, Mapping) or not isinstance(page.get("features"), list):
-        raise SourceError("catálogo da nuvem: resposta sem features")
-    found = {}
-    for feature in page["features"]:
-        told = feature.get("properties") if isinstance(feature, Mapping) else None
-        told = told if isinstance(told, Mapping) else {}
-        cloud, when = _cloud(told.get("cloud_cover")), str(told.get("datetime") or "")[:10]
-        path, row = told.get("path"), told.get("row")
-        if cloud is not None and isinstance(path, int) and isinstance(row, int):
-            found[when.replace("-", ""), path, row] = cloud
-    matched = (page.get("context") or {}).get("matched")
-    many = len(page["features"])
-    return found, many, matched if isinstance(matched, int) else many
 
 
 def _footprint(feature: Mapping[str, Any], box: tuple[float, ...]) -> tuple[Point, ...]:

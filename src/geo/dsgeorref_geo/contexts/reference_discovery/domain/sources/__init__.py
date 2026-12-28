@@ -6,6 +6,7 @@ from .availability import STATES, Availability, Offer, decide, held
 from .budget import Budget
 from .capabilities import CAPABILITIES_VERSION, AssetClass, ProviderCapabilities, parse_capabilities
 from .catalog import CATALOG_VERSION, StaticCatalog, parse_catalog
+from .clouds import parse_clouds, pass_of
 from .errors import SourceError
 from .mirror import MIRROR_VERSION, LocalMirror, Tile, parse_mirror
 from .policy import POLICY_VERSION, EgressPolicy, Limits, parse_policy
@@ -14,10 +15,8 @@ from .stac import (
     STAC_VERSION,
     StacConfig,
     StacItem,
-    parse_clouds,
     parse_page,
     parse_stac_config,
-    pass_of,
 )
 
 __all__ = [
