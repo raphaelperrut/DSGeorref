@@ -43,6 +43,7 @@ export function doing(lot: Lot): string {
   const now = t(`step.${lot.doing}`), source = SOURCES.find(([word]) => lot.source?.includes(word))?.[1] ?? lot.source;
   const step = lot.stage !== "matching" || !source ? `${now.charAt(0).toUpperCase()}${now.slice(1)}`
     : lot.round ? t("step.round", { n: String(lot.round), source, doing: now }) : `${source}: ${now}`;
+  if (lot.total && lot.doing === "fetching") return t("step.percent", { step, done: String(lot.done ?? 0) }); // it counts percent
   return lot.total ? t("step.count", { step, done: String(lot.done ?? 0), total: String(lot.total) }) : step;
 }
 /** The number that matters most now, and what it counts. */

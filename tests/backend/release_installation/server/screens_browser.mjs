@@ -297,7 +297,8 @@ try {
   await page.waitForTimeout(500);
   await shot(page, "resultado");
   await photo("foto_2").getByText("Ver detalhes").click();
-  await photo("foto_2").getByText("715 de 900").waitFor();
+  await photo("foto_2").getByText("715", { exact: true }).waitFor();
+  await photo("foto_2").getByText("900", { exact: true }).waitFor();
   await photo("foto_2").getByText("DISK + LightGlue").waitFor();
   await photo("foto_2").getByRole("link", { name: /^O papel da IA/ }).waitFor();
   await shot(page, "resultado-detalhes");
