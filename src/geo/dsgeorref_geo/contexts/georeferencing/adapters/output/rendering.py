@@ -13,12 +13,17 @@ imagery resampling). No polynomial approximation, no raster reprojected twice.
   included. Outside, the bands are 0 and the mask says invalid; there is no nodata value,
   because 0 is a valid grey in the photo. The mask is written inside the COG and as its
   own file (`*.validity.tif`, 255 valid, 0 outside), on the same grid.
-- Work goes by strips of rows, so memory stays bounded whatever the output size.
+- Work goes by strips of rows (one row of the file's blocks), so memory stays bounded
+  whatever the output size. Each strip is cut into small pieces, sampled by several threads
+  of the same photo: every output pixel depends only on its own position, so the result is
+  the same with any number of threads.
 """
 
 import hashlib
+import os
 import warnings
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -36,7 +41,8 @@ from ...domain import output as out
 Locate = Callable[[NDArray[np.float64], NDArray[np.float64]], tuple[Any, Any]]
 
 CHUNK = 1 << 20
-STRIP_PIXELS = 2_000_000
+PIECE_PIXELS = 1 << 16
+MAX_THREADS = 12
 CV2_LIMIT = 32767
 DTYPES = ("uint8", "uint16", "float32")
 INTERPOLATION = {
@@ -124,9 +130,13 @@ def sample(
     return bands, np.where(valid, 255, 0).astype(np.uint8)
 
 
-def strips(grid: out.Grid) -> list[tuple[int, int]]:
-    step = max(1, STRIP_PIXELS // grid.width)
-    return [(r, min(r + step, grid.height)) for r in range(0, grid.height, step)]
+def threads() -> int:
+    """One processor is left for the rest of the computer."""
+    return max(1, min(MAX_THREADS, (os.cpu_count() or 1) - 1))
+
+
+def strips(first: int, last: int, step: int) -> list[tuple[int, int]]:
+    return [(r, min(r + step, last)) for r in range(first, last, step)]
 
 
 def write_intermediate(
@@ -152,24 +162,27 @@ def write_intermediate(
         "blockxsize": block,
         "blockysize": block,
         "compress": "DEFLATE",
+        "ZLEVEL": 1,  # it is read once, by the COG, and deleted
+        "NUM_THREADS": threads(),
         "BIGTIFF": "IF_SAFER",
     }
     valid_pixels = 0
+    piece = max(1, PIECE_PIXELS // grid.width)
+    kernel = out.kernels(profile).imagery
+
+    def work(rows: tuple[int, int]) -> tuple[NDArray[np.generic], NDArray[np.uint8]]:
+        return sample(photo, grid, homography, rows, kernel, to_technical, locate)
+
     with (
+        ThreadPoolExecutor(threads()) as pool,
         rasterio.Env(GDAL_TIFF_INTERNAL_MASK=True),
         rasterio.open(path, "w", **options) as dst,
     ):
         dst.colorinterp = photo.colorinterp
-        for first, last in strips(grid):
-            bands, mask = sample(
-                photo,
-                grid,
-                homography,
-                (first, last),
-                out.kernels(profile).imagery,
-                to_technical,
-                locate,
-            )
+        for first, last in strips(0, grid.height, block):
+            made = list(pool.map(work, strips(first, last, piece)))
+            bands = np.concatenate([b for b, _ in made], axis=1)
+            mask = np.concatenate([m for _, m in made], axis=0)
             window = Window(0, first, grid.width, last - first)
             dst.write(bands, window=window)
             dst.write_mask(mask, window=window)

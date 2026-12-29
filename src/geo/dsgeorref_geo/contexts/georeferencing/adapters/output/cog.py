@@ -8,6 +8,8 @@ overviews, block order); the validator checks the result independently.
   largest side is at most `overview_min_px`; the mask always DEFLATE.
 - Validity file: one 8-bit band, 255 valid and 0 outside the photo, same grid, DEFLATE,
   overviews by nearest (a mask is never averaged).
+- The blocks are compressed by several threads (`rendering.threads`); the bytes of the file
+  are the same with any number of them.
 - Tags DSGEOREF_* name the profile, the candidate, the photo and the grid kind.
 """
 
@@ -19,6 +21,7 @@ import rasterio
 from rasterio.shutil import copy
 
 from ...domain import output as out
+from .rendering import threads
 
 
 def _options(profile: out.OutputProfile, width: int, height: int, dtype: str) -> dict[str, object]:
@@ -29,6 +32,7 @@ def _options(profile: out.OutputProfile, width: int, height: int, dtype: str) ->
         "OVERVIEW_RESAMPLING": out.kernels(profile).imagery_overviews.upper(),
         "OVERVIEW_COUNT": out.overview_count(width, height, cog.overview_min_px),
         "BIGTIFF": "IF_SAFER",
+        "NUM_THREADS": threads(),
     }
     if cog.compression == "JPEG":
         options["QUALITY"] = cog.jpeg_quality
