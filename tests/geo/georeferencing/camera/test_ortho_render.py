@@ -22,6 +22,7 @@ from dsgeorref_geo.contexts.georeferencing.adapters.camera.setup import (
     no_terminal,
     project_setup_file,
 )
+from dsgeorref_geo.contexts.georeferencing.adapters.output import cog, rendering
 from dsgeorref_geo.contexts.georeferencing.adapters.output.crs import sirgas_utm
 from dsgeorref_geo.contexts.georeferencing.adapters.output.ortho import Product, locator
 from dsgeorref_geo.contexts.georeferencing.adapters.output.producing import render_photo
@@ -383,3 +384,30 @@ def test_the_output_crs_is_only_changed_within_a_known_utm_zone() -> None:
     old["grid"]["technical_crs"] = "reference"
     with pytest.raises(ValueError, match="technical_crs"):
         out.parse_output_profile(old)
+
+
+@pytest.mark.parametrize("product", ["homography", "orthophoto"])
+def test_files_are_the_same_with_any_number_of_threads(
+    scene: dict[str, Any], product: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The threads only share the work out: every file written, byte by byte, is the one a
+    single thread writes, whatever the size of the pieces."""
+    window = scene["reader"].window
+    chosen = Product(product, product, scene["pose"], "a" * 64, window)
+    found = []
+    for number, piece in ((1, 1 << 30), (1, 1 << 12), (5, 1 << 12), (3, 1)):
+        for module in (rendering, cog):
+            monkeypatch.setattr(module, "threads", lambda n=number: n)
+        monkeypatch.setattr(rendering, "PIECE_PIXELS", piece)
+        target = _render(scene, f"linhas-{product}-{number}-{piece}", chosen)
+        found.append({f.name: f.read_bytes() for f in sorted(target.glob("*.tif"))})
+    assert len(found[0]) == 4
+    assert all(files == found[0] for files in found[1:])
+
+
+def test_one_processor_is_left_and_the_threads_are_bounded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for processors, expected in ((None, 1), (1, 1), (2, 1), (8, 7), (24, 12), (128, 12)):
+        monkeypatch.setattr(rendering.os, "cpu_count", lambda n=processors: n)
+        assert rendering.threads() == expected

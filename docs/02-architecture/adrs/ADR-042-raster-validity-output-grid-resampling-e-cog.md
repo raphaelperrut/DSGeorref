@@ -79,3 +79,19 @@ Mudança que altere a autoridade, tecnologia estrutural, formato público, trust
 ## Nota de implementação (EPIC-112, 22/12/2026)
 
 - O perfil de saída 1.1.0 declara o CRS da grade técnica: o da referência ou SIRGAS 2000 / UTM, no mesmo fuso e no hemisfério da foto (pedido do Owner: a foto casada com o Landsat saía em UTM norte com northing negativo). A medida do SGV continua no CRS da referência; dentro do fuso, a diferença é só o falso norte.
+
+## Nota de implementação (etapa de desempenho, 28/12/2026)
+
+- **Medida que motivou:** no lote real de 27/12/2026 (14 fotos, Windows, placa de vídeo), gravar os GeoTIFFs levou 44 dos 89 minutos, com um processador só.
+- **O que mudou:** a posição e a amostra dos pixels são divididas em pedaços pequenos entre linhas de trabalho da mesma foto, e a compactação dos blocos também. Uma foto por vez, no máximo 12 linhas, um processador livre. O arquivo temporário usa compactação rápida, porque é lido uma vez e apagado.
+- **O que não muda:** cada pixel depende só da própria posição. Os arquivos saem iguais, byte a byte, com qualquer número de linhas (`test_files_are_the_same_with_any_number_of_threads`). Todas as tentativas da cascata continuam com os seus arquivos: a conferência entre vizinhas compara todas.
+- **Comparação** (foto sintética de 6.203 × 6.224, 3 bandas, 8 bits, Linux com 2 processadores; pixels, máscaras e, na homografia, os arquivos inteiros idênticos):
+
+  | | Antes | 2 linhas | 12 linhas nos mesmos 2 processadores |
+  |---|---|---|---|
+  | Homografia, tempo | 44,8 s | 25,4 s | 26,1 s |
+  | Ortofoto, tempo | 71,1 s | 35,0 s | 36,2 s |
+  | Pico de RAM (ortofoto) | 686 MB | 674 MB | 916 MB |
+  | Pico de disco temporário | 290 MB | 288 MB | 290 MB |
+
+  O ganho com mais processadores, no Windows, ainda não foi medido.
