@@ -161,7 +161,7 @@ provides-extras = ["ssh"]
 
 [[manifest.dependency-metadata]]
 name = "fastapi"
-version = "0.168.3"
+version = "0.168.4"
 requires-dist = ["starlette>=1.6.0", "anyio>=4.1.0", "pydantic>=2.9.0", "typing-extensions>=4.13.0", "typing-inspection>=0.4.2", "annotated-doc>=0.0.2", "opentelemetry-api>=1.44.0", "opentelemetry-sdk>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard'", "fastapi-cli[standard]>=0.0.32 ; extra == 'standard'", "fastar>=0.9.0 ; extra == 'standard'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard'", "httpx2>=2.0.0 ; extra == 'standard'", "jinja2>=3.1.5 ; extra == 'standard'", "python-multipart>=0.0.18 ; extra == 'standard'", "email-validator>=2.0.0 ; extra == 'standard'", "uvicorn[standard]>=0.12.0 ; extra == 'standard'", "pydantic-settings>=2.0.0 ; extra == 'standard'", "pydantic-extra-types>=2.0.0 ; extra == 'standard'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "fastapi-cli[standard-no-fastapi-cloud-cli]>=0.0.32 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx2>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "jinja2>=3.1.5 ; extra == 'standard-no-fastapi-cloud-cli'", "python-multipart>=0.0.18 ; extra == 'standard-no-fastapi-cloud-cli'", "email-validator>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "uvicorn[standard]>=0.12.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-settings>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-extra-types>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-sdk>=1.44.0 ; extra == 'all'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'all'", "fastapi-cli[standard]>=0.0.32 ; extra == 'all'", "httpx>=0.23.0,<1.0.0 ; extra == 'all'", "httpx2>=2.0.0 ; extra == 'all'", "jinja2>=3.1.5 ; extra == 'all'", "python-multipart>=0.0.18 ; extra == 'all'", "itsdangerous>=1.1.0 ; extra == 'all'", "pyyaml>=5.3.1 ; extra == 'all'", "email-validator>=2.0.0 ; extra == 'all'", "uvicorn[standard]>=0.12.0 ; extra == 'all'", "pydantic-settings>=2.0.0 ; extra == 'all'", "pydantic-extra-types>=2.0.0 ; extra == 'all'"]
 requires-python = ">=3.11"
 provides-extras = ["opentelemetry", "standard", "standard-no-fastapi-cloud-cli", "all"]
@@ -273,14 +273,14 @@ requires-python = ">=3.10"
 
 [[manifest.dependency-metadata]]
 name = "psycopg"
-version = "3.3.10"
-requires-dist = ["typing-extensions>=4.6 ; python_full_version < '3.13'", "tzdata ; sys_platform == 'win32'", "psycopg-c==3.3.10 ; implementation_name != 'pypy' and extra == 'c'", "psycopg-binary==3.3.10 ; implementation_name != 'pypy' and extra == 'binary'", "psycopg-pool ; extra == 'pool'", "anyio>=4.0 ; extra == 'test'", "mypy>=2.1.0 ; implementation_name != 'pypy' and extra == 'test'", "pproxy>=2.7 ; extra == 'test'", "pytest>=6.2.5 ; extra == 'test'", "pytest-cov>=3.0 ; extra == 'test'", "pytest-randomly>=3.5 ; extra == 'test'", "ast-comments>=1.1.2 ; extra == 'dev'", "black>=26.1.0 ; extra == 'dev'", "codespell>=2.2 ; extra == 'dev'", "cython-lint>=0.21 ; extra == 'dev'", "dnspython>=2.1 ; extra == 'dev'", "flake8>=4.0 ; extra == 'dev'", "isort[colors]>=6.0 ; extra == 'dev'", "isort-psycopg>=0.0.3 ; extra == 'dev'", "mypy>=2.1.0 ; extra == 'dev'", "pre-commit>=4.0.1 ; extra == 'dev'", "types-setuptools>=57.4 ; extra == 'dev'", "types-shapely>=2.0 ; extra == 'dev'", "wheel>=0.37 ; extra == 'dev'", "sphinx>=9.1 ; extra == 'docs'", "furo==2025.12.19 ; extra == 'docs'", "sphinx-autobuild>=2025.8.25 ; extra == 'docs'"]
+version = "3.3.11"
+requires-dist = ["typing-extensions>=4.6 ; python_full_version < '3.13'", "tzdata ; sys_platform == 'win32'", "psycopg-c==3.3.11 ; implementation_name != 'pypy' and extra == 'c'", "psycopg-binary==3.3.11 ; implementation_name != 'pypy' and extra == 'binary'", "psycopg-pool ; extra == 'pool'", "anyio>=4.0 ; extra == 'test'", "mypy>=2.1.0 ; implementation_name != 'pypy' and extra == 'test'", "pproxy>=2.7 ; extra == 'test'", "pytest>=6.2.5 ; extra == 'test'", "pytest-cov>=3.0 ; extra == 'test'", "pytest-randomly>=3.5 ; extra == 'test'", "ast-comments>=1.1.2 ; extra == 'dev'", "black>=26.1.0 ; extra == 'dev'", "codespell>=2.2 ; extra == 'dev'", "cython-lint>=0.21 ; extra == 'dev'", "dnspython>=2.1 ; extra == 'dev'", "flake8>=4.0 ; extra == 'dev'", "isort[colors]>=6.0 ; extra == 'dev'", "isort-psycopg>=0.0.3 ; extra == 'dev'", "mypy>=2.1.0 ; extra == 'dev'", "pre-commit>=4.0.1 ; extra == 'dev'", "types-setuptools>=57.4 ; extra == 'dev'", "types-shapely>=2.0 ; extra == 'dev'", "wheel>=0.37 ; extra == 'dev'", "sphinx>=9.1 ; extra == 'docs'", "furo==2025.12.19 ; extra == 'docs'", "sphinx-autobuild>=2025.8.25 ; extra == 'docs'"]
 requires-python = ">=3.10"
 provides-extras = ["c", "binary", "pool", "test", "dev", "docs"]
 
 [[manifest.dependency-metadata]]
 name = "psycopg-binary"
-version = "3.3.10"
+version = "3.3.11"
 requires-python = ">=3.10"
 
 [[manifest.dependency-metadata]]
@@ -636,10 +636,10 @@ requires-dist = [
     { name = "alembic", specifier = "==1.20.1" },
     { name = "celery", specifier = "==5.7.0" },
     { name = "cryptography", specifier = "==51.0.1" },
-    { name = "fastapi", specifier = "==0.168.3" },
+    { name = "fastapi", specifier = "==0.168.4" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "opencv-python-headless", specifier = "==5.1.0.95" },
-    { name = "psycopg", extras = ["binary"], specifier = "==3.3.10" },
+    { name = "psycopg", extras = ["binary"], specifier = "==3.3.11" },
     { name = "pydantic", specifier = "==2.14.4" },
     { name = "pyjwt", specifier = "==2.15.1" },
     { name = "pyproj", specifier = "==3.8.0" },
@@ -659,7 +659,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "fastapi"
-version = "0.168.3"
+version = "0.168.4"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -671,7 +671,7 @@ dependencies = [
     { name = "typing-inspection" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/96/f77bb3a0a3fdaa6877bbe4cebf2b9792e495a267c3ded1483fe73f296b58/fastapi-0.168.3-py3-none-any.whl", hash = "sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb" },
+    { url = "https://files.pythonhosted.org/packages/39/36/29dcafbb49f78f9aa9b421c2f3594de4490cff8e69edeb464cdf4ce4b2ae/fastapi-0.168.4-py3-none-any.whl", hash = "sha256:93a769d406576581ac037d6f4b6a16f065b6a010f4749175a11a20506cafaf66" },
 ]
 
 [[package]]
@@ -857,13 +857,13 @@ wheels = [
 
 [[package]]
 name = "psycopg"
-version = "3.3.10"
+version = "3.3.11"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "typing-extensions" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1d/e2/120aaa052dc648146e36ff001181b0611d15bd5b8121b16a510cf5b37b84/psycopg-3.3.10-py3-none-any.whl", hash = "sha256:a0c6910e905c0bf28ece8a5c6374ecacdb21c32938dc376090add4b59b433440" },
+    { url = "https://files.pythonhosted.org/packages/fb/b2/6d06a808607fd17bd53f2ea5af1f743b59ec798b3619d4fec29e6804f826/psycopg-3.3.11-py3-none-any.whl", hash = "sha256:df7bcaeacddfe33dd05bf8d83b1ea575af3a1f79346f6a675f5f78d32eccc94e" },
 ]
 
 [package.optional-dependencies]
@@ -873,10 +873,10 @@ binary = [
 
 [[package]]
 name = "psycopg-binary"
-version = "3.3.10"
+version = "3.3.11"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0b/32/13fb3a75ba824536b6a366ae365d6208980c1c2ad1ca2b143879fb1a4d5d/psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:65e34b4ed6435022128c8a070ef8ae3476590ba7be4b6a4c418189791a90a8f8" },
+    { url = "https://files.pythonhosted.org/packages/a8/fb/9fe5e560343e114e97251cef49a8a63e99bac98d46960ef0c60bec991208/psycopg_binary-3.3.11-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c90031a8381eab3f9229cf1a2e1926a009c646b8af234789542e994e8473b6e4" },
 ]
 
 [[package]]
