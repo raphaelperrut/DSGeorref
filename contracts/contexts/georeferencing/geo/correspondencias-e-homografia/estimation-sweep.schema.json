@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/estimation-sweep/1.0.0",
+  "title": "EstimationSweep",
+  "description": "Um casamento por par e várias estimações (`sweep.json` de `ops georef-estimation-sweep`, EPIC-051 Lote 3): perfil de base, casador, grade e, por variante, a pasta e o resumo da rodada.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ok",
+    "base_profile",
+    "matcher",
+    "grid",
+    "variants",
+    "seconds"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "base_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "matcher": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matcher_id",
+            "matcher_version",
+            "capability",
+            "pack_id",
+            "pack_version",
+            "runtime",
+            "runtime_version",
+            "determinism_level",
+            "pack_sha256"
+          ],
+          "properties": {
+            "matcher_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "matcher_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "capability": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pack_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pack_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runtime": {
+              "type": "string",
+              "minLength": 1
+            },
+            "runtime_version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "determinism_level": {
+              "type": "string",
+              "minLength": 1
+            },
+            "pack_sha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      ]
+    },
+    "grid": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "method",
+          "threshold_px"
+        ],
+        "properties": {
+          "method": {
+            "enum": [
+              "USAC_MAGSAC",
+              "RANSAC"
+            ]
+          },
+          "threshold_px": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 10000
+          }
+        }
+      }
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant",
+          "method",
+          "threshold_px",
+          "folder",
+          "profile_sha256",
+          "estimated",
+          "failed",
+          "problems"
+        ],
+        "properties": {
+          "variant": {
+            "type": "string",
+            "minLength": 1
+          },
+          "method": {
+            "enum": [
+              "USAC_MAGSAC",
+              "RANSAC"
+            ]
+          },
+          "threshold_px": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 10000
+          },
+          "folder": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profile_sha256": {
+            "$ref": "#/$defs/sha256"
+          },
+          "estimated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "failed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "problems": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "seconds": {
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

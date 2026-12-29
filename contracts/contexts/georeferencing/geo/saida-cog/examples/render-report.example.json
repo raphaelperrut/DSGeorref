@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.1.0",
+  "operational": true,
+  "photo_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "candidate_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "profile": {
+    "profile_id": "saida-cog-historica",
+    "profile_version": "0.2.0",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "output_grid_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "outputs": [
+    {
+      "grid": "technical",
+      "role": "canonical",
+      "crs": "EPSG:31982",
+      "file": {
+        "name": "foto_georref_epsg_31982.tif",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "validity": {
+        "name": "foto_georref_epsg_31982.validity.tif",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "valid_pixels": 90,
+      "pixels": 100
+    },
+    {
+      "grid": "delivery",
+      "role": "derivative",
+      "crs": "EPSG:4674",
+      "file": {
+        "name": "foto_georref_epsg_4674.tif",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "validity": {
+        "name": "foto_georref_epsg_4674.validity.tif",
+        "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "valid_pixels": 90,
+      "pixels": 100
+    }
+  ],
+  "product": {
+    "product": "homography",
+    "reason": "relief_below_threshold",
+    "camera_pose": null,
+    "dem": null
+  },
+  "warnings": []
+}

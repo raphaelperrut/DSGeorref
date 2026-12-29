@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "ok": true,
+  "base_profile": {
+    "path": "perfil.json",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "matcher": null,
+  "grid": [
+    {
+      "method": "USAC_MAGSAC",
+      "threshold_px": 5.0
+    }
+  ],
+  "variants": [
+    {
+      "variant": "usac_magsac-5px",
+      "method": "USAC_MAGSAC",
+      "threshold_px": 5.0,
+      "folder": "usac_magsac-5px",
+      "profile_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "estimated": 1,
+      "failed": 0,
+      "problems": 0
+    }
+  ],
+  "seconds": 1.5
+}

@@ -17,6 +17,7 @@ from .rule import Gate
 
 CAMERA_POSE_VERSION = "1.1.0"
 SQUARE = "1.0.0"  # the version without affinity
+READ = (SQUARE, CAMERA_POSE_VERSION)
 KEYS = {
     "schema_version",
     "pair_id",
@@ -97,8 +98,8 @@ def parse_camera_pose(document: Any) -> tuple[Mapping[str, Any], Pose | None]:
     """The document, checked, and its pose (None for a failed fit)."""
     w = "pose da câmera"
     version = document.get("schema_version") if isinstance(document, Mapping) else None
-    if version not in (SQUARE, CAMERA_POSE_VERSION):
-        raise GeoreferencingError(f"{w}: schema_version deve ser {SQUARE} ou {CAMERA_POSE_VERSION}")
+    if version not in READ:
+        raise GeoreferencingError(f"{w}: schema_version deve ser {' ou '.join(READ)}")
     if set(document) != KEYS | (set() if version == SQUARE else {"affinity"}):
         raise GeoreferencingError(f"{w}: chaves devem ser exatamente as do camera-pose {version}")
     if document["status"] == "failed":

@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/georeferencing/render-report/1.1.0",
+  "title": "RenderReport",
+  "description": "O que foi feito com uma foto na renderização (`<foto>_georref.render.json`): perfil, arquivos por SHA-256 e o produto que a regra escolheu. 1.1.0: product (EPIC-111 Lote 4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operational",
+    "photo_sha256",
+    "candidate_sha256",
+    "profile",
+    "output_grid_sha256",
+    "outputs",
+    "product",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.1.0"
+    },
+    "operational": {
+      "type": "boolean"
+    },
+    "photo_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "candidate_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "profile_version",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "output_grid_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grid",
+          "role",
+          "crs",
+          "file",
+          "validity",
+          "valid_pixels",
+          "pixels"
+        ],
+        "properties": {
+          "grid": {
+            "enum": [
+              "technical",
+              "delivery"
+            ]
+          },
+          "role": {
+            "enum": [
+              "canonical",
+              "derivative"
+            ]
+          },
+          "crs": {
+            "type": "string",
+            "pattern": "^EPSG:\\d+$"
+          },
+          "file": {
+            "$ref": "#/$defs/file"
+          },
+          "validity": {
+            "$ref": "#/$defs/file"
+          },
+          "valid_pixels": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pixels": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product",
+        "reason",
+        "camera_pose",
+        "dem"
+      ],
+      "properties": {
+        "product": {
+          "enum": [
+            "orthophoto",
+            "homography"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "camera_pose": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/sha256"
+            }
+          ]
+        },
+        "dem": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "provider_id",
+                "class_id",
+                "license",
+                "attribution",
+                "mirror_sha256",
+                "tiles"
+              ],
+              "properties": {
+                "provider_id": {
+                  "type": "string"
+                },
+                "class_id": {
+                  "type": "string"
+                },
+                "license": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "attribution": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mirror_sha256": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "tiles": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "tile_id",
+                      "sha256"
+                    ],
+                    "properties": {
+                      "tile_id": {
+                        "type": "string"
+                      },
+                      "sha256": {
+                        "$ref": "#/$defs/sha256"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    }
+  }
+}

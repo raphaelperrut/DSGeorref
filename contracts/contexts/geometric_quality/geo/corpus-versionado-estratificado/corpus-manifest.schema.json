@@ -46,7 +46,7 @@
   },
   "allOf": [
     {"if": {"properties": {"schema_version": {"const": "1.1.0"}}}, "then": {"not": {"required": ["purpose"]}}},
-    {"if": {"required": ["purpose"], "properties": {"purpose": {"const": "operational"}}}, "else": {"properties": {"pairs": {"items": {"if": {"properties": {"kind": {"const": "positive"}}}, "then": {"required": ["gcp_set_id"]}}}}}}
+    {"if": {"required": ["purpose"], "properties": {"purpose": {"const": "operational"}}}, "then": {"properties": {"splits": {"properties": {"development": {"properties": {"leakage_groups": {"minItems": 1}}}}}}}, "else": {"properties": {"splits": {"additionalProperties": {"if": {"type": "object"}, "then": {"properties": {"leakage_groups": {"minItems": 1}}}}}, "pairs": {"items": {"if": {"properties": {"kind": {"const": "positive"}}}, "then": {"required": ["gcp_set_id"]}}}}}}
   ],
   "$defs": {
     "slug": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"},
@@ -162,7 +162,7 @@
       "additionalProperties": false,
       "required": ["leakage_groups"],
       "properties": {
-        "leakage_groups": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/slug"}},
+        "leakage_groups": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/slug"}},
         "contamination": {"type": "string", "minLength": 1, "description": "Motivo pelo qual a partição já foi vista (ex.: usada num spike). Ausente = não contaminada."}
       }
     }

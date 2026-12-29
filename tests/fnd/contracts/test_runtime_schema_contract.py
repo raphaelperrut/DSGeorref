@@ -28,6 +28,10 @@ OWNERSHIP_PATH = ROOT / "contracts/contexts/CONTEXT_CONTRACT_OWNERSHIP.csv"
 TASK_PATH = ROOT / ".codex/tasks/TASK-0702.json"
 OPENAPI_PATH = ROOT / "contracts/http/openapi.yaml"
 JOB_EVENT_PATH = ROOT / "contracts/events/job-event.schema.json"
+FORMAT_REGISTRY_PATH = (
+    ROOT
+    / "contracts/contexts/artifact_provenance/dat/registro-de-formatos/format-registry.json"
+)
 ARTIFACT_MANIFEST_PATH = ROOT / "contracts/artifacts/artifact-set-manifest.schema.json"
 PROCESSING_PLAN_PATH = ROOT / "contracts/domain/processing-plan.schema.json"
 QUALITY_REPORT_PATH = ROOT / "contracts/domain/quality-report.schema.json"
@@ -234,6 +238,13 @@ def test_versioned_schema_registry_reader_writer_compatibility_window_and_unknow
         schema = _load_json(path)
         Draft202012Validator.check_schema(schema)
         assert _semver_from_schema_id(schema) == semver
+
+    # EPIC-105 (ADR-088): the artifacts left on disk have their own list, format by format.
+    formats = _load_json(FORMAT_REGISTRY_PATH)["formats"]
+    assert formats
+    for entry in formats:
+        assert (ROOT / entry["schema"]).is_file()
+        assert entry["writer"]["version"] in entry["reads"]
 
     _manifest_entry("REQ-SCM-001")
     _assert_control_rejected("schema_compatibility", "unknown_major", "WARN")

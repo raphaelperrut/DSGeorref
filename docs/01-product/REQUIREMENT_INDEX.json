@@ -9480,7 +9480,7 @@
         "EPIC-105"
       ],
       "evidence_or_test": "test_versioned_schema_registry_reader_writer_compatibility_window_and_unknown_major_rejection",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Platform/Data/API",
       "file": "REQ-SCM-001-schemas-de-banco-api-eventos-manifests-e-artifacts-devem-possuir-versoes.md",
       "owning_context": "BC-001",

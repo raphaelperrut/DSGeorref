@@ -45,6 +45,7 @@ PROVENANCE = (
     ROOT / "contracts/contexts/artifact_provenance/dat/proveniencia-e-lineage-de-artefatos"
     "/provenance.schema.json"
 )
+RENDER = GEO / "saida-cog/render-report.schema.json"
 SIZE, FOCAL, FLAT_M = (540, 528), 360.0, 700.0
 KINDS = ("technical", "delivery")
 
@@ -200,7 +201,7 @@ def test_orthophoto_provenance_carries_dem_license_and_attribution(
         assert tags["DSGEOREF_CAMERA_POSE_SHA256"] == "b" * 64
         assert tags["DSGEOREF_PRODUCT_REASON"] == "orthophoto"
     report = _load(folder / "render.json")
-    assert report["schema_version"] == "1.1.0"
+    jsonschema.validate(report, _load(RENDER))
     product = report["product"]
     assert (product["product"], product["camera_pose"]) == ("orthophoto", "b" * 64)
     assert product["dem"]["license"] == "CC-BY-NC-SA-4.0"
@@ -264,7 +265,9 @@ def test_orthophoto_default_by_relief_gate_with_homography_fallback_and_reason(
     folder = _render(scene, "so-homografia", Product("homography", "relief_below_threshold"))
     tags = _bands(folder / "delivery.tif")[2]
     assert tags["DSGEOREF_PRODUCT"] == "homography" and "DSGEOREF_DEM" not in tags
-    assert _load(folder / "render.json")["product"]["reason"] == "relief_below_threshold"
+    report = _load(folder / "render.json")
+    jsonschema.validate(report, _load(RENDER))
+    assert report["product"]["reason"] == "relief_below_threshold"
     assert sorted(p.name for p in folder.glob("*.tif")) == [
         "delivery.tif",
         "delivery.validity.tif",

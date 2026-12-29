@@ -3,11 +3,17 @@
 import json
 from pathlib import Path
 
+import jsonschema
 import pytest
-from conftest import NEGATIVE, POSITIVE, matching_profile, run
+from conftest import NEGATIVE, POSITIVE, ROOT, matching_profile, run
 from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import sweeping
 from dsgeorref_geo.contexts.georeferencing.adapters import pipeline
 from dsgeorref_geo.contexts.georeferencing.domain import homography
+
+SCHEMA = (
+    ROOT / "contracts/contexts/georeferencing/geo/correspondencias-e-homografia"
+    "/estimation-sweep.schema.json"
+)
 
 
 def _sweep(corpus, tmp_path: Path, *extra: str) -> tuple[int, dict, Path]:
@@ -46,6 +52,7 @@ def test_one_matching_many_estimations(corpus, tmp_path: Path, monkeypatch) -> N
     ]
     assert len(calls) == once  # each pair matched once for the three variants
     assert json.loads((out / "sweep.json").read_text("utf-8")) == report
+    jsonschema.validate(report, json.loads(SCHEMA.read_text("utf-8")))
     shas = [v["profile_sha256"] for v in report["variants"]]
     # the example profile is already provisional USAC_MAGSAC at 5 px: that variant IS it
     assert len(set(shas)) == 3 and shas[1] == report["base_profile"]["sha256"]

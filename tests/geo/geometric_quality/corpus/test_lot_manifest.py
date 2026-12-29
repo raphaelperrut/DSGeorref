@@ -61,6 +61,10 @@ def test_hinted_photos_are_paired_without_ground_truth(lot: Path) -> None:
     report, code = lot_manifest_file([lot / "fotos"], _options(lot, hints=hint))
     assert code == 0 and [p["pair"] for p in report["pairs"]] == ["ast10-60k-r-39-5534-operacional"]
     document = json.loads((lot / "rodada/manifesto.json").read_text(encoding="utf-8"))
+    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
+    jsonschema.validate(document, schema)  # a lot has a single partition, the others are empty
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({**document, "purpose": "benchmark"}, schema)
     manifest = validate(parse(document))
     pair = document["pairs"][0]
     assert manifest.purpose == "operational" and "gcp_set_id" not in pair
