@@ -3,7 +3,7 @@
 - **Estado:** `Planned`
 - **Cadência:** incremento limitado por evidência; WIP controlado pelo Tech Lead
 - **Épicos:** 6
-- **Dependências externas:** EPIC-004, EPIC-012, EPIC-024, EPIC-026, EPIC-030, EPIC-046, EPIC-058, EPIC-062
+- **Dependências externas:** EPIC-004, EPIC-012, EPIC-024, EPIC-026, EPIC-030, EPIC-046, EPIC-058
 
 ## Objetivo da sprint
 

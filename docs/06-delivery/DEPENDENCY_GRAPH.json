@@ -370,7 +370,7 @@
     {
       "id": "EPIC-062",
       "title": "workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV"
     },
     {
@@ -1327,8 +1327,8 @@
       "type": "blocks"
     },
     {
-      "from": "EPIC-062",
-      "to": "EPIC-049",
+      "from": "EPIC-049",
+      "to": "EPIC-062",
       "type": "blocks"
     },
     {
@@ -1353,11 +1353,6 @@
     },
     {
       "from": "EPIC-034",
-      "to": "EPIC-064",
-      "type": "blocks"
-    },
-    {
-      "from": "EPIC-062",
       "to": "EPIC-064",
       "type": "blocks"
     },
@@ -1462,8 +1457,8 @@
       "type": "blocks"
     },
     {
-      "from": "EPIC-062",
-      "to": "EPIC-070",
+      "from": "EPIC-070",
+      "to": "EPIC-062",
       "type": "blocks"
     },
     {

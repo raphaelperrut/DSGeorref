@@ -4231,7 +4231,7 @@
       "issue_id": "ISSUE-0495",
       "task_id": "TASK-0385",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "role": "Product Owner",
       "title": "Definir fluxo de revisão e decisões permitidas: workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático",
@@ -4242,7 +4242,7 @@
       "issue_id": "ISSUE-0496",
       "task_id": "TASK-0386",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "role": "Arquiteto",
       "title": "Definir contratos de correção e nova tentativa: workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático",
@@ -4253,7 +4253,7 @@
       "issue_id": "ISSUE-0497",
       "task_id": "TASK-0387",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "role": "Frontend",
       "title": "Implementar workspace e comparação: workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático",
@@ -4264,7 +4264,7 @@
       "issue_id": "ISSUE-0498",
       "task_id": "TASK-0388",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "role": "Backend",
       "title": "Implementar lifecycle e auditoria: workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático",
@@ -4275,7 +4275,7 @@
       "issue_id": "ISSUE-0499",
       "task_id": "TASK-0389",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "role": "QA",
       "title": "Executar testes de revisão, hard gates e concorrência: workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático",
@@ -4286,7 +4286,7 @@
       "issue_id": "ISSUE-0500",
       "task_id": "TASK-0390",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "role": "Reviewer",
       "title": "Auditar rastreabilidade e evidência final: workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático",
@@ -10840,8 +10840,8 @@
       "relation": "blocks"
     },
     {
-      "from": "STORY-0390",
-      "to": "STORY-0296",
+      "from": "STORY-0301",
+      "to": "STORY-0385",
       "relation": "blocks"
     },
     {
@@ -11730,11 +11730,6 @@
       "relation": "blocks"
     },
     {
-      "from": "STORY-0390",
-      "to": "STORY-0398",
-      "relation": "blocks"
-    },
-    {
       "from": "STORY-0184",
       "to": "STORY-0398",
       "relation": "blocks"
@@ -12060,8 +12055,8 @@
       "relation": "blocks"
     },
     {
-      "from": "STORY-0390",
-      "to": "STORY-0439",
+      "from": "STORY-0444",
+      "to": "STORY-0385",
       "relation": "blocks"
     },
     {

@@ -2,8 +2,8 @@
 
 - **Estado:** `Planned`
 - **Cadência:** incremento limitado por evidência; WIP controlado pelo Tech Lead
-- **Épicos:** 10
-- **Dependências externas:** EPIC-002, EPIC-012, EPIC-018, EPIC-024, EPIC-034, EPIC-037, EPIC-044, EPIC-071, EPIC-072, EPIC-080, EPIC-086
+- **Épicos:** 11
+- **Dependências externas:** EPIC-002, EPIC-012, EPIC-018, EPIC-024, EPIC-032, EPIC-034, EPIC-035, EPIC-037, EPIC-044, EPIC-049, EPIC-070, EPIC-071, EPIC-072, EPIC-080, EPIC-086
 
 ## Objetivo da sprint
 
@@ -13,6 +13,7 @@ Instalação, release train e publicação.
 
 - `EPIC-042` / `ISSUE-0042` — licença, citação, sanitização e revisão externa concluídas
 - `EPIC-043` / `ISSUE-0043` — release documentada com rollback e suporte
+- `EPIC-062` / `ISSUE-0062` — workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático
 - `EPIC-081` / `ISSUE-0081` — orquestrador de upgrade, preflight, migrations explícitas, health/smoke tests e rollback/restore
 - `EPIC-085` / `ISSUE-0085` — definição e automação de milestones internal/alpha/beta/1.0, evidências e gate de abertura do repositório
 - `EPIC-087` / `ISSUE-0087` — baseline operacional vertical privado com escopo da DELIVERY_PLAN e evidências do corpus controlado
@@ -43,7 +44,7 @@ Instalação, release train e publicação.
 
 ## Backlog implementável
 
-- **Histórias:** `58`
+- **Histórias:** `64`
 - **Documento detalhado:** `docs/06-delivery/sprint-backlogs/SPRINT-012-BACKLOG.md`
 - **TaskEnvelopes:** `.codex/tasks/TASK-*.json`
 - **Grafo:** `docs/06-delivery/STORY_DEPENDENCY_GRAPH.json`
@@ -53,7 +54,7 @@ Instalação, release train e publicação.
 
 - **Baseline arquitetural de entrada:** ADRs 001–058 aceitas, tecnologia fechada em `TECHNOLOGY_BASELINE`, contratos compartilhados versionados.
 - **Decisões tecnológicas em aberto:** `0`.
-- **Histórias:** `58`.
+- **Histórias:** `64`.
 - **Ondas topológicas globais presentes:** `0, 1, 2, 3, 8, 9, 10, 11, 40, 41, 42, 43, 48, 49, 50, 51`.
 - **Papéis executores:** `DevOps`, `Product Owner`, `QA`, `Reviewer`, `Security`, `Tech Lead`.
 - **Regra de capacidade:** WIP por classe; nenhuma história inicia sem predecessores integrados e write scope disponível.

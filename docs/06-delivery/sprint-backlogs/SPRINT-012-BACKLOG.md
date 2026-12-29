@@ -1,8 +1,8 @@
 # SPRINT-012 — Backlog implementável
 
 - **Sprint:** `SPRINT-012`
-- **Histórias:** `58`
-- **Épicos:** `10`
+- **Histórias:** `64`
+- **Épicos:** `11`
 
 ## Histórias por épico
 
@@ -113,3 +113,16 @@
 | `STORY-0680` | `ISSUE-0790` | `TASK-0680` | DevOps | STORY-0678 |
 | `STORY-0681` | `ISSUE-0791` | `TASK-0681` | Security | STORY-0679, STORY-0680 |
 | `STORY-0682` | `ISSUE-0792` | `TASK-0682` | Reviewer | STORY-0681 |
+
+### EPIC-062 — workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático
+
+Movido da SPRINT-009 em 28/12/2026 pelo Owner: a edição manual fica para depois do frontend pronto, e passa a usar a linhagem (EPIC-049) e o resultado vigente (EPIC-070).
+
+| História | Issue | Task | Papel | Dependências |
+|---|---|---|---|---|
+| `STORY-0385` | `ISSUE-0495` | `TASK-0385` | Product Owner | STORY-0196, STORY-0208, STORY-0142, STORY-0214, STORY-0301, STORY-0444 |
+| `STORY-0386` | `ISSUE-0496` | `TASK-0386` | Arquiteto | STORY-0385 |
+| `STORY-0387` | `ISSUE-0497` | `TASK-0387` | Frontend | STORY-0385 |
+| `STORY-0388` | `ISSUE-0498` | `TASK-0388` | Backend | STORY-0385 |
+| `STORY-0389` | `ISSUE-0499` | `TASK-0389` | QA | STORY-0386, STORY-0387, STORY-0388 |
+| `STORY-0390` | `ISSUE-0500` | `TASK-0390` | Reviewer | STORY-0389 |

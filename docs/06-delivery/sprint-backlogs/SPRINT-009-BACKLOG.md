@@ -1,8 +1,8 @@
 # SPRINT-009 — Backlog implementável
 
 - **Sprint:** `SPRINT-009`
-- **Histórias:** `58`
-- **Épicos:** `9`
+- **Histórias:** `52`
+- **Épicos:** `8`
 
 ## Histórias por épico
 
@@ -76,22 +76,11 @@
 | `STORY-0218` | `ISSUE-0328` | `TASK-0218` | QA | STORY-0216, STORY-0217 |
 | `STORY-0219` | `ISSUE-0329` | `TASK-0219` | Reviewer | STORY-0218 |
 
-### EPIC-062 — workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático
-
-| História | Issue | Task | Papel | Dependências |
-|---|---|---|---|---|
-| `STORY-0385` | `ISSUE-0495` | `TASK-0385` | Product Owner | STORY-0196, STORY-0208, STORY-0142, STORY-0214 |
-| `STORY-0386` | `ISSUE-0496` | `TASK-0386` | Arquiteto | STORY-0385 |
-| `STORY-0387` | `ISSUE-0497` | `TASK-0387` | Frontend | STORY-0385 |
-| `STORY-0388` | `ISSUE-0498` | `TASK-0388` | Backend | STORY-0385 |
-| `STORY-0389` | `ISSUE-0499` | `TASK-0389` | QA | STORY-0386, STORY-0387, STORY-0388 |
-| `STORY-0390` | `ISSUE-0500` | `TASK-0390` | Reviewer | STORY-0389 |
-
 ### EPIC-064 — fila de revisão explicável, filtros, priorização, impacto em descendentes e operações em lote permitidas
 
 | História | Issue | Task | Papel | Dependências |
 |---|---|---|---|---|
-| `STORY-0398` | `ISSUE-0508` | `TASK-0398` | Product Owner | STORY-0208, STORY-0390, STORY-0184, STORY-0329 |
+| `STORY-0398` | `ISSUE-0508` | `TASK-0398` | Product Owner | STORY-0208, STORY-0184, STORY-0329 |
 | `STORY-0399` | `ISSUE-0509` | `TASK-0399` | Frontend | STORY-0398 |
 | `STORY-0400` | `ISSUE-0510` | `TASK-0400` | Frontend | STORY-0398 |
 | `STORY-0401` | `ISSUE-0511` | `TASK-0401` | Frontend | STORY-0398 |
