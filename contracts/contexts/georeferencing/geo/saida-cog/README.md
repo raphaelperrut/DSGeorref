@@ -108,7 +108,7 @@ Owner, 14/12/2026). Para a foto `Voo-usaf-03709.tif`, com referência em UTM 23S
 | `Voo-usaf-03709_georref_epsg_4674.tif` | COG de entrega, em EPSG:4674 |
 | `..._epsg_<código>.validity.tif` | a máscara de validade de cada COG |
 | `Voo-usaf-03709_georref.output-grid.json` | a grade de saída |
-| `Voo-usaf-03709_georref.render.json` | o que foi feito, por SHA-256 |
+| `Voo-usaf-03709_georref.render.json` | o que foi feito, por SHA-256 (`render-report.schema.json`) |
 | `Voo-usaf-03709_georref.provenance.json` | a proveniência (Lote 3) |
 | `Voo-usaf-03709_georref.sgv-verdict.json` | o veredito do SGV |
 | `Voo-usaf-03709_georref.publication-request.json` | o pedido de publicação |

@@ -417,3 +417,10 @@ contracts/contexts/ai_recovery/ai/leitura-de-texto/photo-notes.schema.json,BC-00
 contracts/contexts/release_installation/servidor/README.md,BC-015,contexts,VERSIONED,NO
 contracts/contexts/release_installation/servidor/server-config.schema.json,BC-015,contexts,VERSIONED,NO
 contracts/contexts/release_installation/servidor/examples/server-config.example.json,BC-015,contexts,VERSIONED,NO
+contracts/contexts/artifact_provenance/dat/registro-de-formatos/README.md,BC-013,contexts,VERSIONED,NO
+contracts/contexts/artifact_provenance/dat/registro-de-formatos/format-registry.json,BC-013,contexts,VERSIONED,NO
+contracts/contexts/artifact_provenance/dat/registro-de-formatos/format-registry.schema.json,BC-013,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/render-report.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/saida-cog/examples/render-report.example.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/correspondencias-e-homografia/estimation-sweep.schema.json,BC-006,contexts,VERSIONED,NO
+contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples/estimation-sweep.example.json,BC-006,contexts,VERSIONED,NO
