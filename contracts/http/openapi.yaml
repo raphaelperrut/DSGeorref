@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.27.0
+  version: 2.28.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -19077,11 +19077,21 @@ components:
       title: LotResult
       additionalProperties: false
       properties:
+        format:
+          type: string
+          enum:
+          - readable
+          - newer
+          - refused
+          description: 'Se esta versão do sistema abre o que está na pasta do lote. `newer`:
+            feito por uma versão mais nova; pode ser visto, e a revisão é recusada. `refused`:
+            não abre, e `photos` vem vazio.'
         photos:
           type: array
           items:
             $ref: '#/components/schemas/LotResultPhoto'
       required:
+      - format
       - photos
     DeliveryFile:
       type: object
@@ -19186,7 +19196,19 @@ components:
           oneOf:
           - $ref: '#/components/schemas/PastLotFound'
           - type: 'null'
-          description: '`null` quando a pasta de saída foi movida ou apagada.'
+          description: '`null` quando a pasta de saída foi movida ou apagada, ou quando `format`
+            é `refused`.'
+        format:
+          type:
+          - string
+          - 'null'
+          enum:
+          - readable
+          - newer
+          - refused
+          - null
+          description: Como em `LotResult`, pelos arquivos do lote, sem olhar os de cada foto.
+            `null` sem a pasta de saída.
       required:
       - lotId
       - lotName
@@ -19195,6 +19217,7 @@ components:
       - opens
       - finishedAt
       - path
+      - format
       - found
     LotHistory:
       type: object
