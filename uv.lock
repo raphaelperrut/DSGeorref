@@ -161,7 +161,7 @@ provides-extras = ["ssh"]
 
 [[manifest.dependency-metadata]]
 name = "fastapi"
-version = "0.168.4"
+version = "0.168.5"
 requires-dist = ["starlette>=1.6.0", "anyio>=4.1.0", "pydantic>=2.9.0", "typing-extensions>=4.13.0", "typing-inspection>=0.4.2", "annotated-doc>=0.0.2", "opentelemetry-api>=1.44.0", "opentelemetry-sdk>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'opentelemetry'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard'", "fastapi-cli[standard]>=0.0.32 ; extra == 'standard'", "fastar>=0.9.0 ; extra == 'standard'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard'", "httpx2>=2.0.0 ; extra == 'standard'", "jinja2>=3.1.5 ; extra == 'standard'", "python-multipart>=0.0.18 ; extra == 'standard'", "email-validator>=2.0.0 ; extra == 'standard'", "uvicorn[standard]>=0.12.0 ; extra == 'standard'", "pydantic-settings>=2.0.0 ; extra == 'standard'", "pydantic-extra-types>=2.0.0 ; extra == 'standard'", "opentelemetry-sdk>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'standard-no-fastapi-cloud-cli'", "fastapi-cli[standard-no-fastapi-cloud-cli]>=0.0.32 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx>=0.23.0,<1.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "httpx2>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "jinja2>=3.1.5 ; extra == 'standard-no-fastapi-cloud-cli'", "python-multipart>=0.0.18 ; extra == 'standard-no-fastapi-cloud-cli'", "email-validator>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "uvicorn[standard]>=0.12.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-settings>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "pydantic-extra-types>=2.0.0 ; extra == 'standard-no-fastapi-cloud-cli'", "opentelemetry-sdk>=1.44.0 ; extra == 'all'", "opentelemetry-exporter-otlp-proto-http>=1.44.0 ; extra == 'all'", "fastapi-cli[standard]>=0.0.32 ; extra == 'all'", "httpx>=0.23.0,<1.0.0 ; extra == 'all'", "httpx2>=2.0.0 ; extra == 'all'", "jinja2>=3.1.5 ; extra == 'all'", "python-multipart>=0.0.18 ; extra == 'all'", "itsdangerous>=1.1.0 ; extra == 'all'", "pyyaml>=5.3.1 ; extra == 'all'", "email-validator>=2.0.0 ; extra == 'all'", "uvicorn[standard]>=0.12.0 ; extra == 'all'", "pydantic-settings>=2.0.0 ; extra == 'all'", "pydantic-extra-types>=2.0.0 ; extra == 'all'"]
 requires-python = ">=3.11"
 provides-extras = ["opentelemetry", "standard", "standard-no-fastapi-cloud-cli", "all"]
@@ -636,7 +636,7 @@ requires-dist = [
     { name = "alembic", specifier = "==1.20.1" },
     { name = "celery", specifier = "==5.7.0" },
     { name = "cryptography", specifier = "==51.0.1" },
-    { name = "fastapi", specifier = "==0.168.4" },
+    { name = "fastapi", specifier = "==0.168.5" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "opencv-python-headless", specifier = "==5.1.0.95" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.11" },
@@ -659,7 +659,7 @@ test = [{ name = "pytest", specifier = "==9.2.0" }]
 
 [[package]]
 name = "fastapi"
-version = "0.168.4"
+version = "0.168.5"
 source = { registry = "/opt/dsgeorref-python-inputs/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -671,7 +671,7 @@ dependencies = [
     { name = "typing-inspection" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/39/36/29dcafbb49f78f9aa9b421c2f3594de4490cff8e69edeb464cdf4ce4b2ae/fastapi-0.168.4-py3-none-any.whl", hash = "sha256:93a769d406576581ac037d6f4b6a16f065b6a010f4749175a11a20506cafaf66" },
+    { url = "https://files.pythonhosted.org/packages/53/a8/a3e5c64bf73a47ed5dcaebffa8f870e141cb764cc77315a99f88cf3e2962/fastapi-0.168.5-py3-none-any.whl", hash = "sha256:2abdef5085a70245d5e87ba742ef791abf14417879a9cd4471192712b967df64" },
 ]
 
 [[package]]
