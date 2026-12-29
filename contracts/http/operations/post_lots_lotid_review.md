@@ -28,6 +28,7 @@ Nenhum.
 
 - Uma foto por pedido: não há aprovação em grupo.
 - Foto aceita ou rejeitada pelo verificador não tem decisão: responde `lot_refused` com `not_reviewable`.
+- Lote feito por uma versão mais nova do sistema: responde `lot_refused` com `format_newer` (ADR-088).
 - O veredito não muda. Vale a última decisão, e todas ficam guardadas.
 - A pasta de saída é refeita depois, sem apagar arquivo: a recusada vai para `recusadas`.
 - Nenhum campo não documentado pode ser inferido pelo implementador.

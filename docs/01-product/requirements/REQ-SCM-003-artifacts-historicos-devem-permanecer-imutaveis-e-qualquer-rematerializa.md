@@ -4,7 +4,7 @@
 - **Categoria:** `SCM`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-053`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Data/Reporting/Geo`
 
 ## Requisito

@@ -115,12 +115,14 @@ const pt: Content = {
           ["contorno.geojson", "O contorno de todas as fotos juntas. Abre no QGIS."],
           ["pontos", "Os pontos usados e os descartados de cada foto, para conferir no QGIS."],
           ["relatorios", "O que foi medido e decidido em cada foto."],
+          ["historico", "Só depois de uma revisão: a lista dos arquivos de cada entrega anterior, com a impressão digital (SHA-256) de cada um."],
           ["LEIA-ME.txt e resultados.html", "O resumo do lote, com as limitações, as licenças e os créditos."],
         ] }] },
       { title: "Antes de distribuir", body: [
         "Leia as licenças no LEIA-ME. As ortofotos levam a licença do modelo do terreno usado, e a do FathomDEM não permite uso comercial."] },
       { title: "Achar um lote antigo", body: [
-        "No Histórico, digite o número da folha 1:100.000. Ele mostra todo lote que toca a folha, mesmo que a maior parte dele esteja em outra."] },
+        "No Histórico, digite o número da folha 1:100.000. Ele mostra todo lote que toca a folha, mesmo que a maior parte dele esteja em outra.",
+        "Lotes antigos continuam abrindo depois de uma atualização. Um lote feito por uma versão mais nova abre só para ver, com um aviso."] },
     ] },
   },
   advice: {
@@ -241,12 +243,14 @@ const en: Content = {
           ["contorno.geojson", "The outline of all the photos together. Opens in QGIS."],
           ["pontos", "The points used and discarded in each photo, to check in QGIS."],
           ["relatorios", "What was measured and decided in each photo."],
+          ["historico", "Only after a review: the list of the files of each earlier delivery, with the fingerprint (SHA-256) of each."],
           ["LEIA-ME.txt and resultados.html", "The summary of the lot, with the limitations, the licences and the credits."],
         ] }] },
       { title: "Before you distribute", body: [
         "Read the licences in LEIA-ME. The orthophotos carry the licence of the terrain model used, and the one of FathomDEM does not allow commercial use."] },
       { title: "Find an old lot", body: [
-        "In the History, type the number of the 1:100,000 sheet. It shows every lot that touches the sheet, even when most of it is in another."] },
+        "In the History, type the number of the 1:100,000 sheet. It shows every lot that touches the sheet, even when most of it is in another.",
+        "Old lots still open after an update. A lot made by a newer version opens only to be seen, with a notice."] },
     ] },
   },
   advice: {

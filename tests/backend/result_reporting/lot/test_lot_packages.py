@@ -298,3 +298,56 @@ def test_the_label_is_called_by_the_name_people_know(delivery: dict[str, Path]) 
     assert _run(delivery, "--package", "entrega", "--title", "Campo Grande Lote 1")[1] == 0
     label = "lote-teste-entrega/georreferenciadas/MI_2337_Campo_Grande_Lote_1.pdf"
     assert (delivery["out"] / label).read_bytes().startswith(b"%PDF-")
+
+
+def test_immutable_artifact_read_adapters_lineage_preserving_rematerialization_and_supersession(
+    delivery: dict[str, Path],
+) -> None:
+    """REQ-SCM-003: what was delivered does not change; one made again is another, which says
+    the one it replaces, and one of a version that does not open here is not replaced."""
+    schema = _json(CONTRACT / "lot-package.schema.json")
+    whole = delivery["out"] / "lote-teste-entrega"
+    final = {p: p.read_bytes() for p in delivery["final"].rglob("*") if p.is_file()}
+    assert _run(delivery)[1] == 0
+    old = _json(whole / "pacote.json")
+    assert old["previous"] is None and not (whole / "historico").exists()
+    # as the SPRINT-009 left it: 1.1.0, with nothing about a previous one
+    old = {k: v for k, v in old.items() if k != "previous"} | {"schema_version": "1.1.0"}
+    jsonschema.validate(old, schema)
+    _write(whole / "pacote.json", old)
+    chain = [(whole / "pacote.json").read_bytes()]
+    assert _status(_run(delivery)[0])["entrega"] == "unchanged"  # read, and left as it is
+    assert (whole / "pacote.json").read_bytes() == chain[0]
+
+    for number, licence in ((1, "CC-BY-4.0"), (2, "CC0-1.0")):
+        info = _write(delivery["cascade"] / "i.json", {"licenca": licence})
+        _report(delivery, "--info", str(info))
+        assert _run(delivery, "--info", str(info))[1] == 0
+        now = _json(whole / "pacote.json")
+        jsonschema.validate(now, schema)
+        file = f"historico/entregas/pacote-{number:03d}.json"
+        before = json.loads(chain[-1])
+        assert now["previous"] == {"created_at": before["created_at"], "file": file,
+                                   "sha256": hashlib.sha256(chain[-1]).hexdigest()}  # fmt: skip
+        kept = [p.read_bytes() for p in sorted((whole / "historico/entregas").iterdir())]
+        assert kept == chain and {"1.2.0"} == {now["schema_version"]}
+        assert file in {f["name"] for f in now["files"]}
+        zipped = _inside(delivery, "resumo")
+        said = json.loads(zipped["pacote.json"])["previous"]
+        assert hashlib.sha256(zipped[said["file"]]).hexdigest() == said["sha256"]
+        assert set(_status(_run(delivery, "--info", str(info))[0]).values()) == {"unchanged"}
+        chain.append((whole / "pacote.json").read_bytes())
+    assert {p: p.read_bytes() for p in final} == final | {
+        p: p.read_bytes() for p in final if p.suffix == ".txt" or p.suffix == ".html"
+    }
+
+    # made by a later version, or by one of another kind: it stays as it is
+    for version in ("1.99.0", "2.0.0"):
+        _write(whole / "pacote.json", json.loads(chain[-1]) | {"schema_version": version})
+        there = {p: p.read_bytes() for p in whole.rglob("*") if p.is_file()}
+        (whole / "fotos.csv").unlink()
+        said, code = _run(delivery, "--info", str(info), "--package", "entrega")
+        assert code == 3 and "não substitui" in said["packages"][0]["why"]
+        now_there = {p: p.read_bytes() for p in whole.rglob("*") if p.is_file()}
+        assert now_there == {p: b for p, b in there.items() if p.name != "fotos.csv"}
+        (whole / "fotos.csv").write_bytes(there[whole / "fotos.csv"])

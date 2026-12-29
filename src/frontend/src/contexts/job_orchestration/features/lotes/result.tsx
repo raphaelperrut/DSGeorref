@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
-import { Button, go, Help, language, Link, t, Title } from "../../../operator_experience/contracts/frontend-shell/screens";
+import { Button, go, Help, language, Link, Notice, t, Title } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Lot, LotMap as Found, LotResultPhoto } from "../../../operator_experience/contracts/openapi/generated";
 import { download, fileAddress, Files } from "./files";
 
@@ -79,24 +79,41 @@ function Mark({ kind }: { kind: Kind }) {
   return <svg className={`kind ${kind}`} width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d={shape} /></svg>;
 }
 
-/** What a finished lot delivered: each photo, how good it is and how it was made (EPIC-034, EPIC-084). */
-export function Result({ lot, project, photos, found, changes, children }:
-  { lot: Lot; project: string; photos: LotResultPhoto[]; found: Found; changes: boolean; children: ReactNode }) {
+/** A lot this version of the system does not open: it says so, and the files are still there (EPIC-105). */
+export function Closed({ lot, project, children }: { lot: Lot; project: string; children: ReactNode }) {
+  const [files, setFiles] = useState(false);
+  return (
+    <main className="page narrow stack">
+      <div><Link to="/" className="muted">{project}</Link><Title>{lot.name}</Title></div>
+      <Notice>{t("result.refused")}</Notice>
+      <p>{t("result.refused_what")}</p>
+      <div className="actions"><Button main onClick={() => setFiles(true)}>{t("past.files")}</Button></div>
+      {children}
+      {files && <Files lotId={lot.lotId} title={`${project} ${lot.name}`} onClose={() => setFiles(false)} />}
+    </main>
+  );
+}
+
+/** What a finished lot delivered: each photo, how good it is and how it was made (EPIC-034, EPIC-084).
+ *  One made by a newer version of the system is only looked at. */
+export function Result({ lot, project, photos, newer, found, changes, children }:
+  { lot: Lot; project: string; photos: LotResultPhoto[]; newer: boolean; found: Found; changes: boolean; children: ReactNode }) {
   const [shown, setShown] = useState<Kind | "all">("all");
   const [name, setName] = useState(photos.find(photo => photo.state !== "none")?.name ?? photos[0]?.name ?? "");
   const [files, setFiles] = useState(false);
   const kinds = useMemo(() => new Map(photos.map(photo => [photo.name, kindOf(photo)])), [photos]);
   const many = (kind: Kind) => photos.filter(photo => kindOf(photo) === kind).length;
-  const left = changes ? many("review") : 0, decided = photos.some(photo => photo.review);
+  const reviews = changes && !newer, left = reviews ? many("review") : 0, decided = photos.some(photo => photo.review);
   const review = () => go(`/lotes/${lot.lotId}/revisao`);
   const chosen = photos.find(photo => photo.name === name);
   return (
     <>
       <div className="over-all">
         <div><Link to="/" className="muted">{project}</Link>
-          <Title>{t("result.title", { lot: lot.name, done: String(photos.length - many("none") - many("refused")), total: String(photos.length) })}</Title></div>
+          <Title>{t("result.title", { lot: lot.name, done: String(photos.length - many("none") - many("refused")), total: String(photos.length) })}</Title>
+          {newer && <p className="stopped" role="status">{t("result.newer")}</p>}</div>
         <div className="actions">
-          {changes && !left && decided && <Button onClick={review}>{t("review.see")}</Button>}
+          {reviews && !left && decided && <Button onClick={review}>{t("review.see")}</Button>}
           <Button main={!left} onClick={() => setFiles(true)}>{t("result.download")}</Button>
           {left > 0 && <Button main onClick={review}>{left === 1 ? t("review.open_one") : t("review.open", { n: String(left) })}</Button>}
         </div>
@@ -121,7 +138,7 @@ export function Result({ lot, project, photos, found, changes, children }:
           {chosen && <Photo lotId={lot.lotId} photo={chosen} />}
         </div>
       </main>
-      {files && <Files lotId={lot.lotId} title={`${project} ${lot.name}`} reviewed={decided} onClose={() => setFiles(false)} />}
+      {files && <Files lotId={lot.lotId} title={`${project} ${lot.name}`} reviewed={decided && !newer} onClose={() => setFiles(false)} />}
     </>
   );
 }

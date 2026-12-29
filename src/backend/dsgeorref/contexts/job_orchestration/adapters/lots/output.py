@@ -1,6 +1,7 @@
 """What the scripts already left in the output folder of a lot, read while they still run.
 
-Nothing here is written. A file being written, or of another form, counts as not there yet.
+Nothing here is written. A file being written, or of a version this system does not open
+(EPIC-105), counts as not there; `delivery.standing` is what tells a person about the second.
 """
 
 import json
@@ -10,6 +11,8 @@ from math import cos, radians
 from pathlib import Path
 from typing import Any
 
+from dsgeorref.contexts.artifact_provenance.adapters.formats import standing
+from dsgeorref.contexts.artifact_provenance.domain.formats import REFUSED
 from dsgeorref.contexts.job_orchestration.domain.lots.outline import (
     METRES_PER_DEGREE,
     located,
@@ -36,9 +39,15 @@ def _document(path: Path) -> Any:
         return None
 
 
+def _known(path: Path, name: str) -> Any:
+    """The document, when it is one of the format `name` that opens here."""
+    found = _document(path)
+    return None if standing(name, found) == REFUSED else found
+
+
 def positions(output: Path) -> dict[str, Any] | None:
     """The places the search found; None before it ends."""
-    found = _document(output / POSITIONS)
+    found = _known(output / POSITIONS, "lot-location")
     return found if isinstance(found, dict) and isinstance(found.get("photos"), list) else None
 
 
@@ -92,13 +101,13 @@ def scenes(output: Path) -> list[Path]:
 
 
 def _sizes(output: Path) -> dict[str, tuple[int, int]]:
-    found = _document(output / MOSAIC)
+    found = _known(output / MOSAIC, "relative-mosaic")
     rows = found.get("photos", []) if isinstance(found, dict) else []
     return {p["name"]: (int(p["width"]), int(p["height"])) for p in rows}
 
 
 def _delivered(render: Path, place: Mapping[str, Any] | None) -> Any:
-    grid = _document(render.with_name(render.name.replace(RENDER, GRID)))
+    grid = _known(render.with_name(render.name.replace(RENDER, GRID)), "output-grid")
     x0, dx, _, y0, _, dy = grid["delivery"]["geotransform"]
     box = (x0, y0 + dy * grid["delivery"]["height"], x0 + dx * grid["delivery"]["width"], y0)
     size = int(grid["photo"]["width"]), int(grid["photo"]["height"])

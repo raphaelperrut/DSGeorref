@@ -2415,6 +2415,10 @@ export type LotResultPhoto = {
  * LotResult
  */
 export type LotResult = {
+    /**
+     * Se esta versão do sistema abre o que está na pasta do lote. `newer`: feito por uma versão mais nova; pode ser visto, e a revisão é recusada. `refused`: não abre, e `photos` vem vazio.
+     */
+    format: 'readable' | 'newer' | 'refused';
     photos: Array<LotResultPhoto>;
 };
 
@@ -2480,9 +2484,13 @@ export type PastLot = {
     finishedAt: string;
     path: string;
     /**
-     * `null` quando a pasta de saída foi movida ou apagada.
+     * `null` quando a pasta de saída foi movida ou apagada, ou quando `format` é `refused`.
      */
     found: PastLotFound | null;
+    /**
+     * Como em `LotResult`, pelos arquivos do lote, sem olhar os de cada foto. `null` sem a pasta de saída.
+     */
+    format: 'readable' | 'newer' | 'refused' | null;
 };
 
 /**

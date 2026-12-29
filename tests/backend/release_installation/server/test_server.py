@@ -178,6 +178,29 @@ def test_what_is_someone_elses_is_never_touched(options):
 
 
 @pytest.mark.usefixtures("clean_environment")
+def test_a_database_of_a_newer_version_is_left_as_it_is(options):
+    """EPIC-105 (REQ-SCM-001): the server does not turn on over what it does not know."""
+    assert _run(options)[0] == 0
+    config, secrets = installing.installed(options.folder)
+    password = secrets["database_password"]
+    assert database.unknown(config.database, password) == []
+    for schema in database.MIGRATIONS:
+        with psycopg.connect(database.dsn(config.database, password)) as c:
+            table = sql.Identifier(schema, "alembic_version")
+            (before,) = c.execute(sql.SQL("SELECT version_num FROM {}").format(table)).fetchone()
+            c.execute(sql.SQL("UPDATE {} SET version_num = 'do_futuro'").format(table))
+        assert database.unknown(config.database, password) == [schema]
+        for action in ("server-run", "server-setup"):
+            code, _, said = _run(options, action, secrets=False)
+            assert code == 1 and "já foi usado por uma versão mais nova" in said, said
+        with psycopg.connect(database.dsn(config.database, password)) as c:
+            now = c.execute(sql.SQL("SELECT version_num FROM {}").format(table)).fetchall()
+            assert now == [("do_futuro",)]
+            c.execute(sql.SQL("UPDATE {} SET version_num = %s").format(table), (before,))
+    database.migrate(config.database, password)
+
+
+@pytest.mark.usefixtures("clean_environment")
 @pytest.mark.parametrize(
     ("changed", "reason"),
     [

@@ -2,7 +2,8 @@
 
 `fotos.json` says every photo of the lot; `fotos.geojson`, how good each one is; and
 `contorno.geojson`, where they all are and in which sheets. Nothing here is written, and a
-folder that was moved or deleted is told as that.
+folder that was moved or deleted is told as that. `standing` says whether this version of the
+system opens what is there (EPIC-105, ADR-088).
 """
 
 import hashlib
@@ -12,7 +13,10 @@ from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from .output import _document
+from dsgeorref.contexts.artifact_provenance.adapters import formats
+from dsgeorref.contexts.artifact_provenance.domain.formats import REFUSED
+
+from .output import MOSAIC, POSITIONS, _document
 
 FOLDER, TABLE, QUALITY = "entrega", "fotos.json", "fotos.geojson"
 OUTLINE, DOCUMENT = "contorno.geojson", "pacote.json"
@@ -24,11 +28,40 @@ FACTS = {
     "provider": "provider", "acquired": "acquired", "date": "date",
 }  # fmt: skip
 CHUNK = 1 << 20
+# What the screens open of a lot that ended, from its folder, and the format of each.
+OPENED = {
+    f"{FOLDER}/{TABLE}": "lot-photos",
+    f"{FOLDER}/{DOCUMENT}": "lot-package",
+    f"{FOLDER}/{OUTLINE}": "lot-outline",
+    "revisao.json": "lot-review",
+}
+BY_PHOTO = {
+    "*_georref.sgv-verdict.json": "sgv-verdict",
+    "*_georref.output-grid.json": "output-grid",
+}
 
 
 def folder(output: str | None) -> Path | None:
     found = Path(output) / FOLDER if output else None
     return found if found is not None and (found / TABLE).is_file() else None
+
+
+def standing(output: str | None, *, whole: bool = True) -> str | None:
+    """`readable`; `newer`, made by a later version: shown, and nothing is written from it; or
+    `refused`. None when the folder is not there. `whole` looks at the files of each photo too,
+    and not only at the ones of the lot, which are enough for a list of lots."""
+    where = folder(output)
+    if where is None:
+        return None
+    named = {where.parent / path: name for path, name in OPENED.items()}
+    if whole:
+        named |= {where.parent / POSITIONS: "lot-location"}
+        named |= {where.parent / MOSAIC: "relative-mosaic"}
+        reports = where / "relatorios"
+        named |= {p: name for mask, name in BY_PHOTO.items() for p in reports.glob(mask)}
+    return formats.worst(
+        formats.standing(name, _document(path)) for path, name in named.items() if path.is_file()
+    )
 
 
 def _facts(where: Path) -> dict[str, Mapping[str, Any]]:
@@ -98,6 +131,8 @@ def summary(output: str | None) -> dict[str, Any] | None:
     where = folder(output)
     found = _document(where / TABLE) if where else None
     if where is None or not isinstance(found, dict):
+        return None
+    if standing(output, whole=False) == REFUSED:
         return None
     drawn = _document(where / OUTLINE)
     feature = drawn["features"][0] if isinstance(drawn, dict) and drawn.get("features") else None

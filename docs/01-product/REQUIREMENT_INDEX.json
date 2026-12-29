@@ -9541,7 +9541,7 @@
         "EPIC-105"
       ],
       "evidence_or_test": "test_immutable_artifact_read_adapters_lineage_preserving_rematerialization_and_supersession",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/Reporting/Geo",
       "file": "REQ-SCM-003-artifacts-historicos-devem-permanecer-imutaveis-e-qualquer-rematerializa.md",
       "owning_context": "BC-012",
