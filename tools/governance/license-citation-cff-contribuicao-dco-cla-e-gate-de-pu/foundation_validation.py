@@ -30,7 +30,7 @@ PYTHON_SUPPLEMENT = f"{PYTHON_GRAPH}/supplement-http-runtime-v1/supplement.json"
 APPROVED_PYTHON_DIGESTS = {
     f"{PYTHON_GRAPH}/approved-dependency-graph.yaml":
         "3a935da374f08cd79c4707577d699120c1fcf5fa31614ff978226e20661d756f",
-    PYTHON_SUPPLEMENT: "82066961492fe33e7b2d98bb01484b079b8a98135b8713a78facedfc733dc077",
+    PYTHON_SUPPLEMENT: "2babb677dde79e8b872fc22358ff2dd0d73105c874aa20c864b28327f6911c9b",
     f"{PYTHON_INPUTS}/resolution-inputs.json":
         "9d2718f7d3d3838a2d0297003ca84289e4d1ac8a957c9cb2c3a12b30b4fc3326",
     f"{PYTHON_INPUTS}/supplement-http-runtime-v1/resolution-delta.json":
@@ -49,8 +49,9 @@ APPROVED_PYTHON_DIGESTS = {
     # (1.2.0), librt (0.17.0) and ast-serialize (0.13.1) follow; same procedure.
     # 2026-12-28 (Dependabot #1347): fastapi 0.168.4 and psycopg 3.3.11, same dependencies;
     # same procedure.
-    "pyproject.toml": "c0b64181a155c07b825f68cfde3519bf28728585fba956ef1422a429f557e496",
-    "uv.lock": "86a6fd6d5d298b42f23a2be80e5bd1269c425ac7bef60299ce5144a9127dfe2a",
+    # 2026-12-28 (Dependabot #1349): fastapi 0.168.5, same dependencies; same procedure.
+    "pyproject.toml": "7e6ce444e6b382ac698fca03a6bf37f68272503ca440b96110feace730d07bd8",
+    "uv.lock": "8c0d47e097ae62404d6214a96fe836647567caa17cfc37015dcac55ff95cd260",
 }
 
 EXPECTED_REQUIREMENTS = [

@@ -82,3 +82,7 @@ O Dependabot propôs, no PR #1311 (2026-12-21), FastAPI 0.168.3, Uvicorn 0.58.0,
 ## Remediação de manutenção do PR #1347
 
 O Dependabot propôs, no PR #1347 (2026-12-28), FastAPI 0.168.4 e psycopg (e psycopg-binary) 3.3.11. O FastAPI mantém o mesmo Requires-Dist; o psycopg só acompanha a própria versão nos extras binary e c. Nenhum pacote entra ou sai, e licenças e Requires-Python não mudam. As entradas do uv.lock foram editadas com os arquivos e os SHA-256 publicados no PyPI, com os mesmos tipos de wheel de antes.
+
+## Remediação de manutenção do PR #1349
+
+O Dependabot propôs, no PR #1349 (2026-12-28), FastAPI 0.168.5. O Requires-Dist, a licença e o Requires-Python não mudam, e nenhum pacote entra ou sai. A entrada do uv.lock foi editada com o arquivo e o SHA-256 publicados no PyPI.
