@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.31.0
+  version: 2.32.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -14034,6 +14034,230 @@ paths:
           type: boolean
           default: false
       x-bounded-context: BC-010
+  /lots/{lotId}/reproduction:
+    get:
+      tags:
+      - API-005
+      summary: Lots Lotid Reproduction
+      operationId: get_lots_lotid_reproduction
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLotsLotidReproductionResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-bounded-context: BC-010
+  /lots/{lotId}/reproduction/zip:
+    get:
+      tags:
+      - API-005
+      summary: Lots Lotid Reproduction Zip
+      operationId: get_lots_lotid_reproduction_zip
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/zip:
+              schema:
+                $ref: '#/components/schemas/GetLotsLotidReproductionZipResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-bounded-context: BC-010
   /lots/{lotId}/folder:
     post:
       tags:
@@ -19718,6 +19942,52 @@ components:
       format: binary
       title: GetLotsLotidDeliveryFileResponse
       description: Um arquivo da pasta de saída, ou uma foto original.
+    LotReproduction:
+      type: object
+      title: LotReproduction
+      additionalProperties: false
+      description: O que o pacote de reprodução do lote teria, feito agora.
+      properties:
+        photos:
+          type: integer
+          minimum: 0
+          description: As fotos que podem ser refeitas com ele.
+        leftOut:
+          type: array
+          description: As entregues que ficariam de fora.
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              name:
+                type: string
+              reason:
+                type: string
+            required:
+            - name
+            - reason
+        sizeBytes:
+          type: integer
+          minimum: 0
+      required:
+      - photos
+      - leftOut
+      - sizeBytes
+    GetLotsLotidReproductionResponse:
+      type: object
+      title: GetLotsLotidReproductionResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/LotReproduction'
+      required:
+      - data
+    GetLotsLotidReproductionZipResponse:
+      type: string
+      format: binary
+      title: GetLotsLotidReproductionZipResponse
+      description: O pacote de reprodução, num zip, com reproducao.json (contrato lot-reproduction
+        1.0.0). Sem nenhuma imagem.
     GetLotsLotidDeliveryZipResponse:
       type: string
       format: binary

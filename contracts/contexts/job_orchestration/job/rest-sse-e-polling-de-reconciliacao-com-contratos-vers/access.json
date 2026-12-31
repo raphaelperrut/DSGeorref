@@ -1,5 +1,5 @@
 {
-  "version": "1.17.0",
+  "version": "1.18.0",
   "owner": "BC-010",
   "decision": "Owner, 2026-11-28 (#176): owner and editor run jobs; reviewer and viewer follow them; no administrator bypass.",
   "evaluation": "server-side by BC-002 Access, per operation, against the project of the job, without cache",
@@ -35,6 +35,8 @@
     "get_lots_lotid_delivery": "lot:read",
     "get_lots_lotid_delivery_file": "lot:read",
     "get_lots_lotid_delivery_zip": "lot:read",
+    "get_lots_lotid_reproduction": "lot:read",
+    "get_lots_lotid_reproduction_zip": "lot:read",
     "post_lots_lotid_folder": "lot:create",
     "get_lot_history": "lot_history:read",
     "get_lot_history_list": "lot_history:read",

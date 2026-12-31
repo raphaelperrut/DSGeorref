@@ -874,6 +874,14 @@
    "kind": "record"
   },
   {
+   "schema": "contracts/contexts/artifact_provenance/dat/pacote-de-reproducao/lot-reproduction.schema.json",
+   "kind": "record"
+  },
+  {
+   "schema": "contracts/contexts/artifact_provenance/dat/pacote-de-reproducao/reproduction-report.schema.json",
+   "kind": "record"
+  },
+  {
    "schema": "contracts/contexts/engineering_governance/fnd/catalogo-de-conhecimento-tecnico-e-decomposicao-das-ca/capability-catalog-foundation.schema.json",
    "kind": "governance"
   },

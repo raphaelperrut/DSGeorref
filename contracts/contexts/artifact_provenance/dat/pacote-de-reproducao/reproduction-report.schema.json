@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/reproduction-report/1.0.0",
+  "title": "ReproductionReport",
+  "description": "EPIC-049 (ADR-090 D5). O que saiu ao refazer as fotos de um pacote. image: identical (o mesmo arquivo), same_pixels (outro arquivo, a mesma imagem), different ou not_done. matching: identical, close (até close_max_m em 95% da foto), different ou not_done. environment diz as bibliotecas de quando foi feito e o que mudou.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "ok",
+    "package_sha256",
+    "lot",
+    "profile",
+    "summary",
+    "photos",
+    "left_out"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "package_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "lot": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "close_max_m"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "close_max_m": {
+          "type": "number"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "image"
+      ],
+      "properties": {
+        "image": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "matching": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "photos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "image",
+          "ok"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "image": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "class",
+              "why"
+            ],
+            "properties": {
+              "class": {
+                "enum": [
+                  "identical",
+                  "same_pixels",
+                  "different",
+                  "not_done"
+                ]
+              },
+              "why": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "environment": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "recorded",
+                  "changed"
+                ],
+                "properties": {
+                  "recorded": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "changed": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "then",
+                        "now"
+                      ],
+                      "properties": {
+                        "then": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "now": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "pixels_differ": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "most": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          },
+          "matching": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "class",
+              "why"
+            ],
+            "properties": {
+              "class": {
+                "enum": [
+                  "identical",
+                  "close",
+                  "different",
+                  "not_done"
+                ]
+              },
+              "why": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "median_m": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "p95_m": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "inliers": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "then",
+                  "now"
+                ],
+                "properties": {
+                  "then": {
+                    "type": "integer"
+                  },
+                  "now": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "same_mask": {
+                "type": "boolean"
+              },
+              "device": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "then",
+                  "now"
+                ],
+                "properties": {
+                  "then": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "now": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "environment": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "recorded",
+                  "changed"
+                ],
+                "properties": {
+                  "recorded": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "changed": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "then",
+                        "now"
+                      ],
+                      "properties": {
+                        "then": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "now": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "left_out": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "reason"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
