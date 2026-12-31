@@ -31,7 +31,7 @@ class LotChecks:
 
     def look(self, credential: Any, project: UUID, given: Mapping[str, Any]) -> Record:
         self.access.authorize(credential, "lot:create", project, mutation=True)
-        address, entry = _text(given, "address"), _text(given, "folder_entry")
+        address, entry = address_of(given)
         folder, problem = None, None
         if address or entry:
             try:
@@ -75,6 +75,11 @@ def _text(given: Mapping[str, Any], name: str) -> str | None:
     if not isinstance(value, str) or len(value) > limit or "\x00" in value:
         raise LotError("invalid_input", name)
     return value.strip() or None
+
+
+def address_of(given: Mapping[str, Any]) -> tuple[str | None, str | None]:
+    """A folder as a person writes it, or as they chose it in the list."""
+    return _text(given, "address"), _text(given, "folder_entry")
 
 
 def photos_of(folder: Path) -> tuple[int, int]:

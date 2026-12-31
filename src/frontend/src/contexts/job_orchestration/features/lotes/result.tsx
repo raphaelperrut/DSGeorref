@@ -97,8 +97,8 @@ export function Closed({ lot, project, children }: { lot: Lot; project: string; 
 /** What a finished lot delivered: each photo, how good it is and how it was made (EPIC-034, EPIC-084).
  *  One made by a newer version of the system is only looked at; of one whose folder is gone, what
  *  was kept of it is shown, with no image and no file (EPIC-037). */
-export function Result({ lot, project, photos, newer, gone, found, changes, children }:
-  { lot: Lot; project: string; photos: LotResultPhoto[]; newer: boolean; gone: boolean; found: Found; changes: boolean; children: ReactNode }) {
+export function Result({ lot, project, photos, newer, gone, found, changes, moved, children }:
+  { lot: Lot; moved: ReactNode; project: string; photos: LotResultPhoto[]; newer: boolean; gone: boolean; found: Found; changes: boolean; children: ReactNode }) {
   const [shown, setShown] = useState<Kind | "all">("all");
   const [name, setName] = useState(photos.find(photo => photo.state !== "none")?.name ?? photos[0]?.name ?? "");
   const [files, setFiles] = useState(false);
@@ -113,6 +113,7 @@ export function Result({ lot, project, photos, newer, gone, found, changes, chil
         <div><Link to="/" className="muted">{project}</Link>
           <Title>{t("result.title", { lot: lot.name, done: String(photos.length - many("none") - many("refused")), total: String(photos.length) })}</Title>
           {gone ? <p className="stopped" role="status">{t("result.gone")}</p> : newer && <p className="stopped" role="status">{t("result.newer")}</p>}</div>
+        {gone && moved}
         {!gone && <div className="actions">
           {reviews && !left && decided && <Button onClick={review}>{t("review.see")}</Button>}
           <Button main={!left} onClick={() => setFiles(true)}>{t("result.download")}</Button>

@@ -48,6 +48,18 @@ function Exportar() {
     if (@(Get-ChildItem $final -File -Filter "*_georref.render.json" -ErrorAction SilentlyContinue).Count -eq 0) { throw "não há entrega em $final" }
     $sabe = $null
     if (Test-Path "$Cascata\completar.json") { $sabe = Get-Content -Raw -Encoding utf8 "$Cascata\completar.json" | ConvertFrom-Json }
+    $doLote = Split-Path (Resolve-Path $Cascata).ProviderPath -Parent
+    $doPedido = Join-Path $doLote "pedido.json"
+    $pedido = if (Test-Path $doPedido) { Get-Content -Raw -Encoding utf8 $doPedido | ConvertFrom-Json } else { $null }
+    # a pasta do lote pode ter mudado de lugar depois de pronta (EPIC-037, ADR-089 D7): o que o
+    # completar.json diz que está dentro dela é procurado onde ela está agora
+    $antes = if ($pedido -and $pedido.Saida) { "$($pedido.Saida)".TrimEnd("\", "/") } else { "" }
+    if ($sabe -and $antes -and $antes -ne $doLote) {
+        foreach ($campo in @("Alternativas", "Informacoes", "Mosaico", "Posicoes")) {
+            $era = "$($sabe.$campo)"
+            if ($era.StartsWith($antes, [System.StringComparison]::OrdinalIgnoreCase) -and $era.Length -gt $antes.Length -and $era[$antes.Length] -in @([char]"\", [char]"/")) { $sabe.$campo = Join-Path $doLote $era.Substring($antes.Length + 1) }
+        }
+    }
     $alt = if ($Alternativas) { $Alternativas } elseif ($sabe) { $sabe.Alternativas } else { Join-Path (Split-Path $Cascata -Parent) "alternativas" }
     $nome = if ($Lote) { $Lote } elseif ($sabe) { $sabe.Lote } else { Split-Path $Cascata -Leaf }
     $info = if ($Informacoes) { $Informacoes } elseif ($sabe) { $sabe.Informacoes } else { "" }
@@ -59,8 +71,6 @@ function Exportar() {
         $para = Split-Path $onde -Parent
         $pasta = Split-Path $onde -Leaf
     }
-    $doPedido = Join-Path (Split-Path (Resolve-Path $Cascata) -Parent) "pedido.json"
-    $pedido = if (Test-Path $doPedido) { Get-Content -Raw -Encoding utf8 $doPedido | ConvertFrom-Json } else { $null }
     $originais = if ($Fotos) { $Fotos } elseif ($pedido) { $pedido.FotosOriginais } else { "" }
     $titulo = if ($pedido -and $pedido.Titulo) { $pedido.Titulo } else { $nome }
     $env:PYTHONPATH = "src\backend;src\geo;src\ai"

@@ -4,7 +4,7 @@
 - **Categoria:** `SCL`
 - **Prioridade:** `P0`
 - **Owner normativo:** `ADR-053`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `UX/Scale`
 
 ## Requisito

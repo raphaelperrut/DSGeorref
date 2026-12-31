@@ -3068,6 +3068,35 @@
       "api_name": "Jobs, attempts e progresso",
       "domain": "JOB",
       "method": "GET",
+      "path": "/lot-history/list",
+      "authorization": "Política central server-side",
+      "idempotency": "Não aplicável",
+      "response": "`text/csv`, `application/geopackage+sqlite3` ou `application/problem+json`",
+      "operation_id": "get_lot_history_list",
+      "mutating": false,
+      "success_status": 200,
+      "request_schema": null,
+      "response_schema": "GetLotHistoryListResponse",
+      "resource_schema": "GetLotHistoryListResponse",
+      "permission": "lot_history:read",
+      "error_codes": [
+        "validation_failed",
+        "unauthorized",
+        "forbidden",
+        "rate_limited",
+        "internal_error"
+      ],
+      "contract_status": "FROZEN",
+      "specific_contract": true,
+      "contract_file": "contracts/http/operations/get_lot_history_list.md",
+      "bounded_context": "BC-010",
+      "bounded_context_name": "Orquestração de Jobs e Recursos"
+    },
+    {
+      "api_id": "API-005",
+      "api_name": "Jobs, attempts e progresso",
+      "domain": "JOB",
+      "method": "GET",
       "path": "/lots/{lotId}/result",
       "authorization": "Política central server-side",
       "idempotency": "Não aplicável",
@@ -3217,6 +3246,38 @@
       "api_id": "API-005",
       "api_name": "Jobs, attempts e progresso",
       "domain": "JOB",
+      "method": "POST",
+      "path": "/lots/{lotId}/folder",
+      "authorization": "Política central server-side",
+      "idempotency": "Obrigatória",
+      "response": "JSON tipado ou `application/problem+json`",
+      "operation_id": "post_lots_lotid_folder",
+      "mutating": true,
+      "success_status": 200,
+      "request_schema": "PostLotsLotidFolderRequest",
+      "response_schema": "PostLotsLotidFolderResponse",
+      "resource_schema": "MovedLot",
+      "permission": "lot:create",
+      "error_codes": [
+        "lot_refused",
+        "validation_failed",
+        "unauthorized",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "rate_limited",
+        "internal_error"
+      ],
+      "contract_status": "FROZEN",
+      "specific_contract": true,
+      "contract_file": "contracts/http/operations/post_lots_lotid_folder.md",
+      "bounded_context": "BC-010",
+      "bounded_context_name": "Orquestração de Jobs e Recursos"
+    },
+    {
+      "api_id": "API-005",
+      "api_name": "Jobs, attempts e progresso",
+      "domain": "JOB",
       "method": "GET",
       "path": "/lots/{lotId}/review",
       "authorization": "Política central server-side",
@@ -3336,5 +3397,5 @@
       "bounded_context_name": "Orquestração de Jobs e Recursos"
     }
   ],
-  "baseline_version": "2.29.0"
+  "baseline_version": "2.30.0"
 }

@@ -1,6 +1,6 @@
 """A small GeoPackage 1.3 writer (EPIC-054 Lote 3, D6) on the standard library's SQLite:
-polygon, line and point layers in one CRS, with text, integer and real attributes, and a QGIS
-style per layer (table `layer_styles`) that colours features by one attribute. No GDAL in
+polygon, multipolygon, line and point layers in one CRS, with text, integer and real attributes,
+and a QGIS style per layer (table `layer_styles`) that colours features by one attribute. No GDAL in
 the product: the file is written by the rules of the OGC standard (12-128r18). Points and
 `read_points` (EPIC-063 Lote 2): the GCPs go out and come back from QGIS."""
 
@@ -22,13 +22,30 @@ OUTLINE = '<prop k="outline_color" v="40,40,40,255"/><prop k="style" v="solid"/>
 WIDTH = '<prop k="line_width" v="0.6"/>'
 
 
+class Area(tuple[Point, ...]):
+    """Polygons of one feature, each with its holes after it. As a tuple, all of their points,
+    which is what the box of a layer asks for."""
+
+    polygons: tuple[tuple[tuple[Point, ...], ...], ...]
+
+    def __new__(cls, polygons: tuple[tuple[tuple[Point, ...], ...], ...]) -> "Area":
+        made = super().__new__(cls, (p for rings in polygons for ring in rings for p in ring))
+        made.polygons = polygons
+        return made
+
+
 @dataclass(frozen=True)
 class Layer:
     name: str
-    kind: str  # POLYGON, LINESTRING or POINT
+    kind: str  # POLYGON, MULTIPOLYGON (of `Area`), LINESTRING or POINT
     fields: tuple[tuple[str, type], ...]
     features: tuple[tuple[tuple[Point, ...], Mapping[str, object]], ...]
     style: tuple[str, Mapping[str, str]] | None = None  # attribute, colour by value
+
+
+def _polygon(rings: Sequence[Sequence[Point]]) -> bytes:
+    drawn = (struct.pack("<I", len(r)) + b"".join(struct.pack("<2d", *p) for p in r) for r in rings)
+    return struct.pack("<BII", 1, 3, len(rings)) + b"".join(drawn)
 
 
 def _blob(srs_id: int, kind: str, points: Sequence[Point]) -> bytes:
@@ -37,6 +54,9 @@ def _blob(srs_id: int, kind: str, points: Sequence[Point]) -> bytes:
     xs, ys = [p[0] for p in points], [p[1] for p in points]
     envelope = (min(xs), max(xs), min(ys), max(ys))
     header = b"GP" + bytes((0, 0b011)) + struct.pack("<i4d", srs_id, *envelope)
+    if isinstance(points, Area):
+        parts = b"".join(_polygon(rings) for rings in points.polygons)
+        return header + struct.pack("<BII", 1, 6, len(points.polygons)) + parts
     coords = b"".join(struct.pack("<2d", *p) for p in points)
     if kind == "POLYGON":
         return header + struct.pack("<BIII", 1, 3, 1, len(points)) + coords

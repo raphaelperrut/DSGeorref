@@ -52,29 +52,6 @@ def files_view(found: Record) -> dict[str, Any]:
     }
 
 
-def past_view(row: Record) -> dict[str, Any]:
-    lot, found = row["lot"], row["found"]
-    return {
-        "lotId": str(lot["id"]),
-        "lotName": lot["name"],
-        "projectId": str(lot["project_id"]),
-        "projectName": row["project_name"],
-        "opens": row["opens"],
-        "finishedAt": lot["finished_at"].isoformat(),
-        "path": row["path"],
-        "format": row["format"],
-        "folderMissing": row["missing"],
-        "found": found
-        and {
-            "georeferenced": found["georeferenced"],
-            "others": found["others"],
-            "sheets": found["sheets"],
-            "sheetNames": found["inom"],
-            "outline": found["outline"],
-        },
-    }
-
-
 def _attached(headers: Mapping[str, str], name: str) -> dict[str, str]:
     plain = re.sub(r"[^A-Za-z0-9._ -]", "_", name)
     told = f"attachment; filename=\"{plain}\"; filename*=UTF-8''{quote(name)}"
@@ -118,17 +95,8 @@ def _told(app: FastAPI, results: LotResults, web: WebResponses) -> None:
             )
         )
 
-    def history(request: Request) -> Response:
-        return answer(
-            lambda headers: JSONResponse(
-                {"data": {"lots": [past_view(r) for r in results.history(Caller(request, False))]}},
-                headers=headers,
-            )
-        )
-
     _add(
         app,
-        ("/lot-history", history, "get_lot_history"),
         ("/lots/{lotId}/result", photos, "get_lots_lotid_result"),
         ("/lots/{lotId}/delivery", files, "get_lots_lotid_delivery"),
     )

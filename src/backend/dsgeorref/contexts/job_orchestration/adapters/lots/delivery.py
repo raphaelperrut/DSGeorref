@@ -8,15 +8,19 @@ system opens what is there (EPIC-105, ADR-088).
 
 import hashlib
 import os
+import re
 import zipfile
 from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 from dsgeorref.contexts.artifact_provenance.adapters import formats
 from dsgeorref.contexts.artifact_provenance.domain.formats import REFUSED
+from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
 from .output import MOSAIC, POSITIONS, _document
+from .process import REQUEST
 
 FOLDER, TABLE, QUALITY = "entrega", "fotos.json", "fotos.geojson"
 OUTLINE, DOCUMENT = "contorno.geojson", "pacote.json"
@@ -71,6 +75,7 @@ def fingerprint(output: str | None) -> str | None:
     if where is None:
         return None
     seen = hashlib.sha256(formats.REGISTRY.read_bytes())
+    seen.update(f"{where}\n".encode())  # the address of each file is in what is kept
     for name in (*OPENED, f"{FOLDER}/{QUALITY}"):
         try:
             info = (where.parent / name).stat()
@@ -78,6 +83,38 @@ def fingerprint(output: str | None) -> str | None:
         except OSError:
             seen.update(f"{name} -\n".encode())
     return seen.hexdigest()
+
+
+def moved(chosen: Path, lot_id: UUID) -> Path:
+    """The folder of the lot, in the one someone chose: itself or its `entrega`, whole, with the
+    SHA-256 of every file its `pacote.json` lists. What a person added does not matter."""
+    whole = chosen.name.lower() == FOLDER and (chosen.parent / REQUEST).is_file()
+    output = chosen.parent if whole else chosen
+    where = folder(str(output))
+    package = _document(where / DOCUMENT) if where else None
+    if where is None or not isinstance(package, dict):
+        raise LotError("folder_not_of_lot")
+    # the cascades of a lot are numbered: lote-0123456789ab-1
+    if not re.fullmatch(rf"lote-{lot_id.hex[-12:]}(-\d+)?", str(package.get("lot_id"))):
+        raise LotError("folder_not_of_lot")
+    try:
+        rows = [(str(r["name"]), int(r["bytes"]), str(r["sha256"])) for r in package["files"]]
+    except (KeyError, TypeError, ValueError):
+        raise LotError("folder_not_of_lot") from None
+    for name, size, sha256 in sorted(rows, key=lambda r: r[1]):  # the small ones say it sooner
+        if not _is(where / name, where, size, sha256):
+            raise LotError("folder_changed", name)
+    return output
+
+
+def _is(path: Path, where: Path, size: int, sha256: str) -> bool:
+    try:
+        if not path.resolve().is_relative_to(where.resolve()) or path.stat().st_size != size:
+            return False
+        with path.open("rb") as file:
+            return hashlib.file_digest(file, "sha256").hexdigest() == sha256
+    except OSError:
+        return False
 
 
 def _facts(where: Path) -> dict[str, Mapping[str, Any]]:
@@ -132,7 +169,7 @@ def photos(output: str | None) -> list[dict[str, Any]] | None:
             "name": photo["name"],
             "state": STATES.get(str(known.get("verdict")), "ready") if geo else "none",
             "file": geo["file"] if geo else None,
-            "path": geo["path"] if geo else None,
+            "path": str(where / geo["file"]) if geo else None,
             "original": photo["original"]["file"],
             "original_path": photo["original"]["path"],
             "reason": (photo["reason"] or {}).get("code"),

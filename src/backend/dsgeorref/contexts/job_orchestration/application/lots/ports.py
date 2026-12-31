@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Any, Protocol
 from uuid import UUID
 
+from dsgeorref.contexts.job_orchestration.domain.lots.searching import Search
+
 Record = dict[str, Any]
 
 
@@ -23,7 +25,31 @@ class KeptStore(Protocol):
     def forget(self, lot_id: UUID) -> None: ...
 
 
-class LotStore(KeptStore, Protocol):
+@dataclass(frozen=True)
+class Project:
+    """A project with finished lots, for who looks at the history."""
+
+    id: UUID
+    name: str
+    opens: bool
+    changes: bool
+
+
+class FoundStore(Protocol):
+    """The history of the lots (EPIC-037)."""
+
+    def finished_projects(self) -> list[UUID]: ...
+    def search(
+        self,
+        projects: Sequence[Project],
+        asked: Search | None,
+        after: tuple[datetime, UUID] | None,
+        limit: int,
+    ) -> list[Record]: ...
+    def count(self, projects: Sequence[Project], asked: Search | None) -> int: ...
+
+
+class LotStore(KeptStore, FoundStore, Protocol):
     def now(self) -> datetime: ...
     def get(self, lot_id: UUID, *, lock: bool = False) -> Record | None: ...
     def insert(self, lot: Record) -> Record: ...

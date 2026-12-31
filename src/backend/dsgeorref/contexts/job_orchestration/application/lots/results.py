@@ -1,7 +1,6 @@
-"""What finished lots delivered: one of them, its files, and all of them (EPIC-034, ADR-085).
+"""What a finished lot delivered, and its files (EPIC-034, ADR-085).
 
-Who may read a lot sees its result and takes its files. The administrator sees every lot in the
-history, with its address, and opens only the ones of the projects that are open to them.
+Who may read a lot sees its result and takes its files; all of them are in `collection.py`.
 When the output folder is not there, the copy in the database answers (EPIC-037, ADR-089).
 """
 
@@ -18,7 +17,6 @@ from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 from .keeping import LotKeeper
 from .ports import LotAuthorizer, LotUnitOfWork, Record
 
-HISTORY, EVERY_LOT = "lot_history:read", "lot_history:read_all"
 PICTURES = "mapa/fotos"
 BESIDE = "fotos vizinhas do lote"  # the reference of a photo placed by the ones beside it
 ORIGINALS = "originais"  # their folder in what is downloaded
@@ -147,28 +145,3 @@ class LotResults:
         lot = self._lot(credential, lot_id)
         project = self.names([lot["project_id"]]).get(lot["project_id"], "")
         return f"{project} {lot['name']}".strip(), list(self._all(lot, originals).items())
-
-    def history(self, credential: Any) -> list[Record]:
-        """Every lot that ended and the person may see, the last one first."""
-        self.access.authorize(credential, HISTORY, None, mutation=False)
-        with self.uow() as store:
-            lots = store.finished()
-        projects = {lot["project_id"] for lot in lots}
-        mine: dict[UUID, bool] = {}
-        for project in projects:
-            may = self.access.permitted(credential, project, ["lot:read", EVERY_LOT])
-            if may:
-                mine[project] = "lot:read" in may
-        names = self.names(sorted(mine))
-        kept = self.keeper.of([lot for lot in lots if lot["project_id"] in mine])
-        return [
-            {
-                "lot": lot,
-                "project_name": names.get(lot["project_id"], ""),
-                "opens": mine[lot["project_id"]],
-                "path": str(Path(lot["output_path"]) / "entrega"),
-                **kept[lot["id"]],
-            }
-            for lot in lots
-            if lot["project_id"] in mine
-        ]

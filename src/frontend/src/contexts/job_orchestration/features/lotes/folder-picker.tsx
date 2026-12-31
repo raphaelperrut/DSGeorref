@@ -66,7 +66,7 @@ export function FolderPicker({ onChoose, onClose }: { onChoose: (entryId: string
           </ul>
         )}
         <div className="actions">
-          <Button main disabled={!here?.entryId} onClick={() => { if (here?.entryId) onChoose(here.entryId); }}>{t("new.choose_this")}</Button>
+          <Button main disabled={!here?.entryId || folders === null} onClick={() => { if (here?.entryId) onChoose(here.entryId); }}>{t("new.choose_this")}</Button>
           <Button onClick={onClose}>{t("app.cancel")}</Button>
         </div>
       </div>

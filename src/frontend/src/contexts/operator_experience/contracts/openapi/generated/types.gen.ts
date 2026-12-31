@@ -2499,6 +2499,14 @@ export type PastLot = {
      * A pasta de saída foi movida ou apagada; `found` vem da cópia no banco.
      */
     folderMissing: boolean;
+    /**
+     * Se quem pede pode informar a nova pasta do lote.
+     */
+    changes: boolean;
+    /**
+     * Até três fotos do lote com o nome procurado. Vazio sem procura, e nos lotes que quem pede não abre.
+     */
+    matchedPhotos: Array<string>;
 };
 
 /**
@@ -2506,6 +2514,14 @@ export type PastLot = {
  */
 export type LotHistory = {
     lots: Array<PastLot>;
+    /**
+     * Quantos lotes ao todo, em todas as páginas.
+     */
+    total: number;
+    /**
+     * `null` na última página.
+     */
+    nextCursor: string | null;
 };
 
 /**
@@ -2513,6 +2529,46 @@ export type LotHistory = {
  */
 export type GetLotHistoryResponse = {
     data: LotHistory;
+};
+
+/**
+ * GetLotHistoryListResponse
+ *
+ * Os lotes que a pessoa vê e as fotos dos que ela abre, em EPSG:4674. Sem nenhuma imagem.
+ */
+export type GetLotHistoryListResponse = Blob | File;
+
+/**
+ * MovedLot
+ */
+export type MovedLot = {
+    /**
+     * A pasta de saída do lote, no lugar novo.
+     */
+    path: string;
+};
+
+/**
+ * PostLotsLotidFolderRequest
+ *
+ * Request específico de post_lots_lotid_folder.
+ */
+export type PostLotsLotidFolderRequest = {
+    /**
+     * O endereço da pasta do lote no servidor.
+     */
+    folderPath?: string | null;
+    /**
+     * A pasta escolhida em GET /workspace/entries; vale quando não há folderPath.
+     */
+    folderEntryId?: string | null;
+};
+
+/**
+ * PostLotsLotidFolderResponse
+ */
+export type PostLotsLotidFolderResponse = {
+    data: MovedLot;
 };
 
 /**
@@ -7990,7 +8046,17 @@ export type GetLotsLotidFilesResponse2 = GetLotsLotidFilesResponses[keyof GetLot
 export type GetLotHistoryData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Folha MI ou INOM, nome da foto, do projeto ou do lote, ou uma data (a do fim do lote ou a da foto), como a pessoa escreve.
+         */
+        search?: string;
+        /**
+         * O `nextCursor` da página anterior.
+         */
+        cursor?: string;
+        limit?: number;
+    };
     url: '/lot-history';
 };
 
@@ -8027,6 +8093,56 @@ export type GetLotHistoryResponses = {
 };
 
 export type GetLotHistoryResponse2 = GetLotHistoryResponses[keyof GetLotHistoryResponses];
+
+export type GetLotHistoryListData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Folha MI ou INOM, nome da foto, do projeto ou do lote, ou uma data (a do fim do lote ou a da foto), como a pessoa escreve.
+         */
+        search?: string;
+        /**
+         * `csv`, uma linha por foto; `gpkg`, um GeoPackage com os lotes e as fotos.
+         */
+        format?: 'csv' | 'gpkg';
+    };
+    url: '/lot-history/list';
+};
+
+export type GetLotHistoryListErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotHistoryListError = GetLotHistoryListErrors[keyof GetLotHistoryListErrors];
+
+export type GetLotHistoryListResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotHistoryListResponse;
+};
+
+export type GetLotHistoryListResponse2 = GetLotHistoryListResponses[keyof GetLotHistoryListResponses];
 
 export type GetLotsLotidResultData = {
     body?: never;
@@ -8281,6 +8397,60 @@ export type GetLotsLotidDeliveryZipResponses = {
 };
 
 export type GetLotsLotidDeliveryZipResponse2 = GetLotsLotidDeliveryZipResponses[keyof GetLotsLotidDeliveryZipResponses];
+
+export type PostLotsLotidFolderData = {
+    body: PostLotsLotidFolderRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/folder';
+};
+
+export type PostLotsLotidFolderErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostLotsLotidFolderError = PostLotsLotidFolderErrors[keyof PostLotsLotidFolderErrors];
+
+export type PostLotsLotidFolderResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PostLotsLotidFolderResponse;
+};
+
+export type PostLotsLotidFolderResponse2 = PostLotsLotidFolderResponses[keyof PostLotsLotidFolderResponses];
 
 export type GetLotsLotidReviewData = {
     body?: never;

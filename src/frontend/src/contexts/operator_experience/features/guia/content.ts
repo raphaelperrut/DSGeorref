@@ -121,9 +121,11 @@ const pt: Content = {
       { title: "Antes de distribuir", body: [
         "Leia as licenças no LEIA-ME. As ortofotos levam a licença do modelo do terreno usado, e a do FathomDEM não permite uso comercial."] },
       { title: "Achar um lote antigo", body: [
-        "No Histórico, digite o número da folha 1:100.000. Ele mostra todo lote que toca a folha, mesmo que a maior parte dele esteja em outra.",
+        "No Histórico, procure pela folha 1:100.000 (MI ou INOM), pelo nome de uma foto, do projeto ou do lote, ou por uma data: a do fim do lote ou a da foto. Uma folha mostra todo lote que toca nela, mesmo que a maior parte dele esteja em outra.",
+        "Baixar lista leva os lotes que estão na tela, com a situação e o lugar de cada foto: em planilha, para o Excel, ou em GeoPackage, para o QGIS.",
         "Lotes antigos continuam abrindo depois de uma atualização. Um lote feito por uma versão mais nova abre só para ver, com um aviso.",
-        "O sistema guarda no banco o que cada lote entregou: as contagens, as folhas, a situação e o lugar de cada foto. Se a pasta de saída for movida ou apagada, isso continua no Histórico. As imagens e os arquivos ficam só na pasta: faça uma cópia antes de apagar."] },
+        "O sistema guarda no banco o que cada lote entregou: as contagens, as folhas, a situação e o lugar de cada foto. Se a pasta de saída for movida ou apagada, isso continua no Histórico. As imagens e os arquivos ficam só na pasta: faça uma cópia antes de apagar.",
+        "Se você mudou a pasta de lugar, use Informar a nova pasta e escolha a pasta inteira do lote, a que tem a entrega dentro. O sistema confere se ela é mesmo desse lote e se nenhum arquivo falta ou mudou. Depois disso, a revisão e o download voltam. Apagar o lote não apaga os arquivos de uma pasta que você mudou de lugar."] },
     ] },
   },
   advice: {
@@ -250,9 +252,11 @@ const en: Content = {
       { title: "Before you distribute", body: [
         "Read the licences in LEIA-ME. The orthophotos carry the licence of the terrain model used, and the one of FathomDEM does not allow commercial use."] },
       { title: "Find an old lot", body: [
-        "In the History, type the number of the 1:100,000 sheet. It shows every lot that touches the sheet, even when most of it is in another.",
+        "In the History, search by the 1:100,000 sheet (MI or INOM), by the name of a photo, of the project or of the lot, or by a date: the one the lot ended or the one of the photo. A sheet shows every lot that touches it, even when most of it is in another.",
+        "Download list takes the lots on the screen, with how each photo ended and where it is: as a spreadsheet, for Excel, or as a GeoPackage, for QGIS.",
         "Old lots still open after an update. A lot made by a newer version opens only to be seen, with a notice.",
-        "The system keeps in the database what each lot delivered: the counts, the sheets, and how each photo ended and where it is. If the output folder is moved or deleted, that stays in the History. The images and the files are only in the folder: make a copy before deleting it."] },
+        "The system keeps in the database what each lot delivered: the counts, the sheets, and how each photo ended and where it is. If the output folder is moved or deleted, that stays in the History. The images and the files are only in the folder: make a copy before deleting it.",
+        "If you moved the folder, use Say where the folder is and choose the whole folder of the lot, the one with entrega inside. The system checks that it is really of that lot and that no file is missing or changed. After that, the review and the download are back. Deleting the lot does not delete the files of a folder you moved."] },
     ] },
   },
   advice: {
