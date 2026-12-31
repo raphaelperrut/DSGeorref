@@ -250,7 +250,7 @@ REQ-PUB-002,FUNCIONAL,P0,ADR-057,EPIC-007/EPIC-091/EPIC-109,STORY-0032/STORY-056
 REQ-PUB-003,FUNCIONAL,P0,ADR-012,EPIC-058/EPIC-060/EPIC-061/EPIC-109,STORY-0358/STORY-0372/STORY-0379/STORY-0678,test_provider_policy_manifest_asset_license_record_expiry_attribution_and_fail_closed_acquisition,ACCEPTED
 REQ-PUB-004,FUNCIONAL,P1,ADR-037,EPIC-042/EPIC-089/EPIC-109,STORY-0251/STORY-0550/STORY-0679,test_citation_cff_codemeta_authors_notices_release_digest_and_doi_consistency,PENDING
 REQ-QUAL-001,FUNCIONAL,P0,ADR-046,EPIC-024,STORY-0138,test_fail_closed_missing_metric_and_critical_gate_rejection,PENDING
-REQ-QUAL-002,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-037,STORY-0138/STORY-0223,test_quality_profile_metric_threshold_gate_lineage,PENDING
+REQ-QUAL-002,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-037,STORY-0138/STORY-0223,test_quality_profile_metric_threshold_gate_lineage,ACCEPTED
 REQ-QUAL-003,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-034/EPIC-037,STORY-0730/STORY-0203/STORY-0223,test_input_output_deformation_profile_and_heatmap,PENDING
 REQ-QUAL-004,FUNCIONAL,P0,ADR-046,EPIC-024/EPIC-025,STORY-0136/STORY-0143,test_quality_profile_immutable_version_hash_calibration_clone,ACCEPTED
 REQ-QUAL-005,FUNCIONAL,P0,ADR-046,EPIC-034/EPIC-038,STORY-0742/STORY-0227,test_deformation_summary_heatmap_dense_consistency,PENDING
@@ -302,7 +302,7 @@ REQ-SCH-002,FUNCIONAL,P0,ADR-039,EPIC-018/EPIC-068,STORY-0099/STORY-0428,test_hi
 REQ-SCH-003,FUNCIONAL,P0,ADR-037,EPIC-050/EPIC-068/EPIC-082,STORY-0751/STORY-0427/STORY-0512,test_device_aware_gpu_leases_vram_budgets_model_residency_and_explicit_fallback,PENDING
 REQ-SCH-004,FUNCIONAL,P0,ADR-039,EPIC-040/EPIC-068,STORY-0238/STORY-0425,test_policy_quotas_reservations_circuit_breakers_containment_and_effective_priority_audit,PENDING
 REQ-SCL-001,FUNCIONAL,P0,ADR-053,EPIC-018/EPIC-019/EPIC-040,STORY-0099/STORY-0106/STORY-0239,test_batches_40_100_300_memory_checkpoint_backpressure,PENDING
-REQ-SCL-002,FUNCIONAL,P0,ADR-053,EPIC-034/EPIC-037,STORY-0744,test_server_pagination_filter_stream_export,PENDING
+REQ-SCL-002,FUNCIONAL,P0,ADR-053,EPIC-034/EPIC-037,STORY-0744,test_server_pagination_filter_stream_export,ACCEPTED
 REQ-SCM-001,FUNCIONAL,P0,ADR-053,EPIC-004/EPIC-105,STORY-0702/STORY-0654,test_versioned_schema_registry_reader_writer_compatibility_window_and_unknown_major_rejection,ACCEPTED
 REQ-SCM-002,FUNCIONAL,P0,ADR-026,EPIC-012/EPIC-106,STORY-0719/STORY-0662,test_expand_migrate_contract_chunked_backfill_resume_invariants_and_irreversibility,PENDING
 REQ-SCM-003,FUNCIONAL,P0,ADR-053,EPIC-037/EPIC-105,STORY-0744/STORY-0655,test_immutable_artifact_read_adapters_lineage_preserving_rematerialization_and_supersession,ACCEPTED

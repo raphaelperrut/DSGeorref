@@ -7893,7 +7893,7 @@
         "EPIC-037"
       ],
       "evidence_or_test": "test_quality_profile_metric_threshold_gate_lineage",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-QUAL-002-cada-imagem-possui-metricas-thresholds-gates-e-versao-do-qualityprofile.md",
       "owning_context": "BC-007",
@@ -9450,7 +9450,7 @@
         "EPIC-037"
       ],
       "evidence_or_test": "test_server_pagination_filter_stream_export",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "UX/Scale",
       "file": "REQ-SCL-002-consulta-e-exportacao-de-lotes-usam-paginacao-filtros-e-streaming-server.md",
       "owning_context": "BC-016",
