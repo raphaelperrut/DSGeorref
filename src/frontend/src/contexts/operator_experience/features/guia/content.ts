@@ -122,7 +122,8 @@ const pt: Content = {
         "Leia as licenças no LEIA-ME. As ortofotos levam a licença do modelo do terreno usado, e a do FathomDEM não permite uso comercial."] },
       { title: "Achar um lote antigo", body: [
         "No Histórico, digite o número da folha 1:100.000. Ele mostra todo lote que toca a folha, mesmo que a maior parte dele esteja em outra.",
-        "Lotes antigos continuam abrindo depois de uma atualização. Um lote feito por uma versão mais nova abre só para ver, com um aviso."] },
+        "Lotes antigos continuam abrindo depois de uma atualização. Um lote feito por uma versão mais nova abre só para ver, com um aviso.",
+        "O sistema guarda no banco o que cada lote entregou: as contagens, as folhas, a situação e o lugar de cada foto. Se a pasta de saída for movida ou apagada, isso continua no Histórico. As imagens e os arquivos ficam só na pasta: faça uma cópia antes de apagar."] },
     ] },
   },
   advice: {
@@ -250,7 +251,8 @@ const en: Content = {
         "Read the licences in LEIA-ME. The orthophotos carry the licence of the terrain model used, and the one of FathomDEM does not allow commercial use."] },
       { title: "Find an old lot", body: [
         "In the History, type the number of the 1:100,000 sheet. It shows every lot that touches the sheet, even when most of it is in another.",
-        "Old lots still open after an update. A lot made by a newer version opens only to be seen, with a notice."] },
+        "Old lots still open after an update. A lot made by a newer version opens only to be seen, with a notice.",
+        "The system keeps in the database what each lot delivered: the counts, the sheets, and how each photo ended and where it is. If the output folder is moved or deleted, that stays in the History. The images and the files are only in the folder: make a copy before deleting it."] },
     ] },
   },
   advice: {

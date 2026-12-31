@@ -72,8 +72,13 @@ def _write(path: Path, document: Mapping[str, Any]) -> None:
 
 
 class ReviewedFolders:
-    def __init__(self, make: Callable[[Path], bool] = export, quiet_s: float = QUIET_S) -> None:
-        self.make, self.quiet_s = make, quiet_s
+    def __init__(
+        self,
+        make: Callable[[Path], bool] = export,
+        quiet_s: float = QUIET_S,
+        done: Callable[[UUID], None] = lambda _lot: None,
+    ) -> None:
+        self.make, self.quiet_s, self.done = make, quiet_s, done
         self._lock, self._one = threading.Lock(), threading.Lock()
         self._asked: dict[UUID, float] = {}  # when each was last asked for, while it is made
         self._failed: dict[UUID, tuple[int | None, float]] = {}
@@ -131,4 +136,8 @@ class ReviewedFolders:
                 if not made:
                     LOG.warning("a pasta de saída não acompanhou a revisão")
                     self._failed[lot_id] = number, time.monotonic()
+            try:
+                self.done(lot_id)
+            except Exception:  # the next look at the lot does the same
+                LOG.exception("o resultado do lote não foi guardado")
             return

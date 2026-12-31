@@ -17,16 +17,16 @@ export function touching(lots: PastLot[], typed: string): PastLot[] {
 }
 
 function Row({ lot, onFiles }: { lot: PastLot; onFiles: () => void }) {
-  const { found, format } = lot, title = titleOf(lot), refused = format === "refused";
+  const { found, format, folderMissing: gone } = lot, title = titleOf(lot), refused = format === "refused";
   return (
     <tr>
       <th scope="row">{lot.opens ? <Link to={`/lotes/${lot.lotId}`}>{title}</Link> : title}
         {found && found.sheets.length > 0 && <small>MI {found.sheets.join(", ")}</small>}
-        {(refused || format === "newer") && <small className="stopped">{t(refused ? "past.refused" : "past.newer")}</small>}</th>
+        {!gone && (refused || format === "newer") && <small className="stopped">{t(refused ? "past.refused" : "past.newer")}</small>}</th>
       <td>{day(lot.finishedAt)}</td>
       <td className="number">{found?.georeferenced ?? "–"}</td>
       <td className="number">{found?.others ?? "–"}</td>
-      <td>{found || refused ? <><Address path={lot.path} />{lot.opens && <button type="button" className="plain" onClick={onFiles} aria-label={t("past.files_of", { lot: title })}>{t("past.files")}</button>}</>
+      <td>{!gone ? <><Address path={lot.path} />{lot.opens && <button type="button" className="plain" onClick={onFiles} aria-label={t("past.files_of", { lot: title })}>{t("past.files")}</button>}</>
         : <span className="stopped"><b>{t("past.gone")}</b></span>}</td>
     </tr>
   );

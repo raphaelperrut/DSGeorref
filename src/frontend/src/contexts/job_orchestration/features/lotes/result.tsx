@@ -51,7 +51,7 @@ function Facts({ rows }: { rows: [string, string][] }) {
   return <dl className="facts">{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
-function Photo({ lotId, photo }: { lotId: string; photo: LotResultPhoto }) {
+function Photo({ lotId, photo, gone }: { lotId: string; photo: LotResultPhoto; gone: boolean }) {
   const rows: [string, string][] = [
     ...(photo.date ? [[t("photo.date"), day(photo.date)] as [string, string]] : []),
     ...(photo.errorMeters !== null ? [[t("photo.error"), t("photo.about", { meters: number(photo.errorMeters) })] as [string, string]] : []),
@@ -65,10 +65,10 @@ function Photo({ lotId, photo }: { lotId: string; photo: LotResultPhoto }) {
       {rows.length > 0 && <Facts rows={rows} />}
       {photo.leansOn.length > 0 && <p className="lean">{t("photo.leans", { names: photo.leansOn.join(", ") })}</p>}
       {lost && <p>{t(kind === "refused" ? "why.refused" : photo.reason ? REASONS[photo.reason] : "why.unknown")} <Help about="problemas">{t("help.what")}</Help></p>}
-      <div className="actions">
+      {!gone && <div className="actions">
         {file ? <Button onClick={() => download(fileAddress(lotId, file))}>{t("photo.download")}</Button>
           : original && <Button onClick={() => download(fileAddress(lotId, `originais/${original}`))}>{t("photo.download_original")}</Button>}
-      </div>
+      </div>}
       <details key={photo.name}><summary>{t("photo.more")}</summary><Facts rows={details(photo)} />{ai(photo) && <Help about="ia">{t("help.ai")}</Help>}</details>
     </aside>
   );
@@ -95,15 +95,16 @@ export function Closed({ lot, project, children }: { lot: Lot; project: string; 
 }
 
 /** What a finished lot delivered: each photo, how good it is and how it was made (EPIC-034, EPIC-084).
- *  One made by a newer version of the system is only looked at. */
-export function Result({ lot, project, photos, newer, found, changes, children }:
-  { lot: Lot; project: string; photos: LotResultPhoto[]; newer: boolean; found: Found; changes: boolean; children: ReactNode }) {
+ *  One made by a newer version of the system is only looked at; of one whose folder is gone, what
+ *  was kept of it is shown, with no image and no file (EPIC-037). */
+export function Result({ lot, project, photos, newer, gone, found, changes, children }:
+  { lot: Lot; project: string; photos: LotResultPhoto[]; newer: boolean; gone: boolean; found: Found; changes: boolean; children: ReactNode }) {
   const [shown, setShown] = useState<Kind | "all">("all");
   const [name, setName] = useState(photos.find(photo => photo.state !== "none")?.name ?? photos[0]?.name ?? "");
   const [files, setFiles] = useState(false);
   const kinds = useMemo(() => new Map(photos.map(photo => [photo.name, kindOf(photo)])), [photos]);
   const many = (kind: Kind) => photos.filter(photo => kindOf(photo) === kind).length;
-  const reviews = changes && !newer, left = reviews ? many("review") : 0, decided = photos.some(photo => photo.review);
+  const reviews = changes && !newer && !gone, left = reviews ? many("review") : 0, decided = photos.some(photo => photo.review);
   const review = () => go(`/lotes/${lot.lotId}/revisao`);
   const chosen = photos.find(photo => photo.name === name);
   return (
@@ -111,12 +112,12 @@ export function Result({ lot, project, photos, newer, found, changes, children }
       <div className="over-all">
         <div><Link to="/" className="muted">{project}</Link>
           <Title>{t("result.title", { lot: lot.name, done: String(photos.length - many("none") - many("refused")), total: String(photos.length) })}</Title>
-          {newer && <p className="stopped" role="status">{t("result.newer")}</p>}</div>
-        <div className="actions">
+          {gone ? <p className="stopped" role="status">{t("result.gone")}</p> : newer && <p className="stopped" role="status">{t("result.newer")}</p>}</div>
+        {!gone && <div className="actions">
           {reviews && !left && decided && <Button onClick={review}>{t("review.see")}</Button>}
           <Button main={!left} onClick={() => setFiles(true)}>{t("result.download")}</Button>
           {left > 0 && <Button main onClick={review}>{left === 1 ? t("review.open_one") : t("review.open", { n: String(left) })}</Button>}
-        </div>
+        </div>}
       </div>
       <main className="watch result">
         <section className="photos" aria-label={t("result.photos")}>
@@ -134,8 +135,8 @@ export function Result({ lot, project, photos, newer, found, changes, children }
           {children}
         </section>
         <div className="over-map">
-          <Suspense fallback={<section className="map" />}><LotMap lotId={lot.lotId} found={found} kinds={kinds} chosen={name} onChoose={setName} /></Suspense>
-          {chosen && <Photo lotId={lot.lotId} photo={chosen} />}
+          <Suspense fallback={<section className="map" />}><LotMap lotId={lot.lotId} found={found} kinds={kinds} chosen={name} onChoose={setName} gone={gone} /></Suspense>
+          {chosen && <Photo lotId={lot.lotId} photo={chosen} gone={gone} />}
         </div>
       </main>
       {files && <Files lotId={lot.lotId} title={`${project} ${lot.name}`} reviewed={decided && !newer} onClose={() => setFiles(false)} />}

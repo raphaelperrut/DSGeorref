@@ -64,6 +64,22 @@ def standing(output: str | None, *, whole: bool = True) -> str | None:
     )
 
 
+def fingerprint(output: str | None) -> str | None:
+    """Changes when what the folder says of the lot changes, or the formats that open here do;
+    None when the folder is not there. The files are not read."""
+    where = folder(output)
+    if where is None:
+        return None
+    seen = hashlib.sha256(formats.REGISTRY.read_bytes())
+    for name in (*OPENED, f"{FOLDER}/{QUALITY}"):
+        try:
+            info = (where.parent / name).stat()
+            seen.update(f"{name} {info.st_size} {info.st_mtime_ns}\n".encode())
+        except OSError:
+            seen.update(f"{name} -\n".encode())
+    return seen.hexdigest()
+
+
 def _facts(where: Path) -> dict[str, Mapping[str, Any]]:
     found = _document(where / QUALITY)
     rows = found.get("features", []) if isinstance(found, dict) else []

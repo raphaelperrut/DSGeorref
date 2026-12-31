@@ -9,10 +9,12 @@ import logging
 import queue
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 from dsgeorref.contexts.job_orchestration.domain.lots.model import folder_name
 from dsgeorref.contexts.job_orchestration.domain.lots.stages import Progress, failure
@@ -41,9 +43,11 @@ class Runner:
         *,
         pause_s: float = 2.0,
         write_every_s: float = 5.0,
+        ended: Callable[[UUID], None] = lambda _lot: None,
     ) -> None:
         self.uow, self.around, self.launcher = uow, around, launcher
         self.pause_s, self.write_every_s = pause_s, write_every_s
+        self.ended = ended  # what is done with a lot that reached its end
         self._off = threading.Event()
         self._thread: threading.Thread | None = None
 
@@ -236,6 +240,11 @@ class Runner:
                 ending |= {"state": "failed", "failure_code": code or known, "failure_text": text}
             store.update(row, ending)
         self._drop(lot)
+        if ending["state"] == "succeeded":
+            try:
+                self.ended(lot["id"])
+            except Exception:  # what it does can be done again; the lot has ended
+                LOG.exception("o resultado do lote não foi guardado")
 
     def _drop(self, lot: Record) -> None:
         try:

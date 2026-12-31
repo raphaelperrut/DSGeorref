@@ -1,7 +1,8 @@
 """The photos of a lot on the ground, while it runs and after it (EPIC-032, ADR-083).
 
 Who may read the lot sees its map. Everything comes from what the scripts leave in the lot's
-output folder; nothing about it is kept in the database.
+output folder. Of a lot that ended and whose files are gone, the copy in the database says where
+each photo is (EPIC-037, ADR-089).
 """
 
 from collections.abc import Callable, Sequence
@@ -35,6 +36,7 @@ class LotMaps:
     backdrop: Backdrop
     picture: Picture
     search: Search
+    kept: Callable[[UUID], tuple[list[Record], list[str]]]
 
     def _lot(self, credential: Any, lot_id: UUID) -> Record:
         self.access.authenticate(credential)
@@ -57,9 +59,15 @@ class LotMaps:
             }
         output = Path(lot["output_path"])
         photos, left = self.photos(output, lot["gsd_m"])
+        if not photos and lot["state"] == "succeeded":
+            photos, left = self.kept(lot_id)
+        area = self.area(output)
+        if not output.is_dir():  # nothing is written where the lot is not any more
+            gone = {"image": None, "coming": False}
+            return {"photos": photos, "without_place": left, "area": area, **gone}
         mosaic = Path(self.server().paths["mosaic"])
         behind = self.backdrop.look(output, [p["outline"] for p in photos], mosaic)
-        return {"photos": photos, "without_place": left, "area": self.area(output), **behind}
+        return {"photos": photos, "without_place": left, "area": area, **behind}
 
     def searched(self, credential: Any, lot_id: UUID) -> Record | None:
         """The sheets the search has seen, or None when it has not begun."""

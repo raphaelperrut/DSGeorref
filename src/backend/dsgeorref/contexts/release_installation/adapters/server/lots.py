@@ -5,6 +5,7 @@ import json
 import os
 import subprocess
 import sys
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from functools import cached_property
 from importlib import import_module
@@ -180,6 +181,14 @@ class Installation:
         return str(known.get("display_name") or known["username"])
 
 
+def kept(uow: Any, delivery: Any, places: Callable[..., Any]) -> Any:
+    """What the finished lots delivered, copied to the database (EPIC-037, ADR-089). The ones there
+    already are go apart: a disk that is off takes long to say that a folder is not there."""
+    keeper = import_module(f"{LOTS}.application.lots.keeping").LotKeeper(uow, delivery, places)
+    threading.Thread(target=keeper.every, name="guarda-de-lotes", daemon=True).start()
+    return keeper
+
+
 def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     """The routes of the queue; returns its runner, for the server to start and stop."""
     adapters, application = f"{LOTS}.adapters", f"{LOTS}.application.lots"
@@ -199,6 +208,8 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     output, backdrop = (import_module(f"{adapters}.lots.{x}") for x in ("output", "backdrop"))
     seen: Any = import_module(f"{adapters}.lots.searching").search
     images = backdrop.Backdrops()
+    delivery: Any = import_module(f"{adapters}.lots.delivery")
+    keeper = kept(uow, delivery, output.photos)
     maps = import_module(f"{application}.mapping").LotMaps(
         uow,
         authorizer,
@@ -208,12 +219,12 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
         images,
         backdrop.picture,
         lambda folder, region: seen(folder, import_module(REGIONS).grid(), region),
+        keeper.ground,
     )
     import_module(f"{adapters}.lots.map_http").register(api, maps, web)
-    delivery: Any = import_module(f"{adapters}.lots.delivery")
     reviews = import_module(f"{application}.reviewing").LotReviews(
         *(uow, authorizer, delivery),
-        import_module(f"{adapters}.lots.reviewed").ReviewedFolders(),
+        import_module(f"{adapters}.lots.reviewed").ReviewedFolders(done=keeper.lot),
         backdrop.OnePhoto(images),
         around.server,
         around.person,
@@ -221,11 +232,7 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     )
     import_module(f"{adapters}.lots.review_http").register(api, reviews, web)
     results = import_module(f"{application}.results").LotResults(
-        uow,
-        authorizer,
-        delivery,
-        around.names,
-        picture,
+        *(uow, authorizer, delivery), around.names, picture, keeper
     )
     import_module(f"{adapters}.lots.results_http").register(api, results, web)
     disk: Any = import_module(f"{adapters}.lots.removing")
@@ -238,4 +245,4 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     desk.moved = around.keep_roots
     desk.closing = around.window.close
     launcher = import_module(f"{adapters}.lots.process").ScriptLauncher()
-    return import_module(f"{application}.runner").Runner(uow, around, launcher)
+    return import_module(f"{application}.runner").Runner(uow, around, launcher, ended=keeper.lot)

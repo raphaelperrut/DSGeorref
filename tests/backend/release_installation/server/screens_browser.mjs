@@ -423,6 +423,20 @@ try {
   renameSync(`${folder}/entrega`, `${folder}/outra`);
   await page.reload();
   await page.getByText("A pasta foi movida ou apagada").waitFor();
+  // What it delivered stays known, without the images and the files (EPIC-037, ADR-089).
+  assert.deepEqual(await page.locator("table.past tbody td.number").allInnerTexts(), ["4", "3"]);
+  await shot(page, "historico-sem-pasta");
+  await page.getByRole("link", { name: "Campo Grande, Lote 1" }).click();
+  await heading(page, "Lote 1: 4 de 7 georreferenciadas");
+  await page.getByText(/^A pasta de saída foi movida ou apagada/).waitFor();
+  assert.equal(await page.getByRole("button", { name: /baixar|revis|só contornos/i }).count(), 0);
+  assert.equal(await page.locator(".list button").count(), 7);
+  await page.locator(".list").getByRole("button", { name: /^foto_2/ }).click();
+  await photo("foto_2").getByText("cerca de 12 m").waitFor();
+  await page.waitForTimeout(500);
+  await shot(page, "lote-sem-pasta");
+  await page.getByRole("link", { name: "Histórico" }).click();
+  await page.getByText("A pasta foi movida ou apagada").waitFor();
   renameSync(`${folder}/outra`, `${folder}/entrega`);
   await page.getByRole("link", { name: "Projetos" }).click();
   await heading(page, "Projetos");

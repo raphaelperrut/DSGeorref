@@ -10,7 +10,9 @@ import pytest
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.job_orchestration.adapters.jobs.migration import migrate
 from dsgeorref.contexts.job_orchestration.adapters.lots import backdrop, delivery, reviewed
+from dsgeorref.contexts.job_orchestration.adapters.lots.output import photos as places
 from dsgeorref.contexts.job_orchestration.application.lots import reviewing
+from dsgeorref.contexts.job_orchestration.application.lots.keeping import LotKeeper
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Server
 from dsgeorref.contexts.job_orchestration.application.lots.results import LotResults
 from dsgeorref.contexts.job_orchestration.application.lots.reviewing import LotReviews
@@ -90,7 +92,8 @@ def lot(desk):
     folders = reviewed.ReviewedFolders(make, quiet_s=0.05)
     desk.reviews = LotReviews(desk.uow, desk.access, delivery, folders, images, lambda: server,
                               {desk.raphael: "Raphael", desk.ana: "Ana"}.get, 100.0)  # fmt: skip
-    desk.results = LotResults(desk.uow, desk.access, delivery, desk.around.names, None)
+    desk.results = LotResults(desk.uow, desk.access, delivery, desk.around.names, None,
+                              LotKeeper(desk.uow, delivery, places))  # fmt: skip
     desk.drawn, desk.output = drawn, output
     return row["id"]
 
