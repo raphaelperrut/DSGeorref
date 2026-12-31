@@ -172,3 +172,24 @@ def test_inputs_the_sgv_cannot_read_fail_closed(case: str) -> None:
         gsd = 0.0
     with pytest.raises(sgv.SgvError):
         sgv.verify(doc, PROFILE, gsd, UTM)
+
+
+def test_quality_profile_metric_threshold_gate_lineage() -> None:
+    """REQ-QUAL-002: each image keeps what was measured, the limits, the gates and the profile."""
+    document = _checked(sgv.verify(candidate(), PROFILE, GSD, UTM))
+    assert document["profile"]["profile_id"] == PROFILE_DOC["profile_id"]
+    assert document["profile"]["profile_version"] == PROFILE_DOC["profile_version"]
+    assert len(document["profile"]["sha256"]) == len(document["candidate_sha256"]) == 64
+    assert {g["name"] for g in document["review_gates"]} == set(PROFILE_DOC["review"])
+    for gate in document["review_gates"]:
+        limits = PROFILE_DOC["review"][gate["name"]]
+        assert (gate["accept"], gate["reject"]) == (limits["accept"], limits["reject"])
+        assert gate["value"] == document["metrics"][gate["name"]]["value"]
+        assert gate["outcome"] in ("accept", "review", "reject")
+    assert all({"name", "passed", "value", "limit"} <= set(g) for g in document["hard_gates"])
+    # another limit is another profile: the verdict says which one it was
+    changed = copy.deepcopy(PROFILE_DOC)
+    changed["review"]["loo_max_shift_m"] = {"accept": 0.01, "reject": 1000.0}
+    other = _checked(sgv.verify(candidate(), sgv.parse_sgv_profile(changed), GSD, UTM))
+    assert other["profile"]["sha256"] != document["profile"]["sha256"]
+    assert other["candidate_sha256"] == document["candidate_sha256"]

@@ -45,6 +45,8 @@ class LotError(Exception):
         "dialog_unavailable": "lot_refused",
         "not_reviewable": "lot_refused",
         "format_newer": "lot_refused",
+        "folder_not_of_lot": "lot_refused",
+        "folder_changed": "lot_refused",
         "authority_unavailable": "internal_error",
     }
 
@@ -60,7 +62,10 @@ class LotError(Exception):
 
     @property
     def detail(self) -> str | None:
-        return self.code if self.public == "lot_refused" else self.field or None
+        if self.public != "lot_refused":
+            return self.field or None
+        # the only refusal of these that names a file, for the person to look at it
+        return f"{self.code}:{self.field}" if self.code == "folder_changed" else self.code
 
 
 @dataclass(frozen=True)

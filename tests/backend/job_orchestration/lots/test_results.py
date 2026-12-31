@@ -1,4 +1,4 @@
-"""What finished lots delivered, their files and the history (EPIC-034, ADR-085)."""
+"""What finished lots delivered, and their files (EPIC-034, ADR-085)."""
 
 import io
 import json
@@ -9,6 +9,7 @@ import pytest
 from dsgeorref.contexts.artifact_provenance.adapters import formats
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.job_orchestration.adapters.lots import delivery, output
+from dsgeorref.contexts.job_orchestration.application.lots.collection import LotCollection
 from dsgeorref.contexts.job_orchestration.application.lots.keeping import LotKeeper
 from dsgeorref.contexts.job_orchestration.application.lots.results import LotResults
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
@@ -139,28 +140,6 @@ def test_the_whole_lot_goes_as_one_zip_that_is_not_written_on_the_server(desk, r
     assert sorted(folder.parent.rglob("*")) == before
 
 
-def test_the_history_has_the_lots_of_each_person_and_the_administrator_sees_all(desk, results):
-    lot, folder = _ended(desk)
-    other, moved = _ended(desk, desk.ana, desk.other)
-    _ended(desk, state="cancelled", name="Lote 2")
-    old, _ = _ended(desk, outline=False, name="Lote 3")
-    desk.access.may[(desk.raphael, None)] = {"lot_history:read"}
-    desk.access.may[(desk.ana, None)] = {"lot_history:read", "lot_history:read_all"}
-    third, first = results.history(desk.raphael)
-    assert (first["lot"]["id"], third["lot"]["id"]) == (lot, old)
-    assert first["path"] == str(folder) and first["project_name"] == "Campo Grande"
-    assert first["found"] == {"georeferenced": 2, "others": 1, "outline": [RING],
-                              "sheets": ["2336"], "inom": ["SE-22-X-D-I"]}  # fmt: skip
-    assert third["found"]["outline"] == [] and third["found"]["georeferenced"] == 2
-    moved.rename(moved.with_name("outra"))
-    seen = {row["lot"]["id"]: row for row in results.history(desk.ana)}
-    assert set(seen) == {lot, other, old}
-    assert seen[other]["found"] is None and seen[other]["opens"] and not seen[lot]["opens"]
-    assert seen[other]["missing"] and not seen[lot]["missing"]  # it went before any look
-    with pytest.raises(Denied):  # seeing it in the history does not open it
-        results.photos(desk.ana, lot)
-
-
 def _again(path, **changed):
     document = json.loads(path.read_text(encoding="utf-8")) | changed
     path.write_text(json.dumps(document), encoding="utf-8")
@@ -169,6 +148,7 @@ def _again(path, **changed):
 def test_a_lot_of_every_release_opens_and_one_of_another_version_says_so(desk, results):
     """EPIC-105 (ADR-088 D1 and D2): nothing disappears from the screens without a word."""
     desk.access.may[(desk.raphael, None)] = {"lot_history:read"}
+    past = LotCollection(desk.uow, desk.access, desk.around.names, results.keeper)
     lot, folder = _ended(desk)
     output = folder.parent
     (folder / "relatorios").mkdir()
@@ -186,7 +166,7 @@ def test_a_lot_of_every_release_opens_and_one_of_another_version_says_so(desk, r
             path.write_text("{}", encoding="utf-8")
 
     def seen():
-        (row,) = results.history(desk.raphael)
+        (row,) = past.page(desk.raphael, None, None)["lots"]
         return results.photos(desk.raphael, lot)["format"], row["format"], row["found"] is None
 
     releases = formats.registry().releases

@@ -20,6 +20,7 @@ LOTS = "dsgeorref.contexts.job_orchestration"
 CATALOG = "dsgeorref.contexts.project_workspace"
 WORKSPACE = f"{CATALOG}.adapters.catalog"
 REGIONS = "dsgeorref_geo.contexts.reference_discovery.adapters.told_places"
+COLLECTION = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.collection_map"
 PICTURES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.photo_pictures"
 ROOT = Path(__file__).resolve().parents[7]
 TIMES = ROOT / "infra/server/tempos-0.1.0.json"
@@ -45,6 +46,11 @@ def picture(photo: Path, out: Path, large: bool = False) -> Path | None:
     """The image libraries are loaded when the first photo is looked at, not with the server."""
     made: Path | None = import_module(PICTURES).picture(photo, out, large)
     return made
+
+
+def drawn(path: Path, lots: Sequence[Mapping[str, Any]]) -> None:
+    """The collection as a map file; its libraries are loaded when someone asks for it."""
+    import_module(COLLECTION).write(path, lots)
 
 
 def most_apart() -> float:
@@ -189,6 +195,21 @@ def kept(uow: Any, delivery: Any, places: Callable[..., Any]) -> Any:
     return keeper
 
 
+def collected(
+    api: Any, web: Any, uow: Any, authorizer: Any, around: Installation, delivery: Any, keeper: Any
+) -> None:
+    """The history of the lots, its list, and where the folder of a moved one is (EPIC-037)."""
+    application = f"{LOTS}.application.lots"
+    past = import_module(f"{application}.collection").LotCollection(
+        uow, authorizer, around.names, keeper
+    )
+    moves = import_module(f"{application}.moving").LotMoves(
+        uow, authorizer, around, delivery, keeper
+    )
+    http = import_module(f"{LOTS}.adapters.lots.collection_http")
+    http.register(api, past, moves, drawn, web)
+
+
 def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     """The routes of the queue; returns its runner, for the server to start and stop."""
     adapters, application = f"{LOTS}.adapters", f"{LOTS}.application.lots"
@@ -235,6 +256,7 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
         *(uow, authorizer, delivery), around.names, picture, keeper
     )
     import_module(f"{adapters}.lots.results_http").register(api, results, web)
+    collected(api, web, uow, authorizer, around, delivery, keeper)
     disk: Any = import_module(f"{adapters}.lots.removing")
     around.removal = import_module(f"{application}.removal").Removal(
         uow, authorizer, disk.measure, disk.remove

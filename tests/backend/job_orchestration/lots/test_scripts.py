@@ -187,6 +187,15 @@ def test_the_output_folder_is_made_again_with_the_review(copy, tmp_path, monkeyp
     assert asked[asked.index("--folder-name") + 1] == "entrega"
     assert "=== pasta de saída" in (lot / "registro.txt").read_text("utf-8")
     assert not reviewed.export(tmp_path / "sem lote")
+    # the folder of the lot was moved after it was ready (EPIC-037): its own files are looked for
+    # where they are now, and what is out of it stays as it was written
+    (lot / "pedido.json").write_text(json.dumps({"Saida": str(lot)}))
+    moved = tmp_path / "outro lugar/Lote 1"
+    moved.parent.mkdir()
+    lot.rename(moved)
+    assert reviewed.export(moved)
+    asked = (tmp_path / "pedido").read_text("utf-8").splitlines()
+    assert Path(asked[asked.index("--positions") + 1]) == moved / "posicoes.json"
 
 
 def test_the_reason_of_a_stop_comes_whole(copy, tmp_path, monkeypatch):

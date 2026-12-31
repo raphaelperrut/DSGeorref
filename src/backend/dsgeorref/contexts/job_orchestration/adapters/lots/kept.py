@@ -2,12 +2,12 @@
 EPIC-037, ADR-089)."""
 
 from collections.abc import Sequence
-from typing import Any
 from uuid import UUID
 
-import psycopg
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Record
 from psycopg.types.json import Jsonb
+
+from .found import PostgresFound
 
 KEPT = (
     *("lot_id", "fingerprint", "format", "georeferenced", "others"),
@@ -15,13 +15,7 @@ KEPT = (
 )
 
 
-class PostgresKept:
-    def __init__(self, connection: psycopg.Connection[Record]) -> None:
-        self.connection = connection
-
-    def _rows(self, query: str, *values: Any) -> list[Record]:
-        return list(self.connection.execute(query, values).fetchall())
-
+class PostgresKept(PostgresFound):
     def results(self, lots: Sequence[UUID]) -> dict[UUID, Record]:
         found = self._rows("SELECT * FROM jobs.lot_results WHERE lot_id = ANY(%s)", list(lots))
         return {row["lot_id"]: row for row in found}
