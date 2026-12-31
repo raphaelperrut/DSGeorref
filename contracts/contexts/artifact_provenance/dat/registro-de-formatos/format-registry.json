@@ -341,7 +341,7 @@
     "1.0.0"
    ],
    "readers": [],
-   "opened_by_screens": false
+   "opened_by_screens": true
   },
   {
    "format": "lot-package",
@@ -352,11 +352,12 @@
    ],
    "schema": "contracts/contexts/result_reporting/geo/resultados-do-lote/lot-package.schema.json",
    "writer": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "constant": "dsgeorref.contexts.result_reporting.domain.lot.packages:VERSION"
    },
    "reads": [
-    "1.1.0"
+    "1.1.0",
+    "1.2.0"
    ],
    "readers": [],
    "opened_by_screens": true

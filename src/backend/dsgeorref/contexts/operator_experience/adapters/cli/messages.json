@@ -2648,6 +2648,10 @@
       "en": "Could not make the database {name}. PostgreSQL's administrator needs permission to make databases and roles.",
       "pt-BR": "Não foi possível criar o banco {name}. O administrador do PostgreSQL precisa poder criar bancos e usuários."
     },
+    "server.error_database_newer": {
+      "en": "The database {name} was already used by a newer version of the system. Nothing was changed. Update the program (git pull) and turn the server on again.",
+      "pt-BR": "O banco {name} já foi usado por uma versão mais nova do sistema. Nada foi alterado. Atualize o programa (git pull) e ligue o servidor de novo."
+    },
     "server.error_database_off": {
       "en": "The server's database did not answer. Check that PostgreSQL is on.",
       "pt-BR": "O banco do servidor não respondeu. Confira se o PostgreSQL está ligado."

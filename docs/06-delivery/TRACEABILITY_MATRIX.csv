@@ -305,7 +305,7 @@ REQ-SCL-001,FUNCIONAL,P0,ADR-053,EPIC-018/EPIC-019/EPIC-040,STORY-0099/STORY-010
 REQ-SCL-002,FUNCIONAL,P0,ADR-053,EPIC-034/EPIC-037,STORY-0744,test_server_pagination_filter_stream_export,PENDING
 REQ-SCM-001,FUNCIONAL,P0,ADR-053,EPIC-004/EPIC-105,STORY-0702/STORY-0654,test_versioned_schema_registry_reader_writer_compatibility_window_and_unknown_major_rejection,ACCEPTED
 REQ-SCM-002,FUNCIONAL,P0,ADR-026,EPIC-012/EPIC-106,STORY-0719/STORY-0662,test_expand_migrate_contract_chunked_backfill_resume_invariants_and_irreversibility,PENDING
-REQ-SCM-003,FUNCIONAL,P0,ADR-053,EPIC-037/EPIC-105,STORY-0744/STORY-0655,test_immutable_artifact_read_adapters_lineage_preserving_rematerialization_and_supersession,PENDING
+REQ-SCM-003,FUNCIONAL,P0,ADR-053,EPIC-037/EPIC-105,STORY-0744/STORY-0655,test_immutable_artifact_read_adapters_lineage_preserving_rematerialization_and_supersession,ACCEPTED
 REQ-SCM-004,NAO_FUNCIONAL,P0,ADR-035,EPIC-071/EPIC-072/EPIC-106,STORY-0445/STORY-0451/STORY-0660,test_upgrade_rollback_compatibility_matrix_downgrade_blockers_forward_fix_and_restore,PENDING
 REQ-SCP-001,FUNCIONAL,P0,ADR-053,EPIC-021/EPIC-028,STORY-0736,test_cross_decade_corpus_and_no_temporal_hardcode,ACCEPTED
 REQ-SDR-001,FUNCIONAL,P1,ADR-053,EPIC-023/EPIC-028/EPIC-050,STORY-0130/STORY-0751,test_hierarchical_seeds_rng_inventory_stable_ordering_and_checkpoint_compatibility,PENDING

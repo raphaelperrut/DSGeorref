@@ -105,4 +105,4 @@ Desde o EPIC-034 (ADR-085), a pasta `entrega` traz também a etiqueta da caixa d
 
 Desde o EPIC-035 (ADR-086), `--review` recebe o `revisao.json` (`lot-review` 1.0.0): a última decisão de uma pessoa sobre cada foto que o SGV deixou para revisão, com quem e quando. A recusada vai para `recusadas/` e sai do contorno e da etiqueta; nada é apagado e o veredito não muda.
 
-Todos têm `LICENCAS.txt` e `pacote.json` (`lot-package` 1.1.0), com o SHA-256 de cada arquivo e o que ficou de fora. No mesmo disco, a GeoTIFF da pasta `entrega` é o mesmo arquivo da entrega, com outro nome: não ocupa de novo, e alterar uma altera a outra.
+Todos têm `LICENCAS.txt` e `pacote.json` (`lot-package` 1.2.0), com o SHA-256 de cada arquivo e o que ficou de fora. Um pacote refeito diz em `previous` qual substituiu, com o SHA-256, e guarda o `pacote.json` dele em `historico/entregas`; as versões 1.1.0 continuam sendo lidas. No mesmo disco, a GeoTIFF da pasta `entrega` é o mesmo arquivo da entrega, com outro nome: não ocupa de novo, e alterar uma altera a outra.

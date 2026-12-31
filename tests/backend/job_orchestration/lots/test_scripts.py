@@ -214,7 +214,8 @@ def test_stopping_ends_everything_and_an_orphan_is_found(copy, tmp_path, monkeyp
 def test_the_photos_are_counted_from_what_is_on_disk(tmp_path):
     assert process.ScriptLauncher().counts(tmp_path) == (None, None)
     (tmp_path / "onde").mkdir()
-    (tmp_path / "onde/posicoes.json").write_text('{"photos": [1, 2, 3]}', "utf-8-sig")
+    places = '{"schema_version": "1.0.0", "photos": [1, 2, 3]}'
+    (tmp_path / "onde/posicoes.json").write_text(places, "utf-8-sig")
     for folder, many in (("cascata", 1), ("cascata-2", 2)):
         final = tmp_path / folder / "entrega/final"
         final.mkdir(parents=True)

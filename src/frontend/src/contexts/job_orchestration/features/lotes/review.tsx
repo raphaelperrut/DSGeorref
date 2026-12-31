@@ -64,7 +64,7 @@ function One({ account, shown, at, onDecided }:
       onDecided((await call(getLotsLotidReview({ ...options(), path }))).data, true);
     } catch (error) {
       const refused = refusal(error);
-      setSaid(refused.detail === "review_changed" ? t("review.changed") : refused.text);
+      setSaid(refused.detail === "review_changed" ? t("review.changed") : refused.detail === "format_newer" ? t("result.newer") : refused.text);
       if (refused.detail === "review_changed") onDecided((await call(getLotsLotidReview({ ...options(), path }))).data, false);
     } finally { setBusy(false); }
   }

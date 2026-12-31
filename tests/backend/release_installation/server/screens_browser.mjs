@@ -192,15 +192,15 @@ try {
   await shot(page, "busca-no-celular");
   await page.setViewportSize({ width: 1280, height: 900 });
   const names = Array.from({ length: 6 }, (_, k) => `foto_${k + 1}`);
-  leave("onde/mosaico/mosaico-relativo.json", JSON.stringify({ photos: names.map(name => ({ name, width: 5000, height: 5000 })) }));
-  leave("onde/posicoes.json", JSON.stringify({ without_position: ["foto_9"], photos: names.map((name, k) =>
+  leave("onde/mosaico/mosaico-relativo.json", JSON.stringify({ schema_version: "1.2.0", photos: names.map(name => ({ name, width: 5000, height: 5000 })) }));
+  leave("onde/posicoes.json", JSON.stringify({ schema_version: "1.0.0", without_position: ["foto_9"], photos: names.map((name, k) =>
     ({ name, longitude: -49 + 0.05 * (k % 3), latitude: -17.3 - 0.06 * Math.floor(k / 3), turn_deg: 8 })) }));
   const extent = [-5476000, -1980000, -5421000, -1945000];
   leave("mapa/landsat.jpg", await page.screenshot({ type: "jpeg" }));
   leave("mapa/landsat.json", JSON.stringify({ bounds: [-50, -18, -48, -17], extent }));
   for (const [k, name] of names.slice(0, 2).entries()) {
     const side = 0.1295, west = -49 + 0.05 * k - side / 2, north = -17.3 + 0.0617;
-    leave(`cascata/rodada-0/entrega/${name}_georref.output-grid.json`, JSON.stringify({ photo: { width: 5000, height: 5000 },
+    leave(`cascata/rodada-0/entrega/${name}_georref.output-grid.json`, JSON.stringify({ schema_version: "1.0.0", photo: { width: 5000, height: 5000 },
       delivery: { width: 1000, height: 1000, geotransform: [west, side / 1000, 0, north, 0, -0.1234 / 1000] } }));
     leave(`cascata/rodada-0/entrega/${name}_georref.render.json`, "{}");
   }
@@ -271,16 +271,16 @@ try {
   const kinds = ["accepted", "accepted", "reviewable", "reviewable"];
   const square = k => [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]].map(([x, y]) => [-49.06 + 0.05 * (k % 3) + 0.12 * x, -17.24 - 0.06 * Math.floor(k / 3) - 0.12 * y]);
   const at = name => `${folder}/entrega/georreferenciadas/${name}_georref_epsg_4674.tif`;
-  leave("entrega/fotos.json", JSON.stringify({ summary: { photos: 7, georeferenced: 4, not_georeferenced: 3 }, photos: [...names, "foto_9"].map((name, k) => ({ name,
+  leave("entrega/fotos.json", JSON.stringify({ schema_version: "1.1.0", summary: { photos: 7, georeferenced: 4, not_georeferenced: 3 }, photos: [...names, "foto_9"].map((name, k) => ({ name,
     georeferenced: k < 4 ? { file: `georreferenciadas/${name}_georref_epsg_4674.tif`, path: at(name) } : null,
     original: { file: `f${k}.tif`, path: `/acervo/voo 1/f${k}.tif` }, reason: k < 4 ? null : { code: name === "foto_9" ? "without_place" : "rejected", text: "" } })) }));
   leave("entrega/fotos.geojson", JSON.stringify({ features: kinds.map((verdict, k) => ({ geometry: { type: "Polygon", coordinates: [square(k)] }, properties: { name: names[k], verdict, p50_m: 12.4, p95_m: 31, orthophoto: true,
     pixel_m: 2.43, inliers: 715, points: 900, relief_m: 205, neighbours_m: 18, reference: k ? "LT05_1984_mosaico" : "fotos vizinhas do lote", matcher: "disk-lightglue",
     provider: k ? "Landsat 4/5 TM" : "Fotos vizinhas do próprio lote", acquired: k ? "1984-07-29" : null, date: k === 1 ? "1964-08-07" : null } })) }));
-  leave("entrega/contorno.geojson", JSON.stringify({ features: [{ properties: { sheets: [{ mi: "2336", inom: "SE-22-X-D-I" }, { mi: "2337", inom: "SE-22-X-D-II" }] },
+  leave("entrega/contorno.geojson", JSON.stringify({ schema_version: "1.0.0", features: [{ properties: { sheets: [{ mi: "2336", inom: "SE-22-X-D-I" }, { mi: "2337", inom: "SE-22-X-D-II" }] },
     geometry: { type: "MultiLineString", coordinates: [[[-49.06, -17.24], [-48.83, -17.24], [-48.83, -17.42], [-49.06, -17.42], [-49.06, -17.24]]] } }] }));
   leave("entrega/LEIA-ME.txt", "leia");
-  for (const [name, value] of [["foto_3", 60], ["foto_4", 120]]) leave(`entrega/relatorios/${name}_georref.sgv-verdict.json`, JSON.stringify({ verdict: "reviewable",
+  for (const [name, value] of [["foto_3", 60], ["foto_4", 120]]) leave(`entrega/relatorios/${name}_georref.sgv-verdict.json`, JSON.stringify({ schema_version: "2.0.0", verdict: "reviewable",
     hard_gates: [{ name: "model_valid", passed: true }], review_gates: [{ name: "transfer_error_p50_m", value, accept: 40, reject: 150, outcome: "review" }] }));
   for (const name of names.slice(0, 4)) leave(`entrega/georreferenciadas/${name}_georref_epsg_4674.tif`, "tif");
   execFileSync(PYTHON, ["-c", "import sys, psycopg\nwith psycopg.connect(sys.argv[1]) as c: [c.execute(\"UPDATE jobs.lots SET revision = revision + 1, state = %s, failure_code = NULL, failure_text = NULL, finished_at = CASE WHEN %s THEN now() END\", (s, s == 'succeeded')) for s in ('queued', 'running', 'succeeded')]", DSN]);
@@ -391,6 +391,35 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   await shot(page, "historico-celular");
   await page.setViewportSize({ width: 1280, height: 900 });
+
+  // A lot of another version of the system says so, and never just disappears (EPIC-105, ADR-088).
+  const listed = JSON.parse(readFileSync(`${folder}/entrega/fotos.json`, "utf8"));
+  const as = version => leave("entrega/fotos.json", JSON.stringify({ ...listed, schema_version: version }));
+  as("1.99.0");
+  await page.reload();
+  await page.getByText("Feito por uma versão mais nova do sistema", { exact: true }).waitFor();
+  await page.getByRole("link", { name: "Campo Grande, Lote 1" }).click();
+  await heading(page, "Lote 1: 4 de 7 georreferenciadas");
+  await page.getByText(/^Feito por uma versão mais nova do sistema: dá para ver e baixar/).waitFor();
+  assert.equal(await page.getByRole("button", { name: /revis/i }).count(), 0);
+  await page.waitForTimeout(500);
+  await shot(page, "lote-mais-novo");
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await shot(page, "lote-mais-novo-celular");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  as("2.0.0");
+  await page.reload();
+  await heading(page, "Lote 1");
+  await page.getByText("Este programa não abre o resultado deste lote: ele é de outra versão do sistema.").waitFor();
+  await shot(page, "lote-de-outra-versao");
+  await button(page, "Ver arquivos").click();
+  await page.getByText("Arquivos (11).").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("link", { name: "Histórico" }).click();
+  await page.getByText("De outra versão do sistema: este programa não abre o resultado").waitFor();
+  await shot(page, "historico-outra-versao");
+  as("1.1.0");
   renameSync(`${folder}/entrega`, `${folder}/outra`);
   await page.reload();
   await page.getByText("A pasta foi movida ou apagada").waitFor();

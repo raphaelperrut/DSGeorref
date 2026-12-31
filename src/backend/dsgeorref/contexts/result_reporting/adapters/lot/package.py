@@ -9,11 +9,12 @@ address of its original (--photos, or --root and the manifests), why the others 
 the label of the box of photographs, called by --title (EPIC-034, ADR-085). With --review, what
 people decided (`lot-review` 1.0.0): the refused photos go to a folder of their own (EPIC-035);
 `resumo`, `tecnico`, `visualizacao` and `reproducao` are zips with a part of it. Every one has
-LICENCAS.txt and `pacote.json` (`lot-package` 1.0.0): its files with their SHA-256, the report of
+LICENCAS.txt and `pacote.json` (`lot-package`): its files with their SHA-256, the report of
 the lot it comes from, and the photographs and scenes that are not in it. --used are the profiles
 the lot ran with. There is no limit of size but the room on the disk, less the reserve; --max-mb
 sets one. A package that says the same as the one there is not made again. Nothing in FINAL
-changes.
+changes. One made again says which came before it, with its SHA-256, and keeps its `pacote.json` in
+`historico/entregas`; one that this version of the system does not open stays as it is (EPIC-105).
 Exit 0 every package is there; 3 one is not (no room, over --max-mb, or it failed); 1 unusable.
 """
 
@@ -24,7 +25,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs, packaging
+from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs, packaging, superseded
 from dsgeorref.contexts.result_reporting.adapters.lot.originals import originals
 from dsgeorref.contexts.result_reporting.adapters.lot.packaging import Item
 from dsgeorref.contexts.result_reporting.adapters.lot.readme import END, read_lot
@@ -184,7 +185,8 @@ def _same(there: Mapping[str, Any] | None, head: Mapping[str, Any], items: list[
     if there is None or head["report"] is None:
         return False
     keys = ("report", "profile_sha256", "review_sha256", "left_out")
-    names = [f["name"] for f in there.get("files", ())]
+    names = [f["name"] for f in there.get("files", ())
+             if not f["name"].startswith(f"{superseded.KEPT}/")]  # fmt: skip
     return all(there.get(k) == head[k] for k in keys) and names == [i.name for i in items]
 
 
@@ -209,6 +211,11 @@ def _one(
     told: dict[str, Any] = {"id": row["id"], "title": row["title"], "path": str(target)}
     if _same(packaging.read_document(target, name), head, items):
         return {**told, "status": "unchanged", "bytes": packaging.size_of(target), "why": None}
+    try:
+        previous, history_of = superseded.after(target, name)
+    except (ValueError, KeyError, TypeError) as error:
+        return {**told, "status": "failed", "bytes": None, "why": str(error)}
+    items = [*items, *history_of]
     need = _need(items, options["linked"] and row["form"] == "folder")
     room = shutil.disk_usage(options["out"]).free - options["reserve"]
     if need > room:
@@ -216,7 +223,8 @@ def _one(
         why = f"faltam {short} GB no disco"
         return {**told, "status": "no_room", "bytes": need, "why": why}
     try:
-        size, put = packaging.write(items, {**head, "package": row["id"]}, target, options["most"])
+        whole = {**head, "package": row["id"], "previous": previous}
+        size, put = packaging.write(items, whole, target, options["most"])
     except (OSError, ValueError) as error:
         packaging.clear(Path(options["out"]))
         return {

@@ -25,6 +25,9 @@ está ali nunca sai de `reads`: é o que faz um lote antigo continuar abrindo.
   nada é gravado a partir dele;
 - `refused`: outra versão principal, versão inválida ou formato fora da lista.
 
+As telas, a revisão e a pasta de saída usam esse julgamento por
+`artifact_provenance.adapters.formats` (ADR-088, D7 a D9).
+
 ## Ao mudar um formato
 
 1. Mude o schema e a constante do código.

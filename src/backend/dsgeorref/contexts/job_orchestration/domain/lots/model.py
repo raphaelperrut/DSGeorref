@@ -44,6 +44,7 @@ class LotError(Exception):
         "region_unknown": "lot_refused",
         "dialog_unavailable": "lot_refused",
         "not_reviewable": "lot_refused",
+        "format_newer": "lot_refused",
         "authority_unavailable": "internal_error",
     }
 

@@ -3,6 +3,7 @@
 Whoever may change the project decides, one photo at a time, and every decision is kept with who
 made it and when. The output folder follows: it is made again, by the script that made it, with
 the refused photos out of the georeferenced ones. No file is deleted and no verdict is changed.
+A lot made by a later version of the system is only looked at (EPIC-105, ADR-088 D2).
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -11,6 +12,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from uuid import UUID
 
+from dsgeorref.contexts.artifact_provenance.domain.formats import READABLE, REFUSED
 from dsgeorref.contexts.job_orchestration.domain.lots import review
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
@@ -21,6 +23,7 @@ AHEAD = 4  # photos whose satellite image is made before the person gets to them
 
 
 class ReviewedDelivery(Protocol):
+    def standing(self, output: str | None, *, whole: bool = True) -> str | None: ...
     def facts(self, output: str | None) -> dict[str, Mapping[str, Any]] | None: ...
     def verdict(self, output: str | None, name: str) -> Any: ...
 
@@ -85,7 +88,9 @@ class LotReviews:
                              "review": decisions.get(name)})  # fmt: skip
         photos = review.queue(rows)
         self._ahead(lot, [row["name"] for row in photos if row["review"] is None][:AHEAD])
-        return {"photos": photos, "folder": self.folder.state(lot, last_of(decisions))}
+        opens = self.delivery.standing(lot["output_path"]) == READABLE
+        folder = self.folder.state(lot, last_of(decisions)) if opens else "ready"
+        return {"photos": photos, "folder": folder}
 
     def _ahead(self, lot: Record, names: list[str]) -> None:
         """Each image takes a while: the next ones are asked for while a person looks at one."""
@@ -95,8 +100,9 @@ class LotReviews:
                 self.images.near(Path(lot["output_path"]), name, corners(ground), mosaic)
 
     def _facts(self, lot: Record) -> dict[str, Mapping[str, Any]]:
-        found = self.delivery.facts(lot["output_path"]) if lot["state"] == "succeeded" else None
-        if found is None:
+        output = lot["output_path"] if lot["state"] == "succeeded" else None
+        found = self.delivery.facts(output)
+        if found is None or self.delivery.standing(output) == REFUSED:
             raise LotError("lot_not_found")
         return found
 
@@ -136,6 +142,8 @@ class LotReviews:
             if store.replay(DECIDE, actor, key, payload) is None:
                 if name not in self._facts(lot):
                     raise LotError("not_reviewable")
+                if self.delivery.standing(lot["output_path"]) != READABLE:
+                    raise LotError("format_newer")
                 before = latest(store, lot_id).get(name)
                 verdict = self.delivery.verdict(lot["output_path"], name)
                 last = None if before is None else int(before["number"])

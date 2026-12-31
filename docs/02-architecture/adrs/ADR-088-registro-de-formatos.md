@@ -28,8 +28,15 @@ Conferida com os arquivos de um lote real de 27/12/2026 (36 formas de documento,
 
 Nenhum arquivo gravado muda com isso.
 
+## Onde o julgamento vale (lote 2)
+
+- **D7, nas telas:** o Resultado olha os arquivos do lote e os de cada foto; o Histórico, só os do lote, para não abrir centenas de arquivos por linha. Vale o pior dos julgamentos. `newer` aparece com aviso e sem o botão de revisar, e o servidor recusa a decisão. `refused` diz que não abre e continua dando os arquivos. Antes, os dois sumiam da tela sem explicação.
+- **D8, no banco:** ao ligar e ao instalar, o servidor compara a versão de cada esquema com as migrações que tem. Se uma for desconhecida, ele não liga e não muda nada em nenhum.
+- **D9, a entrega refeita:** `pacote.json` passa a `lot-package` 1.2.0, com `previous`: a data e o SHA-256 do pacote que estava no lugar. O `pacote.json` anterior fica em `historico/entregas`. As GeoTIFFs não mudam nem são copiadas de novo: só esse documento se acumula. Uma entrega de versão que este programa não abre não é substituída.
+
 ## Limites
 
-- As telas ainda não usam o julgamento: isso é o lote 2.
+- As imagens reduzidas do mapa (`mapa/`) são feitas também para um lote `newer`: são da tela, e não do resultado.
+- O aviso do banco só protege a partir desta versão: um programa anterior a ela não tem a conferência.
 - Os arquivos sem `schema_version` (resumos de comandos, `pedido.json` do servidor, imagens do mapa) ficam fora da lista.
 - As versões do banco seguem nas migrações, e as da API no OpenAPI.

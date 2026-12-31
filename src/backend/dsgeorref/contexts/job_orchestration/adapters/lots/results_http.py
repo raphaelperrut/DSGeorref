@@ -62,6 +62,7 @@ def past_view(row: Record) -> dict[str, Any]:
         "opens": row["opens"],
         "finishedAt": lot["finished_at"].isoformat(),
         "path": row["path"],
+        "format": row["format"],
         "found": found
         and {
             "georeferenced": found["georeferenced"],
@@ -98,12 +99,15 @@ def _told(app: FastAPI, results: LotResults, web: WebResponses) -> None:
     answer = partial(_answer, web)
 
     def photos(request: Request, lotId: UUID) -> Response:
-        def told(headers: dict[str, str]) -> Response:
+        def answered(headers: dict[str, str]) -> Response:
             found = results.photos(Caller(request, False), lotId)
-            rows = None if found is None else [photo_view(p) for p in found]
-            return JSONResponse({"data": rows and {"photos": rows}}, headers=headers)
+            told = found and {
+                "format": found["format"],
+                "photos": [photo_view(p) for p in found["photos"]],
+            }
+            return JSONResponse({"data": told}, headers=headers)
 
-        return answer(told)
+        return answer(answered)
 
     def files(request: Request, lotId: UUID) -> Response:
         return answer(

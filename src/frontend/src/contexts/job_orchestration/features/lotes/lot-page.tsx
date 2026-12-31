@@ -1,10 +1,10 @@
 import { lazy, Suspense, useRef, useState } from "react";
 import { call, Help, Link, Notice, options, refusal, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
-import type { Lot, LotMap as Found, LotQueuePlace, LotResultPhoto, LotSearch, OwnAccount, Project } from "../../../operator_experience/contracts/openapi/generated";
+import type { Lot, LotMap as Found, LotQueuePlace, LotResult, LotSearch, OwnAccount, Project } from "../../../operator_experience/contracts/openapi/generated";
 import { getLotQueue, getLotsLotid, getLotsLotidMap, getLotsLotidResult, getLotsLotidSearch, getProjectsProjectid } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { LotActions } from "./lot-actions";
 import { reason, STAGES, state } from "./lot-row";
-import { Result } from "./result";
+import { Closed, Result } from "./result";
 import { called, duration, part } from "./queue-strip";
 import { SearchMap } from "./search-map";
 import { useEvery } from "./use-every";
@@ -12,7 +12,7 @@ import { useEvery } from "./use-every";
 const LotMap = lazy(() => import("./lot-map"));
 type Stage = (typeof STAGES)[number];
 export type Step = { stage: Stage; how: "done" | "now" | "stopped" | "unused" | "next"; text: string };
-type Shown = { lot: Lot; project: Project; found: Found; queue: LotQueuePlace[]; search: LotSearch | null; result: LotResultPhoto[] | null };
+type Shown = { lot: Lot; project: Project; found: Found; queue: LotQueuePlace[]; search: LotSearch | null; result: LotResult | null };
 
 /** Each stage as it is now: done and how long it took, going on, stopped in it, or still to come. */
 export function steps(lot: Lot): Step[] {
@@ -126,7 +126,7 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
       const search = found.photos.length ? null : (await call(getLotsLotidSearch({ ...options(), path }))).data;
       // a delivery is read once: after the lot ended, nothing in it changes by itself
       const known = shown?.lot.finishedAt === lot.finishedAt ? shown.result : null;
-      const result = known ?? (lot.state === "succeeded" ? (await call(getLotsLotidResult({ ...options(), path }))).data?.photos ?? null : null);
+      const result = known ?? (lot.state === "succeeded" ? (await call(getLotsLotidResult({ ...options(), path }))).data : null);
       searched.current ||= search !== null;
       setShown({ lot, found, queue, project, search, result }); setSaid("");
     } catch (error) { setSaid(refusal(error).text); }
@@ -134,11 +134,13 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
   useEvery(10, () => void look());
   if (!shown) return <main className="page narrow"><Notice>{said}</Notice>{!said && <Waiting />}</main>;
   const { lot, project, found, result } = shown;
-  if (result?.length) {
+  const actions = mayChange(project) && <LotActions account={account} lot={lot} onChange={() => void look()} />;
+  if (result?.format === "refused") return <Closed lot={lot} project={project.name}>{actions}</Closed>;
+  if (result?.photos.length) {
     return (
-      <Result lot={lot} project={project.name} photos={result} found={found} changes={mayChange(project)}>
+      <Result lot={lot} project={project.name} photos={result.photos} newer={result.format === "newer"} found={found} changes={mayChange(project)}>
         <div className="side"><Details lot={lot} found={found} stages />
-          {mayChange(project) && <LotActions account={account} lot={lot} onChange={() => void look()} />}</div>
+          {actions}</div>
       </Result>
     );
   }

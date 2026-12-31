@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Protocol
 from uuid import UUID
 
+from dsgeorref.contexts.artifact_provenance.domain.formats import REFUSED
 from dsgeorref.contexts.job_orchestration.domain.lots import review
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
@@ -23,6 +24,7 @@ ORIGINALS = "originais"  # their folder in what is downloaded
 
 class Delivery(Protocol):
     def folder(self, output: str | None) -> Path | None: ...
+    def standing(self, output: str | None, *, whole: bool = True) -> str | None: ...
     def photos(self, output: str | None) -> list[Record] | None: ...
     def summary(self, output: str | None) -> Record | None: ...
     def files(self, output: str | None) -> list[tuple[str, int]] | None: ...
@@ -68,15 +70,18 @@ class LotResults:
         self.access.authorize(credential, "lot:read", lot["project_id"], mutation=False)
         return lot
 
-    def photos(self, credential: Any, lot_id: UUID) -> list[Record] | None:
-        """None while the lot has not ended, or when its folder is not there any more."""
+    def photos(self, credential: Any, lot_id: UUID) -> Record | None:
+        """None while the lot has not ended, or when its folder is not there any more; none when
+        this version of the system does not open what is in it."""
         lot = self._lot(credential, lot_id)
-        found = self.delivery.photos(lot["output_path"]) if lot["state"] == "succeeded" else None
-        if found is None:
+        output = lot["output_path"] if lot["state"] == "succeeded" else None
+        opens = self.delivery.standing(output)
+        found = [] if opens == REFUSED else self.delivery.photos(output)
+        if opens is None or found is None:
             return None
         with self.uow() as store:
             decided = {row["photo"]: row for row in store.reviews(lot_id)}
-        return reviewed(found, decided)
+        return {"format": opens, "photos": reviewed(found, decided)}
 
     def picture(self, credential: Any, lot_id: UUID, name: str, *, large: bool = False) -> Path:
         """A georeferenced photo, small, made when someone looks and kept with the lot."""
@@ -154,6 +159,7 @@ class LotResults:
                 "project_name": names.get(lot["project_id"], ""),
                 "opens": mine[lot["project_id"]],
                 "path": str(Path(lot["output_path"]) / "entrega"),
+                "format": self.delivery.standing(lot["output_path"], whole=False),
                 "found": self.delivery.summary(lot["output_path"]),
             }
             for lot in lots

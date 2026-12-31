@@ -14,7 +14,7 @@ from dsgeorref.contexts.result_reporting.domain.lot.readme import UNKNOWN, Lot
 from dsgeorref.contexts.result_reporting.domain.lot.review import Review
 from dsgeorref.contexts.result_reporting.domain.lot.sections import VERDICTS
 
-PROFILE_VERSION, VERSION = "1.0.0", "1.1.0"
+PROFILE_VERSION, VERSION = "1.0.0", "1.2.0"
 PARTS = (
     *("images", "reports", "points", "tables", "readme", "page"),
     *(

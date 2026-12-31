@@ -34,7 +34,7 @@
 
 | História | Issue | Task | Papel | Dependências |
 |---|---|---|---|---|
-| `STORY-0296` | `ISSUE-0406` | `TASK-0296` | Arquiteto | STORY-0020, STORY-0061, STORY-0281, STORY-0390, STORY-0397, STORY-0417 |
+| `STORY-0296` | `ISSUE-0406` | `TASK-0296` | Arquiteto | STORY-0020, STORY-0061, STORY-0281, STORY-0397, STORY-0417 |
 | `STORY-0297` | `ISSUE-0407` | `TASK-0297` | Backend | STORY-0296 |
 | `STORY-0298` | `ISSUE-0408` | `TASK-0298` | Backend | STORY-0296 |
 | `STORY-0299` | `ISSUE-0409` | `TASK-0299` | Backend | STORY-0296 |
@@ -56,7 +56,7 @@
 
 | História | Issue | Task | Papel | Dependências |
 |---|---|---|---|---|
-| `STORY-0439` | `ISSUE-0549` | `TASK-0439` | Arquiteto | STORY-0225, STORY-0301, STORY-0390 |
+| `STORY-0439` | `ISSUE-0549` | `TASK-0439` | Arquiteto | STORY-0225, STORY-0301 |
 | `STORY-0440` | `ISSUE-0550` | `TASK-0440` | Backend | STORY-0439 |
 | `STORY-0441` | `ISSUE-0551` | `TASK-0441` | Backend | STORY-0439 |
 | `STORY-0442` | `ISSUE-0552` | `TASK-0442` | Frontend | STORY-0439 |

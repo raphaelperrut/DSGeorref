@@ -15863,7 +15863,6 @@
         "STORY-0020",
         "STORY-0061",
         "STORY-0281",
-        "STORY-0390",
         "STORY-0397",
         "STORY-0417"
       ],
@@ -20433,7 +20432,7 @@
       "issue_id": "ISSUE-0495",
       "task_id": "TASK-0385",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "type": "Story",
       "status": "planned",
@@ -20443,7 +20442,9 @@
         "STORY-0196",
         "STORY-0208",
         "STORY-0142",
-        "STORY-0214"
+        "STORY-0214",
+        "STORY-0301",
+        "STORY-0444"
       ],
       "requirements": [
         "REQ-EPIC-062"
@@ -20488,7 +20489,7 @@
       "issue_id": "ISSUE-0496",
       "task_id": "TASK-0386",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "type": "Story",
       "status": "planned",
@@ -20539,7 +20540,7 @@
       "issue_id": "ISSUE-0497",
       "task_id": "TASK-0387",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "type": "Story",
       "status": "planned",
@@ -20588,7 +20589,7 @@
       "issue_id": "ISSUE-0498",
       "task_id": "TASK-0388",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "type": "Story",
       "status": "planned",
@@ -20641,7 +20642,7 @@
       "issue_id": "ISSUE-0499",
       "task_id": "TASK-0389",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "type": "Story",
       "status": "planned",
@@ -20693,7 +20694,7 @@
       "issue_id": "ISSUE-0500",
       "task_id": "TASK-0390",
       "epic_id": "EPIC-062",
-      "sprint": "SPRINT-009",
+      "sprint": "SPRINT-012",
       "domain": "REV",
       "type": "Story",
       "status": "planned",
@@ -21103,7 +21104,6 @@
       "title": "Definir jornada, estados e acessibilidade: fila de revisão explicável, filtros, priorização, impacto em descendentes e operações em lote permitidas",
       "dependencies": [
         "STORY-0208",
-        "STORY-0390",
         "STORY-0184",
         "STORY-0329"
       ],
@@ -23328,8 +23328,7 @@
       "title": "Definir schemas, formatos e invariantes de resultado: snapshots imutáveis, regra de resultado vigente e comparação entre ciclos",
       "dependencies": [
         "STORY-0225",
-        "STORY-0301",
-        "STORY-0390"
+        "STORY-0301"
       ],
       "requirements": [],
       "governing_adrs": [

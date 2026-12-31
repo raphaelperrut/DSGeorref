@@ -32,16 +32,18 @@ def _write(path: Path, document) -> Path:
 
 def _searched(folder: Path):
     rows = [{"name": n, "width": 1000, "height": 500} for n in ("a", "b", "c")]
-    _write(folder / output.MOSAIC, {"photos": rows})
+    _write(folder / output.MOSAIC, {"schema_version": "1.2.0", "photos": rows})
     found = [{"name": "a", **PLACE, "turn_deg": 90.0}, {"name": "b", **PLACE, "turn_deg": 0.0}]
-    _write(folder / output.POSITIONS, {"photos": found, "without_position": ["c"]})
+    places = {"schema_version": "1.0.0", "photos": found, "without_position": ["c"]}
+    _write(folder / output.POSITIONS, places)
 
 
 def _render(folder: Path, name: str, box=(-49.01, -17.31, -48.99, -17.30)):
     west, south, east, north = box
     step = (east - west) / 10, (south - north) / 10
     delivery = {"geotransform": [west, step[0], 0, north, 0, step[1]], "width": 10, "height": 10}
-    grid = {"photo": {"width": 1000, "height": 500}, "delivery": delivery}
+    size = {"width": 1000, "height": 500}
+    grid = {"schema_version": "1.0.0", "photo": size, "delivery": delivery}
     _write(folder / f"{name}{output.GRID}", grid)
     _write(folder / f"{name}{output.RENDER}", {})
 

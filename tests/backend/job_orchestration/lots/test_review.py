@@ -27,7 +27,8 @@ def _gate(name, value, accept, reject):
 
 
 def _verdict(found="reviewable", hard=HARD, gates=()):
-    return {"verdict": found, "hard_gates": hard, "review_gates": list(gates)}
+    return {"schema_version": "2.0.0", "verdict": found, "hard_gates": hard,
+            "review_gates": list(gates)}  # fmt: skip
 
 
 LOOSE = _gate("transfer_error_p50_m", 58.0, 40.0, 60.0)  # nine tenths of the way
@@ -66,7 +67,8 @@ def lot(desk):
         features.append({"properties": facts, "geometry": _ring(west)})
         path = folder / f"relatorios/{name}_georref.sgv-verdict.json"
         path.write_text(json.dumps(verdict), encoding="utf-8")
-    for name, found in (("fotos.json", {"photos": photos, "summary": {}}),
+    table = {"schema_version": "1.1.0", "photos": photos, "summary": {}}
+    for name, found in (("fotos.json", table),
                         ("fotos.geojson", {"features": features})):  # fmt: skip
         (folder / name).write_text(json.dumps(found), encoding="utf-8")
     with desk.uow() as store:
@@ -184,12 +186,12 @@ def test_who_only_sees_the_project_sees_the_queue_and_does_not_decide(desk, lot)
 
 def test_the_result_shows_the_review_at_once_and_who_leaned_on_a_refused_photo(desk, lot):
     first = _decide(desk, lot, "b", "refused")
-    photos = {p["name"]: p for p in desk.results.photos(desk.raphael, lot)}
+    photos = {p["name"]: p for p in desk.results.photos(desk.raphael, lot)["photos"]}
     assert (photos["b"]["state"], photos["b"]["reason"]) == ("refused", "refused")
     assert photos["e"]["leans_on"] == ["b"] and photos["e"]["state"] == "ready"
     assert photos["a"]["leans_on"] == [] and photos["c"]["state"] == "review"
     _decide(desk, lot, "b", "approved", seen=first["number"])
-    photos = {p["name"]: p for p in desk.results.photos(desk.raphael, lot)}
+    photos = {p["name"]: p for p in desk.results.photos(desk.raphael, lot)["photos"]}
     assert photos["b"]["state"] == "ready" and photos["e"]["leans_on"] == []
 
 
@@ -260,3 +262,26 @@ def test_a_decision_is_not_lost_by_going_back_a_version(desk, lot):
     url = desk.dsn.replace("postgresql://", "postgresql+psycopg://", 1)
     with pytest.raises(Exception, match="downgrade would lose them"):
         migrate(url, "downgrade")
+
+
+def test_a_lot_of_a_newer_version_is_looked_at_and_not_reviewed(desk, lot):
+    """EPIC-105 (ADR-088 D2): nothing is written from what this version does not know whole."""
+    path = desk.output / "entrega/fotos.json"
+    document = json.loads(path.read_text())
+    path.write_text(json.dumps(document | {"schema_version": "1.99.0"}))
+    before = {p: p.read_bytes() for p in desk.output.rglob("*") if p.is_file()}
+    found = desk.reviews.queue(desk.raphael, lot)
+    assert [p["name"] for p in found["photos"]] == ["c", "b"] and found["folder"] == "ready"
+    with pytest.raises(LotError, match="format_newer") as refused:
+        _decide(desk, lot, "b", "approved")
+    assert (refused.value.public, refused.value.detail) == ("lot_refused", "format_newer")
+    path.write_text(json.dumps(document | {"schema_version": "2.0.0"}))
+    for asked in (lambda: desk.reviews.queue(desk.raphael, lot),
+                  lambda: _decide(desk, lot, "b", "approved")):  # fmt: skip
+        with pytest.raises(LotError, match="lot_not_found"):
+            asked()
+    path.write_bytes(before[path])
+    assert {p: p.read_bytes() for p in desk.output.rglob("*") if p.is_file()} == before
+    assert desk.made == []
+    with psycopg.connect(desk.dsn) as c:
+        assert c.execute("SELECT count(*) FROM jobs.lot_reviews").fetchone() == (0,)

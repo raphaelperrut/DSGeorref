@@ -2,7 +2,7 @@
 
 - **Estado:** `Planned`
 - **Cadência:** incremento limitado por evidência; WIP controlado pelo Tech Lead
-- **Épicos:** 10
+- **Épicos:** 9
 - **Dependências externas:** EPIC-004, EPIC-010, EPIC-011, EPIC-018, EPIC-024, EPIC-025, EPIC-029, EPIC-030, EPIC-049, EPIC-050, EPIC-053
 
 ## Objetivo da sprint
@@ -17,7 +17,6 @@ Frontend cartográfico, revisão e aprendizagem.
 - `EPIC-034` / `ISSUE-0034` — painel de qualidade do lote, busca server-side, filtros salvos, triagem, deformação e retry/revisão de subconjuntos
 - `EPIC-035` / `ISSUE-0035` — workflow de revisão com gates revisáveis, hard gates imutáveis, checklist e auditoria
 - `EPIC-036` / `ISSUE-0036` — central Aprender, exemplos visuais, projeto demonstrativo e ajuda contextual, incluindo Strong Geometric Verifier e interpretação de falhas
-- `EPIC-062` / `ISSUE-0062` — workspace visual assistido, CorrectionSets, nova tentativa, comparação e auditoria sem bloquear o ciclo automático
 - `EPIC-064` / `ISSUE-0064` — fila de revisão explicável, filtros, priorização, impacto em descendentes e operações em lote permitidas
 - `EPIC-084` / `ISSUE-0084` — UX guiada de IA, explicação do plano, capacidades instaladas/bloqueadas e laboratório separado
 - `EPIC-113` / `ISSUE-0113` — servidor instalável, fila de lotes e entrega para o frontend (incluído em 26/12/2026 pelo Owner)
@@ -34,7 +33,7 @@ Frontend cartográfico, revisão e aprendizagem.
 8. EPIC-035 com o EPIC-064: revisão; prova com um lote real, que fecha o EPIC-113.
 9. EPIC-036: guia do usuário.
 
-Fora desta sprint: EPIC-062, a tela de marcar pontos (REQ-ANC-005), o mapa de calor e os filtros salvos do EPIC-034 e o laboratório de IA do EPIC-084, que é do EPIC-088.
+Fora desta sprint: EPIC-062 (na SPRINT-012 desde 28/12/2026), a tela de marcar pontos (REQ-ANC-005), o mapa de calor e os filtros salvos do EPIC-034 e o laboratório de IA do EPIC-084, que é do EPIC-088.
 
 ## Gate de entrada
 
@@ -57,7 +56,7 @@ Fora desta sprint: EPIC-062, a tela de marcar pontos (REQ-ANC-005), o mapa de ca
 
 ## Backlog implementável
 
-- **Histórias:** `58`
+- **Histórias:** `52`
 - **Documento detalhado:** `docs/06-delivery/sprint-backlogs/SPRINT-009-BACKLOG.md`
 - **TaskEnvelopes:** `.codex/tasks/TASK-*.json`
 - **Grafo:** `docs/06-delivery/STORY_DEPENDENCY_GRAPH.json`
@@ -67,7 +66,7 @@ Fora desta sprint: EPIC-062, a tela de marcar pontos (REQ-ANC-005), o mapa de ca
 
 - **Baseline arquitetural de entrada:** ADRs 001–058 aceitas, tecnologia fechada em `TECHNOLOGY_BASELINE`, contratos compartilhados versionados.
 - **Decisões tecnológicas em aberto:** `0`.
-- **Histórias:** `58`.
+- **Histórias:** `52`.
 - **Ondas topológicas globais presentes:** `28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51`.
 - **Papéis executores:** `Arquiteto`, `Backend`, `Frontend`, `Product Owner`, `QA`, `Reviewer`.
 - **Regra de capacidade:** WIP por classe; nenhuma história inicia sem predecessores integrados e write scope disponível.

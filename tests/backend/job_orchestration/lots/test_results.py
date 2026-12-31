@@ -6,12 +6,14 @@ import os
 import zipfile
 
 import pytest
+from dsgeorref.contexts.artifact_provenance.adapters import formats
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.job_orchestration.adapters.lots import delivery
 from dsgeorref.contexts.job_orchestration.application.lots.results import LotResults
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
 PHOTOS = {
+    "schema_version": "1.1.0",
     "summary": {"photos": 3, "georeferenced": 2, "not_georeferenced": 1},
     "photos": [
         {"name": n, "georeferenced": {"file": f"georreferenciadas/{n}.tif", "path": f"/x/{n}.tif"},
@@ -26,12 +28,13 @@ QUALITY = {"features": [
 ]}  # fmt: skip
 RING = [[-49.1, -17.0], [-49.0, -17.0], [-49.0, -17.1], [-49.1, -17.0]]
 OUTLINE = {
+    "schema_version": "1.0.0",
     "features": [
         {
             "geometry": {"type": "MultiLineString", "coordinates": [RING]},
             "properties": {"sheets": [{"mi": "2336", "inom": "SE-22-X-D-I"}]},
         }
-    ]
+    ],
 }
 
 
@@ -68,7 +71,9 @@ def _ended(desk, person=None, into=None, state="succeeded", outline=True, **chan
 
 def test_every_photo_says_how_it_ended_how_good_it_is_and_why_not(desk, results):
     lot, folder = _ended(desk)
-    a, b, c = results.photos(desk.raphael, lot)
+    found = results.photos(desk.raphael, lot)
+    assert found["format"] == "readable"
+    a, b, c = found["photos"]
     assert [p["state"] for p in (a, b, c)] == ["ready", "review", "none"]
     assert (a["error_m"], a["matcher"], a["file"]) == (12.5, "loftr", "georreferenciadas/a.tif")
     assert c["reason"] == "without_place" and c["file"] is None and c["error_m"] is None
@@ -149,3 +154,54 @@ def test_the_history_has_the_lots_of_each_person_and_the_administrator_sees_all(
     assert seen[other]["found"] is None and seen[other]["opens"] and not seen[lot]["opens"]
     with pytest.raises(Denied):  # seeing it in the history does not open it
         results.photos(desk.ana, lot)
+
+
+def _again(path, **changed):
+    document = json.loads(path.read_text(encoding="utf-8")) | changed
+    path.write_text(json.dumps(document), encoding="utf-8")
+
+
+def test_a_lot_of_every_release_opens_and_one_of_another_version_says_so(desk, results):
+    """EPIC-105 (ADR-088 D1 and D2): nothing disappears from the screens without a word."""
+    desk.access.may[(desk.raphael, None)] = {"lot_history:read"}
+    lot, folder = _ended(desk)
+    output = folder.parent
+    (folder / "relatorios").mkdir()
+    where = {
+        "lot-photos": folder / "fotos.json", "lot-package": folder / "pacote.json",
+        "lot-outline": folder / "contorno.geojson", "lot-review": output / "revisao.json",
+        "lot-location": output / "onde/posicoes.json",
+        "relative-mosaic": output / "onde/mosaico/mosaico-relativo.json",
+        "sgv-verdict": folder / "relatorios/a_georref.sgv-verdict.json",
+        "output-grid": folder / "relatorios/a_georref.output-grid.json",
+    }  # fmt: skip
+    for path in where.values():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        if not path.exists():
+            path.write_text("{}", encoding="utf-8")
+
+    def seen():
+        (row,) = results.history(desk.raphael)
+        return results.photos(desk.raphael, lot)["format"], row["format"], row["found"] is None
+
+    releases = formats.registry().releases
+    assert "sprint-009-complete" in releases
+    for wrote in releases.values():
+        for name, path in where.items():
+            _again(path, schema_version=wrote[name])
+        assert seen() == ("readable", "readable", False)
+        assert len(results.photos(desk.raphael, lot)["photos"]) == 3
+    of_the_lot = ("lot-photos", "lot-package", "lot-outline", "lot-review")
+    for name, path in where.items():
+        major, listed = wrote[name].split(".")[0], name in of_the_lot
+        _again(path, schema_version=f"{major}.99.0")
+        assert seen() == ("newer", "newer" if listed else "readable", False), name
+        assert len(results.photos(desk.raphael, lot)["photos"]) == 3
+        for strange in (f"{int(major) + 1}.0.0", None):
+            _again(path, schema_version=strange)
+            assert seen() == ("refused", "refused" if listed else "readable", listed), name
+            assert results.photos(desk.raphael, lot)["photos"] == []
+        _again(path, schema_version=wrote[name])
+    # what does not open can still be taken away
+    _again(where["lot-photos"], schema_version="9.0.0")
+    assert results.file(desk.raphael, lot, "georreferenciadas/a.tif").read_bytes() == b"a" * 3000
