@@ -33,6 +33,12 @@ function Ended({ lotId, review, onAgain }: { lotId: string; review: LotReview; o
   );
 }
 
+/** Which photo it is, and how many of them were already decided. */
+function Far({ at, photos }: { at: number; photos: ReviewPhoto[] }) {
+  const text = t("review.place", { n: String(at + 1), total: String(photos.length) });
+  return <div className="far" role="status"><b>{text}</b><progress max={photos.length} value={photos.filter(photo => photo.review).length} aria-label={text} /></div>;
+}
+
 function One({ account, shown, at, onDecided }:
   { account: OwnAccount; shown: Shown; at: number; onDecided: (review: LotReview, moved: boolean) => void }) {
   const { lot, found, review } = shown, lotId = lot.lotId, photo = review.photos[at];
@@ -72,8 +78,7 @@ function One({ account, shown, at, onDecided }:
     <>
       <Suspense fallback={<section className="map" />}><ReviewMap lotId={lotId} name={name} found={found} ground={ground} opacity={opacity / 100} /></Suspense>
       <div className="decide">
-        <div className="which"><small>{t("review.place", { n: String(at + 1), total: String(review.photos.length) })}</small>
-          <h2>{name}</h2>{photo.doubts.map(doubt => <p key={doubt}>{t(`doubt.${doubt}`)}</p>)}<Help about="revisao">{t("help.review")}</Help>
+        <div className="which"><h2>{name}</h2>{photo.doubts.map(doubt => <p key={doubt}>{t(`doubt.${doubt}`)}</p>)}<Help about="revisao">{t("help.review")}</Help>
           {before && <p><b>{t(before.decision === "approved" ? "review.was_approved" : "review.was_refused", { by: before.by })}</b></p>}
           <Notice>{said}</Notice></div>
         <label className="slide"><span>{t("review.satellite")}</span>
@@ -114,6 +119,7 @@ export function Review({ account, lotId }: { account: OwnAccount; lotId: string 
   return (
     <>
       <div className="over-all"><div><span className="muted">{project.name}</span><Title>{lot.name}</Title></div>
+        {!told && at !== null && <Far at={at} photos={review.photos} />}
         <Link to={`/lotes/${lotId}`} className="button">{t("review.leave")}</Link></div>
       <main className="reviewing">
         {told ? <p className="card ended">{told}</p>

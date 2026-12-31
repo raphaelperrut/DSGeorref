@@ -3,6 +3,7 @@ import { call, Help, Link, Notice, options, refusal, t, Title, Waiting } from ".
 import type { Lot, LotMap as Found, LotQueuePlace, LotResult, LotSearch, OwnAccount, Project } from "../../../operator_experience/contracts/openapi/generated";
 import { getLotQueue, getLotsLotid, getLotsLotidMap, getLotsLotidResult, getLotsLotidSearch, getProjectsProjectid } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { LotActions } from "./lot-actions";
+import { Moved } from "./moved";
 import { reason, STAGES, state } from "./lot-row";
 import { Closed, Result } from "./result";
 import { called, duration, part } from "./queue-strip";
@@ -115,6 +116,7 @@ function Side({ account, lot, project, found, queue, onChange }: Omit<Shown, "se
 export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string }) {
   const [shown, setShown] = useState<Shown | null>(null);
   const [said, setSaid] = useState("");
+  const again = useRef(false); // the folder of the lot was found: what it delivered is read once more
   const searched = useRef(false); // who watched the search sees the map come closer to the place
   async function look() {
     try {
@@ -125,9 +127,9 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
       // until there are photos on the map, it shows where the search has looked
       const search = found.photos.length ? null : (await call(getLotsLotidSearch({ ...options(), path }))).data;
       // a delivery is read once: after the lot ended, nothing in it changes by itself
-      const known = shown?.lot.finishedAt === lot.finishedAt ? shown.result : null;
+      const known = shown?.lot.finishedAt === lot.finishedAt && !again.current ? shown.result : null;
       const result = known ?? (lot.state === "succeeded" ? (await call(getLotsLotidResult({ ...options(), path }))).data : null);
-      searched.current ||= search !== null;
+      searched.current ||= search !== null; again.current = false;
       setShown({ lot, found, queue, project, search, result }); setSaid("");
     } catch (error) { setSaid(refusal(error).text); }
   }
@@ -138,7 +140,8 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
   if (result?.format === "refused") return <Closed lot={lot} project={project.name}>{actions}</Closed>;
   if (result?.photos.length) {
     return (
-      <Result lot={lot} project={project.name} photos={result.photos} newer={result.format === "newer"} gone={result.folderMissing} found={found} changes={mayChange(project)}>
+      <Result lot={lot} project={project.name} photos={result.photos} newer={result.format === "newer"} gone={result.folderMissing} found={found} changes={mayChange(project)}
+        moved={mayChange(project) && <Moved account={account} lotId={lotId} projectId={project.projectId} onMoved={() => { again.current = true; void look(); }} />}>
         <div className="side"><Details lot={lot} found={found} stages />
           {actions}</div>
       </Result>

@@ -1,19 +1,20 @@
 import { expect, test } from "vitest";
 import { folderName } from "../../src/contexts/job_orchestration/features/lotes/files";
-import { touching } from "../../src/contexts/job_orchestration/features/lotes/history";
+import { listAddress } from "../../src/contexts/job_orchestration/features/lotes/history";
+import { refused } from "../../src/contexts/job_orchestration/features/lotes/moved";
 import { day, how } from "../../src/contexts/job_orchestration/features/lotes/result";
-import type { LotResultPhoto, PastLot } from "../../src/contexts/operator_experience/contracts/openapi/generated";
+import type { LotResultPhoto } from "../../src/contexts/operator_experience/contracts/openapi/generated";
 
-const lot = (lotName: string, sheets: string[], sheetNames: string[]) => ({ lotName, found: { sheets, sheetNames } }) as unknown as PastLot;
-const lots = [lot("um", ["2336", "2337"], ["SE-22-X-D-I", "SE-22-X-D-II"]), lot("dois", ["2520"], ["SF-21-X-B-III"]), { lotName: "sem pasta", found: null } as unknown as PastLot];
-const names = (typed: string) => touching(lots, typed).map(each => each.lotName);
+test("the list has the same search as the screen", () => {
+  expect(listAddress("/api/v1", "csv", "")).toBe("/api/v1/lot-history/list?format=csv");
+  expect(listAddress("/api/v1", "gpkg", "foto 1&2")).toBe("/api/v1/lot-history/list?format=gpkg&search=foto+1%262");
+});
 
-test("a sheet finds every lot that touches it, however it is typed", () => {
-  expect(names("")).toEqual(["um", "dois", "sem pasta"]);
-  expect(names("2337")).toEqual(["um"]);
-  expect(names(" mi 2520 ")).toEqual(["dois"]);
-  expect(names("se 22 x d i")).toEqual(["um"]);
-  expect(names("233")).toEqual([]);
+test("a folder that is not taken says why, and names the file", () => {
+  expect(refused("lot_refused", "folder_not_of_lot", "")).toMatch(/^Esta não é a pasta deste lote/);
+  expect(refused("lot_refused", "folder_changed:georreferenciadas/a.tif", "")).toContain(": georreferenciadas/a.tif.");
+  expect(refused("not_found", "folderEntryId", "")).toBe("Esta pasta não foi encontrada no servidor.");
+  expect(refused("offline", "", "sem rede")).toBe("sem rede");
 });
 
 test("one line says which image gave the position and who matched it", () => {

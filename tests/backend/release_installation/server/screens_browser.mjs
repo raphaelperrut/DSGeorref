@@ -2,9 +2,10 @@
 // folders, and the first sign-in of a new account. Run by test_screens.py.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readFileSync, mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname } from "node:path";
+import { basename, dirname } from "node:path";
 
 const { ORIGIN, PASSWORD, FOLDER, OUTPUT, SHOTS, PYTHON, DSN } = process.env;
 const { chromium } = createRequire(new URL("../../../../src/frontend/package.json", import.meta.url))("@playwright/test");
@@ -335,7 +336,8 @@ try {
 
   // The review: the photo nearest to a rejection first, one at a time, over the satellite image (EPIC-035).
   await button(page, "Revisar 2 fotos").click();
-  await page.getByText("Foto 1 de 2 para revisar").waitFor();
+  await page.getByText("Revisando 1 de 2").waitFor();
+  assert.equal(await page.getByRole("progressbar", { name: "Revisando 1 de 2" }).getAttribute("value"), "0");
   await heading(page, "foto_4");
   await page.getByText("O encaixe pode estar deslocado. Compare estradas e rios.").waitFor();
   await page.getByRole("link", { name: /^Como decidir/ }).waitFor();
@@ -348,6 +350,7 @@ try {
   await page.setViewportSize({ width: 1280, height: 900 });
   await button(page, "Recusar").click();
   await heading(page, "foto_3");
+  assert.equal(await page.getByRole("progressbar", { name: "Revisando 2 de 2" }).getAttribute("value"), "1");
   await button(page, "Aprovar").click();
   await page.getByText("Aprovadas: 1. Recusadas: 1.").waitFor();
   await page.getByText("A pasta de saída está sendo atualizada com a revisão.").waitFor();
@@ -379,11 +382,31 @@ try {
   await page.getByLabel("Campo Grande, Lote 1", { exact: true }).waitFor();
   await page.waitForTimeout(500);
   await shot(page, "historico");
-  await page.getByLabel("Procurar por folha").fill("mi 2337");
-  await page.getByRole("link", { name: "Campo Grande, Lote 1" }).waitFor();
-  await page.getByLabel("Procurar por folha").fill("2520");
-  await page.getByText("Nenhum lote toca a folha 2520.").waitFor();
-  await page.getByLabel("Procurar por folha").fill("");
+  // One field for a sheet, a photo, a name or a date, and the server answers (EPIC-037, ADR-089).
+  const past = page.getByLabel("Procurar", { exact: true }), none = asked => page.getByText(`Nenhum lote encontrado para ${asked}.`);
+  for (const asked of ["mi 2337", "Campo grande, lote 1", String(new Date().getFullYear())]) {
+    await past.fill("2520");
+    await none("2520").waitFor();
+    await past.fill(asked);
+    await page.getByRole("link", { name: "Campo Grande, Lote 1" }).waitFor();
+  }
+  await past.fill("foto_2");
+  await page.getByText("Fotos: foto_2", { exact: true }).waitFor();
+  await page.waitForTimeout(500);
+  await shot(page, "historico-procura");
+  await button(page, "Baixar lista").click();
+  await page.getByText("Lotes na lista: 1, só os da procura").waitFor();
+  await shot(page, "baixar-lista");
+  for (const [format, starts, holds] of [["Planilha (CSV)", "\ufeffProjeto;Lote;", "foto_3;pronta;aprovada por admin"], ["Mapa (GeoPackage)", "SQLite format 3", "MULTIPOLYGON"]]) {
+    if (format !== "Planilha (CSV)") await button(page, "Baixar lista").click();
+    await page.getByRole("radio", { name: format }).check();
+    const [saved] = await Promise.all([page.waitForEvent("download"), button(page.getByRole("dialog"), "Baixar").click()]);
+    assert.match(saved.suggestedFilename(), /^lotes \d{4}-\d\d-\d\d\.(csv|gpkg)$/);
+    const list = readFileSync(await saved.path(), "utf8");
+    assert.ok(list.startsWith(starts) && list.includes(holds), format);
+  }
+  await past.fill("");
+  await page.getByText("Fotos: foto_2", { exact: true }).waitFor({ state: "detached" });
   await button(page, "Ver arquivos: Campo Grande, Lote 1").click();
   await page.getByText("Arquivos (11).").waitFor();
   await page.keyboard.press("Escape");
@@ -420,7 +443,11 @@ try {
   await page.getByText("De outra versão do sistema: este programa não abre o resultado").waitFor();
   await shot(page, "historico-outra-versao");
   as("1.1.0");
-  renameSync(`${folder}/entrega`, `${folder}/outra`);
+  const files = readdirSync(`${folder}/entrega`, { recursive: true }).filter(name => statSync(`${folder}/entrega/${name}`).isFile() && name !== "pacote.json");
+  leave("entrega/pacote.json", JSON.stringify({ schema_version: "1.1.0", lot_id: `${JSON.parse(readFileSync(`${folder}/pedido.json`)).Lote}-1`,
+    files: files.map(name => { const all = readFileSync(`${folder}/entrega/${name}`); return { name, bytes: all.length, sha256: createHash("sha256").update(all).digest("hex") }; }) }));
+  const elsewhere = `${dirname(folder)}/Lote guardado`;
+  renameSync(folder, elsewhere);
   await page.reload();
   await page.getByText("A pasta foi movida ou apagada").waitFor();
   // What it delivered stays known, without the images and the files (EPIC-037, ADR-089).
@@ -437,7 +464,24 @@ try {
   await shot(page, "lote-sem-pasta");
   await page.getByRole("link", { name: "Histórico" }).click();
   await page.getByText("A pasta foi movida ou apagada").waitFor();
-  renameSync(`${folder}/outra`, `${folder}/entrega`);
+  // Who changes the project says where it is now, and only the folder of this lot is taken.
+  const choose = async (open, ...names) => {
+    await open.click();
+    for (const name of names) await button(page.getByRole("dialog"), name).click();
+    await button(page, "Usar esta pasta").click();
+  };
+  const inside = [basename(OUTPUT), basename(dirname(folder))];
+  await choose(button(page, "Informar a nova pasta: Campo Grande, Lote 1"), ...inside);
+  await page.getByRole("alert").getByText(/^Esta não é a pasta deste lote/).waitFor();
+  await shot(page, "pasta-de-outro-lote");
+  await choose(button(page, "Informar a nova pasta: Campo Grande, Lote 1"), ...inside, "Lote guardado");
+  await page.getByText(`${elsewhere}/entrega`).waitFor();
+  assert.equal(await page.getByText("A pasta foi movida ou apagada").count(), 0);
+  renameSync(elsewhere, folder);
+  await page.getByRole("link", { name: "Campo Grande, Lote 1" }).click();
+  await page.getByText(/^A pasta de saída foi movida ou apagada/).waitFor();
+  await choose(button(page, "Informar a nova pasta"), ...inside, basename(folder));
+  await button(page, "Baixar lote").waitFor();
   await page.getByRole("link", { name: "Projetos" }).click();
   await heading(page, "Projetos");
 
