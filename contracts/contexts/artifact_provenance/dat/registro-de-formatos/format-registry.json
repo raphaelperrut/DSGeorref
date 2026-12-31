@@ -528,7 +528,9 @@
    "place": "lot",
    "files": [
     "cascata*/entrega/**/<foto>_georref.provenance.json",
-    "cascata*/rodada-*/proveniencia*/provenance/georef-manifest-<par>.json"
+    "cascata*/{rodada,ajuste,passada}-*/proveniencia*/provenance/georef-manifest-<par>.json",
+    "entrega/relatorios/<foto>_georref.provenance.json",
+    "entrega/relatorios/<foto>_georref.matching.provenance.json"
    ],
    "schema": "contracts/contexts/artifact_provenance/dat/proveniencia-e-lineage-de-artefatos/provenance.schema.json",
    "writer": {
@@ -539,7 +541,7 @@
     "1.0.0"
    ],
    "readers": [],
-   "opened_by_screens": false
+   "opened_by_screens": true
   },
   {
    "format": "reference-bridge",

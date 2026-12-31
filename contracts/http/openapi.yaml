@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.30.0
+  version: 2.31.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -19214,6 +19214,97 @@ components:
           $ref: '#/components/schemas/Removed'
       required:
       - data
+    OriginLink:
+      type: object
+      title: OriginLink
+      additionalProperties: false
+      properties:
+        step:
+          type: string
+          description: O que usou, `georeference` (o casamento) ou `render` (o GeoTIFF). A lista
+            pode crescer.
+        role:
+          type: string
+          description: O papel. `target` é a fotografia, `reference` a cena, `dem_tile` o terreno
+            e `model` a IA; os outros são máscaras e perfis. A lista pode crescer.
+        name:
+          type: string
+        version:
+          type:
+          - string
+          - 'null'
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        origin:
+          type:
+          - string
+          - 'null'
+          description: Quem forneceu, como o lote informa.
+        license:
+          type:
+          - string
+          - 'null'
+      required:
+      - step
+      - role
+      - name
+      - version
+      - sha256
+      - origin
+      - license
+    LotPhotoOrigin:
+      type: object
+      title: LotPhotoOrigin
+      additionalProperties: false
+      properties:
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/OriginLink'
+        matching:
+          description: '`null` quando falta o registro do casamento desta foto.'
+          oneOf:
+          - type: object
+            additionalProperties: false
+            properties:
+              by:
+                type: string
+              version:
+                type: string
+              device:
+                type:
+                - string
+                - 'null'
+                enum:
+                - cpu
+                - cuda
+                - rocm
+                - mps
+                - null
+                description: '`null` quando o registro não diz: até 31/12/2026 ele dizia sempre
+                  `cpu`.'
+              at:
+                type: string
+            required:
+            - by
+            - version
+            - device
+            - at
+          - type: 'null'
+        madeAt:
+          type: string
+          description: Quando o GeoTIFF ficou pronto.
+        program:
+          type:
+          - string
+          - 'null'
+          description: A revisão do DSGeorref que fez o GeoTIFF.
+      required:
+      - links
+      - matching
+      - madeAt
+      - program
     LotResultPhoto:
       type: object
       title: LotResultPhoto
@@ -19326,7 +19417,14 @@ components:
           type:
           - string
           - 'null'
+        origin:
+          oneOf:
+          - $ref: '#/components/schemas/LotPhotoOrigin'
+          - type: 'null'
+          description: De onde o GeoTIFF veio. `null` sem GeoTIFF, ou quando o registro não está
+            na pasta de saída nem no banco.
       required:
+      - origin
       - review
       - leansOn
       - name
