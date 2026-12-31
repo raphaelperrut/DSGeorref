@@ -89,6 +89,12 @@ dsgeorref ops georef-provenance MANIFESTO --candidates CANDIDATOS --verdicts VER
     do próprio candidato;
   - os perfis de matching e do SGV, pelo SHA-256;
   - o resultado, com o veredito.
+- **O que mudou no EPIC-049 (ADR-090), sem mudar o contrato:**
+  - `device` diz `cuda` quando a IA rodou na placa; antes dizia sempre `cpu`;
+  - `libraries` traz também a biblioteca da IA e, nos lotes, `dsgeorref` com a revisão do
+    programa;
+  - o ajuste do mosaico e as vizinhas também gravam o documento do casamento, e ele vai para a
+    pasta de saída como `<foto>_georref.matching.provenance.json`.
 - **Conferência imediata:** a CLI confere a lineage do que gravou na hora, como o
   `provenance-check`.
 - **O que é recusado:** vereditos de outra rodada ou de outro candidato, e rodadas
