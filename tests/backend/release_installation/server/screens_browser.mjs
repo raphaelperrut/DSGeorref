@@ -331,23 +331,37 @@ try {
   await photo("foto_9").getByText("A busca não achou onde esta foto cai.").waitFor();
   await photo("foto_9").getByRole("link", { name: /^O que fazer/ }).waitFor();
   await shot(page, "resultado-sem-lugar");
+  // the package to redo the photos: this lot was not made by the scripts, and there is none
+  const [none] = await Promise.all([page.waitForResponse("**/reproduction"), button(page, "Baixar lote").click()]);
+  assert.equal((await none.json()).data.photos, 0);
+  assert.equal(await page.getByRole("checkbox").count(), 1);
+  await page.getByRole("dialog").getByRole("button", { name: "Fechar" }).first().click();
+  await page.route("**/reproduction", route => route.fulfill({ json: { data: { photos: 13, leftOut: [{ name: "foto_9", reason: "x" }], sizeBytes: 3400000 } } }));
+  await page.route("**/reproduction/zip", route => route.fulfill({ body: "zip", contentType: "application/zip" }));
   await button(page, "Baixar lote").click();
   await page.getByText("Arquivos (13).").waitFor();
   await page.getByRole("link", { name: "LEIA-ME.txt" }).waitFor();
   await page.getByText(`${folder}/entrega`, { exact: true }).waitFor();
-  assert.equal(await page.getByRole("checkbox").isChecked(), false);
+  const redo = page.getByRole("checkbox", { name: /^Incluir o pacote para refazer as fotos: 13 de 14/ });
+  assert.equal(await page.getByRole("checkbox", { name: /^Incluir as fotos originais/ }).isChecked(), false);
+  assert.equal(await redo.isChecked(), false);
   await shot(page, "baixar-lote");
   await page.evaluate(() => { window.showDirectoryPicker = undefined; });
   const [zip] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^Baixar tudo/ }).click()]);
   assert.equal(zip.suggestedFilename(), "Campo Grande Lote 1.zip");
   // Chrome with a folder to choose: here, one that the browser keeps for the page
   await page.evaluate(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+  await redo.check();
   await page.getByRole("button", { name: /^Baixar tudo/ }).click();
   await page.getByText(/^Tudo salvo em .*Campo Grande Lote 1\.$/).waitFor();
   assert.equal(await page.evaluate(async () => {
     const root = await navigator.storage.getDirectory(), lot = await root.getDirectoryHandle("Campo Grande Lote 1");
     return (await (await lot.getFileHandle("LEIA-ME.txt")).getFile()).text();
   }), "leia");
+  assert.equal(await page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory(), lot = await root.getDirectoryHandle("Campo Grande Lote 1");
+    return (await (await lot.getFileHandle("reproducao.zip")).getFile()).text();
+  }), "zip");
   await button(page, "Fechar").click();
   await page.setViewportSize({ width: 390, height: 800 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);

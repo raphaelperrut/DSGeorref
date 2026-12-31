@@ -2691,6 +2691,54 @@
     "server.error_unattended": {
       "en": "An answer is missing and there is no one to ask. Give it as an option.",
       "pt-BR": "Falta uma resposta e não há a quem perguntar. Informe-a como opção."
+    },
+    "cmd.ops.lot-reproduce": {
+      "en": "do the photos of a reproduction package again and say how alike they are",
+      "pt-BR": "refaz as fotos de um pacote de reprodução e diz se saem iguais"
+    },
+    "arg.redo_package": {
+      "en": "the reproduction package (zip), downloaded from the lot",
+      "pt-BR": "o pacote de reprodução (zip), baixado do lote"
+    },
+    "arg.redo_photos": {
+      "en": "folders where the photographs are; found by name and SHA-256",
+      "pt-BR": "pastas onde estão as fotografias; achadas pelo nome e pelo SHA-256"
+    },
+    "arg.redo_out": {
+      "en": "a new folder: the report, and what is made while it is compared",
+      "pt-BR": "uma pasta nova: o relatório e o que é refeito enquanto é comparado"
+    },
+    "arg.redo_photo": {
+      "en": "only this photo (repeatable); every one of the package without it",
+      "pt-BR": "só esta foto (repetível); sem isto, todas as do pacote"
+    },
+    "arg.redo_delivered": {
+      "en": "the output folder of the lot: a file that is not the same is compared pixel by pixel",
+      "pt-BR": "a pasta de saída do lote: um arquivo que não saiu igual é comparado pixel a pixel"
+    },
+    "arg.redo_dem": {
+      "en": "the folder of the terrain model here, when it is not where the lot ran",
+      "pt-BR": "a pasta do modelo do terreno aqui, quando não é a de onde o lote rodou"
+    },
+    "arg.redo_matching": {
+      "en": "find the points again too, with the AI that found them",
+      "pt-BR": "refaz também o casamento, com a IA que casou"
+    },
+    "arg.redo_scenes": {
+      "en": "folders where the satellite scenes are, for --matching",
+      "pt-BR": "pastas onde estão as cenas de satélite, para --matching"
+    },
+    "arg.redo_packs": {
+      "en": "folders of the AI models, for --matching",
+      "pt-BR": "pastas dos modelos de IA, para --matching"
+    },
+    "arg.redo_profile": {
+      "en": "how alike is enough (infra/reproduction-profiles)",
+      "pt-BR": "quanto precisa ser igual (infra/reproduction-profiles)"
+    },
+    "arg.redo_keep": {
+      "en": "keep what was made again",
+      "pt-BR": "guarda o que foi refeito"
     }
   },
   "argparse": {

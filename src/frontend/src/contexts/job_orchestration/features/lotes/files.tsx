@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, call, Dialog, Notice, options, refusal, size, t, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
-import type { DeliveryFile, LotDelivery, LotReview } from "../../../operator_experience/contracts/openapi/generated";
-import { getLotsLotidDelivery, getLotsLotidReview } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
+import type { DeliveryFile, LotDelivery, LotReproduction, LotReview } from "../../../operator_experience/contracts/openapi/generated";
+import { getLotsLotidDelivery, getLotsLotidReproduction, getLotsLotidReview } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { FolderState } from "./review";
 
 type Folder = { name: string; getDirectoryHandle: (name: string, how: { create: boolean }) => Promise<Folder>;
@@ -56,21 +56,25 @@ async function write(into: Folder, name: string, address: string, signal: AbortS
 
 function Download({ lotId, title, found, onClose }: { lotId: string; title: string; found: LotDelivery; onClose: () => void }) {
   const [originals, setOriginals] = useState(false);
+  const [again, setAgain] = useState<LotReproduction | null>(null), [redo, setRedo] = useState(false);
   const [far, setFar] = useState<number | null>(null);
   const [said, setSaid] = useState<{ good: boolean; text: string } | null>(null);
   const stop = useRef<AbortController | null>(null);
   useEffect(() => () => stop.current?.abort(), []);
+  useEffect(() => { call(getLotsLotidReproduction({ ...options(), path: { lotId } })).then(({ data }) => setAgain(data), () => {}); }, [lotId]);
+  const packed = redo ? again : null, redoing = `${options().baseUrl}/lots/${lotId}/reproduction/zip`;
   const files = originals ? [...found.files, ...found.originals] : found.files;
   async function start() {
     setSaid(null);
     const pick = (window as Picker).showDirectoryPicker;
-    if (!pick) { download(`${options().baseUrl}/lots/${lotId}/delivery/zip?originals=${originals}`); setSaid({ good: true, text: t("files.zip") }); return; }
+    if (!pick) { download(`${options().baseUrl}/lots/${lotId}/delivery/zip?originals=${originals}`); if (packed) window.setTimeout(() => download(redoing), 1000); setSaid({ good: true, text: t("files.zip") }); return; }
     let chosen: Folder;
     try { chosen = await pick.call(window, { id: "dsgeorref", mode: "readwrite" }); } catch { return; } // the window was closed
     const control = stop.current = new AbortController();
     try {
       const into = await chosen.getDirectoryHandle(folderName(title), { create: true });
       for (const [k, { name }] of files.entries()) { setFar(k); await write(into, name, fileAddress(lotId, name), control.signal); }
+      if (packed) { setFar(files.length); await write(into, "reproducao.zip", redoing, control.signal); }
       setSaid({ good: true, text: t("files.saved", { folder: `${chosen.name}\\${into.name}` }) });
     } catch { setSaid({ good: false, text: t(control.signal.aborted ? "files.stopped" : "files.failed") }); }
     finally { setFar(null); }
@@ -81,11 +85,17 @@ function Download({ lotId, title, found, onClose }: { lotId: string; title: stri
         <label className="check"><input type="checkbox" checked={originals} disabled={far !== null} onChange={event => setOriginals(event.target.checked)} />
           <span>{t("files.originals", { size: size(total(found.originals)) })}</span></label>
       )}
-      {far !== null && <div className="stack tight"><progress max={files.length} value={far} aria-label={t("files.going")} />
-        <p role="status">{t("files.far", { done: String(far + 1), total: String(files.length) })}</p></div>}
+      {again && again.photos > 0 && (
+        <label className="check"><input type="checkbox" checked={redo} disabled={far !== null} onChange={event => setRedo(event.target.checked)} />
+          <span>{t(again.leftOut.length ? "files.redo_some" : "files.redo", { size: again.sizeBytes < 2 ** 20 ? t("files.small") : size(again.sizeBytes),
+            n: String(again.photos), total: String(again.photos + again.leftOut.length) })}
+            <br /><small className="muted">{t("files.redo_what")}</small></span></label>
+      )}
+      {far !== null && <div className="stack tight"><progress max={files.length + (packed ? 1 : 0)} value={far} aria-label={t("files.going")} />
+        <p role="status">{t("files.far", { done: String(far + 1), total: String(files.length + (packed ? 1 : 0)) })}</p></div>}
       {said && <Notice good={said.good}>{said.text}</Notice>}
       <div className="actions">
-        {far === null ? <Button main onClick={() => void start()}>{t("files.download", { size: size(total(files)) })}</Button>
+        {far === null ? <Button main onClick={() => void start()}>{t("files.download", { size: size(total(files) + (packed?.sizeBytes ?? 0)) })}</Button>
           : <Button onClick={() => stop.current?.abort()}>{t("app.cancel")}</Button>}
         <Button onClick={onClose}>{t("app.close")}</Button>
       </div>

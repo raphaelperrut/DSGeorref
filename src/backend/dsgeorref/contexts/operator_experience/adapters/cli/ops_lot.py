@@ -1,12 +1,8 @@
 """`dsgeorref ops lot-results` (EPIC-057 Lote 2, ADR-067, REQ-BAT-001): the lot result by
 component.
 
-MANIFEST --results FILE (georef-results) --candidates DIR --verdicts DIR --out DIR [--graph
-DIR] [--components FILE|DIR] [--project FILE] [--lot-id ID]. The geo side gathers what it
-knows of each photo (graph, provisional component, product by the project's rule, probable
-area); the result is built on the BC-012 side and written as `lot-results.json`,
-`lot-results.csv` and `lot-results.gpkg` (layers `componentes` and `fotos`, coloured by
-state); with `--previous` (an earlier lot result, Lote 3) it says what changed since it.
+The geo side gathers what it knows of each photo; the result is built on the BC-012 side and
+written as JSON, CSV and GeoPackage; with `--previous` it says what changed since that one.
 `lot-retry` (Lote 3) picks the photos to try again and how (adapters/lot/retry.py).
 Prints the lot, its components that are not resolved and the commands to try next,
 with the run's folders in place of the placeholders. Exit 0 succeeded, 3 partially succeeded
@@ -19,6 +15,8 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 from dsgeorref.contexts.result_reporting.adapters.lot import command as lc
+
+from .ops_reproduce import REPRODUCE, reproduce, reproduce_arguments
 
 LOT_VIEW = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_view"
 CHOOSER = "dsgeorref_geo.contexts.georeferencing.adapters.camera.choosing"
@@ -135,6 +133,7 @@ BACKDROP = "dsgeorref_geo.contexts.reference_discovery.adapters.backdrop"
 LOT_MODULES = {
     "lot-backdrop": BACKDROP,
     "lot-package": PACKAGE,
+    "lot-reproduce": REPRODUCE,
     "lot-preflight": PREFLIGHT,
     "lot-inventory": INVENTORY,
     "lot-clean": CLEAN,
@@ -151,6 +150,7 @@ LOT_CALLS: dict[str, Any] = {
         {"bounds": a.bounds, "raster": a.raster, "out": a.out, "longest_px": a.longest_px}
     ),
     "lot-package": _package,  # EPIC-102
+    "lot-reproduce": reproduce,  # EPIC-049
     "lot-preflight": lambda mod, a: mod.preflight_file(  # EPIC-103
         Path(a.photos), {name: getattr(a, name) for name in FIT_OPTIONS}
     ),
@@ -354,6 +354,7 @@ def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     simple = {
         "lot-backdrop": _backdrop_arguments,
         "lot-package": _package_arguments,
+        "lot-reproduce": reproduce_arguments,
         "lot-clean": _clean_arguments,
         "lot-inventory": _inventory_arguments,
     }

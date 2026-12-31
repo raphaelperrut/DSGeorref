@@ -1,18 +1,21 @@
 """What finished lots delivered, and their files (EPIC-034, ADR-085)."""
 
+import asyncio
 import io
 import json
 import os
 import zipfile
+from types import SimpleNamespace
 
 import pytest
 from dsgeorref.contexts.artifact_provenance.adapters import formats
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
-from dsgeorref.contexts.job_orchestration.adapters.lots import delivery, output
+from dsgeorref.contexts.job_orchestration.adapters.lots import delivery, output, results_http
 from dsgeorref.contexts.job_orchestration.application.lots.collection import LotCollection
 from dsgeorref.contexts.job_orchestration.application.lots.keeping import LotKeeper
 from dsgeorref.contexts.job_orchestration.application.lots.results import LotResults
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
+from fastapi import FastAPI
 
 PHOTOS = {
     "schema_version": "1.1.0",
@@ -40,6 +43,13 @@ OUTLINE = {
 }
 
 
+def _packed(folder, title):
+    """What the package of a lot would have; `test_lot_reproduce.py` makes a real one."""
+    kept = sorted(folder.glob("cascata/*.json"))
+    told = {"photos": [{"name": p.stem} for p in kept], "left_out": [{"name": "b", "reason": "x"}]}
+    return told, [("reproducao.json", title.encode()), *((p.name, p) for p in kept)] if kept else []
+
+
 @pytest.fixture
 def results(desk):
     return LotResults(
@@ -49,6 +59,7 @@ def results(desk):
         desk.around.names,
         lambda photo, out, _large: out if photo.is_file() else None,
         LotKeeper(desk.uow, delivery, output.photos),
+        _packed,
     )
 
 
@@ -190,3 +201,37 @@ def test_a_lot_of_every_release_opens_and_one_of_another_version_says_so(desk, r
     # what does not open can still be taken away
     _again(where["lot-photos"], schema_version="9.0.0")
     assert results.file(desk.raphael, lot, "georreferenciadas/a.tif").read_bytes() == b"a" * 3000
+
+
+def test_the_package_to_do_the_photos_again_is_made_while_it_is_sent(desk, results):
+    """EPIC-049 Lote 2 (ADR-090 D4)."""
+    lot, folder = _ended(desk)
+    app, asked = FastAPI(), []
+    results_http._again(app, results, SimpleNamespace(headers=dict))
+    told, package = (r.endpoint for r in app.routes if "/reproduction" in getattr(r, "path", ""))
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(results_http, "Caller", lambda *_: asked.append(1) or desk.raphael)
+        none = json.loads(told(None, lot).body)["data"]
+        assert none == {"photos": 0, "leftOut": [{"name": "b", "reason": "x"}], "sizeBytes": 0}
+        assert package(None, lot).status_code == 404
+        (folder.parent / "cascata").mkdir()
+        (folder.parent / "cascata/a.json").write_text("{}")
+        found = json.loads(told(None, lot).body)["data"]
+        assert (found["photos"], found["sizeBytes"]) == (1, len("Campo Grande Lote 1") + 2)
+        sent = package(None, lot)
+
+    async def whole():
+        return b"".join([block async for block in sent.body_iterator])
+
+    assert (
+        "Campo%20Grande%20Lote%201%20-%20reprodu%C3%A7%C3%A3o.zip"
+        in (sent.headers["content-disposition"])
+    )
+    with zipfile.ZipFile(io.BytesIO(asyncio.run(whole()))) as archive:
+        assert archive.namelist() == ["reproducao.json", "a.json"] and archive.testzip() is None
+    assert len(asked) == 4
+    with pytest.raises(Denied):
+        results.reproduction(desk.ana, lot)
+    folder.rename(folder.with_name("outra"))
+    with pytest.raises(LotError, match="lot_not_found"):
+        results.reproduction(desk.raphael, lot)

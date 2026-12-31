@@ -60,6 +60,7 @@ class LotResults:
     names: Callable[[Sequence[UUID]], Mapping[UUID, str]]
     pictures: Callable[[Path, Path, bool], Path | None]
     keeper: LotKeeper
+    packed: Callable[[Path, str], tuple[Record, list[tuple[str, Path | bytes]]]]
 
     def _lot(self, credential: Any, lot_id: UUID) -> Record:
         self.access.authenticate(credential)
@@ -145,3 +146,15 @@ class LotResults:
         lot = self._lot(credential, lot_id)
         project = self.names([lot["project_id"]]).get(lot["project_id"], "")
         return f"{project} {lot['name']}".strip(), list(self._all(lot, originals).items())
+
+    def reproduction(
+        self, credential: Any, lot_id: UUID
+    ) -> tuple[str, Record, list[tuple[str, Path | bytes]]]:
+        """What the photos were made from, to do them again without any image (ADR-090 D4): the
+        title, what is in it and what is left out, and its files. No file without photos."""
+        lot = self._lot(credential, lot_id)
+        self._there(lot)
+        project = self.names([lot["project_id"]]).get(lot["project_id"], "")
+        title = f"{project} {lot['name']}".strip()
+        told, items = self.packed(Path(lot["output_path"]), title)
+        return title, told, items

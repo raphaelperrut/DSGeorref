@@ -1,4 +1,4 @@
-"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.31.0 and BC-002."""
+"""STORY-0089 (#201): the REST/SSE contract of jobs agrees with OpenAPI 2.32.0 and BC-002."""
 
 import copy
 import csv
@@ -42,8 +42,8 @@ LOTS = {name for name, grant in ACCESS["operations"].items() if grant.startswith
 
 
 def test_epic_017_contrato_versions_and_operations():
-    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.31.0"
-    assert CATALOG["baseline_version"] == "2.31.0"
+    assert OPENAPI["info"]["version"] == SURFACE["http"]["version"] == "2.32.0"
+    assert CATALOG["baseline_version"] == "2.32.0"
     # 2.9.0: get_admin_governor; 2.10.0: pause and resume one image (EPIC-067);
     # 2.11.0: the job priority; 2.12.0: project quotas (EPIC-068);
     # 2.13.0: extensible wait reasons; 2.14.0: timeline and metrics;
@@ -51,8 +51,8 @@ def test_epic_017_contrato_versions_and_operations():
     # 2.18.0: the checkpoint decision of each attempt; 2.19.0: released (EPIC-066).
     # 2.20.0: the scheduler bundle of a job (EPIC-104).
     # 2.21.0: own account, accounts and the server screen (EPIC-031).
-    # 2.31.0: the queue of lots (EPIC-113).
-    assert len(CATALOG["operations"]) == len(OPERATIONS) == 109
+    # 2.32.0: the queue of lots (EPIC-113).
+    assert len(CATALOG["operations"]) == len(OPERATIONS) == 111
     catalog = {op["operation_id"]: op for op in CATALOG["operations"]}
     with (ROOT / "contracts/http/API_CONTRACT_INDEX.csv").open(encoding="utf-8") as index:
         rows = {row["operation_id"]: row for row in csv.DictReader(index)}
@@ -111,7 +111,7 @@ def test_epic_113_contrato_every_lot_refusal_has_a_problem_code():
     for operation in LOTS:
         codes = set(OPERATIONS[operation][2]["x-error-codes"])
         assert codes <= set(LOT_ERRORS) and {"unauthorized", "forbidden"} <= codes
-    assert len(LOTS) == 25
+    assert len(LOTS) == 27
 
 
 def test_epic_017_contrato_grants_follow_the_owner_decision():
