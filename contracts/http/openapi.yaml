@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.29.0
+  version: 2.30.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -13310,6 +13310,143 @@ paths:
       security:
       - sessionCookie: []
       - personalAccessToken: []
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Folha MI ou INOM, nome da foto, do projeto ou do lote, ou uma data (a do
+          fim do lote ou a da foto), como a pessoa escreve.
+        schema:
+          type: string
+          maxLength: 120
+      - name: cursor
+        in: query
+        required: false
+        description: O `nextCursor` da página anterior.
+        schema:
+          type: string
+          maxLength: 200
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 50
+      x-bounded-context: BC-010
+  /lot-history/list:
+    get:
+      tags:
+      - API-005
+      summary: Lot History List
+      operationId: get_lot_history_list
+      x-contract-status: FROZEN
+      x-required-permission: lot_history:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            text/csv:
+              schema:
+                $ref: '#/components/schemas/GetLotHistoryListResponse'
+            application/geopackage+sqlite3:
+              schema:
+                $ref: '#/components/schemas/GetLotHistoryListResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: search
+        in: query
+        required: false
+        description: Folha MI ou INOM, nome da foto, do projeto ou do lote, ou uma data (a do
+          fim do lote ou a da foto), como a pessoa escreve.
+        schema:
+          type: string
+          maxLength: 120
+      - name: format
+        in: query
+        required: false
+        description: '`csv`, uma linha por foto; `gpkg`, um GeoPackage com os lotes e as fotos.'
+        schema:
+          type: string
+          enum:
+          - csv
+          - gpkg
+          default: csv
       x-bounded-context: BC-010
   /lots/{lotId}/result:
     get:
@@ -13896,6 +14033,146 @@ paths:
         schema:
           type: boolean
           default: false
+      x-bounded-context: BC-010
+  /lots/{lotId}/folder:
+    post:
+      tags:
+      - API-005
+      summary: Lots Lotid Folder
+      operationId: post_lots_lotid_folder
+      x-contract-status: FROZEN
+      x-required-permission: lot:create
+      x-error-codes:
+      - lot_refused
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLotsLotidFolderResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                lot_refused:
+                  value:
+                    type: https://dsgeorref.local/problems/lot_refused
+                    title: lot refused
+                    status: 422
+                    code: lot_refused
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostLotsLotidFolderRequest'
       x-bounded-context: BC-010
   /lots/{lotId}/review:
     get:
@@ -19217,7 +19494,19 @@ components:
         folderMissing:
           type: boolean
           description: A pasta de saída foi movida ou apagada; `found` vem da cópia no banco.
+        changes:
+          type: boolean
+          description: Se quem pede pode informar a nova pasta do lote.
+        matchedPhotos:
+          type: array
+          description: Até três fotos do lote com o nome procurado. Vazio sem procura, e nos lotes
+            que quem pede não abre.
+          maxItems: 3
+          items:
+            type: string
       required:
+      - changes
+      - matchedPhotos
       - lotId
       - lotName
       - projectId
@@ -19237,8 +19526,19 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/PastLot'
+        total:
+          type: integer
+          minimum: 0
+          description: Quantos lotes ao todo, em todas as páginas.
+        nextCursor:
+          type:
+          - string
+          - 'null'
+          description: '`null` na última página.'
       required:
       - lots
+      - total
+      - nextCursor
     GetLotHistoryResponse:
       type: object
       title: GetLotHistoryResponse
@@ -19246,6 +19546,47 @@ components:
       properties:
         data:
           $ref: '#/components/schemas/LotHistory'
+      required:
+      - data
+    GetLotHistoryListResponse:
+      type: string
+      format: binary
+      title: GetLotHistoryListResponse
+      description: Os lotes que a pessoa vê e as fotos dos que ela abre, em EPSG:4674. Sem
+        nenhuma imagem.
+    MovedLot:
+      type: object
+      title: MovedLot
+      additionalProperties: false
+      properties:
+        path:
+          type: string
+          description: A pasta de saída do lote, no lugar novo.
+      required:
+      - path
+    PostLotsLotidFolderRequest:
+      type: object
+      title: PostLotsLotidFolderRequest
+      additionalProperties: false
+      description: Request específico de post_lots_lotid_folder.
+      properties:
+        folderPath:
+          type:
+          - string
+          - 'null'
+          description: O endereço da pasta do lote no servidor.
+        folderEntryId:
+          type:
+          - string
+          - 'null'
+          description: A pasta escolhida em GET /workspace/entries; vale quando não há folderPath.
+    PostLotsLotidFolderResponse:
+      type: object
+      title: PostLotsLotidFolderResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/MovedLot'
       required:
       - data
     GetLotsLotidResultResponse:
