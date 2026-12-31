@@ -90,12 +90,13 @@ function build(place: HTMLDivElement, label: HTMLDivElement, offline: () => void
 }
 type Built = ReturnType<typeof build>;
 
-type Given = { lotId: string; found: Found; kinds?: Kinds; chosen?: string; onChoose?: (name: string) => void; arriving?: boolean; searching?: boolean };
-/** The photos of a lot on the ground. With `kinds`, those of its result, one of them chosen. */
-export default function LotMap({ lotId, found, kinds, chosen, onChoose, arriving, searching }: Given) {
+type Given = { lotId: string; found: Found; kinds?: Kinds; chosen?: string; onChoose?: (name: string) => void; arriving?: boolean; searching?: boolean; gone?: boolean };
+/** The photos of a lot on the ground. With `kinds`, those of its result, one of them chosen;
+ *  `gone`, when the folder of its images is not there any more. */
+export default function LotMap({ lotId, found, kinds, chosen, onChoose, arriving, searching, gone }: Given) {
   const told = useRef<Told>({ kinds, chosen, onChoose });
   const place = useRef<HTMLDivElement>(null), label = useRef<HTMLDivElement>(null), built = useRef<Built | null>(null);
-  const [streets, setStreets] = useState(false);
+  const [streets, setStreets] = useState(gone ?? false);
   const [offline, setOffline] = useState(false);
   const [clear, setClear] = useState(false);
   const { photos, image, imageComing } = found;
@@ -128,12 +129,12 @@ export default function LotMap({ lotId, found, kinds, chosen, onChoose, arriving
   }, [area, lotId]);
   useEffect(() => {
     // the ones to review go under the ones that are ready
-    const seen = photos.filter(({ name }) => ["ready", "review"].includes(kinds?.get(name) ?? ""))
+    const seen = gone ? [] : photos.filter(({ name }) => ["ready", "review"].includes(kinds?.get(name) ?? ""))
       .sort((a, b) => (kinds?.get(b.name) ?? "").localeCompare(kinds?.get(a.name) ?? ""));
     built.current?.pictures.setLayers(new Collection(seen.map(({ name, outline }) => new ImageLayer({ source: new ImageStatic({
       projection: "EPSG:3857", imageExtent: transformExtent(boxOf(outline), "EPSG:4326", "EPSG:3857"),
       url: `${options().baseUrl}/lots/${lotId}/photo-image?name=${encodeURIComponent(name)}` }) }))));
-  }, [photos, kinds, lotId]);
+  }, [photos, kinds, lotId, gone]);
   useEffect(() => { built.current?.pictures.setVisible(!clear); }, [clear, lotId]);
   useEffect(() => {
     told.current = { kinds, chosen, onChoose };
@@ -165,8 +166,8 @@ export default function LotMap({ lotId, found, kinds, chosen, onChoose, arriving
         </div>
       )}
       {photos.length > 0 && <div className="layers">
-        {kinds && <Button onClick={() => setClear(now => !now)}>{t(clear ? "map.photos" : "map.outlines")}</Button>}
-        <Button onClick={() => setStreets(now => !now)}>{t(streets ? "map.satellite" : "map.streets")}</Button></div>}
+        {kinds && !gone && <Button onClick={() => setClear(now => !now)}>{t(clear ? "map.photos" : "map.outlines")}</Button>}
+        {(!gone || image) && <Button onClick={() => setStreets(now => !now)}>{t(streets ? "map.satellite" : "map.streets")}</Button>}</div>}
       {note && <p className="note" role="status">{note}</p>}
     </section>
   );

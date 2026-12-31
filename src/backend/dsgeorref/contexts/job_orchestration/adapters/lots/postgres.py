@@ -15,6 +15,8 @@ from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from .kept import PostgresKept
+
 
 def _bind(value: Any) -> Any:
     return Jsonb(value) if isinstance(value, dict | list) else value
@@ -25,13 +27,7 @@ def _hash(value: Any) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-class PostgresLots:
-    def __init__(self, connection: psycopg.Connection[Record]) -> None:
-        self.connection = connection
-
-    def _rows(self, query: str, *values: Any) -> list[Record]:
-        return list(self.connection.execute(query, values).fetchall())
-
+class PostgresLots(PostgresKept):
     def now(self) -> datetime:
         return cast(datetime, self._rows("SELECT clock_timestamp() AS now")[0]["now"])
 

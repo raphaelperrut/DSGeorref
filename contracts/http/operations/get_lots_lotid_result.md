@@ -28,6 +28,7 @@ Nenhum.
 
 - `data` é `null` enquanto o lote não termina, ou se a pasta de saída não está mais lá.
 - `format` diz se esta versão do sistema abre o lote. Em `newer`, ele é mostrado e a revisão é recusada; em `refused`, `photos` vem vazio (ADR-088).
+- Quando a pasta de saída não está mais lá, `folderMissing` é `true` e as fotos vêm da cópia guardada no banco, sem imagens nem arquivos (ADR-089).
 - Nenhum campo não documentado pode ser inferido pelo implementador.
 - Falha usa `application/problem+json` e um dos códigos acima.
 - Alteração incompatível após freeze segue ADR-026 e ADR-010.

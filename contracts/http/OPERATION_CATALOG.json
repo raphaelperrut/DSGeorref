@@ -3336,5 +3336,5 @@
       "bounded_context_name": "Orquestração de Jobs e Recursos"
     }
   ],
-  "baseline_version": "2.28.0"
+  "baseline_version": "2.29.0"
 }

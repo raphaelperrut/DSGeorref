@@ -28,6 +28,7 @@ Nenhum.
 
 - Só os lotes terminados dos projetos que a pessoa vê; o administrador vê os de todos.
 - `format` diz se esta versão do sistema abre o lote; em `refused`, `found` é `null` e a pasta continua lá (ADR-088).
+- Quando a pasta de saída não está mais lá, `folderMissing` é `true` e `found` vem da cópia guardada no banco (ADR-089).
 - Nenhum campo não documentado pode ser inferido pelo implementador.
 - Falha usa `application/problem+json` e um dos códigos acima.
 - Alteração incompatível após freeze segue ADR-026 e ADR-010.

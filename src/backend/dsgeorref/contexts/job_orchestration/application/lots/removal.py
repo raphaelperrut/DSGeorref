@@ -68,4 +68,5 @@ class Removal:
 
 
 def _leave(store: LotStore, lot: Record, actor: UUID) -> None:
+    store.forget(lot["id"])
     store.update(lot, {"deleted_at": store.now(), "deleted_by": actor})

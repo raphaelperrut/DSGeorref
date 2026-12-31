@@ -8,7 +8,8 @@ import zipfile
 import pytest
 from dsgeorref.contexts.artifact_provenance.adapters import formats
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
-from dsgeorref.contexts.job_orchestration.adapters.lots import delivery
+from dsgeorref.contexts.job_orchestration.adapters.lots import delivery, output
+from dsgeorref.contexts.job_orchestration.application.lots.keeping import LotKeeper
 from dsgeorref.contexts.job_orchestration.application.lots.results import LotResults
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
@@ -46,6 +47,7 @@ def results(desk):
         delivery,
         desk.around.names,
         lambda photo, out, _large: out if photo.is_file() else None,
+        LotKeeper(desk.uow, delivery, output.photos),
     )
 
 
@@ -78,7 +80,9 @@ def test_every_photo_says_how_it_ended_how_good_it_is_and_why_not(desk, results)
     assert (a["error_m"], a["matcher"], a["file"]) == (12.5, "loftr", "georreferenciadas/a.tif")
     assert c["reason"] == "without_place" and c["file"] is None and c["error_m"] is None
     folder.rename(folder.with_name("outra"))
-    assert results.photos(desk.raphael, lot) is None  # the folder was moved
+    kept = results.photos(desk.raphael, lot)  # the folder was moved
+    assert (found["missing"], kept["missing"]) == (False, True)
+    assert kept["photos"] == found["photos"]
     stopped, _ = _ended(desk, state="cancelled", name="Lote 2")
     assert results.photos(desk.raphael, stopped) is None
     with pytest.raises(Denied):
@@ -152,6 +156,7 @@ def test_the_history_has_the_lots_of_each_person_and_the_administrator_sees_all(
     seen = {row["lot"]["id"]: row for row in results.history(desk.ana)}
     assert set(seen) == {lot, other, old}
     assert seen[other]["found"] is None and seen[other]["opens"] and not seen[lot]["opens"]
+    assert seen[other]["missing"] and not seen[lot]["missing"]  # it went before any look
     with pytest.raises(Denied):  # seeing it in the history does not open it
         results.photos(desk.ana, lot)
 

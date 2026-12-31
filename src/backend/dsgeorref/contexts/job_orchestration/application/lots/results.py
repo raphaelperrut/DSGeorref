@@ -2,6 +2,7 @@
 
 Who may read a lot sees its result and takes its files. The administrator sees every lot in the
 history, with its address, and opens only the ones of the projects that are open to them.
+When the output folder is not there, the copy in the database answers (EPIC-037, ADR-089).
 """
 
 from collections.abc import Callable, Mapping, Sequence
@@ -14,6 +15,7 @@ from dsgeorref.contexts.artifact_provenance.domain.formats import REFUSED
 from dsgeorref.contexts.job_orchestration.domain.lots import review
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
+from .keeping import LotKeeper
 from .ports import LotAuthorizer, LotUnitOfWork, Record
 
 HISTORY, EVERY_LOT = "lot_history:read", "lot_history:read_all"
@@ -26,7 +28,6 @@ class Delivery(Protocol):
     def folder(self, output: str | None) -> Path | None: ...
     def standing(self, output: str | None, *, whole: bool = True) -> str | None: ...
     def photos(self, output: str | None) -> list[Record] | None: ...
-    def summary(self, output: str | None) -> Record | None: ...
     def files(self, output: str | None) -> list[tuple[str, int]] | None: ...
     def originals(self, output: str | None, came_from: str) -> dict[str, Path]: ...
 
@@ -60,6 +61,7 @@ class LotResults:
     delivery: Delivery
     names: Callable[[Sequence[UUID]], Mapping[UUID, str]]
     pictures: Callable[[Path, Path, bool], Path | None]
+    keeper: LotKeeper
 
     def _lot(self, credential: Any, lot_id: UUID) -> Record:
         self.access.authenticate(credential)
@@ -71,17 +73,22 @@ class LotResults:
         return lot
 
     def photos(self, credential: Any, lot_id: UUID) -> Record | None:
-        """None while the lot has not ended, or when its folder is not there any more; none when
-        this version of the system does not open what is in it."""
+        """None while the lot has not ended, or when its folder is gone and nothing was kept of
+        it; no photo when this version of the system does not open what is in it."""
         lot = self._lot(credential, lot_id)
-        output = lot["output_path"] if lot["state"] == "succeeded" else None
-        opens = self.delivery.standing(output)
-        found = [] if opens == REFUSED else self.delivery.photos(output)
+        if lot["state"] != "succeeded":
+            return None
+        kept = self.keeper.of([lot])[lot_id]
+        opens = self.delivery.standing(lot["output_path"])
+        found = [] if opens == REFUSED else self.delivery.photos(lot["output_path"])
+        missing = opens is None or found is None
+        if missing:
+            opens, found = kept["format"], self.keeper.photos(lot_id)
         if opens is None or found is None:
             return None
         with self.uow() as store:
             decided = {row["photo"]: row for row in store.reviews(lot_id)}
-        return {"format": opens, "photos": reviewed(found, decided)}
+        return {"format": opens, "missing": missing, "photos": reviewed(found, decided)}
 
     def picture(self, credential: Any, lot_id: UUID, name: str, *, large: bool = False) -> Path:
         """A georeferenced photo, small, made when someone looks and kept with the lot."""
@@ -153,14 +160,14 @@ class LotResults:
             if may:
                 mine[project] = "lot:read" in may
         names = self.names(sorted(mine))
+        kept = self.keeper.of([lot for lot in lots if lot["project_id"] in mine])
         return [
             {
                 "lot": lot,
                 "project_name": names.get(lot["project_id"], ""),
                 "opens": mine[lot["project_id"]],
                 "path": str(Path(lot["output_path"]) / "entrega"),
-                "format": self.delivery.standing(lot["output_path"], whole=False),
-                "found": self.delivery.summary(lot["output_path"]),
+                **kept[lot["id"]],
             }
             for lot in lots
             if lot["project_id"] in mine

@@ -181,7 +181,8 @@ def test_only_who_may_read_the_lot_sees_its_map(desk, tmp_path):
     server = Server({"mosaic": str(tmp_path / "nada.tif")}, tmp_path, True)
     maps = LotMaps(desk.uow, desk.access, lambda: server, output.photos, output.area,
                    backdrop.Backdrops(lambda _: False), backdrop.picture,
-                   lambda _folder, _region: {"seen": 1})  # fmt: skip
+                   lambda _folder, _region: {"seen": 1},
+                   lambda _lot: ([{"name": "k", "outline": []}], ["z"]))  # fmt: skip
     empty = {"photos": [], "without_place": [], "image": None, "coming": False, "area": None}
     assert maps.look(desk.raphael, lot["id"]) == empty  # it still waits for its turn
     with pytest.raises(LotError, match="lot_not_found"):
@@ -191,6 +192,15 @@ def test_only_who_may_read_the_lot_sees_its_map(desk, tmp_path):
     with desk.uow() as store:
         store.update(store.get(lot["id"], lock=True), {"output_path": str(folder)})
     assert len(maps.look(desk.raphael, lot["id"])["photos"]) == 2
+    folder.rename(folder.with_name("outro-disco"))
+    assert maps.look(desk.raphael, lot["id"])["photos"] == []  # it has not ended
+    with desk.uow() as store:
+        begun = store.update(store.get(lot["id"], lock=True),
+                             {"state": "running", "started_at": store.now()})  # fmt: skip
+        store.update(begun, {"state": "succeeded", "finished_at": store.now()})
+    kept = {"photos": [{"name": "k", "outline": []}], "without_place": ["z"]}
+    assert maps.look(desk.raphael, lot["id"]) == empty | kept
+    assert not folder.exists()  # and nothing is made where it was
     for look in (maps.look, lambda who, which: maps.image(who, which, "landsat")):
         with pytest.raises(Denied):
             look(desk.ana, lot["id"])

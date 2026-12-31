@@ -148,7 +148,10 @@ def desk(database, tmp_path):
 
     def empty():
         with psycopg.connect(database) as c:
-            c.execute("TRUNCATE jobs.lot_requests, jobs.lot_reviews, jobs.lots")
+            c.execute(
+                "TRUNCATE jobs.lot_requests, jobs.lot_reviews, jobs.lot_photos,"
+                " jobs.lot_results, jobs.lots"
+            )
 
     empty()
     uow, access = PostgresLotUnitOfWork(database), Access()
