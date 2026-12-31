@@ -283,6 +283,15 @@ try {
   leave("entrega/LEIA-ME.txt", "leia");
   for (const [name, value] of [["foto_3", 60], ["foto_4", 120]]) leave(`entrega/relatorios/${name}_georref.sgv-verdict.json`, JSON.stringify({ schema_version: "2.0.0", verdict: "reviewable",
     hard_gates: [{ name: "model_valid", passed: true }], review_gates: [{ name: "transfer_error_p50_m", value, accept: 40, reject: 150, outcome: "review" }] }));
+  // where foto_2 came from: how it was made and how its points were found (EPIC-049)
+  const sha = letter => letter.repeat(64), made = (role, name, letter, kind = "asset", id = name) => ({ role, name, sha256: sha(letter), origin: { kind, id } });
+  const wrote = (inputs, runner_id, model, device, libraries, policies) => JSON.stringify({ schema_version: "1.0.0", inputs, policies: policies.map(([kind, id, version]) => ({ kind, id, version, sha256: sha("e") })),
+    activity: { ended_at: "2026-12-29T03:25:21Z", runner: { runner_id, runner_version: "1.0.0", kind: model ? "model" : "classic", model, device: { kind: device, name: null }, libraries } } });
+  leave("entrega/relatorios/foto_2_georref.provenance.json", wrote([made("target", "foto_2.tif", "a"), made("candidate", "x.json", "b", "artifact_set"), made("dem_tile", "fathomdem/s18w050", "c", "external")],
+    "render-cog", null, "cpu", { dsgeorref: "0123456789".repeat(4) }, [["output_profile", "saida-cog-historica", "0.2.0"], ["dem_license", "CC-BY-NC-SA-4.0", "fathomdem"]]));
+  leave("entrega/relatorios/foto_2_georref.matching.provenance.json", wrote([made("target", "foto_2.tif", "a"), made("reference", "CBERS_4A_WPM_20200608.tif", "d")],
+    "loftr", { name: "loftr-outdoor-onnx", version: "1.0.0", sha256: sha("f"), license: "Apache-2.0" }, "cuda", { onnxruntime: "1.26.0+cuda" }, [["matching_profile", "ia-loftr", "0.1.0"]]));
+  leave("entrega/relatorios/foto_1_georref.provenance.json", wrote([made("target", "foto_1.tif", "a")], "render-cog", null, "cpu", {}, []));
   for (const name of names.slice(0, 4)) leave(`entrega/georreferenciadas/${name}_georref_epsg_4674.tif`, "tif");
   execFileSync(PYTHON, ["-c", "import sys, psycopg\nwith psycopg.connect(sys.argv[1]) as c: [c.execute(\"UPDATE jobs.lots SET revision = revision + 1, state = %s, failure_code = NULL, failure_text = NULL, finished_at = CASE WHEN %s THEN now() END\", (s, s == 'succeeded')) for s in ('queued', 'running', 'succeeded')]", DSN]);
   await page.getByRole("link", { name: /^Lote 1/ }).click();
@@ -302,7 +311,18 @@ try {
   await photo("foto_2").getByText("900", { exact: true }).waitFor();
   await photo("foto_2").getByText("DISK + LightGlue").waitFor();
   await photo("foto_2").getByRole("link", { name: /^O papel da IA/ }).waitFor();
+  await photo("foto_2").getByText(/^CBERS_4A_WPM_20200608\.tif, SHA-256 d{12}…$/).waitFor();
+  await photo("foto_2").getByText(/^fathomdem\/s18w050, licença CC-BY-NC-SA-4\.0, SHA-256 c{12}…$/).waitFor();
+  await photo("foto_2").getByText(/^LoFTR 1\.0\.0, na placa de vídeo, 29\/12\/2026/).waitFor();
+  await photo("foto_2").getByText("ia-loftr 0.1.0, saida-cog-historica 0.2.0").waitFor();
+  await photo("foto_2").getByText("0123456789", { exact: true }).waitFor();
+  await page.setViewportSize({ width: 1280, height: 1700 });
   await shot(page, "resultado-detalhes");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.locator(".list").getByRole("button", { name: /^foto_1/ }).click();
+  await photo("foto_1").getByText("Ver detalhes").click();
+  await photo("foto_1").getByText(/^O registro do casamento desta foto não foi gravado/).waitFor();
+  await page.locator(".list").getByRole("button", { name: /^foto_2/ }).click();
   const [taken] = await Promise.all([page.waitForEvent("download"), button(page, "Baixar GeoTIFF").click()]);
   assert.equal(taken.suggestedFilename(), "foto_2_georref_epsg_4674.tif");
   await page.getByLabel("Mostrar").selectOption({ label: "Não georreferenciadas (3)" });
@@ -312,7 +332,7 @@ try {
   await photo("foto_9").getByRole("link", { name: /^O que fazer/ }).waitFor();
   await shot(page, "resultado-sem-lugar");
   await button(page, "Baixar lote").click();
-  await page.getByText("Arquivos (10).").waitFor();
+  await page.getByText("Arquivos (13).").waitFor();
   await page.getByRole("link", { name: "LEIA-ME.txt" }).waitFor();
   await page.getByText(`${folder}/entrega`, { exact: true }).waitFor();
   assert.equal(await page.getByRole("checkbox").isChecked(), false);
@@ -408,7 +428,7 @@ try {
   await past.fill("");
   await page.getByText("Fotos: foto_2", { exact: true }).waitFor({ state: "detached" });
   await button(page, "Ver arquivos: Campo Grande, Lote 1").click();
-  await page.getByText("Arquivos (11).").waitFor();
+  await page.getByText("Arquivos (14).").waitFor();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 800 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
@@ -437,7 +457,7 @@ try {
   await page.getByText("Este programa não abre o resultado deste lote: ele é de outra versão do sistema.").waitFor();
   await shot(page, "lote-de-outra-versao");
   await button(page, "Ver arquivos").click();
-  await page.getByText("Arquivos (11).").waitFor();
+  await page.getByText("Arquivos (14).").waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Histórico" }).click();
   await page.getByText("De outra versão do sistema: este programa não abre o resultado").waitFor();

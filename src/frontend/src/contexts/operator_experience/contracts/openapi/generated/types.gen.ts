@@ -2357,6 +2357,55 @@ export type DeleteProjectsProjectidResponse = {
 };
 
 /**
+ * OriginLink
+ */
+export type OriginLink = {
+    /**
+     * O que usou, `georeference` (o casamento) ou `render` (o GeoTIFF). A lista pode crescer.
+     */
+    step: string;
+    /**
+     * O papel. `target` é a fotografia, `reference` a cena, `dem_tile` o terreno e `model` a IA; os outros são máscaras e perfis. A lista pode crescer.
+     */
+    role: string;
+    name: string;
+    version: string | null;
+    sha256: string;
+    /**
+     * Quem forneceu, como o lote informa.
+     */
+    origin: string | null;
+    license: string | null;
+};
+
+/**
+ * LotPhotoOrigin
+ */
+export type LotPhotoOrigin = {
+    links: Array<OriginLink>;
+    /**
+     * `null` quando falta o registro do casamento desta foto.
+     */
+    matching: {
+        by: string;
+        version: string;
+        /**
+         * `null` quando o registro não diz: até 31/12/2026 ele dizia sempre `cpu`.
+         */
+        device: 'cpu' | 'cuda' | 'rocm' | 'mps' | null;
+        at: string;
+    } | null;
+    /**
+     * Quando o GeoTIFF ficou pronto.
+     */
+    madeAt: string;
+    /**
+     * A revisão do DSGeorref que fez o GeoTIFF.
+     */
+    program: string | null;
+};
+
+/**
  * LotResultPhoto
  */
 export type LotResultPhoto = {
@@ -2409,6 +2458,10 @@ export type LotResultPhoto = {
     provider: string | null;
     acquired: string | null;
     matcher: string | null;
+    /**
+     * De onde o GeoTIFF veio. `null` sem GeoTIFF, ou quando o registro não está na pasta de saída nem no banco.
+     */
+    origin: LotPhotoOrigin | null;
 };
 
 /**
