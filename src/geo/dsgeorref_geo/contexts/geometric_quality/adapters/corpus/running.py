@@ -219,7 +219,8 @@ def _runner(
     profile: homography.MatchingProfile, masked: bool, external: ExternalRun | None
 ) -> dict[str, Any]:
     """The runner manifest (REQ-AI-005): classic, or the AI model that took its place."""
-    runner = homography.classic_runner(profile, None, pipeline.libraries(), masked=masked)
+    libraries = pipeline.libraries() | pipeline.program()
+    runner = homography.classic_runner(profile, None, libraries, masked=masked)
     if external is None:
         return runner
     use = external.use
@@ -233,6 +234,8 @@ def _runner(
     params = {"capability": use.capability, "pack_sha256": use.pack_sha256, **external.params}
     runner["preprocessing"].append({"step": "matcher", "params": params})
     runner["libraries"][use.runtime] = use.runtime_version
+    if use.runtime_version.endswith("+cuda"):  # as the runtime itself says (BC-009)
+        runner["device"] = {"kind": "cuda", "name": None}
     return runner
 
 

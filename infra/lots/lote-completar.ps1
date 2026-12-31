@@ -78,6 +78,8 @@ $Guardado = [ordered]@{ Raiz = $Raiz; Alternativas = $Alternativas; Lote = $Lote
 Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
 $env:PYTHONPATH = "src\backend;src\geo;src\ai"
 $env:PYTHONUTF8 = "1"
+# a revisão do programa vai para o registro da origem de cada foto (EPIC-049)
+$env:DSGEOREF_REVISION = try { "$(git rev-parse HEAD 2>$null)".Trim() } catch { "" }
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $env:DSGEOREF_CORPUS_ROOT = $Raiz
 $Py = ".venv\Scripts\python"
@@ -201,6 +203,9 @@ function Confirmar([string[]]$Propostas) {
 function Entrar([string]$Nome, [string]$Manifesto, [string]$Cand, [string]$Vered, [string]$R, [string]$Sufixo, $Sem) {
     $null = Ops "camera-fit" "$R\camera$Sufixo.json" @($Cand, "--project", $Projeto)
     $null = Ops "gcps-export" "$R\pontos$Sufixo.json" @($Cand, "--out", "$Entrega\$Nome\pontos")
+    # de onde veio cada uma (EPIC-049): uma falha no registro não tira a foto da entrega
+    try { $null = Ops "georef-provenance" "$R\provenance$Sufixo.json" @($Manifesto, "--candidates", $Cand, "--verdicts", $Vered, "--out", "$R\proveniencia$Sufixo") }
+    catch { Write-Host "   sem o registro da origem: $($_.Exception.Message)" }
     foreach ($veredito in @("accepted", "reviewable")) {
         $daVez = Pares $Manifesto $Vered $veredito $Sem
         if ($daVez.Count -eq 0) { continue }

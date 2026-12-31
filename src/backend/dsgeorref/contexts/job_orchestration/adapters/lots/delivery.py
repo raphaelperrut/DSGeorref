@@ -19,6 +19,7 @@ from dsgeorref.contexts.artifact_provenance.adapters import formats
 from dsgeorref.contexts.artifact_provenance.domain.formats import REFUSED
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 
+from .origin import Origins
 from .output import MOSAIC, POSITIONS, _document
 from .process import REQUEST
 
@@ -32,6 +33,7 @@ FACTS = {
     "provider": "provider", "acquired": "acquired", "date": "date",
 }  # fmt: skip
 CHUNK = 1 << 20
+KEPT = "2"  # what is kept of a lot: another number, and every copy is made again (2: origin)
 # What the screens open of a lot that ended, from its folder, and the format of each.
 OPENED = {
     f"{FOLDER}/{TABLE}": "lot-photos",
@@ -42,6 +44,7 @@ OPENED = {
 BY_PHOTO = {
     "*_georref.sgv-verdict.json": "sgv-verdict",
     "*_georref.output-grid.json": "output-grid",
+    "*_georref*.provenance.json": "provenance",
 }
 
 
@@ -74,7 +77,7 @@ def fingerprint(output: str | None) -> str | None:
     where = folder(output)
     if where is None:
         return None
-    seen = hashlib.sha256(formats.REGISTRY.read_bytes())
+    seen = hashlib.sha256(formats.REGISTRY.read_bytes() + KEPT.encode())
     seen.update(f"{where}\n".encode())  # the address of each file is in what is kept
     for name in (*OPENED, f"{FOLDER}/{QUALITY}"):
         try:
@@ -159,6 +162,7 @@ def photos(output: str | None) -> list[dict[str, Any]] | None:
     if where is None:
         return None
     found, known_of = _document(where / TABLE), _facts(where)
+    origins = Origins(where.parent, where)
     if not isinstance(found, dict):
         return None
     rows = []
@@ -174,6 +178,7 @@ def photos(output: str | None) -> list[dict[str, Any]] | None:
             "original_path": photo["original"]["path"],
             "reason": (photo["reason"] or {}).get("code"),
             "ground": known.get("ground"),
+            "origin": origins.of(photo["name"]) if geo else None,
             **{name: known.get(key) for name, key in FACTS.items()},
         })  # fmt: skip
     return rows

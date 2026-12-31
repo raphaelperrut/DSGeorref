@@ -298,3 +298,36 @@ def test_a_region_is_searched_first_and_the_country_only_without_it(copy, tmp_pa
     asked = [json.loads(line) for line in log.read_text().splitlines()]
     assert [around for around, _profile in asked] == seen, done.stdout
     assert all(p.startswith("triagem-em-volta" if a else "triagem-nacional") for a, p in asked)
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_a_photo_of_the_adjustment_has_its_record_and_never_waits_for_it(tmp_path, fails):
+    """EPIC-049: the attempts of lote-completar.ps1 write where they came from too."""
+    if SHELL is None:
+        if os.environ.get("CI"):
+            pytest.fail("the CI has PowerShell")
+        pytest.skip("pwsh not found")
+    text = (ROOT / "infra/lots/lote-completar.ps1").read_text("utf-8-sig")
+    enter = text[text.index("function Entrar(") :]
+    script = tmp_path / "entrar.ps1"
+    script.write_text(
+        f"""
+function Ops([string]$Comando, [string]$Arquivo, [string[]]$Argumentos) {{
+    Write-Host "== $Comando $($Argumentos -join ' ')"
+    if ($Comando -eq "georef-provenance" -and ${fails}) {{ throw "sem disco" }}
+}}
+function Pares() {{ return @("--pair", "a") }}
+function Confirmar() {{ return 1 }}
+{enter[: enter.index(chr(10) + "}" + chr(10)) + 3]}
+$entraram = Entrar "ajuste-1-loftr" "m.json" "C" "V" "R" "-loftr" @("a")
+Write-Host "entraram $entraram"
+""",
+        encoding="utf-8",
+    )
+    done = subprocess.run(
+        [SHELL, "-NoProfile", "-File", str(script)], capture_output=True, text=True, timeout=60
+    )
+    said = done.stdout.splitlines()
+    record = "== georef-provenance m.json --candidates C --verdicts V --out R\\proveniencia-loftr"
+    assert record in said and said[-1] == "entraram 1", done.stdout + done.stderr
+    assert ("   sem o registro da origem: sem disco" in said) == fails

@@ -30,11 +30,25 @@ PHOTO = {
 }  # fmt: skip
 
 
+def origin_view(origin: Record | None) -> dict[str, Any] | None:
+    """Of a lot kept before its folder was gone, nobody may have told where a photo came from."""
+    if origin is None:
+        return None
+    links = ("step", "role", "name", "version", "sha256", "origin", "license")
+    return {
+        "links": [{k: link[k] for k in links} for link in origin["links"]],
+        "matching": origin["matching"],
+        "madeAt": origin["at"],
+        "program": origin["program"],
+    }
+
+
 def photo_view(photo: Record) -> dict[str, Any]:
     return {
         **{told: photo[name] for told, name in PHOTO.items()},
         **({"state": "none", "reason": None} if photo["state"] == "refused" else {}),
         "review": review_view(photo["review"]),
+        "origin": origin_view(photo.get("origin")),
     }
 
 

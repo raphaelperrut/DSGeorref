@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { Button, go, Help, language, Link, Notice, t, Title } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { Lot, LotMap as Found, LotResultPhoto } from "../../../operator_experience/contracts/openapi/generated";
 import { download, fileAddress, Files } from "./files";
+import { originOf } from "./origin";
 
 const LotMap = lazy(() => import("./lot-map"));
 const KINDS = ["ready", "review", "refused", "none"] as const;
@@ -69,7 +70,9 @@ function Photo({ lotId, photo, gone }: { lotId: string; photo: LotResultPhoto; g
         {file ? <Button onClick={() => download(fileAddress(lotId, file))}>{t("photo.download")}</Button>
           : original && <Button onClick={() => download(fileAddress(lotId, `originais/${original}`))}>{t("photo.download_original")}</Button>}
       </div>}
-      <details key={photo.name}><summary>{t("photo.more")}</summary><Facts rows={details(photo)} />{ai(photo) && <Help about="ia">{t("help.ai")}</Help>}</details>
+      <details key={photo.name}><summary>{t("photo.more")}</summary><Facts rows={details(photo)} />
+        {photo.origin && <><h3>{t("origin.title")}</h3><Facts rows={originOf(photo.origin)} />{!photo.origin.matching && <p className="stopped">{t("origin.missing")}</p>}</>}
+        {ai(photo) && <Help about="ia">{t("help.ai")}</Help>}</details>
     </aside>
   );
 }
