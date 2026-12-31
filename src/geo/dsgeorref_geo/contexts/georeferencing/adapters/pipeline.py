@@ -26,6 +26,8 @@ original pixels in the target (backward). Every failure becomes a coded candidat
 an exception or a fallback; inputs that are not even readable still raise.
 """
 
+import os
+import re
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -92,6 +94,13 @@ def libraries() -> dict[str, str]:
         "pyproj": pyproj.__version__,
         "proj": pyproj.proj_version_str,
     }
+
+
+def program() -> dict[str, str]:
+    """The revision of DSGeorref that runs, when the scripts of a lot say it (EPIC-049). It goes to
+    the record of who ran, never to a candidate: the same images give the same candidate."""
+    revision = os.environ.get("DSGEOREF_REVISION", "")
+    return {"dsgeorref": revision} if re.fullmatch(r"[0-9a-f]{40}", revision) else {}
 
 
 @dataclass(frozen=True)

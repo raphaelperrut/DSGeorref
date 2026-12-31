@@ -24,7 +24,7 @@ from typing import Any
 
 from ...domain import output as out
 from ...domain.output.grid import EDGE
-from ..pipeline import libraries
+from ..pipeline import libraries, program
 
 RUNNER_ID, RUNNER_VERSION = "render-cog", "1.0.0"
 MEDIA = {
@@ -58,7 +58,7 @@ def runner(profile: out.OutputProfile, method: str = "inverse_homography_remap")
             }
         ],
         "seed": None,
-        "libraries": libraries(),
+        "libraries": libraries() | program(),
     }
 
 

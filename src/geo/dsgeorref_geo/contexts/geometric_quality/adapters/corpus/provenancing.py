@@ -141,7 +141,9 @@ def _document(
     if verdict["candidate_sha256"] != sgv.digest(candidate):
         raise corpus.CorpusError(f"{pair_id}: o veredito é de outro candidato")
     determinism = candidate["determinism"]
-    runner = {**run["runner"], "seed": determinism["seed"], "libraries": determinism["libraries"]}
+    # the candidate names the libraries of the images; the run, also the one of the AI
+    libraries = {**run["runner"]["libraries"], **determinism["libraries"]}
+    runner = {**run["runner"], "seed": determinism["seed"], "libraries": libraries}
     items = [
         {"name": f"{folder}/{pair_id}.json", "media_type": JSON, "sha256": _sha(path)}
         for folder, path in zip(("candidatos", "vereditos"), paths, strict=True)

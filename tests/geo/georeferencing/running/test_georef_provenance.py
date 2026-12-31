@@ -4,7 +4,9 @@
 import hashlib
 import json
 import shutil
+from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import jsonschema
 import pytest
@@ -128,3 +130,27 @@ def test_an_edited_artifact_breaks_nothing_silently(tmp_path: Path, ran) -> None
     item = document["artifact_set"]["items"][1]
     verdict = ran["verdicts"] / Path(item["name"]).name
     assert hashlib.sha256(verdict.read_bytes()).hexdigest() == item["sha256"]
+
+
+def test_the_record_says_the_card_the_ai_library_and_the_program(monkeypatch) -> None:
+    """EPIC-049: until then it said `cpu` whatever ran, and forgot the library of the AI."""
+    from dsgeorref_geo.contexts.geometric_quality.adapters.corpus import running
+    from dsgeorref_geo.contexts.georeferencing.domain import homography
+
+    folder = ROOT / "contracts/contexts/georeferencing/geo/correspondencias-e-homografia/examples"
+    name = "matching-profile-ia-loftr-0.1.0.example.json"
+    profile = homography.parse_profile(json.loads((folder / name).read_text(encoding="utf-8")))
+    use = homography.MatcherUse(
+        "loftr", "1.0.0", "ia-loftr@1.0.0", "loftr-outdoor-onnx", "1.0.0", "4" * 64,
+        "onnxruntime", "1.26.0+cuda", "BOUNDED_NONDETERMINISTIC",
+    )  # fmt: skip
+    external = SimpleNamespace(use=use, license="Apache-2.0", params={})
+    monkeypatch.setenv("DSGEOREF_REVISION", "a" * 40)
+    runner = running._runner(profile, True, external)
+    assert runner["device"] == {"kind": "cuda", "name": None}
+    assert runner["libraries"]["onnxruntime"] == "1.26.0+cuda"
+    assert runner["libraries"]["dsgeorref"] == "a" * 40
+    monkeypatch.setenv("DSGEOREF_REVISION", "fatal: not a git repository")
+    external.use = replace(use, runtime_version="1.32.0")
+    runner = running._runner(profile, True, external)
+    assert runner["device"]["kind"] == "cpu" and "dsgeorref" not in runner["libraries"]

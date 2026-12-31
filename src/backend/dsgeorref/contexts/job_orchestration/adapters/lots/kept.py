@@ -1,5 +1,6 @@
 """What finished lots delivered, in `jobs.lot_results` and `jobs.lot_photos` (schema v21,
-EPIC-037, ADR-089)."""
+EPIC-037, ADR-089), and what each photo was made from, in `jobs.lot_origins` (schema v22, EPIC-049,
+ADR-090)."""
 
 from collections.abc import Sequence
 from uuid import UUID
@@ -13,6 +14,12 @@ KEPT = (
     *("lot_id", "fingerprint", "format", "georeferenced", "others"),
     *("sheets", "inom", "outline", "without_place"),
 )
+
+
+def _origins(facts: Record) -> list[tuple[str, ...]]:
+    links = (facts.get("origin") or {}).get("links", [])
+    told = ("step", "role", "name", "version", "sha256")
+    return [(facts["name"], *(link[k] for k in told)) for link in links]
 
 
 class PostgresKept(PostgresFound):
@@ -42,6 +49,11 @@ class PostgresKept(PostgresFound):
             rows.append((*told, None if shape is None else Jsonb(shape)))
         with self.connection.cursor() as cursor:
             cursor.executemany("INSERT INTO jobs.lot_photos VALUES (%s, %s, %s, %s, %s, %s)", rows)
+            cursor.executemany(
+                "INSERT INTO jobs.lot_origins VALUES (%s, %s, %s, %s, %s, %s, %s)"
+                " ON CONFLICT DO NOTHING",
+                [(lot_id, *row) for photo in photos for row in _origins(photo["facts"])],
+            )
         return made[0]
 
     def forget(self, lot_id: UUID) -> None:

@@ -25,6 +25,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from dsgeorref.contexts.artifact_provenance.adapters.provenance.tracing import beside
 from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs, packaging, superseded
 from dsgeorref.contexts.result_reporting.adapters.lot.originals import originals
 from dsgeorref.contexts.result_reporting.adapters.lot.packaging import Item
@@ -139,6 +140,8 @@ def _parts(
     """Every part there may be, and its files. `home`: where the delivery will be."""
     listed, alone = _listing(lot, options, home, review)
     reports = [Item(f"relatorios/{p.name}", p) for p in sorted(final.glob("*_georref.*.json"))]
+    # how the points of each were found, too: the cascade may be deleted (EPIC-049, ADR-090 D1)
+    reports += [Item(f"relatorios/{n}", p) for n, p in beside(final, Path(options["cascade"]))]
     manifests = [Path(m) for m in options["manifests"]]
     drawn = sorted(Path(options["mosaic"]).glob("*/previa.jpg")) if options.get("mosaic") else []
     text = json.dumps(rules.footprints(lot, review), ensure_ascii=False).encode("utf-8")
