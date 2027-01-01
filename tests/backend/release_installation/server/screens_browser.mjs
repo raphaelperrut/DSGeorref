@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, mkdirSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname } from "node:path";
 
@@ -291,7 +291,7 @@ try {
     "render-cog", null, "cpu", { dsgeorref: "0123456789".repeat(4) }, [["output_profile", "saida-cog-historica", "0.2.0"], ["dem_license", "CC-BY-NC-SA-4.0", "fathomdem"]]));
   leave("entrega/relatorios/foto_2_georref.matching.provenance.json", wrote([made("target", "foto_2.tif", "a"), made("reference", "CBERS_4A_WPM_20200608.tif", "d")],
     "loftr", { name: "loftr-outdoor-onnx", version: "1.0.0", sha256: sha("f"), license: "Apache-2.0" }, "cuda", { onnxruntime: "1.26.0+cuda" }, [["matching_profile", "ia-loftr", "0.1.0"]]));
-  leave("entrega/relatorios/foto_1_georref.provenance.json", wrote([made("target", "foto_1.tif", "a")], "render-cog", null, "cpu", {}, []));
+  leave("entrega/relatorios/foto_1_georref.provenance.json", wrote([made("target", "foto_1.tif", "9")], "render-cog", null, "cpu", {}, []));
   for (const name of names.slice(0, 4)) leave(`entrega/georreferenciadas/${name}_georref_epsg_4674.tif`, "tif");
   execFileSync(PYTHON, ["-c", "import sys, psycopg\nwith psycopg.connect(sys.argv[1]) as c: [c.execute(\"UPDATE jobs.lots SET revision = revision + 1, state = %s, failure_code = NULL, failure_text = NULL, finished_at = CASE WHEN %s THEN now() END\", (s, s == 'succeeded')) for s in ('queued', 'running', 'succeeded')]", DSN]);
   await page.getByRole("link", { name: /^Lote 1/ }).click();
@@ -448,6 +448,67 @@ try {
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
   await shot(page, "historico-celular");
   await page.setViewportSize({ width: 1280, height: 900 });
+
+  // Another lot with foto_2, and a better result of it: which one counts, and both lots together (EPIC-070).
+  const second = `${folder}-outro`, sqlOf = text => execFileSync(PYTHON, ["-c", "import sys, psycopg\nwith psycopg.connect(sys.argv[1]) as c: c.execute(sys.argv[2])", DSN, text]);
+  cpSync(folder, second, { recursive: true });
+  const better = JSON.parse(readFileSync(`${second}/entrega/fotos.geojson`, "utf8"));
+  better.features[1].properties.p50_m = 8.2; better.features[1].properties.provider = "CBERS 4A"; better.features[1].properties.acquired = "2020-06-08";
+  writeFileSync(`${second}/entrega/fotos.geojson`, JSON.stringify(better));
+  writeFileSync(`${second}/entrega/georreferenciadas/foto_2_georref_epsg_4674.tif`, "melhor");
+  sqlOf(`INSERT INTO jobs.lots SELECT (jsonb_populate_record(l, jsonb_build_object('id', gen_random_uuid(), 'name', 'Lote 2', 'output_path', '${second}', 'arrival', nextval('jobs.lot_arrival'), 'finished_at', now()))).* FROM jobs.lots l WHERE name = 'Lote 1' AND output_path = '${folder}'`);
+  await page.reload();
+  await heading(page, "Histórico");
+  assert.equal(await button(page, "Baixar marcados").isDisabled(), true);
+  await page.getByRole("checkbox", { name: "Marcar todos os que aparecem" }).check();
+  await shot(page, "historico-marcados");
+  await button(page, "Baixar marcados (2)").click();
+  await page.getByText("Há 2 fotos repetidas entre estes lotes.").waitFor();
+  const oneOfEach = page.getByRole("radio", { name: /^Uma de cada foto, a melhor: 6 fotos/ });
+  assert.equal(await oneOfEach.isChecked(), true);
+  await shot(page, "baixar-marcados");
+  const taken2 = async () => page.evaluate(async () => {
+    const root = await navigator.storage.getDirectory(), found = {};
+    async function walk(folder, at) { for await (const [name, each] of folder.entries()) { if (each.kind === "directory") await walk(each, `${at}${name}/`); else found[at + name] = await (await each.getFile()).text(); } }
+    for await (const [name, each] of root.entries()) if (/^lotes \d{4}-\d\d-\d\d$/.test(name)) await walk(each, "");
+    return found;
+  });
+  await page.evaluate(() => { window.showDirectoryPicker = () => navigator.storage.getDirectory(); });
+  await button(page.getByRole("dialog"), /^Baixar \(/).click();
+  await page.getByText(/^Tudo salvo em/).waitFor();
+  const each = await taken2();
+  assert.equal(each["georreferenciadas/foto_2_georref_epsg_4674.tif"], "melhor");
+  assert.ok(each["fotos.csv"].includes("Lote 2") && each["relatorios/foto_2_georref.provenance.json"]);
+  assert.equal(Object.keys(each).some(name => name.startsWith("Campo Grande")), false);
+  await page.getByRole("radio", { name: /^Todas, separadas por lote: 8 fotos/ }).check();
+  await page.evaluate(() => { window.showDirectoryPicker = undefined; });
+  const [both] = await Promise.all([page.waitForEvent("download"), button(page.getByRole("dialog"), /^Baixar \(/).click()]);
+  assert.match(both.suggestedFilename(), /^lotes \d{4}-\d\d-\d\d\.zip$/);
+  const wholeZip = readFileSync(await both.path(), "latin1");
+  for (const name of ["Campo Grande Lote 1/fotos.json", "Campo Grande Lote 2/fotos.json"]) assert.ok(wholeZip.includes(name), name);
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("link", { name: "Campo Grande, Lote 1" }).click();
+  await heading(page, "Lote 1: 4 de 7 georreferenciadas");
+  await page.getByLabel("Mostrar").selectOption({ label: "Vale a de outro lote (2)" });
+  await page.locator(".list").getByRole("button", { name: /^foto_2/ }).click();
+  await photo("foto_2").getByText("O resultado desta foto que vale está em outro lote:").waitFor();
+  await photo("foto_2").getByText("Ver detalhes").click();
+  await photo("foto_2").getByText("Na mesma situação, vale o de menor erro.").waitFor();
+  await photo("foto_2").getByText("Imagem usada: CBERS 4A, 2020").waitFor();
+  await page.setViewportSize({ width: 1280, height: 1700 });
+  await shot(page, "foto-em-dois-lotes");
+  await button(page, "Usar o resultado deste lote").click();
+  await photo("foto_2").getByText("Vale o que admin escolheu.").waitFor();
+  await photo("foto_2").getByText("Esta foto também está em outro lote. Este é o resultado que vale.").waitFor();
+  await button(page, "Voltar à escolha do sistema").click();
+  await photo("foto_2").getByText("Na mesma situação, vale o de menor erro.").waitFor();
+  await photo("foto_2").getByText(/admin voltou à escolha do sistema/).waitFor();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  sqlOf(`UPDATE jobs.lots SET deleted_at = now(), deleted_by = created_by, revision = revision + 1, updated_at = now() WHERE output_path = '${second}'`);
+  rmSync(second, { recursive: true });
+  await page.getByRole("link", { name: "Histórico" }).click();
+  await heading(page, "Histórico");
 
   // A lot of another version of the system says so, and never just disappears (EPIC-105, ADR-088).
   const listed = JSON.parse(readFileSync(`${folder}/entrega/fotos.json`, "utf8"));

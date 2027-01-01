@@ -140,7 +140,7 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
   if (result?.format === "refused") return <Closed lot={lot} project={project.name}>{actions}</Closed>;
   if (result?.photos.length) {
     return (
-      <Result lot={lot} project={project.name} photos={result.photos} newer={result.format === "newer"} gone={result.folderMissing} found={found} changes={mayChange(project)}
+      <Result account={account} onChosen={() => { again.current = true; void look(); }} lot={lot} project={project.name} photos={result.photos} newer={result.format === "newer"} gone={result.folderMissing} found={found} changes={mayChange(project)}
         moved={mayChange(project) && <Moved account={account} lotId={lotId} projectId={project.projectId} onMoved={() => { again.current = true; void look(); }} />}>
         <div className="side"><Details lot={lot} found={found} stages />
           {actions}</div>

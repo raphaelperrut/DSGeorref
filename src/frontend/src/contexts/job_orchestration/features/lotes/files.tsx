@@ -54,31 +54,55 @@ async function write(into: Folder, name: string, address: string, signal: AbortS
   await answer.body.pipeTo(await (await folder.getFileHandle(last, { create: true })).createWritable(), { signal });
 }
 
-function Download({ lotId, title, found, onClose }: { lotId: string; title: string; found: LotDelivery; onClose: () => void }) {
-  const [originals, setOriginals] = useState(false);
-  const [again, setAgain] = useState<LotReproduction | null>(null), [redo, setRedo] = useState(false);
+/** Writes files in a folder the person chooses; a browser that cannot takes the zips instead. */
+export function useSaving() {
   const [far, setFar] = useState<number | null>(null);
   const [said, setSaid] = useState<{ good: boolean; text: string } | null>(null);
   const stop = useRef<AbortController | null>(null);
   useEffect(() => () => stop.current?.abort(), []);
-  useEffect(() => { call(getLotsLotidReproduction({ ...options(), path: { lotId } })).then(({ data }) => setAgain(data), () => {}); }, [lotId]);
-  const packed = redo ? again : null, redoing = `${options().baseUrl}/lots/${lotId}/reproduction/zip`;
-  const files = originals ? [...found.files, ...found.originals] : found.files;
-  async function start() {
+  async function save(title: string, files: { target: string; address: string }[], zips: string[]) {
     setSaid(null);
     const pick = (window as Picker).showDirectoryPicker;
-    if (!pick) { download(`${options().baseUrl}/lots/${lotId}/delivery/zip?originals=${originals}`); if (packed) window.setTimeout(() => download(redoing), 1000); setSaid({ good: true, text: t("files.zip") }); return; }
+    if (!pick) { zips.forEach((zip, k) => window.setTimeout(() => download(zip), k * 1000)); setSaid({ good: true, text: t("files.zip") }); return; }
     let chosen: Folder;
     try { chosen = await pick.call(window, { id: "dsgeorref", mode: "readwrite" }); } catch { return; } // the window was closed
     const control = stop.current = new AbortController();
     try {
       const into = await chosen.getDirectoryHandle(folderName(title), { create: true });
-      for (const [k, { name }] of files.entries()) { setFar(k); await write(into, name, fileAddress(lotId, name), control.signal); }
-      if (packed) { setFar(files.length); await write(into, "reproducao.zip", redoing, control.signal); }
+      for (const [k, { target, address }] of files.entries()) { setFar(k); await write(into, target, address, control.signal); }
       setSaid({ good: true, text: t("files.saved", { folder: `${chosen.name}\\${into.name}` }) });
     } catch { setSaid({ good: false, text: t(control.signal.aborted ? "files.stopped" : "files.failed") }); }
     finally { setFar(null); }
   }
+  return { far, said, save, stop: () => stop.current?.abort() };
+}
+
+/** How far it is, how it ended, and the buttons. */
+export function Saving({ saving: { far, said, stop }, many, label, onStart, onClose }:
+  { saving: ReturnType<typeof useSaving>; many: number; label: string; onStart: () => void; onClose: () => void }) {
+  return (
+    <>
+      {far !== null && <div className="stack tight"><progress max={many} value={far} aria-label={t("files.going")} />
+        <p role="status">{t("files.far", { done: String(far + 1), total: String(many) })}</p></div>}
+      {said && <Notice good={said.good}>{said.text}</Notice>}
+      <div className="actions">
+        {far === null ? <Button main onClick={onStart}>{label}</Button>
+          : <Button onClick={stop}>{t("app.cancel")}</Button>}
+        <Button onClick={onClose}>{t("app.close")}</Button>
+      </div>
+    </>
+  );
+}
+
+function Download({ lotId, title, found, onClose }: { lotId: string; title: string; found: LotDelivery; onClose: () => void }) {
+  const [originals, setOriginals] = useState(false);
+  const [again, setAgain] = useState<LotReproduction | null>(null), [redo, setRedo] = useState(false);
+  const saving = useSaving(), { far } = saving;
+  useEffect(() => { call(getLotsLotidReproduction({ ...options(), path: { lotId } })).then(({ data }) => setAgain(data), () => {}); }, [lotId]);
+  const packed = redo ? again : null, lot = `${options().baseUrl}/lots/${lotId}`, redoing = `${lot}/reproduction/zip`;
+  const files = originals ? [...found.files, ...found.originals] : found.files;
+  const start = () => saving.save(title, [...files.map(({ name }) => ({ target: name, address: fileAddress(lotId, name) })),
+    ...(packed ? [{ target: "reproducao.zip", address: redoing }] : [])], [`${lot}/delivery/zip?originals=${originals}`, ...(packed ? [redoing] : [])]);
   return (
     <div className="stack">
       {found.originals.length > 0 && (
@@ -91,14 +115,7 @@ function Download({ lotId, title, found, onClose }: { lotId: string; title: stri
             n: String(again.photos), total: String(again.photos + again.leftOut.length) })}
             <br /><small className="muted">{t("files.redo_what")}</small></span></label>
       )}
-      {far !== null && <div className="stack tight"><progress max={files.length + (packed ? 1 : 0)} value={far} aria-label={t("files.going")} />
-        <p role="status">{t("files.far", { done: String(far + 1), total: String(files.length + (packed ? 1 : 0)) })}</p></div>}
-      {said && <Notice good={said.good}>{said.text}</Notice>}
-      <div className="actions">
-        {far === null ? <Button main onClick={() => void start()}>{t("files.download", { size: size(total(files) + (packed?.sizeBytes ?? 0)) })}</Button>
-          : <Button onClick={() => stop.current?.abort()}>{t("app.cancel")}</Button>}
-        <Button onClick={onClose}>{t("app.close")}</Button>
-      </div>
+      <Saving saving={saving} many={files.length + (packed ? 1 : 0)} label={t("files.download", { size: size(total(files) + (packed?.sizeBytes ?? 0)) })} onStart={() => void start()} onClose={onClose} />
     </div>
   );
 }
