@@ -149,7 +149,8 @@ def desk(database, tmp_path):
     def empty():
         with psycopg.connect(database) as c:
             c.execute(
-                "TRUNCATE jobs.lot_requests, jobs.lot_reviews, jobs.lot_origins, jobs.lot_photos,"
+                "TRUNCATE jobs.photo_results, jobs.photo_choices, jobs.lot_requests,"
+                " jobs.lot_reviews, jobs.lot_origins, jobs.lot_photos,"
                 " jobs.lot_results, jobs.lots"
             )
 

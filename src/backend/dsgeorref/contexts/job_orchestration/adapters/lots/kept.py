@@ -8,7 +8,7 @@ from uuid import UUID
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Record
 from psycopg.types.json import Jsonb
 
-from .found import PostgresFound
+from .same import PostgresSame
 
 KEPT = (
     *("lot_id", "fingerprint", "format", "georeferenced", "others"),
@@ -22,7 +22,7 @@ def _origins(facts: Record) -> list[tuple[str, ...]]:
     return [(facts["name"], *(link[k] for k in told)) for link in links]
 
 
-class PostgresKept(PostgresFound):
+class PostgresKept(PostgresSame):
     def results(self, lots: Sequence[UUID]) -> dict[UUID, Record]:
         found = self._rows("SELECT * FROM jobs.lot_results WHERE lot_id = ANY(%s)", list(lots))
         return {row["lot_id"]: row for row in found}
@@ -33,8 +33,9 @@ class PostgresKept(PostgresFound):
         )
 
     def keep(self, lot_id: UUID, result: Record, photos: Sequence[Record]) -> Record:
-        """Takes the place of what was kept before, whole."""
+        """Takes the place of what was kept before, whole; the history of each photo grows."""
         self.forget(lot_id)
+        self.add_results(lot_id, [photo["facts"] for photo in photos])
         given = {**result, "lot_id": lot_id, "outline": Jsonb(result["outline"])}
         made = self._rows(
             "INSERT INTO jobs.lot_results (lot_id, fingerprint, format, georeferenced, others,"

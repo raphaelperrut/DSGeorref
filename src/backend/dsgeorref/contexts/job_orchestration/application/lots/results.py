@@ -61,6 +61,7 @@ class LotResults:
     pictures: Callable[[Path, Path, bool], Path | None]
     keeper: LotKeeper
     packed: Callable[[Path, str], tuple[Record, list[tuple[str, Path | bytes]]]]
+    marks: Callable[[Record], Mapping[str, Record]]  # which result of each photo counts
 
     def _lot(self, credential: Any, lot_id: UUID) -> Record:
         self.access.authenticate(credential)
@@ -87,7 +88,9 @@ class LotResults:
             return None
         with self.uow() as store:
             decided = {row["photo"]: row for row in store.reviews(lot_id)}
-        return {"format": opens, "missing": missing, "photos": reviewed(found, decided)}
+        marks = self.marks(lot)
+        told = [p | {"current": marks.get(p["name"])} for p in reviewed(found, decided)]
+        return {"format": opens, "missing": missing, "photos": told}
 
     def picture(self, credential: Any, lot_id: UUID, name: str, *, large: bool = False) -> Path:
         """A georeferenced photo, small, made when someone looks and kept with the lot."""

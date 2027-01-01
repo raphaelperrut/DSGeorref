@@ -2459,6 +2459,10 @@ export type LotResultPhoto = {
     acquired: string | null;
     matcher: string | null;
     /**
+     * `null` quando nenhum outro lote do projeto tem esta foto.
+     */
+    current: LotPhotoCurrent | null;
+    /**
      * De onde o GeoTIFF veio. `null` sem GeoTIFF, ou quando o registro não está na pasta de saída nem no banco.
      */
     origin: LotPhotoOrigin | null;
@@ -2685,6 +2689,150 @@ export type GetLotsLotidReproductionResponse = {
  * O pacote de reprodução, num zip, com reproducao.json (contrato lot-reproduction 1.0.0). Sem nenhuma imagem.
  */
 export type GetLotsLotidReproductionZipResponse = Blob | File;
+
+/**
+ * LotPhotoCurrent
+ *
+ * A mesma fotografia, pelo SHA-256, tem resultado em outro lote do projeto (ADR-092).
+ */
+export type LotPhotoCurrent = {
+    /**
+     * Se o resultado deste lote é o que vale.
+     */
+    isCurrent: boolean;
+    /**
+     * Por que vale: é a única; uma pessoa escolheu; o veredito é melhor; o erro é menor; erros parecidos e é a mais recente; a pasta das outras não está lá; ou nenhuma vale, porque todas foram recusadas.
+     */
+    why: 'only' | 'chosen' | 'verdict' | 'error' | 'recent' | 'folder' | 'none';
+    /**
+     * Em quantos resultados do projeto a mesma foto está.
+     */
+    total: number;
+    /**
+     * O lote do resultado que vale; `null` quando nenhum vale.
+     */
+    lotId: string | null;
+    lotName: string | null;
+    photo: string | null;
+};
+
+/**
+ * PhotoResult
+ */
+export type PhotoResult = {
+    lotId: string;
+    lotName: string;
+    endedAt: string;
+    photo: string;
+    isCurrent: boolean;
+    /**
+     * Aceita pelo verificador, aprovada por uma pessoa, para revisar, ou recusada.
+     */
+    standing: 'accepted' | 'approved' | 'review' | 'refused';
+    folderMissing: boolean;
+    errorMeters: number | null;
+    errorMostMeters: number | null;
+    orthophoto: boolean | null;
+    pixelMeters: number | null;
+    inliers: number | null;
+    points: number | null;
+    reference: string | null;
+    provider: string | null;
+    acquired: string | null;
+    matcher: string | null;
+    /**
+     * Distância média entre os cantos dele e os do resultado que vale.
+     */
+    fromCurrentMeters: number | null;
+};
+
+/**
+ * PhotoChoice
+ */
+export type PhotoChoice = {
+    /**
+     * Cresce a cada escolha; vai em `seen` na próxima sobre a mesma foto.
+     */
+    number: number;
+    /**
+     * Falso quando a pessoa voltou à regra.
+     */
+    chosen: boolean;
+    lotId: string;
+    photo: string;
+    by: string;
+    at: string;
+};
+
+/**
+ * PhotoEvent
+ *
+ * Um resultado, como saiu, ou o que uma pessoa decidiu. Nunca muda depois.
+ */
+export type PhotoEvent = {
+    at: string;
+    kind: 'processed' | 'approved' | 'refused' | 'chosen' | 'released';
+    lotId: string;
+    lotName: string;
+    photo: string;
+    /**
+     * Quem decidiu; `null` no que o sistema fez.
+     */
+    by: string | null;
+    state: 'ready' | 'review' | null;
+    errorMeters: number | null;
+    fileSha256: string | null;
+};
+
+/**
+ * PhotoComparison
+ */
+export type PhotoComparison = {
+    /**
+     * Por que vale: é a única; uma pessoa escolheu; o veredito é melhor; o erro é menor; erros parecidos e é a mais recente; a pasta das outras não está lá; ou nenhuma vale, porque todas foram recusadas.
+     */
+    why: 'only' | 'chosen' | 'verdict' | 'error' | 'recent' | 'folder' | 'none';
+    results: Array<PhotoResult>;
+    /**
+     * A última escolha de uma pessoa.
+     */
+    choice: PhotoChoice | null;
+    /**
+     * Do mais antigo ao mais novo.
+     */
+    history: Array<PhotoEvent>;
+};
+
+/**
+ * GetLotsLotidPhotoResultsResponse
+ */
+export type GetLotsLotidPhotoResultsResponse = {
+    data: PhotoComparison;
+};
+
+/**
+ * PostLotsLotidPhotoChoiceResponse
+ */
+export type PostLotsLotidPhotoChoiceResponse = {
+    data: PhotoComparison;
+};
+
+/**
+ * PostLotsLotidPhotoChoiceRequest
+ *
+ * Request específico de post_lots_lotid_photo_choice.
+ */
+export type PostLotsLotidPhotoChoiceRequest = {
+    photo: string;
+    /**
+     * Falso volta à regra.
+     */
+    chosen: boolean;
+    /**
+     * O `number` da escolha que a pessoa via; `null` se não havia. Outra no meio responde `conflict`.
+     */
+    seen: number | null;
+};
 
 /**
  * GetLotsLotidDeliveryZipResponse
@@ -8733,6 +8881,112 @@ export type PostLotsLotidReviewResponses = {
 };
 
 export type PostLotsLotidReviewResponse2 = PostLotsLotidReviewResponses[keyof PostLotsLotidReviewResponses];
+
+export type GetLotsLotidPhotoResultsData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query: {
+        /**
+         * O nome de uma foto de `LotResult`.
+         */
+        name: string;
+    };
+    url: '/lots/{lotId}/photo-results';
+};
+
+export type GetLotsLotidPhotoResultsErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidPhotoResultsError = GetLotsLotidPhotoResultsErrors[keyof GetLotsLotidPhotoResultsErrors];
+
+export type GetLotsLotidPhotoResultsResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidPhotoResultsResponse;
+};
+
+export type GetLotsLotidPhotoResultsResponse2 = GetLotsLotidPhotoResultsResponses[keyof GetLotsLotidPhotoResultsResponses];
+
+export type PostLotsLotidPhotoChoiceData = {
+    body: PostLotsLotidPhotoChoiceRequest;
+    headers: {
+        'Idempotency-Key': string;
+    };
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/photo-choice';
+};
+
+export type PostLotsLotidPhotoChoiceErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type PostLotsLotidPhotoChoiceError = PostLotsLotidPhotoChoiceErrors[keyof PostLotsLotidPhotoChoiceErrors];
+
+export type PostLotsLotidPhotoChoiceResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: PostLotsLotidPhotoChoiceResponse;
+};
+
+export type PostLotsLotidPhotoChoiceResponse2 = PostLotsLotidPhotoChoiceResponses[keyof PostLotsLotidPhotoChoiceResponses];
 
 export type GetLotsLotidReviewGroundData = {
     body?: never;

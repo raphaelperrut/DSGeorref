@@ -93,7 +93,8 @@ def lot(desk):
     desk.reviews = LotReviews(desk.uow, desk.access, delivery, folders, images, lambda: server,
                               {desk.raphael: "Raphael", desk.ana: "Ana"}.get, 100.0)  # fmt: skip
     desk.results = LotResults(desk.uow, desk.access, delivery, desk.around.names, None,
-                              LotKeeper(desk.uow, delivery, places), None)  # fmt: skip
+                              LotKeeper(desk.uow, delivery, places), None,
+                              lambda _lot: {})  # fmt: skip
     desk.drawn, desk.output = drawn, output
     return row["id"]
 
