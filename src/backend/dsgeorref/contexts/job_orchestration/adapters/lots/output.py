@@ -21,6 +21,8 @@ from dsgeorref.contexts.job_orchestration.domain.lots.outline import (
 
 POSITIONS, MOSAIC = "onde/posicoes.json", "onde/mosaico/mosaico-relativo.json"
 SCENES = "cbers/resumo.json"
+# the order of the lot; one that was brought (ADR-091) says so, and which cascade delivered
+ORDER, BROUGHT, CASCADE = "pedido.json", "Importado", "Cascata"
 RENDER, GRID = "_georref.render.json", "_georref.output-grid.json"
 WANTED_KM = 16.0  # the side of the square around each photo, the default of `lot-references`
 DEFAULT_SIDE = 9000  # pixels, of a photo whose size nobody told
@@ -74,7 +76,9 @@ def renders(output: Path) -> dict[str, Path]:
     folders = [p for p in output.glob("cascata*") if p.is_dir()]
     if not folders:
         return {}
-    newest = max(folders, key=lambda p: p.stat().st_ctime)
+    order = _document(output / ORDER)
+    brought = order.get(CASCADE) if isinstance(order, dict) and order.get(BROUGHT) else None
+    newest = max(folders, key=lambda p: (p.name == brought, p.stat().st_ctime))
     final = newest / "entrega/final"
     attempts = [final] if final.is_dir() else [
         *newest.glob("rodada-0/entrega*"), *newest.glob("entrega/*")]  # fmt: skip

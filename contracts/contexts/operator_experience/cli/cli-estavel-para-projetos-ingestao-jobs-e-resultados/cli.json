@@ -1,5 +1,5 @@
 {
-  "version": "1.111.0",
+  "version": "1.112.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -451,6 +451,7 @@
     "ops server-setup": "installs the server on this computer (EPIC-113 Lote 1, ADR-079): FOLDER [--language pt-BR|en] [--host NAME] [--port N] [--output DIR] [--analysis DIR] [--mosaic FILE] [--terrain DIR] [--sparse-model DIR] [--semidense-model DIR] [--administrator NAME] [--postgres-port N] [--postgres-user NAME] [--database NAME]; asks what was not given, the language first; passwords are typed without echo or come in DSGEOREF_SETUP_ADMIN_PASSWORD and DSGEOREF_SETUP_POSTGRES_PASSWORD, never as options; makes the role and the database, the schemas, the HTTPS certificate and the first administrator, and writes server-config 1.0.0 (servidor.json); run again it goes on from where it stopped and never touches the accounts; with --json the report; exit 0 installed, 1 refused",
     "ops server-check": "what is missing in an installation: FOLDER; database, administrator, certificate and folders, and whether it is on; exit 0 nothing missing, 3 something, 1 not installed",
     "ops server-run": "serves the REST surface at the installed HTTPS address until it is stopped: FOLDER; exit 1 when it cannot start",
+    "ops server-import": "a lot made outside the server appears in it, with nothing processed again: FOLDER (the installation) LOT (its folder) --project NAME --name NAME --photos DIR [--cascade NAME] [--gsd-m M] [--decade D] [--photo-type T] [--camera FILE]; writes the order and the output folder beside what is there; exit 1 refused, with the reason (ADR-091)",
     "ops server-recover": "a new password for the administrator of an installation: FOLDER; asks the recovery code and the password (or DSGEOREF_SETUP_ADMIN_PASSWORD), ends its sessions and writes a new code; exit 1 when the code is not the current one"
   },
   "not_yet": {
@@ -569,7 +570,8 @@
     "1.108.0": "ops lot-package: --photos, --root and --folder-name, the GeoTIFFs only in EPSG:4674, every photo of the lot with the address of its original, and why each of the others has no file (EPIC-113 Lote 6, ADR-084)",
     "1.109.0": "ops lot-package --title and the part `label`: the page to stick on the box of photographs, with the map sheets the lot touches (EPIC-034, ADR-085)",
     "1.110.0": "ops lot-package --review: what people decided about the photos left for them (lot-review 1.0.0); a refused photo goes to the folder recusadas (EPIC-035, ADR-086)",
-    "1.111.0": "ops lot-reproduce: a lot done again from its reproduction package, and how alike it is (EPIC-049 Lote 2, ADR-090)"
+    "1.111.0": "ops lot-reproduce: a lot done again from its reproduction package, and how alike it is (EPIC-049 Lote 2, ADR-090)",
+    "1.112.0": "ops server-import: a lot made outside the server appears in it (ADR-091)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

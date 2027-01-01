@@ -42,8 +42,8 @@ export function Delete({ title, text, confirm, files, remove }: Asked) {
           ) : (
             <div className="stack">
               <p>{text}</p>
-              <label className="check"><input type="checkbox" checked={also} onChange={event => setAlso(event.target.checked)} />
-                <span>{measured}{disk?.path && <small className="path">{disk.path}</small>}</span></label>
+              {disk?.path !== null && <label className="check"><input type="checkbox" checked={also} onChange={event => setAlso(event.target.checked)} />
+                <span>{measured}{disk?.path && <small className="path">{disk.path}</small>}</span></label>}
               <p className="muted">{t("delete.photos_stay")}</p>
               <Notice>{said}</Notice>
               <div className="actions">

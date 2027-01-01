@@ -74,6 +74,12 @@ class PostgresLots(PostgresKept):
             " ORDER BY finished_at DESC, id"
         )
 
+    def at(self, output: str) -> Record | None:
+        """The lot of an output folder."""
+        query = "SELECT * FROM jobs.lots WHERE output_path = %s AND deleted_at IS NULL"
+        found = self._rows(query, output)
+        return found[0] if found else None
+
     def photo_folders(self) -> list[str]:
         """Of every lot, deleted ones too: where there are photographs of someone."""
         return [r["photos_path"] for r in self._rows("SELECT DISTINCT photos_path FROM jobs.lots")]
@@ -86,7 +92,8 @@ class PostgresLots(PostgresKept):
 
     def last_finished(self, limit: int) -> list[Record]:
         return self._rows(
-            "SELECT * FROM jobs.lots WHERE state = 'succeeded' ORDER BY finished_at DESC LIMIT %s",
+            "SELECT * FROM jobs.lots WHERE state = 'succeeded' AND stages <> '[]'"
+            " ORDER BY finished_at DESC LIMIT %s",
             limit,
         )
 

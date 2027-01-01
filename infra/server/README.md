@@ -61,6 +61,12 @@ Cada lote termina na pasta `entrega`, dentro da pasta dele: as GeoTIFFs em EPSG:
 
 O servidor processa um lote por vez, por ordem de chegada, com os roteiros de `infra/lots`. Se for desligado no meio, o lote continua quando ele ligar de novo, a partir do que já estava pronto. Na pasta de cada lote, `registro.txt` guarda tudo o que os roteiros disseram.
 
+Um lote feito fora do servidor, com os roteiros de `infra/lots`, entra pronto com um comando, sem processar nada (ADR-091). Crie antes o projeto na tela; apagar esse lote depois nunca apaga os arquivos dele:
+
+```powershell
+.\infra\server\importar-lote.ps1 -Lote E:\lote_resultados -Fotos E:\fotos -Projeto "Campo Grande" -Nome "Lote 1"
+```
+
 ## Mudar
 
 - **Só as pastas:** na tela Administração, em Mudar pastas.

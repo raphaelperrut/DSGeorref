@@ -2739,6 +2739,118 @@
     "arg.redo_keep": {
       "en": "keep what was made again",
       "pt-BR": "guarda o que foi refeito"
+    },
+    "cmd.ops.server-import": {
+      "en": "show in the server a lot that was made outside it, with nothing processed again",
+      "pt-BR": "mostrar no servidor um lote que foi feito fora dele, sem processar nada de novo"
+    },
+    "arg.import_lot": {
+      "en": "the folder of the lot, where its cascade is",
+      "pt-BR": "a pasta do lote, onde está a cascata dele"
+    },
+    "arg.import_project": {
+      "en": "the name of the project, as it is on the screen",
+      "pt-BR": "o nome do projeto, como está na tela"
+    },
+    "arg.import_name": {
+      "en": "the name of the lot in the project",
+      "pt-BR": "o nome do lote no projeto"
+    },
+    "arg.import_photos": {
+      "en": "the folder of the original photographs",
+      "pt-BR": "a pasta das fotografias originais"
+    },
+    "arg.import_cascade": {
+      "en": "the folder of the cascade that delivered, inside the lot",
+      "pt-BR": "a pasta da cascata que fez a entrega, dentro do lote"
+    },
+    "arg.import_gsd": {
+      "en": "pixel of the photographs, in metres, when the folder does not say",
+      "pt-BR": "pixel das fotografias, em metros, quando a pasta não diz"
+    },
+    "arg.import_decade": {
+      "en": "decade of the photographs, when the folder does not say",
+      "pt-BR": "década das fotografias, quando a pasta não diz"
+    },
+    "arg.import_type": {
+      "en": "type of the photographs",
+      "pt-BR": "tipo das fotografias"
+    },
+    "arg.import_camera": {
+      "en": "the project file of the camera, when it is not found by itself",
+      "pt-BR": "o arquivo de projeto da câmera, quando ele não é achado sozinho"
+    },
+    "server.import_look": {
+      "en": "looking at the folder of the lot",
+      "pt-BR": "conferindo a pasta do lote"
+    },
+    "server.import_folder": {
+      "en": "making the output folder",
+      "pt-BR": "montando a pasta de saída"
+    },
+    "server.import_enter": {
+      "en": "writing the lot in the server",
+      "pt-BR": "gravando o lote no servidor"
+    },
+    "server.imported": {
+      "en": "Done: {delivered} photos, {review} to review. Open {address}",
+      "pt-BR": "Pronto: {delivered} fotos, {review} para revisar. Abra {address}"
+    },
+    "server.import_no_camera": {
+      "en": "The camera project was not found: the lot works, only the package to redo the photos will not be available.",
+      "pt-BR": "O projeto da câmera não foi achado: o lote funciona, só o pacote para refazer as fotos não fica disponível."
+    },
+    "server.error_import_folder": {
+      "en": "There is no finished lot in {path}.",
+      "pt-BR": "Não há um lote pronto em {path}."
+    },
+    "server.error_import_photos": {
+      "en": "The folder of the photographs is not there: {path}",
+      "pt-BR": "A pasta das fotografias não existe: {path}"
+    },
+    "server.error_import_missing": {
+      "en": "{many} photographs of the lot are not in {path}; the first is {photo}.",
+      "pt-BR": "{many} fotografias do lote não estão em {path}; a primeira é {photo}."
+    },
+    "server.error_import_records": {
+      "en": "The records of the photos are not in {path}.",
+      "pt-BR": "Os registros das fotos não estão em {path}."
+    },
+    "server.error_import_made_here": {
+      "en": "The folder {path} was made by a server: its lot is already in it.",
+      "pt-BR": "A pasta {path} foi feita por um servidor: o lote dela já está nele."
+    },
+    "server.error_import_project": {
+      "en": "There is no project called {name}. Make it on the screen first, with this very name.",
+      "pt-BR": "Não há projeto chamado {name}. Crie-o antes na tela, com esse mesmo nome."
+    },
+    "server.error_import_there": {
+      "en": "The lot of {path} is already in the server.",
+      "pt-BR": "O lote de {path} já está no servidor."
+    },
+    "server.error_import_name": {
+      "en": "The project already has a lot called {name}.",
+      "pt-BR": "O projeto já tem um lote chamado {name}."
+    },
+    "server.error_import_value": {
+      "en": "The value of {field} is not accepted.",
+      "pt-BR": "O valor de {field} não é aceito."
+    },
+    "server.error_import_say": {
+      "en": "The folder does not say it: use {option}.",
+      "pt-BR": "A pasta não diz isso: informe {option}."
+    },
+    "server.error_import_camera": {
+      "en": "The project file of the camera is not there: {path}",
+      "pt-BR": "O arquivo de projeto da câmera não existe: {path}"
+    },
+    "server.error_import_output": {
+      "en": "The output folder could not be made; the reason is in {path}. The lot did not enter the server.",
+      "pt-BR": "A pasta de saída não ficou pronta; o motivo está em {path}. O lote não entrou no servidor."
+    },
+    "server.error_import_database": {
+      "en": "The database did not answer. Nothing entered the server.",
+      "pt-BR": "O banco de dados não respondeu. Nada entrou no servidor."
     }
   },
   "argparse": {

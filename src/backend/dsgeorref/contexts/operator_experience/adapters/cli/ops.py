@@ -136,6 +136,7 @@ COMMANDS: tuple[str, ...] = (
         *("lot-preflight", "lot-inventory", "lot-clean", "lot-package", "lot-reproduce"),
         "lot-backdrop",
         *("server-setup", "server-check", "server-run", "server-recover"),
+        "server-import",
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
         *("provisional-components-evaluate", "plan-eligibility", "plan-create", "plan-show"),
         *("plan-variant", "relative-mosaic", "relative-mosaic-render", "reference-triage"),
