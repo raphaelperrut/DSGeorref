@@ -18,6 +18,10 @@ try {
 
     $env:PYTHONPATH = "src\backend;src\geo;src\ai"
     $env:PYTHONUTF8 = "1"
+    if ($p.Cenas) {  # as cenas baixadas ficam para os próximos lotes (ADR-093)
+        $env:DSGEOREF_SCENE_STORE = $p.Cenas
+        $env:DSGEOREF_SCENE_LOT = $p.Lote
+    }
     Remove-Item Env:PROJ_LIB, Env:PROJ_DATA, Env:GDAL_DATA -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force $p.Projetos | Out-Null
     $sha = [System.Security.Cryptography.SHA256]::Create()

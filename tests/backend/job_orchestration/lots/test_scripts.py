@@ -115,7 +115,8 @@ def copy(tmp_path):
         declared
         + """
 Write-Host "=== 1 de 2: onde o lote cai em $Fotos, $GsdFoto, $Decada, $($Cuda), $SemAtualizar"
-Write-Host "região $($Regiao -join '+') $($Regiao.Count) $SeguirMesmoAssim"
+$Guarda = "$env:DSGEOREF_SCENE_STORE $env:DSGEOREF_SCENE_LOT"
+Write-Host "região $($Regiao -join '+') $($Regiao.Count) $SeguirMesmoAssim $Guarda"
 Write-Host "projeto $(Test-Path $Projeto) $(Split-Path $Projeto -Leaf)"
 if ($Lote -like "*parar") { throw "o lote não cabe: libere  espaço" }
 if ($Lote -like "*longo") { & .venv\\Scripts\\python -c "import time; time.sleep(600)" }
@@ -133,7 +134,8 @@ if ($Lote -like "*longo") { & .venv\\Scripts\\python -c "import time; time.sleep
 
 def _start(copy, tmp_path, monkeypatch, kind=""):
     monkeypatch.setattr(process, "ROOT", copy)
-    paths = dict.fromkeys(("mosaic", "analysis", "sparse_model", "semidense_model"), "/x")
+    names = ("mosaic", "analysis", "sparse_model", "semidense_model", "output")
+    paths = dict.fromkeys(names, "/x")
     server = Server(paths | {"terrain": "/mdt"}, tmp_path / "instalado", False)
     output = tmp_path / "saida/lote"
     lot = {"id": uuid.uuid4(), "photos_path": "/fotos com espaço", "gsd_m": 2.54, "decade": 1960,
@@ -151,7 +153,8 @@ def test_the_script_of_the_server_runs_the_whole_lot(copy, tmp_path, monkeypatch
     said = list(run.lines())
     assert run.process.wait(20) == 0, said
     assert "=== 1 de 2: onde o lote cai em /fotos com espaço, 2.54, 1960, False, True" in said
-    assert "região 2336 1 True" in said
+    # the scenes are kept for the next lots (EPIC-061)
+    assert "região 2336 1 True /x/cenas-guardadas l" in said
     project = next(line for line in said if line.startswith("projeto"))
     assert re.fullmatch(r"projeto True ast10-[0-9a-f]{8}\.json", project)
     assert said[-1] == "::pronto"
@@ -201,7 +204,7 @@ def test_the_output_folder_is_made_again_with_the_review(copy, tmp_path, monkeyp
 def test_the_reason_of_a_stop_comes_whole(copy, tmp_path, monkeypatch):
     _launcher, _lot, _output, run = _start(copy, tmp_path, monkeypatch, "parar")
     said = list(run.lines())
-    assert "região  0 False" in said
+    assert "região  0 False /x/cenas-guardadas parar" in said
     assert run.process.wait(20) == 1 and said[-1] == "::erro o lote não cabe: libere espaço"
     assert stages.failure(said[-1])[0] == "does_not_fit"
 
@@ -365,3 +368,27 @@ def test_a_lot_is_done_again_from_its_package_by_one_command(copy, tmp_path):
     assert said[1] == "b: imagem não deu para refazer (a.tif não está nas pastas informadas)"
     assert said[2] == "c: fora do pacote (sem casamento)"
     assert ran("-Casamento").returncode != 0  # without the scenes there is nothing to match
+
+
+def test_the_scenes_of_the_old_lots_are_kept_by_a_script(copy, tmp_path):
+    """EPIC-061, ADR-093 D6: what the script asks, and what it says back."""
+    shutil.copy(ROOT / "infra/server/guardar-cenas.ps1", copy / "infra/server")
+    report = {"ok": False, "store": "x", "stored_bytes": 2_900_000_000, "freed_bytes": 230_000_000,
+              "lots": [{"lot": "/saida/Lote 1", "scenes": ["A", "B"], "bytes": 2_900_000_000}],
+              "problems": ["/saida/Lote 1/c.tif: o tamanho não é o do catálogo"]}  # fmt: skip
+    python = copy / ".venv/Scripts/python"
+    python.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{tmp_path}/pedido"\n'
+                      f"echo '{json.dumps(report)}'\nexit 3\n")  # fmt: skip
+    installed = tmp_path / "instalado"
+    installed.mkdir()
+    (installed / "servidor.json").write_text(json.dumps({"paths": {"output": "/saida"}}))
+    script = str(copy / "infra/server/guardar-cenas.ps1")
+    command = f"& '{script}' -Pasta '{installed}' -Lotes /outra, '/mais uma'"
+    run = subprocess.run([SHELL, "-NoProfile", "-Command", command], capture_output=True,
+                         text=True, timeout=60, check=False)  # fmt: skip
+    assert run.returncode == 0, run.stderr
+    asked = (tmp_path / "pedido").read_text("utf-8").splitlines()
+    assert asked[2:9] == ["ops", "scene-store-adopt", "/saida/cenas-guardadas", "--lots",
+                          "/saida", "/outra", "/mais uma"]  # fmt: skip
+    assert "/saida/Lote 1: 2 cenas, 2,9 GB" in run.stdout and "de fora: " in run.stdout
+    assert "Guardadas: 2,9 GB, sem ocupar de novo. O disco ganhou 0,2 GB de volta." in run.stdout

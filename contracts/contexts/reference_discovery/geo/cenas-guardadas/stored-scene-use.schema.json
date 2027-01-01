@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/reference-discovery/stored-scene-use/1.0.0",
+  "title": "stored-scene-use 1.0.0",
+  "description": "EPIC-061 (ADR-093, REQ-CAC-001). Um lote que usa um arquivo guardado, e quando o usou pela última vez. Fica em usos/<sha256>/<marca do lote>.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sha256",
+    "lot",
+    "file",
+    "at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "lot": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "o nome que o servidor dá ao lote nos roteiros; null num lote feito à mão"
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "onde o arquivo ficou na pasta do lote"
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

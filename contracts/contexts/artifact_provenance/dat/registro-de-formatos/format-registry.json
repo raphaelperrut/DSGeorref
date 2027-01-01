@@ -757,6 +757,40 @@
    ],
    "readers": [],
    "opened_by_screens": false
+  },
+  {
+   "format": "stored-scene",
+   "place": "server",
+   "files": [
+    "cenas-guardadas/registros/<endereco>.json"
+   ],
+   "schema": "contracts/contexts/reference_discovery/geo/cenas-guardadas/stored-scene.schema.json",
+   "writer": {
+    "version": "1.0.0",
+    "constant": "dsgeorref_geo.contexts.reference_discovery.domain.scenes.stored:STORED_VERSION"
+   },
+   "reads": [
+    "1.0.0"
+   ],
+   "readers": [],
+   "opened_by_screens": false
+  },
+  {
+   "format": "stored-scene-use",
+   "place": "server",
+   "files": [
+    "cenas-guardadas/usos/<sha256>/<lote>.json"
+   ],
+   "schema": "contracts/contexts/reference_discovery/geo/cenas-guardadas/stored-scene-use.schema.json",
+   "writer": {
+    "version": "1.0.0",
+    "constant": "dsgeorref_geo.contexts.reference_discovery.domain.scenes.stored:USE_VERSION"
+   },
+   "reads": [
+    "1.0.0"
+   ],
+   "readers": [],
+   "opened_by_screens": false
   }
  ],
  "releases": [

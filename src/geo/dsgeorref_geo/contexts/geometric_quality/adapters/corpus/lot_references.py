@@ -12,6 +12,7 @@ Nobody is there to answer, so only what the acquisition policy gets by itself is
 scenes of those months: even with the cloud of each scene told (ADR-075 D19), the CBERS-4A is
 better searched in the dry season. A download that fails is tried again; a scene that cannot be
 had is left out, never the lot. Called again, it keeps the choice and what is already there.
+One that another lot downloaded comes from the store (EPIC-061), and the ledger says `provided`.
 Exit 0 every scene here and every photo under one; 3 something is missing (`references` lists
 what there is, maybe nothing); 1 unusable input.
 """
@@ -107,7 +108,7 @@ def _clean(out: Path, problems: Mapping[str, str]) -> None:
                 left.unlink()
 
 
-def _fetched(row: Mapping[str, Any], out: Path, options: Mapping[str, Any]) -> str | None:
+def _fetched(row: dict[str, Any], out: Path, options: Mapping[str, Any]) -> str | None:
     """Downloads the scene of a row; why not, when it could not."""
     if row["action"] == "have":
         return None
@@ -116,10 +117,12 @@ def _fetched(row: Mapping[str, Any], out: Path, options: Mapping[str, Any]) -> s
     problem = None
     for _ in range(int(options.get("tries") or 3)):
         try:
-            SceneDownloads(
+            here = SceneDownloads(
                 Path(options["catalogues"]), _read(Path(options["profile"])),
                 Path(options["policy"]), out / "cenas" / row["scene_id"], {},
-            ).fetch(row["scene"], [row["files"][0]["name"]])  # fmt: skip
+            )  # fmt: skip
+            here.fetch(row["scene"], [row["files"][0]["name"]])
+            row["kept"] = bool(here.reused)  # another lot had downloaded it (EPIC-061)
         except (OSError, ValueError) as error:
             problem = f"{type(error).__name__}: {error}"
         else:
@@ -137,7 +140,7 @@ def _ledger(
         if row["scene_id"] in problems:
             continue
         path = out / "cenas" / row["scene_id"] / row["files"][0]["name"]
-        if row["action"] == "have":
+        if row["action"] == "have" or row.get("kept"):
             ledger.add(row, "provided", {"sha256": file_digest(path)})
         else:
             evidence = {"sha256": file_digest(path), "availability": row["availability"]}

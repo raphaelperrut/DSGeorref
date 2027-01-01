@@ -7,6 +7,11 @@ recipe needs (the scene's own asset and its sibling bands, next to it on the ser
 `folder`, by name, unless already there: each one an offer of the scene's provider and
 class, so the gateway decides as for any download (policy, rights, budget, size, CRS,
 audit) and shows its progress on stderr. A refusal is the scene's problem, not the run's.
+
+With a store (storing.py, EPIC-061), a file another lot downloaded from the same address is
+used in place of a download, as long as the gateway would still download it; it goes in
+`reused`, never in `done`. What is downloaded is kept there. The scene was chosen before: the
+store never changes which one.
 """
 
 import json
@@ -27,6 +32,7 @@ from ..sources.gateway import Download, SourceGateway
 from ..sources.pieces import Pace
 from ..sources.progress import Progress
 from ..sources.stac import StacProvider
+from .storing import store_of
 
 MAX_FILES = 1000
 TURN_S = 600.0  # from the first address, before the faster one is asked again
@@ -70,6 +76,8 @@ class SceneDownloads:
             policy, providers.values(), quarantine, budget, progress=_progress, **extras
         )
         self.done: list[dict[str, Any]] = []
+        self.reused: list[dict[str, Any]] = []
+        self.store = store_of(os.environ)
 
     def _download(self, offer: Offer, twin: Twin | None) -> Download:
         """From the twin address, when there is one and the e-mail it asks for (the INPE's
@@ -114,7 +122,23 @@ class SceneDownloads:
                 "image/tiff",
                 scene["size_bytes"] if name == own else None,
             )
+            if self._stored(offer, scene, target):
+                continue
             got = self._download(offer, config.twin)
             os.replace(got.path, target)
             self.done.append({"scene_id": scene["scene_id"], "file": name,
                               "bytes": got.size, "sha256": got.sha256})  # fmt: skip
+            if self.store is not None:
+                about = {"url": offer.url, "file": name, "scene_id": scene["scene_id"],
+                         "source_id": scene["source_id"], "provider_id": offer.provider_id,
+                         "class_id": offer.class_id}  # fmt: skip
+                self.store.keep(target, about, got.rights, (got.sha256, got.size))
+
+    def _stored(self, offer: Offer, scene: Mapping[str, Any], target: Path) -> bool:
+        if self.store is None or not self.gateway.availability(offer).downloadable:
+            return False
+        found = self.store.take(offer.url, target, offer.size_bytes)
+        if found is not None:
+            self.reused.append({"scene_id": scene["scene_id"], "file": target.name,
+                                "bytes": found.size, "sha256": found.sha256})  # fmt: skip
+        return found is not None

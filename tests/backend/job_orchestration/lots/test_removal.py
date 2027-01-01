@@ -65,7 +65,13 @@ def test_a_deleted_lot_leaves_the_screens_and_its_name_is_free(desk, removal):
 
 def test_the_files_go_when_asked_and_the_photographs_never(desk, removal):
     lot, folder = _made(desk)
+    size = measure(str(folder))
+    kept = desk.around.root / "cena-guardada.tif"  # a scene kept for the next lots (ADR-093)
+    kept.write_bytes(b"x" * 1000)
+    (folder / "cena.tif").hardlink_to(kept)
+    assert measure(str(folder)) == size  # it does not come back with the folder
     assert removal.lot(desk.raphael, lot, files=True)
+    assert not folder.parent.exists() and kept.stat().st_size == 1000
     assert not folder.parent.exists() and (desk.around.root / "fotos/f0.TIF").exists()
 
     lot, folder = _made(desk, name="Lote 2")

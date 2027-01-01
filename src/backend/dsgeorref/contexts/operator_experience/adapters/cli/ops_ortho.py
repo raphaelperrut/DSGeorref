@@ -69,7 +69,7 @@ ORTHO_CALLS: dict[str, Any] = {
 }
 ORTHO_FAMILIES = (
     *("camera-", "project-", "reference-", "provisional-", "lot-", "gcps-", "relative-"),
-    "neighbour-",
+    *("neighbour-", "scene-store-"),
 )
 ORTHO_MODULES = {"camera-fit": CAMERA, "project-setup": SETUP, **GRAPH_MODULES, **LOT_MODULES}
 ORTHO_MODULES |= SCENE_MODULES  # EPIC-059: the reference scene search

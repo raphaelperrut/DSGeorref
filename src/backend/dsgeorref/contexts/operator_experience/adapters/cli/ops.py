@@ -134,7 +134,7 @@ COMMANDS: tuple[str, ...] = (
         *("reference-graph-sensitivity", "provisional-components", "lot-results", "lot-retry"),
         *("lot-manifest", "lot-readme", "lot-references", "lot-neighbours", "lot-look-again"),
         *("lot-preflight", "lot-inventory", "lot-clean", "lot-package", "lot-reproduce"),
-        "lot-backdrop",
+        *("lot-backdrop", "scene-store-adopt"),
         *("server-setup", "server-check", "server-run", "server-recover"),
         "server-import",
         *("provisional-components-preview", "provisional-components-correct", "reference-search"),
