@@ -29,10 +29,11 @@ def _long(path: Path) -> Path:
     return path
 
 
-def measure(output: str | None) -> int | None:
-    """The bytes the folder gives back: each file once, whatever names it has in it, and none of
-    one with a name outside it too, as a scene kept for the next lots (ADR-093). None for a
-    folder that the system did not make, and never deletes (ADR-091)."""
+def measure(output: str | None) -> tuple[int, int] | None:
+    """The bytes the folder gives back, and the ones that stay on the disk, of a file with a name
+    outside it too, as a scene kept for the next lots (ADR-093). Each file counts once, whatever
+    names it has in it. None for a folder that the system did not make, and never deletes
+    (ADR-091)."""
     order = _document(Path(output) / REQUEST) if output else None
     if isinstance(order, dict) and order.get(BROUGHT):
         return None
@@ -47,7 +48,8 @@ def measure(output: str | None) -> int | None:
             file = info.st_dev, info.st_ino
             seen[file] = info.st_size
             left[file] = left.get(file, info.st_nlink) - 1
-    return sum(size for file, size in seen.items() if left[file] < 1)
+    back = sum(size for file, size in seen.items() if left[file] < 1)
+    return back, sum(seen.values()) - back
 
 
 def _made_for(lot: Record, folder: Path) -> bool:

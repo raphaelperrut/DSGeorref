@@ -1,12 +1,15 @@
 """`dsgeorref ops lot-preflight PHOTOS --profile FILE [--search DIR] [--analysis DIR]
-[--scenes DIR] [--cascade DIR] [--positions FILE] [--gsd-m M] [--reserve-gb GB] [--out FILE]`
+[--scenes DIR] [--cascade DIR] [--positions FILE] [--store DIR] [--gsd-m M]
+[--reserve-gb GB] [--out FILE]`
 (EPIC-103 Lote 1, ADR-077 D1, REQ-RMQ-001): does the lot fit, before anything is made.
 
 PHOTOS is the folder of the photos; only their headers are read. Each folder given is a stage
 that will run and where it will write: none has to exist, and what is in it already is not
 asked again. The folders may be on different disks; each disk is judged alone. With --positions
 only the placed photos count, and the scenes are counted over them; without it, --gsd-m says
-how much ground the photos cover. --reserve-gb is what must stay free on each disk.
+how much ground the photos cover. With --positions and --store (EPIC-061), a photo over a scene
+that is kept there does not ask for another, in the likely estimate only. --reserve-gb is what
+must stay free on each disk.
 
 Writes `lot-preflight` 1.0.0 to --out, if given. It only admits or refuses: it changes nothing
 of how the lot is processed. Exit 0 it fits, or fits by the likely estimate (`tight`); 3 it does
@@ -126,6 +129,18 @@ def _scenes(
     return scenes_for(ground, side_km)
 
 
+def _kept(
+    placed: Mapping[str, tuple[float, float]] | None, options: Mapping[str, Any], side_km: float
+) -> int:
+    """How many scenes fewer the photos ask for, with the ones already kept (`grounds`)."""
+    boxes = options.get("grounds") or []
+    if not placed or not boxes or not options.get("scenes"):
+        return 0
+    left = [(x, y) for x, y in placed.values()
+            if not any(w <= x <= e and s <= y <= n for w, s, e, n in boxes)]  # fmt: skip
+    return max(0, scenes_over(placed.values(), side_km) - scenes_over(left, side_km))
+
+
 def _have(row: Mapping[str, Any], place: Path) -> int:
     """The bytes of an item already there; below 0 when what says it is finished is there."""
     if row.get("done") and (place / row["done"]).is_file():
@@ -135,7 +150,7 @@ def _have(row: Mapping[str, Any], place: Path) -> int:
 
 
 def _needs(
-    profile: Mapping[str, Any], places: Mapping[str, Path], units: Mapping[str, float]
+    profile: Mapping[str, Any], places: Mapping[str, Path], units: Mapping[str, float], kept: int
 ) -> tuple[list[Need], dict[str, Path]]:
     """What each item still asks for, and a folder that stands on each disk."""
     needs: list[Need] = []
@@ -147,7 +162,8 @@ def _needs(
         standing = _standing(place)
         volume = str(os.stat(standing).st_dev)
         volumes.setdefault(volume, standing)
-        needs.append(need(row, units, volume, _have(row, place)))
+        spared = kept if row["per"] == "scene" else 0
+        needs.append(need(row, units, volume, _have(row, place), spared))
     return needs, volumes
 
 
@@ -206,7 +222,8 @@ def _made(photos: Path, options: Mapping[str, Any]) -> dict[str, Any]:
         "scene": _scenes(rows, placed, options, float(profile["scene_km"])),
         "lot": 1,
     }
-    needs, volumes = _needs(profile, places, units)
+    kept = _kept(placed, options, float(profile["scene_km"]))
+    needs, volumes = _needs(profile, places, units, kept)
     disks, told = _disks(needs, volumes, int(reserve * GB)), _memory(profile, places)
     return {
         "schema_version": PREFLIGHT_VERSION,
@@ -219,7 +236,8 @@ def _made(photos: Path, options: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def preflight_file(photos: Path, options: Mapping[str, Any]) -> tuple[dict[str, Any], int]:
-    """`options`: profile, search, analysis, scenes, cascade, positions, gsd_m, reserve_gb, out."""
+    """`options`: profile, search, analysis, scenes, cascade, positions, gsd_m, reserve_gb, out,
+    and grounds, the boxes of the scenes already kept."""
     try:
         made = _made(photos, options)
         if options.get("out"):

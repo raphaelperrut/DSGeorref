@@ -102,9 +102,13 @@ class Need:
     have: int  # already there
 
 
-def need(row: Mapping[str, Any], units: Mapping[str, float], volume: str, have: int) -> Need:
-    """What an item still asks for; `have` below 0 means it is finished."""
+def need(
+    row: Mapping[str, Any], units: Mapping[str, float], volume: str, have: int, kept: float = 0
+) -> Need:
+    """What an item still asks for; `have` below 0 means it is finished. `kept`: of its units,
+    the ones that are probably on the disk already; the worst case does not count on them."""
     likely, high = (float(b) * units[row["per"]] for b in row["bytes"])
+    likely -= float(row["bytes"][0]) * min(kept, units[row["per"]])
     if have < 0:
         likely = high = 0.0
     had = max(have, 0)

@@ -69,7 +69,7 @@ class ServerDesk:
         self.moved: Callable[[], None] = lambda: None  # what to do when the folders change
         self.closing: Callable[[], None] = lambda: None  # and when the server is turned off
 
-    def _enter(self, store: Any, caller: Any, action: str) -> Any:
+    def enter(self, store: Any, caller: Any, action: str) -> Any:
         denied: Any = import_module(f"{IDENTITY}.domain.local_identity.models").Denied
         if caller.kind != "session":
             raise denied("forbidden")
@@ -82,7 +82,7 @@ class ServerDesk:
 
     def view(self, caller: Any) -> dict[str, Any]:
         with self.tx.access.uow() as store:
-            self._enter(store, caller, "server:read")
+            self.enter(store, caller, "server:read")
         return self._status()
 
     def _status(self) -> dict[str, Any]:
@@ -96,7 +96,7 @@ class ServerDesk:
     def change(self, caller: Any, paths: dict[str, str]) -> dict[str, Any]:
         paths = {name: path.strip().strip('"') for name, path in paths.items()}
         with self._lock, self.tx.access.uow() as store:
-            actor = self._enter(store, caller, "server:update")
+            actor = self.enter(store, caller, "server:update")
             if self.tx.request(store, "put_admin_server", actor, caller.key, paths) is None:
                 config = parse({**self.config.document(), "paths": paths})
                 installing.check_paths(None, config)

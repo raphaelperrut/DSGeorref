@@ -4,7 +4,7 @@
 - **Categoria:** `CAC`
 - **Prioridade:** `P1`
 - **Owner normativo:** `ADR-047`
-- **Estado:** `PENDING`
+- **Estado:** `ACCEPTED`
 - **Gate:** `Data/Providers`
 
 ## Requisito

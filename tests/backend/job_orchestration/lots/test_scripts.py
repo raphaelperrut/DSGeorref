@@ -392,3 +392,36 @@ def test_the_scenes_of_the_old_lots_are_kept_by_a_script(copy, tmp_path):
                           "/saida", "/outra", "/mais uma"]  # fmt: skip
     assert "/saida/Lote 1: 2 cenas, 2,9 GB" in run.stdout and "de fora: " in run.stdout
     assert "Guardadas: 2,9 GB, sem ocupar de novo. O disco ganhou 0,2 GB de volta." in run.stdout
+
+
+@pytest.mark.parametrize("freed", [5_000_000_000, 0])
+def test_a_lot_that_does_not_fit_frees_the_scenes_nobody_uses_first(copy, tmp_path, freed):
+    """EPIC-061, ADR-093 D4: only what is missing is asked, and only then counted again."""
+    shutil.copy(ROOT / "infra/lots/lote-cabe.ps1", copy / "infra/lots")
+    fits = {"photos": 14, "memory": {"verdict": "fits", "steps": []}}
+    disk = {"disk": "/saida", "peak_likely": 9, "peak_high": 9, "stays_likely": 9,
+            "free_bytes": 9, "reserve_bytes": 9, "missing_bytes": 4_000_000_000}  # fmt: skip
+    told = {name: json.dumps(fits | {"disks": [disk | {"verdict": name}]})
+            for name in ("does_not_fit", "fits")}  # fmt: skip
+    python = copy / ".venv/Scripts/python"
+    asked = tmp_path / "pedidos"
+    python.write_text(f"""#!/bin/sh
+printf '%s\\n' "$*" >> "{asked}"
+case "$*" in
+  *scene-store-free*) echo '{{"freed_bytes": {freed}}}'; exit 0;;
+esac
+if [ {freed} -gt 0 ] && grep -q scene-store-free "{asked}"; then echo '{told["fits"]}'; exit 0; fi
+echo '{told["does_not_fit"]}'; exit 3
+""")
+    script = str(copy / "infra/lots/lote-cabe.ps1")
+    run = subprocess.run(
+        [SHELL, "-NoProfile", "-Command", f"& '{script}' -Fotos /fotos -Saida /saida"], cwd=copy,
+        capture_output=True, text=True, timeout=60, check=False,
+        env=os.environ | {"DSGEOREF_SCENE_STORE": "/saida/cenas-guardadas"},
+    )  # fmt: skip
+    lines = asked.read_text("utf-8").splitlines()
+    assert "--store /saida/cenas-guardadas" in lines[0]
+    want = "scene-store-free /saida/cenas-guardadas --bytes 4000000000 --disk /saida"
+    assert lines[1].endswith(want) and len(lines) == (3 if freed else 2)
+    assert (run.returncode == 0) is bool(freed), run.stdout + run.stderr
+    assert ("saíram cenas guardadas que nenhum lote usa, 4,7 GB" in run.stdout) is bool(freed)

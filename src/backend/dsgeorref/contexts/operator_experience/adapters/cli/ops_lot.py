@@ -16,6 +16,7 @@ from typing import Any
 
 from dsgeorref.contexts.result_reporting.adapters.lot import command as lc
 
+from .ops_fit import fit_arguments, fits
 from .ops_reproduce import REPRODUCE, reproduce, reproduce_arguments
 
 LOT_VIEW = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_view"
@@ -76,10 +77,6 @@ CLEAN = "dsgeorref_geo.contexts.relative_mosaic.adapters.cleaning_command"
 CLEAN_OPTIONS = (
     *("profile", "analysis", "recomputable", "kind", "keep"),
     *("free_gb", "preview", "accept", "out", "idle_min"),
-)
-FIT_OPTIONS = (
-    *("profile", "search", "analysis", "scenes", "cascade"),
-    *("positions", "gsd_m", "reserve_gb", "out"),
 )
 PACKAGE = "dsgeorref.contexts.result_reporting.adapters.lot.package"
 PREVIEWS = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_previews"
@@ -151,9 +148,7 @@ LOT_CALLS: dict[str, Any] = {
     ),
     "lot-package": _package,  # EPIC-102
     "lot-reproduce": reproduce,  # EPIC-049
-    "lot-preflight": lambda mod, a: mod.preflight_file(  # EPIC-103
-        Path(a.photos), {name: getattr(a, name) for name in FIT_OPTIONS}
-    ),
+    "lot-preflight": fits,  # EPIC-103
     "lot-clean": lambda mod, a: mod.clean_file(
         Path(a.folder), {name: getattr(a, name) for name in CLEAN_OPTIONS}
     ),
@@ -264,17 +259,6 @@ def _again_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("--root", help=m("arg.corpus_root"))
 
 
-def _fit_arguments(leaf: Any, m: Any) -> None:
-    leaf.add_argument("photos", help=m("arg.fit_photos"))
-    leaf.add_argument("--profile", required=True, help=m("arg.fit_profile"))
-    for name in ("search", "analysis", "scenes", "cascade"):
-        leaf.add_argument(f"--{name}", help=m(f"arg.fit_{name}"))
-    leaf.add_argument("--positions", help=m("arg.fit_positions"))
-    leaf.add_argument("--gsd-m", type=float, help=m("arg.fit_gsd"))
-    leaf.add_argument("--reserve-gb", type=float, help=m("arg.fit_reserve"))
-    leaf.add_argument("--out", help=m("arg.fit_out"))
-
-
 def _inventory_arguments(leaf: Any, m: Any) -> None:
     leaf.add_argument("folder", help=m("arg.keep_folder"))
     leaf.add_argument("--profile", required=True, help=m("arg.keep_profile"))
@@ -349,7 +333,7 @@ def lot_arguments(leaf: Any, action: str, m: Any) -> None:
     """lot-results (EPIC-057 Lote 2), lot-retry (Lote 3), lot-manifest (operational lot) and
     lot-readme (EPIC-101)."""
     if action == "lot-preflight":
-        _fit_arguments(leaf, m)
+        fit_arguments(leaf, m)
         return
     simple = {
         "lot-backdrop": _backdrop_arguments,

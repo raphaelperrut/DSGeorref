@@ -3,7 +3,7 @@ import { Button, Dialog, go, Notice } from "./controls";
 import { refusal } from "./calls";
 import { size, t } from "./messages";
 
-type Files = { path: string | null; sizeBytes: number };
+type Files = { path: string | null; sizeBytes: number; keptBytes: number };
 type Asked = { title: string; text: string; confirm: string; files?: () => Promise<Files>; remove: (files: boolean) => Promise<boolean> };
 
 /** Deleting is asked twice, and the files on the disk only go when the person says so. */
@@ -44,7 +44,7 @@ export function Delete({ title, text, confirm, files, remove }: Asked) {
               <p>{text}</p>
               {disk?.path !== null && <label className="check"><input type="checkbox" checked={also} onChange={event => setAlso(event.target.checked)} />
                 <span>{measured}{disk?.path && <small className="path">{disk.path}</small>}</span></label>}
-              <p className="muted">{t("delete.photos_stay")}</p>
+              <p className="muted">{t("delete.photos_stay")}{also && disk !== null && disk.keptBytes > 0 && ` ${t("delete.scenes_stay", { size: size(disk.keptBytes) })}`}</p>
               <Notice>{said}</Notice>
               <div className="actions">
                 <Button danger busy={busy} onClick={() => void act()}>{confirm}</Button>

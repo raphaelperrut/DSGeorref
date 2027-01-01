@@ -1748,6 +1748,77 @@ export type IssuedAccount = {
 };
 
 /**
+ * SceneLot
+ *
+ * Um lote que existe e usa a cena.
+ */
+export type SceneLot = {
+    /**
+     * `null` quando a pasta não é de um lote do sistema.
+     */
+    lotId: string | null;
+    /**
+     * O nome do lote; sem ele no sistema, o endereço da pasta.
+     */
+    name: string;
+    projectName: string | null;
+};
+
+/**
+ * StoredScene
+ */
+export type StoredScene = {
+    sceneId: string;
+    /**
+     * A fonte, como `cbers4a-wpm-pan` ou `landsat-tm`.
+     */
+    sourceId: string;
+    acquiredOn: string | null;
+    sizeBytes: number;
+    attribution: string;
+    lastUsedAt: string | null;
+    /**
+     * Os lotes que a usam. Vazio, sai sozinha se faltar disco.
+     */
+    lots: Array<SceneLot>;
+};
+
+/**
+ * StoredScenes
+ *
+ * As cenas de satélite que os lotes baixaram, guardadas para os próximos.
+ */
+export type StoredScenes = {
+    sizeBytes: number;
+    scenes: Array<StoredScene>;
+};
+
+/**
+ * SceneRemoval
+ */
+export type SceneRemoval = {
+    freedBytes: number;
+    /**
+     * Algum arquivo estava aberto ou em uso e ficou.
+     */
+    filesLeft: boolean;
+};
+
+/**
+ * GetAdminScenesResponse
+ */
+export type GetAdminScenesResponse = {
+    data: StoredScenes;
+};
+
+/**
+ * DeleteAdminScenesSceneidResponse
+ */
+export type DeleteAdminScenesSceneidResponse = {
+    data: SceneRemoval;
+};
+
+/**
  * ServerFolder
  */
 export type ServerFolder = {
@@ -2315,7 +2386,14 @@ export type LotSearch = {
  */
 export type LotFiles = {
     path: string | null;
+    /**
+     * O que o disco ganha se eles forem apagados.
+     */
     sizeBytes: number;
+    /**
+     * O que continua no disco porque também tem nome fora da pasta do lote, como as cenas de satélite guardadas para os próximos.
+     */
+    keptBytes: number;
 };
 
 /**
@@ -7557,6 +7635,101 @@ export type PutAdminServerResponses = {
 };
 
 export type PutAdminServerResponse2 = PutAdminServerResponses[keyof PutAdminServerResponses];
+
+export type GetAdminScenesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/admin/scenes';
+};
+
+export type GetAdminScenesErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetAdminScenesError = GetAdminScenesErrors[keyof GetAdminScenesErrors];
+
+export type GetAdminScenesResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetAdminScenesResponse;
+};
+
+export type GetAdminScenesResponse2 = GetAdminScenesResponses[keyof GetAdminScenesResponses];
+
+export type DeleteAdminScenesSceneidData = {
+    body?: never;
+    path: {
+        /**
+         * O nome da cena no catálogo de onde veio.
+         */
+        sceneId: string;
+    };
+    query?: never;
+    url: '/admin/scenes/{sceneId}';
+};
+
+export type DeleteAdminScenesSceneidErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    409: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type DeleteAdminScenesSceneidError = DeleteAdminScenesSceneidErrors[keyof DeleteAdminScenesSceneidErrors];
+
+export type DeleteAdminScenesSceneidResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: DeleteAdminScenesSceneidResponse;
+};
+
+export type DeleteAdminScenesSceneidResponse2 = DeleteAdminScenesSceneidResponses[keyof DeleteAdminScenesSceneidResponses];
 
 export type GetProjectsProjectidLotsData = {
     body?: never;

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Button, call, Card, Dialog, Field, Notice, options, refusal, submitting, t, Title, Waiting } from "../../../operator_experience/contracts/frontend-shell/screens";
 import type { AccountSummary, IssuedAccount, OwnAccount } from "../../../operator_experience/contracts/openapi/generated";
 import { getAdminAccounts, postAdminAccounts, postAdminAccountsAccountidPassword } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
-import { ServerPanel } from "../../../release_installation/features/servidor";
+import { Scenes, ServerPanel } from "../../../release_installation/features/servidor";
 
 const USER = /^[a-z0-9][a-z0-9._-]{2,59}$/;
 type Open = { kind: "new" } | { kind: "reset"; who: AccountSummary } | { kind: "password"; issued: IssuedAccount } | null;
@@ -138,6 +138,7 @@ export function Administration({ account }: { account: OwnAccount }) {
       <Title>{t("admin.title")}</Title>
       <People account={account} />
       <ServerPanel account={account} />
+      <Scenes account={account} />
     </main>
   );
 }

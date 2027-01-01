@@ -71,6 +71,13 @@ class PostgresFound:
         )
         return [row["project_id"] for row in found]
 
+    def existing(self) -> list[Record]:
+        """Every lot that has a folder."""
+        return self._rows(
+            "SELECT * FROM jobs.lots WHERE deleted_at IS NULL AND output_path IS NOT NULL"
+            " ORDER BY created_at, id"
+        )
+
     def search(
         self,
         projects: Sequence[Project],
