@@ -133,6 +133,9 @@ class ScriptLauncher:
         return counts(output)
 
 
+SCENES = "cenas-guardadas"  # what the lots downloaded, kept for the next ones (ADR-093)
+
+
 def environment(given: Mapping[str, str], email: str) -> dict[str, str]:
     """Nothing of the server's own secrets goes to the scripts; the INPE e-mail goes only
     here, never to a file nor to the command line."""
@@ -153,6 +156,7 @@ def request_of(lot: Record, server: Server) -> dict[str, Any]:
         "Pack": server.paths["sparse_model"],
         "PackLoftr": server.paths["semidense_model"],
         "Terreno": server.paths["terrain"],
+        "Cenas": str(Path(server.paths["output"]) / SCENES),
         "TipoFoto": lot["photo_type"],
         "Projetos": str(projects),
         "Saida": lot["output_path"],

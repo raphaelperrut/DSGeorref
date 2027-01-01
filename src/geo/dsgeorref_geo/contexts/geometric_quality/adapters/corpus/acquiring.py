@@ -189,18 +189,21 @@ class Permits:
         return f"a política de aquisição não baixa: {action} ({reason})"
 
     def report(self, out: Path, prepared: list[Mapping[str, Any]],
-               downloaded: list[Mapping[str, Any]]) -> dict[str, Any]:  # fmt: skip
+               came: Mapping[str, Any]) -> dict[str, Any]:  # fmt: skip
         """The prepare report's `acquisition`: each scene used is its reference, a mosaic's
-        pieces that of the scene they complete."""
+        pieces that of the scene they complete. `came`: what was `downloaded`, and `reused`
+        from the store (EPIC-061), which is not a download (D7)."""
         refs = {r["scene_id"]: out / "referencias" / f"{r['asset_id']}.tif" for r in prepared}
         refs |= {m["scene_id"]: refs[r["scene_id"]] for r in prepared for m in r["mosaic"]
                  if m["used"]}  # fmt: skip
-        got = [d["scene_id"] for d in downloaded]
-        return {"ledger": LEDGER, "states": self.finish(out, got, refs)}
+        got = {d["scene_id"] for d in came["downloaded"]}
+        kept = {d["scene_id"] for d in came["reused"]}
+        return {"ledger": LEDGER, "states": self.finish(out, got, kept - got, refs)}
 
-    def finish(self, out: Path, downloaded: Iterable[str], used: Mapping[str, Path]) -> Any:
+    def finish(
+        self, out: Path, got: Iterable[str], kept: Iterable[str], used: Mapping[str, Path]
+    ) -> Any:
         """Appends downloaded or provided, then used (scene -> its reference), and writes."""
-        got = set(downloaded)
         for scene_id, path in self.files.items():
             row, sha = self.rows.get(scene_id), file_digest(path)
             if row is None:
@@ -209,7 +212,7 @@ class Permits:
                 automatic = row["acquisition"]["action"] == "automatic"
                 evidence = {"sha256": sha, "availability": row["availability"]}
                 self.ledger.add(row, "downloaded", evidence | {"automatic": automatic})
-            elif row["acquisition"]["action"] == "have":
+            elif scene_id in kept or row["acquisition"]["action"] == "have":
                 self.ledger.add(row, "provided", {"sha256": sha})
             else:
                 continue

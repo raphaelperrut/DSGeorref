@@ -67,6 +67,17 @@ Um lote feito fora do servidor, com os roteiros de `infra/lots`, entra pronto co
 .\infra\server\importar-lote.ps1 -Lote E:\lote_resultados -Fotos E:\fotos -Projeto "Campo Grande" -Nome "Lote 1"
 ```
 
+## Cenas de satélite guardadas
+
+As cenas que um lote baixa ficam em `cenas-guardadas`, na pasta de saída, e servem aos próximos lotes da mesma região. Na pasta do lote elas aparecem também, sem ocupar de novo. Antes de usar uma, o sistema confere se ela não se estragou; se for o caso, baixa de novo. Não mude nem apague nada nessa pasta à mão.
+
+Para aproveitar as cenas que os lotes anteriores já baixaram, uma vez só, sem lote rodando:
+
+```powershell
+.\infra\server\guardar-cenas.ps1
+.\infra\server\guardar-cenas.ps1 -Lotes E:\lote_resultados    # também os de outra pasta, no mesmo disco
+```
+
 ## Mudar
 
 - **Só as pastas:** na tela Administração, em Mudar pastas.

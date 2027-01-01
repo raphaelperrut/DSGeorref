@@ -369,6 +369,7 @@ def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, An
         "already_covered": joined,
         "pairs": [p for r in prepared for p in r["pairs"]],
         "downloaded": [] if inputs["downloads"] is None else inputs["downloads"].done,
+        "reused": [] if inputs["downloads"] is None else inputs["downloads"].reused,
         "acquisition": None,
         "files": [
             "manifest.json",
@@ -380,7 +381,7 @@ def prepare_file(search: Path, options: Mapping[str, Any]) -> tuple[dict[str, An
         ],
     }
     if inputs["permits"] is not None:  # the ledger goes on (ADR-069 D2)
-        report["acquisition"] = inputs["permits"].report(out, prepared, report["downloaded"])
+        report["acquisition"] = inputs["permits"].report(out, prepared, report)
     (out / "prepared.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

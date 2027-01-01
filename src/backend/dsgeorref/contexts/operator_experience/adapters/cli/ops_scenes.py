@@ -22,6 +22,7 @@ PREPARE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.alternative_
 REQUEST = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.scene_request"
 CASCADE = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.cascade"
 PLAN = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.reference_plan"
+ADOPT = "dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.adopting"
 SCENE_MODULES = {
     "reference-search": SEARCH,
     "reference-prepare": PREPARE,
@@ -29,6 +30,7 @@ SCENE_MODULES = {
     "reference-next": CASCADE,
     "reference-cascade": CASCADE,
     "reference-plan": PLAN,
+    "scene-store-adopt": ADOPT,
 }
 SCENE_CALLS: dict[str, Any] = {
     "reference-search": lambda mod, a: mod.reference_search_file(
@@ -96,6 +98,9 @@ SCENE_CALLS: dict[str, Any] = {
         },
         _ask if sys.stdin.isatty() and not a.no_ask else mod.no_terminal,
     ),
+    "scene-store-adopt": lambda mod, a: mod.adopt_file(  # EPIC-061
+        Path(a.store), [Path(p) for p in a.lots], Path(a.catalogues)
+    ),
     "reference-cascade": lambda mod, a: mod.cascade_file(
         Path(a.request), a.round or [], {"out": a.out}
     ),
@@ -131,6 +136,11 @@ def scene_arguments(action: str, leaf: Any, m: Any) -> None:
         leaf.add_argument("--exclude-tried", action="append", help=m("arg.scene_tried"))
         leaf.add_argument("--uncertainty-m", type=float, help=m("arg.scene_uncertainty"))
         leaf.add_argument("--verdicts", action="append", help=m("arg.scene_verdicts"))
+        return
+    if action == "scene-store-adopt":
+        leaf.add_argument("store", help=m("arg.store_folder"))
+        leaf.add_argument("--lots", nargs="+", required=True, help=m("arg.store_lots"))
+        leaf.add_argument("--catalogues", required=True, help=m("arg.scene_catalogues"))
         return
     if action == "reference-plan":
         _plan_arguments(leaf, m)

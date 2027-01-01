@@ -2851,6 +2851,18 @@
     "server.error_import_database": {
       "en": "The database did not answer. Nothing entered the server.",
       "pt-BR": "O banco de dados não respondeu. Nada entrou no servidor."
+    },
+    "cmd.ops.scene-store-adopt": {
+      "en": "keep for the next lots the scenes that lots already done downloaded (EPIC-061)",
+      "pt-BR": "guardar para os próximos lotes as cenas que os lotes já feitos baixaram (EPIC-061)"
+    },
+    "arg.store_folder": {
+      "en": "folder of the kept scenes, on the disk of the lots",
+      "pt-BR": "pasta das cenas guardadas, no disco dos lotes"
+    },
+    "arg.store_lots": {
+      "en": "folders with lots, or of a lot",
+      "pt-BR": "pastas com lotes, ou de um lote"
     }
   },
   "argparse": {

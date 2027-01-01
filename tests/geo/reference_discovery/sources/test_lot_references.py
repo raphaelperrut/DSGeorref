@@ -24,7 +24,7 @@ class Server:
     asked: list[str]
 
     def __init__(self, catalogues: Path, profile: Any, policy: Path, folder: Path, options: Any):
-        self.folder = folder
+        self.folder, self.reused = folder, []
         src.parse_policy(json.loads(policy.read_text(encoding="utf-8")))
 
     def fetch(self, scene: Any, names: list[str]) -> None:

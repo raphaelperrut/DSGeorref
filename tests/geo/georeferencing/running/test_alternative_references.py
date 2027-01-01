@@ -329,7 +329,7 @@ def test_reference_prepare_downloads_what_a_catalogue_scene_lacks(
     class Downloads:
         def __init__(self, catalogues: Path, profile: Any, policy: Path, folder: Path,
                      options: Any) -> None:  # fmt: skip
-            self.folder, self.done = folder, []
+            self.folder, self.done, self.reused = folder, [], []
 
         def fetch(self, scene: Any, names: list[str]) -> None:
             asked.append(names)

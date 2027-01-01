@@ -30,20 +30,24 @@ def _long(path: Path) -> Path:
 
 
 def measure(output: str | None) -> int | None:
-    """The bytes the folder gives back: each file once, whatever names it has in it. None for
-    one that the system did not make, and never deletes (ADR-091)."""
+    """The bytes the folder gives back: each file once, whatever names it has in it, and none of
+    one with a name outside it too, as a scene kept for the next lots (ADR-093). None for a
+    folder that the system did not make, and never deletes (ADR-091)."""
     order = _document(Path(output) / REQUEST) if output else None
     if isinstance(order, dict) and order.get(BROUGHT):
         return None
     seen: dict[tuple[int, int], int] = {}
+    left: dict[tuple[int, int], int] = {}  # names of each that were not found yet
     for folder, _, names in os.walk(_long(Path(output))) if output else ():
         for name in names:
             try:
                 info = os.lstat(os.path.join(folder, name))
             except OSError:
                 continue
-            seen[info.st_dev, info.st_ino] = info.st_size
-    return sum(seen.values())
+            file = info.st_dev, info.st_ino
+            seen[file] = info.st_size
+            left[file] = left.get(file, info.st_nlink) - 1
+    return sum(size for file, size in seen.items() if left[file] < 1)
 
 
 def _made_for(lot: Record, folder: Path) -> bool:
