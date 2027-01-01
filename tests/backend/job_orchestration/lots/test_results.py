@@ -60,6 +60,7 @@ def results(desk):
         lambda photo, out, _large: out if photo.is_file() else None,
         LotKeeper(desk.uow, delivery, output.photos),
         _packed,
+        lambda _lot: {},
     )
 
 

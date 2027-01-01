@@ -43,12 +43,24 @@ def origin_view(origin: Record | None) -> dict[str, Any] | None:
     }
 
 
+def current_view(found: Record | None) -> dict[str, Any] | None:
+    return found and {
+        "isCurrent": found["is_current"],
+        "why": found["why"],
+        "total": found["total"],
+        "lotId": found["lot_id"] and str(found["lot_id"]),
+        "lotName": found["lot_name"],
+        "photo": found["photo"],
+    }
+
+
 def photo_view(photo: Record) -> dict[str, Any]:
     return {
         **{told: photo[name] for told, name in PHOTO.items()},
         **({"state": "none", "reason": None} if photo["state"] == "refused" else {}),
         "review": review_view(photo["review"]),
         "origin": origin_view(photo.get("origin")),
+        "current": current_view(photo["current"]),
     }
 
 

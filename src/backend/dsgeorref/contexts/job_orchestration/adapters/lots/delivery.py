@@ -33,7 +33,8 @@ FACTS = {
     "provider": "provider", "acquired": "acquired", "date": "date",
 }  # fmt: skip
 CHUNK = 1 << 20
-KEPT = "2"  # what is kept of a lot: another number, and every copy is made again (2: origin)
+# what is kept of a lot: another number, and every copy is made again (2: origin; 3: the SHA-256)
+KEPT = "3"
 # What the screens open of a lot that ended, from its folder, and the format of each.
 OPENED = {
     f"{FOLDER}/{TABLE}": "lot-photos",
@@ -156,13 +157,20 @@ def verdict(output: str | None, name: str) -> Any:
     return {**found, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 
 
+def _sums(where: Path) -> dict[str, str]:
+    """By name, the SHA-256 of each file, as the package says."""
+    package = _document(where / DOCUMENT)
+    rows = package.get("files", []) if isinstance(package, dict) else []
+    return {row["name"]: row["sha256"] for row in rows}
+
+
 def photos(output: str | None) -> list[dict[str, Any]] | None:
     """Every photo of the lot and how it ended; None when the folder is not there."""
     where = folder(output)
     if where is None:
         return None
     found, known_of = _document(where / TABLE), _facts(where)
-    origins = Origins(where.parent, where)
+    origins, sums = Origins(where.parent, where), _sums(where)
     if not isinstance(found, dict):
         return None
     rows = []
@@ -174,6 +182,7 @@ def photos(output: str | None) -> list[dict[str, Any]] | None:
             "state": STATES.get(str(known.get("verdict")), "ready") if geo else "none",
             "file": geo["file"] if geo else None,
             "path": str(where / geo["file"]) if geo else None,
+            "file_sha256": sums.get(geo["file"]) if geo else None,
             "original": photo["original"]["file"],
             "original_path": photo["original"]["path"],
             "reason": (photo["reason"] or {}).get("code"),

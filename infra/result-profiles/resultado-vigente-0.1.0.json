@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "resultado-vigente-0.1.0",
+  "provisional": true,
+  "note": "EPIC-070 (ADR-092 D2, aprovada pelo Owner em 01/01/2027). Dois erros estimados com até same_within_m de diferença contam como iguais, e vale o resultado mais recente. Nas 8 fotos aceitas do mesmo lote rodado duas vezes, o erro mudou no máximo 0,3 m.",
+  "same_within_m": 1.0
+}

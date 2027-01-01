@@ -26,6 +26,7 @@ PICTURES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.photo_pictu
 ROOT = Path(__file__).resolve().parents[7]
 TIMES = ROOT / "infra/server/tempos-0.1.0.json"
 BESIDE = ROOT / "infra/mosaic-profiles/vizinhas-0.1.0.json"
+CURRENT = ROOT / "infra/result-profiles/resultado-vigente-0.1.0.json"
 BUDGET = ROOT / "infra/mosaic-profiles/orcamento-0.2.0.json"
 CUDA = "import onnxruntime as o; print('CUDAExecutionProvider' in o.get_available_providers())"
 
@@ -216,6 +217,19 @@ def collected(
     http.register(api, past, moves, drawn, web)
 
 
+def compared(
+    api: Any, web: Any, uow: Any, authorizer: Any, around: Installation, keeper: Any
+) -> Any:
+    """The same photograph in the lots of a project, and which result counts (EPIC-070)."""
+    rule = import_module(f"{LOTS}.domain.lots.current")
+    within = rule.parse_profile(json.loads(CURRENT.read_text(encoding="utf-8")))
+    photos = import_module(f"{LOTS}.application.lots.comparing").PhotoComparison(
+        uow, authorizer, keeper, around.person, within
+    )
+    import_module(f"{LOTS}.adapters.lots.comparing_http").register(api, photos, web)
+    return photos
+
+
 def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     """The routes of the queue; returns its runner, for the server to start and stop."""
     adapters, application = f"{LOTS}.adapters", f"{LOTS}.application.lots"
@@ -258,8 +272,9 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
         most_apart(),
     )
     import_module(f"{adapters}.lots.review_http").register(api, reviews, web)
+    photos = compared(api, web, uow, authorizer, around, keeper)
     results = import_module(f"{application}.results").LotResults(
-        *(uow, authorizer, delivery), around.names, picture, keeper, packed
+        *(uow, authorizer, delivery), around.names, picture, keeper, packed, photos.marks
     )
     import_module(f"{adapters}.lots.results_http").register(api, results, web)
     collected(api, web, uow, authorizer, around, delivery, keeper)

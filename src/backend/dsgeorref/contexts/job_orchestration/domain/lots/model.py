@@ -37,6 +37,7 @@ class LotError(Exception):
         "transition_not_allowed": "conflict",
         "lots_in_progress": "conflict",
         "review_changed": "conflict",
+        "choice_changed": "conflict",
         "duplicate": "conflict",
         # what the person can put right, each with its own words on the screen
         "few_photos": "lot_refused",
@@ -44,6 +45,7 @@ class LotError(Exception):
         "region_unknown": "lot_refused",
         "dialog_unavailable": "lot_refused",
         "not_reviewable": "lot_refused",
+        "not_choosable": "lot_refused",
         "format_newer": "lot_refused",
         "folder_not_of_lot": "lot_refused",
         "folder_changed": "lot_refused",
