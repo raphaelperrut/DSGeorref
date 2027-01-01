@@ -21,6 +21,7 @@ CATALOG = "dsgeorref.contexts.project_workspace"
 WORKSPACE = f"{CATALOG}.adapters.catalog"
 REGIONS = "dsgeorref_geo.contexts.reference_discovery.adapters.told_places"
 COLLECTION = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.collection_map"
+REPRODUCTION = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.reproduction_package"
 PICTURES = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.photo_pictures"
 ROOT = Path(__file__).resolve().parents[7]
 TIMES = ROOT / "infra/server/tempos-0.1.0.json"
@@ -51,6 +52,11 @@ def picture(photo: Path, out: Path, large: bool = False) -> Path | None:
 def drawn(path: Path, lots: Sequence[Mapping[str, Any]]) -> None:
     """The collection as a map file; its libraries are loaded when someone asks for it."""
     import_module(COLLECTION).write(path, lots)
+
+
+def packed(folder: Path, title: str) -> Any:
+    """What the photos of a lot were made from; found when someone asks for it (EPIC-049)."""
+    return import_module(REPRODUCTION).items(folder, title)
 
 
 def most_apart() -> float:
@@ -253,7 +259,7 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
     )
     import_module(f"{adapters}.lots.review_http").register(api, reviews, web)
     results = import_module(f"{application}.results").LotResults(
-        *(uow, authorizer, delivery), around.names, picture, keeper
+        *(uow, authorizer, delivery), around.names, picture, keeper, packed
     )
     import_module(f"{adapters}.lots.results_http").register(api, results, web)
     collected(api, web, uow, authorizer, around, delivery, keeper)

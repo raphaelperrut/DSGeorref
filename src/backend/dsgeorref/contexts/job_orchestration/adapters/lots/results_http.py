@@ -151,6 +151,38 @@ def _sent(app: FastAPI, results: LotResults, web: WebResponses) -> None:
     )
 
 
+def _again(app: FastAPI, results: LotResults, web: WebResponses) -> None:
+    """What it takes to do the photos again (EPIC-049 Lote 2, ADR-090 D4)."""
+    answer = partial(_answer, web)
+
+    def told(request: Request, lotId: UUID) -> Response:
+        def answered(headers: dict[str, str]) -> Response:
+            _title, found, items = results.reproduction(Caller(request, False), lotId)
+            sizes = (len(i) if isinstance(i, bytes) else i.stat().st_size for _, i in items)
+            data = {"photos": len(found["photos"]), "leftOut": found["left_out"],
+                    "sizeBytes": sum(sizes)}  # fmt: skip
+            return JSONResponse({"data": data}, headers=headers)
+
+        return answer(answered)
+
+    def package(request: Request, lotId: UUID) -> Response:
+        def sent(headers: dict[str, str]) -> Response:
+            title, _found, items = results.reproduction(Caller(request, False), lotId)
+            if not items:
+                raise LotError("lot_not_found")
+            named = _attached(headers, f"{title} - reprodução.zip")
+            return StreamingResponse(zipped(items), headers=named, media_type="application/zip")
+
+        return answer(sent)
+
+    _add(
+        app,
+        ("/lots/{lotId}/reproduction", told, "get_lots_lotid_reproduction"),
+        ("/lots/{lotId}/reproduction/zip", package, "get_lots_lotid_reproduction_zip"),
+    )
+
+
 def register(app: FastAPI, results: LotResults, web: WebResponses) -> None:
     _told(app, results, web)
     _sent(app, results, web)
+    _again(app, results, web)

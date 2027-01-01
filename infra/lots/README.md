@@ -26,6 +26,7 @@ do lote).
   (`fotos.csv`), as fichas das que não deram (`sem-georreferencia`), os relatórios, os pontos e o LEIA-ME.
   As GeoTIFFs em metros saem no fim. Zips (`resumo`, `tecnico`, `visualizacao`, `reproducao`) e outro disco:
   `lote-exportar.ps1 -Cascata PASTA -Destino F:\envio`.
+- **Refazer e conferir** (`lote-refazer.ps1`, EPIC-049, ADR-090): com o pacote de reprodução, que sai em Baixar lote, refaz cada foto e diz se é a mesma. `-Casamento` refaz também os pontos, com a mesma IA, e mede a diferença em metros. O que é refeito é apagado depois de comparado.
 - **Histórico dos relatórios** (EPIC-102, ADR-078): cada LEIA-ME e página fica guardado como era em
   `cascata\relatorios\relatorio-N`, com o que mudou desde o anterior. Na entrega está sempre o atual.
 - **Cabe no computador?** (`lote-cabe.ps1`, EPIC-103, ADR-077): os roteiros conferem disco e memória antes

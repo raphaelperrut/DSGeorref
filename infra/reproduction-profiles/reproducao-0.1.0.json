@@ -1,0 +1,8 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "reproducao-0.1.0",
+  "provisional": true,
+  "note": "EPIC-049 Lote 2 (ADR-090 D5). A imagem refeita do casamento guardado tem de ser a mesma. O casamento refeito pela IA serve até close_max_m de distância em 95% da foto: 5 m, dois pixels de uma foto de 2,5 m e menos que o erro estimado das fotos prontas. Provisório: ainda sem medida com a placa de vídeo.",
+  "close_max_m": 5.0,
+  "accepted": {"image": ["identical", "same_pixels"], "matching": ["identical", "close"]}
+}

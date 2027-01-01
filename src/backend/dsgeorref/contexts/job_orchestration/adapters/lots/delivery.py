@@ -247,11 +247,14 @@ class _Pipe:
         return taken
 
 
-def zipped(items: Sequence[tuple[str, Path]]) -> Iterator[bytes]:
+def zipped(items: Sequence[tuple[str, Path | bytes]]) -> Iterator[bytes]:
     """The files as one zip, made while it is sent; the images are already compressed."""
     pipe = _Pipe()
     with zipfile.ZipFile(pipe, "w", zipfile.ZIP_STORED) as made:
         for name, path in items:
+            if isinstance(path, bytes):  # written now, for this zip
+                made.writestr(name, path)
+                continue
             row = zipfile.ZipInfo.from_file(path, name, strict_timestamps=False)
             with path.open("rb") as source, made.open(row, "w", force_zip64=True) as target:
                 while block := source.read(CHUNK):

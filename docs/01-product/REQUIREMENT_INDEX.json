@@ -7721,7 +7721,7 @@
         "EPIC-049"
       ],
       "evidence_or_test": "test_manifest_lineage_reproduction_bundle",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/Research",
       "file": "REQ-PROV-001-resultados-possuem-lineage-normalizado-manifesto-versionado-e-bundle-de.md",
       "owning_context": "BC-012",

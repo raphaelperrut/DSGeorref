@@ -2653,6 +2653,40 @@ export type GetLotsLotidDeliveryResponse = {
 export type GetLotsLotidDeliveryFileResponse = Blob | File;
 
 /**
+ * LotReproduction
+ *
+ * O que o pacote de reprodução do lote teria, feito agora.
+ */
+export type LotReproduction = {
+    /**
+     * As fotos que podem ser refeitas com ele.
+     */
+    photos: number;
+    /**
+     * As entregues que ficariam de fora.
+     */
+    leftOut: Array<{
+        name: string;
+        reason: string;
+    }>;
+    sizeBytes: number;
+};
+
+/**
+ * GetLotsLotidReproductionResponse
+ */
+export type GetLotsLotidReproductionResponse = {
+    data: LotReproduction;
+};
+
+/**
+ * GetLotsLotidReproductionZipResponse
+ *
+ * O pacote de reprodução, num zip, com reproducao.json (contrato lot-reproduction 1.0.0). Sem nenhuma imagem.
+ */
+export type GetLotsLotidReproductionZipResponse = Blob | File;
+
+/**
  * GetLotsLotidDeliveryZipResponse
  *
  * A pasta de saída inteira, num zip.
@@ -8450,6 +8484,100 @@ export type GetLotsLotidDeliveryZipResponses = {
 };
 
 export type GetLotsLotidDeliveryZipResponse2 = GetLotsLotidDeliveryZipResponses[keyof GetLotsLotidDeliveryZipResponses];
+
+export type GetLotsLotidReproductionData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/reproduction';
+};
+
+export type GetLotsLotidReproductionErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidReproductionError = GetLotsLotidReproductionErrors[keyof GetLotsLotidReproductionErrors];
+
+export type GetLotsLotidReproductionResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidReproductionResponse;
+};
+
+export type GetLotsLotidReproductionResponse2 = GetLotsLotidReproductionResponses[keyof GetLotsLotidReproductionResponses];
+
+export type GetLotsLotidReproductionZipData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/reproduction/zip';
+};
+
+export type GetLotsLotidReproductionZipErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidReproductionZipError = GetLotsLotidReproductionZipErrors[keyof GetLotsLotidReproductionZipErrors];
+
+export type GetLotsLotidReproductionZipResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidReproductionZipResponse;
+};
+
+export type GetLotsLotidReproductionZipResponse2 = GetLotsLotidReproductionZipResponses[keyof GetLotsLotidReproductionZipResponses];
 
 export type PostLotsLotidFolderData = {
     body: PostLotsLotidFolderRequest;

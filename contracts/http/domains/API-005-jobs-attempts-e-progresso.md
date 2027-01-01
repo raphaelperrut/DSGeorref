@@ -43,6 +43,8 @@
 | `GET` | `/lots/{lotId}/delivery` | `get_lots_lotid_delivery` | `—` | `GetLotsLotidDeliveryResponse` | `lot:read` | `FROZEN` |
 | `GET` | `/lots/{lotId}/delivery/file` | `get_lots_lotid_delivery_file` | `—` | `GetLotsLotidDeliveryFileResponse` | `lot:read` | `FROZEN` |
 | `GET` | `/lots/{lotId}/delivery/zip` | `get_lots_lotid_delivery_zip` | `—` | `GetLotsLotidDeliveryZipResponse` | `lot:read` | `FROZEN` |
+| `GET` | `/lots/{lotId}/reproduction` | `get_lots_lotid_reproduction` | `—` | `GetLotsLotidReproductionResponse` | `lot:read` | `FROZEN` |
+| `GET` | `/lots/{lotId}/reproduction/zip` | `get_lots_lotid_reproduction_zip` | `—` | `GetLotsLotidReproductionZipResponse` | `lot:read` | `FROZEN` |
 | `POST` | `/lots/{lotId}/folder` | `post_lots_lotid_folder` | `PostLotsLotidFolderRequest` | `PostLotsLotidFolderResponse` | `lot:create` | `FROZEN` |
 | `GET` | `/lots/{lotId}/review` | `get_lots_lotid_review` | `—` | `GetLotsLotidReviewResponse` | `lot:read` | `FROZEN` |
 | `POST` | `/lots/{lotId}/review` | `post_lots_lotid_review` | `PostLotsLotidReviewRequest` | `PostLotsLotidReviewResponse` | `lot:review` | `FROZEN` |

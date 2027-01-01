@@ -29,8 +29,7 @@ TASK_PATH = ROOT / ".codex/tasks/TASK-0702.json"
 OPENAPI_PATH = ROOT / "contracts/http/openapi.yaml"
 JOB_EVENT_PATH = ROOT / "contracts/events/job-event.schema.json"
 FORMAT_REGISTRY_PATH = (
-    ROOT
-    / "contracts/contexts/artifact_provenance/dat/registro-de-formatos/format-registry.json"
+    ROOT / "contracts/contexts/artifact_provenance/dat/registro-de-formatos/format-registry.json"
 )
 ARTIFACT_MANIFEST_PATH = ROOT / "contracts/artifacts/artifact-set-manifest.schema.json"
 PROCESSING_PLAN_PATH = ROOT / "contracts/domain/processing-plan.schema.json"

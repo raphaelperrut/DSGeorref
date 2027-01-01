@@ -331,3 +331,37 @@ Write-Host "entraram $entraram"
     record = "== georef-provenance m.json --candidates C --verdicts V --out R\\proveniencia-loftr"
     assert record in said and said[-1] == "entraram 1", done.stdout + done.stderr
     assert ("   sem o registro da origem: sem disco" in said) == fails
+
+
+def test_a_lot_is_done_again_from_its_package_by_one_command(copy, tmp_path):
+    """EPIC-049 Lote 2 (ADR-090 D5)."""
+    shutil.copy(ROOT / "infra/lots/lote-refazer.ps1", copy / "infra/lots")
+    row = {"class": "identical", "why": None}
+    points = {"class": "close", "why": None, "p95_m": 1.25}
+    lost = {"class": "not_done", "why": "a.tif não está nas pastas informadas"}
+    report = {"ok": False, "left_out": [{"name": "c", "reason": "sem casamento"}], "photos": [
+        {"name": "a", "image": row, "matching": points}, {"name": "b", "image": lost}]}  # fmt: skip
+    (tmp_path / "resposta.json").write_text(json.dumps(report), encoding="utf-8")
+    python = copy / ".venv/Scripts/python"
+    python.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@" > "{tmp_path}/pedido"\n'
+                      f'cat "{tmp_path}/resposta.json"\nexit 3\n')  # fmt: skip
+    package = tmp_path / "um lote.zip"
+    package.write_bytes(b"x")
+    base = [SHELL, "-NoProfile", "-File", str(copy / "infra/lots/lote-refazer.ps1"), "-Pacote",
+            str(package), "-Fotos", "/fotos", "-Saida", str(tmp_path / "novo")]  # fmt: skip
+
+    def ran(*more):
+        return subprocess.run([*base, *more], cwd=copy, capture_output=True, text=True, timeout=60)
+
+    done = ran("-Casamento", "-Cenas", "/cenas", "-Modelos", "/ia", "-Foto", "a")
+    assert done.returncode == 3, done.stderr
+    assert (tmp_path / "pedido").read_text().splitlines() == [
+        *("-m", "dsgeorref", "ops", "lot-reproduce", str(package), "--photos", "/fotos"),
+        *("--out", str(tmp_path / "novo"), "--photo", "a", "--matching", "--scenes", "/cenas"),
+        *("--pack-dir", "/ia"),
+    ]
+    said = done.stdout.splitlines()
+    assert said[0] == "a: imagem igual; casamento perto, até 1.25 m em 95% da foto"
+    assert said[1] == "b: imagem não deu para refazer (a.tif não está nas pastas informadas)"
+    assert said[2] == "c: fora do pacote (sem casamento)"
+    assert ran("-Casamento").returncode != 0  # without the scenes there is nothing to match
