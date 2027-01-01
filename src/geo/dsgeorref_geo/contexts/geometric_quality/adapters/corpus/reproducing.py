@@ -42,7 +42,7 @@ from .running import ExternalRun, run_file
 OK, PROBLEMS, UNUSABLE = 0, 3, 1
 REPORT = "relatorio-da-reproducao.json"
 PROFILE = Path(__file__).resolve().parents[7] / "infra/reproduction-profiles/reproducao-0.1.0.json"
-BLOCK = 2048
+BLOCK = 1 << 11
 Matcher = Callable[[Mapping[str, Any]], ExternalRun | None]  # of the runner that was recorded
 
 

@@ -332,8 +332,8 @@ try {
   await photo("foto_9").getByRole("link", { name: /^O que fazer/ }).waitFor();
   await shot(page, "resultado-sem-lugar");
   // the package to redo the photos: this lot was not made by the scripts, and there is none
-  const [none] = await Promise.all([page.waitForResponse("**/reproduction"), button(page, "Baixar lote").click()]);
-  assert.equal((await none.json()).data.photos, 0);
+  const [empty] = await Promise.all([page.waitForResponse("**/reproduction"), button(page, "Baixar lote").click()]);
+  assert.equal((await empty.json()).data.photos, 0);
   assert.equal(await page.getByRole("checkbox").count(), 1);
   await page.getByRole("dialog").getByRole("button", { name: "Fechar" }).first().click();
   await page.route("**/reproduction", route => route.fulfill({ json: { data: { photos: 13, leftOut: [{ name: "foto_9", reason: "x" }], sizeBytes: 3400000 } } }));

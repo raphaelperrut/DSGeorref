@@ -132,8 +132,9 @@ def test_manifest_lineage_reproduction_bundle(lot, package, tmp_path):
 
 
 def test_each_level_says_how_alike_it_is_and_nothing_made_again_stays(lot, package, tmp_path):
-    """The replay of REQ-SDR-004 (its promotion is of another epic): the environment is kept, each level says how alike it is by what the profile
-    lets through, and what was made again does not stay."""
+    """The replay of REQ-SDR-004 (its promotion is of another epic): the environment is kept,
+    each level says how alike it is by what the profile lets through, and what was made again
+    does not stay."""
     path, _ = package
     out = tmp_path / "refeito"
     scenes = ["--matching", "--scenes", str(lot[1])]
