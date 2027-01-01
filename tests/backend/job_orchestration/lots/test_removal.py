@@ -74,6 +74,12 @@ def test_the_files_go_when_asked_and_the_photographs_never(desk, removal):
     (folder / "pedido.json").write_text('{"Saida": "outra", "Lote": "outro"}')
     assert not removal.lot(desk.raphael, lot, files=True)  # not a folder made for this lot
     assert (folder / "onde/mosaico.tif").exists()
+    order = {"Saida": str(folder), "Lote": f"lote-{lot.hex[-12:]}", "Importado": True}
+    (folder / "pedido.json").write_text(json.dumps(order))  # brought from outside (ADR-091)
+    assert measure(str(folder)) is None and not remove(row, [])
+    brought, folder = _made(desk, name="Lote 3")
+    (folder / "pedido.json").write_text(json.dumps(order))
+    assert removal.files(desk.raphael, brought) == {"path": None, "bytes": 0}
     assert remove({**row, "output_path": None}, []) and measure(None) == 0
 
 

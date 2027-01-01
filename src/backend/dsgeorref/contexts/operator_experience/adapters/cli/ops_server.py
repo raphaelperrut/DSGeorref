@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import IO, Any
 
 from .language import SUPPORTED, Messages
+from .ops_import import bring, import_arguments
 
 CONFIG = "dsgeorref.contexts.release_installation.domain.server.config"
 FILES = "dsgeorref.contexts.release_installation.adapters.server.files"
@@ -34,6 +35,8 @@ Ask = Callable[[str], str]
 
 def server_arguments(leaf: argparse.ArgumentParser, action: str, m: Messages) -> None:
     leaf.add_argument("folder", help=m("arg.server_folder"))
+    if action == "server-import":
+        import_arguments(leaf, m)
     if action != "server-setup":
         return
     leaf.add_argument("--language", choices=SUPPORTED, help=m("arg.server_language"))
@@ -214,6 +217,9 @@ def server(
             report, code = import_module(INSTALLING).check(folder)
         elif action == "server-recover":
             _recover(folder, args, env, err, ask, hidden)
+            return 0
+        elif action == "server-import":
+            bring(folder, args, err)
             return 0
         else:
             module = import_module(INSTALLING)

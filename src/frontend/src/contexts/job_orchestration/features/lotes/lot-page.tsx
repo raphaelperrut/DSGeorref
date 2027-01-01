@@ -77,7 +77,7 @@ function Details({ lot, found, stages }: { lot: Lot; found: Found; stages?: bool
   return (
     <details>
       <summary>{t(stages ? "detail.lot" : "detail.title")}</summary>
-      {stages && <Steps lot={lot} />}
+      {stages && lot.stages.length > 0 && <Steps lot={lot} />}
       <dl className="facts">{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
     </details>
   );

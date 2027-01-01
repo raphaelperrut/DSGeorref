@@ -18,7 +18,7 @@ from .ports import LotAuthorizer, LotStore, LotUnitOfWork, Record
 class Removal:
     uow: LotUnitOfWork
     access: LotAuthorizer
-    measure: Callable[[str | None], int]
+    measure: Callable[[str | None], int | None]
     remove: Callable[[Record, Sequence[str]], bool]
 
     def _project(self, credential: Any, lot_id: UUID) -> UUID:
@@ -37,7 +37,10 @@ class Removal:
             lot = store.get(lot_id)
         if lot is None:
             raise LotError("lot_not_found")
-        return {"path": lot["output_path"], "bytes": self.measure(lot["output_path"])}
+        size = self.measure(lot["output_path"])
+        if size is None:  # the folder was brought: the lot leaves the screens, and only that
+            return {"path": None, "bytes": 0}
+        return {"path": lot["output_path"], "bytes": size}
 
     def lot(self, credential: Any, lot_id: UUID, *, files: bool) -> bool:
         """True when nothing of what was to be deleted was left."""

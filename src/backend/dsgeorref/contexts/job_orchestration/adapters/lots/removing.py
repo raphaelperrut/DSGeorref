@@ -16,6 +16,7 @@ from typing import Any
 
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Record
 
+from .output import BROUGHT, _document
 from .process import IN_USE, REQUEST, held
 
 LEAVING = ".apagando-"
@@ -28,8 +29,12 @@ def _long(path: Path) -> Path:
     return path
 
 
-def measure(output: str | None) -> int:
-    """The bytes the folder gives back: each file once, whatever names it has in it."""
+def measure(output: str | None) -> int | None:
+    """The bytes the folder gives back: each file once, whatever names it has in it. None for
+    one that the system did not make, and never deletes (ADR-091)."""
+    order = _document(Path(output) / REQUEST) if output else None
+    if isinstance(order, dict) and order.get(BROUGHT):
+        return None
     seen: dict[tuple[int, int], int] = {}
     for folder, _, names in os.walk(_long(Path(output))) if output else ():
         for name in names:
@@ -48,6 +53,8 @@ def _made_for(lot: Record, folder: Path) -> bool:
     try:
         order = json.loads((folder / REQUEST).read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        return False
+    if order.get(BROUGHT):  # it was there before the lot (ADR-091)
         return False
     return bool(Path(order["Saida"]) == folder and order["Lote"] == f"lote-{lot['id'].hex[-12:]}")
 

@@ -356,11 +356,11 @@ def test_it_installs_and_starts_without_what_windows_does_not_have(options):
 def test_the_commands_for_the_owner_call_only_what_exists():
     from dsgeorref.contexts.operator_experience.adapters.cli.ops import COMMANDS
 
-    for name in ("instalar.ps1", "iniciar.ps1", "recuperar.ps1"):
+    for name in ("instalar.ps1", "iniciar.ps1", "recuperar.ps1", "importar-lote.ps1"):
         text = (ROOT / "infra/server" / name).read_text("utf-8")
         for command in re.findall(r'(?:ops |")(server-[a-z]+)', text):
             assert command in COMMANDS
-        for path in re.findall(r"infra\\server\\([a-z0-9.]+)", text):
+        for path in re.findall(r"infra\\server\\([a-z0-9.-]+)", text):
             assert (ROOT / "infra/server" / path).is_file(), path
 
 

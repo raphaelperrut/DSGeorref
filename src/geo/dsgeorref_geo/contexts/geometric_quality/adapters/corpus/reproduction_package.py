@@ -102,9 +102,12 @@ def _by_digest(paths: Iterable[Path], read: Any, digest: str) -> Path | None:
 
 
 def _project(found: Found, candidate: Path) -> Path:
-    cascade = found.root / candidate.relative_to(found.root).parts[0]
+    """Of its own cascade; one that only completed another leaves it to that one (ADR-091)."""
+    own = found.root / candidate.relative_to(found.root).parts[0] / "completar.json"
+    others = sorted(found.root.glob("cascata*/completar.json"))
+    told = next((p for p in (own, *others) if p.is_file()), own)
     try:
-        path = Path(str(load(cascade / "completar.json", "completar.json")["Projeto"]))
+        path = Path(str(load(told, "completar.json")["Projeto"]))
     except (corpus.CorpusError, KeyError, TypeError):
         raise Missing("falta o completar.json da cascata") from None
     if not path.is_file():
