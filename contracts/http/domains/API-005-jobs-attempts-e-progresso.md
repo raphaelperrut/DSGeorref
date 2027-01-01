@@ -48,6 +48,8 @@
 | `POST` | `/lots/{lotId}/folder` | `post_lots_lotid_folder` | `PostLotsLotidFolderRequest` | `PostLotsLotidFolderResponse` | `lot:create` | `FROZEN` |
 | `GET` | `/lots/{lotId}/review` | `get_lots_lotid_review` | `—` | `GetLotsLotidReviewResponse` | `lot:read` | `FROZEN` |
 | `POST` | `/lots/{lotId}/review` | `post_lots_lotid_review` | `PostLotsLotidReviewRequest` | `PostLotsLotidReviewResponse` | `lot:review` | `FROZEN` |
+| `GET` | `/lots/{lotId}/photo-results` | `get_lots_lotid_photo_results` | `—` | `GetLotsLotidPhotoResultsResponse` | `lot:read` | `FROZEN` |
+| `POST` | `/lots/{lotId}/photo-choice` | `post_lots_lotid_photo_choice` | `PostLotsLotidPhotoChoiceRequest` | `PostLotsLotidPhotoChoiceResponse` | `lot:review` | `FROZEN` |
 | `GET` | `/lots/{lotId}/review-ground` | `get_lots_lotid_review_ground` | `—` | `GetLotsLotidReviewGroundResponse` | `lot:read` | `FROZEN` |
 | `GET` | `/lots/{lotId}/review-image` | `get_lots_lotid_review_image` | `—` | `GetLotsLotidReviewImageResponse` | `lot:read` | `FROZEN` |
 

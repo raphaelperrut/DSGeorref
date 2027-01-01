@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.32.0
+  version: 2.33.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -14649,6 +14649,264 @@ paths:
             schema:
               $ref: '#/components/schemas/PostLotsLotidReviewRequest'
       x-bounded-context: BC-010
+  /lots/{lotId}/photo-results:
+    get:
+      tags:
+      - API-005
+      summary: Lots Lotid Photo Results
+      operationId: get_lots_lotid_photo_results
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLotsLotidPhotoResultsResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: name
+        in: query
+        required: true
+        description: O nome de uma foto de `LotResult`.
+        schema:
+          type: string
+      x-bounded-context: BC-010
+  /lots/{lotId}/photo-choice:
+    post:
+      tags:
+      - API-005
+      summary: Lots Lotid Photo Choice
+      operationId: post_lots_lotid_photo_choice
+      x-contract-status: FROZEN
+      x-required-permission: lot:review
+      x-error-codes:
+      - lot_refused
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - rate_limited
+      - internal_error
+      x-idempotency: required
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostLotsLotidPhotoChoiceResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                lot_refused:
+                  value:
+                    type: https://dsgeorref.local/problems/lot_refused
+                    title: lot refused
+                    status: 422
+                    code: lot_refused
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostLotsLotidPhotoChoiceRequest'
+      x-bounded-context: BC-010
   /lots/{lotId}/review-ground:
     get:
       tags:
@@ -19641,6 +19899,11 @@ components:
           type:
           - string
           - 'null'
+        current:
+          description: '`null` quando nenhum outro lote do projeto tem esta foto.'
+          oneOf:
+          - $ref: '#/components/schemas/LotPhotoCurrent'
+          - type: 'null'
         origin:
           oneOf:
           - $ref: '#/components/schemas/LotPhotoOrigin'
@@ -19648,6 +19911,7 @@ components:
           description: De onde o GeoTIFF veio. `null` sem GeoTIFF, ou quando o registro não está
             na pasta de saída nem no banco.
       required:
+      - current
       - origin
       - review
       - leansOn
@@ -19988,6 +20252,306 @@ components:
       title: GetLotsLotidReproductionZipResponse
       description: O pacote de reprodução, num zip, com reproducao.json (contrato lot-reproduction
         1.0.0). Sem nenhuma imagem.
+    LotPhotoCurrent:
+      type: object
+      title: LotPhotoCurrent
+      additionalProperties: false
+      description: A mesma fotografia, pelo SHA-256, tem resultado em outro lote do projeto (ADR-092).
+      properties:
+        isCurrent:
+          type: boolean
+          description: Se o resultado deste lote é o que vale.
+        why:
+          type: string
+          enum:
+          - only
+          - chosen
+          - verdict
+          - error
+          - recent
+          - folder
+          - none
+          description: 'Por que vale: é a única; uma pessoa escolheu; o veredito é melhor; o erro é menor; erros
+            parecidos e é a mais recente; a pasta das outras não está lá; ou nenhuma vale, porque todas
+            foram recusadas.'
+        total:
+          type: integer
+          minimum: 2
+          description: Em quantos resultados do projeto a mesma foto está.
+        lotId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: O lote do resultado que vale; `null` quando nenhum vale.
+        lotName:
+          type:
+          - string
+          - 'null'
+        photo:
+          type:
+          - string
+          - 'null'
+      required:
+      - isCurrent
+      - why
+      - total
+      - lotId
+      - lotName
+      - photo
+    PhotoResult:
+      type: object
+      title: PhotoResult
+      additionalProperties: false
+      properties:
+        lotId:
+          type: string
+          format: uuid
+        lotName:
+          type: string
+        endedAt:
+          type: string
+          format: date-time
+        photo:
+          type: string
+        isCurrent:
+          type: boolean
+        standing:
+          type: string
+          enum:
+          - accepted
+          - approved
+          - review
+          - refused
+          description: Aceita pelo verificador, aprovada por uma pessoa, para revisar, ou recusada.
+        folderMissing:
+          type: boolean
+        errorMeters:
+          type:
+          - number
+          - 'null'
+        errorMostMeters:
+          type:
+          - number
+          - 'null'
+        orthophoto:
+          type:
+          - boolean
+          - 'null'
+        pixelMeters:
+          type:
+          - number
+          - 'null'
+        inliers:
+          type:
+          - integer
+          - 'null'
+        points:
+          type:
+          - integer
+          - 'null'
+        reference:
+          type:
+          - string
+          - 'null'
+        provider:
+          type:
+          - string
+          - 'null'
+        acquired:
+          type:
+          - string
+          - 'null'
+        matcher:
+          type:
+          - string
+          - 'null'
+        fromCurrentMeters:
+          type:
+          - number
+          - 'null'
+          description: Distância média entre os cantos dele e os do resultado que vale.
+      required:
+      - lotId
+      - lotName
+      - endedAt
+      - photo
+      - isCurrent
+      - standing
+      - folderMissing
+      - errorMeters
+      - errorMostMeters
+      - orthophoto
+      - pixelMeters
+      - inliers
+      - points
+      - reference
+      - provider
+      - acquired
+      - matcher
+      - fromCurrentMeters
+    PhotoChoice:
+      type: object
+      title: PhotoChoice
+      additionalProperties: false
+      properties:
+        number:
+          type: integer
+          minimum: 1
+          description: Cresce a cada escolha; vai em `seen` na próxima sobre a mesma foto.
+        chosen:
+          type: boolean
+          description: Falso quando a pessoa voltou à regra.
+        lotId:
+          type: string
+          format: uuid
+        photo:
+          type: string
+        by:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - number
+      - chosen
+      - lotId
+      - photo
+      - by
+      - at
+    PhotoEvent:
+      type: object
+      title: PhotoEvent
+      additionalProperties: false
+      description: Um resultado, como saiu, ou o que uma pessoa decidiu. Nunca muda depois.
+      properties:
+        at:
+          type: string
+          format: date-time
+        kind:
+          type: string
+          enum:
+          - processed
+          - approved
+          - refused
+          - chosen
+          - released
+        lotId:
+          type: string
+          format: uuid
+        lotName:
+          type: string
+        photo:
+          type: string
+        by:
+          type:
+          - string
+          - 'null'
+          description: Quem decidiu; `null` no que o sistema fez.
+        state:
+          type:
+          - string
+          - 'null'
+          enum:
+          - ready
+          - review
+          - null
+        errorMeters:
+          type:
+          - number
+          - 'null'
+        fileSha256:
+          type:
+          - string
+          - 'null'
+      required:
+      - at
+      - kind
+      - lotId
+      - lotName
+      - photo
+      - by
+      - state
+      - errorMeters
+      - fileSha256
+    PhotoComparison:
+      type: object
+      title: PhotoComparison
+      additionalProperties: false
+      properties:
+        why:
+          type: string
+          enum:
+          - only
+          - chosen
+          - verdict
+          - error
+          - recent
+          - folder
+          - none
+          description: 'Por que vale: é a única; uma pessoa escolheu; o veredito é melhor; o erro é menor; erros
+            parecidos e é a mais recente; a pasta das outras não está lá; ou nenhuma vale, porque todas
+            foram recusadas.'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PhotoResult'
+        choice:
+          description: A última escolha de uma pessoa.
+          oneOf:
+          - $ref: '#/components/schemas/PhotoChoice'
+          - type: 'null'
+        history:
+          type: array
+          description: Do mais antigo ao mais novo.
+          items:
+            $ref: '#/components/schemas/PhotoEvent'
+      required:
+      - why
+      - results
+      - choice
+      - history
+    GetLotsLotidPhotoResultsResponse:
+      type: object
+      title: GetLotsLotidPhotoResultsResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/PhotoComparison'
+      required:
+      - data
+    PostLotsLotidPhotoChoiceResponse:
+      type: object
+      title: PostLotsLotidPhotoChoiceResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/PhotoComparison'
+      required:
+      - data
+    PostLotsLotidPhotoChoiceRequest:
+      type: object
+      title: PostLotsLotidPhotoChoiceRequest
+      additionalProperties: false
+      description: Request específico de post_lots_lotid_photo_choice.
+      properties:
+        photo:
+          type: string
+          minLength: 1
+          maxLength: 300
+        chosen:
+          type: boolean
+          description: Falso volta à regra.
+        seen:
+          type:
+          - integer
+          - 'null'
+          description: O `number` da escolha que a pessoa via; `null` se não havia. Outra no meio responde
+            `conflict`.
+      required:
+      - photo
+      - chosen
+      - seen
     GetLotsLotidDeliveryZipResponse:
       type: string
       format: binary
