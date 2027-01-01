@@ -72,9 +72,16 @@ def server(options, outside, monkeypatch):
     def export(output):
         exported.append(output)
         order = json.loads((output / "pedido.json").read_text())
-        photos = [{"name": n, "reason": None,
-                   "original": {"file": f"{n}.tif", "path": f"{order['FotosOriginais']}/{n}.tif"},
-                   "georeferenced": {"file": f"georreferenciadas/{n}.tif"}} for n in "ab"]  # fmt: skip
+        came = order["FotosOriginais"]
+        photos = [
+            {
+                "name": n,
+                "reason": None,
+                "original": {"file": f"{n}.tif", "path": f"{came}/{n}.tif"},
+                "georeferenced": {"file": f"georreferenciadas/{n}.tif"},
+            }
+            for n in "ab"
+        ]
         summary = {"photos": 2, "georeferenced": 2, "not_georeferenced": 0}
         table = {"schema_version": "1.1.0", "summary": summary, "photos": photos}
         _write(output / "entrega/fotos.json", table)

@@ -360,7 +360,7 @@ def test_the_commands_for_the_owner_call_only_what_exists():
         text = (ROOT / "infra/server" / name).read_text("utf-8")
         for command in re.findall(r'(?:ops |")(server-[a-z]+)', text):
             assert command in COMMANDS
-        for path in re.findall(r"infra\\server\\([a-z0-9.]+)", text):
+        for path in re.findall(r"infra\\server\\([a-z0-9.-]+)", text):
             assert (ROOT / "infra/server" / path).is_file(), path
 
 
