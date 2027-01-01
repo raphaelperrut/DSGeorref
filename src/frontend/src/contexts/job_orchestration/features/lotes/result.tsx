@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { Button, go, Help, language, Link, Notice, t, Title } from "../../../operator_experience/contracts/frontend-shell/screens";
-import type { Lot, LotMap as Found, LotResultPhoto } from "../../../operator_experience/contracts/openapi/generated";
+import type { Lot, LotMap as Found, LotResultPhoto, OwnAccount } from "../../../operator_experience/contracts/openapi/generated";
+import { Compare, Current } from "./compare";
 import { download, fileAddress, Files } from "./files";
 import { originOf } from "./origin";
 
@@ -8,6 +9,9 @@ const LotMap = lazy(() => import("./lot-map"));
 const KINDS = ["ready", "review", "refused", "none"] as const;
 type Kind = (typeof KINDS)[number];
 export const kindOf = ({ state, review }: LotResultPhoto): Kind => review?.decision === "refused" ? "refused" : state;
+
+/** Another lot of the project has a result of this photo that counts in its place. */
+const elsewhere = ({ current }: LotResultPhoto) => Boolean(current?.lotId && !current.isCurrent);
 
 const number = (value: number, places = 0) => value.toLocaleString(language, { maximumFractionDigits: places });
 /** 1964-07-29 as people write it; anything else is shown as it was told. */
@@ -52,7 +56,8 @@ function Facts({ rows }: { rows: [string, string][] }) {
   return <dl className="facts">{rows.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 }
 
-function Photo({ lotId, photo, gone }: { lotId: string; photo: LotResultPhoto; gone: boolean }) {
+function Photo({ account, lotId, photo, gone, changes, onChosen }: { account: OwnAccount; lotId: string; photo: LotResultPhoto; gone: boolean; changes: boolean; onChosen: () => void }) {
+  const [open, setOpen] = useState(false); // the other lots are only asked for when someone looks
   const rows: [string, string][] = [
     ...(photo.date ? [[t("photo.date"), day(photo.date)] as [string, string]] : []),
     ...(photo.errorMeters !== null ? [[t("photo.error"), t("photo.about", { meters: number(photo.errorMeters) })] as [string, string]] : []),
@@ -64,13 +69,16 @@ function Photo({ lotId, photo, gone }: { lotId: string; photo: LotResultPhoto; g
     <aside className="chosen" aria-label={photo.name}>
       <div className="row"><h2>{photo.name}</h2><b className={`kind ${kind}`}>{t(`kind.one.${kind}`)}</b></div>
       {rows.length > 0 && <Facts rows={rows} />}
+      <Current current={photo.current} />
       {photo.leansOn.length > 0 && <p className="lean">{t("photo.leans", { names: photo.leansOn.join(", ") })}</p>}
       {lost && <p>{t(kind === "refused" ? "why.refused" : photo.reason ? REASONS[photo.reason] : "why.unknown")} <Help about="problemas">{t("help.what")}</Help></p>}
       {!gone && <div className="actions">
         {file ? <Button onClick={() => download(fileAddress(lotId, file))}>{t("photo.download")}</Button>
           : original && <Button onClick={() => download(fileAddress(lotId, `originais/${original}`))}>{t("photo.download_original")}</Button>}
       </div>}
-      <details key={photo.name}><summary>{t("photo.more")}</summary><Facts rows={details(photo)} />
+      <details key={photo.name} onToggle={event => setOpen(event.currentTarget.open)}><summary>{t("photo.more")}</summary>
+        {open && photo.current && <Compare key={photo.name} account={account} lotId={lotId} name={photo.name} changes={changes} onChosen={onChosen} />}
+        <Facts rows={details(photo)} />
         {photo.origin && <><h3>{t("origin.title")}</h3><Facts rows={originOf(photo.origin)} />{!photo.origin.matching && <p className="stopped">{t("origin.missing")}</p>}</>}
         {ai(photo) && <Help about="ia">{t("help.ai")}</Help>}</details>
     </aside>
@@ -100,13 +108,14 @@ export function Closed({ lot, project, children }: { lot: Lot; project: string; 
 /** What a finished lot delivered: each photo, how good it is and how it was made (EPIC-034, EPIC-084).
  *  One made by a newer version of the system is only looked at; of one whose folder is gone, what
  *  was kept of it is shown, with no image and no file (EPIC-037). */
-export function Result({ lot, project, photos, newer, gone, found, changes, moved, children }:
-  { lot: Lot; moved: ReactNode; project: string; photos: LotResultPhoto[]; newer: boolean; gone: boolean; found: Found; changes: boolean; children: ReactNode }) {
-  const [shown, setShown] = useState<Kind | "all">("all");
+export function Result({ account, lot, project, photos, newer, gone, found, changes, moved, children, onChosen }:
+  { account: OwnAccount; onChosen: () => void; lot: Lot; moved: ReactNode; project: string; photos: LotResultPhoto[]; newer: boolean; gone: boolean; found: Found; changes: boolean; children: ReactNode }) {
+  const [shown, setShown] = useState<Kind | "all" | "better">("all");
   const [name, setName] = useState(photos.find(photo => photo.state !== "none")?.name ?? photos[0]?.name ?? "");
   const [files, setFiles] = useState(false);
   const kinds = useMemo(() => new Map(photos.map(photo => [photo.name, kindOf(photo)])), [photos]);
   const many = (kind: Kind) => photos.filter(photo => kindOf(photo) === kind).length;
+  const better = photos.filter(elsewhere).length;
   const reviews = changes && !newer && !gone, left = reviews ? many("review") : 0, decided = photos.some(photo => photo.review);
   const review = () => go(`/lotes/${lot.lotId}/revisao`);
   const chosen = photos.find(photo => photo.name === name);
@@ -126,12 +135,13 @@ export function Result({ lot, project, photos, newer, gone, found, changes, move
       <main className="watch result">
         <section className="photos" aria-label={t("result.photos")}>
           <label className="show">{t("result.show")}
-            <select value={shown} onChange={event => setShown(event.target.value as Kind | "all")}>
+            <select value={shown} onChange={event => setShown(event.target.value as Kind | "all" | "better")}>
               <option value="all">{t("kind.all", { n: String(photos.length) })}</option>
               {KINDS.filter(many).map(kind => <option key={kind} value={kind}>{t(`kind.${kind}`, { n: String(many(kind)) })}</option>)}
+              {better > 0 && <option value="better">{t("same.filter", { n: String(better) })}</option>}
             </select></label>
           <div className="list">
-            {photos.filter(photo => shown === "all" || kindOf(photo) === shown).map(photo => (
+            {photos.filter(photo => shown === "all" || (shown === "better" ? elsewhere(photo) : kindOf(photo) === shown)).map(photo => (
               <button key={photo.name} type="button" aria-pressed={photo.name === name} onClick={() => setName(photo.name)}>
                 <Mark kind={kindOf(photo)} /><strong>{photo.name}</strong><small className={`kind ${kindOf(photo)}`}>{t(`kind.one.${kindOf(photo)}`)}</small>
               </button>))}
@@ -140,7 +150,7 @@ export function Result({ lot, project, photos, newer, gone, found, changes, move
         </section>
         <div className="over-map">
           <Suspense fallback={<section className="map" />}><LotMap lotId={lot.lotId} found={found} kinds={kinds} chosen={name} onChoose={setName} gone={gone} /></Suspense>
-          {chosen && <Photo lotId={lot.lotId} photo={chosen} gone={gone} />}
+          {chosen && <Photo account={account} lotId={lot.lotId} photo={chosen} gone={gone} changes={changes} onChosen={onChosen} />}
         </div>
       </main>
       {files && <Files lotId={lot.lotId} title={`${project} ${lot.name}`} reviewed={decided && !newer} onClose={() => setFiles(false)} />}

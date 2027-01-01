@@ -51,6 +51,13 @@ def parse_profile(document: Any) -> float:
     return float(within)
 
 
+def photograph(facts: Mapping[str, Any]) -> str | None:
+    """The SHA-256 of the photograph a GeoTIFF came from, as its own record says."""
+    links = (facts.get("origin") or {}).get("links", [])
+    wanted = (k["sha256"] for k in links if (k["step"], k["role"]) == ("render", "target"))
+    return next(wanted, None)
+
+
 def standing(state: str, decision: str | None) -> str:
     """Of the verdict and what a person decided about it."""
     if state == "ready":

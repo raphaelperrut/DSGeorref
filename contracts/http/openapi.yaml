@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.33.0
+  version: 2.34.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -13448,6 +13448,390 @@ paths:
           - gpkg
           default: csv
       x-bounded-context: BC-010
+  /lot-history/delivery:
+    get:
+      tags:
+      - API-005
+      summary: Lot History Delivery
+      operationId: get_lot_history_delivery
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetLotHistoryDeliveryResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lot
+        in: query
+        required: true
+        description: Os lotes marcados; repete-se o parâmetro. Todos terminados e com a pasta no lugar.
+        schema:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            format: uuid
+      - name: photos
+        in: query
+        required: false
+        description: '`best`, uma de cada fotografia, a melhor entre os marcados; `all`, todas, cada lote na
+          sua pasta.'
+        schema:
+          type: string
+          enum:
+          - best
+          - all
+          default: best
+      x-bounded-context: BC-010
+  /lot-history/delivery/zip:
+    get:
+      tags:
+      - API-005
+      summary: Lot History Delivery Zip
+      operationId: get_lot_history_delivery_zip
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/zip:
+              schema:
+                $ref: '#/components/schemas/GetLotHistoryDeliveryZipResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lot
+        in: query
+        required: true
+        description: Os lotes marcados; repete-se o parâmetro. Todos terminados e com a pasta no lugar.
+        schema:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            format: uuid
+      - name: photos
+        in: query
+        required: false
+        description: '`best`, uma de cada fotografia, a melhor entre os marcados; `all`, todas, cada lote na
+          sua pasta.'
+        schema:
+          type: string
+          enum:
+          - best
+          - all
+          default: best
+      x-bounded-context: BC-010
+  /lot-history/delivery/table:
+    get:
+      tags:
+      - API-005
+      summary: Lot History Delivery Table
+      operationId: get_lot_history_delivery_table
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            text/csv:
+              schema:
+                $ref: '#/components/schemas/GetLotHistoryDeliveryTableResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lot
+        in: query
+        required: true
+        description: Os lotes marcados; repete-se o parâmetro. Todos terminados e com a pasta no lugar.
+        schema:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            type: string
+            format: uuid
+      - name: photos
+        in: query
+        required: false
+        description: '`best`, uma de cada fotografia, a melhor entre os marcados; `all`, todas, cada lote na
+          sua pasta.'
+        schema:
+          type: string
+          enum:
+          - best
+          - all
+          default: best
+      x-bounded-context: BC-010
   /lots/{lotId}/result:
     get:
       tags:
@@ -20552,6 +20936,72 @@ components:
       - photo
       - chosen
       - seen
+    GatheredFile:
+      type: object
+      title: GatheredFile
+      additionalProperties: false
+      properties:
+        lotId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: De que lote é, para pedir em `/lots/{lotId}/delivery/file`; `null` na tabela, que é
+            feita para este pedido.
+        name:
+          type: string
+          description: O nome dele no lote.
+        target:
+          type: string
+          description: O endereço dele no que se baixa.
+        sizeBytes:
+          type: integer
+          minimum: 0
+      required:
+      - lotId
+      - name
+      - target
+      - sizeBytes
+    GatheredLots:
+      type: object
+      title: GatheredLots
+      additionalProperties: false
+      properties:
+        photos:
+          type: integer
+          minimum: 0
+          description: As GeoTIFFs que vão.
+        repeated:
+          type: integer
+          minimum: 0
+          description: Quantos resultados são de uma fotografia que já está em outro dos lotes marcados.
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/GatheredFile'
+      required:
+      - photos
+      - repeated
+      - files
+    GetLotHistoryDeliveryResponse:
+      type: object
+      title: GetLotHistoryDeliveryResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/GatheredLots'
+      required:
+      - data
+    GetLotHistoryDeliveryZipResponse:
+      type: string
+      format: binary
+      title: GetLotHistoryDeliveryZipResponse
+      description: Os arquivos de `GatheredLots`, num zip.
+    GetLotHistoryDeliveryTableResponse:
+      type: string
+      format: binary
+      title: GetLotHistoryDeliveryTableResponse
+      description: Uma linha por foto do que se baixa, com o lote de onde veio.
     GetLotsLotidDeliveryZipResponse:
       type: string
       format: binary

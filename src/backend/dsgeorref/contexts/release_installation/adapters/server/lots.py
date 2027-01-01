@@ -60,6 +60,12 @@ def packed(folder: Path, title: str) -> Any:
     return import_module(REPRODUCTION).items(folder, title)
 
 
+def same_within() -> float:
+    """Metres up to which two results of a photo are as good as each other (ADR-092)."""
+    rule = import_module(f"{LOTS}.domain.lots.current")
+    return float(rule.parse_profile(json.loads(CURRENT.read_text(encoding="utf-8"))))
+
+
 def most_apart() -> float:
     """Metres from which a photo disagrees with the ones beside it, as the lots are made."""
     return float(json.loads(BESIDE.read_text(encoding="utf-8"))["max_mismatch_m"])
@@ -215,16 +221,20 @@ def collected(
     )
     http = import_module(f"{LOTS}.adapters.lots.collection_http")
     http.register(api, past, moves, drawn, web)
+    gathering = import_module(f"{application}.gathering").LotGathering(
+        *(uow, authorizer, around.names, delivery, keeper),
+        import_module(f"{LOTS}.adapters.lots.table").table,
+        same_within(),
+    )
+    import_module(f"{LOTS}.adapters.lots.gathering_http").register(api, gathering, web)
 
 
 def compared(
     api: Any, web: Any, uow: Any, authorizer: Any, around: Installation, keeper: Any
 ) -> Any:
     """The same photograph in the lots of a project, and which result counts (EPIC-070)."""
-    rule = import_module(f"{LOTS}.domain.lots.current")
-    within = rule.parse_profile(json.loads(CURRENT.read_text(encoding="utf-8")))
     photos = import_module(f"{LOTS}.application.lots.comparing").PhotoComparison(
-        uow, authorizer, keeper, around.person, within
+        uow, authorizer, keeper, around.person, same_within()
     )
     import_module(f"{LOTS}.adapters.lots.comparing_http").register(api, photos, web)
     return photos

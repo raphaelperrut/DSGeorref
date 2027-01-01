@@ -1,9 +1,11 @@
 import { expect, test } from "vitest";
+import { told } from "../../src/contexts/job_orchestration/features/lotes/compare";
 import { folderName } from "../../src/contexts/job_orchestration/features/lotes/files";
+import { asked } from "../../src/contexts/job_orchestration/features/lotes/gather";
 import { listAddress } from "../../src/contexts/job_orchestration/features/lotes/history";
 import { refused } from "../../src/contexts/job_orchestration/features/lotes/moved";
 import { day, how } from "../../src/contexts/job_orchestration/features/lotes/result";
-import type { LotResultPhoto } from "../../src/contexts/operator_experience/contracts/openapi/generated";
+import type { LotResultPhoto, PhotoEvent } from "../../src/contexts/operator_experience/contracts/openapi/generated";
 
 test("the list has the same search as the screen", () => {
   expect(listAddress("/api/v1", "csv", "")).toBe("/api/v1/lot-history/list?format=csv");
@@ -29,4 +31,11 @@ test("dates and names of folders are written as Windows and people take them", (
   expect(day("1964-08-07")).toBe("07/08/1964");
   expect(day("1964")).toBe("1964");
   expect(folderName("AST: Piracanjuba / Lote 1.")).toBe("AST_ Piracanjuba _ Lote 1");
+});
+
+test("the marked lots are all asked for, and the history of a photo says who did what", () => {
+  expect(asked(["a", "b"], "best")).toBe("lot=a&lot=b&photos=best");
+  const event = (given: Partial<PhotoEvent>) => told({ at: "2027-01-01T15:00:00Z", lotName: "Lote 1", by: null, errorMeters: null, ...given } as PhotoEvent);
+  expect(event({ kind: "processed", errorMeters: 43.13 })).toMatch(/processada no Lote 1, erro de cerca de 43,1 m$/);
+  expect(event({ kind: "chosen", by: "Cap Perrut" })).toMatch(/: Cap Perrut escolheu a do Lote 1$/);
 });

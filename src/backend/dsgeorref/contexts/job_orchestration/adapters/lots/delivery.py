@@ -33,8 +33,8 @@ FACTS = {
     "provider": "provider", "acquired": "acquired", "date": "date",
 }  # fmt: skip
 CHUNK = 1 << 20
-# what is kept of a lot: another number, and every copy is made again (2: origin; 3: the SHA-256)
-KEPT = "3"
+# what is kept of a lot: another number, and every copy is made again (2: origin; 3, 4: SHA-256)
+KEPT = "4"
 # What the screens open of a lot that ended, from its folder, and the format of each.
 OPENED = {
     f"{FOLDER}/{TABLE}": "lot-photos",
@@ -185,6 +185,7 @@ def photos(output: str | None) -> list[dict[str, Any]] | None:
             "file_sha256": sums.get(geo["file"]) if geo else None,
             "original": photo["original"]["file"],
             "original_path": photo["original"]["path"],
+            "original_sha256": photo["original"].get("sha256"),
             "reason": (photo["reason"] or {}).get("code"),
             "ground": known.get("ground"),
             "origin": origins.of(photo["name"]) if geo else None,

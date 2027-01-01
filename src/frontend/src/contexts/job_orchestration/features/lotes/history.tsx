@@ -3,6 +3,7 @@ import { Button, call, Choice, Dialog, Field, go, Link, Notice, options, refusal
 import type { LotHistory, OwnAccount, PastLot } from "../../../operator_experience/contracts/openapi/generated";
 import { getLotHistory } from "../../../operator_experience/contracts/openapi/generated/sdk.gen";
 import { Address, download, Files } from "./files";
+import { Gather } from "./gather";
 import { Moved } from "./moved";
 import { day } from "./result";
 
@@ -14,10 +15,15 @@ export function listAddress(base: string, format: "csv" | "gpkg", asked: string)
   return `${base}/lot-history/list?${new URLSearchParams({ format, ...(asked && { search: asked }) })}`;
 }
 
-function Row({ account, lot, onFiles, onMoved }: { account: OwnAccount; lot: PastLot; onFiles: () => void; onMoved: () => void }) {
+/** What can be taken from here: the person opens it, this version does too, and its folder is there. */
+const takes = ({ opens, folderMissing, format }: PastLot) => opens && !folderMissing && format !== "refused";
+
+function Row({ account, lot, marked, onMark, onFiles, onMoved }:
+  { account: OwnAccount; lot: PastLot; marked: boolean; onMark: () => void; onFiles: () => void; onMoved: () => void }) {
   const { found, format, folderMissing: gone } = lot, title = titleOf(lot), refused = format === "refused";
   return (
     <tr>
+      <td className="mark">{takes(lot) && <label><input type="checkbox" checked={marked} onChange={onMark} aria-label={t("gather.mark", { lot: title })} /></label>}</td>
       <th scope="row">{lot.opens ? <Link to={`/lotes/${lot.lotId}`}>{title}</Link> : title}
         {found && found.sheets.length > 0 && <small>MI {found.sheets.join(", ")}</small>}
         {lot.matchedPhotos.length > 0 && <small>{t("past.matched", { names: lot.matchedPhotos.join(", ") })}</small>}
@@ -56,6 +62,8 @@ export function History({ account }: { account: OwnAccount }) {
   const [off, setOff] = useState<ReadonlySet<string>>(new Set());
   const [files, setFiles] = useState<PastLot | null>(null);
   const [listing, setListing] = useState(false);
+  const [marked, setMarked] = useState<ReadonlyMap<string, PastLot>>(new Map()); // it stays when the search changes
+  const [gathering, setGathering] = useState(false);
   const [busy, setBusy] = useState(false);
   const turn = useRef(0); // only the answer to the last question counts
   const look = useCallback(async (asked: string, before?: LotHistory) => {
@@ -79,9 +87,12 @@ export function History({ account }: { account: OwnAccount }) {
   function toggle(lotId: string) {
     setOff(now => { const next = new Set(now); if (!next.delete(lotId)) next.add(lotId); return next; });
   }
+  function mark(those: PastLot[], on: boolean) {
+    setMarked(now => { const next = new Map(now); for (const lot of those) { if (on) next.set(lot.lotId, lot); else next.delete(lot.lotId); } return next; });
+  }
   function open(lotId: string) { if (lots?.find(lot => lot.lotId === lotId)?.opens) go(`/lotes/${lotId}`); }
   if (!shown || !lots) return <main className="page narrow"><Notice>{said}</Notice>{!said && <Waiting />}</main>;
-  const { asked, page } = shown;
+  const { asked, page } = shown, able = lots.filter(takes), every = able.length > 0 && able.every(lot => marked.has(lot.lotId));
   return (
     <main className="page wide">
       <Title>{t("past.title")}</Title>
@@ -91,7 +102,9 @@ export function History({ account }: { account: OwnAccount }) {
         <Notice>{said}</Notice>
         {!lots.length ? <p role="status">{t("past.no_match", { asked })}</p> : <>
           <div className="tally"><p role="status">{page.total === 1 ? t("past.total_one") : t("past.total", { n: String(page.total) })}</p>
-            <Button onClick={() => setListing(true)}>{t("list.open")}</Button></div>
+            <div className="actions">
+              <Button main={marked.size > 0} disabled={!marked.size} onClick={() => setGathering(true)}>{marked.size ? t("gather.open", { n: String(marked.size) }) : t("gather.open_none")}</Button>
+              <Button onClick={() => setListing(true)}>{t("list.open")}</Button></div></div>
           {placed.length > 0 && <div className="where">
             <fieldset><legend>{t("past.show")}</legend>
               {placed.map(lot => <label key={lot.lotId} className="check"><input type="checkbox" checked={!off.has(lot.lotId)} onChange={() => toggle(lot.lotId)} /><span>{titleOf(lot)}</span></label>)}
@@ -99,14 +112,15 @@ export function History({ account }: { account: OwnAccount }) {
             <Suspense fallback={<section className="map" />}><HistoryMap lots={drawn} onOpen={open} /></Suspense>
           </div>}
           <div className="scroll"><table className="past">
-            <thead><tr><th scope="col">{t("past.lot")}</th><th scope="col">{t("past.finished")}</th><th scope="col" className="number">{t("past.done")}</th>
+            <thead><tr><th className="mark">{able.length > 0 && <label><input type="checkbox" checked={every} onChange={() => mark(able, !every)} aria-label={t("gather.mark_all")} /></label>}</th><th scope="col">{t("past.lot")}</th><th scope="col">{t("past.finished")}</th><th scope="col" className="number">{t("past.done")}</th>
               <th scope="col" className="number">{t("past.others")}</th><th scope="col">{t("past.folder")}</th></tr></thead>
-            <tbody>{lots.map(lot => <Row key={lot.lotId} account={account} lot={lot} onFiles={() => setFiles(lot)} onMoved={() => void look(asked)} />)}</tbody>
+            <tbody>{lots.map(lot => <Row key={lot.lotId} account={account} lot={lot} marked={marked.has(lot.lotId)} onMark={() => mark([lot], !marked.has(lot.lotId))} onFiles={() => setFiles(lot)} onMoved={() => void look(asked)} />)}</tbody>
           </table></div>
           {page.nextCursor && <div><Button busy={busy} onClick={() => void look(asked, page)}>{t("past.more", { n: String(page.total - lots.length) })}</Button></div>}
         </>}
       </>}
       {listing && <List asked={asked} total={page.total} onClose={() => setListing(false)} />}
+      {gathering && <Gather lots={[...marked.values()]} onClose={() => setGathering(false)} />}
       {files && <Files lotId={files.lotId} title={`${files.projectName} ${files.lotName}`} onClose={() => setFiles(null)} />}
     </main>
   );

@@ -4023,7 +4023,7 @@
         "EPIC-049"
       ],
       "evidence_or_test": "test_immutable_snapshots_current_view_historical_metrics",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/UX",
       "file": "REQ-EPIC-070-cada-ciclo-de-processamento-remediacao-gera-snapshot-imutavel-e-a-visao.md",
       "owning_context": "BC-016",

@@ -2835,6 +2835,61 @@ export type PostLotsLotidPhotoChoiceRequest = {
 };
 
 /**
+ * GatheredFile
+ */
+export type GatheredFile = {
+    /**
+     * De que lote é, para pedir em `/lots/{lotId}/delivery/file`; `null` na tabela, que é feita para este pedido.
+     */
+    lotId: string | null;
+    /**
+     * O nome dele no lote.
+     */
+    name: string;
+    /**
+     * O endereço dele no que se baixa.
+     */
+    target: string;
+    sizeBytes: number;
+};
+
+/**
+ * GatheredLots
+ */
+export type GatheredLots = {
+    /**
+     * As GeoTIFFs que vão.
+     */
+    photos: number;
+    /**
+     * Quantos resultados são de uma fotografia que já está em outro dos lotes marcados.
+     */
+    repeated: number;
+    files: Array<GatheredFile>;
+};
+
+/**
+ * GetLotHistoryDeliveryResponse
+ */
+export type GetLotHistoryDeliveryResponse = {
+    data: GatheredLots;
+};
+
+/**
+ * GetLotHistoryDeliveryZipResponse
+ *
+ * Os arquivos de `GatheredLots`, num zip.
+ */
+export type GetLotHistoryDeliveryZipResponse = Blob | File;
+
+/**
+ * GetLotHistoryDeliveryTableResponse
+ *
+ * Uma linha por foto do que se baixa, com o lote de onde veio.
+ */
+export type GetLotHistoryDeliveryTableResponse = Blob | File;
+
+/**
  * GetLotsLotidDeliveryZipResponse
  *
  * A pasta de saída inteira, num zip.
@@ -8378,6 +8433,168 @@ export type GetLotHistoryListResponses = {
 };
 
 export type GetLotHistoryListResponse2 = GetLotHistoryListResponses[keyof GetLotHistoryListResponses];
+
+export type GetLotHistoryDeliveryData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Os lotes marcados; repete-se o parâmetro. Todos terminados e com a pasta no lugar.
+         */
+        lot: Array<string>;
+        /**
+         * `best`, uma de cada fotografia, a melhor entre os marcados; `all`, todas, cada lote na sua pasta.
+         */
+        photos?: 'best' | 'all';
+    };
+    url: '/lot-history/delivery';
+};
+
+export type GetLotHistoryDeliveryErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotHistoryDeliveryError = GetLotHistoryDeliveryErrors[keyof GetLotHistoryDeliveryErrors];
+
+export type GetLotHistoryDeliveryResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotHistoryDeliveryResponse;
+};
+
+export type GetLotHistoryDeliveryResponse2 = GetLotHistoryDeliveryResponses[keyof GetLotHistoryDeliveryResponses];
+
+export type GetLotHistoryDeliveryZipData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Os lotes marcados; repete-se o parâmetro. Todos terminados e com a pasta no lugar.
+         */
+        lot: Array<string>;
+        /**
+         * `best`, uma de cada fotografia, a melhor entre os marcados; `all`, todas, cada lote na sua pasta.
+         */
+        photos?: 'best' | 'all';
+    };
+    url: '/lot-history/delivery/zip';
+};
+
+export type GetLotHistoryDeliveryZipErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotHistoryDeliveryZipError = GetLotHistoryDeliveryZipErrors[keyof GetLotHistoryDeliveryZipErrors];
+
+export type GetLotHistoryDeliveryZipResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotHistoryDeliveryZipResponse;
+};
+
+export type GetLotHistoryDeliveryZipResponse2 = GetLotHistoryDeliveryZipResponses[keyof GetLotHistoryDeliveryZipResponses];
+
+export type GetLotHistoryDeliveryTableData = {
+    body?: never;
+    path?: never;
+    query: {
+        /**
+         * Os lotes marcados; repete-se o parâmetro. Todos terminados e com a pasta no lugar.
+         */
+        lot: Array<string>;
+        /**
+         * `best`, uma de cada fotografia, a melhor entre os marcados; `all`, todas, cada lote na sua pasta.
+         */
+        photos?: 'best' | 'all';
+    };
+    url: '/lot-history/delivery/table';
+};
+
+export type GetLotHistoryDeliveryTableErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotHistoryDeliveryTableError = GetLotHistoryDeliveryTableErrors[keyof GetLotHistoryDeliveryTableErrors];
+
+export type GetLotHistoryDeliveryTableResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotHistoryDeliveryTableResponse;
+};
+
+export type GetLotHistoryDeliveryTableResponse2 = GetLotHistoryDeliveryTableResponses[keyof GetLotHistoryDeliveryTableResponses];
 
 export type GetLotsLotidResultData = {
     body?: never;

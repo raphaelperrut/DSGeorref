@@ -38,6 +38,9 @@
 | `DELETE` | `/lots/{lotId}` | `delete_lots_lotid` | `—` | `DeleteLotsLotidResponse` | `lot:delete` | `FROZEN` |
 | `GET` | `/lot-history` | `get_lot_history` | `—` | `GetLotHistoryResponse` | `lot_history:read` | `FROZEN` |
 | `GET` | `/lot-history/list` | `get_lot_history_list` | `—` | `GetLotHistoryListResponse` | `lot_history:read` | `FROZEN` |
+| `GET` | `/lot-history/delivery` | `get_lot_history_delivery` | `—` | `GetLotHistoryDeliveryResponse` | `lot:read` | `FROZEN` |
+| `GET` | `/lot-history/delivery/zip` | `get_lot_history_delivery_zip` | `—` | `GetLotHistoryDeliveryZipResponse` | `lot:read` | `FROZEN` |
+| `GET` | `/lot-history/delivery/table` | `get_lot_history_delivery_table` | `—` | `GetLotHistoryDeliveryTableResponse` | `lot:read` | `FROZEN` |
 | `GET` | `/lots/{lotId}/result` | `get_lots_lotid_result` | `—` | `GetLotsLotidResultResponse` | `lot:read` | `FROZEN` |
 | `GET` | `/lots/{lotId}/photo-image` | `get_lots_lotid_photo_image` | `—` | `GetLotsLotidPhotoImageResponse` | `lot:read` | `FROZEN` |
 | `GET` | `/lots/{lotId}/delivery` | `get_lots_lotid_delivery` | `—` | `GetLotsLotidDeliveryResponse` | `lot:read` | `FROZEN` |

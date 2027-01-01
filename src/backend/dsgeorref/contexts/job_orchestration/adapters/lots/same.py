@@ -6,6 +6,7 @@ from typing import Any
 from uuid import UUID
 
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Record
+from dsgeorref.contexts.job_orchestration.domain.lots.current import photograph
 from psycopg.types.json import Jsonb
 
 from .found import PostgresFound
@@ -40,12 +41,6 @@ def _made(row: Record | None) -> tuple[Any, ...] | None:
     return (*told, *(row["facts"][n] for n in SAME))
 
 
-def _photograph(facts: Record) -> str | None:
-    links = (facts.get("origin") or {}).get("links", [])
-    wanted = (k["sha256"] for k in links if (k["step"], k["role"]) == ("render", "target"))
-    return next(wanted, None)
-
-
 class PostgresSame(PostgresFound):
     def add_results(self, lot_id: UUID, photos: Sequence[Record]) -> None:
         """What is new or came out another way is one more line; the ones before stay."""
@@ -56,7 +51,7 @@ class PostgresSame(PostgresFound):
         last = {row["photo"]: row for row in self._rows(query, lot_id)}
         new: list[tuple[Any, ...]] = []
         for facts in photos:
-            sha256 = _photograph(facts)
+            sha256 = photograph(facts)
             if sha256 is None or facts["state"] == "none":
                 continue
             measured = {name: facts.get(name) for name in MEASURES}
