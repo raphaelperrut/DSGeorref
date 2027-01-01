@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.34.0
+  version: 2.35.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -11374,6 +11374,222 @@ paths:
             schema:
               $ref: '#/components/schemas/PutAdminServerRequest'
       x-bounded-context: BC-015
+  /admin/scenes:
+    get:
+      tags:
+      - API-010
+      summary: Admin Scenes
+      operationId: get_admin_scenes
+      x-contract-status: FROZEN
+      x-required-permission: server:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetAdminScenesResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      x-bounded-context: BC-015
+  /admin/scenes/{sceneId}:
+    delete:
+      tags:
+      - API-010
+      summary: Admin Scenes Sceneid
+      operationId: delete_admin_scenes_sceneid
+      x-contract-status: FROZEN
+      x-required-permission: server:update
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - conflict
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteAdminScenesSceneidResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '409':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                conflict:
+                  value:
+                    type: https://dsgeorref.local/problems/conflict
+                    title: conflict
+                    status: 409
+                    code: conflict
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: sceneId
+        in: path
+        required: true
+        description: O nome da cena no catálogo de onde veio.
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$
+      x-bounded-context: BC-015
   /projects/{projectId}/lots:
     post:
       tags:
@@ -19018,6 +19234,115 @@ components:
       required:
       - account
       - password
+    SceneLot:
+      type: object
+      title: SceneLot
+      additionalProperties: false
+      description: Um lote que existe e usa a cena.
+      properties:
+        lotId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          description: '`null` quando a pasta não é de um lote do sistema.'
+        name:
+          type: string
+          description: O nome do lote; sem ele no sistema, o endereço da pasta.
+        projectName:
+          type:
+          - string
+          - 'null'
+      required:
+      - lotId
+      - name
+      - projectName
+    StoredScene:
+      type: object
+      title: StoredScene
+      additionalProperties: false
+      properties:
+        sceneId:
+          type: string
+        sourceId:
+          type: string
+          description: A fonte, como `cbers4a-wpm-pan` ou `landsat-tm`.
+        acquiredOn:
+          type:
+          - string
+          - 'null'
+          format: date
+        sizeBytes:
+          type: integer
+          minimum: 0
+        attribution:
+          type: string
+        lastUsedAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        lots:
+          type: array
+          description: Os lotes que a usam. Vazio, sai sozinha se faltar disco.
+          items:
+            $ref: '#/components/schemas/SceneLot'
+      required:
+      - sceneId
+      - sourceId
+      - acquiredOn
+      - sizeBytes
+      - attribution
+      - lastUsedAt
+      - lots
+    StoredScenes:
+      type: object
+      title: StoredScenes
+      additionalProperties: false
+      description: As cenas de satélite que os lotes baixaram, guardadas para os próximos.
+      properties:
+        sizeBytes:
+          type: integer
+          minimum: 0
+        scenes:
+          type: array
+          items:
+            $ref: '#/components/schemas/StoredScene'
+      required:
+      - sizeBytes
+      - scenes
+    SceneRemoval:
+      type: object
+      title: SceneRemoval
+      additionalProperties: false
+      properties:
+        freedBytes:
+          type: integer
+          minimum: 0
+        filesLeft:
+          type: boolean
+          description: Algum arquivo estava aberto ou em uso e ficou.
+      required:
+      - freedBytes
+      - filesLeft
+    GetAdminScenesResponse:
+      type: object
+      title: GetAdminScenesResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/StoredScenes'
+      required:
+      - data
+    DeleteAdminScenesSceneidResponse:
+      type: object
+      title: DeleteAdminScenesSceneidResponse
+      additionalProperties: false
+      properties:
+        data:
+          $ref: '#/components/schemas/SceneRemoval'
+      required:
+      - data
     ServerFolder:
       type: object
       title: ServerFolder
@@ -20028,9 +20353,16 @@ components:
         sizeBytes:
           type: integer
           minimum: 0
+          description: O que o disco ganha se eles forem apagados.
+        keptBytes:
+          type: integer
+          minimum: 0
+          description: O que continua no disco porque também tem nome fora da pasta do lote, como as cenas
+            de satélite guardadas para os próximos.
       required:
       - path
       - sizeBytes
+      - keptBytes
     Removed:
       type: object
       title: Removed

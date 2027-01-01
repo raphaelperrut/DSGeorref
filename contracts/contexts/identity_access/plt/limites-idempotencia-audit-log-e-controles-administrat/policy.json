@@ -4,7 +4,7 @@
   "owner": "BC-002",
   "http": {
     "authority": "contracts/http/openapi.yaml",
-    "version": "2.34.0",
+    "version": "2.35.0",
     "operations": {
       "get_admin_health": "admin_health:read",
       "get_admin_readiness": "admin_readiness:read",
@@ -16,7 +16,9 @@
       "post_admin_accounts": "account:create",
       "post_admin_accounts_accountid_password": "account:reset_password",
       "get_admin_server": "server:read",
-      "put_admin_server": "server:update"
+      "put_admin_server": "server:update",
+      "get_admin_scenes": "server:read",
+      "delete_admin_scenes_sceneid": "server:update"
     }
   },
   "own_account": {
