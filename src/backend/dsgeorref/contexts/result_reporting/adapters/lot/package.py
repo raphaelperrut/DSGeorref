@@ -6,7 +6,8 @@ Lote 6, ADR-084): the packages of a delivered lot.
 
 `entrega` is the whole delivery as a folder: the GeoTIFFs in EPSG:4674, every photo with the
 address of its original (--photos, or --root and the manifests), why the others have no file, and
-the label of the box of photographs, called by --title (EPIC-034, ADR-085). With --review, what
+the label of the box of photographs, called by --title (EPIC-034, ADR-085), and the heat map, when
+`lot-heat` measured the photos (EPIC-038, ADR-094). With --review, what
 people decided (`lot-review` 1.0.0): the refused photos go to a folder of their own (EPIC-035);
 `resumo`, `tecnico`, `visualizacao` and `reproducao` are zips with a part of it. Every one has
 LICENCAS.txt and `pacote.json` (`lot-package`): its files with their SHA-256, the report of
@@ -27,6 +28,7 @@ from typing import Any
 
 from dsgeorref.contexts.artifact_provenance.adapters.provenance.tracing import beside
 from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs, packaging, superseded
+from dsgeorref.contexts.result_reporting.adapters.lot.heat import heat_map
 from dsgeorref.contexts.result_reporting.adapters.lot.originals import originals
 from dsgeorref.contexts.result_reporting.adapters.lot.packaging import Item
 from dsgeorref.contexts.result_reporting.adapters.lot.readme import END, read_lot
@@ -154,6 +156,7 @@ def _parts(
         "tables": [*listed, Item("fotos.geojson", text)],
         "undelivered": alone,
         "label": _label(options),
+        "heat": heat_map(final, lot, review),
         "previews": _tree(Path(options["previews"]), "fotos/") if options.get("previews") else [],
         "mosaic": [Item(f"mosaico/{p.parent.name}.jpg", p) for p in drawn],
         "profiles": _named([Path(u) for u in options.get("used") or ()], "perfis"),

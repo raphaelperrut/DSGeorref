@@ -25,6 +25,7 @@ from typing import Any
 
 from dsgeorref.contexts.result_reporting.adapters.lot import history, inputs
 from dsgeorref.contexts.result_reporting.adapters.lot.mosaic import NAME, mosaic
+from dsgeorref.contexts.result_reporting.domain.lot import heat
 from dsgeorref.contexts.result_reporting.domain.lot import history as told_before
 from dsgeorref.contexts.result_reporting.domain.lot.page import facts, page
 from dsgeorref.contexts.result_reporting.domain.lot.readme import Delivered, Lot, text
@@ -117,6 +118,7 @@ def _photo(
             reference=reference(pair)["name"],
             matcher=matcher.get("matcher_id"),
             inlier_ratio=(metrics.get("inlier_ratio") or {}).get("value"),
+            **heat.figures(inputs.deformation(final, base)),
         ),
         report,
         matcher,

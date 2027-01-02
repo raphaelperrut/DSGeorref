@@ -66,6 +66,8 @@ def _photo(photo: Delivered, skip: int, dates: Mapping[str, Any]) -> dict[str, A
         "camera_px": photo.camera_px,
         "neighbours_m": photo.neighbours_m,
         "reference": photo.reference,
+        "stretch_pct": photo.stretch_pct,
+        "worst_m": photo.worst_m,
     }
 
 
