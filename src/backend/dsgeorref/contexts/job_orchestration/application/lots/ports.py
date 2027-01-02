@@ -53,6 +53,7 @@ class FoundStore(Protocol):
     """The history of the lots (EPIC-037)."""
 
     def finished_projects(self) -> list[UUID]: ...
+    def existing(self) -> list[Record]: ...
     def search(
         self,
         projects: Sequence[Project],

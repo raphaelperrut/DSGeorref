@@ -67,13 +67,18 @@ def test_in_windows_every_disk_that_answers_is_offered(monkeypatch, tmp_path):
     assert [str(d) for d in disks.disks(tmp_path)] == ["E:\\", "C:\\", "F:\\"]
 
 
-@pytest.mark.parametrize(("copied", "missing"), [(0, 0), (30, 0), (60, 10)])
-def test_the_copy_counts_in_the_space_of_the_output_disk(monkeypatch, tmp_path, copied, missing):
+@pytest.mark.parametrize(
+    ("copied", "spare", "missing"), [(0, 0, 0), (30, 0, 0), (60, 0, 10), (60, 5, 5), (60, 10, 0)]
+)
+def test_the_copy_counts_in_the_space_of_the_output_disk(
+    monkeypatch, tmp_path, copied, spare, missing
+):
+    """And so does what leaves by itself when a lot does not fit (ADR-093 D4)."""
     disk = {"disk": str(tmp_path), "free_bytes": 200, "reserve_bytes": 50, "peak_likely": 100,
             "stays_likely": 40, "verdict": "fits", "missing_bytes": 0}  # fmt: skip
     report = json.dumps({"disks": [disk], "memory": {"verdict": "fits"}})
     monkeypatch.setattr(lots.subprocess, "run", lambda *_, **__: SimpleNamespace(stdout=report))
-    found = lots.needed(tmp_path, [], tmp_path, copied)
+    found = lots.needed(tmp_path, [], tmp_path, copied, spare)
     assert found == {"fits": not missing, "needed": 100 + copied, "stays": 40,
                      "missing": missing, "enough_memory": True}  # fmt: skip
 

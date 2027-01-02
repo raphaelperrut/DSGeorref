@@ -125,6 +125,7 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
 .signin .button { min-height: 48px; }
 
 .scroll { overflow-x: auto; }
+.kept th small { display: block; font-weight: 400; color: var(--muted); } .kept .number { text-align: right; white-space: nowrap; } .plain-list { list-style: none; margin: 0; padding: 0; } .plain-list li { padding: 2px 0; }
 table { width: 100%; min-width: 620px; border-collapse: separate; border-spacing: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; overflow: clip; text-align: left; }
 th, td { padding: 8px 22px; border-bottom: 1px solid var(--soft); height: 60px; }
 thead th { background: var(--head); border-color: var(--line); height: auto; padding-block: 12px; }

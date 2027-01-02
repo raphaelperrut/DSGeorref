@@ -71,6 +71,8 @@ Um lote feito fora do servidor, com os roteiros de `infra/lots`, entra pronto co
 
 As cenas que um lote baixa ficam em `cenas-guardadas`, na pasta de saída, e servem aos próximos lotes da mesma região. Na pasta do lote elas aparecem também, sem ocupar de novo. Antes de usar uma, o sistema confere se ela não se estragou; se for o caso, baixa de novo. Não mude nem apague nada nessa pasta à mão.
 
+Em Administração, a lista mostra o tamanho de cada cena e os lotes que a usam, e deixa apagar. Se um lote não couber no disco, as que nenhum lote usa saem sozinhas, só o necessário. Apagar um lote com os arquivos não apaga as cenas.
+
 Para aproveitar as cenas que os lotes anteriores já baixaram, uma vez só, sem lote rodando:
 
 ```powershell

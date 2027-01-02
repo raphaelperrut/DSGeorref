@@ -29,7 +29,8 @@ def register(app: FastAPI, removal: Removal, web: WebResponses) -> None:
     def files(request: Request, lotId: UUID) -> JSONResponse:
         def told() -> dict[str, Any]:
             found = removal.files(Caller(request, False), lotId)
-            return {"path": found["path"], "sizeBytes": found["bytes"]}
+            return {"path": found["path"], "sizeBytes": found["bytes"],
+                    "keptBytes": found["kept"]}  # fmt: skip
 
         return answer(told)
 

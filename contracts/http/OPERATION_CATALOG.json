@@ -2521,6 +2521,66 @@
       "bounded_context_name": "Release, Instalação e Supply Chain"
     },
     {
+      "api_id": "API-010",
+      "api_name": "Administração e operação",
+      "domain": "PLT",
+      "method": "GET",
+      "path": "/admin/scenes",
+      "authorization": "Política central server-side",
+      "idempotency": "Não aplicável",
+      "response": "JSON tipado ou `application/problem+json`",
+      "operation_id": "get_admin_scenes",
+      "mutating": false,
+      "success_status": 200,
+      "request_schema": null,
+      "response_schema": "GetAdminScenesResponse",
+      "resource_schema": "StoredScenes",
+      "permission": "server:read",
+      "error_codes": [
+        "validation_failed",
+        "unauthorized",
+        "forbidden",
+        "rate_limited",
+        "internal_error"
+      ],
+      "contract_status": "FROZEN",
+      "specific_contract": true,
+      "contract_file": "contracts/http/operations/get_admin_scenes.md",
+      "bounded_context": "BC-015",
+      "bounded_context_name": "Release, Instalação e Supply Chain"
+    },
+    {
+      "api_id": "API-010",
+      "api_name": "Administração e operação",
+      "domain": "PLT",
+      "method": "DELETE",
+      "path": "/admin/scenes/{sceneId}",
+      "authorization": "Política central server-side",
+      "idempotency": "Não aplicável",
+      "response": "JSON tipado ou `application/problem+json`",
+      "operation_id": "delete_admin_scenes_sceneid",
+      "mutating": true,
+      "success_status": 200,
+      "request_schema": null,
+      "response_schema": "DeleteAdminScenesSceneidResponse",
+      "resource_schema": "SceneRemoval",
+      "permission": "server:update",
+      "error_codes": [
+        "validation_failed",
+        "unauthorized",
+        "forbidden",
+        "not_found",
+        "conflict",
+        "rate_limited",
+        "internal_error"
+      ],
+      "contract_status": "FROZEN",
+      "specific_contract": true,
+      "contract_file": "contracts/http/operations/delete_admin_scenes_sceneid.md",
+      "bounded_context": "BC-015",
+      "bounded_context_name": "Release, Instalação e Supply Chain"
+    },
+    {
       "api_id": "API-005",
       "api_name": "Jobs, attempts e progresso",
       "domain": "JOB",
@@ -3609,5 +3669,5 @@
       "bounded_context_name": "Orquestração de Jobs e Recursos"
     }
   ],
-  "baseline_version": "2.34.0"
+  "baseline_version": "2.35.0"
 }

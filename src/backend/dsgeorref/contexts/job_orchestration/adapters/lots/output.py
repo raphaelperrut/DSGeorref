@@ -97,11 +97,12 @@ def counts(output: Path) -> tuple[int | None, int | None]:
 
 
 def scenes(output: Path) -> list[Path]:
-    """The CBERS images of the lot, once all of them are here."""
+    """The CBERS images of the lot that are here. The file that names them is only written when
+    the last one arrived; one may leave later, by order of a person (ADR-093 D4)."""
     found = _document(output / SCENES)
     named = found.get("references") if isinstance(found, dict) else None
     paths = [Path(str(p)) for p in named] if isinstance(named, list) else []
-    return paths if all(p.is_file() for p in paths) else []
+    return [p for p in paths if p.is_file()]
 
 
 def _sizes(output: Path) -> dict[str, tuple[int, int]]:

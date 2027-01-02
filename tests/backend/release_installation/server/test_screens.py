@@ -179,14 +179,19 @@ def test_accounts_are_only_the_administrators_and_a_password_is_shown_once(serve
         ("POST", f"/admin/accounts/{ana_id}/password", None),
         ("GET", "/admin/server", None),
         ("PUT", "/admin/server", paths),
+        ("GET", "/admin/scenes", None),
+        ("DELETE", "/admin/scenes/CENA", None),
     ):
         assert ana.api(method, path, sent)[0] == 403, path
         assert Person(server).api(method, path, sent)[0] == 401, path
+    assert admin.api("GET", "/admin/scenes")[1] == {"data": {"sizeBytes": 0, "scenes": []}}
+    assert admin.api("DELETE", "/admin/scenes/CENA")[0] == 404
     # a page of another site changes nothing, even with the cookie
     for forged in ({"X-CSRF-Token": "x" * 43}, {"Origin": "https://outro"},
                    {"Sec-Fetch-Site": "cross-site"}):  # fmt: skip
         assert admin.api("POST", f"/admin/accounts/{ana_id}/password", **forged)[0] == 403
         assert admin.api("PUT", "/admin/server", paths, **forged)[0] == 403
+        assert admin.api("DELETE", "/admin/scenes/CENA", **forged)[0] == 403
         assert ana.change(temporary, OTHER, **forged)[0] == 403
 
     listed = admin.api("GET", "/admin/accounts")[1]["items"]

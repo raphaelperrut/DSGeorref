@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 from uuid import UUID
 
+from . import scenes_http
 from .disks import FolderWindow, disks, same_computer
 from .http import ServerDesk, graphics_card
 
@@ -71,9 +72,12 @@ def most_apart() -> float:
     return float(json.loads(BESIDE.read_text(encoding="utf-8"))["max_mismatch_m"])
 
 
-def needed(photos: Path, asked: list[str], output: Path, copied: int) -> dict[str, Any] | None:
+def needed(
+    photos: Path, asked: list[str], output: Path, copied: int, spare: int = 0
+) -> dict[str, Any] | None:
     """The same count the scripts make before they begin (`lote-cabe.ps1`, EPIC-103), and the
-    copy of photos that are on another disk, which stays in the output's until the lot ends."""
+    copy of photos that are on another disk, which stays in the output's until the lot ends.
+    `spare`: what the lot frees there by itself when it does not fit (ADR-093 D4)."""
     kept = {k: v for k, v in os.environ.items() if not k.upper().startswith("DSGEOREF_")}
     command = [sys.executable, "-m", "dsgeorref", "ops", "lot-preflight", str(photos),
                "--profile", str(BUDGET), *asked]  # fmt: skip
@@ -86,11 +90,11 @@ def needed(photos: Path, asked: list[str], output: Path, copied: int) -> dict[st
         disks, memory = report["disks"], report["memory"]
         disk = output.stat().st_dev
         for d in disks:
-            if copied and os.stat(d["disk"]).st_dev == disk:
+            if (copied or spare) and os.stat(d["disk"]).st_dev == disk:
                 d["peak_likely"] += copied
+                d["free_bytes"] += spare
                 d["missing_bytes"] = d["peak_likely"] + d["reserve_bytes"] - d["free_bytes"]
-                if d["missing_bytes"] > 0:
-                    d["verdict"] = "does_not_fit"
+                d["verdict"] = "does_not_fit" if d["missing_bytes"] > 0 else "fits"
     except (OSError, subprocess.SubprocessError, ValueError, KeyError):
         return None  # the count is a help: the lot can still be made
     short = [d["missing_bytes"] for d in disks if d["verdict"] == "does_not_fit"]
@@ -180,7 +184,8 @@ class Installation:
         new = Path(paths["output"]) / "lote-a-conferir"  # it only says the disk: never made
         asked = ["--search", new / "onde", "--analysis", paths["analysis"]]
         asked += ["--scenes", new / "cbers", "--cascade", new / "cascata", "--gsd-m", gsd_m]
-        return needed(photos, [str(x) for x in asked], Path(paths["output"]), copied)
+        spare = scenes_http.idle_bytes(paths["output"])
+        return needed(photos, [str(x) for x in asked], Path(paths["output"]), copied, spare)
 
     def names(self, projects: Sequence[UUID]) -> Mapping[UUID, str]:
         with self.composition.contexts[WORKSPACE].uow() as store:
@@ -293,6 +298,7 @@ def register(api: Any, desk: ServerDesk, composition: Any, web: Any) -> Any:
         uow, authorizer, disk.measure, disk.remove
     )
     import_module(f"{adapters}.lots.removal_http").register(api, around.removal, web)
+    scenes_http.register(api, scenes_http.SceneDesk(desk, uow, around.names), web)
     composition.contexts[WORKSPACE].projects.leaving = around.leave
     around.keep_roots()
     desk.moved = around.keep_roots

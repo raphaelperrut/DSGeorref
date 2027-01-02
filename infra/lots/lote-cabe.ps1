@@ -41,6 +41,7 @@ if ($Cenas) { $Argumentos += @("--scenes", $Cenas) }
 if ($Cascata) { $Argumentos += @("--cascade", $Cascata) }
 if ($Posicoes) { $Argumentos += @("--positions", $Posicoes) }
 elseif ($GsdFoto -gt 0) { $Argumentos += @("--gsd-m", $GsdFoto.ToString($Cultura)) }
+if ($env:DSGEOREF_SCENE_STORE) { $Argumentos += @("--store", $env:DSGEOREF_SCENE_STORE) }
 if ($ReservaGB -ge 0) { $Argumentos += @("--reserve-gb", $ReservaGB.ToString($Cultura)) }
 
 function GB([double]$Bytes) { return ($Bytes / 1GB).ToString("0.0", $Cultura).Replace(".", ",") }
@@ -55,6 +56,20 @@ if ($codigo -ne 0 -and $codigo -ne 3) {
     return
 }
 $r = $texto | ConvertFrom-Json
+if ($codigo -eq 3 -and $env:DSGEOREF_SCENE_STORE) {
+    # falta disco: saem as cenas guardadas que nenhum lote usa, e só o necessário (ADR-093 D4)
+    $ganhou = 0
+    foreach ($d in @($r.disks | Where-Object { $_.verdict -eq "does_not_fit" })) {
+        $saiu = & .venv\Scripts\python -m dsgeorref ops scene-store-free $env:DSGEOREF_SCENE_STORE --bytes $d.missing_bytes --disk $d.disk | Out-String
+        if ($LASTEXITCODE -eq 0) { $ganhou += ($saiu | ConvertFrom-Json).freed_bytes }
+    }
+    if ($ganhou -gt 0) {
+        Write-Host "   faltava espaço: saíram cenas guardadas que nenhum lote usa, $(GB $ganhou) GB"
+        $texto = & .venv\Scripts\python -m dsgeorref ops lot-preflight @Argumentos | Out-String
+        $codigo = $LASTEXITCODE
+        $r = $texto | ConvertFrom-Json
+    }
+}
 Write-Host "   $($r.photos) fotos"
 foreach ($d in $r.disks) {
     Write-Host "   disco $($d.disk) precisa de $(GB $d.peak_likely) GB (até $(GB $d.peak_high)); ficam $(GB $d.stays_likely) no fim; livres $(GB $d.free_bytes), com reserva de $(GB $d.reserve_bytes)"

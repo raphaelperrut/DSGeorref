@@ -2487,7 +2487,7 @@
         "EPIC-061"
       ],
       "evidence_or_test": "test_content_addressed_cache_license_retention_lineage_gc",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Data/Providers",
       "file": "REQ-CAC-001-cache-externo-e-enderecado-por-conteudo-deduplicado-governado-por-licenc.md",
       "owning_context": "BC-013",

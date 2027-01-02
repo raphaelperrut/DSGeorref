@@ -2863,6 +2863,18 @@
     "arg.store_lots": {
       "en": "folders with lots, or of a lot",
       "pt-BR": "pastas com lotes, ou de um lote"
+    },
+    "cmd.ops.scene-store-free": {
+      "en": "make room by deleting kept scenes that no lot uses (EPIC-061)",
+      "pt-BR": "abrir espaço apagando cenas guardadas que nenhum lote usa (EPIC-061)"
+    },
+    "arg.store_bytes": {
+      "en": "how many bytes are wanted",
+      "pt-BR": "quantos bytes são precisos"
+    },
+    "arg.store_disk": {
+      "en": "only if the scenes are on the disk of this folder",
+      "pt-BR": "só se as cenas estão no disco desta pasta"
     }
   },
   "argparse": {

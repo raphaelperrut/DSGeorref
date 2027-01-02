@@ -24,6 +24,8 @@
 | `POST` | `/admin/accounts/{accountId}/password` | `post_admin_accounts_accountid_password` | `—` | `PostAdminAccountsAccountidPasswordResponse` | `account:reset_password` | `FROZEN` |
 | `GET` | `/admin/server` | `get_admin_server` | `—` | `GetAdminServerResponse` | `server:read` | `FROZEN` |
 | `PUT` | `/admin/server` | `put_admin_server` | `PutAdminServerRequest` | `PutAdminServerResponse` | `server:update` | `FROZEN` |
+| `GET` | `/admin/scenes` | `get_admin_scenes` | `—` | `GetAdminScenesResponse` | `server:read` | `FROZEN` |
+| `DELETE` | `/admin/scenes/{sceneId}` | `delete_admin_scenes_sceneid` | `—` | `DeleteAdminScenesSceneidResponse` | `server:update` | `FROZEN` |
 
 ## Invariantes
 

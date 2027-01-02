@@ -47,7 +47,11 @@ def test_a_deleted_lot_leaves_the_screens_and_its_name_is_free(desk, removal):
     lot, folder = _made(desk)
     told = removal.files(desk.raphael, lot)
     size = 1000 + (folder / "pedido.json").stat().st_size
-    assert told == {"path": str(folder), "bytes": size}  # a file with two names counts once
+    assert told == {
+        "path": str(folder),
+        "bytes": size,
+        "kept": 0,
+    }  # a file with two names counts once
     assert removal.lot(desk.raphael, lot, files=False)
     assert folder.is_dir()  # the person did not ask for the files
     with desk.uow() as store:
@@ -69,7 +73,7 @@ def test_the_files_go_when_asked_and_the_photographs_never(desk, removal):
     kept = desk.around.root / "cena-guardada.tif"  # a scene kept for the next lots (ADR-093)
     kept.write_bytes(b"x" * 1000)
     (folder / "cena.tif").hardlink_to(kept)
-    assert measure(str(folder)) == size  # it does not come back with the folder
+    assert measure(str(folder)) == (size[0], 1000)  # it does not come back with the folder
     assert removal.lot(desk.raphael, lot, files=True)
     assert not folder.parent.exists() and kept.stat().st_size == 1000
     assert not folder.parent.exists() and (desk.around.root / "fotos/f0.TIF").exists()
@@ -85,8 +89,8 @@ def test_the_files_go_when_asked_and_the_photographs_never(desk, removal):
     assert measure(str(folder)) is None and not remove(row, [])
     brought, folder = _made(desk, name="Lote 3")
     (folder / "pedido.json").write_text(json.dumps(order))
-    assert removal.files(desk.raphael, brought) == {"path": None, "bytes": 0}
-    assert remove({**row, "output_path": None}, []) and measure(None) == 0
+    assert removal.files(desk.raphael, brought) == {"path": None, "bytes": 0, "kept": 0}
+    assert remove({**row, "output_path": None}, []) and measure(None) == (0, 0)
 
 
 def test_only_a_stopped_lot_and_only_by_who_changes_the_project(desk, removal):

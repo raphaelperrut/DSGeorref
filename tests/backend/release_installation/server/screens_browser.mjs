@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, readFileSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname } from "node:path";
 
@@ -580,6 +580,52 @@ try {
   await page.getByRole("link", { name: "Projetos" }).click();
   await heading(page, "Projetos");
 
+  // The satellite scenes kept for the next lots (EPIC-061, ADR-093): only the administrator.
+  const scene = "CBERS_4A_WPM_20200608_207_135_L4", image = `${folder}/cbers/cenas/${scene}/${scene}_BAND0.tif`;
+  const keep = lot => {
+    mkdirSync(dirname(image), { recursive: true });
+    writeFileSync(image, Buffer.alloc(3_000_000, 7));
+    execFileSync(PYTHON, ["-c", `import sys
+from pathlib import Path
+from dsgeorref_geo.contexts.reference_discovery.adapters.scene_search.storing import SceneStore
+from dsgeorref_geo.contexts.reference_discovery.adapters.sources.indexing import file_sha256
+store, image, scene, lot = sys.argv[1:]
+rights = dict(license="livre", redistribution="allowed", attribution="INPE", commercial_use="allowed", share_alike=False, cache="allowed", transformation="allowed", valid_until="2999-01-01")
+about = dict(url="https://data.inpe.br/" + Path(image).name, file=Path(image).name, scene_id=scene, source_id="cbers4a-wpm-pan", provider_id="inpe-bdc", class_id="cbers4a-wpm-l4-pan")
+assert SceneStore(Path(store), lot).keep(Path(image), about, rights, file_sha256(Path(image)))`, `${OUTPUT}/cenas-guardadas`, image, scene, lot], { env: { ...process.env, PYTHONPATH: "src/backend:src/geo:src/ai" } });
+  };
+  const administration = async () => {
+    await page.getByRole("link", { name: /^Minha conta/ }).click();
+    await page.getByRole("link", { name: "Abrir" }).click();
+    await page.getByRole("heading", { name: "Cenas de satélite guardadas" }).waitFor();
+  };
+  await administration();
+  await page.getByText("Nenhuma ainda. As que os lotes baixarem aparecem aqui.").waitFor();
+  keep(JSON.parse(readFileSync(`${folder}/pedido.json`)).Lote);
+  await page.reload();
+  await page.getByText("1 cena, 3 MB").waitFor();
+  const row = page.getByRole("row").filter({ hasText: scene });
+  await row.getByText("CBERS-4A, 08/06/2020").waitFor();
+  await shot(page, "cenas-guardadas");
+  await button(page, `Apagar a cena ${scene}`).click();
+  await page.getByText("Estes lotes usam a cena:").waitFor();
+  await shot(page, "apagar-cena-em-uso");
+  await button(page.getByRole("dialog"), "Apagar cena").click();
+  await page.getByText("Cena apagada. O disco ganhou 3 MB.").waitFor();
+  await page.getByText("Nenhuma ainda.").waitFor();
+  assert.equal(existsSync(image), false);
+  keep(JSON.parse(readFileSync(`${folder}/pedido.json`)).Lote);
+  await page.reload();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await row.getByRole("link", { name: "Campo Grande, Lote 1" }).waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await shot(page, "cenas-guardadas-celular");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await row.getByRole("link", { name: "Campo Grande, Lote 1" }).click();
+  await button(page, "Baixar lote").waitFor();
+  await page.getByRole("link", { name: "Projetos" }).click();
+  await heading(page, "Projetos");
+
   // Deleting: only who changes the project, asked twice, and the files only when it is said.
   await phone.getByRole("link", { name: /^Lote 1/ }).click();
   await heading(phone, "Lote 1: 4 de 7 georreferenciadas");
@@ -588,12 +634,22 @@ try {
   await button(page, "Apagar lote").click();
   await page.getByText("Apagar também os arquivos gerados no disco (").waitFor();
   assert.equal(await page.getByRole("checkbox").isChecked(), false);
-  await shot(page, "apagar-lote");
+  assert.equal(await page.getByText(/^As fotos originais nunca são apagadas.*cenas/).count(), 0);
   await page.getByRole("checkbox").check();
+  await page.getByText("As cenas de satélite (3 MB) continuam guardadas para os próximos lotes.").waitFor();
+  await shot(page, "apagar-lote");
   await button(page.getByRole("dialog"), "Apagar lote").click();
   await heading(page, "Projetos");
   await page.getByText("Nenhum lote ainda.").waitFor();
-  assert.equal(readdirSync(OUTPUT).length, 0);
+  assert.deepEqual(readdirSync(OUTPUT), ["cenas-guardadas"]);
+  await administration();
+  await row.getByText("Nenhum", { exact: true }).waitFor();
+  await button(page, `Apagar a cena ${scene}`).click();
+  assert.equal(await page.getByText("Estes lotes usam a cena:").count(), 0);
+  await button(page.getByRole("dialog"), "Apagar cena").click();
+  await page.getByText("Cena apagada. O disco ganhou 3 MB.").waitFor();
+  await page.getByRole("link", { name: "Projetos" }).click();
+  await heading(page, "Projetos");
   await page.getByRole("link", { name: "Editar o projeto Campo Grande" }).click();
   await button(page, "Apagar projeto").click();
   await shot(page, "apagar-projeto");
