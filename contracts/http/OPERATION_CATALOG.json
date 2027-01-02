@@ -3307,6 +3307,36 @@
       "api_name": "Jobs, attempts e progresso",
       "domain": "JOB",
       "method": "GET",
+      "path": "/lots/{lotId}/heat-map",
+      "authorization": "Política central server-side",
+      "idempotency": "Não aplicável",
+      "response": "`text/html` ou `application/problem+json`",
+      "operation_id": "get_lots_lotid_heat_map",
+      "mutating": false,
+      "success_status": 200,
+      "request_schema": null,
+      "response_schema": "GetLotsLotidHeatMapResponse",
+      "resource_schema": "GetLotsLotidHeatMapResponse",
+      "permission": "lot:read",
+      "error_codes": [
+        "validation_failed",
+        "unauthorized",
+        "forbidden",
+        "not_found",
+        "rate_limited",
+        "internal_error"
+      ],
+      "contract_status": "FROZEN",
+      "specific_contract": true,
+      "contract_file": "contracts/http/operations/get_lots_lotid_heat_map.md",
+      "bounded_context": "BC-010",
+      "bounded_context_name": "Orquestração de Jobs e Recursos"
+    },
+    {
+      "api_id": "API-005",
+      "api_name": "Jobs, attempts e progresso",
+      "domain": "JOB",
+      "method": "GET",
       "path": "/lots/{lotId}/delivery",
       "authorization": "Política central server-side",
       "idempotency": "Não aplicável",
@@ -3669,5 +3699,5 @@
       "bounded_context_name": "Orquestração de Jobs e Recursos"
     }
   ],
-  "baseline_version": "2.35.0"
+  "baseline_version": "2.36.0"
 }
