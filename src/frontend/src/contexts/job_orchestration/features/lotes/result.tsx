@@ -13,6 +13,9 @@ export const kindOf = ({ state, review }: LotResultPhoto): Kind => review?.decis
 /** Another lot of the project has a result of this photo that counts in its place. */
 const elsewhere = ({ current }: LotResultPhoto) => Boolean(current?.lotId && !current.isCurrent);
 
+/** The shape of the photo is out of what the verifier accepts (EPIC-038, ADR-094). */
+const warped = ({ deformation }: LotResultPhoto) => Boolean(deformation?.overLimit);
+
 const number = (value: number, places = 0) => value.toLocaleString(language, { maximumFractionDigits: places });
 /** 1964-07-29 as people write it; anything else is shown as it was told. */
 export function day(text: string): string {
@@ -46,6 +49,10 @@ function details(photo: LotResultPhoto): [string, string][] {
     [t("photo.relief"), photo.orthophoto === null ? "" : photo.orthophoto ? t("photo.ortho") : t("photo.flat")],
     [t("photo.pixel"), meters(photo.pixelMeters, 2)],
     [t("photo.neighbours"), meters(photo.neighboursMeters)],
+    ...(photo.deformation ? [
+      [t("photo.worst"), photo.deformation.worstMeters === null ? t("photo.no_measure") : meters(photo.deformation.worstMeters)],
+      [t("photo.stretch"), `${photo.deformation.stretchPercent > 0 ? "+" : ""}${number(photo.deformation.stretchPercent, 1)}%`],
+      [t("photo.unmeasured"), t("photo.part", { part: number(photo.deformation.unmeasuredPercent) })]] : []),
     [t("photo.reference"), photo.reference ?? ""],
     [t("photo.file"), photo.path ?? ""],
     [t("photo.original"), photo.originalPath ?? ""],
@@ -70,6 +77,7 @@ function Photo({ account, lotId, photo, gone, changes, onChosen }: { account: Ow
       <div className="row"><h2>{photo.name}</h2><b className={`kind ${kind}`}>{t(`kind.one.${kind}`)}</b></div>
       {rows.length > 0 && <Facts rows={rows} />}
       <Current current={photo.current} />
+      {warped(photo) && <p className="lean">{t("photo.warped")}</p>}
       {photo.leansOn.length > 0 && <p className="lean">{t("photo.leans", { names: photo.leansOn.join(", ") })}</p>}
       {lost && <p>{t(kind === "refused" ? "why.refused" : photo.reason ? REASONS[photo.reason] : "why.unknown")} <Help about="problemas">{t("help.what")}</Help></p>}
       {!gone && <div className="actions">
@@ -108,14 +116,14 @@ export function Closed({ lot, project, children }: { lot: Lot; project: string; 
 /** What a finished lot delivered: each photo, how good it is and how it was made (EPIC-034, EPIC-084).
  *  One made by a newer version of the system is only looked at; of one whose folder is gone, what
  *  was kept of it is shown, with no image and no file (EPIC-037). */
-export function Result({ account, lot, project, photos, newer, gone, found, changes, moved, children, onChosen }:
-  { account: OwnAccount; onChosen: () => void; lot: Lot; moved: ReactNode; project: string; photos: LotResultPhoto[]; newer: boolean; gone: boolean; found: Found; changes: boolean; children: ReactNode }) {
-  const [shown, setShown] = useState<Kind | "all" | "better">("all");
+export function Result({ account, lot, project, photos, newer, heat, gone, found, changes, moved, children, onChosen }:
+  { account: OwnAccount; onChosen: () => void; lot: Lot; moved: ReactNode; project: string; photos: LotResultPhoto[]; newer: boolean; heat: boolean; gone: boolean; found: Found; changes: boolean; children: ReactNode }) {
+  const [shown, setShown] = useState<Kind | "all" | "better" | "warped">("all");
   const [name, setName] = useState(photos.find(photo => photo.state !== "none")?.name ?? photos[0]?.name ?? "");
   const [files, setFiles] = useState(false);
   const kinds = useMemo(() => new Map(photos.map(photo => [photo.name, kindOf(photo)])), [photos]);
   const many = (kind: Kind) => photos.filter(photo => kindOf(photo) === kind).length;
-  const better = photos.filter(elsewhere).length;
+  const better = photos.filter(elsewhere).length, bent = photos.filter(warped).length;
   const reviews = changes && !newer && !gone, left = reviews ? many("review") : 0, decided = photos.some(photo => photo.review);
   const review = () => go(`/lotes/${lot.lotId}/revisao`);
   const chosen = photos.find(photo => photo.name === name);
@@ -128,6 +136,7 @@ export function Result({ account, lot, project, photos, newer, gone, found, chan
         {gone && moved}
         {!gone && <div className="actions">
           {reviews && !left && decided && <Button onClick={review}>{t("review.see")}</Button>}
+          {heat && <Button onClick={() => go(`/lotes/${lot.lotId}/mapa-de-calor`)}>{t("heat.open")}</Button>}
           <Button main={!left} onClick={() => setFiles(true)}>{t("result.download")}</Button>
           {left > 0 && <Button main onClick={review}>{left === 1 ? t("review.open_one") : t("review.open", { n: String(left) })}</Button>}
         </div>}
@@ -135,13 +144,14 @@ export function Result({ account, lot, project, photos, newer, gone, found, chan
       <main className="watch result">
         <section className="photos" aria-label={t("result.photos")}>
           <label className="show">{t("result.show")}
-            <select value={shown} onChange={event => setShown(event.target.value as Kind | "all" | "better")}>
+            <select value={shown} onChange={event => setShown(event.target.value as Kind | "all" | "better" | "warped")}>
               <option value="all">{t("kind.all", { n: String(photos.length) })}</option>
               {KINDS.filter(many).map(kind => <option key={kind} value={kind}>{t(`kind.${kind}`, { n: String(many(kind)) })}</option>)}
               {better > 0 && <option value="better">{t("same.filter", { n: String(better) })}</option>}
+              {bent > 0 && <option value="warped">{t("heat.filter", { n: String(bent) })}</option>}
             </select></label>
           <div className="list">
-            {photos.filter(photo => shown === "all" || (shown === "better" ? elsewhere(photo) : kindOf(photo) === shown)).map(photo => (
+            {photos.filter(photo => shown === "all" || (shown === "better" ? elsewhere(photo) : shown === "warped" ? warped(photo) : kindOf(photo) === shown)).map(photo => (
               <button key={photo.name} type="button" aria-pressed={photo.name === name} onClick={() => setName(photo.name)}>
                 <Mark kind={kindOf(photo)} /><strong>{photo.name}</strong><small className={`kind ${kindOf(photo)}`}>{t(`kind.one.${kindOf(photo)}`)}</small>
               </button>))}

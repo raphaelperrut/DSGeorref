@@ -1,7 +1,7 @@
 import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Administration, ChoosePassword, MyAccount, SignIn } from "../../../../identity_access/features/contas";
-import { History, LotPage, NewLot, QueueStrip, Review } from "../../../../job_orchestration/features/lotes";
+import { HeatPage, History, LotPage, NewLot, QueueStrip, Review } from "../../../../job_orchestration/features/lotes";
 import { ProjectForm, Projects } from "../../../../project_workspace/features/projetos";
 import type { OwnAccount } from "../../../contracts/openapi/generated";
 import { getAuthSession } from "../../../contracts/openapi/generated/sdk.gen";
@@ -68,8 +68,9 @@ function Screen({ path, account, onChange, onLeave }:
   const [, project, place] = /^\/projetos\/([0-9a-f-]{36})\/(editar|novo-lote)$/.exec(path) ?? [];
   if (project && place === "editar") return <ProjectForm key={project} account={account} projectId={project} />;
   if (project) return <><QueueStrip /><NewLot key={project} account={account} projectId={project} /></>;
-  const [, lot, review] = /^\/lotes\/([0-9a-f-]{36})(\/revisao)?$/.exec(path) ?? [];
-  if (lot && review) return <Review key={lot} account={account} lotId={lot} />;
+  const [, lot, part] = /^\/lotes\/([0-9a-f-]{36})(?:\/(revisao|mapa-de-calor))?$/.exec(path) ?? [];
+  if (lot && part === "mapa-de-calor") return <HeatPage key={lot} lotId={lot} />;
+  if (lot && part) return <Review key={lot} account={account} lotId={lot} />;
   if (lot) return <LotPage key={lot} account={account} lotId={lot} />;
   if (path === "/historico") return <History account={account} />;
   const [guide, about] = /^\/guia(?:\/([a-z]+))?$/.exec(path) ?? [];

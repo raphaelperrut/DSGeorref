@@ -102,6 +102,47 @@ def test_every_photo_says_how_it_ended_how_good_it_is_and_why_not(desk, results)
         results.photos(desk.ana, lot)
 
 
+def test_the_heat_map_is_shown_alone_and_each_photo_says_its_deformation(desk, results):
+    """EPIC-038 Lote 2 (ADR-094 D3, D5)."""
+    lot, folder = _ended(desk)
+    app = FastAPI()
+    strict = {"X-Frame-Options": "DENY", "Content-Security-Policy": "default-src 'self'"}
+    web = SimpleNamespace(headers=lambda: dict(strict))
+    results_http._told(app, results, web)
+    results_http._sent(app, results, web)
+    ends = {r.path.rsplit("/", 1)[1]: r.endpoint for r in app.routes if "{lotId}" in r.path}
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(results_http, "Caller", lambda *_: desk.raphael)
+        told = json.loads(ends["result"](None, lot).body)["data"]  # a lot of before
+        assert not told["heatMap"] and [p["deformation"] for p in told["photos"]] == [None] * 3
+        assert ends["heat-map"](None, lot).status_code == 404
+        (folder / "mapa-de-calor.html").write_text("<p>mapa</p>", encoding="utf-8")
+        measured = json.loads(json.dumps(QUALITY))
+        measured["features"][0]["properties"] |= {
+            "stretch_pct": -6.4, "worst_m": None, "unmeasured_pct": 100.0, "warped": True,
+        }  # fmt: skip
+        (folder / "fotos.geojson").write_text(json.dumps(measured), encoding="utf-8")
+        told = json.loads(ends["result"](None, lot).body)["data"]
+        a, b, _c = told["photos"]
+        assert told["heatMap"] and b["deformation"] is None
+        assert a["deformation"] == {
+            "overLimit": True, "stretchPercent": -6.4, "worstMeters": None,
+            "unmeasuredPercent": 100.0,
+        }  # fmt: skip
+        sent = ends["heat-map"](None, lot)
+        folder.rename(folder.with_name("outra"))  # the numbers stay; the map went with the folder
+        told = json.loads(ends["result"](None, lot).body)["data"]
+        assert told["folderMissing"] and not told["heatMap"]
+        assert told["photos"][0]["deformation"]["overLimit"]
+    assert sent.body == b"<p>mapa</p>" and sent.headers["content-type"].startswith("text/html")
+    policy = sent.headers["content-security-policy"]
+    assert "default-src 'none'" in policy and policy.endswith("sandbox allow-scripts")
+    assert sent.headers["x-frame-options"] == "SAMEORIGIN"
+    assert strict["X-Frame-Options"] == "DENY"  # only this page is shown inside another
+    with pytest.raises(Denied):
+        results.file(desk.ana, lot, "mapa-de-calor.html")
+
+
 def test_only_a_georeferenced_photo_of_the_lot_has_a_picture(desk, results):
     lot, folder = _ended(desk)
     assert results.picture(desk.raphael, lot, "a") == folder.parent / "mapa/fotos/a.webp"

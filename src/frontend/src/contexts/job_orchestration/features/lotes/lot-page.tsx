@@ -130,7 +130,10 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
       const known = shown?.lot.finishedAt === lot.finishedAt && !again.current ? shown.result : null;
       const result = known ?? (lot.state === "succeeded" ? (await call(getLotsLotidResult({ ...options(), path }))).data : null);
       searched.current ||= search !== null; again.current = false;
-      setShown({ lot, found, queue, project, search, result }); setSaid("");
+      // what came again the same stays the same object: the map only draws again what changed
+      const before = shown?.found, ground = before && JSON.stringify(before) === JSON.stringify(found) ? before
+        : { ...found, photos: before && JSON.stringify(before.photos) === JSON.stringify(found.photos) ? before.photos : found.photos };
+      setShown({ lot, found: ground, queue, project, search, result }); setSaid("");
     } catch (error) { setSaid(refusal(error).text); }
   }
   useEvery(10, () => void look());
@@ -140,7 +143,7 @@ export function LotPage({ account, lotId }: { account: OwnAccount; lotId: string
   if (result?.format === "refused") return <Closed lot={lot} project={project.name}>{actions}</Closed>;
   if (result?.photos.length) {
     return (
-      <Result account={account} onChosen={() => { again.current = true; void look(); }} lot={lot} project={project.name} photos={result.photos} newer={result.format === "newer"} gone={result.folderMissing} found={found} changes={mayChange(project)}
+      <Result account={account} onChosen={() => { again.current = true; void look(); }} lot={lot} project={project.name} photos={result.photos} newer={result.format === "newer"} heat={result.heatMap} gone={result.folderMissing} found={found} changes={mayChange(project)}
         moved={mayChange(project) && <Moved account={account} lotId={lotId} projectId={project.projectId} onMoved={() => { again.current = true; void look(); }} />}>
         <div className="side"><Details lot={lot} found={found} stages />
           {actions}</div>

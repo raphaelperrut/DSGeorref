@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: DSGeorref API
-  version: 2.35.0
+  version: 2.36.0
   description: Contrato normativo e específico por operação. PostgreSQL é autoritativo;
     mutações são idempotentes e revision-aware.
 servers:
@@ -14285,6 +14285,118 @@ paths:
           type: boolean
           default: false
       x-bounded-context: BC-010
+  /lots/{lotId}/heat-map:
+    get:
+      tags:
+      - API-005
+      summary: Lots Lotid Heat Map
+      operationId: get_lots_lotid_heat_map
+      x-contract-status: FROZEN
+      x-required-permission: lot:read
+      x-error-codes:
+      - validation_failed
+      - unauthorized
+      - forbidden
+      - not_found
+      - rate_limited
+      - internal_error
+      x-idempotency: not-applicable
+      responses:
+        '200':
+          description: Resposta específica da operação.
+          content:
+            text/html:
+              schema:
+                $ref: '#/components/schemas/GetLotsLotidHeatMapResponse'
+        '422':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                validation_failed:
+                  value:
+                    type: https://dsgeorref.local/problems/validation_failed
+                    title: validation failed
+                    status: 422
+                    code: validation_failed
+        '401':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                unauthorized:
+                  value:
+                    type: https://dsgeorref.local/problems/unauthorized
+                    title: unauthorized
+                    status: 401
+                    code: unauthorized
+        '403':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                forbidden:
+                  value:
+                    type: https://dsgeorref.local/problems/forbidden
+                    title: forbidden
+                    status: 403
+                    code: forbidden
+        '404':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                not_found:
+                  value:
+                    type: https://dsgeorref.local/problems/not_found
+                    title: not found
+                    status: 404
+                    code: not_found
+        '429':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                rate_limited:
+                  value:
+                    type: https://dsgeorref.local/problems/rate_limited
+                    title: rate limited
+                    status: 429
+                    code: rate_limited
+        '500':
+          description: Falha conforme Problem Details.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                internal_error:
+                  value:
+                    type: https://dsgeorref.local/problems/internal_error
+                    title: internal error
+                    status: 500
+                    code: internal_error
+      security:
+      - sessionCookie: []
+      - personalAccessToken: []
+      parameters:
+      - name: lotId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      x-bounded-context: BC-010
   /lots/{lotId}/delivery:
     get:
       tags:
@@ -20626,7 +20738,13 @@ components:
           - type: 'null'
           description: De onde o GeoTIFF veio. `null` sem GeoTIFF, ou quando o registro não está
             na pasta de saída nem no banco.
+        deformation:
+          description: '`null` quando a foto não foi medida.'
+          oneOf:
+          - $ref: '#/components/schemas/LotPhotoDeformation'
+          - type: 'null'
       required:
+      - deformation
       - current
       - origin
       - review
@@ -20651,6 +20769,35 @@ components:
       - provider
       - acquired
       - matcher
+    LotPhotoDeformation:
+      type: object
+      title: LotPhotoDeformation
+      additionalProperties: false
+      description: Onde a foto encaixou pior e quanto foi esticada, medido sobre o que gerou o
+        GeoTIFF. Só para conferir; não muda o veredito.
+      properties:
+        overLimit:
+          type: boolean
+          description: A forma da foto passa do limite de aceite do verificador.
+        stretchPercent:
+          type: number
+          description: A maior diferença de tamanho de um trecho para o típico da foto, com o sinal.
+        worstMeters:
+          type:
+          - number
+          - 'null'
+          description: Erro mediano dos pontos no trecho que encaixou pior. `null` quando nenhum trecho
+            tem pontos perto.
+        unmeasuredPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Quanto da foto não tem pontos perto.
+      required:
+      - overLimit
+      - stretchPercent
+      - worstMeters
+      - unmeasuredPercent
     LotResult:
       type: object
       title: LotResult
@@ -20669,6 +20816,9 @@ components:
           type: boolean
           description: A pasta de saída foi movida ou apagada. O que foi entregue vem da cópia
             no banco; não há imagens nem arquivos.
+        heatMap:
+          type: boolean
+          description: Se a pasta de saída tem o mapa de calor do lote.
         photos:
           type: array
           items:
@@ -20676,6 +20826,7 @@ components:
       required:
       - format
       - folderMissing
+      - heatMap
       - photos
     DeliveryFile:
       type: object
@@ -20902,6 +21053,10 @@ components:
           - type: 'null'
       required:
       - data
+    GetLotsLotidHeatMapResponse:
+      type: string
+      title: GetLotsLotidHeatMapResponse
+      description: O `mapa-de-calor.html` da pasta de saída, para ver dentro da tela.
     GetLotsLotidPhotoImageResponse:
       type: string
       format: binary

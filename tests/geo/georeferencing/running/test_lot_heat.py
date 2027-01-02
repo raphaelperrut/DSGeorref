@@ -78,6 +78,14 @@ def test_deformation_summary_heatmap_dense_consistency():
     known = np.isfinite(found.precision_m)
     assert told["cells_without_measure"] == (~known).sum() > 0  # no point near: no measure
     assert told["precision_worst_cell_m"] == round(float(found.precision_m[known].max()), 2)
+    # asked for denser, it is the same photo: more cells, and the same numbers
+    dense = heat.measure(placing, half, _profile(cells_per_side=128))
+    assert dense.inside.size == 16 * found.inside.size
+    told_dense = heat.summary(dense)
+    for key in ("pixel_m", "scale_ratio", "precision_p50_m", "precision_p95_m"):
+        assert told_dense[key] == pytest.approx(told[key], rel=0.02), key
+    each = dense.stretch_pct.reshape(32, 4, 32, 4).mean(axis=(1, 3))
+    assert each == pytest.approx(rows, abs=0.1)
     # the notice: what the verifier had out of its accept, and the same measure on the product
     assert [f["measure"] for f in heat.flags(found, GATES)] == ["side_ratio", "local_scale_ratio"]
     assert heat.flags(found, [GATES[0] | {"accept": 2.0}]) == []

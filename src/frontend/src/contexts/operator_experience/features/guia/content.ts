@@ -117,6 +117,7 @@ const pt: Content = {
           ["relatorios", "O que foi medido e decidido em cada foto, e de onde ela veio: a cena, a IA e os perfis, com SHA-256. O resumo está em Ver detalhes, no quadro Origem."],
           ["historico", "Só depois de uma revisão: a lista dos arquivos de cada entrega anterior, com a impressão digital (SHA-256) de cada um."],
           ["LEIA-ME.txt e resultados.html", "O resumo do lote, com as limitações, as licenças e os créditos."],
+          ["mapa-de-calor.html", "O mesmo do botão Mapa de calor: onde cada foto encaixou pior, em metros, e onde foi esticada, em %. Serve para conferir e não muda o resultado. Abre sem internet."],
         ] }] },
       { title: "Antes de distribuir", body: [
         "Leia as licenças no LEIA-ME. As ortofotos levam a licença do modelo do terreno usado, e a do FathomDEM não permite uso comercial."] },
@@ -249,6 +250,7 @@ const en: Content = {
           ["relatorios", "What was measured and decided in each photo, and where it came from: the scene, the AI and the profiles, with SHA-256. The summary is in See details, under Origin."],
           ["historico", "Only after a review: the list of the files of each earlier delivery, with the fingerprint (SHA-256) of each."],
           ["LEIA-ME.txt and resultados.html", "The summary of the lot, with the limitations, the licences and the credits."],
+          ["mapa-de-calor.html", "The same as the Heat map button: where each photo fits worse, in metres, and where it was stretched, in %. It is for checking and does not change the result. It opens without the internet."],
         ] }] },
       { title: "Before you distribute", body: [
         "Read the licences in LEIA-ME. The orthophotos carry the licence of the terrain model used, and the one of FathomDEM does not allow commercial use."] },

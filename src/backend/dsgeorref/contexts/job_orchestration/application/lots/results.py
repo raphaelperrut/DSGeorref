@@ -18,6 +18,7 @@ from .keeping import LotKeeper
 from .ports import LotAuthorizer, LotUnitOfWork, Record
 
 PICTURES = "mapa/fotos"
+HEAT = "mapa-de-calor.html"
 BESIDE = "fotos vizinhas do lote"  # the reference of a photo placed by the ones beside it
 ORIGINALS = "originais"  # their folder in what is downloaded
 
@@ -90,7 +91,9 @@ class LotResults:
             decided = {row["photo"]: row for row in store.reviews(lot_id)}
         marks = self.marks(lot)
         told = [p | {"current": marks.get(p["name"])} for p in reviewed(found, decided)]
-        return {"format": opens, "missing": missing, "photos": told}
+        where = None if missing else self.delivery.folder(lot["output_path"])
+        heat = where is not None and (where / HEAT).is_file()
+        return {"format": opens, "missing": missing, "heat_map": heat, "photos": told}
 
     def picture(self, credential: Any, lot_id: UUID, name: str, *, large: bool = False) -> Path:
         """A georeferenced photo, small, made when someone looks and kept with the lot."""
