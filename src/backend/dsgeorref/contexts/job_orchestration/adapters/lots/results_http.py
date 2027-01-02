@@ -11,7 +11,7 @@ from dsgeorref.contexts.identity_access.adapters.local_identity.http import _pro
 from dsgeorref.contexts.identity_access.adapters.local_identity.web import WebResponses
 from dsgeorref.contexts.identity_access.domain.local_identity.models import Denied
 from dsgeorref.contexts.job_orchestration.application.lots.ports import Record
-from dsgeorref.contexts.job_orchestration.application.lots.results import LotResults
+from dsgeorref.contexts.job_orchestration.application.lots.results import HEAT, LotResults
 from dsgeorref.contexts.job_orchestration.domain.lots.model import LotError
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
@@ -28,6 +28,14 @@ PHOTO = {
     "neighboursMeters": "neighbours_m", "reference": "reference", "provider": "provider",
     "acquired": "acquired", "matcher": "matcher", "leansOn": "leans_on",
 }  # fmt: skip
+
+# A page that comes from the folder of a lot is shown inside the screens, and reaches nothing of
+# them: no session, no API and no address out of it.
+ALONE = {
+    "X-Frame-Options": "SAMEORIGIN",
+    "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; "
+    "style-src 'unsafe-inline'; frame-ancestors 'self'; sandbox allow-scripts",
+}
 
 
 def origin_view(origin: Record | None) -> dict[str, Any] | None:
@@ -54,6 +62,18 @@ def current_view(found: Record | None) -> dict[str, Any] | None:
     }
 
 
+def deformation_view(photo: Record) -> dict[str, Any] | None:
+    """Of a lot of before the heat map, nothing was measured (EPIC-038, ADR-094)."""
+    if photo.get("stretch_pct") is None:
+        return None
+    return {
+        "overLimit": bool(photo["warped"]),
+        "stretchPercent": photo["stretch_pct"],
+        "worstMeters": photo["worst_m"],
+        "unmeasuredPercent": photo["unmeasured_pct"],
+    }
+
+
 def photo_view(photo: Record) -> dict[str, Any]:
     return {
         **{told: photo[name] for told, name in PHOTO.items()},
@@ -61,6 +81,7 @@ def photo_view(photo: Record) -> dict[str, Any]:
         "review": review_view(photo["review"]),
         "origin": origin_view(photo.get("origin")),
         "current": current_view(photo["current"]),
+        "deformation": deformation_view(photo),
     }
 
 
@@ -108,6 +129,7 @@ def _told(app: FastAPI, results: LotResults, web: WebResponses) -> None:
             told = found and {
                 "format": found["format"],
                 "folderMissing": found["missing"],
+                "heatMap": found["heat_map"],
                 "photos": [photo_view(p) for p in found["photos"]],
             }
             return JSONResponse({"data": told}, headers=headers)
@@ -139,6 +161,13 @@ def _sent(app: FastAPI, results: LotResults, web: WebResponses) -> None:
 
         return answer(sent)
 
+    def heat_map(request: Request, lotId: UUID) -> Response:
+        def sent(headers: dict[str, str]) -> Response:
+            path = results.file(Caller(request, False), lotId, HEAT)
+            return Response(path.read_bytes(), media_type="text/html", headers=headers | ALONE)
+
+        return answer(sent)
+
     def file(request: Request, lotId: UUID, name: str) -> Response:
         def sent(headers: dict[str, str]) -> Response:
             path = results.file(Caller(request, False), lotId, name)
@@ -158,6 +187,7 @@ def _sent(app: FastAPI, results: LotResults, web: WebResponses) -> None:
     _add(
         app,
         ("/lots/{lotId}/photo-image", picture, "get_lots_lotid_photo_image"),
+        ("/lots/{lotId}/heat-map", heat_map, "get_lots_lotid_heat_map"),
         ("/lots/{lotId}/delivery/file", file, "get_lots_lotid_delivery_file"),
         ("/lots/{lotId}/delivery/zip", zip_of, "get_lots_lotid_delivery_zip"),
     )

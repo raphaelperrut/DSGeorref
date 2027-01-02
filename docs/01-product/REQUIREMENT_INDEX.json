@@ -7927,7 +7927,7 @@
         "EPIC-037"
       ],
       "evidence_or_test": "test_input_output_deformation_profile_and_heatmap",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/Quality",
       "file": "REQ-QUAL-003-cada-saida-georreferenciada-possui-image-deformation-profile-com-metrica.md",
       "owning_context": "BC-007",
@@ -7983,7 +7983,7 @@
         "EPIC-038"
       ],
       "evidence_or_test": "test_deformation_summary_heatmap_dense_consistency",
-      "status": "PENDING",
+      "status": "ACCEPTED",
       "gate": "Geo/UX",
       "file": "REQ-QUAL-005-relatorios-de-deformacao-oferecem-metricas-obrigatorias-heatmap-amostrad.md",
       "owning_context": "BC-016",

@@ -277,10 +277,18 @@ try {
     original: { file: `f${k}.tif`, path: `/acervo/voo 1/f${k}.tif` }, reason: k < 4 ? null : { code: name === "foto_9" ? "without_place" : "rejected", text: "" } })) }));
   leave("entrega/fotos.geojson", JSON.stringify({ features: kinds.map((verdict, k) => ({ geometry: { type: "Polygon", coordinates: [square(k)] }, properties: { name: names[k], verdict, p50_m: 12.4, p95_m: 31, orthophoto: true,
     pixel_m: 2.43, inliers: 715, points: 900, relief_m: 205, neighbours_m: 18, reference: k ? "LT05_1984_mosaico" : "fotos vizinhas do lote", matcher: "disk-lightglue",
+    stretch_pct: k === 2 ? 11.2 : -4.3, worst_m: 61.6, unmeasured_pct: 33.3, warped: k === 2,
     provider: k ? "Landsat 4/5 TM" : "Fotos vizinhas do próprio lote", acquired: k ? "1984-07-29" : null, date: k === 1 ? "1964-08-07" : null } })) }));
   leave("entrega/contorno.geojson", JSON.stringify({ schema_version: "1.0.0", features: [{ properties: { sheets: [{ mi: "2336", inom: "SE-22-X-D-I" }, { mi: "2337", inom: "SE-22-X-D-II" }] },
     geometry: { type: "MultiLineString", coordinates: [[[-49.06, -17.24], [-48.83, -17.24], [-48.83, -17.42], [-49.06, -17.42], [-49.06, -17.24]]] } }] }));
   leave("entrega/LEIA-ME.txt", "leia");
+  // the real page of the heat map, with a few cells of each photo (EPIC-038)
+  const cells = Array.from({ length: 16 }, (_, k) => k), edges = ring => [ring[0], ring[2]].flatMap(([x, y], k) => k ? [x, y] : [x, y]);
+  const drawn = kinds.map((_, k) => { const [west, north, east, south] = edges(square(k)); return { name: names[k], verdict: "aceita", orthophoto: true, extent: [west, south, east, north].map(Number), columns: 4, rows: 4,
+    inside: "1".repeat(16), precision_m: cells.map(c => c % 5 ? 12 + 7 * c : null), stretch_pct: cells.map(c => (c - 8) * 0.8), outline: null, points: [[west + 0.05, south + 0.05, 20]], warped: k === 2 ? ["lados"] : [],
+    summary: { precision_p50_m: 25, precision_p95_m: 50, precision_worst_cell_m: 110, stretch_min_pct: -6.4, stretch_max_pct: 5.6, points: 9, cells: 16, cells_without_measure: 4 } }; });
+  const template = readFileSync(new URL("../../../../src/backend/dsgeorref/contexts/result_reporting/adapters/lot/heat.html", import.meta.url), "utf8");
+  leave("entrega/mapa-de-calor.html", template.replace("{{FACTS}}", () => JSON.stringify({ title: "Lote 1", breaks: { precision_m: [20, 40, 80, 120], stretch_pct: [-10, -5, -2, 2, 5, 10] }, photos: drawn, unmeasured: [] })));
   for (const [name, value] of [["foto_3", 60], ["foto_4", 120]]) leave(`entrega/relatorios/${name}_georref.sgv-verdict.json`, JSON.stringify({ schema_version: "2.0.0", verdict: "reviewable",
     hard_gates: [{ name: "model_valid", passed: true }], review_gates: [{ name: "transfer_error_p50_m", value, accept: 40, reject: 150, outcome: "review" }] }));
   // where foto_2 came from: how it was made and how its points were found (EPIC-049)
@@ -304,6 +312,14 @@ try {
   await photo("foto_2").getByText("07/08/1964").waitFor();
   await button(page, "Só contornos").click();
   await button(page, "Mostrar fotos").click();
+  // nothing changed on the server: the photos on the map are not asked for again (Owner, 2027-01-02)
+  const redrawn = [], watch = asked => { if (asked.url().includes("/photo-image")) redrawn.push(asked.url()); };
+  await page.waitForTimeout(500);
+  page.on("request", watch);
+  for (let k = 0; k < 2; k++) await page.waitForResponse("**/api/v1/lots/*/map");
+  await page.waitForTimeout(500);
+  page.off("request", watch);
+  assert.deepEqual(redrawn, []);
   await page.waitForTimeout(500);
   await shot(page, "resultado");
   await photo("foto_2").getByText("Ver detalhes").click();
@@ -331,6 +347,30 @@ try {
   await photo("foto_9").getByText("A busca não achou onde esta foto cai.").waitFor();
   await photo("foto_9").getByRole("link", { name: /^O que fazer/ }).waitFor();
   await shot(page, "resultado-sem-lugar");
+  // where each photo fits worse, and the one whose shape is out of the limits (EPIC-038)
+  await page.getByLabel("Mostrar").selectOption({ label: "Com deformação (1)" });
+  assert.equal(await page.locator(".list button").count(), 1);
+  await page.locator(".list").getByRole("button", { name: /^foto_3/ }).click();
+  await photo("foto_3").getByText("Confira: a deformação desta foto passa do limite do verificador.").waitFor();
+  await photo("foto_3").getByText("Ver detalhes").click();
+  await photo("foto_3").getByText("+11,2%").waitFor();
+  await shot(page, "resultado-deformacao");
+  await button(page, "Mapa de calor").click();
+  await heading(page, "Lote 1: mapa de calor");
+  const heat = page.frameLocator("iframe");
+  await heat.getByText("4 fotos medidas").waitFor();
+  assert.equal(await heat.locator("header").isVisible(), false); // the screen already says which lot
+  await shot(page, "mapa-de-calor");
+  await heat.getByRole("button", { name: "foto_3" }).click();
+  await heat.getByText("Deformação acima do limite do SGV: lados.").waitFor();
+  await heat.getByRole("button", { name: "Deformação (%)" }).click();
+  await shot(page, "mapa-de-calor-foto");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, "mapa-de-calor-celular");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.getByRole("link", { name: "Voltar ao lote" }).click();
+  await heading(page, "Lote 1: 4 de 7 georreferenciadas");
   // the package to redo the photos: this lot was not made by the scripts, and there is none
   const [empty] = await Promise.all([page.waitForResponse("**/reproduction"), button(page, "Baixar lote").click()]);
   assert.equal((await empty.json()).data.photos, 0);
@@ -339,7 +379,7 @@ try {
   await page.route("**/reproduction", route => route.fulfill({ json: { data: { photos: 13, leftOut: [{ name: "foto_9", reason: "x" }], sizeBytes: 3400000 } } }));
   await page.route("**/reproduction/zip", route => route.fulfill({ body: "zip", contentType: "application/zip" }));
   await button(page, "Baixar lote").click();
-  await page.getByText("Arquivos (13).").waitFor();
+  await page.getByText("Arquivos (14).").waitFor();
   await page.getByRole("link", { name: "LEIA-ME.txt" }).waitFor();
   await page.getByText(`${folder}/entrega`, { exact: true }).waitFor();
   const redo = page.getByRole("checkbox", { name: /^Incluir o pacote para refazer as fotos: 13 de 14/ });
@@ -442,7 +482,7 @@ try {
   await past.fill("");
   await page.getByText("Fotos: foto_2", { exact: true }).waitFor({ state: "detached" });
   await button(page, "Ver arquivos: Campo Grande, Lote 1").click();
-  await page.getByText("Arquivos (14).").waitFor();
+  await page.getByText("Arquivos (15).").waitFor();
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 800 });
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
@@ -532,7 +572,7 @@ try {
   await page.getByText("Este programa não abre o resultado deste lote: ele é de outra versão do sistema.").waitFor();
   await shot(page, "lote-de-outra-versao");
   await button(page, "Ver arquivos").click();
-  await page.getByText("Arquivos (14).").waitFor();
+  await page.getByText("Arquivos (15).").waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("link", { name: "Histórico" }).click();
   await page.getByText("De outra versão do sistema: este programa não abre o resultado").waitFor();

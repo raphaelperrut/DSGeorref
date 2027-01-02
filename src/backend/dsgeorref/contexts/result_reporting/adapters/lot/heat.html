@@ -45,6 +45,7 @@ th:first-child,td:first-child{text-align:left}
 td{border-top:1px solid #e3ebea;padding:0 10px;text-align:right}
 td button{border:0;background:none;padding:0;text-align:left;width:100%;overflow-wrap:anywhere}
 tr.on{background:#def2ea}
+.inside header{display:none}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.map{height:62vh}.list{max-height:none}}
 @media print{.zoom,.seg,.bar{display:none}main{display:block}}
 </style>
@@ -295,6 +296,7 @@ canvas.addEventListener('pointerup', e => {
 canvas.addEventListener('pointercancel', e => fingers.delete(e.pointerId));
 canvas.addEventListener('pointerleave', () => { $('tip').hidden = true; });
 new ResizeObserver(() => choose(chosen)).observe(canvas.parentElement);
+if (window !== window.parent) document.body.classList.add('inside'); // a tela já diz de que lote é
 legend(); choose(null);
 </script>
 </body>

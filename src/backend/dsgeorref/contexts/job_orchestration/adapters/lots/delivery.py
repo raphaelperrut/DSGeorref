@@ -30,11 +30,13 @@ FACTS = {
     "error_m": "p50_m", "error_most_m": "p95_m", "orthophoto": "orthophoto", "pixel_m": "pixel_m",
     "inliers": "inliers", "points": "points", "relief_m": "relief_m",
     "neighbours_m": "neighbours_m", "reference": "reference", "matcher": "matcher",
-    "provider": "provider", "acquired": "acquired", "date": "date",
+    "provider": "provider", "acquired": "acquired", "date": "date", "warped": "warped",
+    "stretch_pct": "stretch_pct", "worst_m": "worst_m", "unmeasured_pct": "unmeasured_pct",
 }  # fmt: skip
 CHUNK = 1 << 20
-# what is kept of a lot: another number, and every copy is made again (2: origin; 3, 4: SHA-256)
-KEPT = "4"
+# what is kept of a lot: another number, and every copy is made again (2: origin; 3, 4: SHA-256;
+# 5: deformation)
+KEPT = "5"
 # What the screens open of a lot that ended, from its folder, and the format of each.
 OPENED = {
     f"{FOLDER}/{TABLE}": "lot-photos",

@@ -2544,6 +2544,34 @@ export type LotResultPhoto = {
      * De onde o GeoTIFF veio. `null` sem GeoTIFF, ou quando o registro não está na pasta de saída nem no banco.
      */
     origin: LotPhotoOrigin | null;
+    /**
+     * `null` quando a foto não foi medida.
+     */
+    deformation: LotPhotoDeformation | null;
+};
+
+/**
+ * LotPhotoDeformation
+ *
+ * Onde a foto encaixou pior e quanto foi esticada, medido sobre o que gerou o GeoTIFF. Só para conferir; não muda o veredito.
+ */
+export type LotPhotoDeformation = {
+    /**
+     * A forma da foto passa do limite de aceite do verificador.
+     */
+    overLimit: boolean;
+    /**
+     * A maior diferença de tamanho de um trecho para o típico da foto, com o sinal.
+     */
+    stretchPercent: number;
+    /**
+     * Erro mediano dos pontos no trecho que encaixou pior. `null` quando nenhum trecho tem pontos perto.
+     */
+    worstMeters: number | null;
+    /**
+     * Quanto da foto não tem pontos perto.
+     */
+    unmeasuredPercent: number;
 };
 
 /**
@@ -2558,6 +2586,10 @@ export type LotResult = {
      * A pasta de saída foi movida ou apagada. O que foi entregue vem da cópia no banco; não há imagens nem arquivos.
      */
     folderMissing: boolean;
+    /**
+     * Se a pasta de saída tem o mapa de calor do lote.
+     */
+    heatMap: boolean;
     photos: Array<LotResultPhoto>;
 };
 
@@ -2712,6 +2744,13 @@ export type PostLotsLotidFolderResponse = {
 export type GetLotsLotidResultResponse = {
     data: LotResult | null;
 };
+
+/**
+ * GetLotsLotidHeatMapResponse
+ *
+ * O `mapa-de-calor.html` da pasta de saída, para ver dentro da tela.
+ */
+export type GetLotsLotidHeatMapResponse = string;
 
 /**
  * GetLotsLotidPhotoImageResponse
@@ -8871,6 +8910,53 @@ export type GetLotsLotidPhotoImageResponses = {
 };
 
 export type GetLotsLotidPhotoImageResponse2 = GetLotsLotidPhotoImageResponses[keyof GetLotsLotidPhotoImageResponses];
+
+export type GetLotsLotidHeatMapData = {
+    body?: never;
+    path: {
+        lotId: string;
+    };
+    query?: never;
+    url: '/lots/{lotId}/heat-map';
+};
+
+export type GetLotsLotidHeatMapErrors = {
+    /**
+     * Falha conforme Problem Details.
+     */
+    401: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    403: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    404: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    422: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    429: Problem;
+    /**
+     * Falha conforme Problem Details.
+     */
+    500: Problem;
+};
+
+export type GetLotsLotidHeatMapError = GetLotsLotidHeatMapErrors[keyof GetLotsLotidHeatMapErrors];
+
+export type GetLotsLotidHeatMapResponses = {
+    /**
+     * Resposta específica da operação.
+     */
+    200: GetLotsLotidHeatMapResponse;
+};
+
+export type GetLotsLotidHeatMapResponse2 = GetLotsLotidHeatMapResponses[keyof GetLotsLotidHeatMapResponses];
 
 export type GetLotsLotidDeliveryData = {
     body?: never;
