@@ -18,6 +18,9 @@ do lote).
   `{"titulo": "Piracanjuba-GO", "custodia": "...", "credito": "...", "licenca": "...", "datas": {"FOTO": "29/07/1964"}, "observacoes": ["..."]}`.
 - **`resultados.html`** (EPIC-101): o mesmo do LEIA-ME em página, com mapa, gráficos e tabela. Sai
   na mesma pasta, é um arquivo só e abre sem internet.
+- **`mapa-de-calor.html`** (EPIC-038, ADR-094): onde cada foto encaixou pior (Precisão, em metros) e onde foi
+  esticada ou encolhida (Deformação, em %). Sai na mesma pasta e abre sem internet. Só ajuda a conferir: não
+  muda o veredito. Num lote já pronto: `lote-exportar.ps1 -Cascata PASTA -Automatica`, que não refaz nenhuma foto.
 - **A etiqueta da caixa** (EPIC-034, ADR-085): um PDF de uma página, em `entrega\georreferenciadas`, com a folha MI que tem a maior parte das fotos.
 - **A revisão** (EPIC-035, ADR-086): o servidor grava `revisao.json` na pasta do lote, e `lote-exportar.ps1` refaz a pasta de saída com ele. As fotos recusadas vão para `entrega\recusadas`; nenhum arquivo é apagado.
 - **Um lote interrompido continua** (ADR-086): cada passo da cascata deixa um `.pronto` ao lado do que fez (`lote-passo.ps1`). Rodado de novo com a mesma entrada, o passo é aproveitado; o que ficou pela metade é refeito. Não apague os `.pronto` de um lote que ainda vai continuar.

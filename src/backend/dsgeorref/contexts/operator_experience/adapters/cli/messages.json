@@ -2692,6 +2692,26 @@
       "en": "An answer is missing and there is no one to ask. Give it as an option.",
       "pt-BR": "Falta uma resposta e não há a quem perguntar. Informe-a como opção."
     },
+    "cmd.ops.lot-heat": {
+      "en": "measure where each photo of a lot fits worse and where it was stretched",
+      "pt-BR": "mede onde cada foto de um lote encaixou pior e onde foi esticada"
+    },
+    "arg.heat_lot": {
+      "en": "the folder of the lot, with its cascades",
+      "pt-BR": "a pasta do lote, com as cascatas"
+    },
+    "arg.heat_reports": {
+      "en": "where the reports of the GeoTIFFs are (cascata\\entrega\\final)",
+      "pt-BR": "onde estão os relatórios das GeoTIFFs (cascata\\entrega\\final)"
+    },
+    "arg.heat_out": {
+      "en": "where to write the measures (default: beside the reports)",
+      "pt-BR": "onde gravar as medidas (padrão: junto dos relatórios)"
+    },
+    "arg.heat_profile": {
+      "en": "the heat map profile (infra/result-profiles)",
+      "pt-BR": "o perfil do mapa de calor (infra/result-profiles)"
+    },
     "cmd.ops.lot-reproduce": {
       "en": "do the photos of a reproduction package again and say how alike they are",
       "pt-BR": "refaz as fotos de um pacote de reprodução e diz se saem iguais"

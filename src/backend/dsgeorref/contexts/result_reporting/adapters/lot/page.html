@@ -310,6 +310,8 @@ const METRICS = {
   inliers: ['Pontos bons', '', 0, 'Pontos coerentes com a homografia. Os demais foram descartados.'],
   points: ['Pontos de controle usados', '', 0, 'Pontos selecionados e exportados na pasta "pontos". Não são pontos de campo.'],
   relief_m: ['Desnível do terreno', 'm', 0, 'Variação de altitude dentro da foto.'],
+  worst_m: ['Pior trecho', 'm', 0, 'Erro mediano dos pontos no trecho da foto que encaixou pior. Está desenhado em mapa-de-calor.html.'],
+  stretch_pct: ['Maior deformação', '%', 1, 'Quanto o trecho mais esticado (+) ou mais encolhido (−) difere do tamanho típico da foto.'],
 };
 const known = k => lot.photos.some(p => p[k] !== null);
 for (const k of Object.keys(METRICS)) if (!known(k)) delete METRICS[k];
@@ -408,10 +410,10 @@ function drawHistory() {
 }
 
 function drawChart() {
-  const k = $('metric').value, all = lot.photos.map(p => p[k]).filter(v => v !== null);
+  const k = $('metric').value, all = lot.photos.map(p => p[k]).filter(v => v !== null).map(Math.abs);
   const raw = Math.max(...all) || 1, size = 10 ** Math.floor(Math.log10(raw));
   const top = [1, 2, 3, 4, 5, 6, 8, 10].map(m => m * size).find(v => v >= raw - 1e-9);
-  $('chart').innerHTML = visible().map(p => `<button type="button" class="barrow ${p.name === chosen ? 'selected' : ''}" data-name="${esc(p.name)}" title="${esc(p.name)}: ${value(p, k)}"><span>${esc(p.label)}</span><span class="track"><span class="bar" style="width:${100 * (p[k] || 0) / top}%;background:${color(p)}"></span></span><strong>${num(p[k], METRICS[k][2])}</strong></button>`).join('');
+  $('chart').innerHTML = visible().map(p => `<button type="button" class="barrow ${p.name === chosen ? 'selected' : ''}" data-name="${esc(p.name)}" title="${esc(p.name)}: ${value(p, k)}"><span>${esc(p.label)}</span><span class="track"><span class="bar" style="width:${100 * Math.abs(p[k] || 0) / top}%;background:${color(p)}"></span></span><strong>${num(p[k], METRICS[k][2])}</strong></button>`).join('');
   $('scale').textContent = num(top, top < 1 ? 1 : 0) + ' ' + METRICS[k][1];
   $('about').textContent = METRICS[k][3];
 }

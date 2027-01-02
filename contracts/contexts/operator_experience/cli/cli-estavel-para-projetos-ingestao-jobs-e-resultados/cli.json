@@ -1,5 +1,5 @@
 {
-  "version": "1.114.0",
+  "version": "1.115.0",
   "story": "EPIC-020",
   "owner": "BC-016",
   "requirements": [
@@ -453,6 +453,7 @@
     "ops server-run": "serves the REST surface at the installed HTTPS address until it is stopped: FOLDER; exit 1 when it cannot start",
     "ops server-import": "a lot made outside the server appears in it, with nothing processed again: FOLDER (the installation) LOT (its folder) --project NAME --name NAME --photos DIR [--cascade NAME] [--gsd-m M] [--decade D] [--photo-type T] [--camera FILE]; writes the order and the output folder beside what is there; exit 1 refused, with the reason (ADR-091)",
     "ops server-recover": "a new password for the administrator of an installation: FOLDER; asks the recovery code and the password (or DSGEOREF_SETUP_ADMIN_PASSWORD), ends its sessions and writes a new code; exit 1 when the code is not the current one",
+    "ops lot-heat": "the heat map of each delivered photo of a lot (EPIC-038 Lote 1, ADR-094, REQ-QUAL-003): LOT (its folder, with the cascades) --reports DIR (where the reports of the GeoTIFFs are) [--out DIR] [--profile FILE] (heat-profile 1.0.0); writes <photo>_georref.deformation.json (lot-deformation 1.0.0), measured on what made the GeoTIFF, found by SHA-256: the camera over the terrain for an orthophoto, the homography for the others; reads no image, georeferences nothing and changes no other file; one already measured from the same GeoTIFF with the same profile is kept; prints photos, made, kept, flagged and problems; exit 0 all measured, 3 some not (problems), 1 unusable input",
     "ops scene-store-adopt": "the scenes that lots already done downloaded, kept for the next ones (EPIC-061 Lote 1, ADR-093 D6): STORE (the folder of the kept scenes, on the disk of the lots) --lots DIR... (folders with lots, or of a lot, up to 4 folders down) --catalogues FILE (scene-catalogues 1.0.0); a file is kept only when the search of its lot says the address it came from, its size is the catalogue's and its SHA-256 is the one the lot's ledger wrote, when it did, and only if the rights record of its class lets it be cached; nothing is downloaded, copied or moved: the store gets another name (hard link) of the same file, and a lot with content already kept gets the name of the one kept, which gives its space back; prints the lots, the scenes, stored_bytes, freed_bytes and problems; called again changes nothing; exit 0 all kept, 3 some file could not be (problems), 1 unusable input",
     "ops scene-store-free": "room made in the store of scenes (EPIC-061 Lote 2, ADR-093 D4, REQ-CAC-001): STORE --bytes N [--disk DIR: nothing when the store is on another disk]; only scenes no lot that exists uses leave (no lot folder has the file, and it has no other name on the disk), first the ones whose rights record expired, then the ones used the longest ago, until N bytes are free or there is none left; files no record speaks of for more than a day leave too; prints freed_bytes and scenes; exit 0 even when there was nothing to free, 1 unusable input"
   },
@@ -575,7 +576,8 @@
     "1.111.0": "ops lot-reproduce: a lot done again from its reproduction package, and how alike it is (EPIC-049 Lote 2, ADR-090)",
     "1.112.0": "ops server-import: a lot made outside the server appears in it (ADR-091)",
     "1.113.0": "ops scene-store-adopt, and the scenes downloaded kept for the next lots (EPIC-061 Lote 1, ADR-093)",
-    "1.114.0": "ops scene-store-free, and the scenes kept counted by ops lot-preflight (EPIC-061 Lote 2, ADR-093)"
+    "1.114.0": "ops scene-store-free, and the scenes kept counted by ops lot-preflight (EPIC-061 Lote 2, ADR-093)",
+    "1.115.0": "ops lot-heat: where each photo of a lot fits worse and where it was stretched (EPIC-038 Lote 1, ADR-094)"
   },
   "idempotency": {
     "rule": "every command with mutation true sends an Idempotency-Key: a new one per call (cli-<uuid>), or --idempotency-key (16 to 128 characters) to repeat a call safely; the server replays the first outcome for the same key and body and answers conflict for a different body"

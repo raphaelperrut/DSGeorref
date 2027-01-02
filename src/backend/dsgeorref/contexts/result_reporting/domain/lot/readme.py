@@ -52,6 +52,7 @@ FILES = (
     ("fotos.geojson", "a área de cada foto, para abrir num mapa"),
     ("contorno.geojson", "o contorno de todas juntas e as folhas MI que ele toca"),
     ("resultados.html", "este resumo como página, para abrir no navegador"),
+    ("mapa-de-calor.html", "onde cada foto encaixou pior e onde foi esticada, se foi medido"),
     ("LICENCAS.txt", "de quem é cada dado usado"),
 )
 
@@ -75,6 +76,10 @@ class Delivered:
     reference: str
     matcher: str | None
     inlier_ratio: float | None = None
+    stretch_pct: float | None = None  # the largest, of its sign (EPIC-038, ADR-094)
+    worst_m: float | None = None  # of the part that fits worst
+    unmeasured_pct: float | None = None  # of the photo, with no point near
+    warped: bool | None = None  # out of what the SGV accepts for the shape
 
     @property
     def longitude(self) -> float:

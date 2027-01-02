@@ -94,7 +94,8 @@
                 "provenance",
                 "history",
                 "undelivered",
-                "label"
+                "label",
+                "heat"
               ]
             }
           }

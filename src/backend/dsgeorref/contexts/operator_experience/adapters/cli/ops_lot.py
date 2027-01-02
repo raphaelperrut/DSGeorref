@@ -17,6 +17,7 @@ from typing import Any
 from dsgeorref.contexts.result_reporting.adapters.lot import command as lc
 
 from .ops_fit import fit_arguments, fits
+from .ops_heat import HEAT, heat, heat_arguments
 from .ops_reproduce import REPRODUCE, reproduce, reproduce_arguments
 
 LOT_VIEW = "dsgeorref_geo.contexts.geometric_quality.adapters.corpus.lot_view"
@@ -131,6 +132,7 @@ LOT_MODULES = {
     "lot-backdrop": BACKDROP,
     "lot-package": PACKAGE,
     "lot-reproduce": REPRODUCE,
+    "lot-heat": HEAT,
     "lot-preflight": PREFLIGHT,
     "lot-inventory": INVENTORY,
     "lot-clean": CLEAN,
@@ -148,6 +150,7 @@ LOT_CALLS: dict[str, Any] = {
     ),
     "lot-package": _package,  # EPIC-102
     "lot-reproduce": reproduce,  # EPIC-049
+    "lot-heat": heat,  # EPIC-038
     "lot-preflight": fits,  # EPIC-103
     "lot-clean": lambda mod, a: mod.clean_file(
         Path(a.folder), {name: getattr(a, name) for name in CLEAN_OPTIONS}
@@ -339,6 +342,7 @@ def lot_arguments(leaf: Any, action: str, m: Any) -> None:
         "lot-backdrop": _backdrop_arguments,
         "lot-package": _package_arguments,
         "lot-reproduce": reproduce_arguments,
+        "lot-heat": heat_arguments,
         "lot-clean": _clean_arguments,
         "lot-inventory": _inventory_arguments,
     }

@@ -425,6 +425,7 @@ if (@(Get-ChildItem $Final -File -Filter "*_georref.render.json").Count -gt 0) {
         $VeredMosaico = Join-Path (Split-Path $Mosaico -Parent) "veredito.json"
         if (Test-Path $VeredMosaico) { $Leia += @("--mosaic-verdict", $VeredMosaico) }
     }
+    & "$PSScriptRoot\lote-calor.ps1" -Cascata $Cascata
     $null = Ops "lot-readme" "$Cascata\leia-me-resumo.json" $Leia
     $Saiu = Ler "$Cascata\leia-me-resumo.json"
     $Rel = $Saiu.report

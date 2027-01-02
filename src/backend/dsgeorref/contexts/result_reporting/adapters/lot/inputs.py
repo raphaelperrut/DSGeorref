@@ -2,11 +2,13 @@
 images and their rights, the terrain model, the model packs and the sheets found in Brazil.
 """
 
+import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
+from dsgeorref.contexts.result_reporting.domain.lot import heat
 from dsgeorref.contexts.result_reporting.domain.lot.readme import (
     MATCHERS,
     NEIGHBOURS,
@@ -93,6 +95,18 @@ def systems(reports: Sequence[Mapping[str, Any]]) -> list[str]:
     """In what the delivery is; the image in metres is only of the work."""
     made = {str(o["crs"]) for r in reports for o in r["outputs"]}
     return [GEOGRAPHIC] if GEOGRAPHIC in made else [UNKNOWN]
+
+
+def deformation(final: Path, name: str) -> dict[str, Any] | None:
+    """What `ops lot-heat` measured on a photo; nothing when it did not, or when it is of another
+    GeoTIFF than the one there."""
+    path, render = (final / f"{name}_georref.{k}.json" for k in ("deformation", "render"))
+    try:
+        document = read(path)
+        same = document["render_sha256"] == hashlib.sha256(render.read_bytes()).hexdigest()
+        return heat.parse(document) if same else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
 
 
 def review(final: Path, decided: str | None) -> Review:

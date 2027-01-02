@@ -23,7 +23,7 @@ from test_lot_readme import ROOT, _write
 from test_lot_readme import lot as lot
 
 CONTRACT = ROOT / "contracts/contexts/result_reporting/geo/resultados-do-lote"
-PROFILE = ROOT / "infra/export-profiles/pacotes-0.3.0.json"
+PROFILE = ROOT / "infra/export-profiles/pacotes-0.4.0.json"
 GRIDS = (("31982", (600_000, 8_000_000), 2.0), ("4674", (-49, -17), 2e-5))
 IDS = ["entrega", "resumo", "tecnico", "visualizacao", "reproducao"]
 
@@ -138,7 +138,7 @@ def test_layered_summary_technical_visual_reproducibility_export_profiles(
     assert drawn["mosaico/componente-1.jpg"] == b"jpg"
     assert {"fotos/foto-a.jpg", "fotos/foto-a.wld", "fotos/foto-b.jpg"} <= set(drawn)
     again = _inside(delivery, "reproducao")
-    assert again["perfis/pacotes-0.3.0.json"] == PROFILE.read_bytes()
+    assert again["perfis/pacotes-0.4.0.json"] == PROFILE.read_bytes()
     kept = delivery["manifest"].parent.name
     assert {"historico/relatorio-1/relatorio.json", f"manifestos/{kept}.json",
             "relatorios/foto-b_georref.provenance.json"} <= set(again)  # fmt: skip

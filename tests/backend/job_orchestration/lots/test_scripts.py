@@ -165,7 +165,7 @@ def test_the_script_of_the_server_runs_the_whole_lot(copy, tmp_path, monkeypatch
 
 
 def test_the_output_folder_is_made_again_with_the_review(copy, tmp_path, monkeypatch):
-    for name in ("lote-exportar.ps1", "lote-saida.ps1"):
+    for name in ("lote-exportar.ps1", "lote-saida.ps1", "lote-calor.ps1"):
         shutil.copy(ROOT / "infra/lots" / name, copy / "infra/lots")
     python = copy / ".venv/Scripts/python"
     made = '{"packages": [{"id": "entrega", "status": "made"}]}'

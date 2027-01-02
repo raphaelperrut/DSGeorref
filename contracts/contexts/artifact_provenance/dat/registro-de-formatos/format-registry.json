@@ -310,6 +310,26 @@
    "opened_by_screens": false
   },
   {
+   "format": "lot-deformation",
+   "place": "lot",
+   "files": [
+    "cascata*/entrega/final/<foto>_georref.deformation.json",
+    "entrega/relatorios/<foto>_georref.deformation.json"
+   ],
+   "schema": "contracts/contexts/geometric_quality/geo/mapa-de-calor/lot-deformation.schema.json",
+   "writer": {
+    "version": "1.0.0",
+    "constant": "dsgeorref_geo.contexts.geometric_quality.domain.deformation.report:VERSION"
+   },
+   "reads": [
+    "1.0.0"
+   ],
+   "readers": [
+    "dsgeorref.contexts.result_reporting.domain.lot.heat:VERSION"
+   ],
+   "opened_by_screens": false
+  },
+  {
    "format": "lot-location",
    "place": "lot",
    "files": [
@@ -970,6 +990,10 @@
   {
    "schema": "contracts/contexts/geometric_quality/geo/corpus-versionado-estratificado/sentinel-set.schema.json",
    "kind": "record"
+  },
+  {
+   "schema": "contracts/contexts/geometric_quality/geo/mapa-de-calor/heat-profile.schema.json",
+   "kind": "configuration"
   },
   {
    "schema": "contracts/contexts/geometric_quality/geo/quality-profile-registry/registry.schema.json",

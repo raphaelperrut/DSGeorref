@@ -26,6 +26,7 @@ PARTS = (
         "history",
         "undelivered",
         "label",
+        "heat",
     ),
 )
 HEAD = {"schema_version", "profile_id", "reserve_gb", "preview", "packages"}
@@ -80,6 +81,8 @@ COLUMNS = (
     ("points", "Pontos de controle"), ("p50_m", "Mediana contra a referência (m)"),
     ("p95_m", "P95 contra a referência (m)"), ("relief_m", "Desnível (m)"),
     ("camera_px", "Câmera (px)"), ("neighbours_m", "Vizinhas (m)"), ("reference", "Referência"),
+    ("stretch_pct", "Maior deformação (%)"), ("worst_m", "Pior trecho (m)"),
+    ("unmeasured_pct", "Sem medida (%)"), ("warped", "Aviso de deformação"),
 )  # fmt: skip
 
 

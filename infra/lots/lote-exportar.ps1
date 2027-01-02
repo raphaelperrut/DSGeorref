@@ -46,6 +46,7 @@ function Tamanho([double]$Bytes) {
 function Exportar() {
     $final = "$Cascata\entrega\final"
     if (@(Get-ChildItem $final -File -Filter "*_georref.render.json" -ErrorAction SilentlyContinue).Count -eq 0) { throw "não há entrega em $final" }
+    & "$PSScriptRoot\lote-calor.ps1" -Cascata $Cascata
     $sabe = $null
     if (Test-Path "$Cascata\completar.json") { $sabe = Get-Content -Raw -Encoding utf8 "$Cascata\completar.json" | ConvertFrom-Json }
     $doLote = Split-Path (Resolve-Path $Cascata).ProviderPath -Parent
@@ -83,7 +84,7 @@ function Exportar() {
     if (Test-Path $alt) { $lista += @(Get-ChildItem $alt -Directory | Sort-Object Name | ForEach-Object { "$($_.FullName)\manifest.json" }) }
     $lista += @(Get-ChildItem (Split-Path (Resolve-Path $Cascata) -Parent) -Directory -Filter "cascata*" | ForEach-Object { "$($_.FullName)\rodada-0\manifesto.json" })
     $vistos = @{}
-    $argumentos = @($final, "--cascade", $Cascata, "--profile", "infra\export-profiles\pacotes-0.3.0.json", "--out", $para, "--lot-id", $nome, "--title", $titulo)
+    $argumentos = @($final, "--cascade", $Cascata, "--profile", "infra\export-profiles\pacotes-0.4.0.json", "--out", $para, "--lot-id", $nome, "--title", $titulo)
     foreach ($m in $lista) {
         if (-not (Test-Path $m)) { continue }
         $cheio = (Resolve-Path $m).ProviderPath
