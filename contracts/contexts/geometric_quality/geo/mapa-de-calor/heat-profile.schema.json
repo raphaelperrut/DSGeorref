@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/heat-profile/1.0.0",
+  "title": "HeatProfile",
+  "description": "EPIC-038 (ADR-094 D4). Como o mapa de calor é medido e onde as cores mudam, igual em todos os lotes. O perfil em uso está em infra/result-profiles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile_id",
+    "provisional",
+    "note",
+    "cells_per_side",
+    "nearest_points",
+    "min_points",
+    "reach_ratio",
+    "precision_breaks_m",
+    "stretch_breaks_pct"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "profile_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provisional": {
+      "type": "boolean"
+    },
+    "note": {
+      "type": "string"
+    },
+    "cells_per_side": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 128
+    },
+    "nearest_points": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "min_points": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50
+    },
+    "reach_ratio": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1
+    },
+    "precision_breaks_m": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 8
+    },
+    "stretch_breaks_pct": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 8
+    }
+  }
+}

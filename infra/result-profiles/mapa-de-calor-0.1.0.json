@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0.0",
+  "profile_id": "mapa-de-calor-0.1.0",
+  "provisional": true,
+  "note": "EPIC-038 (ADR-094). Cada foto é dividida em cells_per_side x cells_per_side quadros. A precisão de um quadro é a mediana do erro dos nearest_points pontos mais próximos, todos a no máximo reach_ratio do lado da foto; com menos de min_points, o quadro fica sem medida. Os cortes das cores são os mesmos em todos os lotes: 40 e 120 m são os limites do SGV para a mediana e para 95% dos pontos. Só para conferir: nada decide sobre a foto. Provisório.",
+  "cells_per_side": 32,
+  "nearest_points": 5,
+  "min_points": 3,
+  "reach_ratio": 0.1,
+  "precision_breaks_m": [20, 40, 80, 120],
+  "stretch_breaks_pct": [-10, -5, -2, 2, 5, 10]
+}

@@ -89,7 +89,7 @@ percorre esse ciclo na faixa sintética.
 
 ## Pasta de saída e pacotes do lote (EPIC-102, ADR-078; EPIC-113, ADR-084)
 
-`ops lot-package FINAL ... --profile infra/export-profiles/pacotes-0.3.0.json --out PASTA` faz os pacotes prontos para enviar:
+`ops lot-package FINAL ... --profile infra/export-profiles/pacotes-0.4.0.json --out PASTA` faz os pacotes prontos para enviar:
 
 | Pacote | Forma | O que leva |
 |---|---|---|

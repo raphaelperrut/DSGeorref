@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dsgeorref.local/contracts/lot-deformation/1.0.0",
+  "title": "LotDeformation",
+  "description": "EPIC-038 (ADR-094). <foto>_georref.deformation.json: onde a foto encaixou pior e onde foi esticada, medido sobre o que gerou a GeoTIFF (measured_on). grid divide a extensão da entrega em quadros, a partir do noroeste: inside diz quais caem na foto (1), precision_m é o erro mediano dos pontos próximos (null: sem medida) e stretch_pct é o quanto um pixel da foto cobre a mais ou a menos que o típico dela. points: longitude, latitude e erro em metros de cada ponto. flags: medidas acima do limite de aceite do SGV; não mudam o veredito. breaks: onde as cores mudam.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "photo",
+    "profile",
+    "render_sha256",
+    "candidate_sha256",
+    "breaks",
+    "measured_on",
+    "summary",
+    "flags",
+    "grid",
+    "outline",
+    "points"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "photo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "sha256"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "render_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "candidate_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "breaks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "precision_m",
+        "stretch_pct"
+      ],
+      "properties": {
+        "precision_m": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2
+        },
+        "stretch_pct": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2
+        }
+      }
+    },
+    "measured_on": {
+      "enum": [
+        "orthophoto",
+        "homography"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pixel_m",
+        "stretch_min_pct",
+        "stretch_max_pct",
+        "scale_ratio",
+        "precision_p50_m",
+        "precision_p95_m",
+        "precision_worst_cell_m",
+        "points",
+        "cells",
+        "cells_without_measure"
+      ],
+      "properties": {
+        "pixel_m": {
+          "type": "number"
+        },
+        "stretch_min_pct": {
+          "type": "number"
+        },
+        "stretch_max_pct": {
+          "type": "number"
+        },
+        "scale_ratio": {
+          "type": "number"
+        },
+        "precision_p50_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "precision_p95_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "precision_worst_cell_m": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cells": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cells_without_measure": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "measure",
+          "value",
+          "limit"
+        ],
+        "properties": {
+          "measure": {
+            "enum": [
+              "area_log_ratio",
+              "angle_deviation_deg",
+              "side_ratio",
+              "aspect_deviation",
+              "local_scale_ratio",
+              "anisotropy_p95",
+              "nonaffine_residual_m"
+            ]
+          },
+          "value": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "grid": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "crs",
+        "extent",
+        "columns",
+        "rows",
+        "inside",
+        "precision_m",
+        "stretch_pct"
+      ],
+      "properties": {
+        "crs": {
+          "const": "EPSG:4674"
+        },
+        "extent": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inside": {
+          "type": "string",
+          "pattern": "^[01]+$"
+        },
+        "precision_m": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "stretch_pct": {
+          "type": "array",
+          "items": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "outline": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 3
+        }
+      ]
+    },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 3,
+        "maxItems": 3
+      }
+    }
+  }
+}
